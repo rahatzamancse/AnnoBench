@@ -19,19 +19,18 @@ class BaseEvaluator(ABC):
             task_config: Dictionary containing task configuration
         """
         self.task_config = task_config
-        self.task_type = task_config.get("task_type", "unknown")
         self.evaluation_method = task_config.get("evaluation_method", "exact_match")
         self.evaluation_params = task_config.get("evaluation_params", {})
         self.max_points = task_config.get("points", 100)
         
     @abstractmethod
-    def evaluate(self, model_output: str, expected_answer: Any) -> Dict[str, Any]:
+    def evaluate(self, model_output: str, expected_answers: Any) -> Dict[str, Any]:
         """
-        Evaluate model output against expected answer.
+        Evaluate model output against expected answers.
         
         Args:
             model_output: The output from the model
-            expected_answer: The expected correct answer
+            expected_answers: List of acceptable answers
             
         Returns:
             Dictionary containing:

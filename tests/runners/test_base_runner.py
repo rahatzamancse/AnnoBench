@@ -132,63 +132,6 @@ class TestBaseRunner:
         encoded = runner.encode_image_base64("/nonexistent/image.png")
         assert encoded is None
     
-    def test_prepare_prompt_basic(self):
-        """Test basic prompt preparation."""
-        config = {"model_name": "test"}
-        runner = DummyRunner(config)
-        
-        task_config = {
-            "prompt": "What is this chart?"
-        }
-        chart_metadata = {
-            "chart_type": "bar",
-            "description": "Sales data"
-        }
-        
-        prompt = runner.prepare_prompt(task_config, chart_metadata)
-        assert prompt == "What is this chart?"
-    
-    def test_prepare_prompt_with_context(self):
-        """Test prompt preparation with context."""
-        config = {
-            "model_name": "test",
-            "add_context": True
-        }
-        runner = DummyRunner(config)
-        
-        task_config = {
-            "prompt": "What is this chart?"
-        }
-        chart_metadata = {
-            "chart_type": "bar",
-            "description": "Sales data"
-        }
-        
-        prompt = runner.prepare_prompt(task_config, chart_metadata)
-        assert "Chart Type: bar" in prompt
-        assert "Description: Sales data" in prompt
-        assert "What is this chart?" in prompt
-    
-    def test_prepare_prompt_no_context(self):
-        """Test prompt preparation without context."""
-        config = {
-            "model_name": "test",
-            "add_context": False
-        }
-        runner = DummyRunner(config)
-        
-        task_config = {
-            "prompt": "What is this chart?"
-        }
-        chart_metadata = {
-            "chart_type": "bar",
-            "description": "Sales data"
-        }
-        
-        prompt = runner.prepare_prompt(task_config, chart_metadata)
-        assert "Chart Type" not in prompt
-        assert prompt == "What is this chart?"
-    
     def test_get_model_info(self):
         """Test getting model information."""
         config = {

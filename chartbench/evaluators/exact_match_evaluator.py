@@ -9,13 +9,13 @@ from .base_evaluator import BaseEvaluator, EvaluatorFactory
 class ExactMatchEvaluator(BaseEvaluator):
     """Evaluator for exact string matching."""
     
-    def evaluate(self, model_output: str, expected_answer: Any) -> Dict[str, Any]:
+    def evaluate(self, model_output: str, expected_answers: Any) -> Dict[str, Any]:
         """
         Evaluate using exact match (with optional normalization).
         
         Args:
             model_output: The output from the model
-            expected_answer: The expected correct answer
+            expected_answers: List of acceptable answers
             
         Returns:
             Evaluation result dictionary
@@ -23,16 +23,18 @@ class ExactMatchEvaluator(BaseEvaluator):
         # Extract the actual answer from structured output
         extracted_output = self.extract_answer(model_output)
         
-        # Get acceptable answers
-        acceptable_answers = self.task_config.get("acceptable_answers", [expected_answer])
-        if expected_answer not in acceptable_answers:
-            acceptable_answers.append(expected_answer)
+        # Ensure expected_answers is a list
+        if not isinstance(expected_answers, list):
+            if isinstance(expected_answers, str):
+                expected_answers = [expected_answers]
+            else:
+                raise ValueError(f"Expected answers must be a list, got {type(expected_answers)}")
         
         # Normalize model output
         normalized_output = self.normalize_text(extracted_output)
         
         # Check against all acceptable answers
-        for acceptable in acceptable_answers:
+        for acceptable in expected_answers:
             normalized_acceptable = self.normalize_text(str(acceptable))
             
             if normalized_output == normalized_acceptable:
@@ -55,7 +57,7 @@ class ExactMatchEvaluator(BaseEvaluator):
         return self.format_result(
             correct=False,
             score=0.0,
-            explanation=f"No match found. Output: '{extracted_output}', Expected one of: {acceptable_answers}",
+            explanation=f"No match found. Output: '{extracted_output}', Expected one of: {expected_answers}",
             partial_credit=0.0
         )
 

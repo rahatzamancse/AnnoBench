@@ -19,7 +19,7 @@ class TestExactMatchEvaluator:
         task_config = {
             "evaluation_method": "exact_match",
             "evaluation_params": {},
-            "expected_answer": "bar chart",
+            "expected_answers": "bar chart",
             "points": 10
         }
         
@@ -38,7 +38,7 @@ class TestExactMatchEvaluator:
             "evaluation_params": {
                 "case_insensitive": True
             },
-            "expected_answer": "bar chart",
+            "expected_answers": "bar chart",
             "points": 10
         }
         
@@ -56,7 +56,7 @@ class TestExactMatchEvaluator:
             "evaluation_params": {
                 "case_insensitive": False
             },
-            "expected_answer": "Bar Chart",
+            "expected_answers": "Bar Chart",
             "points": 10
         }
         
@@ -75,7 +75,7 @@ class TestExactMatchEvaluator:
             "evaluation_params": {
                 "case_insensitive": True
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -92,20 +92,21 @@ class TestExactMatchEvaluator:
             "evaluation_params": {
                 "case_insensitive": True
             },
-            "expected_answer": "bar chart",
-            "acceptable_answers": ["bar chart", "barchart", "bar graph"],
+            "expected_answers": ["bar chart", "barchart", "bar graph"],
             "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         
+        expected_answers = ["bar chart", "barchart", "bar graph"]
+        
         # All acceptable answers should match
-        assert evaluator.evaluate("bar chart", "bar chart")["correct"] == True
-        assert evaluator.evaluate("barchart", "bar chart")["correct"] == True
-        assert evaluator.evaluate("bar graph", "bar chart")["correct"] == True
+        assert evaluator.evaluate("bar chart", expected_answers)["correct"] == True
+        assert evaluator.evaluate("barchart", expected_answers)["correct"] == True
+        assert evaluator.evaluate("bar graph", expected_answers)["correct"] == True
         
         # Non-acceptable answer should not match
-        assert evaluator.evaluate("line chart", "bar chart")["correct"] == False
+        assert evaluator.evaluate("line chart", expected_answers)["correct"] == False
     
     def test_exact_match_no_match(self):
         """Test when there's no match."""
@@ -114,7 +115,7 @@ class TestExactMatchEvaluator:
             "evaluation_params": {
                 "case_insensitive": True
             },
-            "expected_answer": "bar chart",
+            "expected_answers": "bar chart",
             "points": 10
         }
         
@@ -133,7 +134,7 @@ class TestExactMatchEvaluator:
                 "case_insensitive": True,
                 "strip_punctuation": True
             },
-            "expected_answer": "bar chart!",
+            "expected_answers": "bar chart!",
             "points": 10
         }
         
@@ -151,7 +152,7 @@ class TestExactMatchEvaluator:
                 "case_insensitive": True,
                 "strip_whitespace": True
             },
-            "expected_answer": "bar chart",
+            "expected_answers": "bar chart",
             "points": 10
         }
         
@@ -166,7 +167,7 @@ class TestExactMatchEvaluator:
         task_config = {
             "evaluation_method": "exact_match",
             "evaluation_params": {},
-            "expected_answer": "bar chart",
+            "expected_answers": "bar chart",
             "points": 10
         }
         
@@ -184,7 +185,7 @@ class TestExactMatchEvaluator:
             task_config = {
                 "evaluation_method": "exact_match",
                 "evaluation_params": {},
-                "expected_answer": "test",
+                "expected_answers": "test",
                 "points": points
             }
             

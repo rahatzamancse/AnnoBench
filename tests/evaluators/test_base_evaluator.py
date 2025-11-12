@@ -14,7 +14,7 @@ from chartbench.evaluators.base_evaluator import BaseEvaluator, EvaluatorFactory
 class DummyEvaluator(BaseEvaluator):
     """Dummy evaluator for testing base class methods."""
     
-    def evaluate(self, model_output: str, expected_answer) -> dict:
+    def evaluate(self, model_output: str, expected_answers) -> dict:
         return self.format_result(
             correct=True,
             score=self.max_points,
@@ -313,7 +313,7 @@ class TestEvaluatorFactory:
         """Test creating exact match evaluator."""
         config = {
             "evaluation_method": "exact_match",
-            "expected_answer": "test",
+            "expected_answers": "test",
             "points": 10
         }
         
@@ -325,7 +325,7 @@ class TestEvaluatorFactory:
         """Test creating fuzzy match evaluator."""
         config = {
             "evaluation_method": "fuzzy_match",
-            "expected_answer": "test",
+            "expected_answers": "test",
             "points": 10
         }
         
@@ -337,7 +337,7 @@ class TestEvaluatorFactory:
         """Test creating numeric match evaluator."""
         config = {
             "evaluation_method": "numeric_match",
-            "expected_answer": 42,
+            "expected_answers": 42,
             "points": 10
         }
         
@@ -363,7 +363,7 @@ class TestEvaluatorFactory:
         """Test creating evaluator with unknown method."""
         config = {
             "evaluation_method": "unknown_method",
-            "expected_answer": "test",
+            "expected_answers": "test",
             "points": 10
         }
         
@@ -376,7 +376,7 @@ class TestEvaluatorFactory:
     def test_factory_default_method(self):
         """Test creating evaluator with default method."""
         config = {
-            "expected_answer": "test",
+            "expected_answers": "test",
             "points": 10
         }
         
@@ -388,7 +388,7 @@ class TestEvaluatorFactory:
         """Test registering a custom evaluator."""
         
         class CustomEvaluator(BaseEvaluator):
-            def evaluate(self, model_output: str, expected_answer):
+            def evaluate(self, model_output: str, expected_answers):
                 return {"correct": True, "score": 100}
         
         # Register custom evaluator
@@ -441,19 +441,7 @@ class TestEvaluatorInitialization:
         config = {}
         evaluator = DummyEvaluator(config)
         
-        assert evaluator.task_type == "unknown"
         assert evaluator.evaluation_method == "exact_match"
         assert evaluator.evaluation_params == {}
         assert evaluator.max_points == 100
-    
-    def test_evaluator_init_task_type(self):
-        """Test evaluator initialization with task type."""
-        config = {
-            "task_type": "value_read",
-            "evaluation_method": "numeric_match",
-            "points": 15
-        }
-        evaluator = DummyEvaluator(config)
-        
-        assert evaluator.task_type == "value_read"
 

@@ -48,8 +48,8 @@ class ChartBench:
         """
         self.config = self._load_config(config_path)
         self.datasets_dir = DATASETS_DIR
-        self.charts_dir = self.datasets_dir / "simple-charts" / "charts"
-        self.tasks_dir = self.datasets_dir / "simple-charts" / "tasks"
+        self.charts_dir = self.datasets_dir / "charts"
+        self.tasks_dir = self.datasets_dir / "tasks"
         self.results = []
         
         # Get configuration sections
@@ -110,6 +110,10 @@ class ChartBench:
             try:
                 with open(metadata_path, 'r') as f:
                     metadata = json.load(f)
+                
+                # Skip charts marked to be ignored
+                if metadata.get("ignore_chart", False):
+                    continue
                 
                 # Filter by chart type if specified
                 if chart_types and metadata.get("chart_type") not in chart_types:
@@ -279,8 +283,8 @@ class ChartBench:
         # Evaluate response
         try:
             evaluator = EvaluatorFactory.create_evaluator(task)
-            expected_answer = task.get("expected_answer")
-            evaluation = evaluator.evaluate(model_output, expected_answer)
+            expected_answers = task.get("expected_answers")
+            evaluation = evaluator.evaluate(model_output, expected_answers)
             
             # Apply allow_partial_credit setting
             if not self.evaluation_config.get("allow_partial_credit", True):
@@ -303,10 +307,9 @@ class ChartBench:
         # Build result
         result = {
             "task_id": task.get("task_id"),
-            "task_type": task.get("task_type"),
             "prompt": prompt,
             "model_output": model_output,
-            "expected_answer": task.get("expected_answer"),
+            "expected_answers": task.get("expected_answers"),
             "evaluation": evaluation,
             "metadata": metadata
         }
@@ -417,7 +420,7 @@ class ChartBench:
             }
             
             for j, task in enumerate(tasks):
-                print(f"\n  Task {j+1}/{len(tasks)}: {task['task_id']} ({task['task_type']})")
+                print(f"\n  Task {j+1}/{len(tasks)}: {task['task_id']}")
                 
                 # Run task
                 task_result = self.run_task(runner, task, chart)
@@ -443,7 +446,7 @@ class ChartBench:
                 # Verbose output
                 if self.evaluation_config.get("verbose", False):
                     print(f"    Output: {task_result['model_output']}")
-                    print(f"    Expected: {task_result.get('expected_answer', 'N/A')}")
+                    print(f"    Expected: {task_result.get('expected_answers', 'N/A')}")
                     print(f"    Explanation: {evaluation.get('explanation', 'N/A')}")
                 else:
                     print(f"    Output: {task_result['model_output'][:100]}...")
@@ -549,48 +552,16 @@ class ChartBench:
                 # Task details
                 for task in tasks:
                     task_id = task.get("task_id", "Unknown")
-                    task_type = task.get("task_type", "Unknown")
                     evaluation = task.get("evaluation", {})
                     correct = evaluation.get("correct", False)
                     score = evaluation.get("score", 0)
                     max_score = evaluation.get("max_score", 0)
                     
-                    f.write(f"    {task_id} ({task_type}): ")
+                    f.write(f"    {task_id}: ")
                     f.write(f"{'✓' if correct else '✗'} {score:.1f}/{max_score}\n")
                 
                 f.write("\n")
             
-            # Per-task-type statistics
-            f.write("=" * 70 + "\n")
-            f.write("PER-TASK-TYPE STATISTICS\n")
-            f.write("=" * 70 + "\n\n")
-            
-            task_type_stats = {}
-            for chart_result in results.get("chart_results", []):
-                for task in chart_result.get("task_results", []):
-                    task_type = task.get("task_type", "Unknown")
-                    evaluation = task.get("evaluation", {})
-                    
-                    if task_type not in task_type_stats:
-                        task_type_stats[task_type] = {
-                            "total": 0,
-                            "correct": 0,
-                            "score": 0,
-                            "max_score": 0
-                        }
-                    
-                    task_type_stats[task_type]["total"] += 1
-                    if evaluation.get("correct", False):
-                        task_type_stats[task_type]["correct"] += 1
-                    task_type_stats[task_type]["score"] += evaluation.get("score", 0)
-                    task_type_stats[task_type]["max_score"] += evaluation.get("max_score", 0)
-            
-            for task_type, stats in sorted(task_type_stats.items()):
-                accuracy = stats["correct"] / stats["total"] * 100 if stats["total"] > 0 else 0
-                score_pct = stats["score"] / stats["max_score"] * 100 if stats["max_score"] > 0 else 0
-                f.write(f"{task_type}:\n")
-                f.write(f"  Accuracy: {stats['correct']}/{stats['total']} ({accuracy:.1f}%)\n")
-                f.write(f"  Score: {stats['score']:.1f}/{stats['max_score']} ({score_pct:.1f}%)\n\n")
         
         print(f"Summary report saved to: {final_path}")
 

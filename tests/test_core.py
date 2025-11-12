@@ -41,7 +41,7 @@ def test_numeric_match_evaluator():
             "tolerance": 2,
             "tolerance_type": "absolute"
         },
-        "expected_answer": 91,
+        "expected_answers": 91,
         "points": 15
     }
     
@@ -73,7 +73,7 @@ def test_fuzzy_match_evaluator():
             "min_similarity": 0.8,
             "case_insensitive": True
         },
-        "expected_answer": "scatter plot",
+        "expected_answers": "scatter plot",
         "points": 10
     }
     

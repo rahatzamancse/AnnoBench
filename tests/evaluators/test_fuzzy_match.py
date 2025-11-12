@@ -21,7 +21,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_params": {
                 "min_similarity": 0.8
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -40,7 +40,7 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8,
                 "case_insensitive": True
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -61,7 +61,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_params": {
                 "min_similarity": 0.8
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -78,7 +78,7 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8,
                 "allow_partial_credit": True
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -96,7 +96,7 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.9,
                 "allow_partial_credit": False
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -114,7 +114,7 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.9,
                 "case_insensitive": True
             },
-            "expected_answer": "Bar Chart",
+            "expected_answers": "Bar Chart",
             "points": 10
         }
         
@@ -130,8 +130,8 @@ class TestFuzzyMatchEvaluator:
             "evaluation_params": {
                 "min_similarity": 0.8
             },
-            "expected_answer": "scatter plot",
-            "acceptable_answers": ["scatter plot", "scatterplot", "scatter chart"],
+            "expected_answers": "scatter plot",
+            "expected_answers": ["scatter plot", "scatterplot", "scatter chart"],
             "points": 10
         }
         
@@ -156,7 +156,7 @@ class TestFuzzyMatchEvaluator:
                     "min_similarity": threshold,
                     "case_insensitive": True
                 },
-                "expected_answer": expected,
+                "expected_answers": expected,
                 "points": 10
             }
             
@@ -173,7 +173,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_params": {
                 "min_similarity": 0.8
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -193,7 +193,7 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.7,
                 "case_insensitive": True
             },
-            "expected_answer": "histogram",
+            "expected_answers": "histogram",
             "points": 10
         }
         
@@ -210,7 +210,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_params": {
                 "min_similarity": 0.8
             },
-            "expected_answer": "bar chart",
+            "expected_answers": "bar chart",
             "points": 10
         }
         
@@ -227,7 +227,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_params": {
                 "min_similarity": 0.8
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         

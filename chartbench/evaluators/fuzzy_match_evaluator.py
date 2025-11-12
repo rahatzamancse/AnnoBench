@@ -9,13 +9,13 @@ from .base_evaluator import BaseEvaluator, EvaluatorFactory
 class FuzzyMatchEvaluator(BaseEvaluator):
     """Evaluator for fuzzy string matching using similarity scores."""
     
-    def evaluate(self, model_output: str, expected_answer: Any) -> Dict[str, Any]:
+    def evaluate(self, model_output: str, expected_answers: Any) -> Dict[str, Any]:
         """
         Evaluate using fuzzy matching based on string similarity.
         
         Args:
             model_output: The output from the model
-            expected_answer: The expected correct answer
+            expected_answers: List of acceptable answers
             
         Returns:
             Evaluation result dictionary
@@ -23,11 +23,13 @@ class FuzzyMatchEvaluator(BaseEvaluator):
         # Extract the actual answer from structured output
         extracted_output = self.extract_answer(model_output)
         
-        # Get acceptable answers
-        acceptable_answers = self.task_config.get("acceptable_answers", [expected_answer])
-        if expected_answer not in acceptable_answers:
-            acceptable_answers.append(expected_answer)
-        
+        # Ensure expected_answers is a list
+        if not isinstance(expected_answers, list):
+            if isinstance(expected_answers, str):
+                expected_answers = [expected_answers]
+            else:
+                raise ValueError(f"Expected answers must be a list or a string, got {type(expected_answers)}")
+
         # Get minimum similarity threshold
         min_similarity = self.evaluation_params.get("min_similarity", 0.8)
         
@@ -35,7 +37,7 @@ class FuzzyMatchEvaluator(BaseEvaluator):
         best_similarity = 0.0
         best_match = None
         
-        for acceptable in acceptable_answers:
+        for acceptable in expected_answers:
             similarity = self.calculate_similarity(extracted_output, str(acceptable))
             if similarity > best_similarity:
                 best_similarity = similarity

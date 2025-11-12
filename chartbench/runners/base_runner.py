@@ -109,28 +109,6 @@ class BaseRunner(ABC):
             return base64.b64encode(image_bytes).decode('utf-8')
         return None
     
-    def prepare_prompt(self, task_config: Dict[str, Any], 
-                      chart_metadata: Dict[str, Any]) -> str:
-        """
-        Prepare prompt from task configuration.
-        
-        Args:
-            task_config: Task configuration
-            chart_metadata: Chart metadata
-            
-        Returns:
-            Formatted prompt string
-        """
-        prompt = task_config.get("prompt", "")
-        
-        # Add context if needed
-        if self.config.get("add_context", False):
-            context = f"Chart Type: {chart_metadata.get('chart_type', 'unknown')}\n"
-            context += f"Description: {chart_metadata.get('description', '')}\n\n"
-            prompt = context + prompt
-        
-        return prompt
-    
     def format_prompt_with_instructions(self, prompt: str, 
                                        text_inputs: Optional[List[Dict[str, Any]]] = None) -> str:
         """

@@ -166,7 +166,7 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "expected_answer": "scatter plot",
+            "expected_answers": "scatter plot",
             "points": 10
         }
         
@@ -278,8 +278,8 @@ class TestSemanticMatchEvaluator:
                 "key_elements": [],
                 "case_insensitive": True
             },
-            "expected_answer": "bar chart",
-            "acceptable_answers": ["bar chart", "barchart"],
+            "expected_answers": "bar chart",
+            "expected_answers": ["bar chart", "barchart"],
             "points": 10
         }
         

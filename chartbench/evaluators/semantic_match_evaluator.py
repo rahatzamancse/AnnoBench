@@ -10,13 +10,13 @@ from .base_evaluator import BaseEvaluator, EvaluatorFactory
 class SemanticMatchEvaluator(BaseEvaluator):
     """Evaluator for semantic matching based on key elements."""
     
-    def evaluate(self, model_output: str, expected_answer: Any) -> Dict[str, Any]:
+    def evaluate(self, model_output: str, expected_answers: Any) -> Dict[str, Any]:
         """
         Evaluate based on presence of key semantic elements.
         
         Args:
             model_output: The output from the model
-            expected_answer: The expected correct answer
+            expected_answers: List of acceptable answers
             
         Returns:
             Evaluation result dictionary
@@ -30,10 +30,17 @@ class SemanticMatchEvaluator(BaseEvaluator):
             # Fall back to fuzzy matching if no key elements specified
             # Extract the actual answer from structured output
             extracted_output = self.extract_answer(model_output)
-            acceptable_answers = self.task_config.get("acceptable_answers", [expected_answer])
+            
+            # Ensure expected_answers is a list
+            if not isinstance(expected_answers, list):
+                if isinstance(expected_answers, str):
+                    expected_answers = [expected_answers]
+                else:
+                    raise ValueError(f"Expected answers must be a list or a string, got {type(expected_answers)}")
+            
             normalized_output = self.normalize_text(extracted_output)
             
-            for acceptable in acceptable_answers:
+            for acceptable in expected_answers:
                 normalized_acceptable = self.normalize_text(str(acceptable))
                 if normalized_acceptable in normalized_output or \
                    self.calculate_similarity(normalized_output, normalized_acceptable) >= 0.7:

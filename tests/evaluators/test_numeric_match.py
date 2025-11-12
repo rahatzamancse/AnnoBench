@@ -22,7 +22,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 0,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 42,
+            "expected_answers": 42,
             "points": 10
         }
         
@@ -41,7 +41,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 5,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 100,
+            "expected_answers": 100,
             "points": 10
         }
         
@@ -64,7 +64,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 0.1,  # 10%
                 "tolerance_type": "relative"
             },
-            "expected_answer": 100,
+            "expected_answers": 100,
             "points": 10
         }
         
@@ -86,7 +86,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 2,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 42,
+            "expected_answers": 42,
             "points": 10
         }
         
@@ -105,7 +105,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 0.1,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 3.14,
+            "expected_answers": 3.14,
             "points": 10
         }
         
@@ -123,7 +123,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 2,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": -10,
+            "expected_answers": -10,
             "points": 10
         }
         
@@ -142,7 +142,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 0,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 50,
+            "expected_answers": 50,
             "points": 10
         }
         
@@ -161,7 +161,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 100,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 1000000,
+            "expected_answers": 1000000,
             "points": 10
         }
         
@@ -179,7 +179,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 10,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 1000,
+            "expected_answers": 1000,
             "points": 10
         }
         
@@ -207,7 +207,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 10,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 100,
+            "expected_answers": 100,
             "points": 10
         }
         
@@ -230,7 +230,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 5,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 100,
+            "expected_answers": 100,
             "points": 10
         }
         
@@ -249,7 +249,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 5,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": "invalid",
+            "expected_answers": "invalid",
             "points": 10
         }
         
@@ -267,7 +267,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 5,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 100,
+            "expected_answers": 100,
             "points": 10
         }
         
@@ -288,7 +288,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 0,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 10,
+            "expected_answers": 10,
             "points": 10
         }
         
@@ -306,7 +306,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 1,
                 "tolerance_type": "absolute"
             },
-            "expected_answer": 0,
+            "expected_answers": 0,
             "points": 10
         }
         
@@ -324,7 +324,7 @@ class TestNumericMatchEvaluator:
                 "tolerance": 0.1,
                 "tolerance_type": "relative"
             },
-            "expected_answer": 0,
+            "expected_answers": 0,
             "points": 10
         }
         
@@ -333,4 +333,123 @@ class TestNumericMatchEvaluator:
         # Should handle division by zero gracefully
         result = evaluator.evaluate("0.05", 0)
         assert result["correct"] == True  # Within absolute tolerance
+    
+    def test_numeric_match_multiple_expected_answers_closest(self):
+        """Test that evaluator picks the closest expected answer from multiple values."""
+        task_config = {
+            "evaluation_method": "numeric_match",
+            "evaluation_params": {
+                "tolerance": 5,
+                "tolerance_type": "absolute"
+            },
+            "expected_answers": [50, 75, 100],
+            "points": 20
+        }
+        
+        evaluator = EvaluatorFactory.create_evaluator(task_config)
+        
+        # Test 1: Model output 52 should match closest (50)
+        result = evaluator.evaluate("52", [50, 75, 100])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 50.0
+        assert result["metadata"]["difference"] == 2.0
+        assert len(result["metadata"]["all_expected_values"]) == 3
+        assert "[closest of 3 expected values]" in result["explanation"]
+        
+        # Test 2: Model output 73 should match closest (75)
+        result = evaluator.evaluate("73", [50, 75, 100])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 75.0
+        assert result["metadata"]["difference"] == 2.0
+        
+        # Test 3: Model output 98 should match closest (100)
+        result = evaluator.evaluate("98", [50, 75, 100])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 100.0
+        assert result["metadata"]["difference"] == 2.0
+        
+        # Test 4: Model output 62 is closest to 50 (diff 12) but outside tolerance of 5
+        result = evaluator.evaluate("62", [50, 75, 100])
+        assert result["correct"] == False  # Outside tolerance
+        assert result["metadata"]["closest_expected"] == 50.0  # 50 is closest
+        assert result["metadata"]["difference"] == 12.0
+        
+        # Test 5: Model output 30 should be closest to 50 but outside tolerance
+        result = evaluator.evaluate("30", [50, 75, 100])
+        assert result["correct"] == False
+        assert result["metadata"]["closest_expected"] == 50.0
+        assert result["metadata"]["difference"] == 20.0
+        assert "[closest of 3 expected values]" in result["explanation"]
+    
+    def test_numeric_match_multiple_expected_answers_strings(self):
+        """Test multiple expected answers as strings with numeric extraction."""
+        task_config = {
+            "evaluation_method": "numeric_match",
+            "evaluation_params": {
+                "tolerance": 2,
+                "tolerance_type": "absolute"
+            },
+            "expected_answers": ["91", "91.0", "approximately 91", "about 91"],
+            "points": 15
+        }
+        
+        evaluator = EvaluatorFactory.create_evaluator(task_config)
+        
+        # All string answers should extract to 91.0
+        result = evaluator.evaluate("ANSWER: 92", ["91", "91.0", "approximately 91", "about 91"])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 91.0
+        assert result["metadata"]["difference"] == 1.0
+        # All extract to the same value (91.0)
+        assert all(v == 91.0 for v in result["metadata"]["all_expected_values"])
+        assert result["metadata"]["extracted_value"] == 92.0
+    
+    def test_numeric_match_multiple_expected_with_relative_tolerance(self):
+        """Test closest match with relative tolerance."""
+        task_config = {
+            "evaluation_method": "numeric_match",
+            "evaluation_params": {
+                "tolerance": 0.1,  # 10% tolerance
+                "tolerance_type": "relative"
+            },
+            "expected_answers": [100, 200, 300],
+            "points": 20
+        }
+        
+        evaluator = EvaluatorFactory.create_evaluator(task_config)
+        
+        # 105 is 5% away from 100 (closest), should pass
+        result = evaluator.evaluate("105", [100, 200, 300])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 100.0
+        
+        # 215 is 7.5% away from 200 (closest), should pass
+        result = evaluator.evaluate("215", [100, 200, 300])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 200.0
+        
+        # 150 is equidistant from 100 and 200 (both diff=50), min() picks first (100)
+        result = evaluator.evaluate("150", [100, 200, 300])
+        assert result["correct"] == False  # 50% is outside 10% tolerance
+        assert result["metadata"]["closest_expected"] == 100.0  # First of equidistant values
+    
+    def test_numeric_match_single_expected_answer_list(self):
+        """Test that single value in list works correctly."""
+        task_config = {
+            "evaluation_method": "numeric_match",
+            "evaluation_params": {
+                "tolerance": 2,
+                "tolerance_type": "absolute"
+            },
+            "expected_answers": [91],
+            "points": 15
+        }
+        
+        evaluator = EvaluatorFactory.create_evaluator(task_config)
+        
+        result = evaluator.evaluate("90", [91])
+        assert result["correct"] == True
+        assert result["metadata"]["closest_expected"] == 91.0
+        # Should not show "closest of N" message for single value
+        assert "[closest of" not in result["explanation"]
 
