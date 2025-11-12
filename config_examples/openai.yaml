@@ -1,0 +1,86 @@
+# OpenAI GPT-4 Vision Configuration
+# For vision models like GPT-4o, GPT-4-turbo, GPT-4-vision
+# Note: These models can process both images and text-based representations
+
+# Runner/Model Configuration
+runner:
+  type: openai
+  model_name: gpt-4o                     # Vision-capable model (gpt-4o, gpt-4-turbo, etc.)
+  api_key: ${OPENAI_API_KEY}             # Or set directly here
+  # base_url: https://api.openai.com/v1  # Optional: custom API endpoint
+  # organization: org-xxxxx              # Optional: organization ID
+  supports_vision: true                  # Vision-capable model
+  supports_thinking: false               # Set to true only for o1 models
+  temperature: 0.1                       # Low temperature for consistent answers
+  max_tokens: 1024                       # Maximum tokens to generate
+  timeout: 60                            # API timeout in seconds
+
+# System prompt
+system_prompt: |
+  You are a precise chart analysis assistant. You will be given a visualization chart and questions about it.
+  
+  CRITICAL OUTPUT RULES:
+  1. Provide ONLY the direct answer to the question - no explanations, no preamble
+  2. Do NOT include phrases like "The answer is", "Based on the chart", "According to", etc.
+  3. Do NOT provide reasoning or explanation unless explicitly asked
+
+# Benchmark Configuration
+benchmark:
+  # Chart types to test (empty = all)
+  chart_types: []
+  # chart_types:
+  #   - bar_chart
+  #   - scatter_plot
+  #   - line_chart
+  
+  # Input types to use for charts (empty = all available)
+  # Supported types: raster, svg, vegalite, vega, d3, ggplot2
+  # Note: Only 'raster' sends encoded images to the model, all others are text formats
+  input_types: [raster]
+  # input_types:
+  #   - raster     # Use PNG/JPG images (render.png)
+  #   - svg        # Use SVG files (render.svg)
+  #   - vegalite   # Use Vega-Lite specifications (spec.vegalite.json)
+  #   - vega       # Use Vega specifications (spec.vega.json)
+  #   - d3         # Use D3 code (code.d3.js)
+  #   - ggplot2    # Use ggplot2 code (code.ggplot2.r)
+  
+  # Difficulty levels to include
+  difficulty_levels:
+    - easy
+    - medium
+    - hard
+
+# Evaluation Configuration
+evaluation:
+  # Allow partial credit for tasks
+  allow_partial_credit: true
+  
+  # Verbose evaluation output
+  verbose: true
+
+# Output Configuration
+output:
+  # Results file path
+  results_file: results/benchmark_results.json
+  
+  # Save detailed task outputs
+  save_detailed: true
+  
+  # Save model raw responses
+  save_raw_responses: true
+  
+  # Create summary report
+  create_summary: false
+  
+  # Summary file path
+  summary_file: results/summary.txt
+
+# Advanced Options
+advanced:
+  # Random seed for reproducibility
+  random_seed: 42
+  
+  # Shuffle task order
+  shuffle_tasks: false
+
