@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+@theme {
+	--font-sans: 'Inter', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+	/* Custom color palette - Midnight Aurora theme */
+	--color-midnight-900: #0a0a0f;
+	--color-midnight-800: #12121a;
+	--color-midnight-700: #1a1a26;
+	--color-midnight-600: #252533;
+	--color-midnight-500: #32324a;
+
+	--color-aurora-cyan: #00d4ff;
+	--color-aurora-purple: #a855f7;
+	--color-aurora-pink: #ec4899;
+	--color-aurora-green: #10b981;
+	--color-aurora-amber: #f59e0b;
+
+	/* Glow effects */
+	--glow-cyan: 0 0 20px rgba(0, 212, 255, 0.3);
+	--glow-purple: 0 0 20px rgba(168, 85, 247, 0.3);
+	--glow-green: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--color-midnight-800);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--color-midnight-500);
+	border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-aurora-cyan);
+}
+
+/* Glass morphism utility */
+.glass {
+	background: rgba(18, 18, 26, 0.8);
+	backdrop-filter: blur(12px);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Gradient text */
+.gradient-text {
+	background: linear-gradient(135deg, var(--color-aurora-cyan), var(--color-aurora-purple));
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+/* Pulse animation */
+@keyframes pulse-glow {
+	0%,
+	100% {
+		box-shadow: var(--glow-cyan);
+	}
+	50% {
+		box-shadow:
+			var(--glow-cyan),
+			var(--glow-purple);
+	}
+}
+
+.animate-pulse-glow {
+	animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Shimmer effect for loading */
+@keyframes shimmer {
+	0% {
+		background-position: -200% 0;
+	}
+	100% {
+		background-position: 200% 0;
+	}
+}
+
+.animate-shimmer {
+	background: linear-gradient(
+		90deg,
+		var(--color-midnight-700) 25%,
+		var(--color-midnight-600) 50%,
+		var(--color-midnight-700) 75%
+	);
+	background-size: 200% 100%;
+	animation: shimmer 1.5s infinite;
+}
+
+/* Code block styling */
+pre,
+code {
+	font-family: var(--font-mono);
+}
+
+/* Smooth transitions */
+* {
+	transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+	transition-duration: 150ms;
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}

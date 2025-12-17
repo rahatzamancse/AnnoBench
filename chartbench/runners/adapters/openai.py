@@ -51,7 +51,8 @@ class OpenAIRunner(BaseRunner):
         if not self.supports_vision:
             self.supports_vision = any(vm in self.model_name.lower() for vm in vision_models)
         
-        self.timeout = config.get("timeout", 60)
+        # Default to 5 minutes timeout
+        self.timeout = config.get("timeout", 300)
         
     def is_available(self) -> bool:
         """

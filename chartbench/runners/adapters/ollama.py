@@ -39,7 +39,8 @@ class OllamaRunner(BaseRunner):
             self.supports_vision = any(keyword in self.model_name.lower() 
                                       for keyword in vision_keywords)
         
-        self.timeout = config.get("timeout", 120)
+        # Default to 10 minutes timeout for slow models
+        self.timeout = config.get("timeout", 600)
         
     def is_available(self) -> bool:
         """

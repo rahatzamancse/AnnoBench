@@ -1,0 +1,302 @@
+<script lang="ts">
+	import { Eye, EyeOff, Save, RefreshCw, Server, Key, Thermometer, Hash, Zap, Clock } from 'lucide-svelte';
+	import { llmConfigState } from '$lib/stores.svelte';
+
+	let showApiKey = $state(false);
+	let saved = $state(false);
+
+	const providers = [
+		{ value: 'openai', label: 'OpenAI', defaultModel: 'gpt-4o' },
+		{ value: 'ollama', label: 'Ollama', defaultModel: 'llama3.2-vision' }
+	];
+
+	const openaiModels = [
+		{ value: 'gpt-4o', label: 'GPT-4o', vision: true },
+		{ value: 'gpt-4o-mini', label: 'GPT-4o Mini', vision: true },
+		{ value: 'gpt-4-turbo', label: 'GPT-4 Turbo', vision: true },
+		{ value: 'gpt-4', label: 'GPT-4', vision: false },
+		{ value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo', vision: false }
+	];
+
+	const ollamaModels = [
+		{ value: 'llama3.2-vision', label: 'Llama 3.2 Vision', vision: true },
+		{ value: 'llava', label: 'LLaVA', vision: true },
+		{ value: 'llama3.2', label: 'Llama 3.2', vision: false },
+		{ value: 'mistral', label: 'Mistral', vision: false },
+		{ value: 'codellama', label: 'Code Llama', vision: false }
+	];
+
+	const currentModels = $derived(llmConfigState.provider === 'openai' ? openaiModels : ollamaModels);
+
+	function handleProviderChange(e: Event) {
+		const target = e.target as HTMLSelectElement;
+		llmConfigState.provider = target.value as 'openai' | 'ollama';
+
+		// Set default model for provider
+		const provider = providers.find((p) => p.value === target.value);
+		if (provider) {
+			llmConfigState.model_name = provider.defaultModel;
+		}
+
+		// Update vision support based on model
+		updateVisionSupport();
+	}
+
+	function handleModelChange(e: Event) {
+		const target = e.target as HTMLSelectElement;
+		llmConfigState.model_name = target.value;
+		updateVisionSupport();
+	}
+
+	function updateVisionSupport() {
+		const model = currentModels.find((m) => m.value === llmConfigState.model_name);
+		if (model) {
+			llmConfigState.supports_vision = model.vision;
+		}
+	}
+
+	function saveSettings() {
+		// Settings are already reactive, just show feedback
+		saved = true;
+		setTimeout(() => (saved = false), 2000);
+	}
+
+	function resetToDefaults() {
+		llmConfigState.provider = 'openai';
+		llmConfigState.model_name = 'gpt-4o';
+		llmConfigState.api_key = '';
+		llmConfigState.base_url = '';
+		llmConfigState.supports_vision = true;
+		llmConfigState.temperature = 0.1;
+		llmConfigState.max_tokens = 2048;
+		llmConfigState.timeout = 600;
+	}
+</script>
+
+<div class="mx-auto max-w-3xl space-y-8">
+	<!-- Header -->
+	<div>
+		<h1 class="text-2xl font-bold text-white">Settings</h1>
+		<p class="text-white/40">Configure your LLM provider and model settings</p>
+	</div>
+
+	<!-- Provider Section -->
+	<div class="glass rounded-xl p-6">
+		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+			<Server class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+			LLM Provider
+		</h2>
+
+		<div class="space-y-6">
+			<!-- Provider Select -->
+			<div>
+				<label for="provider" class="mb-2 block text-sm font-medium text-white/60">Provider</label>
+				<select
+					id="provider"
+					value={llmConfigState.provider}
+					onchange={handleProviderChange}
+					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+				>
+					{#each providers as provider}
+						<option value={provider.value}>{provider.label}</option>
+					{/each}
+				</select>
+			</div>
+
+			<!-- Model Select -->
+			<div>
+				<label for="model" class="mb-2 block text-sm font-medium text-white/60">Model</label>
+				<select
+					id="model"
+					value={llmConfigState.model_name}
+					onchange={handleModelChange}
+					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+				>
+					{#each currentModels as model}
+						<option value={model.value}>
+							{model.label}
+							{model.vision ? '(Vision)' : ''}
+						</option>
+					{/each}
+				</select>
+			</div>
+
+			<!-- Vision Support Indicator -->
+			<div class="flex items-center gap-3 rounded-lg bg-white/5 px-4 py-3">
+				<div
+					class="flex h-8 w-8 items-center justify-center rounded-lg {llmConfigState.supports_vision ? 'bg-green-500/20' : 'bg-red-500/20'}"
+				>
+					<Zap
+						class="h-4 w-4 {llmConfigState.supports_vision ? 'text-green-400' : 'text-red-400'}"
+					/>
+				</div>
+				<div>
+					<p class="text-sm font-medium text-white">Vision Support</p>
+					<p class="text-xs text-white/40">
+						{llmConfigState.supports_vision
+							? 'This model supports image inputs'
+							: 'This model does not support images'}
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Authentication Section -->
+	<div class="glass rounded-xl p-6">
+		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+			<Key class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+			Authentication
+		</h2>
+
+		<div class="space-y-6">
+			<!-- API Key -->
+			{#if llmConfigState.provider === 'openai'}
+				<div>
+					<label for="api_key" class="mb-2 block text-sm font-medium text-white/60">API Key</label>
+					<div class="relative">
+						<input
+							id="api_key"
+							type={showApiKey ? 'text' : 'password'}
+							bind:value={llmConfigState.api_key}
+							placeholder="sk-..."
+							class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 pr-12 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+						/>
+						<button
+							type="button"
+							onclick={() => (showApiKey = !showApiKey)}
+							class="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+						>
+							{#if showApiKey}
+								<EyeOff class="h-5 w-5" />
+							{:else}
+								<Eye class="h-5 w-5" />
+							{/if}
+						</button>
+					</div>
+					<p class="mt-2 text-xs text-white/30">
+						Get your API key from <a
+							href="https://platform.openai.com/api-keys"
+							target="_blank"
+							class="text-[var(--color-aurora-cyan)] hover:underline">OpenAI Dashboard</a
+						>
+					</p>
+				</div>
+			{/if}
+
+			<!-- Base URL -->
+			<div>
+				<label for="base_url" class="mb-2 block text-sm font-medium text-white/60">
+					Base URL
+					<span class="text-white/30">(optional)</span>
+				</label>
+				<input
+					id="base_url"
+					type="url"
+					bind:value={llmConfigState.base_url}
+					placeholder={llmConfigState.provider === 'ollama' ? 'http://localhost:11434' : 'https://api.openai.com/v1'}
+					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+				/>
+			</div>
+		</div>
+	</div>
+
+	<!-- Model Parameters Section -->
+	<div class="glass rounded-xl p-6">
+		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+			<Thermometer class="h-5 w-5 text-[var(--color-aurora-green)]" />
+			Model Parameters
+		</h2>
+
+		<div class="space-y-6">
+			<!-- Temperature -->
+			<div>
+				<div class="mb-2 flex items-center justify-between">
+					<label for="temperature" class="text-sm font-medium text-white/60">Temperature</label>
+					<span class="text-sm font-mono text-[var(--color-aurora-cyan)]">
+						{llmConfigState.temperature.toFixed(2)}
+					</span>
+				</div>
+				<input
+					id="temperature"
+					type="range"
+					min="0"
+					max="2"
+					step="0.1"
+					bind:value={llmConfigState.temperature}
+					class="w-full accent-[var(--color-aurora-cyan)]"
+				/>
+				<div class="mt-1 flex justify-between text-xs text-white/30">
+					<span>Deterministic</span>
+					<span>Creative</span>
+				</div>
+			</div>
+
+			<!-- Max Tokens -->
+			<div>
+				<label for="max_tokens" class="mb-2 block text-sm font-medium text-white/60">
+					Max Tokens
+				</label>
+				<div class="relative">
+					<Hash class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+					<input
+						id="max_tokens"
+						type="number"
+						min="100"
+						max="128000"
+						step="100"
+						bind:value={llmConfigState.max_tokens}
+						class="w-full rounded-lg border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					/>
+				</div>
+			</div>
+
+			<!-- Timeout -->
+			<div>
+				<label for="timeout" class="mb-2 block text-sm font-medium text-white/60">
+					Request Timeout (seconds)
+				</label>
+				<div class="relative">
+					<Clock class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+					<input
+						id="timeout"
+						type="number"
+						min="60"
+						max="3600"
+						step="60"
+						bind:value={llmConfigState.timeout}
+						class="w-full rounded-lg border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					/>
+				</div>
+				<p class="mt-2 text-xs text-white/30">
+					Increase this for slow models (local LLMs). Default: 600s (10 min)
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Actions -->
+	<div class="flex items-center justify-between">
+		<button
+			onclick={resetToDefaults}
+			class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+		>
+			<RefreshCw class="h-4 w-4" />
+			Reset to Defaults
+		</button>
+		<button
+			onclick={saveSettings}
+			class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2.5 text-sm font-medium text-white transition-all hover:scale-105"
+		>
+			<Save class="h-4 w-4" />
+			{saved ? 'Saved!' : 'Save Settings'}
+		</button>
+	</div>
+
+	<!-- Current Config Display -->
+	<div class="glass rounded-xl p-6">
+		<h2 class="mb-4 text-sm font-medium text-white/40">Current Configuration</h2>
+		<pre class="overflow-auto rounded-lg bg-black/20 p-4 text-sm"><code class="text-white/60">{JSON.stringify(llmConfigState, null, 2)}</code></pre>
+	</div>
+</div>
+

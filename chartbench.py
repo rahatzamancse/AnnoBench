@@ -213,6 +213,7 @@ class ChartBench:
         """
         # Prepare prompt
         prompt = task.get("prompt", "")
+        task_type = task.get("task_type", "qa")  # Default to Q&A task
         
         # Get available chart inputs based on configured input types
         chart_inputs = self.get_chart_inputs(chart_metadata["chart_dir"])
@@ -220,6 +221,7 @@ class ChartBench:
         # Determine what to pass to the model
         image_path = None
         text_inputs = []
+        original_content = None  # For annotation tasks, store original for diff
         
         # Check if we have inputs available
         if not chart_inputs:
@@ -235,6 +237,9 @@ class ChartBench:
                     f"Either use a vision-capable model or exclude 'raster' from input_types."
                 )
             image_path = chart_inputs["raster"][0]["path"]
+            # Store for annotation evaluation
+            if task_type == "annotation":
+                original_content = image_path
         
         # Handle text-based inputs (svg, vegalite, vega, d3, ggplot2)
         for input_type in ["svg", "vegalite", "vega", "d3", "ggplot2"]:
@@ -247,17 +252,33 @@ class ChartBench:
                                 "type": input_type,
                                 "content": content
                             })
+                            # Store first text input as original for annotation diff
+                            if task_type == "annotation" and original_content is None:
+                                original_content = content
                     except Exception as e:
                         print(f"Warning: Could not read {input_type} file: {e}")
         
         # Generate response
         try:
-            response = runner.generate(
-                prompt=prompt,
-                image_path=image_path,
-                text_inputs=text_inputs,
-                system_prompt=self.config.get("system_prompt")
-            )
+            # Use annotation-specific prompt formatting for annotation tasks
+            if task_type == "annotation":
+                output_format = task.get("output_format")
+                formatted_prompt = runner.format_annotation_prompt(
+                    prompt, text_inputs, output_format
+                )
+                response = runner.generate(
+                    prompt=formatted_prompt,
+                    image_path=image_path,
+                    text_inputs=None,  # Already included in formatted prompt
+                    system_prompt=self.config.get("system_prompt")
+                )
+            else:
+                response = runner.generate(
+                    prompt=prompt,
+                    image_path=image_path,
+                    text_inputs=text_inputs,
+                    system_prompt=self.config.get("system_prompt")
+                )
             
             model_output = response["response"]
             metadata = response["metadata"]
@@ -273,6 +294,7 @@ class ChartBench:
                 "text_input_types": [t["type"] for t in text_inputs],
                 "inputs_used": inputs_used
             }
+            metadata["task_type"] = task_type
             
         except Exception as e:
             print(f"Error generating response: {e}")
@@ -283,8 +305,14 @@ class ChartBench:
         # Evaluate response
         try:
             evaluator = EvaluatorFactory.create_evaluator(task)
-            expected_answers = task.get("expected_answers")
-            evaluation = evaluator.evaluate(model_output, expected_answers)
+            
+            # For annotation tasks, pass original content for diff-based evaluation
+            if task_type == "annotation":
+                # Pass original content as expected_answers for diff comparison
+                evaluation = evaluator.evaluate(model_output, original_content)
+            else:
+                expected_answers = task.get("expected_answers")
+                evaluation = evaluator.evaluate(model_output, expected_answers)
             
             # Apply allow_partial_credit setting
             if not self.evaluation_config.get("allow_partial_credit", True):
@@ -307,9 +335,11 @@ class ChartBench:
         # Build result
         result = {
             "task_id": task.get("task_id"),
+            "task_type": task_type,
             "prompt": prompt,
             "model_output": model_output,
-            "expected_answers": task.get("expected_answers"),
+            "expected_answers": task.get("expected_answers") if task_type != "annotation" else None,
+            "expected_annotations": task.get("expected_annotations") if task_type == "annotation" else None,
             "evaluation": evaluation,
             "metadata": metadata
         }
