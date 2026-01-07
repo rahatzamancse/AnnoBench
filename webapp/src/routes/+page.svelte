@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight } from 'lucide-svelte';
-	import { chartsState, loadCharts, benchmarkState, loadSavedResults } from '$lib/stores.svelte';
+	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock } from 'lucide-svelte';
+	import { chartsState, loadCharts, runsState, loadRunsList, loadRun } from '$lib/stores.svelte';
 	import { API_BASE } from '$lib/utils';
 
 	let totalTasks = $state(0);
@@ -10,11 +10,7 @@
 
 	onMount(async () => {
 		await loadCharts();
-		
-		// Load saved benchmark results if no results currently in state
-		if (benchmarkState.results.length === 0) {
-			await loadSavedResults();
-		}
+		await loadRunsList();
 
 		// Load task counts
 		try {
@@ -29,6 +25,22 @@
 			console.error('Failed to load tasks:', e);
 		}
 	});
+
+	function formatTimestamp(timestamp: string): string {
+		try {
+			const date = new Date(timestamp);
+			return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+		} catch {
+			return timestamp;
+		}
+	}
+
+	function formatSeconds(seconds: number): string {
+		if (seconds < 60) return `${seconds.toFixed(0)}s`;
+		const minutes = Math.floor(seconds / 60);
+		const secs = seconds % 60;
+		return `${minutes}m ${secs.toFixed(0)}s`;
+	}
 
 	const stats = $derived([
 		{
@@ -121,80 +133,65 @@
 		{/each}
 	</div>
 
-	<!-- Recent Results Section -->
-	{#if benchmarkState.results.length > 0}
+	<!-- Recent Benchmark Runs -->
+	{#if runsState.runs.length > 0}
 		<div class="glass rounded-xl p-6">
-			<h2 class="mb-4 text-xl font-semibold text-white">Recent Benchmark Results</h2>
+			<div class="flex items-center justify-between mb-4">
+				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+					<History class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+					Recent Benchmark Runs
+				</h2>
+				<a href="/benchmark" class="text-sm text-[var(--color-aurora-cyan)] hover:underline">
+					View all →
+				</a>
+			</div>
 			<div class="space-y-3">
-				{#each benchmarkState.results.slice(-5) as result}
-					<div
-						class="flex items-center justify-between rounded-lg bg-white/5 p-4 transition-colors hover:bg-white/10"
+				{#each runsState.runs.slice(0, 5) as run}
+					<a
+						href="/benchmark"
+						onclick={(e) => { e.preventDefault(); loadRun(run.run_id); window.location.href = '/benchmark'; }}
+						class="flex items-center justify-between rounded-lg bg-white/5 p-4 transition-colors hover:bg-white/10 cursor-pointer"
 					>
 						<div class="flex items-center gap-4">
 							<div
-								class="h-10 w-10 rounded-lg flex items-center justify-center"
-								style="background: {result.task_type === 'annotation' ? 'var(--color-aurora-purple)' : 'var(--color-aurora-cyan)'}20"
+								class="h-12 w-12 rounded-lg flex items-center justify-center"
+								style="background: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}20"
 							>
-								{#if result.task_type === 'annotation'}
-									<Sparkles class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-								{:else}
-									<FileQuestionMark class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
-								{/if}
+								<span
+									class="text-lg font-bold"
+									style="color: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}"
+								>
+									{(run.accuracy * 100).toFixed(0)}%
+								</span>
 							</div>
 							<div>
-								<p class="font-medium text-white">{result.task_id}</p>
-								<p class="text-sm text-white/40">{result.chart_id}</p>
+								<p class="font-medium text-white">{run.model_name}</p>
+								<div class="flex items-center gap-3 text-sm text-white/40">
+									<span>{formatTimestamp(run.timestamp)}</span>
+									<span>•</span>
+									<span>{run.total_tasks} tasks</span>
+									<span>•</span>
+									<span class="flex items-center gap-1">
+										<Clock class="h-3 w-3" />
+										{formatSeconds(run.duration_seconds)}
+									</span>
+								</div>
 							</div>
 						</div>
 						<div class="flex items-center gap-4">
-							<span
-								class="rounded-full px-3 py-1 text-sm font-medium {result.status === 'completed' && result.evaluation?.correct ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}"
-							>
-								{result.status === 'completed' ? (result.evaluation?.correct ? 'Correct' : 'Incorrect') : result.status}
-							</span>
-							{#if result.evaluation?.score !== undefined}
-								<span class="text-sm text-white/60">
-									{Number(result.evaluation.score).toFixed(1)}/{result.evaluation.max_score}
-								</span>
-							{/if}
+							<div class="text-right">
+								<p class="text-sm text-white/60">
+									{run.total_correct}/{run.total_tasks} correct
+								</p>
+								<p class="text-xs text-white/40">
+									{run.score_percentage.toFixed(1)}% score
+								</p>
+							</div>
+							<ArrowRight class="h-5 w-5 text-white/30" />
 						</div>
-					</div>
+					</a>
 				{/each}
 			</div>
 		</div>
 	{/if}
-
-	<!-- Quick Start Guide -->
-	<div class="glass rounded-xl p-6">
-		<h2 class="mb-4 text-xl font-semibold text-white">Quick Start Guide</h2>
-		<div class="grid gap-4 md:grid-cols-3">
-			<div class="rounded-lg bg-white/5 p-4">
-				<div class="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)]">
-					1
-				</div>
-				<h3 class="mb-1 font-medium text-white">Explore Charts</h3>
-				<p class="text-sm text-white/40">
-					Browse the dataset charts and see their different implementations (specs, code, images).
-				</p>
-			</div>
-			<div class="rounded-lg bg-white/5 p-4">
-				<div class="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20 text-[var(--color-aurora-purple)]">
-					2
-				</div>
-				<h3 class="mb-1 font-medium text-white">Configure LLM</h3>
-				<p class="text-sm text-white/40">
-					Set up your OpenAI or Ollama model with API keys and parameters.
-				</p>
-			</div>
-			<div class="rounded-lg bg-white/5 p-4">
-				<div class="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-aurora-green)]/20 text-[var(--color-aurora-green)]">
-					3
-				</div>
-				<h3 class="mb-1 font-medium text-white">Run Benchmark</h3>
-				<p class="text-sm text-white/40">
-					Execute benchmarks and watch results stream in with live visualizations.
-				</p>
-			</div>
-		</div>
-	</div>
 </div>

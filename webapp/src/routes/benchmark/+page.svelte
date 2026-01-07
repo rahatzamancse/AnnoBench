@@ -24,30 +24,41 @@
 		ChevronUp,
 		AlertTriangle,
 		CheckCircle2,
-		XCircle
+		XCircle,
+		History,
+		Trash2,
+		Download
 	} from 'lucide-svelte';
 	import {
 		benchmarkState,
 		llmConfigState,
 		chartsState,
+		runsState,
 		loadCharts,
 		loadTasksForCharts,
 		runBenchmark,
 		resetBenchmark,
+		loadRunsList,
+		loadRun,
+		deleteRun,
 		type TaskResult,
 		type ProcessingStep,
-		type TaskInfo
+		type TaskInfo,
+		type RunSummary
 	} from '$lib/stores.svelte';
 	import { API_BASE, getDifficultyColor } from '$lib/utils';
 
 	let selectedCharts = $state<string[]>([]);
 	let selectedTasks = $state<Record<string, string[]>>({});
-	let expandedChartTasks = $state<Set<string>>(new Set());
+	let expandedChartTasks = $state<Record<string, boolean>>({});
 	let inputTypes = $state<string[]>(['vegalite']);
 	let showConfig = $state(false);
+	let showHistory = $state(false);
 	let expandedResult = $state<string | null>(null);
 	let expandedSteps = $state<Set<string>>(new Set());
 	let expandedStepImages = $state<Set<string>>(new Set());
+	let deletingRunId = $state<string | null>(null);
+	let loadingRunId = $state<string | null>(null);
 
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 
@@ -114,6 +125,23 @@
 		return `${(ms / 1000).toFixed(2)}s`;
 	}
 
+	function formatSeconds(seconds: number | null | undefined): string {
+		if (seconds === null || seconds === undefined) return '-';
+		if (seconds < 60) return `${seconds.toFixed(1)}s`;
+		const minutes = Math.floor(seconds / 60);
+		const secs = seconds % 60;
+		return `${minutes}m ${secs.toFixed(0)}s`;
+	}
+
+	function formatTimestamp(timestamp: string): string {
+		try {
+			const date = new Date(timestamp);
+			return date.toLocaleString();
+		} catch {
+			return timestamp;
+		}
+	}
+
 	function formatDataValue(value: unknown): string {
 		if (value === null || value === undefined) return 'null';
 		if (typeof value === 'object') {
@@ -122,8 +150,93 @@
 		return String(value);
 	}
 
+	/**
+	 * Check if a task is an image annotation task (expects image output)
+	 */
+	function isImageAnnotationTask(result: TaskResult): boolean {
+		return result.task_type === 'annotation' && result.task_id.endsWith('_image');
+	}
+
+	/**
+	 * Get the annotated image URL from processing steps.
+	 * Returns the URL for the annotated image if available.
+	 */
+	function getAnnotatedImageUrl(result: TaskResult): string | null {
+		if (!result.processing_steps) return null;
+		
+		// Find the image_loading step which has the annotated image
+		const imageLoadingStep = result.processing_steps.find(step => step.name === 'image_loading');
+		if (!imageLoadingStep?.images?.annotated) return null;
+		
+		const imagePath = imageLoadingStep.images.annotated;
+		
+		// Check if it's already base64 data
+		if (imagePath.startsWith('data:') || imagePath.length > 500) {
+			// It's base64 data
+			return imagePath.startsWith('data:') ? imagePath : `data:image/png;base64,${imagePath}`;
+		}
+		
+		// It's a file path - construct API URL
+		if (benchmarkState.runId) {
+			return `${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/images/${imagePath}`;
+		}
+		
+		return null;
+	}
+
+	/**
+	 * Get image URL from a processing step image (handles both base64 and file paths)
+	 */
+	function getStepImageUrl(imagePath: string): string {
+		// Check if it's already base64 data
+		if (imagePath.startsWith('data:') || imagePath.length > 500) {
+			return imagePath.startsWith('data:') ? imagePath : `data:image/png;base64,${imagePath}`;
+		}
+		
+		// It's a file path - construct API URL
+		if (benchmarkState.runId) {
+			return `${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/images/${imagePath}`;
+		}
+		
+		// Fallback to base64 assumption
+		return `data:image/png;base64,${imagePath}`;
+	}
+
+	/**
+	 * Get the input format for a task result (e.g., "image", "vegalite", etc.)
+	 */
+	function getInputFormat(result: TaskResult): string {
+		if (result.inputs_used && result.inputs_used.length > 0) {
+			return result.inputs_used.join(', ');
+		}
+		return 'unknown';
+	}
+
+	/**
+	 * Get the output format for a task result
+	 */
+	function getOutputFormat(result: TaskResult): string {
+		if (result.task_type === 'qa') {
+			return 'text';
+		}
+		// Annotation tasks
+		if (result.task_id.endsWith('_image')) {
+			return 'image';
+		}
+		// For other annotation tasks, output format matches the input format
+		if (result.inputs_used && result.inputs_used.length > 0) {
+			// Filter out 'image' as output is typically the code format
+			const codeFormats = result.inputs_used.filter(f => f !== 'image');
+			if (codeFormats.length > 0) {
+				return codeFormats[0];
+			}
+		}
+		return 'json';
+	}
+
 	onMount(async () => {
 		await loadCharts();
+		await loadRunsList();
 
 		// Check for pre-selected chart from URL
 		const chartParam = page.url.searchParams.get('chart');
@@ -147,13 +260,10 @@
 	}
 
 	function toggleChartTasksExpanded(chartId: string) {
-		const newSet = new Set(expandedChartTasks);
-		if (newSet.has(chartId)) {
-			newSet.delete(chartId);
-		} else {
-			newSet.add(chartId);
-		}
-		expandedChartTasks = newSet;
+		expandedChartTasks = {
+			...expandedChartTasks,
+			[chartId]: !expandedChartTasks[chartId]
+		};
 	}
 
 	function toggleTask(chartId: string, taskId: string) {
@@ -202,7 +312,7 @@
 	function clearSelection() {
 		selectedCharts = [];
 		selectedTasks = {};
-		expandedChartTasks = new Set();
+		expandedChartTasks = {};
 	}
 
 	function getSelectedTaskIds(): string[] | undefined {
@@ -210,10 +320,48 @@
 		return allSelectedTasks.length > 0 ? allSelectedTasks : undefined;
 	}
 
+	// Helper functions to access reactive state - needed because {@const} doesn't re-evaluate
+	function getChartTasks(chartId: string): TaskInfo[] {
+		return chartsState.tasksByChart[chartId] || [];
+	}
+
+	function getSelectedChartTasks(chartId: string): string[] {
+		return selectedTasks[chartId] || [];
+	}
+
+	function isChartTasksExpanded(chartId: string): boolean {
+		return expandedChartTasks[chartId] === true;
+	}
+
+	function isTaskSelectedForChart(chartId: string, taskId: string): boolean {
+		return (selectedTasks[chartId] || []).includes(taskId);
+	}
+
 	async function startBenchmark() {
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
 		await runBenchmark(chartIds, taskIds, inputTypes);
+	}
+
+	async function handleLoadRun(runId: string) {
+		loadingRunId = runId;
+		try {
+			await loadRun(runId);
+			showHistory = false;
+		} finally {
+			loadingRunId = null;
+		}
+	}
+
+	async function handleDeleteRun(runId: string) {
+		if (!confirm(`Delete run "${runId}"? This cannot be undone.`)) return;
+		
+		deletingRunId = runId;
+		try {
+			await deleteRun(runId);
+		} finally {
+			deletingRunId = null;
+		}
 	}
 
 	function getResultIcon(result: TaskResult) {
@@ -242,6 +390,20 @@
 		</div>
 
 		<div class="flex items-center gap-3">
+			<!-- History Button -->
+			<button
+				onclick={() => (showHistory = !showHistory)}
+				class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+			>
+				<History class="h-4 w-4" />
+				History
+				{#if runsState.runs.length > 0}
+					<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
+						{runsState.runs.length}
+					</span>
+				{/if}
+			</button>
+
 			{#if benchmarkState.status === 'idle' || benchmarkState.status === 'complete' || benchmarkState.status === 'error'}
 				<button
 					onclick={() => (showConfig = !showConfig)}
@@ -277,8 +439,7 @@
 				{/if}
 				<button
 					onclick={startBenchmark}
-					disabled={!llmConfigState.api_key && llmConfigState.provider === 'openai'}
-					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2 text-sm font-medium text-white transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2 text-sm font-medium text-white transition-all hover:scale-105"
 				>
 					<Play class="h-4 w-4" />
 					Run Benchmark
@@ -286,6 +447,102 @@
 			{/if}
 		</div>
 	</div>
+
+	<!-- History Panel -->
+	{#if showHistory}
+		<div class="glass rounded-xl p-6">
+			<div class="flex items-center justify-between mb-4">
+				<h3 class="text-lg font-semibold text-white flex items-center gap-2">
+					<History class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+					Benchmark History
+				</h3>
+				<button
+					onclick={() => loadRunsList()}
+					class="text-xs text-white/40 hover:text-white"
+				>
+					Refresh
+				</button>
+			</div>
+
+			{#if runsState.loading}
+				<div class="flex items-center justify-center py-8">
+					<Loader2 class="h-6 w-6 animate-spin text-white/40" />
+				</div>
+			{:else if runsState.runs.length === 0}
+				<div class="text-center py-8 text-white/40">
+					<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
+					<p>No benchmark runs yet</p>
+					<p class="text-sm mt-1">Run a benchmark to see it here</p>
+				</div>
+			{:else}
+				<div class="space-y-2 max-h-96 overflow-y-auto">
+					{#each runsState.runs as run}
+						{@const isCurrentRun = benchmarkState.runId === run.run_id}
+						<div
+							class="flex items-center justify-between rounded-lg p-4 transition-all
+								{isCurrentRun ? 'bg-[var(--color-aurora-cyan)]/10 border border-[var(--color-aurora-cyan)]/30' : 'bg-white/5 hover:bg-white/10'}"
+						>
+							<div class="flex items-center gap-4 min-w-0 flex-1">
+								<div
+									class="flex h-10 w-10 items-center justify-center rounded-lg flex-shrink-0"
+									style="background: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}20"
+								>
+									<span
+										class="text-sm font-bold"
+										style="color: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}"
+									>
+										{(run.accuracy * 100).toFixed(0)}%
+									</span>
+								</div>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-center gap-2">
+										<p class="font-medium text-white truncate">{run.model_name}</p>
+										{#if isCurrentRun}
+											<span class="text-xs bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)] px-2 py-0.5 rounded-full">
+												Current
+											</span>
+										{/if}
+									</div>
+									<div class="flex items-center gap-3 text-xs text-white/40 mt-0.5">
+										<span>{formatTimestamp(run.timestamp)}</span>
+										<span>•</span>
+										<span>{run.total_tasks} tasks</span>
+										<span>•</span>
+										<span>{formatSeconds(run.duration_seconds)}</span>
+									</div>
+								</div>
+							</div>
+							<div class="flex items-center gap-2 flex-shrink-0">
+								<button
+									onclick={() => handleLoadRun(run.run_id)}
+									disabled={loadingRunId === run.run_id}
+									class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-50"
+								>
+									{#if loadingRunId === run.run_id}
+										<Loader2 class="h-3 w-3 animate-spin" />
+									{:else}
+										<Download class="h-3 w-3" />
+									{/if}
+									Load
+								</button>
+								<button
+									onclick={() => handleDeleteRun(run.run_id)}
+									disabled={deletingRunId === run.run_id}
+									class="inline-flex items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/20 disabled:opacity-50"
+								>
+									{#if deletingRunId === run.run_id}
+										<Loader2 class="h-3 w-3 animate-spin" />
+									{:else}
+										<Trash2 class="h-3 w-3" />
+									{/if}
+								</button>
+							</div>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	{/if}
 
 	<!-- Configuration Panel -->
 	{#if showConfig}
@@ -365,10 +622,7 @@
 						</span>
 					</div>
 					<div class="space-y-3">
-						{#each selectedCharts as chartId}
-							{@const chartTasks = chartsState.tasksByChart[chartId] || []}
-							{@const selectedChartTasks = selectedTasks[chartId] || []}
-							{@const isExpanded = expandedChartTasks.has(chartId)}
+						{#each selectedCharts as chartId (chartId)}
 							<div class="rounded-lg border border-white/10 bg-white/5 overflow-hidden">
 								<!-- Chart Header -->
 								<button
@@ -379,15 +633,15 @@
 										<ChartColumn class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 										<span class="text-sm font-medium text-white">{chartId}</span>
 										<span class="text-xs text-white/40">
-											{chartTasks.length} tasks
-											{#if selectedChartTasks.length > 0}
-												• <span class="text-[var(--color-aurora-cyan)]">{selectedChartTasks.length} selected</span>
+											{getChartTasks(chartId).length} tasks
+											{#if getSelectedChartTasks(chartId).length > 0}
+												• <span class="text-[var(--color-aurora-cyan)]">{getSelectedChartTasks(chartId).length} selected</span>
 											{/if}
 										</span>
 									</div>
 									{#if chartsState.tasksLoading}
 										<Loader2 class="h-4 w-4 animate-spin text-white/40" />
-									{:else if isExpanded}
+									{:else if isChartTasksExpanded(chartId)}
 										<ChevronDown class="h-4 w-4 text-white/40" />
 									{:else}
 										<ChevronRight class="h-4 w-4 text-white/40" />
@@ -395,7 +649,7 @@
 								</button>
 
 								<!-- Task List (Expanded) -->
-								{#if isExpanded && chartTasks.length > 0}
+								{#if isChartTasksExpanded(chartId) && getChartTasks(chartId).length > 0}
 									<div class="border-t border-white/10 p-3 space-y-2">
 										<div class="flex items-center justify-end gap-2 mb-2">
 											<button
@@ -413,12 +667,11 @@
 											</button>
 										</div>
 										<div class="grid gap-2 md:grid-cols-2">
-											{#each chartTasks as task}
-												{@const isTaskSelected = selectedChartTasks.includes(task.task_id)}
+											{#each getChartTasks(chartId) as task (task.task_id)}
 												<button
 													onclick={() => toggleTask(chartId, task.task_id)}
 													class="flex items-center gap-2 rounded-lg border p-2 text-left transition-all
-														{isTaskSelected
+														{isTaskSelectedForChart(chartId, task.task_id)
 															? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10'
 															: 'border-white/10 bg-white/5 hover:bg-white/10'}"
 												>
@@ -437,14 +690,14 @@
 													>
 														{task.difficulty}
 													</span>
-													{#if isTaskSelected}
+													{#if isTaskSelectedForChart(chartId, task.task_id)}
 														<Check class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-purple)]" />
 													{/if}
 												</button>
 											{/each}
 										</div>
 									</div>
-								{:else if isExpanded && !chartsState.tasksLoading}
+								{:else if isChartTasksExpanded(chartId) && !chartsState.tasksLoading}
 									<div class="border-t border-white/10 p-3 text-center text-sm text-white/40">
 										No tasks found
 									</div>
@@ -495,12 +748,25 @@
 					{:else if benchmarkState.status === 'complete'}
 						<Check class="h-5 w-5 text-[var(--color-aurora-green)]" />
 						<span class="font-medium text-white">Benchmark Complete</span>
+						{#if benchmarkState.runId}
+							<span class="text-xs text-white/40 ml-2">
+								Run: {benchmarkState.runId}
+							</span>
+						{/if}
 					{:else if benchmarkState.status === 'error'}
 						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
 						<span class="font-medium text-white">Error</span>
 					{/if}
 				</div>
-				<span class="text-sm text-white/40">{progressPercentage}%</span>
+				<div class="flex items-center gap-4">
+					{#if benchmarkState.durationSeconds}
+						<span class="text-sm text-white/40 flex items-center gap-1">
+							<Clock class="h-4 w-4" />
+							{formatSeconds(benchmarkState.durationSeconds)}
+						</span>
+					{/if}
+					<span class="text-sm text-white/40">{progressPercentage}%</span>
+				</div>
 			</div>
 
 			<!-- Progress Bar -->
@@ -592,11 +858,27 @@
 											<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 										{/if}
 									</div>
-									<p class="text-sm text-white/40">{result.chart_id}</p>
+									<div class="flex items-center gap-2 mt-0.5">
+										<span class="text-sm text-white/40">{result.chart_id}</span>
+										<span class="text-white/20">•</span>
+										<span class="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
+											<span class="text-white/30">in:</span>
+											<span class="text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
+										</span>
+										<span class="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
+											<span class="text-white/30">out:</span>
+											<span class="text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
+										</span>
+									</div>
 								</div>
 							</div>
 							<div class="flex items-center gap-4">
-								{#if result.evaluation?.score !== undefined}
+								{#if result.duration_seconds}
+									<span class="text-xs text-white/40">
+										{result.duration_seconds.toFixed(1)}s
+									</span>
+								{/if}
+								{#if typeof result.evaluation?.score === 'number'}
 									<span class="text-sm text-white/60">
 										{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
 									</span>
@@ -628,7 +910,43 @@
 								<!-- Model Output -->
 								<div>
 									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
-									<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
+									
+									{#if isImageAnnotationTask(result)}
+										{@const annotatedImageUrl = getAnnotatedImageUrl(result)}
+										{#if annotatedImageUrl}
+											<!-- Show the rendered annotated image prominently for image tasks -->
+											<div class="mb-4">
+												<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/5 p-4">
+													<div class="flex items-center gap-2 mb-3">
+														<Image class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+														<span class="text-sm font-medium text-[var(--color-aurora-purple)]">Rendered Annotated Image</span>
+													</div>
+													<div class="rounded-lg overflow-hidden bg-black/20 p-2">
+														<img
+															src={annotatedImageUrl}
+															alt="Annotated chart output"
+															class="w-full h-auto max-h-96 object-contain rounded"
+														/>
+													</div>
+												</div>
+											</div>
+											
+											<!-- Show raw output in collapsible section -->
+											<details class="group">
+												<summary class="cursor-pointer text-xs text-white/40 hover:text-white/60 flex items-center gap-1">
+													<ChevronRight class="h-3 w-3 group-open:rotate-90 transition-transform" />
+													Show raw model output (annotation instructions)
+												</summary>
+												<pre class="mt-2 max-h-48 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
+											</details>
+										{:else}
+											<!-- No annotated image available, show raw output -->
+											<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
+										{/if}
+									{:else}
+										<!-- Regular text output for non-image tasks -->
+										<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
+									{/if}
 								</div>
 
 								<!-- Processing Steps (for annotation tasks) -->
@@ -729,7 +1047,7 @@
 																					{#if isImageExpanded}
 																						<div class="p-2 bg-black/30">
 																							<img
-																								src="data:image/png;base64,{imageData}"
+																								src={getStepImageUrl(imageData)}
 																								alt={imageKey}
 																								class="w-full h-auto rounded"
 																							/>
@@ -793,13 +1111,17 @@
 			<p class="mb-6 text-white/40">
 				Configure your settings and click "Run Benchmark" to start evaluating LLM capabilities.
 			</p>
+			{#if runsState.runs.length > 0}
+				<p class="text-sm text-white/40 mb-4">
+					Or load a previous run from the <button onclick={() => showHistory = true} class="text-[var(--color-aurora-cyan)] hover:underline">History</button>.
+				</p>
+			{/if}
 			{#if !llmConfigState.api_key && llmConfigState.provider === 'openai'}
-				<div class="inline-flex items-center gap-2 rounded-lg bg-amber-500/10 px-4 py-2 text-sm text-amber-400">
+				<div class="inline-flex items-center gap-2 rounded-lg bg-[var(--color-aurora-cyan)]/10 px-4 py-2 text-sm text-[var(--color-aurora-cyan)]">
 					<CircleAlert class="h-4 w-4" />
-					Please configure your API key in <a href="/settings" class="underline">Settings</a>
+					Using OPENAI_API_KEY from environment, or <a href="/settings" class="underline">set one in Settings</a>
 				</div>
 			{/if}
 		</div>
 	{/if}
 </div>
-

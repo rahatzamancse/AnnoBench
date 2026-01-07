@@ -8,10 +8,10 @@ import asyncio
 import json
 import os
 import traceback
-from pathlib import Path
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -20,13 +20,21 @@ from sse_starlette.sse import EventSourceResponse
 # Import ChartBench components
 from chartbench.evaluators import EvaluatorFactory
 from chartbench.runners import RunnerFactory
-from chartbench.evaluators.annotation.annotation_renderer import (
-    render_annotations_from_text,
-    extract_annotations_json,
+from chartbench.dataset_manager import (
+    DatasetManager,
+    ChartNotFoundError,
 )
+from chartbench.result_manager import (
+    ResultManager,
+    BenchmarkRun,
+    ChartResult,
+    TaskResult as TaskResultData,
+    RunNotFoundError,
+)
+from chartbench.task_executor import TaskExecutor, TaskExecutorConfig
 from chartbench.evaluators.annotation.diff_processor import sanitize_for_json
-import chartbench.runners.adapters.ollama
-import chartbench.runners.adapters.openai
+import chartbench.runners.adapters.ollama  # noqa: F401
+import chartbench.runners.adapters.openai  # noqa: F401
 
 app = FastAPI(
     title="ChartBench API",
@@ -43,24 +51,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Paths
-DATASETS_DIR = Path(__file__).parent / "datasets"
-CHARTS_DIR = DATASETS_DIR / "charts"
-TASKS_DIR = DATASETS_DIR / "tasks"
-
-# Input type file mappings
-INPUT_TYPE_FILES = {
-    "raster": ["render.png", "render.jpg", "render.jpeg"],
-    "svg": ["render.svg", "vector.svg"],
-    "vegalite": ["spec.vegalite.json", "vegalite.json"],
-    "vega": ["spec.vega.json", "vega.json"],
-    "d3": ["code.d3.js", "d3.js", "code.d3.ts", "d3.ts"],
-    "ggplot2": ["ggplot2.r", "ggplot2.R", "code.ggplot2.r", "code.R", "code.r", "code.ggplot2.R"],
-}
+# Initialize managers
+dataset = DatasetManager()
+result_manager = ResultManager()
 
 
-# Pydantic models
-class ChartInfo(BaseModel):
+# Pydantic models for API responses
+class ChartInfoResponse(BaseModel):
     chart_id: str
     chart_type: str
     description: str
@@ -69,7 +66,7 @@ class ChartInfo(BaseModel):
     metadata: Dict[str, Any]
 
 
-class TaskInfo(BaseModel):
+class TaskInfoResponse(BaseModel):
     task_id: str
     task_type: str
     difficulty: str
@@ -77,6 +74,7 @@ class TaskInfo(BaseModel):
     prompt: str
     evaluation_method: str
     points: int
+    output_format: Optional[str] = None
     expected_annotations: Optional[Dict[str, Any]] = None
     expected_answers: Optional[List[str]] = None
 
@@ -130,97 +128,59 @@ async def root():
     return {"message": "ChartBench API", "version": "1.0.0"}
 
 
-@app.get("/charts", response_model=List[ChartInfo])
+@app.get("/charts", response_model=List[ChartInfoResponse])
 async def get_charts():
     """Get all available charts."""
-    charts = []
-    
-    if not CHARTS_DIR.exists():
-        return charts
-    
-    for chart_dir in sorted(CHARTS_DIR.iterdir()):
-        if not chart_dir.is_dir():
-            continue
-        
-        metadata_path = chart_dir / "metadata.json"
-        if not metadata_path.exists():
-            continue
-        
-        try:
-            with open(metadata_path, 'r') as f:
-                metadata = json.load(f)
-            
-            if metadata.get("ignore_chart", False):
-                continue
-            
-            # Get available formats
-            available_formats = []
-            for format_type, patterns in INPUT_TYPE_FILES.items():
-                for pattern in patterns:
-                    if (chart_dir / pattern).exists():
-                        available_formats.append(format_type)
-                        break
-            
-            charts.append(ChartInfo(
-                chart_id=metadata.get("chart_id", chart_dir.name),
-                chart_type=metadata.get("chart_type", "unknown"),
-                description=metadata.get("description", ""),
-                chart_dir=str(chart_dir),
-                available_formats=available_formats,
-                metadata=metadata,
-            ))
-        except Exception as e:
-            print(f"Error loading chart {chart_dir}: {e}")
-    
-    return charts
+    charts = dataset.list_charts()
+    return [
+        ChartInfoResponse(
+            chart_id=c.chart_id,
+            chart_type=c.chart_type,
+            description=c.description,
+            chart_dir=str(c.chart_dir),
+            available_formats=c.available_formats,
+            metadata=c.metadata,
+        )
+        for c in charts
+    ]
 
 
 @app.get("/charts/{chart_id}")
 async def get_chart(chart_id: str):
     """Get a specific chart's details."""
-    chart_dir = CHARTS_DIR / chart_id
-    
-    if not chart_dir.exists():
+    try:
+        chart_info = dataset.get_chart(chart_id)
+    except ChartNotFoundError:
         raise HTTPException(status_code=404, detail=f"Chart {chart_id} not found")
-    
-    metadata_path = chart_dir / "metadata.json"
-    if not metadata_path.exists():
-        raise HTTPException(status_code=404, detail=f"Chart metadata not found")
-    
-    with open(metadata_path, 'r') as f:
-        metadata = json.load(f)
     
     # Get available formats and their content
     formats = {}
-    for format_type, patterns in INPUT_TYPE_FILES.items():
-        for pattern in patterns:
-            file_path = chart_dir / pattern
-            if file_path.exists():
-                if format_type == "raster":
-                    formats[format_type] = {
-                        "type": "image",
-                        "path": str(file_path),
-                        "url": f"/charts/{chart_id}/file/{pattern}",
-                    }
-                else:
-                    try:
-                        with open(file_path, 'r') as f:
-                            content = f.read()
-                        formats[format_type] = {
-                            "type": "text",
-                            "content": content,
-                            "path": str(file_path),
-                        }
-                    except Exception:
-                        formats[format_type] = {
-                            "type": "binary",
-                            "path": str(file_path),
-                        }
-                break
+    chart_inputs = dataset.get_chart_inputs(chart_id)
+    
+    for format_type, file_path in chart_inputs.items():
+        if format_type == "raster":
+            formats[format_type] = {
+                "type": "image",
+                "path": str(file_path),
+                "url": f"/charts/{chart_id}/file/{file_path.name}",
+            }
+        else:
+            try:
+                content = dataset.get_chart_file_content(chart_id, format_type)
+                formats[format_type] = {
+                    "type": "text",
+                    "content": content,
+                    "path": str(file_path),
+                }
+            except Exception:
+                formats[format_type] = {
+                    "type": "binary",
+                    "path": str(file_path),
+                }
     
     return {
         "chart_id": chart_id,
-        "metadata": metadata,
+        "metadata": chart_info.metadata,
         "formats": formats,
     }
 
@@ -228,67 +188,55 @@ async def get_chart(chart_id: str):
 @app.get("/charts/{chart_id}/file/{filename:path}")
 async def get_chart_file(chart_id: str, filename: str):
     """Serve a chart file (image, svg, etc.)."""
-    file_path = CHARTS_DIR / chart_id / filename
-    
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail=f"File not found")
+    try:
+        file_path = dataset.get_chart_file_path(chart_id, filename)
+    except ChartNotFoundError:
+        raise HTTPException(status_code=404, detail="File not found")
     
     return FileResponse(file_path)
 
 
-@app.get("/charts/{chart_id}/tasks", response_model=List[TaskInfo])
+@app.get("/charts/{chart_id}/tasks", response_model=List[TaskInfoResponse])
 async def get_chart_tasks(chart_id: str):
     """Get all tasks for a specific chart."""
-    task_dir = TASKS_DIR / chart_id
-    tasks = []
-    
-    if not task_dir.exists():
-        return tasks
-    
-    for task_file in sorted(task_dir.glob("*.json")):
-        try:
-            with open(task_file, 'r') as f:
-                task = json.load(f)
-            
-            tasks.append(TaskInfo(
-                task_id=task.get("task_id", task_file.stem),
-                task_type=task.get("task_type", "qa"),
-                difficulty=task.get("difficulty", "medium"),
-                description=task.get("description", ""),
-                prompt=task.get("prompt", ""),
-                evaluation_method=task.get("evaluation_method", "exact_match"),
-                points=task.get("points", 100),
-                expected_annotations=task.get("expected_annotations"),
-                expected_answers=task.get("expected_answers"),
-            ))
-        except Exception as e:
-            print(f"Error loading task {task_file}: {e}")
-    
-    return tasks
+    tasks = dataset.list_tasks(chart_id)
+    return [
+        TaskInfoResponse(
+            task_id=t.task_id,
+            task_type=t.task_type,
+            difficulty=t.difficulty,
+            description=t.description,
+            prompt=t.prompt,
+            evaluation_method=t.evaluation_method,
+            points=t.points,
+            output_format=t.output_format,
+            expected_annotations=t.expected_annotations,
+            expected_answers=t.expected_answers,
+        )
+        for t in tasks
+    ]
 
 
 @app.get("/tasks")
 async def get_all_tasks():
     """Get all tasks across all charts."""
-    all_tasks = []
-    
-    if not TASKS_DIR.exists():
-        return all_tasks
-    
-    for chart_dir in sorted(TASKS_DIR.iterdir()):
-        if not chart_dir.is_dir():
-            continue
-        
-        chart_id = chart_dir.name
-        tasks = await get_chart_tasks(chart_id)
-        
-        for task in tasks:
-            all_tasks.append({
-                "chart_id": chart_id,
-                **task.model_dump(),
-            })
-    
-    return all_tasks
+    all_tasks = dataset.get_all_tasks()
+    return [
+        {
+            "chart_id": chart_id,
+            "task_id": task.task_id,
+            "task_type": task.task_type,
+            "difficulty": task.difficulty,
+            "description": task.description,
+            "prompt": task.prompt,
+            "evaluation_method": task.evaluation_method,
+            "points": task.points,
+            "output_format": task.output_format,
+            "expected_annotations": task.expected_annotations,
+            "expected_answers": task.expected_answers,
+        }
+        for chart_id, task in all_tasks
+    ]
 
 
 @app.post("/benchmark/run")
@@ -296,6 +244,8 @@ async def run_benchmark(request: BenchmarkRequest):
     """Run benchmark with SSE progress updates."""
     
     async def generate_events():
+        start_time = datetime.now()
+        
         try:
             # Create runner config
             runner_config = {
@@ -307,8 +257,10 @@ async def run_benchmark(request: BenchmarkRequest):
                 "timeout": request.llm_config.timeout,
             }
             
-            if request.llm_config.api_key:
-                runner_config["api_key"] = request.llm_config.api_key
+            # Use provided API key or fall back to environment variable
+            api_key = request.llm_config.api_key or os.environ.get("OPENAI_API_KEY", "")
+            if api_key:
+                runner_config["api_key"] = api_key
             if request.llm_config.base_url:
                 runner_config["base_url"] = request.llm_config.base_url
             
@@ -344,30 +296,34 @@ async def run_benchmark(request: BenchmarkRequest):
                 }
                 return
             
+            model_info = runner.get_model_info()
+            
             yield {
                 "event": "ready",
                 "data": json.dumps({
                     "status": "ready",
                     "message": f"Runner ready: {runner.model_name}",
-                    "model_info": runner.get_model_info(),
+                    "model_info": model_info,
                 }),
             }
             await asyncio.sleep(0.1)
             
-            # Discover charts and tasks
-            charts = await get_charts()
+            # Discover charts and tasks using DatasetManager
+            charts = dataset.list_charts()
             if request.chart_ids:
                 charts = [c for c in charts if c.chart_id in request.chart_ids]
             
             total_tasks = 0
-            tasks_by_chart = {}
+            tasks_by_chart: Dict[str, Any] = {}
+            charts_info: Dict[str, Any] = {}
             
             for chart in charts:
-                chart_tasks = await get_chart_tasks(chart.chart_id)
+                chart_tasks = dataset.list_tasks(chart.chart_id)
                 if request.task_ids:
                     chart_tasks = [t for t in chart_tasks if t.task_id in request.task_ids]
                 if chart_tasks:
                     tasks_by_chart[chart.chart_id] = chart_tasks
+                    charts_info[chart.chart_id] = chart
                     total_tasks += len(chart_tasks)
             
             yield {
@@ -380,22 +336,23 @@ async def run_benchmark(request: BenchmarkRequest):
             }
             await asyncio.sleep(0.1)
             
-            # Run benchmark
+            # Create TaskExecutor
+            executor_config = TaskExecutorConfig(
+                input_types=request.input_types if request.input_types else None,
+                allow_partial_credit=True,
+                save_detailed=False,  # Don't save full task config in API responses
+                system_prompt=None,
+            )
+            task_executor = TaskExecutor(dataset, executor_config)
+            
+            # Run benchmark and collect results
             completed = 0
-            results = []
+            chart_results: List[ChartResult] = []
+            flat_results: List[Dict[str, Any]] = []  # For SSE compatibility
             
             for chart_id, tasks in tasks_by_chart.items():
-                chart_dir = CHARTS_DIR / chart_id
-                
-                # Get chart inputs
-                chart_inputs = {}
-                for input_type in request.input_types:
-                    patterns = INPUT_TYPE_FILES.get(input_type, [])
-                    for pattern in patterns:
-                        file_path = chart_dir / pattern
-                        if file_path.exists():
-                            chart_inputs[input_type] = str(file_path)
-                            break
+                chart_info = charts_info[chart_id]
+                task_results: List[TaskResultData] = []
                 
                 for task in tasks:
                     task_id = task.task_id
@@ -409,110 +366,49 @@ async def run_benchmark(request: BenchmarkRequest):
                             "task_id": task_id,
                             "task_type": task_type,
                             "prompt": task.prompt,
-                            "progress": completed / total_tasks,
+                            "progress": completed / total_tasks if total_tasks > 0 else 0,
                         }),
                     }
                     await asyncio.sleep(0.1)
                     
-                    try:
-                        # Load task config
-                        task_path = TASKS_DIR / chart_id / f"{task_id}.json"
-                        with open(task_path, 'r') as f:
-                            task_config = json.load(f)
-                        
-                        # Prepare inputs
-                        image_path = None
-                        text_inputs = []
-                        original_content = None
-                        
-                        if "raster" in chart_inputs and runner.supports_vision:
-                            image_path = chart_inputs["raster"]
-                            if task_type == "annotation":
-                                original_content = image_path
-                        
-                        for input_type in ["vegalite", "vega", "svg", "d3"]:
-                            if input_type in chart_inputs:
-                                with open(chart_inputs[input_type], 'r') as f:
-                                    content = f.read()
-                                text_inputs.append({
-                                    "type": input_type,
-                                    "content": content,
-                                })
-                                if task_type == "annotation" and original_content is None:
-                                    original_content = content
-                        
-                        # Format prompt based on task type
-                        output_format = task_config.get("output_format")
-                        rendered_image_path = None  # Path to rendered annotated image
-                        
-                        if task_type == "annotation":
-                            formatted_prompt = runner.format_annotation_prompt(
-                                task.prompt, text_inputs, output_format
-                            )
-                            response = runner.generate(
-                                prompt=formatted_prompt,
-                                image_path=image_path,
-                                text_inputs=None,
-                            )
-                        else:
-                            response = runner.generate(
-                                prompt=task.prompt,
-                                image_path=image_path,
-                                text_inputs=text_inputs,
-                            )
-                        
-                        model_output = response["response"]
-                        
-                        # For raster output format, render annotations onto the image
-                        if task_type == "annotation" and output_format == "raster" and image_path:
-                            rendered_image, rendered_path, parsed_json = render_annotations_from_text(
-                                image_path, model_output
-                            )
-                            if rendered_path:
-                                rendered_image_path = rendered_path
-                                # Update original_content to be the original image for CV evaluation
-                                original_content = image_path
-                        
+                    # Run task using TaskExecutor
+                    exec_result = task_executor.run_task(runner, task.raw_config, chart_id)
+                    task_result = exec_result.task_result
+                    task_results.append(task_result)
+                    
+                    # Extract data for SSE events
+                    evaluation = task_result.evaluation
+                    has_error = "error" in evaluation
+                    processing_steps = exec_result.processing_steps
+                    inputs_used = task_result.metadata.get("chart_inputs_used", {}).get("inputs_used", [])
+                    
+                    if not has_error:
+                        # Send output event
                         yield {
                             "event": "task_output",
                             "data": json.dumps({
                                 "status": "output",
                                 "chart_id": chart_id,
                                 "task_id": task_id,
-                                "model_output": model_output[:2000],  # Truncate for SSE
+                                "model_output": task_result.model_output[:2000],
                             }),
                         }
                         await asyncio.sleep(0.1)
                         
-                        # Evaluate
-                        evaluator = EvaluatorFactory.create_evaluator(task_config)
-                        if task_type == "annotation":
-                            # For raster format with rendered image, pass the rendered image path
-                            if output_format == "raster" and rendered_image_path:
-                                evaluation = evaluator.evaluate(rendered_image_path, original_content)
-                            else:
-                                evaluation = evaluator.evaluate(model_output, original_content)
-                        else:
-                            expected_answers = task_config.get("expected_answers")
-                            evaluation = evaluator.evaluate(model_output, expected_answers)
-                        
-                        # Extract processing steps for annotation tasks
-                        processing_steps = None
-                        if task_type == "annotation" and "processing_steps" in evaluation:
-                            processing_steps = evaluation.pop("processing_steps", None)
-                        
+                        # Create flat result for SSE compatibility
                         result = sanitize_for_json({
                             "chart_id": chart_id,
                             "task_id": task_id,
                             "task_type": task_type,
                             "prompt": task.prompt,
-                            "model_output": model_output,
+                            "model_output": task_result.model_output,
                             "evaluation": evaluation,
-                            "inputs_used": list(chart_inputs.keys()),
+                            "inputs_used": inputs_used,
                             "status": "completed",
+                            "duration_seconds": task_result.duration_seconds,
                             "processing_steps": processing_steps,
                         })
-                        results.append(result)
+                        flat_results.append(result)
                         
                         yield {
                             "event": "task_complete",
@@ -521,24 +417,25 @@ async def run_benchmark(request: BenchmarkRequest):
                                 "chart_id": chart_id,
                                 "task_id": task_id,
                                 "result": result,
-                                "progress": (completed + 1) / total_tasks,
+                                "progress": (completed + 1) / total_tasks if total_tasks > 0 else 1,
                             }),
                         }
-                        
-                    except Exception as e:
-                        traceback.print_exc()
+                    else:
+                        # Error case
+                        error_msg = evaluation.get("error", "Unknown error")
                         result = {
                             "chart_id": chart_id,
                             "task_id": task_id,
                             "task_type": task_type,
                             "prompt": task.prompt,
-                            "model_output": "",
-                            "evaluation": {"error": str(e)},
-                            "inputs_used": list(chart_inputs.keys()),
+                            "model_output": task_result.model_output,
+                            "evaluation": evaluation,
+                            "inputs_used": inputs_used,
                             "status": "error",
-                            "error": str(e),
+                            "error": error_msg,
+                            "duration_seconds": task_result.duration_seconds,
                         }
-                        results.append(result)
+                        flat_results.append(result)
                         
                         yield {
                             "event": "task_error",
@@ -546,22 +443,70 @@ async def run_benchmark(request: BenchmarkRequest):
                                 "status": "error",
                                 "chart_id": chart_id,
                                 "task_id": task_id,
-                                "error": str(e),
-                                "progress": (completed + 1) / total_tasks,
+                                "error": error_msg,
+                                "progress": (completed + 1) / total_tasks if total_tasks > 0 else 1,
                             }),
                         }
                     
                     completed += 1
                     await asyncio.sleep(0.1)
+                
+                # Create ChartResult
+                chart_results.append(ChartResult(
+                    chart_id=chart_id,
+                    chart_type=chart_info.chart_type,
+                    task_results=task_results,
+                    chart_metadata=chart_info.to_dict(),
+                ))
+            
+            # Record end time
+            end_time = datetime.now()
+            
+            # Build benchmark config
+            benchmark_config = {
+                "input_types": request.input_types,
+                "chart_ids": request.chart_ids,
+                "task_ids": request.task_ids,
+            }
+            
+            # Create and save BenchmarkRun
+            benchmark_run = result_manager.create_run(
+                model_info=model_info,
+                benchmark_config=benchmark_config,
+                charts_selected=list(tasks_by_chart.keys()),
+                tasks_selected=request.task_ids,
+                chart_results=chart_results,
+                start_time=start_time,
+                end_time=end_time,
+            )
+            
+            # Save the run
+            saved_path = result_manager.save_run(benchmark_run)
+            
+            # Calculate summary for SSE response
+            summary = {
+                "total_tasks": benchmark_run.summary.total_tasks,
+                "completed": benchmark_run.summary.total_tasks - benchmark_run.summary.errors,
+                "errors": benchmark_run.summary.errors,
+                "correct": benchmark_run.summary.total_correct,
+                "accuracy": benchmark_run.summary.accuracy,
+                "total_score": benchmark_run.summary.total_score,
+                "max_score": benchmark_run.summary.max_possible_score,
+                "score_percentage": benchmark_run.summary.score_percentage,
+                "qa_tasks": benchmark_run.summary.qa_tasks,
+                "annotation_tasks": benchmark_run.summary.annotation_tasks,
+            }
             
             # Send completion event
-            summary = calculate_summary(results)
             yield {
                 "event": "complete",
                 "data": json.dumps(sanitize_for_json({
                     "status": "complete",
-                    "results": results,
+                    "run_id": benchmark_run.run_id,
+                    "results": flat_results,
                     "summary": summary,
+                    "duration_seconds": benchmark_run.duration_seconds,
+                    "saved_to": str(saved_path),
                 })),
             }
             
@@ -578,99 +523,117 @@ async def run_benchmark(request: BenchmarkRequest):
     return EventSourceResponse(generate_events())
 
 
-def calculate_summary(results: List[Dict]) -> Dict:
-    """Calculate benchmark summary statistics."""
-    total = len(results)
-    completed = sum(1 for r in results if r["status"] == "completed")
-    errors = sum(1 for r in results if r["status"] == "error")
-    
-    correct = sum(
-        1 for r in results 
-        if r["status"] == "completed" and r.get("evaluation", {}).get("correct", False)
+# Benchmark Runs API Endpoints
+
+@app.get("/benchmark/runs")
+async def list_benchmark_runs(
+    model_name: Optional[str] = Query(None, description="Filter by model name (substring match)"),
+    min_accuracy: Optional[float] = Query(None, description="Minimum accuracy threshold"),
+    limit: Optional[int] = Query(None, description="Maximum number of runs to return"),
+):
+    """List all benchmark runs with optional filtering."""
+    runs = result_manager.list_runs(
+        model_name=model_name,
+        min_accuracy=min_accuracy,
+        limit=limit,
     )
-    
-    total_score = sum(
-        r.get("evaluation", {}).get("score", 0) 
-        for r in results if r["status"] == "completed"
-    )
-    max_score = sum(
-        r.get("evaluation", {}).get("max_score", 100) 
-        for r in results if r["status"] == "completed"
-    )
-    
-    # Group by task type
-    qa_tasks = [r for r in results if r.get("task_type") != "annotation"]
-    annotation_tasks = [r for r in results if r.get("task_type") == "annotation"]
-    
     return {
-        "total_tasks": total,
-        "completed": completed,
-        "errors": errors,
-        "correct": correct,
-        "accuracy": correct / completed if completed > 0 else 0,
-        "total_score": total_score,
-        "max_score": max_score,
-        "score_percentage": (total_score / max_score * 100) if max_score > 0 else 0,
-        "qa_tasks": len(qa_tasks),
-        "annotation_tasks": len(annotation_tasks),
+        "runs": [r.to_dict() for r in runs],
+        "total": len(runs),
     }
 
 
-@app.get("/benchmark/results")
-async def get_benchmark_results():
-    """Get previously saved benchmark results."""
-    results_dir = Path(__file__).parent / "results"
-    results_file = results_dir / "benchmark_results.json"
+@app.get("/benchmark/runs/latest")
+async def get_latest_benchmark_run():
+    """Get the most recent benchmark run."""
+    run = result_manager.get_latest_run()
+    if run is None:
+        return {"run": None, "message": "No benchmark runs found"}
     
-    if not results_file.exists():
-        return {"results": [], "summary": None, "model_info": None, "timestamp": None}
-    
+    return _format_benchmark_run_response(run)
+
+
+@app.get("/benchmark/runs/{run_id}")
+async def get_benchmark_run(run_id: str):
+    """Get a specific benchmark run by ID."""
     try:
-        with open(results_file, 'r') as f:
-            saved_data = json.load(f)
-        
-        # Transform saved results to match TaskResult format
-        task_results = []
-        for chart_result in saved_data.get("chart_results", []):
-            chart_id = chart_result.get("chart_id")
-            for task in chart_result.get("task_results", []):
-                task_results.append({
-                    "chart_id": chart_id,
-                    "task_id": task.get("task_id"),
-                    "task_type": task.get("task_type", "qa"),
-                    "prompt": task.get("prompt", ""),
-                    "model_output": task.get("model_output", ""),
-                    "evaluation": task.get("evaluation", {}),
-                    "inputs_used": task.get("metadata", {}).get("chart_inputs_used", {}).get("inputs_used", []),
-                    "status": "completed" if "evaluation" in task else "error",
-                    "error": task.get("error"),
-                    "processing_steps": task.get("processing_steps"),
-                })
-        
-        # Transform summary to match webapp's BenchmarkSummary interface
-        raw_summary = saved_data.get("summary", {})
-        summary = {
-            "total_tasks": raw_summary.get("total_tasks", 0),
-            "completed": raw_summary.get("total_tasks", 0) - raw_summary.get("errors", 0),
-            "errors": raw_summary.get("errors", 0),
-            "correct": raw_summary.get("total_correct", raw_summary.get("correct", 0)),
-            "accuracy": raw_summary.get("accuracy", 0),
-            "total_score": raw_summary.get("total_score", 0),
-            "max_score": raw_summary.get("max_possible_score", raw_summary.get("max_score", 0)),
-            "score_percentage": raw_summary.get("score_percentage", 0),
-            "qa_tasks": sum(1 for r in task_results if r.get("task_type") != "annotation"),
-            "annotation_tasks": sum(1 for r in task_results if r.get("task_type") == "annotation"),
-        }
-        
-        return {
-            "results": task_results,
-            "summary": summary,
-            "model_info": saved_data.get("model_info"),
-            "timestamp": saved_data.get("timestamp"),
-        }
-    except Exception as e:
-        print(f"Error loading benchmark results: {e}")
-        return {"results": [], "summary": None, "model_info": None, "timestamp": None, "error": str(e)}
+        run = result_manager.get_run(run_id)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    
+    return _format_benchmark_run_response(run)
+
+
+@app.delete("/benchmark/runs/{run_id}")
+async def delete_benchmark_run(run_id: str):
+    """Delete a benchmark run."""
+    if result_manager.delete_run(run_id):
+        return {"status": "deleted", "run_id": run_id}
+    raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+
+
+@app.get("/benchmark/runs/{run_id}/images/{image_path:path}")
+async def get_benchmark_run_image(run_id: str, image_path: str):
+    """Serve an image from a benchmark run."""
+    run_dir = result_manager._get_run_dir(run_id)
+    full_path = run_dir / image_path
+    
+    if not full_path.exists():
+        raise HTTPException(status_code=404, detail=f"Image not found: {image_path}")
+    
+    # Ensure the path is within the run directory (security)
+    try:
+        full_path.resolve().relative_to(run_dir.resolve())
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    return FileResponse(full_path)
+
+
+def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
+    """Format a BenchmarkRun for API response with flattened task results."""
+    # Flatten task results for compatibility with webapp
+    task_results = []
+    for chart_result in run.chart_results:
+        for task in chart_result.task_results:
+            task_results.append({
+                "chart_id": task.chart_id,
+                "task_id": task.task_id,
+                "task_type": task.task_type,
+                "prompt": task.prompt,
+                "model_output": task.model_output,
+                "evaluation": task.evaluation,
+                "inputs_used": task.metadata.get("chart_inputs_used", {}).get("inputs_used", []),
+                "status": "error" if task.evaluation.get("error") else "completed",
+                "error": task.evaluation.get("error"),
+                "duration_seconds": task.duration_seconds,
+                "processing_steps": task.metadata.get("processing_steps"),
+            })
+    
+    summary = {
+        "total_tasks": run.summary.total_tasks,
+        "completed": run.summary.total_tasks - run.summary.errors,
+        "errors": run.summary.errors,
+        "correct": run.summary.total_correct,
+        "accuracy": run.summary.accuracy,
+        "total_score": run.summary.total_score,
+        "max_score": run.summary.max_possible_score,
+        "score_percentage": run.summary.score_percentage,
+        "qa_tasks": run.summary.qa_tasks,
+        "annotation_tasks": run.summary.annotation_tasks,
+    }
+    
+    return {
+        "run_id": run.run_id,
+        "results": task_results,
+        "summary": summary,
+        "model_info": run.model_info,
+        "timestamp": run.timestamp,
+        "duration_seconds": run.duration_seconds,
+        "benchmark_config": run.benchmark_config,
+        "charts_selected": run.charts_selected,
+        "tasks_selected": run.tasks_selected,
+    }
 
 
 @app.get("/evaluators")

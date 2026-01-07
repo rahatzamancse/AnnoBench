@@ -179,7 +179,7 @@
 							href="https://platform.openai.com/api-keys"
 							target="_blank"
 							class="text-[var(--color-aurora-cyan)] hover:underline">OpenAI Dashboard</a
-						>
+						>. Leave empty to use <code class="rounded bg-white/10 px-1">OPENAI_API_KEY</code> environment variable.
 					</p>
 				</div>
 			{/if}

@@ -6,14 +6,17 @@
 		Image,
 		Code,
 		FileBraces,
-		Copy,
-		Check,
 		Sparkles,
 		FileQuestionMark,
-		ChevronRight
+		ChevronRight,
+		Target,
+		Award,
+		Gauge,
+		FileOutput
 	} from 'lucide-svelte';
-	import { API_BASE, getDifficultyColor, getTaskTypeColor } from '$lib/utils';
+	import { API_BASE, getDifficultyColor } from '$lib/utils';
 	import type { TaskInfo } from '$lib/stores.svelte';
+	import CodeViewer from '$lib/components/CodeViewer.svelte';
 
 	let chartId = $derived(page.params.chart_id);
 	let chartData = $state<{
@@ -25,8 +28,6 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let selectedFormat = $state<string | null>(null);
-	let copied = $state(false);
-	let selectedTask = $state<TaskInfo | null>(null);
 
 	onMount(async () => {
 		await loadChartData();
@@ -75,19 +76,24 @@
 		}
 	}
 
-	async function copyToClipboard(content: string) {
-		await navigator.clipboard.writeText(content);
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
-	}
-
-	function formatJson(content: string): string {
-		try {
-			return JSON.stringify(JSON.parse(content), null, 2);
-		} catch {
-			return content;
+	function getCodeLanguage(format: string): 'javascript' | 'json' | 'r' | 'xml' | 'text' {
+		switch (format) {
+			case 'vegalite':
+			case 'vega':
+				return 'json';
+			case 'd3':
+				return 'javascript';
+			case 'ggplot2':
+				return 'r';
+			case 'svg':
+				return 'xml';
+			default:
+				return 'text';
 		}
 	}
+
+	const qaTasks = $derived(tasks.filter(t => t.task_type !== 'annotation'));
+	const annotationTasks = $derived(tasks.filter(t => t.task_type === 'annotation'));
 </script>
 
 <div class="space-y-6">
@@ -129,6 +135,9 @@
 						<span class="text-sm text-white/40">
 							{Object.keys(chartData.formats).length} formats available
 						</span>
+						<span class="text-sm text-white/40">
+							{tasks.length} tasks
+						</span>
 					</div>
 				</div>
 				<a
@@ -141,117 +150,213 @@
 			</div>
 		</div>
 
-		<div class="grid gap-6 lg:grid-cols-3">
-			<!-- Format Viewer -->
-			<div class="lg:col-span-2 space-y-4">
-				<!-- Format Tabs -->
-				<div class="flex flex-wrap gap-2">
-					{#each Object.keys(chartData.formats) as format}
-						{@const Icon = getFormatIcon(format)}
-						<button
-							onclick={() => (selectedFormat = format)}
-							class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all
-								{selectedFormat === format
-								? 'bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)]'
-								: 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'}"
-						>
-							<Icon class="h-4 w-4" />
-							{format}
-						</button>
-					{/each}
-				</div>
-
-				<!-- Format Content -->
-				{#if selectedFormat && chartData.formats[selectedFormat]}
-					{@const formatData = chartData.formats[selectedFormat]}
-					<div class="glass overflow-hidden rounded-xl">
-						{#if formatData.type === 'image'}
-							<div class="bg-[var(--color-midnight-700)] p-4">
-								<img
-									src="{API_BASE}/charts/{chartId}/file/render.png"
-									alt={chartId}
-									class="mx-auto max-h-[500px] object-contain"
-								/>
-							</div>
-						{:else if formatData.content}
-							<div class="relative">
-								<div class="absolute right-2 top-2 z-10">
-									<button
-										onclick={() => copyToClipboard(formatData.content || '')}
-										class="rounded-lg bg-white/10 p-2 text-white/60 transition-colors hover:bg-white/20 hover:text-white"
-									>
-										{#if copied}
-											<Check class="h-4 w-4 text-green-400" />
-										{:else}
-											<Copy class="h-4 w-4" />
-										{/if}
-									</button>
-								</div>
-								<pre class="max-h-[500px] overflow-auto p-4 text-sm"><code class="text-white/80">{selectedFormat === 'vegalite' || selectedFormat === 'vega' ? formatJson(formatData.content) : formatData.content}</code></pre>
-							</div>
-						{/if}
-					</div>
-				{/if}
+		<!-- Format Viewer (Full Width) -->
+		<div class="space-y-4">
+			<!-- Format Tabs -->
+			<div class="flex flex-wrap gap-2">
+				{#each Object.keys(chartData.formats) as format}
+					{@const Icon = getFormatIcon(format)}
+					<button
+						onclick={() => (selectedFormat = format)}
+						class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all
+							{selectedFormat === format
+							? 'bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)]'
+							: 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'}"
+					>
+						<Icon class="h-4 w-4" />
+						{format}
+					</button>
+				{/each}
 			</div>
 
-			<!-- Tasks Panel -->
-			<div class="space-y-4">
-				<h2 class="text-lg font-semibold text-white">Tasks ({tasks.length})</h2>
+			<!-- Format Content -->
+			{#if selectedFormat && chartData.formats[selectedFormat]}
+				{@const formatData = chartData.formats[selectedFormat]}
+				<div class="glass overflow-hidden rounded-xl">
+					{#if formatData.type === 'image'}
+						<div class="bg-[var(--color-midnight-700)] p-4">
+							<img
+								src="{API_BASE}/charts/{chartId}/file/render.png"
+								alt={chartId}
+								class="mx-auto max-h-[500px] object-contain"
+							/>
+						</div>
+					{:else if formatData.content}
+						{#key selectedFormat}
+							<CodeViewer 
+								content={formatData.content} 
+								language={getCodeLanguage(selectedFormat)}
+							/>
+						{/key}
+					{/if}
+				</div>
+			{/if}
+		</div>
+
+		<!-- Tasks Section -->
+		<div class="space-y-6">
+			<div class="flex items-center justify-between">
+				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+					<Target class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+					Tasks ({tasks.length})
+				</h2>
+				<div class="flex items-center gap-4 text-sm text-white/40">
+					<span class="flex items-center gap-1">
+						<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+						{qaTasks.length} Q&A
+					</span>
+					<span class="flex items-center gap-1">
+						<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+						{annotationTasks.length} Annotation
+					</span>
+				</div>
+			</div>
+
+			<!-- Q&A Tasks -->
+			{#if qaTasks.length > 0}
 				<div class="space-y-3">
-					{#each tasks as task}
-						<button
-							onclick={() => (selectedTask = selectedTask?.task_id === task.task_id ? null : task)}
-							class="glass w-full rounded-lg p-4 text-left transition-all hover:border-white/20
-								{selectedTask?.task_id === task.task_id ? 'border-[var(--color-aurora-cyan)]/50' : ''}"
-						>
-							<div class="flex items-start justify-between">
-								<div class="flex items-center gap-2">
-									{#if task.task_type === 'annotation'}
-										<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-									{:else}
-										<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-									{/if}
-									<span class="font-medium text-white">{task.task_id}</span>
+					<h3 class="text-sm font-medium text-white/60 flex items-center gap-2">
+						<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+						Q&A Tasks
+					</h3>
+					<div class="grid gap-4 md:grid-cols-2">
+						{#each qaTasks as task}
+							<div class="glass rounded-xl p-5 space-y-4">
+								<!-- Task Header -->
+								<div class="flex items-start justify-between">
+									<div class="flex items-center gap-2">
+										<FileQuestionMark class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+										<span class="font-semibold text-white">{task.task_id}</span>
+									</div>
+									<div class="flex items-center gap-2">
+										<span
+											class="rounded-full px-2.5 py-1 text-xs font-medium"
+											style="background: {getDifficultyColor(task.difficulty)}20; color: {getDifficultyColor(task.difficulty)}"
+										>
+											{task.difficulty}
+										</span>
+										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/60">
+											<Award class="h-3 w-3" />
+											{task.points} pts
+										</span>
+									</div>
 								</div>
-								<span
-									class="rounded-full px-2 py-0.5 text-xs"
-									style="background: {getDifficultyColor(task.difficulty)}20; color: {getDifficultyColor(task.difficulty)}"
-								>
-									{task.difficulty}
-								</span>
-							</div>
 
-							<p class="mt-2 line-clamp-2 text-sm text-white/40">{task.description}</p>
+								<!-- Description -->
+								<p class="text-sm text-white/60">{task.description}</p>
 
-							{#if selectedTask?.task_id === task.task_id}
-								<div class="mt-4 space-y-3 border-t border-white/10 pt-4">
+								<!-- Prompt -->
+								<div class="rounded-lg bg-white/5 p-3">
+									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompt</p>
+									<p class="text-sm text-white/80">{task.prompt}</p>
+								</div>
+
+								<!-- Expected Answers -->
+								{#if task.expected_answers && task.expected_answers.length > 0}
 									<div>
-										<p class="text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
-										<p class="mt-1 text-sm text-white/60">{task.prompt}</p>
+										<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Expected Answers</p>
+										<div class="flex flex-wrap gap-2">
+											{#each task.expected_answers as answer}
+												<span class="rounded-lg bg-[var(--color-aurora-green)]/10 px-3 py-1.5 text-sm text-[var(--color-aurora-green)] font-mono">
+													{answer}
+												</span>
+											{/each}
+										</div>
 									</div>
-									<div class="flex items-center justify-between text-xs text-white/40">
-										<span>Method: {task.evaluation_method}</span>
-										<span>{task.points} pts</span>
+								{/if}
+
+								<!-- Evaluation Method & Output Format -->
+								<div class="flex items-center justify-between text-xs text-white/40 pt-2 border-t border-white/10">
+									<div class="flex items-center gap-2">
+										<Gauge class="h-3.5 w-3.5" />
+										<span>Evaluation: {task.evaluation_method}</span>
 									</div>
-									{#if task.expected_annotations}
-										<div>
-											<p class="text-xs font-medium uppercase tracking-wider text-white/30">Expected Annotations</p>
-											<div class="mt-1 flex flex-wrap gap-1">
+									{#if task.output_format}
+										<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-cyan)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-cyan)]">
+											<FileOutput class="h-3 w-3" />
+											{task.output_format}
+										</span>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/if}
+
+			<!-- Annotation Tasks -->
+			{#if annotationTasks.length > 0}
+				<div class="space-y-3">
+					<h3 class="text-sm font-medium text-white/60 flex items-center gap-2">
+						<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+						Annotation Tasks
+					</h3>
+					<div class="grid gap-4 md:grid-cols-2">
+						{#each annotationTasks as task}
+							<div class="glass rounded-xl p-5 space-y-4">
+								<!-- Task Header -->
+								<div class="flex items-start justify-between">
+									<div class="flex items-center gap-2">
+										<Sparkles class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+										<span class="font-semibold text-white">{task.task_id}</span>
+									</div>
+									<div class="flex items-center gap-2">
+										<span
+											class="rounded-full px-2.5 py-1 text-xs font-medium"
+											style="background: {getDifficultyColor(task.difficulty)}20; color: {getDifficultyColor(task.difficulty)}"
+										>
+											{task.difficulty}
+										</span>
+										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/60">
+											<Award class="h-3 w-3" />
+											{task.points} pts
+										</span>
+									</div>
+								</div>
+
+								<!-- Description -->
+								<p class="text-sm text-white/60">{task.description}</p>
+
+								<!-- Prompt -->
+								<div class="rounded-lg bg-white/5 p-3">
+									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompt</p>
+									<p class="text-sm text-white/80">{task.prompt}</p>
+								</div>
+
+								<!-- Expected Annotations -->
+								{#if task.expected_annotations}
+									<div>
+										<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Expected Annotations</p>
+										<div class="flex flex-wrap gap-2">
+											{#if task.expected_annotations.types}
 												{#each task.expected_annotations.types as type}
-													<span class="rounded bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
+													<span class="rounded-lg bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-sm text-[var(--color-aurora-purple)]">
 														{type}
 													</span>
 												{/each}
-											</div>
+											{/if}
 										</div>
+									</div>
+								{/if}
+
+								<!-- Evaluation Method & Output Format -->
+								<div class="flex items-center justify-between text-xs text-white/40 pt-2 border-t border-white/10">
+									<div class="flex items-center gap-2">
+										<Gauge class="h-3.5 w-3.5" />
+										<span>Evaluation: {task.evaluation_method}</span>
+									</div>
+									{#if task.output_format}
+										<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-purple)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-purple)]">
+											<FileOutput class="h-3 w-3" />
+											{task.output_format}
+										</span>
 									{/if}
 								</div>
-							{/if}
-						</button>
-					{/each}
+							</div>
+						{/each}
+					</div>
 				</div>
-			</div>
+			{/if}
 		</div>
 	{/if}
 </div>
-

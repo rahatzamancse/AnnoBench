@@ -8,11 +8,55 @@ __version__ = "0.1.0"
 
 from .evaluators import EvaluatorFactory, BaseEvaluator
 from .runners import RunnerFactory, BaseRunner
+from .dataset_manager import (
+    DatasetManager,
+    ChartInfo,
+    TaskInfo,
+    INPUT_TYPE_FILES,
+    DatasetError,
+    ChartNotFoundError,
+    TaskNotFoundError,
+    TaskValidationError,
+)
+from .result_manager import (
+    ResultManager,
+    BenchmarkRun,
+    BenchmarkSummary,
+    ChartResult,
+    TaskResult,
+    RunSummary,
+    ResultError,
+    RunNotFoundError,
+)
+from .task_executor import (
+    TaskExecutor,
+    TaskExecutorConfig,
+    TaskExecutionResult,
+)
 
 __all__ = [
     'EvaluatorFactory',
     'BaseEvaluator',
     'RunnerFactory',
     'BaseRunner',
+    'DatasetManager',
+    'ChartInfo',
+    'TaskInfo',
+    'INPUT_TYPE_FILES',
+    'DatasetError',
+    'ChartNotFoundError',
+    'TaskNotFoundError',
+    'TaskValidationError',
+    'ResultManager',
+    'BenchmarkRun',
+    'BenchmarkSummary',
+    'ChartResult',
+    'TaskResult',
+    'RunSummary',
+    'ResultError',
+    'RunNotFoundError',
+    'TaskExecutor',
+    'TaskExecutorConfig',
+    'TaskExecutionResult',
 ]
 

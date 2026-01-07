@@ -25,8 +25,7 @@ A comprehensive benchmark dataset for evaluating Large Language Models (LLMs) an
 git clone <repository-url>
 cd ChartBench
 
-# Install dependencies with Poetry
-poetry install
+uv sync
 ```
 
 ### Running a Benchmark
