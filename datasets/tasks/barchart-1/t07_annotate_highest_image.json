@@ -1,0 +1,38 @@
+{
+    "task_id": "t07_annotate_highest_image",
+    "task_type": "annotation",
+    "difficulty": "medium",
+    "description": "Add visual annotations to the chart image highlighting the highest bar",
+    "prompt": "Look at this bar chart image. Add visual annotations directly on the image to highlight the bar with the highest value. Draw an arrow pointing to the top of the highest bar and add a text label saying 'Highest' or 'Maximum' near it. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["arrow", "text"],
+        "count": {"arrow": 1, "text": 1},
+        "text_patterns": ["[Hh]ighest", "[Mm]ax", "[Ll]argest"],
+        "regions": [
+            {
+                "name": "highest_bar_area",
+                "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.4]},
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 100,
+        "arrow_angle_threshold": 30,
+        "line_threshold": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.25,
+            "relevance": 0.20,
+            "clarity": 0.15,
+            "preservation": 0.10
+        }
+    },
+    "points": 35
+}
+

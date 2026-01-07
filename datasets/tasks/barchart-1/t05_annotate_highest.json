@@ -1,0 +1,35 @@
+{
+    "task_id": "t05_annotate_highest",
+    "task_type": "annotation",
+    "difficulty": "medium",
+    "description": "Add an arrow and text label pointing to the highest bar",
+    "prompt": "Add an annotation to highlight the bar with the highest value. Use an arrow pointing to the top of the bar and include a text label saying 'Highest' near the arrow.",
+    "output_format": "vegalite",
+    "expected_annotations": {
+        "types": ["arrow", "text"],
+        "count": {"arrow": 1, "text": 1},
+        "text_patterns": ["[Hh]ighest", "[Mm]ax", "[Ll]argest"],
+        "regions": [
+            {
+                "name": "highest_bar_area",
+                "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.3]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_structural",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.15,
+        "partial_credit": true,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 30
+}
+

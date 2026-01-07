@@ -1,0 +1,37 @@
+{
+    "task_id": "t12_annotate_sectors",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add text labels to identify each sector in the stacked area chart",
+    "prompt": "Add text annotations to label each industry sector shown in the stacked area chart. Place labels at appropriate positions within or near each colored area so viewers can easily identify which sector each area represents.",
+    "output_format": "vegalite",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 5},
+        "text_patterns": [
+            "[Mm]anufacturing",
+            "[Cc]onstruction",
+            "[Ff]inance",
+            "[Mm]ining",
+            "[Rr]etail",
+            "[Ss]ervice",
+            "[Gg]overnment",
+            "[Tt]ransport"
+        ]
+    },
+    "evaluation_method": "annotation_structural",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "weights": {
+            "presence": 0.35,
+            "accuracy": 0.25,
+            "relevance": 0.20,
+            "clarity": 0.15,
+            "preservation": 0.05
+        }
+    },
+    "points": 45
+}
+

@@ -1,0 +1,37 @@
+{
+    "task_id": "t15_annotate_peak_image",
+    "task_type": "annotation",
+    "difficulty": "medium",
+    "description": "Add an arrow pointing to peak unemployment on the chart image",
+    "prompt": "Look at this stacked area chart showing unemployment over time. Add an arrow annotation pointing to the peak (highest point) of total unemployment. Include a text label near the arrow indicating 'Peak Unemployment' and approximately when it occurred. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["arrow", "text"],
+        "count": {"arrow": 1, "text": 1},
+        "text_patterns": ["[Pp]eak", "[Mm]ax", "[Hh]ighest", "2010", "2009"],
+        "regions": [
+            {
+                "name": "peak_area",
+                "bounds": {"x": [0.5, 0.85], "y": [0.0, 0.35]},
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 100,
+        "arrow_angle_threshold": 35,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 35
+}
+

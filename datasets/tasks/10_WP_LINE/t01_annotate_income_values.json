@@ -1,0 +1,45 @@
+{
+    "task_id": "t01_annotate_income_values",
+    "task_type": "annotation",
+    "difficulty": "medium",
+    "description": "Add data point labels showing key income values on the median household income chart",
+    "prompt": "Look at this line chart showing Middle-Class Income (Median Household Income) from 2006 to 2017. Add visual annotations to highlight three key data points: (1) Add a label '$58,746' near the 2006 data point showing the pre-recession income level, (2) Add a label '$54,569' near the 2012 data point showing the lowest point during the recovery, and (3) Add a label '$61,372' near the 2017 data point showing the peak income level. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 3},
+        "text_patterns": ["\\$?58,?746", "\\$?54,?569", "\\$?61,?372"],
+        "regions": [
+            {
+                "name": "2006_label",
+                "bounds": {"x": [0.0, 0.2], "y": [0.1, 0.35]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "2012_label",
+                "bounds": {"x": [0.4, 0.6], "y": [0.35, 0.55]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "2017_label",
+                "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.25]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 40
+}

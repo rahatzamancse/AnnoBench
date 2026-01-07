@@ -1,0 +1,37 @@
+{
+    "task_id": "t17_annotate_sectors_image",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add text labels identifying sectors on the chart image",
+    "prompt": "Look at this stacked area chart showing unemployment across different industry sectors. Add text labels directly on or near each colored area to identify which industry sector it represents. Make sure the labels are clearly visible and positioned appropriately. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 4},
+        "text_patterns": [
+            "[Mm]anufacturing",
+            "[Cc]onstruction",
+            "[Ff]inance",
+            "[Mm]ining",
+            "[Gg]overnment",
+            "[Ss]ervice",
+            "[Rr]etail"
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.25,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.35,
+            "accuracy": 0.20,
+            "relevance": 0.25,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 45
+}
+

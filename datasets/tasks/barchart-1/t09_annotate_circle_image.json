@@ -1,0 +1,29 @@
+{
+    "task_id": "t09_annotate_circle_image",
+    "task_type": "annotation",
+    "difficulty": "easy",
+    "description": "Circle the bar with the lowest value in the chart image",
+    "prompt": "Look at this bar chart image. Draw a circle or ellipse around the bar with the lowest value to highlight it. Add a text label near the circle saying 'Lowest' or 'Minimum'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["enclosure", "text"],
+        "count": {"enclosure": 1, "text": 1},
+        "text_patterns": ["[Ll]owest", "[Mm]in", "[Ss]mallest"]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.25,
+        "partial_credit": true,
+        "min_contour_area": 200,
+        "weights": {
+            "presence": 0.35,
+            "accuracy": 0.25,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 25
+}
+

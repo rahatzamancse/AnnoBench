@@ -1,0 +1,35 @@
+{
+    "task_id": "t01_annotate_uncertainty",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add uncertainty band and projection labels to the COVID deaths projection chart",
+    "prompt": "Look at this line chart showing projected cumulative deaths from coronavirus. Add visual annotations to show uncertainty in the projections: (1) Add a shaded gray uncertainty band that widens from April onwards, showing the range between optimistic and pessimistic scenarios, (2) Add a dotted horizontal line at the 40,000 level with the label '40,000' representing the lower bound, (3) Add a dotted horizontal line at the 170,000 level with the label '170,000' representing the upper bound, (4) Add the label '91,000' near the main projection line around May showing the central estimate, and (5) Add the text 'UNCERTAINTY' in the shaded region. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["highlight", "reference_line", "text"],
+        "count": {"highlight": 1, "reference_line": 2, "text": 4},
+        "text_patterns": ["40,?000", "91,?000", "170,?000", "[Uu]ncertainty"],
+        "regions": [
+            {
+                "name": "uncertainty_band",
+                "bounds": {"x": [0.3, 1.0], "y": [0.0, 1.0]},
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.25,
+        "partial_credit": true,
+        "min_contour_area": 200,
+        "weights": {
+            "presence": 0.35,
+            "accuracy": 0.25,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

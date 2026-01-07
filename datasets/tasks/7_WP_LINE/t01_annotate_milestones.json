@@ -1,0 +1,50 @@
+{
+    "task_id": "t01_annotate_milestones",
+    "task_type": "annotation",
+    "difficulty": "medium",
+    "description": "Add milestone annotations showing key data points on the shipping backlog chart",
+    "prompt": "Look at this area chart showing shipping backlog at the Port of Los Angeles. Add visual annotations to highlight four key milestones: (1) Add a dot and label '1 ship Jan. 1, 2020' at the starting point showing the baseline, (2) Add a dot and label '40 Feb. 1, 2021' at the first peak during the initial COVID wave, (3) Add a dot and label '73 Sept. 19' at the highest point showing the peak backlog, and (4) Add a dot and label '63 Oct. 11' at the end of the chart. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["highlight", "text"],
+        "count": {"highlight": 4, "text": 4},
+        "text_patterns": ["1 ship", "Jan", "2020", "40", "Feb", "2021", "73", "Sept", "63", "Oct"],
+        "regions": [
+            {
+                "name": "start_point",
+                "bounds": {"x": [0.0, 0.15], "y": [0.7, 0.95]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "first_peak",
+                "bounds": {"x": [0.45, 0.65], "y": [0.35, 0.55]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "highest_peak",
+                "bounds": {"x": [0.75, 0.9], "y": [0.0, 0.25]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "end_point",
+                "bounds": {"x": [0.9, 1.0], "y": [0.15, 0.35]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 45
+}

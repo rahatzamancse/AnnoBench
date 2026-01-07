@@ -1,0 +1,188 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Cars and trucks show different pressures on prices (plain chart recreation).",
+  "width": 610,
+  "height": 330,
+  "padding": { "top": 52, "left": 64, "right": 58, "bottom": 44 },
+  "background": "white",
+  "title": {
+    "text": "Cars and trucks show different pressures on prices",
+    "subtitle": "Percent change in consumer price index since August 2021, seasonally adjusted",
+    "anchor": "start",
+    "offset": 10,
+    "font": "sans-serif",
+    "fontSize": 18,
+    "fontWeight": "bold",
+    "subtitleFont": "sans-serif",
+    "subtitleFontSize": 12,
+    "subtitleFontWeight": "normal",
+    "subtitlePadding": 8
+  },
+  "data": {
+    "values": [
+      { "date": "2021-08-01", "series": "Used-vehicle prices", "value": 0.0 },
+      { "date": "2021-09-01", "series": "Used-vehicle prices", "value": -0.5 },
+      { "date": "2021-10-01", "series": "Used-vehicle prices", "value": 2.5 },
+      { "date": "2021-11-01", "series": "Used-vehicle prices", "value": 5.0 },
+      { "date": "2021-12-01", "series": "Used-vehicle prices", "value": 8.6 },
+      { "date": "2022-01-01", "series": "Used-vehicle prices", "value": 9.7 },
+      { "date": "2022-02-01", "series": "Used-vehicle prices", "value": 9.5 },
+      { "date": "2022-03-01", "series": "Used-vehicle prices", "value": 5.0 },
+      { "date": "2022-04-01", "series": "Used-vehicle prices", "value": 4.6 },
+      { "date": "2022-05-01", "series": "Used-vehicle prices", "value": 6.9 },
+      { "date": "2022-06-01", "series": "Used-vehicle prices", "value": 8.7 },
+      { "date": "2022-07-01", "series": "Used-vehicle prices", "value": 8.3 },
+      { "date": "2022-08-01", "series": "Used-vehicle prices", "value": 8.1 },
+
+      { "date": "2021-08-01", "series": "New-vehicle prices", "value": 0.0 },
+      { "date": "2021-09-01", "series": "New-vehicle prices", "value": 1.0 },
+      { "date": "2021-10-01", "series": "New-vehicle prices", "value": 2.2 },
+      { "date": "2021-11-01", "series": "New-vehicle prices", "value": 3.6 },
+      { "date": "2021-12-01", "series": "New-vehicle prices", "value": 4.8 },
+      { "date": "2022-01-01", "series": "New-vehicle prices", "value": 4.8 },
+      { "date": "2022-02-01", "series": "New-vehicle prices", "value": 5.0 },
+      { "date": "2022-03-01", "series": "New-vehicle prices", "value": 5.2 },
+      { "date": "2022-04-01", "series": "New-vehicle prices", "value": 6.2 },
+      { "date": "2022-05-01", "series": "New-vehicle prices", "value": 7.5 },
+      { "date": "2022-06-01", "series": "New-vehicle prices", "value": 8.3 },
+      { "date": "2022-07-01", "series": "New-vehicle prices", "value": 9.0 },
+      { "date": "2022-08-01", "series": "New-vehicle prices", "value": 10.0 },
+
+      { "date": "2021-08-01", "series": "Rental companies", "value": 0.0 },
+      { "date": "2021-09-01", "series": "Rental companies", "value": -0.8 },
+      { "date": "2021-10-01", "series": "Rental companies", "value": -2.0 },
+      { "date": "2021-11-01", "series": "Rental companies", "value": -2.0 },
+      { "date": "2021-12-01", "series": "Rental companies", "value": -4.0 },
+      { "date": "2022-01-01", "series": "Rental companies", "value": -10.0 },
+      { "date": "2022-02-01", "series": "Rental companies", "value": -7.2 },
+      { "date": "2022-03-01", "series": "Rental companies", "value": 4.0 },
+      { "date": "2022-04-01", "series": "Rental companies", "value": 4.6 },
+      { "date": "2022-05-01", "series": "Rental companies", "value": 6.9 },
+      { "date": "2022-06-01", "series": "Rental companies", "value": 4.2 },
+      { "date": "2022-07-01", "series": "Rental companies", "value": -5.5 },
+      { "date": "2022-08-01", "series": "Rental companies", "value": -6.0 }
+    ]
+  },
+
+  "layer": [
+    {
+      "mark": { "type": "rule", "stroke": "#8C8C8C", "strokeWidth": 1.5 },
+      "encoding": { "y": { "datum": 0 } }
+    },
+
+    {
+      "mark": { "type": "line", "strokeWidth": 2.8, "strokeCap": "round", "strokeJoin": "round" },
+      "encoding": {
+        "x": {
+          "field": "date",
+          "type": "temporal",
+          "axis": {
+            "domain": false,
+            "tickSize": 0,
+            "labelPadding": 10,
+            "labelFont": "sans-serif",
+            "labelFontSize": 11,
+            "values": ["2021-08-01", "2021-11-01", "2022-02-01", "2022-05-01"],
+            "labelExpr": "timeFormat(datum.value, '%b.') + (timeFormat(datum.value, '%b.') === 'Aug.' ? '\\n' + timeFormat(datum.value, '%Y') : (timeFormat(datum.value, '%b.') === 'Feb.' ? '\\n' + timeFormat(datum.value, '%Y') : ''))"
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "scale": { "domain": [-10, 10], "nice": false },
+          "axis": {
+            "values": [-10, 0, 10],
+            "grid": true,
+            "gridColor": "#E6E6E6",
+            "gridWidth": 1,
+            "tickSize": 0,
+            "domain": false,
+            "labelPadding": 8,
+            "labelFont": "sans-serif",
+            "labelFontSize": 11,
+            "labelExpr": "datum.value + '%'"
+          }
+        },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": {
+            "domain": ["New-vehicle prices", "Used-vehicle prices", "Rental companies"],
+            "range": ["#6B8F3F", "#2D4C93", "#9D56A5"]
+          },
+          "legend": null
+        }
+      }
+    },
+
+    {
+      "transform": [
+        {
+          "window": [{ "op": "row_number", "as": "rn" }],
+          "groupby": ["series"],
+          "sort": [{ "field": "date", "order": "descending" }]
+        },
+        { "filter": "datum.rn === 1" }
+      ],
+      "mark": { "type": "point", "filled": true, "size": 85, "strokeWidth": 0 },
+      "encoding": {
+        "x": { "field": "date", "type": "temporal" },
+        "y": { "field": "value", "type": "quantitative" },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": {
+            "domain": ["New-vehicle prices", "Used-vehicle prices", "Rental companies"],
+            "range": ["#6B8F3F", "#2D4C93", "#9D56A5"]
+          },
+          "legend": null
+        }
+      }
+    },
+
+    {
+      "transform": [
+        {
+          "window": [{ "op": "row_number", "as": "rn" }],
+          "groupby": ["series"],
+          "sort": [{ "field": "date", "order": "descending" }]
+        },
+        { "filter": "datum.rn === 1" },
+        {
+          "calculate": "datum.series === 'New-vehicle prices' ? '10%' : (datum.series === 'Used-vehicle prices' ? '8%' : '-6%')",
+          "as": "endLabel"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 18,
+        "font": "sans-serif",
+        "fontSize": 12,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": { "field": "date", "type": "temporal" },
+        "y": { "field": "value", "type": "quantitative" },
+        "text": { "field": "endLabel" },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": {
+            "domain": ["New-vehicle prices", "Used-vehicle prices", "Rental companies"],
+            "range": ["#6B8F3F", "#2D4C93", "#9D56A5"]
+          },
+          "legend": null
+        }
+      }
+    }
+  ],
+
+  "config": {
+    "view": { "stroke": null },
+    "axis": { "labelColor": "#000000", "title": null },
+    "legend": { "disable": true }
+  }
+}
+
