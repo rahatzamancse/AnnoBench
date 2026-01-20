@@ -1,0 +1,233 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 1178,
+  "height": 440,
+  "background": "white",
+  "padding": { "left": 200, "right": 40, "top": 110, "bottom": 70 },
+
+  "data": {
+    "values": [
+      {
+        "outlet": "Fox News",
+        "Strong Democrat": 9,
+        "Weak Democrat": 7,
+        "Lean Democrat": 9,
+        "Independent": 11,
+        "Lean Republican": 20,
+        "Weak Republican": 12,
+        "Strong Republican": 32
+      },
+      {
+        "outlet": "All television",
+        "Strong Democrat": 18,
+        "Weak Democrat": 12,
+        "Lean Democrat": 14,
+        "Independent": 11,
+        "Lean Republican": 13,
+        "Weak Republican": 13,
+        "Strong Republican": 19
+      },
+      {
+        "outlet": "All national\nbroadcast news",
+        "Strong Democrat": 22,
+        "Weak Democrat": 11,
+        "Lean Democrat": 15,
+        "Independent": 11,
+        "Lean Republican": 11,
+        "Weak Republican": 13,
+        "Strong Republican": 17
+      },
+      {
+        "outlet": "CNN",
+        "Strong Democrat": 33,
+        "Weak Democrat": 14,
+        "Lean Democrat": 20,
+        "Independent": 9,
+        "Lean Republican": 9,
+        "Weak Republican": 7,
+        "Strong Republican": 8
+      },
+      {
+        "outlet": "MSNBC",
+        "Strong Democrat": 41,
+        "Weak Democrat": 11,
+        "Lean Democrat": 20,
+        "Independent": 8,
+        "Lean Republican": 9,
+        "Weak Republican": 5,
+        "Strong Republican": 6
+      }
+    ]
+  },
+
+  "title": {
+    "text": "Share of total audience, %",
+    "subtitle": "Who watch at least eight hours per month",
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 34,
+    "fontWeight": "bold",
+    "subtitleFont": "sans-serif",
+    "subtitleFontSize": 24,
+    "subtitleFontWeight": "normal",
+    "offset": 8
+  },
+
+  "transform": [
+    {
+      "fold": [
+        "Strong Democrat",
+        "Weak Democrat",
+        "Lean Democrat",
+        "Independent",
+        "Lean Republican",
+        "Weak Republican",
+        "Strong Republican"
+      ],
+      "as": ["category", "value"]
+    },
+    {
+      "calculate": "datum.category==='Strong Democrat'?0:datum.category==='Weak Democrat'?1:datum.category==='Lean Democrat'?2:datum.category==='Independent'?3:datum.category==='Lean Republican'?4:datum.category==='Weak Republican'?5:6",
+      "as": "order"
+    },
+    {
+      "window": [{ "op": "sum", "field": "value", "as": "cum" }],
+      "groupby": ["outlet"],
+      "sort": [{ "field": "order", "order": "ascending" }]
+    },
+    { "calculate": "datum.cum - datum.value", "as": "x0" },
+    { "calculate": "datum.cum", "as": "x1" },
+    { "calculate": "(datum.x0 + datum.x1)/2", "as": "mid" }
+  ],
+
+  "layer": [
+    {
+      "mark": { "type": "bar" },
+      "encoding": {
+        "y": {
+          "field": "outlet",
+          "type": "nominal",
+          "sort": ["Fox News", "All television", "All national\nbroadcast news", "CNN", "MSNBC"],
+          "axis": {
+            "title": null,
+            "ticks": false,
+            "domain": false,
+            "labelFont": "sans-serif",
+            "labelFontSize": 26,
+            "labelColor": "#000000",
+            "labelPadding": 20
+          }
+        },
+        "x": {
+          "field": "x0",
+          "type": "quantitative",
+          "scale": { "domain": [0, 100], "nice": false, "zero": true },
+          "axis": {
+            "title": null,
+            "values": [0, 20, 40, 60, 80, 100],
+            "labelFont": "sans-serif",
+            "labelFontSize": 22,
+            "labelColor": "#000000",
+            "tickColor": "#000000",
+            "tickSize": 12,
+            "tickWidth": 2,
+            "domainColor": "#000000",
+            "domainWidth": 2,
+            "grid": false
+          }
+        },
+        "x2": { "field": "x1" },
+        "color": {
+          "field": "category",
+          "type": "nominal",
+          "legend": null,
+          "scale": {
+            "domain": [
+              "Strong Democrat",
+              "Weak Democrat",
+              "Lean Democrat",
+              "Independent",
+              "Lean Republican",
+              "Weak Republican",
+              "Strong Republican"
+            ],
+            "range": [
+              "#1E5D99",
+              "#6B8FB3",
+              "#A9BED6",
+              "#DFDFDF",
+              "#FFA3A3",
+              "#FF5E5E",
+              "#E10F0F"
+            ]
+          }
+        },
+        "order": { "field": "order", "type": "quantitative" }
+      }
+    },
+
+    {
+      "mark": { "type": "text", "font": "sans-serif", "fontSize": 26, "fontWeight": "bold" },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": { "value": -12 },
+        "text": { "value": "Democrat" },
+        "color": { "value": "#1E5D99" },
+        "align": { "value": "left" },
+        "baseline": { "value": "bottom" }
+      }
+    },
+    {
+      "mark": { "type": "text", "font": "sans-serif", "fontSize": 26, "fontWeight": "bold" },
+      "encoding": {
+        "x": { "value": 0.38 },
+        "y": { "value": -12 },
+        "text": { "value": "Independent" },
+        "color": { "value": "#7A7A7A" },
+        "align": { "value": "center" },
+        "baseline": { "value": "bottom" }
+      }
+    },
+    {
+      "mark": { "type": "text", "font": "sans-serif", "fontSize": 26, "fontWeight": "bold" },
+      "encoding": {
+        "x": { "value": 1178 },
+        "y": { "value": -12 },
+        "text": { "value": "Republican" },
+        "color": { "value": "#E10F0F" },
+        "align": { "value": "right" },
+        "baseline": { "value": "bottom" }
+      }
+    },
+
+    {
+      "transform": [
+        { "filter": "datum.outlet==='Fox News' || datum.outlet==='MSNBC'" },
+        {
+          "calculate": "datum.outlet==='Fox News' && datum.category==='Lean Republican' ? 'Lean' : datum.outlet==='Fox News' && datum.category==='Weak Republican' ? 'Weak' : datum.outlet==='Fox News' && datum.category==='Strong Republican' ? 'Strong' : datum.outlet==='MSNBC' && datum.category==='Strong Democrat' ? 'Strong' : datum.outlet==='MSNBC' && datum.category==='Weak Democrat' ? 'Weak' : datum.outlet==='MSNBC' && datum.category==='Lean Democrat' ? 'Lean' : ''",
+          "as": "segLabel"
+        },
+        { "filter": "datum.segLabel !== ''" }
+      ],
+      "mark": {
+        "type": "text",
+        "font": "sans-serif",
+        "fontSize": 26,
+        "fontWeight": "bold",
+        "fill": "#FFFFFF"
+      },
+      "encoding": {
+        "y": { "field": "outlet", "type": "nominal" },
+        "x": { "field": "mid", "type": "quantitative" },
+        "text": { "field": "segLabel" },
+        "align": { "value": "center" },
+        "baseline": { "value": "middle" }
+      }
+    }
+  ],
+
+  "config": {
+    "view": { "stroke": null }
+  }
+}
+

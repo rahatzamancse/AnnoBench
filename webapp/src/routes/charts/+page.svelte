@@ -64,6 +64,23 @@
 			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 			.join(' ');
 	}
+
+	let imageErrors = $state<Record<string, number>>({});
+
+	function handleImageError(chartId: string, event: Event) {
+		const img = event.target as HTMLImageElement;
+		const errorCount = imageErrors[chartId] || 0;
+		
+		if (errorCount === 0) {
+			// First error: try render.png fallback
+			imageErrors[chartId] = 1;
+			img.src = `${API_BASE}/charts/${chartId}/file/render.png`;
+		} else {
+			// Second error: hide image
+			imageErrors[chartId] = 2;
+			img.style.display = 'none';
+		}
+	}
 </script>
 
 <div class="space-y-6">
@@ -108,7 +125,7 @@
 
 	<!-- Charts Grid -->
 	{#if chartsState.loading}
-		<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+		<div class="charts-grid">
 			{#each Array(6) as _}
 				<div class="glass animate-shimmer h-64 rounded-xl"></div>
 			{/each}
@@ -129,7 +146,7 @@
 			<p class="mt-4 text-white/40">No charts found matching your criteria</p>
 		</div>
 	{:else}
-		<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+		<div class="charts-grid">
 			{#each filteredCharts as chart}
 				<a
 					href="/charts/{chart.chart_id}"
@@ -137,14 +154,14 @@
 				>
 					<!-- Chart Preview -->
 					<div class="relative aspect-video overflow-hidden bg-[var(--color-midnight-700)]">
-						{#if chart.available_formats.includes('raster')}
-							<img
-								src="{API_BASE}/charts/{chart.chart_id}/file/render.png"
-								alt={chart.chart_id}
-								class="h-full w-full object-contain transition-transform group-hover:scale-105"
-							/>
-						{:else}
-							<div class="flex h-full items-center justify-center">
+						<img
+							src="{API_BASE}/charts/{chart.chart_id}/file/thumbnail.png"
+							alt={chart.chart_id}
+							class="h-full w-full object-contain transition-transform group-hover:scale-105"
+							onerror={(e) => handleImageError(chart.chart_id, e)}
+						/>
+						{#if imageErrors[chart.chart_id] === 2}
+							<div class="flex h-full items-center justify-center absolute inset-0">
 								<ChartColumn class="h-16 w-16 text-white/20" />
 							</div>
 						{/if}
@@ -205,4 +222,13 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.charts-grid {
+		display: grid;
+		gap: 1.2rem;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 360px));
+		justify-content: center;
+	}
+</style>
 

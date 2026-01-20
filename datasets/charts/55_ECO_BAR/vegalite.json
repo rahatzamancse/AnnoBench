@@ -1,0 +1,167 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 1250,
+  "height": 520,
+  "background": "white",
+  "padding": { "left": 380, "right": 40, "top": 120, "bottom": 120 },
+  "data": {
+    "values": [
+      { "category": "USSR, second world war", "value": 61.3 },
+      { "category": "United States, second world war", "value": 53.1 },
+      { "category": "United States, Korean war", "value": 4.2 },
+      { "category": "Russia, Ukraine war", "value": 3.0 },
+      { "category": "United States, Vietnam war", "value": 2.3 },
+      { "category": "United States, Iraq war", "value": 1.0 },
+      { "category": "USSR, Afghanistan war", "value": 0.4 },
+      { "category": "United States, Gulf war", "value": 0.3 }
+    ]
+  },
+  "title": {
+    "anchor": "start",
+    "offset": 0,
+    "dx": -360,
+    "dy": -95,
+    "text": "History lesson",
+    "font": "Helvetica",
+    "fontSize": 44,
+    "fontWeight": "bold",
+    "subtitle": "Selected countries’ war budgets*, % of GDP",
+    "subtitleFont": "Helvetica",
+    "subtitleFontSize": 34,
+    "subtitleFontWeight": "normal",
+    "subtitlePadding": 18
+  },
+  "layer": [
+    {
+      "mark": { "type": "rect", "x": -360, "y": -118, "width": 80, "height": 10, "color": "#e41e1e" }
+    },
+    {
+      "mark": { "type": "rule", "color": "#000000", "strokeWidth": 2 },
+      "encoding": {
+        "x": { "datum": 0, "type": "quantitative", "scale": { "domain": [0, 62] } },
+        "y": { "value": 0 },
+        "y2": { "value": 520 }
+      }
+    },
+    {
+      "mark": { "type": "bar", "color": "#1f5a94" },
+      "encoding": {
+        "y": {
+          "field": "category",
+          "type": "nominal",
+          "sort": [
+            "USSR, second world war",
+            "United States, second world war",
+            "United States, Korean war",
+            "Russia, Ukraine war",
+            "United States, Vietnam war",
+            "United States, Iraq war",
+            "USSR, Afghanistan war",
+            "United States, Gulf war"
+          ],
+          "axis": {
+            "title": null,
+            "domain": false,
+            "ticks": false,
+            "labelFont": "Helvetica",
+            "labelFontSize": 28,
+            "labelPadding": 12,
+            "labelColor": "#000000"
+          }
+        },
+        "x": {
+          "field": "value",
+          "type": "quantitative",
+          "scale": { "domain": [0, 62], "nice": false, "zero": true },
+          "axis": {
+            "orient": "top",
+            "title": null,
+            "domain": false,
+            "values": [0, 10, 20, 30, 40, 50, 60],
+            "labelFont": "Helvetica",
+            "labelFontSize": 26,
+            "labelColor": "#000000",
+            "tickColor": "#000000",
+            "tickWidth": 2,
+            "tickSize": 8,
+            "grid": true,
+            "gridColor": "#d9d9d9",
+            "gridWidth": 2,
+            "gridOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "transform": [{ "filter": "datum.value < 10" }],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 14,
+        "font": "Helvetica",
+        "fontSize": 28,
+        "fontWeight": "bold",
+        "color": "#1f5a94"
+      },
+      "encoding": {
+        "y": {
+          "field": "category",
+          "type": "nominal",
+          "sort": [
+            "USSR, second world war",
+            "United States, second world war",
+            "United States, Korean war",
+            "Russia, Ukraine war",
+            "United States, Vietnam war",
+            "United States, Iraq war",
+            "USSR, Afghanistan war",
+            "United States, Gulf war"
+          ]
+        },
+        "x": { "field": "value", "type": "quantitative", "scale": { "domain": [0, 62] } },
+        "text": { "field": "value", "type": "quantitative", "format": ".1f" }
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {
+            "note": "Sources: Anatoly Karlin; Benjamin Hildenstock; CIA; Congressional Research Service;\nElina Ribakova; IMF; Ianis Kluge; Mark Harrison; Philippe Lemoine; The Economist"
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "Helvetica",
+        "fontSize": 22,
+        "lineHeight": 28,
+        "color": "#8a8a8a",
+        "x": -360,
+        "y": 612
+      },
+      "encoding": { "text": { "field": "note" } }
+    },
+    {
+      "data": { "values": [{ "note": "*Annual budget at peak of spending" }] },
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "top",
+        "font": "Helvetica",
+        "fontSize": 22,
+        "color": "#8a8a8a",
+        "x": 1250,
+        "y": 626
+      },
+      "encoding": { "text": { "field": "note" } }
+    }
+  ],
+  "config": {
+    "view": { "stroke": null },
+    "bar": { "size": 36 }
+  }
+}
+

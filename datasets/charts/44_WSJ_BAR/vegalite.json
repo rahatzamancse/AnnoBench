@@ -1,0 +1,141 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Past recessions since 1857, sorted by duration (no annotations).",
+  "width": 620,
+  "height": 680,
+  "background": "white",
+  "padding": { "top": 55, "left": 150, "right": 140, "bottom": 45 },
+  "title": {
+    "text": "Past recessions since 1857, sorted by duration",
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 16,
+    "fontWeight": "bold",
+    "offset": 8
+  },
+  "data": {
+    "values": [
+      { "start": "October 1873", "months": 65, "era": "1857-1979" },
+      { "start": "August 1929", "months": 43, "era": "1857-1979" },
+      { "start": "March 1882", "months": 38, "era": "1857-1979" },
+      { "start": "April 1865", "months": 30, "era": "1857-1979" },
+      { "start": "January 1910", "months": 24, "era": "1857-1979" },
+      { "start": "September 1902", "months": 23, "era": "1857-1979" },
+      { "start": "January 1913", "months": 23, "era": "1857-1979" },
+      { "start": "June 1857", "months": 18, "era": "1857-1979" },
+      { "start": "June 1869", "months": 18, "era": "1857-1979" },
+      { "start": "December 1895", "months": 18, "era": "1857-1979" },
+      { "start": "June 1899", "months": 18, "era": "1857-1979" },
+      { "start": "January 1920", "months": 18, "era": "1857-1979" },
+      { "start": "December 2007", "months": 18, "era": "1980-2022" },
+      { "start": "January 1893", "months": 17, "era": "1857-1979" },
+      { "start": "November 1973", "months": 16, "era": "1857-1979" },
+      { "start": "July 1981", "months": 16, "era": "1980-2022" },
+      { "start": "May 1923", "months": 14, "era": "1857-1979" },
+      { "start": "March 1887", "months": 13, "era": "1857-1979" },
+      { "start": "May 1907", "months": 13, "era": "1857-1979" },
+      { "start": "October 1926", "months": 13, "era": "1857-1979" },
+      { "start": "May 1937", "months": 13, "era": "1857-1979" },
+      { "start": "November 1948", "months": 11, "era": "1857-1979" },
+      { "start": "December 1969", "months": 11, "era": "1857-1979" },
+      { "start": "July 1953", "months": 10, "era": "1857-1979" },
+      { "start": "April 1960", "months": 10, "era": "1857-1979" },
+      { "start": "July 1890", "months": 8, "era": "1857-1979" },
+      { "start": "October 1860", "months": 8, "era": "1857-1979" },
+      { "start": "February 1945", "months": 8, "era": "1857-1979" },
+      { "start": "August 1957", "months": 8, "era": "1857-1979" },
+      { "start": "July 1990", "months": 8, "era": "1980-2022" },
+      { "start": "March 2001", "months": 8, "era": "1980-2022" },
+      { "start": "August 1918", "months": 7, "era": "1857-1979" },
+      { "start": "January 1980", "months": 6, "era": "1980-2022" },
+      { "start": "February 2020", "months": 2, "era": "1980-2022" }
+    ]
+  },
+  "layer": [
+    {
+      "mark": { "type": "bar" },
+      "encoding": {
+        "y": {
+          "field": "start",
+          "type": "nominal",
+          "sort": { "field": "months", "order": "descending" },
+          "axis": {
+            "title": "START DATE",
+            "titleFont": "sans-serif",
+            "titleFontSize": 11,
+            "titleFontWeight": "bold",
+            "titleColor": "#7a7a7a",
+            "titlePadding": 14,
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "labelColor": "#4a4a4a",
+            "ticks": false,
+            "domain": false
+          }
+        },
+        "x": {
+          "field": "months",
+          "type": "quantitative",
+          "scale": { "domain": [0, 66], "nice": false, "zero": true },
+          "axis": {
+            "orient": "top",
+            "title": "MONTHS",
+            "values": [0, 12, 24, 36, 48, 60],
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "labelColor": "#4a4a4a",
+            "titleFont": "sans-serif",
+            "titleFontSize": 12,
+            "titleFontWeight": "bold",
+            "titleColor": "#4a4a4a",
+            "titlePadding": 10,
+            "grid": true,
+            "gridColor": "#e9e9e9",
+            "gridWidth": 1,
+            "domainColor": "#cfcfcf",
+            "domainWidth": 1,
+            "tickColor": "#cfcfcf",
+            "tickSize": 4
+          }
+        },
+        "color": {
+          "field": "era",
+          "type": "nominal",
+          "scale": { "domain": ["1857-1979", "1980-2022"], "range": ["#d99ab4", "#6f6f6f"] },
+          "legend": {
+            "title": null,
+            "orient": "none",
+            "legendX": 395,
+            "legendY": 235,
+            "direction": "vertical",
+            "symbolType": "square",
+            "symbolSize": 140,
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "labelColor": "#4a4a4a"
+          }
+        }
+      }
+    },
+    {
+      "data": { "values": [{ "source": "Source: National Bureau of Economic Research" }] },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "alphabetic",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "color": "#6b6b6b",
+        "x": 0,
+        "y": 710
+      },
+      "encoding": { "text": { "field": "source" } }
+    }
+  ],
+  "config": {
+    "view": { "stroke": null },
+    "bar": { "cornerRadiusEnd": 0 },
+    "axis": { "labelPadding": 6 }
+  }
+}
+

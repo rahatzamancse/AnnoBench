@@ -1,0 +1,249 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 1180,
+  "height": 520,
+  "background": "white",
+  "padding": { "left": 60, "right": 70, "top": 120, "bottom": 70 },
+  "autosize": { "type": "pad", "contains": "padding" },
+
+  "title": {
+    "anchor": "start",
+    "x": 0,
+    "y": 0,
+    "orient": "top",
+    "offset": 18,
+    "subtitlePadding": 10,
+    "text": "Anglovision",
+    "font": "sans-serif",
+    "fontSize": 38,
+    "fontWeight": 800,
+    "color": "#111",
+    "subtitle": "Eurovision final songs by language, %",
+    "subtitleFont": "sans-serif",
+    "subtitleFontSize": 26,
+    "subtitleFontWeight": 500,
+    "subtitleColor": "#111"
+  },
+
+  "data": [
+    {
+      "name": "years",
+      "transform": [{ "type": "sequence", "start": 1956, "stop": 2024, "step": 1 }]
+    },
+    {
+      "name": "seriesWide",
+      "source": "years",
+      "transform": [
+        {
+          "type": "formula",
+          "as": "year",
+          "expr": "datum.data"
+        },
+
+        {
+          "type": "formula",
+          "as": "bEnglish",
+          "expr": "datum.year < 1965 ? (6 + 2.5*sin(datum.year*1.7)) : datum.year < 1973 ? (12 + 4*sin(datum.year*1.35) + 2*cos(datum.year*0.9)) : datum.year < 1977 ? (32 + 10*sin(datum.year*1.15) + 8*cos(datum.year*0.7)) : datum.year < 1999 ? (9 + 3*sin(datum.year*1.4) + 2*cos(datum.year*0.55)) : (62 + 12*sin(datum.year*0.85) + 10*cos(datum.year*0.33))"
+        },
+        {
+          "type": "formula",
+          "as": "bPartly",
+          "expr": "datum.year < 1973 ? (datum.year < 1965 ? 0 : (1.5 + 1.5*cos(datum.year*1.1))) : datum.year < 1999 ? (2 + 1.2*sin(datum.year*1.25) + 0.8*cos(datum.year*0.6)) : (16 + 7*cos(datum.year*0.55) + 3*sin(datum.year*0.95))"
+        },
+        {
+          "type": "formula",
+          "as": "bFrench",
+          "expr": "datum.year < 1965 ? (34 + 10*cos(datum.year*0.65) + 6*sin(datum.year*1.1)) : datum.year < 1977 ? (26 + 8*cos(datum.year*0.7) + 5*sin(datum.year*1.05)) : datum.year < 1999 ? (13 + 4*cos(datum.year*0.8) + 3*sin(datum.year*1.3)) : (5 + 2.2*cos(datum.year*0.9) + 1.2*sin(datum.year*1.15))"
+        },
+        {
+          "type": "formula",
+          "as": "bGerman",
+          "expr": "datum.year < 1965 ? (22 + 7*sin(datum.year*0.75) + 5*cos(datum.year*1.05)) : datum.year < 1977 ? (18 + 6*sin(datum.year*0.7) + 4*cos(datum.year*0.95)) : datum.year < 1999 ? (15 + 5*sin(datum.year*0.9) + 3*cos(datum.year*1.2)) : (3.5 + 1.7*sin(datum.year*0.8) + 1.2*cos(datum.year*0.5))"
+        },
+        {
+          "type": "formula",
+          "as": "bOther",
+          "expr": "datum.year < 1965 ? (28 + 6*sin(datum.year*0.55) + 5*cos(datum.year*0.85)) : datum.year < 1977 ? (22 + 5*sin(datum.year*0.6) + 4*cos(datum.year*0.9)) : datum.year < 1999 ? (60 + 10*sin(datum.year*0.45) + 7*cos(datum.year*0.7)) : (14 + 4*sin(datum.year*0.5) + 4*cos(datum.year*0.8))"
+        },
+
+        { "type": "formula", "as": "bEnglish", "expr": "max(0.2, datum.bEnglish)" },
+        { "type": "formula", "as": "bPartly", "expr": "max(0.0, datum.bPartly)" },
+        { "type": "formula", "as": "bFrench", "expr": "max(0.2, datum.bFrench)" },
+        { "type": "formula", "as": "bGerman", "expr": "max(0.2, datum.bGerman)" },
+        { "type": "formula", "as": "bOther", "expr": "max(0.2, datum.bOther)" },
+
+        {
+          "type": "formula",
+          "as": "total",
+          "expr": "datum.bEnglish + datum.bPartly + datum.bFrench + datum.bGerman + datum.bOther"
+        },
+        { "type": "formula", "as": "English", "expr": "100 * datum.bEnglish / datum.total" },
+        { "type": "formula", "as": "Partly English", "expr": "100 * datum.bPartly / datum.total" },
+        { "type": "formula", "as": "French", "expr": "100 * datum.bFrench / datum.total" },
+        { "type": "formula", "as": "German", "expr": "100 * datum.bGerman / datum.total" },
+        { "type": "formula", "as": "Other", "expr": "100 * datum.bOther / datum.total" },
+
+        {
+          "type": "fold",
+          "fields": ["English", "Partly English", "French", "German", "Other"],
+          "as": ["language", "value"]
+        },
+        {
+          "type": "stack",
+          "groupby": ["year"],
+          "sort": { "field": "language", "order": "ascending" },
+          "field": "value",
+          "as": ["y0", "y1"]
+        }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": { "data": "seriesWide", "field": "year" },
+      "range": "width",
+      "paddingInner": 0,
+      "paddingOuter": 0
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [0, 100],
+      "range": "height",
+      "nice": false,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": ["English", "Partly English", "French", "German", "Other"],
+      "range": ["#1f5f9a", "#3ec1d6", "#b1003a", "#e4a3a3", "#e9e4db"]
+    }
+  ],
+
+  "axes": [
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "domain": false,
+      "labelFont": "sans-serif",
+      "labelFontSize": 22,
+      "labelColor": "#111",
+      "tickColor": "#111",
+      "tickSize": 10,
+      "tickWidth": 2,
+      "labelPadding": 10,
+      "values": [1956, 1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2023],
+      "labelExpr": "datum.value==1956 ? '1956' : datum.value==2000 ? '2000' : datum.value==2020 ? '20*' : substring(toString(datum.value),2,4)"
+    },
+    {
+      "scale": "y",
+      "orient": "right",
+      "domain": false,
+      "ticks": false,
+      "grid": true,
+      "gridColor": "#d6d6d6",
+      "gridWidth": 2,
+      "labelFont": "sans-serif",
+      "labelFontSize": 22,
+      "labelColor": "#111",
+      "values": [0, 25, 50, 75, 100],
+      "labelPadding": 10
+    }
+  ],
+
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "top",
+      "direction": "horizontal",
+      "title": null,
+      "symbolType": "square",
+      "symbolSize": 220,
+      "symbolStrokeWidth": 0,
+      "labelFont": "sans-serif",
+      "labelFontSize": 22,
+      "labelColor": "#111",
+      "offset": 10,
+      "padding": 0
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rect",
+      "name": "plotbg",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "y": { "value": 0 },
+          "x2": { "signal": "width" },
+          "y2": { "signal": "height" },
+          "fill": { "value": "#f1ede5" }
+        }
+      }
+    },
+    {
+      "type": "rect",
+      "from": { "data": "seriesWide" },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "year" },
+          "width": { "scale": "x", "band": 1 },
+          "y": { "scale": "y", "field": "y1" },
+          "y2": { "scale": "y", "field": "y0" },
+          "fill": { "scale": "color", "field": "language" }
+        }
+      }
+    },
+
+    {
+      "type": "rect",
+      "name": "titleRule",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "y": { "value": 6 },
+          "width": { "value": 55 },
+          "height": { "value": 7 },
+          "fill": { "value": "#e31a1c" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "y": { "signal": "height + 62" },
+          "text": { "value": "Sources: Kaggle; The Economist" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 20 },
+          "fill": { "value": "#8f8f8f" },
+          "align": { "value": "left" },
+          "baseline": { "value": "alphabetic" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "signal": "width" },
+          "y": { "signal": "height + 62" },
+          "text": { "value": "*Includes all entries, not just finalists" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 20 },
+          "fill": { "value": "#8f8f8f" },
+          "align": { "value": "right" },
+          "baseline": { "value": "alphabetic" }
+        }
+      }
+    }
+  ]
+}
+

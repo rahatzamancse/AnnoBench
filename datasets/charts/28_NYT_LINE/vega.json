@@ -1,0 +1,180 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 520,
+  "height": 320,
+  "padding": { "left": 55, "right": 20, "top": 20, "bottom": 55 },
+  "background": "white",
+
+  "data": [
+    {
+      "name": "table",
+      "values": [
+        /* United States */
+        { "year": 1994, "value": 158, "series": "United States" },
+        { "year": 1996, "value": 155, "series": "United States" },
+        { "year": 1998, "value": 152, "series": "United States" },
+        { "year": 2000, "value": 153, "series": "United States" },
+        { "year": 2002, "value": 151, "series": "United States" },
+        { "year": 2004, "value": 150, "series": "United States" },
+        { "year": 2006, "value": 145, "series": "United States" },
+        { "year": 2008, "value": 137, "series": "United States" },
+        { "year": 2010, "value": 110, "series": "United States" },
+        { "year": 2012, "value": 105, "series": "United States" },
+        { "year": 2014, "value": 102, "series": "United States" },
+        { "year": 2016, "value": 120, "series": "United States" },
+        { "year": 2018, "value": 113, "series": "United States" },
+        { "year": 2020, "value": 120, "series": "United States" },
+
+        /* France */
+        { "year": 1994, "value": 102, "series": "France" },
+        { "year": 2000, "value": 90, "series": "France" },
+        { "year": 2006, "value": 68, "series": "France" },
+        { "year": 2010, "value": 56, "series": "France" },
+        { "year": 2015, "value": 50, "series": "France" },
+        { "year": 2020, "value": 43, "series": "France" },
+
+        /* Japan */
+        { "year": 1994, "value": 72, "series": "Japan" },
+        { "year": 2000, "value": 64, "series": "Japan" },
+        { "year": 2006, "value": 54, "series": "Japan" },
+        { "year": 2010, "value": 41, "series": "Japan" },
+        { "year": 2015, "value": 34, "series": "Japan" },
+        { "year": 2020, "value": 28, "series": "Japan" },
+
+        /* Lithuania */
+        { "year": 1994, "value": 238, "series": "Lithuania" },
+        { "year": 2000, "value": 208, "series": "Lithuania" },
+        { "year": 2006, "value": 222, "series": "Lithuania" },
+        { "year": 2010, "value": 111, "series": "Lithuania" },
+        { "year": 2015, "value": 79, "series": "Lithuania" },
+        { "year": 2020, "value": 57, "series": "Lithuania" },
+
+        /* Latvia */
+        { "year": 1994, "value": 214, "series": "Latvia" },
+        { "year": 2000, "value": 189, "series": "Latvia" },
+        { "year": 2006, "value": 173, "series": "Latvia" },
+        { "year": 2010, "value": 122, "series": "Latvia" },
+        { "year": 2015, "value": 88, "series": "Latvia" },
+        { "year": 2020, "value": 66, "series": "Latvia" },
+
+        /* Additional OECD-style lines (synthetic but visually faithful) */
+        { "year": 1994, "value": 180, "series": "OECD-1" },
+        { "year": 2000, "value": 150, "series": "OECD-1" },
+        { "year": 2006, "value": 120, "series": "OECD-1" },
+        { "year": 2012, "value": 95, "series": "OECD-1" },
+        { "year": 2020, "value": 70, "series": "OECD-1" },
+
+        { "year": 1994, "value": 140, "series": "OECD-2" },
+        { "year": 2000, "value": 130, "series": "OECD-2" },
+        { "year": 2006, "value": 100, "series": "OECD-2" },
+        { "year": 2012, "value": 80, "series": "OECD-2" },
+        { "year": 2020, "value": 55, "series": "OECD-2" }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [1994, 2020],
+      "range": "width",
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [0, 250],
+      "range": "height",
+      "zero": true
+    }
+  ],
+
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "values": [1995, 2000, 2005, 2010, 2015, 2020],
+      "labelFontSize": 11,
+      "labelColor": "#555",
+      "tickColor": "#999",
+      "domainColor": "#999"
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "values": [50, 100, 150, 200, 250],
+      "labelFontSize": 11,
+      "labelColor": "#555",
+      "tickColor": "#999",
+      "domainColor": "#999"
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "group",
+      "from": {
+        "facet": {
+          "name": "seriesFacet",
+          "data": "table",
+          "groupby": "series"
+        }
+      },
+      "marks": [
+        {
+          "type": "line",
+          "from": { "data": "seriesFacet" },
+          "encode": {
+            "enter": {
+              "x": { "scale": "x", "field": "year" },
+              "y": { "scale": "y", "field": "value" },
+              "stroke": {
+                "signal": "datum.series === 'United States' ? '#0B66B2' : '#D0D0D0'"
+              },
+              "strokeWidth": {
+                "signal": "datum.series === 'United States' ? 3 : 1"
+              },
+              "strokeOpacity": {
+                "signal": "datum.series === 'United States' ? 1 : 0.5"
+              },
+              "strokeCap": { "value": "round" },
+              "strokeJoin": { "value": "round" }
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "y": { "value": -10 },
+          "text": { "value": "per mil." },
+          "fontSize": { "value": 11 },
+          "fill": { "value": "#555" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "signal": "width" },
+          "y": { "value": -10 },
+          "text": {
+            "value": "Deaths from road accidents,\nper million people"
+          },
+          "fontSize": { "value": 13 },
+          "fontWeight": { "value": "bold" },
+          "fill": { "value": "#111" },
+          "align": { "value": "right" }
+        }
+      }
+    }
+  ]
+}
+

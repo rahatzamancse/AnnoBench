@@ -1,0 +1,186 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 654,
+  "height": 245,
+  "padding": 0,
+  "background": "white",
+
+  "signals": [
+    { "name": "baselineY", "value": 132 },
+    { "name": "topY", "value": 72 }
+  ],
+
+  "data": [
+    {
+      "name": "bars",
+      "values": [
+        { "group": "NONEDIBLE\nPRODUCTS", "x": 238, "w": 50, "v": 3.4, "c": "#f3c37a", "lab": "3.4%" },
+        { "group": "NONEDIBLE\nPRODUCTS", "x": 294, "w": 50, "v": 3.3, "c": "#f0a22a", "lab": "3.3" },
+        { "group": "NONEDIBLE\nPRODUCTS", "x": 350, "w": 50, "v": 5.3, "c": "#cf8e2a", "lab": "5.3" },
+
+        { "group": "EDIBLE\nPRODUCTS", "x": 468, "w": 50, "v": 1.8, "c": "#cfe8c2", "lab": "1.8" },
+        { "group": "EDIBLE\nPRODUCTS", "x": 524, "w": 50, "v": 1.0, "c": "#63b344", "lab": "1.0" },
+        { "group": "EDIBLE\nPRODUCTS", "x": 580, "w": 50, "v": 4.2, "c": "#5a983d", "lab": "4.2" }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "ys",
+      "type": "linear",
+      "domain": [0, 5.5],
+      "range": [{ "signal": "baselineY" }, { "signal": "topY" }],
+      "nice": false,
+      "zero": true
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 327 },
+          "y": { "value": 24 },
+          "text": { "value": "Consumer goods prices, change from a year earlier" },
+          "align": { "value": "center" },
+          "baseline": { "value": "middle" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 15 },
+          "fontWeight": { "value": 700 },
+          "fill": { "value": "#2f2f2f" }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "value": 210 },
+          "x2": { "value": 612 },
+          "y": { "signal": "baselineY" },
+          "stroke": { "value": "#4a4a4a" },
+          "strokeWidth": { "value": 2 }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "value": 410 },
+          "y": { "signal": "topY" },
+          "y2": { "signal": "baselineY" },
+          "stroke": { "value": "#cfcfcf" },
+          "strokeWidth": { "value": 2 }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 410 },
+          "y": { "scale": "ys", "value": 5 },
+          "dy": { "value": -6 },
+          "text": { "value": "5%" },
+          "align": { "value": "center" },
+          "baseline": { "value": "bottom" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 12 },
+          "fill": { "value": "#555555" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 410 },
+          "y": { "signal": "baselineY" },
+          "dy": { "value": -4 },
+          "text": { "value": "0" },
+          "align": { "value": "center" },
+          "baseline": { "value": "bottom" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 12 },
+          "fill": { "value": "#555555" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 319 },
+          "y": { "value": 62 },
+          "text": { "value": "NONEDIBLE\nPRODUCTS" },
+          "align": { "value": "center" },
+          "baseline": { "value": "middle" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 12 },
+          "fontWeight": { "value": 700 },
+          "fill": { "value": "#f0a22a" },
+          "lineHeight": { "value": 14 }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 549 },
+          "y": { "value": 62 },
+          "text": { "value": "EDIBLE\nPRODUCTS" },
+          "align": { "value": "center" },
+          "baseline": { "value": "middle" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 12 },
+          "fontWeight": { "value": 700 },
+          "fill": { "value": "#63b344" },
+          "lineHeight": { "value": 14 }
+        }
+      }
+    },
+
+    {
+      "type": "rect",
+      "from": { "data": "bars" },
+      "encode": {
+        "enter": {
+          "x": { "field": "x" },
+          "width": { "field": "w" },
+          "y": { "scale": "ys", "field": "v" },
+          "y2": { "signal": "baselineY" },
+          "fill": { "field": "c" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": { "data": "bars" },
+      "encode": {
+        "enter": {
+          "x": { "field": "x" },
+          "dx": { "field": "w", "mult": 0.5 },
+          "y": { "scale": "ys", "field": "v" },
+          "dy": { "value": -8 },
+          "text": { "field": "lab" },
+          "align": { "value": "center" },
+          "baseline": { "value": "bottom" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fontWeight": { "value": 700 },
+          "fill": { "value": "#2f2f2f" }
+        }
+      }
+    }
+  ]
+}
+

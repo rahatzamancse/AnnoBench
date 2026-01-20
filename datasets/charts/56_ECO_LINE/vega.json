@@ -1,0 +1,158 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 1400,
+  "height": 430,
+  "background": "white",
+  "padding": { "left": 60, "right": 85, "top": 70, "bottom": 70 },
+  "autosize": "none",
+
+  "title": {
+    "text": "world, estimated deaths per year, m",
+    "anchor": "start",
+    "offset": 10,
+    "font": "sans-serif",
+    "fontSize": 34,
+    "fontWeight": "bold",
+    "color": "#111111"
+  },
+
+  "data": [
+    {
+      "name": "series",
+      "values": [
+        { "year": 1980, "deaths": 46.0 },
+        { "year": 1981, "deaths": 46.1 },
+        { "year": 1982, "deaths": 46.3 },
+        { "year": 1983, "deaths": 46.8 },
+        { "year": 1984, "deaths": 47.0 },
+        { "year": 1985, "deaths": 47.3 },
+        { "year": 1986, "deaths": 47.6 },
+        { "year": 1987, "deaths": 47.5 },
+        { "year": 1988, "deaths": 47.7 },
+        { "year": 1989, "deaths": 48.4 },
+        { "year": 1990, "deaths": 48.2 },
+        { "year": 1991, "deaths": 48.7 },
+        { "year": 1992, "deaths": 49.2 },
+        { "year": 1993, "deaths": 49.4 },
+        { "year": 1994, "deaths": 50.0 },
+        { "year": 1995, "deaths": 50.7 },
+        { "year": 1996, "deaths": 50.6 },
+        { "year": 1997, "deaths": 50.7 },
+        { "year": 1998, "deaths": 50.7 },
+        { "year": 1999, "deaths": 51.0 },
+        { "year": 2000, "deaths": 51.2 },
+        { "year": 2001, "deaths": 51.3 },
+        { "year": 2002, "deaths": 51.3 },
+        { "year": 2003, "deaths": 51.7 },
+        { "year": 2004, "deaths": 52.0 },
+        { "year": 2005, "deaths": 52.2 },
+        { "year": 2006, "deaths": 52.0 },
+        { "year": 2007, "deaths": 52.4 },
+        { "year": 2008, "deaths": 53.0 },
+        { "year": 2009, "deaths": 52.9 },
+        { "year": 2010, "deaths": 53.2 },
+        { "year": 2011, "deaths": 53.3 },
+        { "year": 2012, "deaths": 53.6 },
+        { "year": 2013, "deaths": 53.8 },
+        { "year": 2014, "deaths": 54.0 },
+        { "year": 2015, "deaths": 54.5 },
+        { "year": 2016, "deaths": 54.7 },
+        { "year": 2017, "deaths": 55.2 },
+        { "year": 2018, "deaths": 55.6 },
+        { "year": 2019, "deaths": 56.0 },
+        { "year": 2020, "deaths": 62.5 },
+        { "year": 2021, "deaths": 68.5 },
+        { "year": 2022, "deaths": 66.5 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [1980, 2022],
+      "range": "width",
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [40, 70],
+      "range": "height",
+      "nice": false,
+      "zero": false
+    }
+  ],
+
+  "axes": [
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "domain": false,
+      "grid": false,
+      "tickSize": 10,
+      "tickWidth": 2,
+      "tickColor": "#111111",
+      "labelFont": "sans-serif",
+      "labelFontSize": 22,
+      "labelColor": "#111111",
+      "labelPadding": 14,
+      "values": [1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2022],
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "(datum.value==1980 || datum.value==2000) ? ''+datum.value : format(datum.value%100,'02d')"
+            }
+          }
+        }
+      }
+    },
+    {
+      "scale": "y",
+      "orient": "right",
+      "domain": false,
+      "ticks": false,
+      "grid": true,
+      "gridColor": "#d9d9d9",
+      "gridWidth": 2,
+      "labelFont": "sans-serif",
+      "labelFontSize": 24,
+      "labelColor": "#111111",
+      "labelPadding": 16,
+      "values": [40, 50, 60, 70]
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "x2": { "value": 70 },
+          "y": { "value": -48 },
+          "stroke": { "value": "#111111" },
+          "strokeWidth": { "value": 3 }
+        }
+      }
+    },
+    {
+      "type": "line",
+      "from": { "data": "series" },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "year" },
+          "y": { "scale": "y", "field": "deaths" },
+          "stroke": { "value": "#ff3b30" },
+          "strokeWidth": { "value": 6 },
+          "strokeCap": { "value": "round" },
+          "strokeJoin": { "value": "round" }
+        }
+      }
+    }
+  ]
+}
+

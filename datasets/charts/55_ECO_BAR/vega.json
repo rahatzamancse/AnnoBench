@@ -1,0 +1,186 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 1250,
+  "height": 520,
+  "background": "white",
+  "padding": { "left": 380, "right": 40, "top": 120, "bottom": 120 },
+
+  "title": {
+    "anchor": "start",
+    "dx": -360,
+    "dy": -95,
+    "text": "History lesson",
+    "font": "Helvetica",
+    "fontSize": 44,
+    "fontWeight": "bold",
+    "subtitle": "Selected countries’ war budgets*, % of GDP",
+    "subtitleFont": "Helvetica",
+    "subtitleFontSize": 34,
+    "subtitleFontWeight": "normal",
+    "subtitlePadding": 18
+  },
+
+  "data": [
+    {
+      "name": "table",
+      "values": [
+        { "category": "USSR, second world war", "value": 61.3 },
+        { "category": "United States, second world war", "value": 53.1 },
+        { "category": "United States, Korean war", "value": 4.2 },
+        { "category": "Russia, Ukraine war", "value": 3.0 },
+        { "category": "United States, Vietnam war", "value": 2.3 },
+        { "category": "United States, Iraq war", "value": 1.0 },
+        { "category": "USSR, Afghanistan war", "value": 0.4 },
+        { "category": "United States, Gulf war", "value": 0.3 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [0, 62],
+      "range": "width",
+      "nice": false,
+      "zero": true
+    },
+    {
+      "name": "y",
+      "type": "band",
+      "domain": { "data": "table", "field": "category" },
+      "range": "height",
+      "paddingInner": 0.35,
+      "paddingOuter": 0.2
+    }
+  ],
+
+  "axes": [
+    {
+      "orient": "top",
+      "scale": "x",
+      "values": [0, 10, 20, 30, 40, 50, 60],
+      "labelFont": "Helvetica",
+      "labelFontSize": 26,
+      "labelColor": "#000000",
+      "tickColor": "#000000",
+      "tickWidth": 2,
+      "tickSize": 8,
+      "domain": false,
+      "grid": true,
+      "gridColor": "#d9d9d9",
+      "gridWidth": 2,
+      "gridOpacity": 1,
+      "title": null
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "ticks": false,
+      "domain": false,
+      "labelFont": "Helvetica",
+      "labelFontSize": 28,
+      "labelColor": "#000000",
+      "labelPadding": 12
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rect",
+      "encode": {
+        "enter": {
+          "x": { "value": -360 },
+          "y": { "value": -118 },
+          "width": { "value": 80 },
+          "height": { "value": 10 },
+          "fill": { "value": "#e41e1e" }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 0 },
+          "y": { "value": 0 },
+          "y2": { "signal": "height" },
+          "stroke": { "value": "#000000" },
+          "strokeWidth": { "value": 2 }
+        }
+      }
+    },
+
+    {
+      "type": "rect",
+      "from": { "data": "table" },
+      "encode": {
+        "enter": {
+          "y": { "scale": "y", "field": "category" },
+          "height": { "scale": "y", "band": 0.72 },
+          "x": { "scale": "x", "value": 0 },
+          "x2": { "scale": "x", "field": "value" },
+          "fill": { "value": "#1f5a94" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": {
+        "data": "table",
+        "transform": [{ "type": "filter", "expr": "datum.value < 10" }]
+      },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "value", "offset": 14 },
+          "y": { "scale": "y", "field": "category", "band": 0.5 },
+          "text": { "signal": "format(datum.value, '.1f')" },
+          "baseline": { "value": "middle" },
+          "align": { "value": "left" },
+          "font": { "value": "Helvetica" },
+          "fontSize": { "value": 28 },
+          "fontWeight": { "value": "bold" },
+          "fill": { "value": "#1f5a94" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": -360 },
+          "y": { "signal": "height + 92" },
+          "text": {
+            "value": "Sources: Anatoly Karlin; Benjamin Hildenstock; CIA; Congressional Research Service;\nElina Ribakova; IMF; Ianis Kluge; Mark Harrison; Philippe Lemoine; The Economist"
+          },
+          "align": { "value": "left" },
+          "baseline": { "value": "top" },
+          "font": { "value": "Helvetica" },
+          "fontSize": { "value": 22 },
+          "fill": { "value": "#8a8a8a" },
+          "lineHeight": { "value": 28 }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "signal": "width" },
+          "y": { "signal": "height + 106" },
+          "text": { "value": "*Annual budget at peak of spending" },
+          "align": { "value": "right" },
+          "baseline": { "value": "top" },
+          "font": { "value": "Helvetica" },
+          "fontSize": { "value": 22 },
+          "fill": { "value": "#8a8a8a" }
+        }
+      }
+    }
+  ]
+}
+

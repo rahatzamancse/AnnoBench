@@ -1,0 +1,325 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "S&P 500 performance by sector, change from prepandemic high on Feb. 19, 2020 (no annotations).",
+  "width": 620,
+  "height": 610,
+  "background": "white",
+  "padding": { "left": 55, "right": 200, "top": 42, "bottom": 78 },
+  "title": {
+    "text": "S&P 500 performance by sector, change from prepandemic high on Feb. 19, 2020",
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 14,
+    "fontWeight": "bold",
+    "offset": 10
+  },
+
+  "data": [
+    {
+      "name": "series_raw",
+      "values": [
+        { "date": "2020-02-19", "sector": "Energy", "value": 0 },
+        { "date": "2020-03-23", "sector": "Energy", "value": -58 },
+        { "date": "2022-01-03", "sector": "Energy", "value": 5 },
+        { "date": "2022-06-17", "sector": "Energy", "value": 52 },
+
+        { "date": "2020-02-19", "sector": "Technology", "value": 0 },
+        { "date": "2020-03-23", "sector": "Technology", "value": -30 },
+        { "date": "2022-01-03", "sector": "Technology", "value": 70 },
+        { "date": "2022-06-17", "sector": "Technology", "value": 18 },
+
+        { "date": "2020-02-19", "sector": "Healthcare", "value": 0 },
+        { "date": "2020-03-23", "sector": "Healthcare", "value": -28 },
+        { "date": "2022-01-03", "sector": "Healthcare", "value": 32 },
+        { "date": "2022-06-17", "sector": "Healthcare", "value": 12 },
+
+        { "date": "2020-02-19", "sector": "S&P 500", "value": 0 },
+        { "date": "2020-03-23", "sector": "S&P 500", "value": -34 },
+        { "date": "2022-01-03", "sector": "S&P 500", "value": 38 },
+        { "date": "2022-06-17", "sector": "S&P 500", "value": -8 },
+
+        { "date": "2020-02-19", "sector": "Consumer discretionary", "value": 0 },
+        { "date": "2020-03-23", "sector": "Consumer discretionary", "value": -35 },
+        { "date": "2022-01-03", "sector": "Consumer discretionary", "value": 56 },
+        { "date": "2022-06-17", "sector": "Consumer discretionary", "value": 5 },
+
+        { "date": "2020-02-19", "sector": "Utilities", "value": 0 },
+        { "date": "2020-03-23", "sector": "Utilities", "value": -21 },
+        { "date": "2022-01-03", "sector": "Utilities", "value": 0 },
+        { "date": "2022-06-17", "sector": "Utilities", "value": -5 },
+
+        { "date": "2020-02-19", "sector": "Communication services", "value": 0 },
+        { "date": "2020-03-23", "sector": "Communication services", "value": -33 },
+        { "date": "2022-01-03", "sector": "Communication services", "value": 40 },
+        { "date": "2022-06-17", "sector": "Communication services", "value": -2 }
+      ],
+      "transform": [
+        { "type": "formula", "as": "dateObj", "expr": "toDate(datum.date)" }
+      ]
+    },
+
+    {
+      "name": "legendItems",
+      "values": [
+        { "sector": "Energy", "order": 1 },
+        { "sector": "Technology", "order": 2 },
+        { "sector": "Healthcare", "order": 3 },
+        { "sector": "S&P 500", "order": 4 },
+        { "sector": "Consumer discretionary", "order": 5 },
+        { "sector": "Utilities", "order": 6 },
+        { "sector": "Communication services", "order": 7 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "time",
+      "domain": { "data": "series_raw", "field": "dateObj" },
+      "range": "width"
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [-80, 80],
+      "nice": false,
+      "zero": false,
+      "range": "height"
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": [
+        "Energy",
+        "Technology",
+        "Healthcare",
+        "S&P 500",
+        "Consumer discretionary",
+        "Utilities",
+        "Communication services"
+      ],
+      "range": [
+        "#c2187a",
+        "#e58fb4",
+        "#c8a400",
+        "#000000",
+        "#b6b86a",
+        "#d8d6a7",
+        "#bcbcbc"
+      ]
+    }
+  ],
+
+  "axes": [
+    {
+      "orient": "left",
+      "scale": "y",
+      "values": [-80, -60, -40, -20, 0, 20, 40, 60, 80],
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "labelColor": "#555",
+      "tickSize": 0,
+      "domain": false,
+      "grid": true,
+      "gridColor": "#e6e6e6",
+      "gridWidth": 1
+    },
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "values": [
+        { "year": 2020, "month": 2, "date": 1 },
+        { "year": 2021, "month": 0, "date": 1 },
+        { "year": 2022, "month": 0, "date": 1 }
+      ],
+      "labelExpr": "year(datum.value)==2020 ? timeFormat(datum.value,'%B %Y') : \"'\" + substring(toString(year(datum.value)),2,4)",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "labelColor": "#555",
+      "tickSize": 0,
+      "domain": false,
+      "grid": false
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rect",
+      "name": "leftBand",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": { "year": 2020, "month": 1, "date": 19 } },
+          "x2": { "scale": "x", "value": { "year": 2020, "month": 2, "date": 10 } },
+          "y": { "value": 0 },
+          "y2": { "signal": "height" },
+          "fill": { "value": "#efefef" }
+        }
+      }
+    },
+    {
+      "type": "rect",
+      "name": "bearBand",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": { "year": 2022, "month": 0, "date": 1 } },
+          "x2": { "scale": "x", "value": { "year": 2022, "month": 6, "date": 1 } },
+          "y": { "value": 0 },
+          "y2": { "signal": "height" },
+          "fill": { "value": "#efefef" }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "name": "zeroLine",
+      "encode": {
+        "enter": {
+          "y": { "scale": "y", "value": 0 },
+          "x": { "value": 0 },
+          "x2": { "signal": "width" },
+          "stroke": { "value": "#777" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+
+    {
+      "type": "group",
+      "name": "plotLayer",
+      "encode": { "enter": { "x": { "value": 0 }, "y": { "value": 0 } } },
+      "marks": [
+        {
+          "type": "group",
+          "from": {
+            "facet": { "name": "facet", "data": "series_raw", "groupby": "sector" }
+          },
+          "marks": [
+            {
+              "type": "line",
+              "from": { "data": "facet" },
+              "encode": {
+                "enter": {
+                  "x": { "scale": "x", "field": "dateObj" },
+                  "y": { "scale": "y", "field": "value" },
+                  "stroke": { "scale": "color", "field": "sector" },
+                  "strokeWidth": { "value": 2 },
+                  "strokeCap": { "value": "round" }
+                },
+                "update": {
+                  "strokeDash": [
+                    { "test": "datum.sector === 'S&P 500'", "value": [2, 4] },
+                    { "value": [0, 0] }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "symbol",
+              "from": { "data": "facet" },
+              "encode": {
+                "enter": {
+                  "x": { "scale": "x", "field": "dateObj" },
+                  "y": { "scale": "y", "field": "value" },
+                  "size": { "value": 36 },
+                  "fill": { "value": "white" },
+                  "stroke": { "scale": "color", "field": "sector" },
+                  "strokeWidth": { "value": 1.5 }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "type": "group",
+      "name": "legendGroup",
+      "encode": {
+        "enter": {
+          "x": { "signal": "width + 22" },
+          "y": { "value": 120 }
+        }
+      },
+      "marks": [
+        {
+          "type": "group",
+          "from": { "data": "legendItems" },
+          "encode": {
+            "enter": {
+              "y": { "signal": "(datum.order - 1) * 22" }
+            }
+          },
+          "marks": [
+            {
+              "type": "symbol",
+              "encode": {
+                "enter": {
+                  "x": { "value": 0 },
+                  "y": { "value": 0 },
+                  "shape": { "value": "square" },
+                  "size": { "value": 80 },
+                  "fill": { "scale": "color", "field": "sector" },
+                  "stroke": { "value": "transparent" }
+                }
+              }
+            },
+            {
+              "type": "text",
+              "encode": {
+                "enter": {
+                  "x": { "value": 14 },
+                  "y": { "value": 4 },
+                  "text": { "field": "sector" },
+                  "font": { "value": "Arial" },
+                  "fontSize": { "value": 12 },
+                  "fill": { "value": "#444" },
+                  "align": { "value": "left" },
+                  "baseline": { "value": "middle" }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "type": "text",
+      "name": "footnote1",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "y": { "signal": "height + 48" },
+          "text": {
+            "value": "Note: Materials, consumer staples, industrials, financials and real estate not shown."
+          },
+          "font": { "value": "Arial" },
+          "fontSize": { "value": 11 },
+          "fill": { "value": "#666" },
+          "align": { "value": "left" },
+          "baseline": { "value": "alphabetic" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "name": "footnote2",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "y": { "signal": "height + 64" },
+          "text": { "value": "Source: FactSet" },
+          "font": { "value": "Arial" },
+          "fontSize": { "value": 11 },
+          "fill": { "value": "#666" },
+          "align": { "value": "left" },
+          "baseline": { "value": "alphabetic" }
+        }
+      }
+    }
+  ]
+}
+

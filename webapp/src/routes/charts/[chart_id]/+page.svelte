@@ -16,7 +16,7 @@
 		Eye,
 		EyeOff
 	} from 'lucide-svelte';
-	import { API_BASE, getDifficultyColor } from '$lib/utils';
+	import { API_BASE, getDifficultyColor, lightbox } from '$lib/utils';
 	import type { TaskInfo } from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
@@ -133,14 +133,33 @@
 		</div>
 	{:else if chartData}
 		<!-- Chart Header -->
-		<div class="glass rounded-xl p-6">
-			<div class="flex items-start justify-between">
+		<div class="glass rounded-xl p-6 flex gap-6">
+			<!-- Thumbnail -->
+			<div class="hidden sm:block shrink-0">
+				<div class="w-48 h-32 rounded-lg overflow-hidden bg-[var(--color-midnight-700)]">
+					<img
+						src="{API_BASE}/charts/{chartId}/file/thumbnail.png"
+						alt={chartId}
+						class="w-full h-full object-contain"
+						use:lightbox
+						onerror={(e) => {
+							const img = e.target as HTMLImageElement;
+							if (!img.dataset.fallback) {
+								img.dataset.fallback = '1';
+								img.src = `${API_BASE}/charts/${chartId}/file/render.png`;
+							}
+						}}
+					/>
+				</div>
+			</div>
+			<!-- Info -->
+			<div class="flex-1 flex items-start justify-between gap-4">
 				<div>
 					<h1 class="text-2xl font-bold text-white">{chartData.chart_id}</h1>
 					<p class="mt-1 text-white/40">
 						{chartData.metadata.description || 'No description'}
 					</p>
-					<div class="mt-3 flex items-center gap-3">
+					<div class="mt-3 flex flex-wrap items-center gap-3">
 						<span class="rounded-full bg-[var(--color-aurora-cyan)]/20 px-3 py-1 text-sm text-[var(--color-aurora-cyan)]">
 							{String(chartData.metadata.chart_type || 'unknown').split('_').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
 						</span>
@@ -154,7 +173,7 @@
 				</div>
 				<a
 					href="/benchmark?chart={chartId}"
-					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+					class="shrink-0 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105"
 				>
 					Run Benchmark
 					<ChevronRight class="h-4 w-4" />
@@ -193,6 +212,7 @@
 							src="{API_BASE}/charts/{chartId}/file/render.png"
 							alt={chartId}
 							class="mx-auto max-h-[500px] object-contain"
+							use:lightbox
 						/>
 					</div>
 				</div>

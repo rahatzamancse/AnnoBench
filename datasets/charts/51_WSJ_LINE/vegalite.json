@@ -1,0 +1,204 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "S&P 500 performance by sector, change from prepandemic high on Feb. 19, 2020 (no annotations).",
+  "width": 620,
+  "height": 610,
+  "background": "white",
+  "padding": { "left": 55, "right": 200, "top": 42, "bottom": 78 },
+  "title": {
+    "text": "S&P 500 performance by sector, change from prepandemic high on Feb. 19, 2020",
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 14,
+    "fontWeight": "bold",
+    "offset": 10
+  },
+  "data": {
+    "values": [
+      { "date": "2020-02-19", "sector": "Energy", "value": 0 },
+      { "date": "2020-03-23", "sector": "Energy", "value": -58 },
+      { "date": "2022-01-03", "sector": "Energy", "value": 5 },
+      { "date": "2022-06-17", "sector": "Energy", "value": 52 },
+
+      { "date": "2020-02-19", "sector": "Technology", "value": 0 },
+      { "date": "2020-03-23", "sector": "Technology", "value": -30 },
+      { "date": "2022-01-03", "sector": "Technology", "value": 70 },
+      { "date": "2022-06-17", "sector": "Technology", "value": 18 },
+
+      { "date": "2020-02-19", "sector": "Healthcare", "value": 0 },
+      { "date": "2020-03-23", "sector": "Healthcare", "value": -28 },
+      { "date": "2022-01-03", "sector": "Healthcare", "value": 32 },
+      { "date": "2022-06-17", "sector": "Healthcare", "value": 12 },
+
+      { "date": "2020-02-19", "sector": "S&P 500", "value": 0 },
+      { "date": "2020-03-23", "sector": "S&P 500", "value": -34 },
+      { "date": "2022-01-03", "sector": "S&P 500", "value": 38 },
+      { "date": "2022-06-17", "sector": "S&P 500", "value": -8 },
+
+      { "date": "2020-02-19", "sector": "Consumer discretionary", "value": 0 },
+      { "date": "2020-03-23", "sector": "Consumer discretionary", "value": -35 },
+      { "date": "2022-01-03", "sector": "Consumer discretionary", "value": 56 },
+      { "date": "2022-06-17", "sector": "Consumer discretionary", "value": 5 },
+
+      { "date": "2020-02-19", "sector": "Utilities", "value": 0 },
+      { "date": "2020-03-23", "sector": "Utilities", "value": -21 },
+      { "date": "2022-01-03", "sector": "Utilities", "value": 0 },
+      { "date": "2022-06-17", "sector": "Utilities", "value": -5 },
+
+      { "date": "2020-02-19", "sector": "Communication services", "value": 0 },
+      { "date": "2020-03-23", "sector": "Communication services", "value": -33 },
+      { "date": "2022-01-03", "sector": "Communication services", "value": 40 },
+      { "date": "2022-06-17", "sector": "Communication services", "value": -2 }
+    ]
+  },
+  "transform": [{ "calculate": "toDate(datum.date)", "as": "dateObj" }],
+  "layer": [
+    {
+      "mark": { "type": "rect", "color": "#efefef" },
+      "data": {
+        "values": [
+          { "start": "2020-02-19", "end": "2020-03-10" },
+          { "start": "2022-01-01", "end": "2022-07-01" }
+        ]
+      },
+      "encoding": {
+        "x": { "field": "start", "type": "temporal", "scale": { "domain": { "data": "values", "field": "start" } } },
+        "x2": { "field": "end" }
+      }
+    },
+    {
+      "mark": { "type": "rule", "color": "#777", "strokeWidth": 1 },
+      "encoding": {
+        "y": { "datum": 0 }
+      }
+    },
+    {
+      "mark": { "type": "line", "strokeWidth": 2, "strokeCap": "round" },
+      "encoding": {
+        "x": {
+          "field": "dateObj",
+          "type": "temporal",
+          "axis": {
+            "title": null,
+            "values": [
+              "2020-02-01T00:00:00",
+              "2021-01-01T00:00:00",
+              "2022-01-01T00:00:00"
+            ],
+            "labelExpr": "year(datum.value)==2020 ? timeFormat(datum.value,'%B %Y') : \"'\" + substring(toString(year(datum.value)),2,4)",
+            "labelFont": "Arial",
+            "labelFontSize": 12,
+            "labelColor": "#555",
+            "tickSize": 0,
+            "domain": false
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "scale": { "domain": [-80, 80] },
+          "axis": {
+            "title": null,
+            "values": [-80, -60, -40, -20, 0, 20, 40, 60, 80],
+            "labelFont": "Arial",
+            "labelFontSize": 12,
+            "labelColor": "#555",
+            "tickSize": 0,
+            "domain": false,
+            "grid": true,
+            "gridColor": "#e6e6e6",
+            "gridWidth": 1
+          }
+        },
+        "color": {
+          "field": "sector",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Energy",
+              "Technology",
+              "Healthcare",
+              "S&P 500",
+              "Consumer discretionary",
+              "Utilities",
+              "Communication services"
+            ],
+            "range": [
+              "#c2187a",
+              "#e58fb4",
+              "#c8a400",
+              "#000000",
+              "#b6b86a",
+              "#d8d6a7",
+              "#bcbcbc"
+            ]
+          },
+          "legend": {
+            "title": null,
+            "orient": "right",
+            "direction": "vertical",
+            "labelFont": "Arial",
+            "labelFontSize": 12,
+            "labelColor": "#444",
+            "symbolType": "square",
+            "symbolSize": 120,
+            "symbolStrokeColor": "transparent",
+            "offset": 14
+          }
+        },
+        "strokeDash": {
+          "condition": { "test": "datum.sector === 'S&P 500'", "value": [2, 4] },
+          "value": [0, 0]
+        }
+      }
+    },
+    {
+      "mark": { "type": "point", "filled": true, "fill": "white", "size": 40, "strokeWidth": 1.5 },
+      "encoding": {
+        "x": { "field": "dateObj", "type": "temporal" },
+        "y": { "field": "value", "type": "quantitative" },
+        "color": { "field": "sector", "type": "nominal" }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "alphabetic",
+        "font": "Arial",
+        "fontSize": 11,
+        "color": "#666"
+      },
+      "data": { "values": [{ "x": 0, "y": 0 }] },
+      "encoding": {
+        "x": { "datum": 0 },
+        "y": { "datum": 0 },
+        "text": {
+          "value": "Note: Materials, consumer staples, industrials, financials and real estate not shown."
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "alphabetic",
+        "font": "Arial",
+        "fontSize": 11,
+        "color": "#666"
+      },
+      "data": { "values": [{ "x": 0, "y": 0 }] },
+      "encoding": {
+        "x": { "datum": 0 },
+        "y": { "datum": 0 },
+        "text": { "value": "Source: FactSet" }
+      }
+    }
+  ],
+  "config": {
+    "view": { "stroke": null },
+    "axis": { "labelPadding": 6 },
+    "legend": { "padding": 6 }
+  }
+}
+

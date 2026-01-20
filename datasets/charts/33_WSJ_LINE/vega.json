@@ -1,0 +1,195 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Employment by employer size (plain chart, no annotations).",
+  "width": 1400,
+  "height": 520,
+  "padding": { "left": 90, "right": 30, "top": 70, "bottom": 70 },
+  "background": "white",
+
+  "data": [
+    {
+      "name": "table",
+      "values": [
+        { "year": 1980, "small": 28.4, "large": 26.2 },
+        { "year": 1981, "small": 28.1, "large": 26.3 },
+        { "year": 1982, "small": 28.3, "large": 26.4 },
+        { "year": 1983, "small": 28.2, "large": 25.2 },
+        { "year": 1984, "small": 30.0, "large": 26.0 },
+        { "year": 1985, "small": 31.2, "large": 26.6 },
+        { "year": 1986, "small": 32.2, "large": 27.4 },
+        { "year": 1987, "small": 33.1, "large": 27.9 },
+        { "year": 1988, "small": 33.7, "large": 28.1 },
+        { "year": 1989, "small": 34.0, "large": 28.6 },
+        { "year": 1990, "small": 34.4, "large": 30.0 },
+        { "year": 1991, "small": 35.0, "large": 30.6 },
+        { "year": 1992, "small": 35.6, "large": 31.0 },
+        { "year": 1993, "small": 35.0, "large": 31.1 },
+        { "year": 1994, "small": 35.1, "large": 30.9 },
+        { "year": 1995, "small": 35.4, "large": 31.4 },
+        { "year": 1996, "small": 35.8, "large": 31.8 },
+        { "year": 1997, "small": 36.8, "large": 33.0 },
+        { "year": 1998, "small": 37.6, "large": 34.2 },
+        { "year": 1999, "small": 38.3, "large": 35.2 },
+        { "year": 2000, "small": 39.0, "large": 36.8 },
+        { "year": 2001, "small": 40.0, "large": 38.2 },
+        { "year": 2002, "small": 40.2, "large": 39.6 },
+        { "year": 2003, "small": 40.2, "large": 41.0 },
+        { "year": 2004, "small": 40.6, "large": 42.0 },
+        { "year": 2005, "small": 41.1, "large": 41.2 },
+        { "year": 2006, "small": 41.5, "large": 40.8 },
+        { "year": 2007, "small": 42.3, "large": 41.4 },
+        { "year": 2008, "small": 42.2, "large": 43.2 },
+        { "year": 2009, "small": 41.8, "large": 44.2 },
+        { "year": 2010, "small": 39.0, "large": 44.6 },
+        { "year": 2011, "small": 38.4, "large": 42.8 },
+        { "year": 2012, "small": 38.3, "large": 41.6 },
+        { "year": 2013, "small": 39.2, "large": 42.5 },
+        { "year": 2014, "small": 39.4, "large": 43.0 },
+        { "year": 2015, "small": 39.7, "large": 45.0 },
+        { "year": 2016, "small": 40.0, "large": 46.0 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [1980, 2016],
+      "range": "width",
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [20, 50],
+      "range": "height",
+      "nice": false,
+      "zero": false
+    }
+  ],
+
+  "axes": [
+    {
+      "scale": "y",
+      "orient": "left",
+      "domain": false,
+      "ticks": false,
+      "labelFont": "sans-serif",
+      "labelFontSize": 14,
+      "labelColor": "#8a8a8a",
+      "labelPadding": 10,
+      "values": [20, 25, 30, 35, 40, 45],
+      "grid": true,
+      "gridColor": "#e6e6e6",
+      "gridWidth": 1
+    },
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "domain": false,
+      "tickColor": "#555555",
+      "tickWidth": 1,
+      "tickSize": 12,
+      "labelFont": "sans-serif",
+      "labelFontSize": 14,
+      "labelColor": "#8a8a8a",
+      "labelPadding": 10,
+      "values": [1980, 1990, 2000, 2010],
+      "labelExpr": "datum.value === 1980 ? '1980' : (datum.value === 2000 ? '2000' : (datum.value === 1990 ? \"\\u201990\" : \"\\u201910\"))"
+    },
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "domain": false,
+      "labels": false,
+      "ticks": true,
+      "tickColor": "#555555",
+      "tickWidth": 1,
+      "tickSize": 6,
+      "values": { "signal": "sequence(1980, 2017, 1)" }
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "text": { "value": "Employment by employer size" },
+          "x": { "value": 0 },
+          "y": { "value": -42 },
+          "align": { "value": "left" },
+          "baseline": { "value": "top" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 28 },
+          "fontWeight": { "value": 700 },
+          "fill": { "value": "#111111" }
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "x2": { "signal": "width" },
+          "y": { "scale": "y", "value": 50 },
+          "stroke": { "value": "#e6e6e6" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "text": { "value": "50 million employees" },
+          "x": { "value": 0 },
+          "y": { "scale": "y", "value": 50 },
+          "dy": { "value": -10 },
+          "align": { "value": "left" },
+          "baseline": { "value": "bottom" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#9a9a9a" }
+        }
+      }
+    },
+
+    {
+      "type": "line",
+      "from": { "data": "table" },
+      "encode": {
+        "enter": {
+          "stroke": { "value": "#8EC3EA" },
+          "strokeWidth": { "value": 5 },
+          "strokeCap": { "value": "round" },
+          "strokeJoin": { "value": "round" }
+        },
+        "update": {
+          "x": { "scale": "x", "field": "year" },
+          "y": { "scale": "y", "field": "small" }
+        }
+      }
+    },
+    {
+      "type": "line",
+      "from": { "data": "table" },
+      "encode": {
+        "enter": {
+          "stroke": { "value": "#F59A1B" },
+          "strokeWidth": { "value": 5 },
+          "strokeCap": { "value": "round" },
+          "strokeJoin": { "value": "round" }
+        },
+        "update": {
+          "x": { "scale": "x", "field": "year" },
+          "y": { "scale": "y", "field": "large" }
+        }
+      }
+    }
+  ]
+}
+

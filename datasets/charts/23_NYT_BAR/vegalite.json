@@ -1,0 +1,115 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "U.S. mergers and acquisitions (stacked bars) — recreated without annotations or captions.",
+  "width": 480,
+  "height": 300,
+  "background": "white",
+  "padding": { "left": 50, "right": 16, "top": 46, "bottom": 56 },
+  "data": {
+    "values": [
+      { "label": "'10", "successful": 0.75, "withdrawn": 0.12 },
+      { "label": "'11", "successful": 0.95, "withdrawn": 0.1 },
+      { "label": "'12", "successful": 0.9, "withdrawn": 0.13 },
+      { "label": "'13", "successful": 0.98, "withdrawn": 0.16 },
+      { "label": "'14", "successful": 1.35, "withdrawn": 0.28 },
+      { "label": "'15", "successful": 1.78, "withdrawn": 0.22 },
+      { "label": "'16", "successful": 1.9, "withdrawn": 0.38 },
+      { "label": "'17", "successful": 1.58, "withdrawn": 0.16 },
+      { "label": "'18", "successful": 1.76, "withdrawn": 0.12 },
+      { "label": "'19", "successful": 1.55, "withdrawn": 0.09 },
+      { "label": "'20", "successful": 1.38, "withdrawn": 0.14 },
+      { "label": "'21", "successful": 2.62, "withdrawn": 0.14 },
+      { "label": "'22", "successful": 1.62, "withdrawn": 0.14 },
+      { "label": "'23 YTD", "successful": 0.28, "withdrawn": 0.08 }
+    ]
+  },
+  "title": {
+    "text": "U.S. mergers and acquisitions",
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 16,
+    "fontWeight": "bold",
+    "offset": 6
+  },
+  "transform": [
+    { "fold": ["successful", "withdrawn"], "as": ["series", "value"] }
+  ],
+  "layer": [
+    {
+      "mark": { "type": "bar" },
+      "encoding": {
+        "x": {
+          "field": "label",
+          "type": "nominal",
+          "sort": null,
+          "axis": {
+            "domain": false,
+            "ticks": false,
+            "labelPadding": 8,
+            "labelFont": "sans-serif",
+            "labelFontSize": 11,
+            "labelColor": "#6f6f6f",
+            "labelExpr": "indexof([\"'10\",\"'15\",\"'20\",\"'23 YTD\"], datum.value) >= 0 ? datum.value : ''"
+          },
+          "scale": { "paddingInner": 0.35, "paddingOuter": 0.15 }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "stack": "zero",
+          "scale": { "domain": [0, 3], "nice": false },
+          "axis": {
+            "domain": false,
+            "ticks": false,
+            "values": [1, 2, 3],
+            "labelFont": "sans-serif",
+            "labelFontSize": 11,
+            "labelColor": "#6f6f6f",
+            "grid": true,
+            "gridColor": "#d9d9d9",
+            "gridWidth": 1,
+            "gridDash": [2, 3]
+          }
+        },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": { "domain": ["successful", "withdrawn"], "range": ["#9FBFD3", "#B07A18"] },
+          "legend": {
+            "title": "Total value of...",
+            "orient": "none",
+            "legendX": 0,
+            "legendY": 6,
+            "direction": "vertical",
+            "titleFont": "sans-serif",
+            "titleFontSize": 12,
+            "titleFontWeight": "bold",
+            "titleColor": "#4a4a4a",
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "labelColor": "#4a4a4a",
+            "symbolType": "square",
+            "symbolSize": 110
+          }
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "fill": "#6f6f6f",
+        "x": 0,
+        "y": -8
+      },
+      "encoding": { "text": { "value": "$3 trillion" } }
+    }
+  ],
+  "config": {
+    "view": { "stroke": null }
+  }
+}
+

@@ -1,0 +1,236 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 471,
+  "height": 620,
+  "padding": 0,
+  "background": "white",
+
+  "data": [
+    {
+      "name": "table",
+      "values": [
+        {"country":"United States","value":5},
+        {"country":"Switzerland","value":5},
+        {"country":"Ireland","value":2},
+        {"country":"Latvia","value":0},
+        {"country":"Finland","value":-3},
+        {"country":"Lithuania","value":-4},
+        {"country":"Canada","value":-6},
+        {"country":"Netherlands","value":-6},
+        {"country":"Australia","value":-7},
+        {"country":"Chile","value":-8},
+        {"country":"Slovakia","value":-8},
+        {"country":"Mexico","value":-9},
+        {"country":"Israel","value":-12},
+        {"country":"Poland","value":-13},
+        {"country":"New Zealand","value":-13},
+        {"country":"Norway","value":-13},
+        {"country":"Germany","value":-14},
+        {"country":"Czech Republic","value":-16},
+        {"country":"United Kingdom","value":-17},
+        {"country":"Austria","value":-17},
+        {"country":"Greece","value":-17},
+        {"country":"Japan","value":-18},
+        {"country":"S. Korea","value":-18},
+        {"country":"Belgium","value":-19},
+        {"country":"Portugal","value":-19},
+        {"country":"Sweden","value":-23},
+        {"country":"France","value":-23},
+        {"country":"Spain","value":-24},
+        {"country":"Turkey","value":-25},
+        {"country":"Hungary","value":-26},
+        {"country":"Italy","value":-27}
+      ]
+    }
+  ],
+
+  "signals": [
+    { "name": "chartTop", "value": 85 },
+    { "name": "chartHeight", "value": 500 },
+
+    { "name": "axisX", "value": 385 },
+    { "name": "negWidth", "value": 155 },
+    { "name": "posWidth", "value": 55 }
+  ],
+
+  "scales": [
+    {
+      "name": "y",
+      "type": "band",
+      "domain": {"data":"table","field":"country"},
+      "range": [{"signal":"chartTop"},{"signal":"chartTop + chartHeight"}],
+      "paddingInner": 0.25,
+      "paddingOuter": 0.1
+    },
+    {
+      "name": "xNeg",
+      "type": "linear",
+      "domain": [-30, 0],
+      "range": [{"signal":"axisX - negWidth"},{"signal":"axisX"}],
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "xPos",
+      "type": "linear",
+      "domain": [0, 6],
+      "range": [{"signal":"axisX"},{"signal":"axisX + posWidth"}],
+      "nice": false,
+      "zero": false
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": {"value": 26},
+          "y": {"value": 24},
+          "text": {"value": "Change in road deaths\nduring the pandemic"},
+          "font": {"value": "Arial"},
+          "fontSize": {"value": 16},
+          "fontWeight": {"value": "bold"},
+          "fill": {"value": "#111111"},
+          "align": {"value": "left"},
+          "baseline": {"value": "top"},
+          "lineHeight": {"value": 18}
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": {"value": 26},
+          "y": {"value": 84},
+          "text": {"value": "Deaths in 2020 compared\nwith 2017-19 average"},
+          "font": {"value": "Arial"},
+          "fontSize": {"value": 11},
+          "fontStyle": {"value": "italic"},
+          "fill": {"value": "#777777"},
+          "align": {"value": "left"},
+          "baseline": {"value": "top"},
+          "lineHeight": {"value": 14}
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": {"signal": "axisX"},
+          "y": {"signal": "chartTop - 6"},
+          "y2": {"signal": "chartTop + chartHeight + 6"},
+          "stroke": {"value": "#4a4a4a"},
+          "strokeWidth": {"value": 2}
+        }
+      }
+    },
+
+    {
+      "type": "rect",
+      "from": {"data": "table"},
+      "encode": {
+        "enter": {
+          "y": {"scale": "y", "field": "country"},
+          "height": {"scale": "y", "band": 0.78},
+          "fill": [
+            {"test":"datum.country === 'United States'","value":"#2e67b2"},
+            {"value":"#d7e1e4"}
+          ]
+        },
+        "update": {
+          "x": {
+            "signal":"datum.value < 0 ? scale('xNeg', datum.value) : scale('xPos', 0)"
+          },
+          "x2": {
+            "signal":"datum.value < 0 ? scale('xNeg', 0) : scale('xPos', datum.value)"
+          }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": {"data": "table"},
+      "encode": {
+        "enter": {
+          "y": {"scale": "y", "field": "country", "band": 0.5},
+          "font": {"value": "Arial"},
+          "fontSize": {"value": 12},
+          "fill": {"value": "#333333"},
+          "baseline": {"value": "middle"}
+        },
+        "update": {
+          "x": [
+            {"test":"datum.value > 0", "signal":"axisX - 10"},
+            {"signal":"axisX + 10"}
+          ],
+          "align": [
+            {"test":"datum.value > 0", "value":"right"},
+            {"value":"left"}
+          ],
+          "fontWeight": [
+            {"test":"datum.country === 'United States'","value":"bold"},
+            {"value":"normal"}
+          ],
+          "text": {"field": "country"}
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": {"data": "table"},
+      "encode": {
+        "enter": {
+          "y": {"scale": "y", "field": "country", "band": 0.5},
+          "baseline": {"value": "middle"},
+          "font": {"value": "Arial"},
+          "fontSize": {"value": 11}
+        },
+        "update": {
+          "x": {
+            "signal":"datum.value >= 0 ? scale('xPos', datum.value) + 8 : scale('xNeg', datum.value) - 8"
+          },
+          "align": [
+            {"test":"datum.value >= 0","value":"left"},
+            {"value":"right"}
+          ],
+          "fill": [
+            {"test":"datum.country === 'United States'","value":"#111111"},
+            {"value":"#777777"}
+          ],
+          "fontWeight": [
+            {"test":"datum.country === 'United States'","value":"bold"},
+            {"value":"normal"}
+          ],
+          "text": {
+            "signal":"datum.value > 0 ? '+' + datum.value + '%' : (datum.value === 0 ? '0%' : datum.value + '%')"
+          }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": {"value": 18},
+          "y": {"value": 602},
+          "text": {
+            "value": "Source: Organization for Economic Cooperation and Development   •   The New York Times"
+          },
+          "font": {"value": "Arial"},
+          "fontSize": {"value": 10},
+          "fill": {"value": "#7a7a7a"},
+          "align": {"value": "left"},
+          "baseline": {"value": "alphabetic"}
+        }
+      }
+    }
+  ]
+}
+

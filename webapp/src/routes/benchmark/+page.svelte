@@ -46,7 +46,7 @@
 		type TaskInfo,
 		type RunSummary
 	} from '$lib/stores.svelte';
-	import { API_BASE, getDifficultyColor } from '$lib/utils';
+	import { API_BASE, getDifficultyColor, lightbox } from '$lib/utils';
 
 	let selectedCharts = $state<string[]>([]);
 	let selectedTasks = $state<Record<string, string[]>>({});
@@ -926,6 +926,7 @@
 															src={annotatedImageUrl}
 															alt="Annotated chart output"
 															class="w-full h-auto max-h-96 object-contain rounded"
+															use:lightbox
 														/>
 													</div>
 												</div>
@@ -1050,6 +1051,7 @@
 																								src={getStepImageUrl(imageData)}
 																								alt={imageKey}
 																								class="w-full h-auto rounded"
+																								use:lightbox
 																							/>
 																						</div>
 																					{/if}

@@ -1,0 +1,189 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Scatterplot of wealth change vs fast food sales change (no annotations).",
+  "width": 720,
+  "height": 720,
+  "padding": {"left": 78, "right": 24, "top": 44, "bottom": 64},
+  "background": "white",
+  "data": [
+    {
+      "name": "points",
+      "values": [
+        {"x": 55, "y": 90, "group": "Lower middle income"},
+        {"x": 12, "y": 70, "group": "Lower middle income"},
+        {"x": 35, "y": 50, "group": "Lower middle income"},
+        {"x": 5, "y": 45, "group": "Lower middle income"},
+        {"x": 28, "y": 30, "group": "Lower middle income"},
+        {"x": -38, "y": 58, "group": "Lower middle income"},
+        {"x": -18, "y": 22, "group": "Lower middle income"},
+
+        {"x": 10, "y": 112, "group": "Upper middle income"},
+        {"x": 78, "y": 58, "group": "Upper middle income"},
+        {"x": -18, "y": 60, "group": "Upper middle income"},
+        {"x": -10, "y": 52, "group": "Upper middle income"},
+        {"x": 12, "y": 62, "group": "Upper middle income"},
+        {"x": -22, "y": 48, "group": "Upper middle income"},
+        {"x": -2, "y": 40, "group": "Upper middle income"},
+
+        {"x": 6, "y": 50, "group": "High income"},
+        {"x": 16, "y": -8, "group": "High income"},
+        {"x": -42, "y": -32, "group": "High income"},
+
+        {"x": -10, "y": 10, "group": "High income"},
+        {"x": -6, "y": 18, "group": "High income"},
+        {"x": 2, "y": 16, "group": "High income"},
+        {"x": 8, "y": 12, "group": "High income"},
+        {"x": 12, "y": 8, "group": "High income"},
+        {"x": 18, "y": 14, "group": "High income"},
+        {"x": 22, "y": 6, "group": "High income"},
+        {"x": 6, "y": 26, "group": "High income"},
+        {"x": -2, "y": 28, "group": "High income"},
+        {"x": -14, "y": 24, "group": "High income"},
+        {"x": -22, "y": 14, "group": "High income"},
+        {"x": -4, "y": 2, "group": "High income"},
+        {"x": 4, "y": 0, "group": "High income"},
+        {"x": 10, "y": -4, "group": "High income"},
+        {"x": -8, "y": -8, "group": "High income"},
+        {"x": -16, "y": -14, "group": "High income"},
+        {"x": -2, "y": -18, "group": "High income"},
+        {"x": 8, "y": -14, "group": "High income"},
+        {"x": 20, "y": -10, "group": "High income"},
+        {"x": 26, "y": 2, "group": "High income"},
+
+        {"x": -2, "y": 22, "group": "Upper middle income"},
+        {"x": 4, "y": 18, "group": "Upper middle income"},
+        {"x": 10, "y": 24, "group": "Upper middle income"},
+        {"x": 14, "y": 16, "group": "Upper middle income"},
+        {"x": 6, "y": 6, "group": "Upper middle income"},
+        {"x": 0, "y": -2, "group": "Upper middle income"},
+        {"x": 12, "y": -6, "group": "Upper middle income"},
+
+        {"x": -6, "y": 26, "group": "Lower middle income"},
+        {"x": 0, "y": 32, "group": "Lower middle income"},
+        {"x": 8, "y": 34, "group": "Lower middle income"},
+        {"x": 2, "y": 10, "group": "Lower middle income"},
+        {"x": -12, "y": 18, "group": "Lower middle income"}
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [-80, 80],
+      "nice": false,
+      "range": "width"
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [-40, 120],
+      "nice": false,
+      "range": "height"
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": ["Lower middle income", "Upper middle income", "High income"],
+      "range": ["#c74b4b", "#f2b34d", "#9ab4cb"]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "values": [-80, -40, 40, 80],
+      "labelColor": "#bfbfbf",
+      "labelFont": "sans-serif",
+      "labelFontSize": 13,
+      "labelPadding": 10,
+      "tickSize": 0,
+      "domain": false,
+      "grid": true,
+      "gridColor": "#ededed",
+      "gridWidth": 1,
+      "format": "+.0f"
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "values": [-40, 40, 80, 120],
+      "labelColor": "#bfbfbf",
+      "labelFont": "sans-serif",
+      "labelFontSize": 13,
+      "labelPadding": 10,
+      "tickSize": 0,
+      "domain": false,
+      "grid": true,
+      "gridColor": "#ededed",
+      "gridWidth": 1,
+      "format": "+.0f"
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "top",
+      "direction": "horizontal",
+      "symbolType": "circle",
+      "symbolSize": 140,
+      "symbolOpacity": 0.95,
+      "labelFont": "sans-serif",
+      "labelFontSize": 14,
+      "labelColor": "#3a3a3a",
+      "offset": 6,
+      "padding": 8
+    }
+  ],
+  "marks": [
+    {
+      "type": "group",
+      "marks": [
+        {
+          "type": "rule",
+          "encode": {
+            "update": {
+              "x": {"scale": "x", "value": 0},
+              "y": {"value": 0},
+              "y2": {"signal": "height"},
+              "stroke": {"value": "#6f6f6f"},
+              "strokeWidth": {"value": 1}
+            }
+          }
+        },
+        {
+          "type": "rule",
+          "encode": {
+            "update": {
+              "y": {"scale": "y", "value": 0},
+              "x": {"value": 0},
+              "x2": {"signal": "width"},
+              "stroke": {"value": "#6f6f6f"},
+              "strokeWidth": {"value": 1}
+            }
+          }
+        },
+        {
+          "type": "symbol",
+          "from": {"data": "points"},
+          "encode": {
+            "update": {
+              "x": {"scale": "x", "field": "x"},
+              "y": {"scale": "y", "field": "y"},
+              "size": {"value": 160},
+              "shape": {"value": "circle"},
+              "fill": {"scale": "color", "field": "group"},
+              "fillOpacity": {"value": 0.95},
+              "strokeWidth": {"value": 0}
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"title": null}
+  }
+}
+

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Estimated number of places with protests (bar chart; no weekend shading/label).",
+  "width": 320,
+  "height": 280,
+  "background": "white",
+  "padding": { "left": 44, "right": 10, "top": 34, "bottom": 34 },
+  "title": {
+    "text": "Estimated number of places with protests",
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 14,
+    "fontWeight": "bold",
+    "offset": 6
+  },
+  "data": {
+    "values": [
+      { "date": "2020-05-26", "value": 2 },
+      { "date": "2020-05-27", "value": 5 },
+      { "date": "2020-05-28", "value": 35 },
+      { "date": "2020-05-29", "value": 92 },
+      { "date": "2020-05-30", "value": 160 },
+      { "date": "2020-05-31", "value": 182 },
+      { "date": "2020-06-01", "value": 130 },
+      { "date": "2020-06-02", "value": 156 },
+      { "date": "2020-06-03", "value": 92 },
+      { "date": "2020-06-04", "value": 36 },
+      { "date": "2020-06-05", "value": 50 },
+      { "date": "2020-06-06", "value": 95 },
+      { "date": "2020-06-07", "value": 72 }
+    ]
+  },
+  "mark": { "type": "bar", "color": "#ffd21a" },
+  "encoding": {
+    "x": {
+      "field": "date",
+      "type": "temporal",
+      "timeUnit": "yearmonthdate",
+      "axis": {
+        "title": null,
+        "labelFont": "sans-serif",
+        "labelFontSize": 11,
+        "labelColor": "#333",
+        "tickSize": 3,
+        "tickColor": "#777",
+        "domainColor": "#777",
+        "labelPadding": 6,
+        "labelExpr": "timeFormat(datum.value, '%-d') + (timeFormat(datum.value, '%d')=='01' ? '\\n' + timeFormat(datum.value, '%B') : '')"
+      },
+      "scale": { "paddingInner": 0.25, "paddingOuter": 0.1 }
+    },
+    "y": {
+      "field": "value",
+      "type": "quantitative",
+      "scale": { "domain": [0, 210], "nice": false },
+      "axis": {
+        "title": null,
+        "values": [0, 50, 100, 150, 200],
+        "domain": false,
+        "grid": true,
+        "gridColor": "#e6e6e6",
+        "gridWidth": 1,
+        "tickSize": 3,
+        "tickColor": "#777",
+        "labelFont": "sans-serif",
+        "labelFontSize": 11,
+        "labelColor": "#333"
+      }
+    }
+  },
+  "config": {
+    "view": { "stroke": null },
+    "axis": { "title": null }
+  }
+}
+

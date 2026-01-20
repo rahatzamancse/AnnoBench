@@ -1,0 +1,189 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Approval ratings in the first 100 days of each presidency (no text annotations).",
+  "width": 780,
+  "height": 560,
+  "background": "white",
+  "padding": { "left": 70, "right": 140, "top": 40, "bottom": 50 },
+  "title": {
+    "text": "Approval ratings in the first 100 days of each presidency",
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 18,
+    "fontWeight": "bold",
+    "offset": 8,
+    "color": "#333333"
+  },
+  "data": {
+    "values": [
+      { "series": "Kennedy", "day": 0, "value": 66 },
+      { "series": "Kennedy", "day": 20, "value": 63 },
+      { "series": "Kennedy", "day": 40, "value": 72 },
+      { "series": "Kennedy", "day": 60, "value": 74 },
+      { "series": "Kennedy", "day": 80, "value": 77 },
+      { "series": "Kennedy", "day": 100, "value": 77 },
+
+      { "series": "Other presidents", "day": 10, "value": 50 },
+      { "series": "Other presidents", "day": 30, "value": 55 },
+      { "series": "Other presidents", "day": 50, "value": 58 },
+      { "series": "Other presidents", "day": 60, "value": 62 },
+      { "series": "Other presidents", "day": 75, "value": 66 },
+      { "series": "Other presidents", "day": 100, "value": 66 },
+
+      { "series": "Obama", "day": 0, "value": 57 },
+      { "series": "Obama", "day": 10, "value": 53 },
+      { "series": "Obama", "day": 25, "value": 50 },
+      { "series": "Obama", "day": 40, "value": 58 },
+      { "series": "Obama", "day": 50, "value": 52 },
+      { "series": "Obama", "day": 70, "value": 51 },
+      { "series": "Obama", "day": 90, "value": 54 },
+      { "series": "Obama", "day": 100, "value": 64 },
+
+      { "series": "Bush", "day": 0, "value": 56 },
+      { "series": "Bush", "day": 20, "value": 56 },
+      { "series": "Bush", "day": 30, "value": 61 },
+      { "series": "Bush", "day": 45, "value": 62 },
+      { "series": "Bush", "day": 50, "value": 57 },
+      { "series": "Bush", "day": 65, "value": 53 },
+      { "series": "Bush", "day": 80, "value": 58 },
+      { "series": "Bush", "day": 90, "value": 60 },
+      { "series": "Bush", "day": 100, "value": 61 },
+
+      { "series": "Biden", "day": 0, "value": 56.5 },
+      { "series": "Biden", "day": 20, "value": 55.5 },
+      { "series": "Biden", "day": 35, "value": 54.5 },
+      { "series": "Biden", "day": 50, "value": 53.8 },
+      { "series": "Biden", "day": 60, "value": 55.0 },
+      { "series": "Biden", "day": 75, "value": 56.5 },
+      { "series": "Biden", "day": 100, "value": 56.5 },
+
+      { "series": "Clinton", "day": 0, "value": 56 },
+      { "series": "Clinton", "day": 10, "value": 54 },
+      { "series": "Clinton", "day": 25, "value": 61 },
+      { "series": "Clinton", "day": 40, "value": 63 },
+      { "series": "Clinton", "day": 50, "value": 61 },
+      { "series": "Clinton", "day": 70, "value": 60 },
+      { "series": "Clinton", "day": 90, "value": 61 },
+      { "series": "Clinton", "day": 100, "value": 54 },
+
+      { "series": "Trump", "day": 0, "value": 44 },
+      { "series": "Trump", "day": 20, "value": 40 },
+      { "series": "Trump", "day": 30, "value": 39 },
+      { "series": "Trump", "day": 45, "value": 42 },
+      { "series": "Trump", "day": 60, "value": 39 },
+      { "series": "Trump", "day": 70, "value": 37 },
+      { "series": "Trump", "day": 80, "value": 39 },
+      { "series": "Trump", "day": 90, "value": 39 },
+      { "series": "Trump", "day": 100, "value": 40 }
+    ]
+  },
+  "layer": [
+    {
+      "mark": { "type": "line", "strokeCap": "round", "strokeJoin": "round" },
+      "encoding": {
+        "x": {
+          "field": "day",
+          "type": "quantitative",
+          "scale": { "domain": [0, 100], "nice": false, "zero": false },
+          "axis": {
+            "title": null,
+            "values": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+            "tickSize": 6,
+            "tickColor": "#333333",
+            "domainColor": "#333333",
+            "domainWidth": 1,
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "labelColor": "#333333",
+            "labelExpr": "datum.value === 0 ? '0 days' : datum.value"
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "scale": { "domain": [30, 80], "nice": false, "zero": false },
+          "axis": {
+            "title": null,
+            "values": [30, 40, 50, 60, 70, 80],
+            "tickSize": 0,
+            "domain": false,
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "labelColor": "#333333",
+            "grid": true,
+            "gridColor": "#E6E6E6",
+            "gridWidth": 1,
+            "labelExpr": "datum.value === 80 ? '80%' : datum.value"
+          }
+        },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Kennedy",
+              "Other presidents",
+              "Obama",
+              "Bush",
+              "Biden",
+              "Clinton",
+              "Trump"
+            ],
+            "range": [
+              "#8CC6EE",
+              "#CFCFCF",
+              "#66B5E8",
+              "#F3A39A",
+              "#007BC3",
+              "#8CC6EE",
+              "#F3A39A"
+            ]
+          },
+          "legend": null
+        },
+        "strokeWidth": {
+          "condition": { "test": "datum.series === 'Biden'", "value": 3.5 },
+          "value": 2
+        }
+      }
+    },
+    {
+      "transform": [{ "filter": "datum.day === 100" }],
+      "mark": { "type": "point", "filled": true, "size": 80, "stroke": "white", "strokeWidth": 0 },
+      "encoding": {
+        "x": { "field": "day", "type": "quantitative" },
+        "y": { "field": "value", "type": "quantitative" },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Kennedy",
+              "Other presidents",
+              "Obama",
+              "Bush",
+              "Biden",
+              "Clinton",
+              "Trump"
+            ],
+            "range": [
+              "#8CC6EE",
+              "#CFCFCF",
+              "#66B5E8",
+              "#F3A39A",
+              "#007BC3",
+              "#8CC6EE",
+              "#F3A39A"
+            ]
+          },
+          "legend": null
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": { "stroke": null },
+    "axis": { "title": null }
+  }
+}
+

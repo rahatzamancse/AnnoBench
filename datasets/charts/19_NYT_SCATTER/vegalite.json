@@ -1,0 +1,98 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 540,
+  "height": 270,
+  "background": "white",
+  "padding": { "left": 70, "right": 20, "top": 55, "bottom": 55 },
+
+  "title": {
+    "text": "Here’s how the new coronavirus compares with other infectious\ndiseases:",
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 16,
+    "fontWeight": "normal",
+    "offset": 8,
+    "color": "#222"
+  },
+
+  "data": {
+    "values": [
+      { "x": 0.6,  "y": 60 },
+      { "x": 0.7,  "y": 35 },
+      { "x": 1.9,  "y": 50 },
+      { "x": 2.8,  "y": 10 },
+      { "x": 4.8,  "y": 30 },
+      { "x": 1.7,  "y": 2.5 },
+      { "x": 0.6,  "y": 0.1 },
+      { "x": 3.3,  "y": 0.3 },
+      { "x": 1.0,  "y": 0.02 },
+      { "x": 2.1,  "y": 0.01 },
+      { "x": 8.0,  "y": 0.01 },
+      { "x": 15.0, "y": 0.2 }
+    ]
+  },
+
+  "mark": { "type": "point", "filled": true, "size": 60 },
+
+  "encoding": {
+    "x": {
+      "field": "x",
+      "type": "quantitative",
+      "scale": { "domain": [0, 16], "nice": false, "zero": true },
+      "axis": {
+        "values": [0, 1, 2, 5, 10, 15],
+        "labelFont": "Arial",
+        "labelFontSize": 11,
+        "labelColor": "#777",
+        "tickColor": "#666",
+        "tickSize": 4,
+        "tickWidth": 1,
+        "domain": true,
+        "domainColor": "#666",
+        "domainWidth": 1,
+        "grid": true,
+        "gridColor": "#e6e6e6",
+        "gridWidth": 1,
+        "gridOpacity": 1,
+        "title": "Average number of people infected by each sick person",
+        "titleFont": "Arial",
+        "titleFontSize": 11,
+        "titleColor": "#777",
+        "titlePadding": 12
+      }
+    },
+
+    "y": {
+      "field": "y",
+      "type": "quantitative",
+      "scale": { "type": "log", "base": 10, "domain": [0.01, 100], "nice": false, "zero": false },
+      "axis": {
+        "values": [0.1, 1, 2, 5, 10, 20, 50, 100],
+        "labelExpr": "datum.value==100 ? '100%' : datum.value",
+        "labelFont": "Arial",
+        "labelFontSize": 11,
+        "labelColor": "#777",
+        "ticks": false,
+        "domain": false,
+        "grid": true,
+        "gridColor": "#e6e6e6",
+        "gridWidth": 1,
+        "gridOpacity": 1,
+        "title": "Fatality rate\n(log scale)",
+        "titleFont": "Arial",
+        "titleFontSize": 11,
+        "titleColor": "#777",
+        "titlePadding": 12
+      }
+    },
+
+    "color": { "value": "#F1A92A" }
+  },
+
+  "config": {
+    "view": { "stroke": null },
+    "axis": { "labelPadding": 4 },
+    "point": { "stroke": "#F1A92A" }
+  }
+}
+

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Coronavirus cases vs SARS (no annotations).",
+  "width": 410,
+  "height": 360,
+  "background": "white",
+  "padding": { "left": 70, "right": 28, "top": 60, "bottom": 90 },
+  "data": {
+    "values": [
+      { "day": 0, "series": "Covid-19", "cases": 0 },
+      { "day": 5, "series": "Covid-19", "cases": 0 },
+      { "day": 10, "series": "Covid-19", "cases": 0 },
+      { "day": 15, "series": "Covid-19", "cases": 0 },
+      { "day": 18, "series": "Covid-19", "cases": 300 },
+      { "day": 20, "series": "Covid-19", "cases": 1200 },
+      { "day": 22, "series": "Covid-19", "cases": 3200 },
+      { "day": 24, "series": "Covid-19", "cases": 7000 },
+      { "day": 26, "series": "Covid-19", "cases": 12000 },
+      { "day": 28, "series": "Covid-19", "cases": 18500 },
+      { "day": 30, "series": "Covid-19", "cases": 25000 },
+      { "day": 32, "series": "Covid-19", "cases": 31500 },
+      { "day": 34, "series": "Covid-19", "cases": 38000 },
+      { "day": 36, "series": "Covid-19", "cases": 43500 },
+      { "day": 38, "series": "Covid-19", "cases": 47000 },
+      { "day": 40, "series": "Covid-19", "cases": 50500 },
+      { "day": 42, "series": "Covid-19", "cases": 51500 },
+      { "day": 44, "series": "Covid-19", "cases": 52000 },
+      { "day": 45, "series": "Covid-19", "cases": 68000 },
+      { "day": 46, "series": "Covid-19", "cases": 70000 },
+      { "day": 47, "series": "Covid-19", "cases": 72000 },
+      { "day": 48, "series": "Covid-19", "cases": 74000 },
+      { "day": 49, "series": "Covid-19", "cases": 76000 },
+      { "day": 50, "series": "Covid-19", "cases": 78000 },
+      { "day": 55, "series": "Covid-19", "cases": 82000 },
+
+      { "day": 0, "series": "SARS", "cases": 0 },
+      { "day": 10, "series": "SARS", "cases": 80 },
+      { "day": 20, "series": "SARS", "cases": 220 },
+      { "day": 30, "series": "SARS", "cases": 520 },
+      { "day": 40, "series": "SARS", "cases": 900 },
+      { "day": 50, "series": "SARS", "cases": 1400 },
+      { "day": 60, "series": "SARS", "cases": 1900 },
+      { "day": 70, "series": "SARS", "cases": 2600 },
+      { "day": 80, "series": "SARS", "cases": 3600 },
+      { "day": 90, "series": "SARS", "cases": 4600 },
+      { "day": 100, "series": "SARS", "cases": 5400 },
+      { "day": 110, "series": "SARS", "cases": 6000 },
+      { "day": 120, "series": "SARS", "cases": 6400 },
+      { "day": 130, "series": "SARS", "cases": 6700 },
+      { "day": 140, "series": "SARS", "cases": 6900 },
+      { "day": 150, "series": "SARS", "cases": 7000 }
+    ]
+  },
+
+  "title": {
+    "text": ["Coronavirus cases have far surpassed the rate of new SARS cases", "in 2003:"],
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 18,
+    "fontWeight": "bold",
+    "color": "#111111",
+    "offset": 8
+  },
+
+  "config": {
+    "axis": {
+      "labelFont": "sans-serif",
+      "labelFontSize": 11,
+      "labelColor": "#7a7a7a",
+      "title": null,
+      "tickSize": 0
+    },
+    "axisX": {
+      "domainColor": "#333333",
+      "domainWidth": 1,
+      "labelPadding": 10
+    },
+    "axisY": {
+      "domain": false,
+      "grid": true,
+      "gridColor": "#e6e6e6",
+      "gridWidth": 1,
+      "labelPadding": 8
+    },
+    "view": { "stroke": null }
+  },
+
+  "layer": [
+    {
+      "mark": { "type": "line", "strokeCap": "round", "strokeJoin": "round" },
+      "encoding": {
+        "x": {
+          "field": "day",
+          "type": "quantitative",
+          "scale": { "domain": [0, 150], "nice": false, "zero": true },
+          "axis": {
+            "values": [20, 40, 60, 80, 100, 120, 140],
+            "labelExpr": "datum.value==20 ? 'Day 20' : format(datum.value, '')"
+          }
+        },
+        "y": {
+          "field": "cases",
+          "type": "quantitative",
+          "scale": { "domain": [0, 80000], "nice": false, "zero": true },
+          "axis": { "values": [0, 25000, 50000, 75000], "format": "," }
+        },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": { "domain": ["Covid-19", "SARS"], "range": ["#d61c1c", "#bdbdbd"] },
+          "legend": null
+        },
+        "strokeWidth": {
+          "condition": [{ "test": "datum.series === 'Covid-19'", "value": 3.2 }],
+          "value": 2.2
+        }
+      }
+    },
+
+    {
+      "transform": [
+        {
+          "window": [{ "op": "row_number", "as": "rn" }],
+          "sort": [{ "field": "day", "order": "descending" }],
+          "groupby": ["series"]
+        },
+        { "filter": "datum.rn === 1" }
+      ],
+      "mark": { "type": "point", "filled": true, "size": 70 },
+      "encoding": {
+        "x": { "field": "day", "type": "quantitative" },
+        "y": { "field": "cases", "type": "quantitative" },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": { "domain": ["Covid-19", "SARS"], "range": ["#d61c1c", "#bdbdbd"] },
+          "legend": null
+        }
+      }
+    },
+
+    {
+      "data": { "values": [{ "x": 0, "y1": 0, "y2": 80000 }] },
+      "mark": { "type": "rule", "stroke": "#111111", "strokeWidth": 1 },
+      "encoding": {
+        "x": { "field": "x", "type": "quantitative", "scale": { "domain": [0, 150] } },
+        "y": { "field": "y1", "type": "quantitative", "scale": { "domain": [0, 80000] } },
+        "y2": { "field": "y2" }
+      }
+    },
+
+    {
+      "data": { "values": [{ "day": 0, "cases": 75000, "label": "75,000 reported cases" }] },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": -2,
+        "font": "sans-serif",
+        "fontSize": 11,
+        "fill": "#9a9a9a"
+      },
+      "encoding": {
+        "x": { "field": "day", "type": "quantitative", "scale": { "domain": [0, 150] } },
+        "y": { "field": "cases", "type": "quantitative", "scale": { "domain": [0, 80000] } },
+        "text": { "field": "label" }
+      }
+    },
+
+    {
+      "data": { "values": [{ "day": 33, "cases": 36000, "label": "Covid-19" }] },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "fill": "#d61c1c"
+      },
+      "encoding": {
+        "x": { "field": "day", "type": "quantitative", "scale": { "domain": [0, 150] } },
+        "y": { "field": "cases", "type": "quantitative", "scale": { "domain": [0, 80000] } },
+        "text": { "field": "label" }
+      }
+    },
+
+    {
+      "data": { "values": [{ "day": 121, "cases": 7600, "label": "SARS" }] },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "fill": "#9a9a9a"
+      },
+      "encoding": {
+        "x": { "field": "day", "type": "quantitative", "scale": { "domain": [0, 150] } },
+        "y": { "field": "cases", "type": "quantitative", "scale": { "domain": [0, 80000] } },
+        "text": { "field": "label" }
+      }
+    },
+
+    {
+      "data": {
+        "values": [
+          {
+            "note": "Notes: The official World Health Organization case count for SARS was delayed at the beginning of the\noutbreak. Some cases were suspected but not confirmed; SARS is a diagnosis of exclusion, so previously\nreported cases may have been discarded after further investigation. New coronavirus data as of Feb. 27."
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "dx": -340,
+        "dy": 230,
+        "font": "sans-serif",
+        "fontSize": 9.5,
+        "fill": "#8a8a8a",
+        "lineHeight": 13
+      },
+      "encoding": {
+        "x": { "value": 410 },
+        "y": { "value": 360 },
+        "text": { "field": "note" }
+      }
+    },
+
+    {
+      "data": {
+        "values": [
+          { "label": "The first day that W.H.O. received reports of the outbreaks" }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "sans-serif",
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "fill": "#111111",
+        "dx": -340,
+        "dy": 72
+      },
+      "encoding": {
+        "x": { "value": 410 },
+        "y": { "value": 360 },
+        "text": { "field": "label" }
+      }
+    }
+  ]
+}
+

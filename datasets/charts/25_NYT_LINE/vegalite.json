@@ -1,0 +1,160 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Fertility rate: India vs China (solid history, dotted projection). No shaded projection area, no annotations.",
+  "width": 680,
+  "height": 380,
+  "padding": { "left": 60, "right": 30, "top": 35, "bottom": 45 },
+  "background": "white",
+  "data": {
+    "values": [
+      { "year": 1950, "series": "India", "value": 5.9 },
+      { "year": 1955, "series": "India", "value": 6.0 },
+      { "year": 1960, "series": "India", "value": 5.9 },
+      { "year": 1965, "series": "India", "value": 5.7 },
+      { "year": 1970, "series": "India", "value": 5.3 },
+      { "year": 1975, "series": "India", "value": 4.8 },
+      { "year": 1980, "series": "India", "value": 4.5 },
+      { "year": 1985, "series": "India", "value": 4.2 },
+      { "year": 1990, "series": "India", "value": 3.8 },
+      { "year": 1995, "series": "India", "value": 3.5 },
+      { "year": 2000, "series": "India", "value": 3.2 },
+      { "year": 2005, "series": "India", "value": 2.8 },
+      { "year": 2010, "series": "India", "value": 2.5 },
+      { "year": 2015, "series": "India", "value": 2.2 },
+      { "year": 2020, "series": "India", "value": 2.0 },
+      { "year": 2030, "series": "India", "value": 1.85 },
+      { "year": 2040, "series": "India", "value": 1.78 },
+      { "year": 2050, "series": "India", "value": 1.73 },
+      { "year": 2060, "series": "India", "value": 1.7 },
+      { "year": 2070, "series": "India", "value": 1.68 },
+      { "year": 2080, "series": "India", "value": 1.67 },
+      { "year": 2090, "series": "India", "value": 1.66 },
+      { "year": 2100, "series": "India", "value": 1.65 },
+
+      { "year": 1950, "series": "China", "value": 6.1 },
+      { "year": 1955, "series": "China", "value": 6.3 },
+      { "year": 1960, "series": "China", "value": 7.6 },
+      { "year": 1965, "series": "China", "value": 6.2 },
+      { "year": 1970, "series": "China", "value": 5.6 },
+      { "year": 1975, "series": "China", "value": 3.1 },
+      { "year": 1980, "series": "China", "value": 2.7 },
+      { "year": 1985, "series": "China", "value": 2.5 },
+      { "year": 1990, "series": "China", "value": 2.2 },
+      { "year": 1995, "series": "China", "value": 1.8 },
+      { "year": 2000, "series": "China", "value": 1.6 },
+      { "year": 2005, "series": "China", "value": 1.7 },
+      { "year": 2010, "series": "China", "value": 1.7 },
+      { "year": 2015, "series": "China", "value": 1.6 },
+      { "year": 2020, "series": "China", "value": 1.4 },
+      { "year": 2030, "series": "China", "value": 1.5 },
+      { "year": 2040, "series": "China", "value": 1.58 },
+      { "year": 2050, "series": "China", "value": 1.62 },
+      { "year": 2060, "series": "China", "value": 1.64 },
+      { "year": 2070, "series": "China", "value": 1.65 },
+      { "year": 2080, "series": "China", "value": 1.66 },
+      { "year": 2090, "series": "China", "value": 1.66 },
+      { "year": 2100, "series": "China", "value": 1.67 }
+    ]
+  },
+  "config": {
+    "axis": {
+      "labelFont": "sans-serif",
+      "titleFont": "sans-serif",
+      "labelColor": "#7a7a7a",
+      "tickColor": "#cfcfcf",
+      "gridColor": "#e6e6e6"
+    },
+    "view": { "stroke": null }
+  },
+  "layer": [
+    {
+      "mark": { "type": "rule", "stroke": "#bdbdbd", "strokeWidth": 1 },
+      "encoding": {
+        "x": { "datum": 2020, "type": "quantitative", "scale": { "domain": [1950, 2100] } }
+      }
+    },
+    {
+      "mark": { "type": "rule", "stroke": "#bdbdbd", "strokeDash": [2, 4] },
+      "encoding": {
+        "y": { "datum": 2.1, "type": "quantitative", "scale": { "domain": [0, 8] } }
+      }
+    },
+    {
+      "transform": [{ "filter": "datum.year <= 2020" }],
+      "mark": {
+        "type": "line",
+        "strokeWidth": 3,
+        "strokeCap": "round",
+        "strokeJoin": "round"
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "quantitative",
+          "scale": { "domain": [1950, 2100] },
+          "axis": {
+            "values": [1960, 1980, 2000, 2020, 2040, 2060, 2080, 2100],
+            "domainColor": "#6f6f6f",
+            "domainWidth": 1,
+            "grid": false,
+            "tickSize": 6,
+            "labelFontSize": 12
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "scale": { "domain": [0, 8] },
+          "axis": {
+            "values": [0, 2, 4, 6, 8],
+            "domain": false,
+            "grid": true,
+            "gridWidth": 1,
+            "tickSize": 6,
+            "labelFontSize": 12
+          }
+        },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": { "domain": ["India", "China"], "range": ["#f07f2a", "#5aa6a6"] },
+          "legend": null
+        }
+      }
+    },
+    {
+      "transform": [{ "filter": "datum.year >= 2020" }],
+      "mark": {
+        "type": "line",
+        "strokeWidth": 3,
+        "strokeCap": "round",
+        "strokeJoin": "round",
+        "strokeDash": [1, 6]
+      },
+      "encoding": {
+        "x": { "field": "year", "type": "quantitative", "scale": { "domain": [1950, 2100] } },
+        "y": { "field": "value", "type": "quantitative", "scale": { "domain": [0, 8] } },
+        "color": {
+          "field": "series",
+          "type": "nominal",
+          "scale": { "domain": ["India", "China"], "range": ["#f07f2a", "#5aa6a6"] },
+          "legend": null
+        }
+      }
+    }
+  ],
+  "title": {
+    "text": "Fertility rate",
+    "subtitle": "8 children per woman",
+    "anchor": "start",
+    "font": "sans-serif",
+    "fontSize": 14,
+    "fontWeight": 600,
+    "subtitleFont": "sans-serif",
+    "subtitleFontSize": 12,
+    "subtitleColor": "#8a8a8a",
+    "color": "#6f6f6f",
+    "offset": 4
+  }
+}
+

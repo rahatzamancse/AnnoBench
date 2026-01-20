@@ -1,0 +1,130 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 680,
+  "height": 470,
+  "background": "white",
+  "padding": { "left": 55, "right": 25, "top": 35, "bottom": 55 },
+  "data": {
+    "values": [
+      { "salary": 14.5, "war": 8.7 },
+      { "salary": 24.0, "war": 9.2 },
+      { "salary": 25.0, "war": 8.0 },
+      { "salary": 30.0, "war": 7.2 },
+      { "salary": 22.0, "war": 6.7 },
+      { "salary": 18.5, "war": 5.8 },
+      { "salary": 31.0, "war": 5.8 },
+      { "salary": 23.0, "war": 5.3 },
+      { "salary": 23.5, "war": 4.9 },
+      { "salary": 19.5, "war": 4.9 },
+      { "salary": 16.5, "war": 4.7 },
+      { "salary": 16.5, "war": 4.5 },
+      { "salary": 24.5, "war": 4.5 },
+      { "salary": 24.0, "war": 4.0 },
+      { "salary": 24.0, "war": 3.7 },
+      { "salary": 14.5, "war": 3.6 },
+      { "salary": 19.5, "war": 3.8 },
+      { "salary": 21.0, "war": 4.2 },
+      { "salary": 22.0, "war": 3.4 },
+      { "salary": 16.5, "war": 3.3 },
+      { "salary": 17.5, "war": 3.0 },
+      { "salary": 15.0, "war": 3.1 },
+      { "salary": 17.0, "war": 2.8 },
+      { "salary": 13.5, "war": 2.8 },
+      { "salary": 15.0, "war": 2.4 },
+      { "salary": 21.0, "war": 3.0 },
+      { "salary": 26.5, "war": 3.0 },
+      { "salary": 24.5, "war": 2.6 },
+      { "salary": 32.0, "war": 2.8 },
+      { "salary": 34.5, "war": 4.1 },
+      { "salary": 28.0, "war": 2.2 },
+      { "salary": 26.0, "war": 1.8 },
+      { "salary": 27.0, "war": 1.2 },
+      { "salary": 31.0, "war": 1.4 },
+      { "salary": 19.0, "war": 2.2 },
+      { "salary": 20.0, "war": 1.7 },
+      { "salary": 20.0, "war": 1.2 },
+      { "salary": 20.0, "war": 0.8 },
+      { "salary": 25.0, "war": 0.8 },
+      { "salary": 24.0, "war": 0.1 },
+      { "salary": 22.0, "war": -0.2 },
+      { "salary": 25.0, "war": -1.0 },
+      { "salary": 17.0, "war": 0.2 },
+      { "salary": 17.5, "war": -0.5 },
+      { "salary": 15.5, "war": 1.5 },
+      { "salary": 12.5, "war": 1.4 },
+      { "salary": 14.5, "war": 1.1 },
+      { "salary": 15.0, "war": 0.9 },
+      { "salary": 15.0, "war": 0.6 }
+    ]
+  },
+  "config": {
+    "axis": {
+      "domain": false,
+      "tickColor": "#cfcfcf",
+      "tickSize": 4,
+      "labelColor": "#6b6b6b",
+      "labelFont": "sans-serif",
+      "labelFontSize": 11,
+      "titleColor": "#6b6b6b",
+      "titleFont": "sans-serif",
+      "titleFontSize": 10,
+      "grid": true,
+      "gridColor": "#e6e6e6",
+      "gridOpacity": 1,
+      "gridWidth": 1
+    },
+    "view": { "stroke": null }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "fill": "#5f5f5f"
+      },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": { "value": -10 },
+        "text": { "value": "10 AVERAGE YEARLY WAR DURING CONTRACT" }
+      }
+    },
+    {
+      "mark": { "type": "rule", "stroke": "#6f6f6f", "strokeWidth": 1 },
+      "encoding": { "y": { "datum": 0 } }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 85,
+        "color": "#4E86B7",
+        "opacity": 0.85,
+        "stroke": "white",
+        "strokeWidth": 0.8
+      },
+      "encoding": {
+        "x": {
+          "field": "salary",
+          "type": "quantitative",
+          "scale": { "domain": [5, 35], "nice": false, "zero": false },
+          "axis": {
+            "values": [5, 10, 15, 20, 25, 30, 35],
+            "labelExpr": "datum.value === 5 ? '$5 million' : '$' + datum.value",
+            "title": "AVERAGE YEARLY SALARY DURING CONTRACT",
+            "titlePadding": 18
+          }
+        },
+        "y": {
+          "field": "war",
+          "type": "quantitative",
+          "scale": { "domain": [-2, 10], "nice": false, "zero": false },
+          "axis": { "values": [-2, 0, 2, 4, 6, 8, 10], "title": null }
+        }
+      }
+    }
+  ]
+}
+

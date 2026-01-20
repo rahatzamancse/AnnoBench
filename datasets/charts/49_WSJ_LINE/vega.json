@@ -1,0 +1,163 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Communist Party members and others disciplined by party inspectors (plain chart, no annotation line/label).",
+  "width": 860,
+  "height": 400,
+  "padding": { "left": 60, "right": 20, "top": 55, "bottom": 55 },
+  "background": "white",
+
+  "data": [
+    {
+      "name": "table",
+      "values": [
+        { "year": 2001, "value": 130 },
+        { "year": 2002, "value": 170 },
+        { "year": 2003, "value": 170 },
+        { "year": 2004, "value": 170 },
+        { "year": 2005, "value": 160 },
+        { "year": 2006, "value": 110 },
+        { "year": 2007, "value": 95 },
+        { "year": 2008, "value": 115 },
+        { "year": 2009, "value": 130 },
+        { "year": 2010, "value": 135 },
+        { "year": 2011, "value": 140 },
+        { "year": 2012, "value": 138 },
+        { "year": 2013, "value": 152 },
+        { "year": 2014, "value": 172 },
+        { "year": 2015, "value": 225 },
+        { "year": 2016, "value": 330 },
+        { "year": 2017, "value": 410 },
+        { "year": 2018, "value": 520 },
+        { "year": 2019, "value": 620 },
+        { "year": 2020, "value": 585 },
+        { "year": 2021, "value": 600 },
+        { "year": 2022, "value": 620 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [2001, 2022],
+      "range": "width",
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [0, 600],
+      "range": "height",
+      "nice": false,
+      "zero": true
+    }
+  ],
+
+  "axes": [
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "values": [2001, 2005, 2010, 2015, 2020, 2021],
+      "labelColor": "#7a7a7a",
+      "labelFont": "sans-serif",
+      "labelFontSize": 12,
+      "tickColor": "#9a9a9a",
+      "tickSize": 4,
+      "tickWidth": 1,
+      "domainColor": "#9a9a9a",
+      "domainWidth": 1,
+      "grid": false
+    },
+    {
+      "scale": "y",
+      "orient": "left",
+      "values": [0, 150, 300, 450, 600],
+      "labelColor": "#7a7a7a",
+      "labelFont": "sans-serif",
+      "labelFontSize": 12,
+      "tickSize": 0,
+      "domain": false,
+      "grid": true,
+      "gridColor": "#e8e8e8",
+      "gridWidth": 1,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "datum.value === 600 ? '600 thousand' : format(datum.value, 'd')"
+            }
+          }
+        }
+      }
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "text",
+      "encode": {
+        "update": {
+          "x": { "value": 0 },
+          "y": { "value": -35 },
+          "align": { "value": "left" },
+          "baseline": { "value": "top" },
+          "text": { "value": "Communist Party members and others disciplined by party inspectors" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 20 },
+          "fontWeight": { "value": 700 },
+          "fill": { "value": "#3a3a3a" }
+        }
+      }
+    },
+
+    {
+      "type": "line",
+      "from": { "data": "table" },
+      "encode": {
+        "update": {
+          "x": { "scale": "x", "field": "year" },
+          "y": { "scale": "y", "field": "value" },
+          "stroke": { "value": "#ff3b3b" },
+          "strokeWidth": { "value": 2 },
+          "strokeCap": { "value": "round" },
+          "strokeJoin": { "value": "round" }
+        }
+      }
+    },
+    {
+      "type": "symbol",
+      "from": { "data": "table" },
+      "encode": {
+        "update": {
+          "x": { "scale": "x", "field": "year" },
+          "y": { "scale": "y", "field": "value" },
+          "size": { "value": 35 },
+          "shape": { "value": "circle" },
+          "fill": { "value": "#ff3b3b" },
+          "stroke": { "value": "#ff3b3b" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "update": {
+          "x": { "value": 0 },
+          "y": { "value": 430 },
+          "align": { "value": "left" },
+          "baseline": { "value": "bottom" },
+          "text": {
+            "value": "Notes: First data point is for January to November 2000.   Source: Central Commission for Discipline Inspection"
+          },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 11 },
+          "fill": { "value": "#9a9a9a" }
+        }
+      }
+    }
+  ]
+}
+

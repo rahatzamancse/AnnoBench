@@ -1,0 +1,206 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Forecasts of year China’s GDP will overtake the United States’ (plain chart, no annotations).",
+  "width": 1200,
+  "height": 520,
+  "background": "white",
+  "padding": { "left": 60, "right": 120, "top": 150, "bottom": 90 },
+  "autosize": "none",
+
+  "data": [
+    {
+      "name": "points",
+      "values": [
+        { "maker": "Goldman Sachs", "yearMade": 2003, "overtakeYear": 2041 },
+        { "maker": "Goldman Sachs", "yearMade": 2008, "overtakeYear": 2027 },
+        { "maker": "Goldman Sachs", "yearMade": 2009, "overtakeYear": 2027 },
+        { "maker": "Goldman Sachs", "yearMade": 2011, "overtakeYear": 2026 },
+        { "maker": "Goldman Sachs", "yearMade": 2022, "overtakeYear": 2035 },
+
+        { "maker": "OECD", "yearMade": 2018, "overtakeYear": 2025 },
+        { "maker": "OECD", "yearMade": 2021, "overtakeYear": 2030 },
+
+        { "maker": "EIU", "yearMade": 2012, "overtakeYear": 2021 },
+        { "maker": "EIU", "yearMade": 2014, "overtakeYear": 2024 },
+        { "maker": "EIU", "yearMade": 2015, "overtakeYear": 2032 },
+        { "maker": "EIU", "yearMade": 2020, "overtakeYear": 2029 },
+        { "maker": "EIU", "yearMade": 2021, "overtakeYear": 2032 },
+        { "maker": "EIU", "yearMade": 2022, "overtakeYear": 2037 },
+        { "maker": "EIU", "yearMade": 2023, "overtakeYear": 2039 },
+
+        { "maker": "The Economist", "yearMade": 2010, "overtakeYear": 2019 }
+      ]
+    },
+    {
+      "name": "trend",
+      "source": "points",
+      "transform": [
+        { "type": "loess", "x": "yearMade", "y": "overtakeYear", "bandwidth": 0.55 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [2003, 2023],
+      "range": "width",
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [2015, 2045],
+      "range": "height",
+      "zero": false
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": ["Goldman Sachs", "OECD", "EIU", "The Economist"],
+      "range": ["#6b6a58", "#bdb9ad", "#f44336", "#f3a3a4"]
+    }
+  ],
+
+  "axes": [
+    {
+      "scale": "x",
+      "orient": "bottom",
+      "domain": true,
+      "domainColor": "#000",
+      "domainWidth": 2,
+      "tickSize": 12,
+      "tickWidth": 2,
+      "labelFontSize": 22,
+      "labelPadding": 14,
+      "values": [2003,2005,2010,2015,2020,2023],
+      "labelExpr": "datum.value==2003 ? '2003' : substring(toString(datum.value),2,4)",
+      "title": "Year forecast was made",
+      "titleFontSize": 26,
+      "titlePadding": 18
+    },
+    {
+      "scale": "y",
+      "orient": "right",
+      "domain": false,
+      "ticks": false,
+      "grid": true,
+      "gridColor": "#d8d8d8",
+      "labelFontSize": 24,
+      "values": [2015,2020,2025,2030,2035,2040,2045]
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rect",
+      "encode": {
+        "update": {
+          "x": { "value": -60 },
+          "y": { "value": -142 },
+          "width": { "value": 95 },
+          "height": { "value": 8 },
+          "fill": { "value": "#e11c1c" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "update": {
+          "x": { "value": -60 },
+          "y": { "value": -120 },
+          "text": { "value": "(Probably) right the first time" },
+          "fontSize": { "value": 34 },
+          "fontWeight": { "value": "bold" },
+          "align": { "value": "left" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "update": {
+          "x": { "value": -60 },
+          "y": { "value": -78 },
+          "text": { "value": "Forecasts of year China’s GDP will overtake the United States’" },
+          "fontSize": { "value": 32 },
+          "align": { "value": "left" }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "update": {
+          "x": { "value": -60 },
+          "x2": { "signal": "width + 120" },
+          "y": { "value": 0 },
+          "stroke": { "value": "#d8d8d8" },
+          "strokeWidth": { "value": 2 }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "update": {
+          "x": { "value": -60 },
+          "y": { "value": 20 },
+          "text": { "value": "Made by:" },
+          "fontSize": { "value": 24 },
+          "align": { "value": "left" }
+        }
+      }
+    },
+
+    {
+      "type": "group",
+      "encode": { "update": { "x": { "value": 70 }, "y": { "value": 8 } } },
+      "marks": [
+        { "type": "symbol", "encode": { "update": { "x": { "value": 0 }, "y": { "value": 0 }, "size": { "value": 220 }, "fill": { "value": "#6b6a58" } } } },
+        { "type": "text", "encode": { "update": { "x": { "value": 18 }, "y": { "value": 1 }, "text": { "value": "Goldman Sachs" }, "fontSize": { "value": 24 } } } },
+
+        { "type": "symbol", "encode": { "update": { "x": { "value": 0 }, "y": { "value": 34 }, "size": { "value": 220 }, "fill": { "value": "#bdb9ad" } } } },
+        { "type": "text", "encode": { "update": { "x": { "value": 18 }, "y": { "value": 35 }, "text": { "value": "OECD" }, "fontSize": { "value": 24 } } } },
+
+        { "type": "symbol", "encode": { "update": { "x": { "value": 210 }, "y": { "value": 0 }, "size": { "value": 220 }, "fill": { "value": "#f44336" } } } },
+        { "type": "text", "encode": { "update": { "x": { "value": 228 }, "y": { "value": 1 }, "text": { "value": "EIU" }, "fontSize": { "value": 24 } } } },
+
+        { "type": "symbol", "encode": { "update": { "x": { "value": 210 }, "y": { "value": 34 }, "size": { "value": 220 }, "fill": { "value": "#f3a3a4" } } } },
+        { "type": "text", "encode": { "update": { "x": { "value": 228 }, "y": { "value": 35 }, "text": { "value": "The Economist" }, "fontSize": { "value": 24 }, "fontStyle": { "value": "italic" } } } }
+      ]
+    },
+
+    {
+      "type": "line",
+      "from": { "data": "trend" },
+      "encode": {
+        "update": {
+          "x": { "scale": "x", "field": "yearMade" },
+          "y": { "scale": "y", "field": "overtakeYear" },
+          "stroke": { "value": "#b6b6b6" },
+          "strokeWidth": { "value": 6 }
+        }
+      },
+      "interpolate": "monotone"
+    },
+
+    {
+      "type": "symbol",
+      "from": { "data": "points" },
+      "encode": {
+        "update": {
+          "x": { "scale": "x", "field": "yearMade" },
+          "y": { "scale": "y", "field": "overtakeYear" },
+          "size": { "value": 260 },
+          "fill": { "scale": "color", "field": "maker" }
+        }
+      }
+    }
+  ]
+}
+

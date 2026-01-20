@@ -185,6 +185,8 @@
 		if (!iframeEl) return;
 
 		// Create an isolated HTML document for D3
+		// Note: We don't override text colors since D3 code typically has its own styling
+		// that matches its background color choices
 		const html = `
 <!DOCTYPE html>
 <html>
@@ -193,7 +195,7 @@
 	<style>
 		* { margin: 0; padding: 0; box-sizing: border-box; }
 		body { 
-			background: transparent; 
+			background: white; 
 			display: flex; 
 			justify-content: center; 
 			align-items: center;
@@ -204,11 +206,6 @@
 			max-width: 100%;
 			height: auto;
 		}
-		/* Dark theme styles for D3 charts */
-		text { fill: rgba(255, 255, 255, 0.8); }
-		.axis path, .axis line { stroke: rgba(255, 255, 255, 0.3); }
-		.axis text { fill: rgba(255, 255, 255, 0.7); }
-		.grid line { stroke: rgba(255, 255, 255, 0.1); }
 	</style>
 	<script src="https://d3js.org/d3.v7.min.js"><\/script>
 </head>
