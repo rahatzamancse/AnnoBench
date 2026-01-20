@@ -12,11 +12,14 @@
 		Target,
 		Award,
 		Gauge,
-		FileOutput
+		FileOutput,
+		Eye,
+		EyeOff
 	} from 'lucide-svelte';
 	import { API_BASE, getDifficultyColor } from '$lib/utils';
 	import type { TaskInfo } from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
+	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
 
 	let chartId = $derived(page.params.chart_id);
 	let chartData = $state<{
@@ -28,6 +31,15 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let selectedFormat = $state<string | null>(null);
+	let showPreview = $state(true);
+
+	// Formats that can be rendered as charts
+	const renderableFormats = ['svg', 'vegalite', 'vega', 'd3', 'ggplot2'] as const;
+	type RenderableFormat = (typeof renderableFormats)[number];
+
+	function isRenderable(format: string): format is RenderableFormat {
+		return renderableFormats.includes(format as RenderableFormat);
+	}
 
 	onMount(async () => {
 		await loadChartData();
@@ -169,28 +181,88 @@
 				{/each}
 			</div>
 
-			<!-- Format Content -->
-			{#if selectedFormat && chartData.formats[selectedFormat]}
-				{@const formatData = chartData.formats[selectedFormat]}
+<!-- Format Content -->
+		{#if selectedFormat && chartData.formats[selectedFormat]}
+			{@const formatData = chartData.formats[selectedFormat]}
+			
+			{#if formatData.type === 'image'}
+				<!-- Raster image - just show the image -->
 				<div class="glass overflow-hidden rounded-xl">
-					{#if formatData.type === 'image'}
-						<div class="bg-[var(--color-midnight-700)] p-4">
-							<img
-								src="{API_BASE}/charts/{chartId}/file/render.png"
-								alt={chartId}
-								class="mx-auto max-h-[500px] object-contain"
-							/>
+					<div class="bg-[var(--color-midnight-700)] p-4">
+						<img
+							src="{API_BASE}/charts/{chartId}/file/render.png"
+							alt={chartId}
+							class="mx-auto max-h-[500px] object-contain"
+						/>
+					</div>
+				</div>
+			{:else if formatData.content && isRenderable(selectedFormat)}
+				<!-- Renderable formats - show preview toggle and both views -->
+				<div class="space-y-4">
+					<!-- Preview Toggle -->
+					<div class="flex items-center justify-end">
+						<button
+							onclick={() => (showPreview = !showPreview)}
+							class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-all
+								{showPreview
+								? 'bg-[var(--color-aurora-green)]/20 text-[var(--color-aurora-green)]'
+								: 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'}"
+						>
+							{#if showPreview}
+								<Eye class="h-4 w-4" />
+								Preview On
+							{:else}
+								<EyeOff class="h-4 w-4" />
+								Preview Off
+							{/if}
+						</button>
+					</div>
+
+					<!-- Chart Preview -->
+					{#if showPreview}
+						<div class="glass overflow-hidden rounded-xl">
+							<div class="border-b border-white/10 bg-white/5 px-4 py-2">
+								<span class="text-xs font-medium uppercase tracking-wider text-white/50">
+									Rendered Preview
+								</span>
+							</div>
+							{#key selectedFormat + formatData.content}
+								<ChartRenderer
+									format={selectedFormat as RenderableFormat}
+									content={formatData.content}
+									chartId={chartId}
+								/>
+							{/key}
 						</div>
-					{:else if formatData.content}
+					{/if}
+
+					<!-- Code View -->
+					<div class="glass overflow-hidden rounded-xl">
+						<div class="border-b border-white/10 bg-white/5 px-4 py-2">
+							<span class="text-xs font-medium uppercase tracking-wider text-white/50">
+								Source Code
+							</span>
+						</div>
 						{#key selectedFormat}
 							<CodeViewer 
 								content={formatData.content} 
 								language={getCodeLanguage(selectedFormat)}
 							/>
 						{/key}
-					{/if}
+					</div>
+				</div>
+			{:else if formatData.content}
+				<!-- Non-renderable text formats - just show code -->
+				<div class="glass overflow-hidden rounded-xl">
+					{#key selectedFormat}
+						<CodeViewer 
+							content={formatData.content} 
+							language={getCodeLanguage(selectedFormat)}
+						/>
+					{/key}
 				</div>
 			{/if}
+		{/if}
 		</div>
 
 		<!-- Tasks Section -->

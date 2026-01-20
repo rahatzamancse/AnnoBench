@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -35,6 +35,7 @@ from chartbench.task_executor import TaskExecutor, TaskExecutorConfig
 from chartbench.evaluators.annotation.diff_processor import sanitize_for_json
 import chartbench.runners.adapters.ollama  # noqa: F401
 import chartbench.runners.adapters.openai  # noqa: F401
+from chartbench.renderers import RendererFactory, RendererError
 
 app = FastAPI(
     title="ChartBench API",
@@ -650,6 +651,131 @@ async def get_runners():
     return {
         "runners": RunnerFactory.list_available_runners(),
     }
+
+
+# =============================================================================
+# Chart Rendering API Endpoints
+# =============================================================================
+
+class RenderRequest(BaseModel):
+    """Request to render chart code."""
+    code: str
+    width: int = 800
+    height: int = 600
+
+
+@app.get("/renderers")
+async def get_renderers():
+    """
+    Get list of available chart renderers.
+
+    Returns information about each registered renderer including:
+    - format: The format identifier (e.g., "ggplot2")
+    - name: Human-readable name
+    - description: What the renderer does
+    - available: Whether it can be used (dependencies installed)
+    """
+    return {
+        "renderers": RendererFactory.list_available(),
+    }
+
+
+@app.get("/renderers/{format_name}")
+async def get_renderer_info(format_name: str):
+    """Get information about a specific renderer."""
+    try:
+        renderer = RendererFactory.get_renderer(format_name)
+        return {
+            "format": format_name,
+            "name": renderer.name,
+            "description": renderer.description,
+            "available": renderer.is_available(),
+            "file_extensions": renderer.file_extensions,
+            "timeout_seconds": renderer.timeout_seconds,
+        }
+    except RendererError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/render/{format_name}")
+async def render_chart(format_name: str, request: RenderRequest):
+    """
+    Render chart code to a PNG image.
+
+    Args:
+        format_name: The renderer format (e.g., "ggplot2")
+        request: RenderRequest with code and optional dimensions
+
+    Returns:
+        JSON with:
+        - success: boolean
+        - image_base64: Base64-encoded PNG (if successful)
+        - error: Error message (if failed)
+        - logs: Renderer output logs
+    """
+    try:
+        renderer = RendererFactory.get_renderer(format_name)
+    except RendererError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    if not renderer.is_available():
+        raise HTTPException(
+            status_code=503,
+            detail=f"Renderer '{format_name}' is not available. Required dependencies may not be installed.",
+        )
+
+    result = await renderer.render(
+        code=request.code,
+        width=request.width,
+        height=request.height,
+    )
+
+    return {
+        "success": result.success,
+        "image_base64": result.image_base64,
+        "error": result.error,
+        "logs": result.logs,
+    }
+
+
+@app.post("/render/{format_name}/png")
+async def render_chart_png(format_name: str, request: RenderRequest):
+    """
+    Render chart code and return the PNG image directly.
+
+    This endpoint returns the raw PNG binary data with appropriate headers,
+    suitable for direct use in <img> tags.
+    """
+    try:
+        renderer = RendererFactory.get_renderer(format_name)
+    except RendererError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    if not renderer.is_available():
+        raise HTTPException(
+            status_code=503,
+            detail=f"Renderer '{format_name}' is not available.",
+        )
+
+    result = await renderer.render(
+        code=request.code,
+        width=request.width,
+        height=request.height,
+    )
+
+    if not result.success:
+        raise HTTPException(
+            status_code=400,
+            detail=result.error or "Rendering failed",
+        )
+
+    return Response(
+        content=result.image_data,
+        media_type="image/png",
+        headers={
+            "Cache-Control": "no-cache",
+        },
+    )
 
 
 if __name__ == "__main__":
