@@ -1,0 +1,39 @@
+{
+    "task_id": "t01_annotate_tax_credit",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add credit category labels and reference lines to the child tax credit bar chart",
+    "prompt": "Look at this horizontal bar chart showing how a new child tax credit would look with a pandemic-like expansion, displaying credit per child by single-parent income level. The chart shows three segments: current credit (grey/green), expansion for older children (pink), and expansion for younger children (lighter pink). Add the following annotations: (1) Add a vertical reference line at the current credit level (around $2,000) with label 'Current 2022 credit' at the bottom, (2) Add a label 'Expansion for older children' pointing to the middle pink segment, (3) Add a label 'Expansion for younger children' pointing to the rightmost light pink segment. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line"],
+        "count": {"text": 3, "reference_line": 1},
+        "text_patterns": [
+            "[Cc]urrent\\s*2022\\s*[Cc]redit",
+            "[Ee]xpansion\\s*for\\s*[Oo]lder\\s*[Cc]hildren",
+            "[Ee]xpansion\\s*for\\s*[Yy]ounger\\s*[Cc]hildren"
+        ],
+        "regions": [
+            {
+                "name": "current_credit_line",
+                "bounds": {"x": [0.45, 0.55], "y": [0.85, 1.0]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

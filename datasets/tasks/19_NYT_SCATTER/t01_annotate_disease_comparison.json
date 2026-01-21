@@ -1,0 +1,47 @@
+{
+    "task_id": "t01_annotate_disease_comparison",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add disease labels and highlight the new coronavirus region on the infectious diseases scatter plot",
+    "prompt": "Look at this scatter plot comparing infectious diseases by average number of people infected by each sick person (x-axis) versus fatality rate on a logarithmic scale (y-axis). Add the following annotations: (1) Label the disease data points: 'Bird flu' at top-left (highest fatality ~60%), 'Ebola' next to it, 'MERS' and 'SARS' in the upper area, 'Smallpox' in the middle-top, 'Spanish flu' around 5% fatality, 'Seasonal flu' and '2009 flu' in the lower-left, 'Polio' and 'Common cold' at the bottom, 'Chickenpox' at bottom-center, and 'Measles' at far right (most infectious), (2) Add a highlighted shaded region around coordinates (2-4 infected, 2-3% fatality) with a callout box labeled 'New coronavirus' containing text explaining the estimated transmission and fatality rates, (3) Add axis direction indicators: 'More deadly' with an upward arrow on the left, 'Spreads faster' with a rightward arrow at the bottom-right. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "highlight", "arrow"],
+        "count": {"text": 14, "highlight": 1, "arrow": 2},
+        "text_patterns": [
+            "[Bb]ird\\s*[Ff]lu",
+            "[Ee]bola",
+            "[Mm][Ee][Rr][Ss]",
+            "[Ss][Aa][Rr][Ss]",
+            "[Ss]mallpox",
+            "[Ss]panish\\s*[Ff]lu",
+            "[Ss]easonal\\s*[Ff]lu",
+            "[Mm]easles",
+            "[Nn]ew\\s*[Cc]oronavirus",
+            "[Mm]ore\\s*[Dd]eadly",
+            "[Ss]preads\\s*[Ff]aster"
+        ],
+        "regions": [
+            {
+                "name": "coronavirus_highlight",
+                "bounds": {"x": [0.15, 0.40], "y": [0.35, 0.60]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

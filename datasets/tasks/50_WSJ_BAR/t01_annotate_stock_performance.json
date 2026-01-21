@@ -1,0 +1,49 @@
+{
+    "task_id": "t01_annotate_stock_performance",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add company names and performance values to the tech stocks diverging bar chart",
+    "prompt": "Look at this horizontal diverging bar chart comparing tech stock performance during the pandemic bull market (gold/yellow, positive) versus the current bear market (grey, negative). Add the following annotations: (1) Label each company on their bars: 'Nvidia' at the top, 'Apple' second, 'Alphabet' third, 'Microsoft' fourth, 'Meta Platforms' at the bottom, (2) Add percentage values at the end of each bar: -48% and +466% for Nvidia, -28 and +224 for Apple, -27 and +175 for Alphabet, -28 and +146 for Microsoft, -51 and +129 for Meta, (3) Add reference labels at the bottom showing 'S&P 500 bear market -22%' and 'S&P 500 bull market +114%'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 17},
+        "text_patterns": [
+            "[Nn]vidia",
+            "[Aa]pple",
+            "[Aa]lphabet",
+            "[Mm]icrosoft",
+            "[Mm]eta\\s*[Pp]latforms",
+            "\\+?466\\s*%",
+            "\\+?224",
+            "\\+?175",
+            "-?48\\s*%",
+            "-?51",
+            "S&P\\s*500",
+            "[Bb]ear\\s*[Mm]arket",
+            "[Bb]ull\\s*[Mm]arket"
+        ],
+        "regions": [
+            {
+                "name": "company_labels",
+                "bounds": {"x": [0.10, 0.30], "y": [0.15, 0.85]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

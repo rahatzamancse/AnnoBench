@@ -27,7 +27,9 @@
 		XCircle,
 		History,
 		Trash2,
-		Download
+		Download,
+		ClipboardCheck,
+		User
 	} from 'lucide-svelte';
 	import {
 		benchmarkState,
@@ -41,12 +43,15 @@
 		loadRunsList,
 		loadRun,
 		deleteRun,
+		submitManualEvaluation,
 		type TaskResult,
 		type ProcessingStep,
 		type TaskInfo,
-		type RunSummary
+		type RunSummary,
+		type ManualEvaluationResponse
 	} from '$lib/stores.svelte';
 	import { API_BASE, getDifficultyColor, lightbox } from '$lib/utils';
+	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 
 	let selectedCharts = $state<string[]>([]);
 	let selectedTasks = $state<Record<string, string[]>>({});
@@ -59,6 +64,8 @@
 	let expandedStepImages = $state<Set<string>>(new Set());
 	let deletingRunId = $state<string | null>(null);
 	let loadingRunId = $state<string | null>(null);
+	let manualEvalModalTask = $state<TaskResult | null>(null);
+	let submittingManualEval = $state<string | null>(null);
 
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 
@@ -151,10 +158,22 @@
 	}
 
 	/**
-	 * Check if a task is an image annotation task (expects image output)
+	 * Check if a task has image output (either image annotation task or model generated an image)
 	 */
 	function isImageAnnotationTask(result: TaskResult): boolean {
-		return result.task_type === 'annotation' && result.task_id.endsWith('_image');
+		// Check if task explicitly expects image output
+		if (result.task_type === 'annotation' && result.task_id.endsWith('_image')) {
+			return true;
+		}
+		// Check if model output indicates image generation
+		if (result.model_output === '[IMAGE_OUTPUT]') {
+			return true;
+		}
+		// Check if there's an annotated image in processing_steps
+		if (result.processing_steps?.some(step => step.name === 'image_loading' && step.images?.annotated)) {
+			return true;
+		}
+		return false;
 	}
 
 	/**
@@ -170,13 +189,12 @@
 		
 		const imagePath = imageLoadingStep.images.annotated;
 		
-		// Check if it's already base64 data
-		if (imagePath.startsWith('data:') || imagePath.length > 500) {
-			// It's base64 data
-			return imagePath.startsWith('data:') ? imagePath : `data:image/png;base64,${imagePath}`;
+		// Check if it's an absolute path (from the filesystem)
+		if (imagePath.startsWith('/')) {
+			return `${API_BASE}/charts/${result.chart_id}/file/${imagePath.split('/').pop()}`;
 		}
 		
-		// It's a file path - construct API URL
+		// It's a relative path - construct API URL
 		if (benchmarkState.runId) {
 			return `${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/images/${imagePath}`;
 		}
@@ -185,21 +203,16 @@
 	}
 
 	/**
-	 * Get image URL from a processing step image (handles both base64 and file paths)
+	 * Get image URL from a processing step image (file paths only)
 	 */
 	function getStepImageUrl(imagePath: string): string {
-		// Check if it's already base64 data
-		if (imagePath.startsWith('data:') || imagePath.length > 500) {
-			return imagePath.startsWith('data:') ? imagePath : `data:image/png;base64,${imagePath}`;
-		}
-		
 		// It's a file path - construct API URL
 		if (benchmarkState.runId) {
 			return `${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/images/${imagePath}`;
 		}
 		
-		// Fallback to base64 assumption
-		return `data:image/png;base64,${imagePath}`;
+		// Fallback - return as-is
+		return imagePath;
 	}
 
 	/**
@@ -240,8 +253,24 @@
 
 		// Check for pre-selected chart from URL
 		const chartParam = page.url.searchParams.get('chart');
+		const taskParam = page.url.searchParams.get('task');
+		
 		if (chartParam) {
 			selectedCharts = [chartParam];
+			// Load tasks for the selected chart
+			await loadTasksForCharts([chartParam]);
+			
+			// If a specific task is requested, pre-select it and expand the chart
+			if (taskParam) {
+				selectedTasks = {
+					[chartParam]: [taskParam]
+				};
+				expandedChartTasks = {
+					[chartParam]: true
+				};
+				// Show configuration panel so user can see the selection
+				showConfig = true;
+			}
 		}
 	});
 
@@ -367,6 +396,14 @@
 	function getResultIcon(result: TaskResult) {
 		if (result.status === 'running') return Loader2;
 		if (result.status === 'error') return X;
+		// Use effective score to determine icon
+		if (result.score_source === 'manual' || result.score_source === 'automatic') {
+			const effectiveScore = result.effective_score ?? 0;
+			const effectiveMax = result.effective_max_score ?? 100;
+			if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
+				return Check;
+			}
+		}
 		if (result.evaluation?.correct) return Check;
 		return X;
 	}
@@ -374,8 +411,93 @@
 	function getResultColor(result: TaskResult) {
 		if (result.status === 'running') return 'var(--color-aurora-amber)';
 		if (result.status === 'error') return 'var(--color-aurora-pink)';
+		// Use effective score to determine color
+		if (result.score_source === 'manual' || result.score_source === 'automatic') {
+			const effectiveScore = result.effective_score ?? 0;
+			const effectiveMax = result.effective_max_score ?? 100;
+			if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
+				return 'var(--color-aurora-green)';
+			}
+			return 'var(--color-aurora-pink)';
+		}
 		if (result.evaluation?.correct) return 'var(--color-aurora-green)';
 		return 'var(--color-aurora-pink)';
+	}
+
+
+	function openManualEvalModal(result: TaskResult) {
+		manualEvalModalTask = result;
+	}
+
+	function closeManualEvalModal() {
+		manualEvalModalTask = null;
+	}
+
+	function getManualEvalScore(result: TaskResult): { score: number; maxScore: number } | null {
+		const evalResult = result.manual_evaluation?.manual_evaluation_result;
+		if (evalResult && typeof evalResult.score === 'number') {
+			return {
+				score: evalResult.score,
+				maxScore: evalResult.max_score ?? 100
+			};
+		}
+		return null;
+	}
+
+	function getScoreSourceLabel(source: string | undefined): string {
+		switch (source) {
+			case 'manual':
+				return 'Manual';
+			case 'automatic':
+				return 'Auto';
+			case 'none':
+			default:
+				return 'Pending';
+		}
+	}
+
+	function getScoreSourceColor(source: string | undefined): string {
+		switch (source) {
+			case 'manual':
+				return 'var(--color-aurora-purple)';
+			case 'automatic':
+				return 'var(--color-aurora-cyan)';
+			case 'none':
+			default:
+				return 'var(--color-aurora-amber)';
+		}
+	}
+
+	async function handleManualEvalSubmit(
+		result: TaskResult,
+		responses: ManualEvaluationResponse[],
+		notes?: string
+	) {
+		if (!benchmarkState.runId) return;
+
+		const resultKey = `${result.chart_id}-${result.task_id}`;
+		submittingManualEval = resultKey;
+
+		try {
+			const submitResult = await submitManualEvaluation(
+				benchmarkState.runId,
+				result.chart_id,
+				result.task_id,
+				responses,
+				undefined,
+				notes
+			);
+
+			if (submitResult.success) {
+				// Close modal on success
+				closeManualEvalModal();
+			} else {
+				console.error('Failed to submit manual evaluation:', submitResult.error);
+				// Could show an error toast here
+			}
+		} finally {
+			submittingManualEval = null;
+		}
 	}
 
 	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
@@ -791,14 +913,14 @@
 
 	<!-- Summary Cards -->
 	{#if benchmarkState.summary}
-		<div class="grid gap-4 md:grid-cols-4">
+		<div class="grid gap-4 md:grid-cols-5">
 			<div class="glass rounded-xl p-4">
 				<p class="text-sm text-white/40">Accuracy</p>
 				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-green)]">
 					{(benchmarkState.summary.accuracy * 100).toFixed(1)}%
 				</p>
 				<p class="text-xs text-white/30">
-					{benchmarkState.summary.correct}/{benchmarkState.summary.completed} correct
+					{benchmarkState.summary.correct}/{benchmarkState.summary.tasks_with_scores ?? benchmarkState.summary.completed} correct
 				</p>
 			</div>
 			<div class="glass rounded-xl p-4">
@@ -820,6 +942,15 @@
 				<p class="text-sm text-white/40">Annotation Tasks</p>
 				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
 					{benchmarkState.summary.annotation_tasks}
+				</p>
+			</div>
+			<div class="glass rounded-xl p-4">
+				<p class="text-sm text-white/40">Pending Manual</p>
+				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
+					{benchmarkState.summary.tasks_pending_manual ?? 0}
+				</p>
+				<p class="text-xs text-white/30">
+					awaiting evaluation
 				</p>
 			</div>
 		</div>
@@ -878,8 +1009,27 @@
 										{result.duration_seconds.toFixed(1)}s
 									</span>
 								{/if}
-								{#if typeof result.evaluation?.score === 'number'}
+								<!-- Score source indicator -->
+								<span
+									class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+									style="background: {getScoreSourceColor(result.score_source)}20; color: {getScoreSourceColor(result.score_source)}"
+								>
+									{#if result.score_source === 'manual'}
+										<User class="h-3 w-3" />
+									{:else if result.score_source === 'automatic'}
+										<Zap class="h-3 w-3" />
+									{:else}
+										<ClipboardCheck class="h-3 w-3" />
+									{/if}
+									{getScoreSourceLabel(result.score_source)}
+								</span>
+								<!-- Effective score display -->
+								{#if result.score_source !== 'none' && result.effective_score !== undefined}
 									<span class="text-sm text-white/60">
+										{result.effective_score.toFixed(1)}/{result.effective_max_score}
+									</span>
+								{:else if typeof result.evaluation?.score === 'number'}
+									<span class="text-sm text-white/40">
 										{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
 									</span>
 								{/if}
@@ -890,7 +1040,45 @@
 						</button>
 
 						{#if expandedResult === result.task_id}
+							{@const manualScore = getManualEvalScore(result)}
 							<div class="mt-4 space-y-4 border-t border-white/10 pt-4">
+								<!-- Manual Evaluation Button -->
+								<div class="manual-eval-section">
+									<button
+										type="button"
+										onclick={() => openManualEvalModal(result)}
+										class="flex w-full items-center justify-between rounded-lg bg-[var(--color-aurora-purple)]/10 p-4 transition-colors hover:bg-[var(--color-aurora-purple)]/20"
+									>
+										<div class="flex items-center gap-3">
+											<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20">
+												<ClipboardCheck class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+											</div>
+											<div>
+												<span class="text-sm font-medium text-white">Manual Evaluation</span>
+												<p class="text-xs text-white/40">
+													{#if manualScore}
+														Score: {manualScore.score.toFixed(1)}/{manualScore.maxScore}
+													{:else}
+														Click to evaluate this task
+													{/if}
+												</p>
+											</div>
+										</div>
+										<div class="flex items-center gap-2">
+											{#if manualScore}
+												<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-green)]">
+													Submitted
+												</span>
+											{:else}
+												<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-amber)]">
+													Pending
+												</span>
+											{/if}
+											<ChevronRight class="h-5 w-5 text-white/40" />
+										</div>
+									</button>
+								</div>
+
 								<!-- Prompt -->
 								<div>
 									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
@@ -919,7 +1107,7 @@
 												<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/5 p-4">
 													<div class="flex items-center gap-2 mb-3">
 														<Image class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-														<span class="text-sm font-medium text-[var(--color-aurora-purple)]">Rendered Annotated Image</span>
+														<span class="text-sm font-medium text-[var(--color-aurora-purple)]">Generated Image Output</span>
 													</div>
 													<div class="rounded-lg overflow-hidden bg-black/20 p-2">
 														<img
@@ -932,14 +1120,21 @@
 												</div>
 											</div>
 											
-											<!-- Show raw output in collapsible section -->
-											<details class="group">
-												<summary class="cursor-pointer text-xs text-white/40 hover:text-white/60 flex items-center gap-1">
-													<ChevronRight class="h-3 w-3 group-open:rotate-90 transition-transform" />
-													Show raw model output (annotation instructions)
-												</summary>
-												<pre class="mt-2 max-h-48 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-											</details>
+											<!-- Show raw output in collapsible section (only if it's not just the image marker) -->
+											{#if result.model_output && result.model_output !== '[IMAGE_OUTPUT]'}
+												<details class="group">
+													<summary class="cursor-pointer text-xs text-white/40 hover:text-white/60 flex items-center gap-1">
+														<ChevronRight class="h-3 w-3 group-open:rotate-90 transition-transform" />
+														Show raw model output (annotation instructions)
+													</summary>
+													<pre class="mt-2 max-h-48 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
+												</details>
+											{/if}
+										{:else if result.model_output === '[IMAGE_OUTPUT]'}
+											<!-- Image was generated but failed to save/load -->
+											<div class="rounded-lg border border-[var(--color-aurora-amber)]/30 bg-[var(--color-aurora-amber)]/5 p-4">
+												<p class="text-sm text-[var(--color-aurora-amber)]">Image was generated but could not be loaded. Check the processing steps for more details.</p>
+											</div>
 										{:else}
 											<!-- No annotated image available, show raw output -->
 											<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
@@ -950,8 +1145,8 @@
 									{/if}
 								</div>
 
-								<!-- Processing Steps (for annotation tasks) -->
-								{#if result.task_type === 'annotation' && result.processing_steps && result.processing_steps.length > 0}
+								<!-- Processing Steps (for any task with processing steps) -->
+								{#if result.processing_steps && result.processing_steps.length > 0}
 									<div>
 										<div class="mb-2 flex items-center gap-2">
 											<Layers class="h-4 w-4 text-[var(--color-aurora-purple)]" />
@@ -1069,10 +1264,22 @@
 									</div>
 								{/if}
 
-								<!-- Evaluation -->
+								<!-- Automatic Evaluation -->
 								{#if result.evaluation}
 									<div>
-										<p class="mb-2 text-xs font-medium uppercase tracking-wider text-white/30">Evaluation</p>
+										<div class="flex items-center gap-2 mb-2">
+											<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+											<p class="text-xs font-medium uppercase tracking-wider text-white/30">Automatic Evaluation</p>
+											{#if result.score_source === 'automatic'}
+												<span class="rounded-full bg-[var(--color-aurora-cyan)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-cyan)]">
+													Active
+												</span>
+											{:else if result.score_source === 'manual'}
+												<span class="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/40">
+													Overridden
+												</span>
+											{/if}
+										</div>
 										{#if result.evaluation.subscores}
 											<div class="grid gap-2 md:grid-cols-5">
 												{#each Object.entries(result.evaluation.subscores as Record<string, number>) as [name, score]}
@@ -1127,3 +1334,24 @@
 		</div>
 	{/if}
 </div>
+
+<!-- Manual Evaluation Modal -->
+{#if manualEvalModalTask}
+	{@const modalTask = manualEvalModalTask}
+	{@const modalKey = `${modalTask.chart_id}-${modalTask.task_id}`}
+	<ManualEvaluator
+		questions={modalTask.manual_evaluation_questions || []}
+		existingResponses={modalTask.manual_evaluation?.manual_evaluation_result?.responses || null}
+		existingNotes={modalTask.manual_evaluation?.manual_evaluation_result?.notes || ''}
+		onSubmit={(responses, notes) => handleManualEvalSubmit(modalTask, responses, notes)}
+		onCancel={closeManualEvalModal}
+		disabled={submittingManualEval === modalKey}
+		taskInfo={{
+			chartId: modalTask.chart_id,
+			taskId: modalTask.task_id,
+			taskType: modalTask.task_type
+		}}
+		taskResult={modalTask}
+		runId={benchmarkState.runId}
+	/>
+{/if}

@@ -1,0 +1,41 @@
+{
+    "task_id": "t01_annotate_aid_recipients",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add country labels to the U.S. foreign aid recipients small multiples bar chart",
+    "prompt": "Look at this small-multiples bar chart showing top recipients of U.S. foreign aid since 2010, with separate panels for different countries. Add the following annotations: (1) Label the first panel (showing declining aid from ~$15 billion) as 'Afghanistan', (2) Label the second panel (steady aid around $3-4 billion) as 'Israel', (3) Label the third panel as 'Iraq', (4) Label the fourth panel as 'Jordan', (5) Label the fifth panel (with a dramatic spike in 2022 shown in dark blue) as 'Ukraine' in bold text to emphasize it. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 5},
+        "text_patterns": [
+            "[Aa]fghanistan",
+            "[Ii]srael",
+            "[Ii]raq",
+            "[Jj]ordan",
+            "[Uu]kraine"
+        ],
+        "regions": [
+            {
+                "name": "country_labels",
+                "bounds": {"x": [0.0, 1.0], "y": [0.15, 0.40]},
+                "tolerance": 0.20
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

@@ -1,0 +1,45 @@
+{
+    "task_id": "t01_annotate_audience_politics",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add political affiliation labels and Fox News callout to the TV audience demographics chart",
+    "prompt": "Look at this stacked horizontal bar chart showing share of total audience by political affiliation for different TV networks. The bars are segmented from Strong Democrat (dark blue) through Independent (grey) to Strong Republican (dark red). Add the following annotations: (1) Add column headers above the Fox News bar: 'Democrat' on the left, 'Independent' in the middle, 'Republican' on the right, (2) Add segment labels within the Fox News bar: 'Lean', 'Weak', 'Strong' to identify the intensity levels, (3) Add segment labels within the MSNBC bar at the bottom: 'Strong', 'Weak', 'Lean', (4) Add a callout box pointing to the Fox News bar saying 'Fox viewers skew to the right—but most are not committed Republicans'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "arrow"],
+        "count": {"text": 10, "arrow": 1},
+        "text_patterns": [
+            "[Dd]emocrat",
+            "[Ii]ndependent",
+            "[Rr]epublican",
+            "[Ss]trong",
+            "[Ww]eak",
+            "[Ll]ean",
+            "[Ff]ox\\s*[Vv]iewers",
+            "[Ss]kew\\s*to\\s*the\\s*[Rr]ight",
+            "[Nn]ot\\s*[Cc]ommitted\\s*[Rr]epublicans"
+        ],
+        "regions": [
+            {
+                "name": "fox_callout",
+                "bounds": {"x": [0.50, 0.90], "y": [0.0, 0.20]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

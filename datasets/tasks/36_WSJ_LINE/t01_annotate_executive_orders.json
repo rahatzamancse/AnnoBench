@@ -1,0 +1,45 @@
+{
+    "task_id": "t01_annotate_executive_orders",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add president labels and callouts to the executive orders step-line chart",
+    "prompt": "Look at this step-line chart showing cumulative executive orders in the first 100 days of each presidency. Democrats are shown in blue, Republicans in peach/orange, and other presidents in grey. Add the following annotations: (1) Label the top line ending at 40 as 'Joe Biden' on the right, (2) Label the second highest line as 'Donald Trump', (3) Label the blue line ending around 19 as 'Barack Obama', (4) Label the lowest highlighted line as 'George W. Bush', (5) Add 'Other presidents' label for the grey lines, (6) Add a callout pointing to Biden's steep rise on day 1 saying 'Nine executive orders on Jan. 20', (7) Add a callout near Biden's endpoint saying '40 executive orders as of April 30'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "arrow"],
+        "count": {"text": 7, "arrow": 2},
+        "text_patterns": [
+            "[Jj]oe\\s*[Bb]iden",
+            "[Dd]onald\\s*[Tt]rump",
+            "[Bb]arack\\s*[Oo]bama",
+            "[Gg]eorge\\s*W\\.?\\s*[Bb]ush",
+            "[Oo]ther\\s*[Pp]residents",
+            "[Nn]ine\\s*[Ee]xecutive\\s*[Oo]rders",
+            "[Jj]an\\.?\\s*20",
+            "40\\s*[Ee]xecutive\\s*[Oo]rders",
+            "[Aa]pril\\s*30"
+        ],
+        "regions": [
+            {
+                "name": "president_labels",
+                "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.90]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

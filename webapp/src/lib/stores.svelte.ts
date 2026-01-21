@@ -32,6 +32,8 @@ export interface LLMConfig {
 	api_key?: string;
 	base_url?: string;
 	supports_vision: boolean;
+	supports_image_generation: boolean;  // Whether model can generate images as output
+	image_generation_model: string;  // Model to use for image generation (e.g., "gpt-image-1")
 	temperature: number;
 	max_tokens: number;
 	timeout: number;
@@ -42,8 +44,93 @@ export interface ProcessingStep {
 	description: string;
 	status: 'success' | 'warning' | 'error';
 	data: Record<string, unknown>;
-	images: Record<string, string>; // Base64 encoded images
+	images: Record<string, string>; // File paths to images
 	duration_ms?: number;
+}
+
+// Manual Evaluation Types
+export type ManualQuestionType = 'slider' | 'text' | 'number' | 'regex' | 'multiple_choice' | 'single_choice';
+
+export interface ChoiceOption {
+	value: string;
+	label: string;
+	description?: string;
+}
+
+export interface SliderConfig {
+	type: 'slider';
+	min_value: number;
+	max_value: number;
+	step: number;
+	default_value?: number;
+	labels?: Record<number, string>;
+	show_value: boolean;
+}
+
+export interface TextConfig {
+	type: 'text';
+	placeholder: string;
+	max_length?: number;
+	multiline: boolean;
+	required: boolean;
+}
+
+export interface NumberConfig {
+	type: 'number';
+	min_value?: number;
+	max_value?: number;
+	step?: number;
+	decimal_places?: number;
+	placeholder: string;
+	required: boolean;
+}
+
+export interface RegexConfig {
+	type: 'regex';
+	pattern: string;
+	error_message: string;
+	placeholder: string;
+	required: boolean;
+}
+
+export interface MultipleChoiceConfig {
+	type: 'multiple_choice';
+	options: ChoiceOption[];
+	min_selections: number;
+	max_selections?: number;
+	required: boolean;
+}
+
+export interface SingleChoiceConfig {
+	type: 'single_choice';
+	options: ChoiceOption[];
+	default_value?: string;
+	required: boolean;
+}
+
+export type QuestionConfig = SliderConfig | TextConfig | NumberConfig | RegexConfig | MultipleChoiceConfig | SingleChoiceConfig;
+
+export interface ManualQuestion {
+	id: string;
+	label: string;
+	config: QuestionConfig;
+	weight: number;
+	help_text?: string;
+}
+
+export interface ManualEvaluationResponse {
+	question_id: string;
+	value: unknown;
+	timestamp?: string;
+}
+
+export interface ManualEvaluationResult {
+	responses: ManualEvaluationResponse[];
+	score: number;
+	max_score: number;
+	submitted_at: string;
+	evaluator_id?: string;
+	notes?: string;
 }
 
 export interface TaskResult {
@@ -58,6 +145,15 @@ export interface TaskResult {
 	error?: string;
 	processing_steps?: ProcessingStep[];
 	duration_seconds?: number;
+	// Manual evaluation fields
+	manual_evaluation?: {
+		manual_evaluation_result?: ManualEvaluationResult;
+		[key: string]: unknown;
+	};
+	manual_evaluation_questions?: ManualQuestion[];
+	effective_score?: number;
+	effective_max_score?: number;
+	score_source?: 'manual' | 'automatic' | 'none';
 }
 
 export interface BenchmarkSummary {
@@ -71,6 +167,8 @@ export interface BenchmarkSummary {
 	score_percentage: number;
 	qa_tasks: number;
 	annotation_tasks: number;
+	tasks_with_scores?: number;
+	tasks_pending_manual?: number;
 }
 
 // Run summary for listing runs (lightweight)
@@ -156,6 +254,8 @@ export const llmConfigState = $state<LLMConfig>({
 	api_key: '',
 	base_url: '',
 	supports_vision: true,
+	supports_image_generation: true,
+	image_generation_model: 'gpt-image-1',  // Default image generation model
 	temperature: 0.1,
 	max_tokens: 2048,
 	timeout: 600
@@ -281,15 +381,22 @@ function handleBenchmarkEvent(data: Record<string, unknown>) {
 			};
 			benchmarkState.progress = (data.progress as number) || 0;
 			break;
-		case 'completed':
+	case 'completed':
+		if (data.result) {
+			benchmarkState.results = [...benchmarkState.results, data.result as TaskResult];
+		}
+		// Capture run_id early so image URLs can be built
+		if (data.run_id && !benchmarkState.runId) {
+			benchmarkState.runId = data.run_id as string;
+		}
+		benchmarkState.progress = (data.progress as number) || 0;
+		break;
+	case 'error':
+		if (data.chart_id) {
+			// Task error - use full result if available, otherwise create minimal stub
 			if (data.result) {
 				benchmarkState.results = [...benchmarkState.results, data.result as TaskResult];
-			}
-			benchmarkState.progress = (data.progress as number) || 0;
-			break;
-		case 'error':
-			if (data.chart_id) {
-				// Task error
+			} else {
 				benchmarkState.results = [
 					...benchmarkState.results,
 					{
@@ -304,12 +411,17 @@ function handleBenchmarkEvent(data: Record<string, unknown>) {
 						error: data.error as string
 					}
 				];
-			} else {
-				// Global error
-				benchmarkState.status = 'error';
-				benchmarkState.error = data.message as string;
 			}
-			break;
+			// Capture run_id early so image URLs can be built
+			if (data.run_id && !benchmarkState.runId) {
+				benchmarkState.runId = data.run_id as string;
+			}
+		} else {
+			// Global error
+			benchmarkState.status = 'error';
+			benchmarkState.error = data.message as string;
+		}
+		break;
 		case 'complete':
 			benchmarkState.status = 'complete';
 			benchmarkState.summary = data.summary as BenchmarkSummary;
@@ -422,5 +534,128 @@ export async function loadLatestRun() {
 	} catch (e) {
 		console.error('Failed to load latest run:', e);
 		return null;
+	}
+}
+
+// Manual Evaluation Functions
+export async function submitManualEvaluation(
+	runId: string,
+	chartId: string,
+	taskId: string,
+	responses: ManualEvaluationResponse[],
+	evaluatorId?: string,
+	notes?: string
+): Promise<{ success: boolean; error?: string; result?: Record<string, unknown> }> {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					responses,
+					evaluator_id: evaluatorId,
+					notes
+				})
+			}
+		);
+
+		if (!response.ok) {
+			const error = await response.json().catch(() => ({ message: 'Failed to submit evaluation' }));
+			return { success: false, error: error.detail?.message || error.message || 'Failed to submit evaluation' };
+		}
+
+		const data = await response.json();
+
+		// Update local state with the new manual evaluation
+		if (benchmarkState.runId === runId) {
+			benchmarkState.results = benchmarkState.results.map((result) => {
+				if (result.chart_id === chartId && result.task_id === taskId) {
+					return {
+						...result,
+						manual_evaluation: data.manual_evaluation,
+						effective_score: data.manual_evaluation?.manual_evaluation_result?.score ?? result.effective_score,
+						effective_max_score: data.manual_evaluation?.manual_evaluation_result?.max_score ?? result.effective_max_score,
+						score_source: 'manual' as const
+					};
+				}
+				return result;
+			});
+
+			// Recompute summary
+			recomputeSummary();
+		}
+
+		return { success: true, result: data };
+	} catch (e) {
+		console.error('Failed to submit manual evaluation:', e);
+		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
+	}
+}
+
+export async function getManualEvaluationQuestions(
+	runId: string,
+	chartId: string,
+	taskId: string
+): Promise<{ questions: ManualQuestion[]; hasExisting: boolean; existingEvaluation?: Record<string, unknown> } | null> {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation/questions`
+		);
+
+		if (!response.ok) return null;
+
+		const data = await response.json();
+		return {
+			questions: data.questions,
+			hasExisting: data.has_existing_evaluation,
+			existingEvaluation: data.existing_evaluation
+		};
+	} catch (e) {
+		console.error('Failed to get manual evaluation questions:', e);
+		return null;
+	}
+}
+
+function recomputeSummary() {
+	if (!benchmarkState.results.length) return;
+
+	let totalScore = 0;
+	let maxScore = 0;
+	let correct = 0;
+	let tasksCounted = 0;
+	let tasksPendingManual = 0;
+
+	for (const result of benchmarkState.results) {
+		const scoreSource = result.score_source || 'none';
+		
+		if (scoreSource === 'none') {
+			tasksPendingManual++;
+			continue;
+		}
+
+		tasksCounted++;
+		const effectiveScore = result.effective_score ?? 0;
+		const effectiveMax = result.effective_max_score ?? 100;
+
+		totalScore += effectiveScore;
+		maxScore += effectiveMax;
+
+		if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
+			correct++;
+		}
+	}
+
+	if (benchmarkState.summary) {
+		benchmarkState.summary = {
+			...benchmarkState.summary,
+			correct,
+			accuracy: tasksCounted > 0 ? correct / tasksCounted : 0,
+			total_score: totalScore,
+			max_score: maxScore,
+			score_percentage: maxScore > 0 ? (totalScore / maxScore) * 100 : 0,
+			tasks_with_scores: tasksCounted,
+			tasks_pending_manual: tasksPendingManual
+		};
 	}
 }

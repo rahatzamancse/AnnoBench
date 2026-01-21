@@ -236,22 +236,10 @@ Be objective and precise in your scoring."""
         }
     
     def _get_image_path(self, content: Any) -> Optional[str]:
-        """Get image path from content."""
+        """Get image path from content (must be a valid file path)."""
         if isinstance(content, str):
             if Path(content).exists():
                 return content
-            # Could be base64 - save to temp file
-            if content.startswith("data:image") or len(content) > 1000:
-                try:
-                    # Try to decode as base64
-                    if content.startswith("data:image"):
-                        content = content.split(",")[1]
-                    img_data = base64.b64decode(content)
-                    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-                        f.write(img_data)
-                        return f.name
-                except Exception:
-                    pass
         elif isinstance(content, np.ndarray):
             # Save array to temp file
             with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:

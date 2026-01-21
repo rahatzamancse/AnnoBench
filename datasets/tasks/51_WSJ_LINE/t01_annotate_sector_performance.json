@@ -1,0 +1,46 @@
+{
+    "task_id": "t01_annotate_sector_performance",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add sector labels, key date markers, and energy sector callout to the S&P 500 sector performance chart",
+    "prompt": "Look at this multi-line chart showing S&P 500 performance by sector as change from prepandemic high on February 19, 2020. Add the following annotations: (1) Add sector labels on the right side: 'Energy' (top, magenta), 'Technology' (pink), 'Healthcare' (gold), 'S&P 500' (black dotted), 'Consumer discretionary', 'Utilities', 'Communication services', (2) Add a vertical marker at the left with label 'Feb. 19, 2020 S&P 500 prepandemic high', (3) Add a vertical marker at the lowest point with label 'March 23, 2020 Pandemic low', (4) Add a vertical marker at the peak with label 'Jan. 3, 2022 Record close', (5) Add a shaded region at the end with label 'BEAR MARKET', (6) Add a callout for Energy sector saying 'Energy was the only sector that rose during the slide into a bear market.', (7) Add a callout pointing to the Energy sector's early drop saying 'The energy sector took the biggest hit during the 2020 bear market.' Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line", "highlight"],
+        "count": {"text": 12, "reference_line": 3, "highlight": 1},
+        "text_patterns": [
+            "[Ee]nergy",
+            "[Tt]echnology",
+            "[Hh]ealthcare",
+            "S&P\\s*500",
+            "[Ff]eb\\.?\\s*19,?\\s*2020",
+            "[Mm]arch\\s*23,?\\s*2020",
+            "[Jj]an\\.?\\s*3,?\\s*2022",
+            "[Pp]andemic\\s*[Ll]ow",
+            "[Rr]ecord\\s*[Cc]lose",
+            "[Bb]ear\\s*[Mm]arket"
+        ],
+        "regions": [
+            {
+                "name": "sector_labels",
+                "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.90]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

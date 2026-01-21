@@ -1,0 +1,45 @@
+{
+    "task_id": "t01_annotate_war_budgets",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add percentage values and highlight the Russia-Ukraine war bar on the war budgets chart",
+    "prompt": "Look at this horizontal bar chart titled 'History lesson' showing selected countries' war budgets as percentage of GDP at peak spending. Add the following annotations: (1) Add percentage values at the end of each bar: approximately 60% for USSR WWII, 52% for US WWII, 4.2 for Korean war, 3.0 for Ukraine war, 2.3 for Vietnam war, 1.0 for Iraq war, 0.4 for Afghanistan, 0.3 for Gulf war, (2) Highlight or bold the 'Russia, Ukraine war' row to emphasize it as the current/recent conflict being compared to historical wars. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "highlight"],
+        "count": {"text": 8, "highlight": 1},
+        "text_patterns": [
+            "60\\s*%?",
+            "52\\s*%?",
+            "4\\.2",
+            "3\\.0",
+            "2\\.3",
+            "1\\.0",
+            "0\\.4",
+            "0\\.3",
+            "[Rr]ussia,?\\s*[Uu]kraine\\s*[Ww]ar"
+        ],
+        "regions": [
+            {
+                "name": "ukraine_war_row",
+                "bounds": {"x": [0.0, 0.50], "y": [0.35, 0.50]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

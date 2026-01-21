@@ -1,0 +1,50 @@
+{
+    "task_id": "t01_annotate_performance_zones",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add average reference lines and highlight the underperformer zone on the baseball salary vs WAR scatter plot",
+    "prompt": "Look at this scatter plot comparing baseball players' average yearly salary during contract versus their average yearly WAR (wins above replacement) during contract. Add the following annotations: (1) Draw a horizontal dashed reference line at approximately WAR = 3.5 (around the middle of the y-axis) with a label 'AVERAGE WAR during these contracts' on the left side, (2) Draw a vertical dashed reference line at approximately $22 million salary (around 55% across the x-axis) with a label 'AVERAGE YEARLY SALARY of these contracts' at the bottom, and (3) Add a light red/pink shaded region in the bottom-right quadrant (high salary, below average WAR) to highlight underperforming contracts. This shaded region should cover roughly from $22M to $35M salary and from WAR -2 to about 3.5. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["reference_line", "text", "highlight"],
+        "count": {"reference_line": 2, "text": 2, "highlight": 1},
+        "text_patterns": [
+            "[Aa]verage",
+            "[Ww][Aa][Rr]",
+            "[Ss]alary",
+            "[Cc]ontract"
+        ],
+        "regions": [
+            {
+                "name": "horizontal_war_line",
+                "bounds": {"x": [0.0, 0.15], "y": [0.50, 0.70]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "vertical_salary_line",
+                "bounds": {"x": [0.50, 0.70], "y": [0.85, 1.0]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "underperformer_zone",
+                "bounds": {"x": [0.55, 1.0], "y": [0.55, 1.0]},
+                "tolerance": 0.20
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

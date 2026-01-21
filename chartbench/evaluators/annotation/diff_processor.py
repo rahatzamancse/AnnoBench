@@ -3,29 +3,37 @@ Diff processor for computing differences between original and annotated charts.
 Supports pixel-level diff for images and structural diff for SVG/specs.
 """
 
-import base64
 import re
 from dataclasses import dataclass, field
-from io import BytesIO
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from xml.etree import ElementTree as ET
 
+import tempfile
+
 import cv2
 import numpy as np
 from deepdiff import DeepDiff
-from PIL import Image
+
+
+def _save_temp_image(image: np.ndarray, suffix: str = ".png") -> str:
+    """Save an image to a temporary file and return the path."""
+    fd, path = tempfile.mkstemp(suffix=suffix)
+    import os
+    os.close(fd)
+    cv2.imwrite(path, image)
+    return path
 
 
 def sanitize_for_json(obj: Any) -> Any:
     """
-    Recursively convert numpy types to Python native types for JSON serialization.
+    Recursively convert numpy types and dataclasses to Python native types for JSON serialization.
     
     Args:
         obj: Object to sanitize
         
     Returns:
-        Object with numpy types converted to Python native types
+        Object with numpy types and dataclasses converted to Python native types
     """
     if isinstance(obj, np.ndarray):
         return obj.tolist()
@@ -35,6 +43,9 @@ def sanitize_for_json(obj: Any) -> Any:
         return float(obj)
     elif isinstance(obj, np.bool_):
         return bool(obj)
+    elif hasattr(obj, 'to_dict') and callable(obj.to_dict):
+        # Handle dataclass objects with to_dict method
+        return sanitize_for_json(obj.to_dict())
     elif isinstance(obj, dict):
         return {k: sanitize_for_json(v) for k, v in obj.items()}
     elif isinstance(obj, (list, tuple)):
@@ -50,7 +61,7 @@ class ProcessingStep:
     description: str  # Human-readable description
     status: str  # "success", "warning", "error"
     data: Dict[str, Any] = field(default_factory=dict)  # Step-specific data
-    images: Dict[str, str] = field(default_factory=dict)  # Base64 encoded images
+    images: Dict[str, str] = field(default_factory=dict)  # File paths to saved images
     duration_ms: Optional[float] = None
     
     def to_dict(self) -> Dict[str, Any]:
@@ -114,31 +125,14 @@ class DiffProcessor:
                 - noise_filter_size: Minimum region size to consider (default: 50)
                 - morph_kernel_size: Morphological operation kernel size (default: 3)
                 - capture_steps: Whether to capture intermediate processing steps (default: True)
+                - output_dir: Directory to save debug images (optional)
         """
         self.config = config or {}
         self.diff_threshold = self.config.get("diff_threshold", 30)
         self.noise_filter_size = self.config.get("noise_filter_size", 50)
         self.morph_kernel_size = self.config.get("morph_kernel_size", 3)
         self.capture_steps = self.config.get("capture_steps", True)
-    
-    @staticmethod
-    def _encode_image_base64(image: np.ndarray, format: str = "PNG") -> str:
-        """Encode a numpy image array to base64 string."""
-        if image is None:
-            return ""
-        # Convert BGR to RGB if needed
-        if len(image.shape) == 3 and image.shape[2] == 3:
-            image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        elif len(image.shape) == 2:
-            # Grayscale
-            image_rgb = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
-        else:
-            image_rgb = image
-        
-        pil_image = Image.fromarray(image_rgb)
-        buffer = BytesIO()
-        pil_image.save(buffer, format=format)
-        return base64.b64encode(buffer.getvalue()).decode("utf-8")
+        self.output_dir = self.config.get("output_dir")
     
     def pixel_diff(
         self, 
@@ -272,6 +266,13 @@ class DiffProcessor:
             annotated_gray = annotated
         
         if self.capture_steps:
+            # Save preprocessing images
+            preprocessing_images = {
+                "original": _save_temp_image(original),
+                "annotated": _save_temp_image(annotated),
+                "original_gray": _save_temp_image(original_gray),
+                "annotated_gray": _save_temp_image(annotated_gray),
+            }
             processing_steps.append(ProcessingStep(
                 name="image_preprocessing",
                 description="Convert images to grayscale and resize if needed",
@@ -281,12 +282,7 @@ class DiffProcessor:
                     "annotated_shape": list(annotated.shape),
                     "resized": resized,
                 },
-                images={
-                    "original": self._encode_image_base64(original),
-                    "annotated": self._encode_image_base64(annotated),
-                    "original_gray": self._encode_image_base64(original_gray),
-                    "annotated_gray": self._encode_image_base64(annotated_gray),
-                },
+                images=preprocessing_images,
                 duration_ms=(time.time() - step_start) * 1000,
             ))
         
@@ -295,8 +291,12 @@ class DiffProcessor:
         diff = cv2.absdiff(annotated_gray, original_gray)
         
         if self.capture_steps:
-            # Create a colorized diff for visualization
-            diff_colorized = cv2.applyColorMap(diff, cv2.COLORMAP_JET)
+            # Create diff heatmap visualization
+            diff_heatmap = cv2.applyColorMap(diff, cv2.COLORMAP_JET)
+            diff_images = {
+                "raw_diff": _save_temp_image(diff),
+                "diff_heatmap": _save_temp_image(diff_heatmap),
+            }
             processing_steps.append(ProcessingStep(
                 name="pixel_difference",
                 description="Compute absolute pixel difference between images",
@@ -306,10 +306,7 @@ class DiffProcessor:
                     "mean_diff": float(np.mean(diff.astype(np.float64))),
                     "threshold": self.diff_threshold,
                 },
-                images={
-                    "raw_diff": self._encode_image_base64(diff),
-                    "diff_heatmap": self._encode_image_base64(diff_colorized),
-                },
+                images=diff_images,
                 duration_ms=(time.time() - step_start) * 1000,
             ))
         
@@ -319,6 +316,9 @@ class DiffProcessor:
         pre_morph_mask = added_mask.copy()
         
         if self.capture_steps:
+            threshold_images = {
+                "binary_mask": _save_temp_image(added_mask),
+            }
             processing_steps.append(ProcessingStep(
                 name="thresholding",
                 description=f"Apply binary threshold (value={self.diff_threshold}) to isolate significant changes",
@@ -327,9 +327,7 @@ class DiffProcessor:
                     "threshold_value": self.diff_threshold,
                     "pixels_above_threshold": int(np.sum(added_mask > 0)),
                 },
-                images={
-                    "binary_mask": self._encode_image_base64(added_mask),
-                },
+                images=threshold_images,
                 duration_ms=(time.time() - step_start) * 1000,
             ))
         
@@ -341,6 +339,10 @@ class DiffProcessor:
         added_mask = cv2.morphologyEx(added_mask, cv2.MORPH_CLOSE, kernel)
         
         if self.capture_steps:
+            morph_images = {
+                "after_opening": _save_temp_image(post_open_mask),
+                "final_mask": _save_temp_image(added_mask),
+            }
             processing_steps.append(ProcessingStep(
                 name="morphological_operations",
                 description=f"Apply morphological open/close operations (kernel={self.morph_kernel_size}x{self.morph_kernel_size}) to reduce noise",
@@ -351,10 +353,7 @@ class DiffProcessor:
                     "pixels_after_open": int(np.sum(post_open_mask > 0)),
                     "pixels_after_close": int(np.sum(added_mask > 0)),
                 },
-                images={
-                    "after_opening": self._encode_image_base64(post_open_mask),
-                    "final_mask": self._encode_image_base64(added_mask),
-                },
+                images=morph_images,
                 duration_ms=(time.time() - step_start) * 1000,
             ))
         
@@ -387,6 +386,9 @@ class DiffProcessor:
                 cv2.rectangle(contour_vis, (x, y), (x + w, y + h), (255, 0, 0), 2)
         
         if self.capture_steps:
+            contour_images = {
+                "contours_visualization": _save_temp_image(contour_vis),
+            }
             processing_steps.append(ProcessingStep(
                 name="contour_detection",
                 description=f"Find contours and filter by minimum area ({self.noise_filter_size}px)",
@@ -397,9 +399,7 @@ class DiffProcessor:
                     "min_area_threshold": self.noise_filter_size,
                     "regions": added_regions,
                 },
-                images={
-                    "contours_visualization": self._encode_image_base64(contour_vis),
-                },
+                images=contour_images,
                 duration_ms=(time.time() - step_start) * 1000,
             ))
         
@@ -427,6 +427,10 @@ class DiffProcessor:
         modification_score = changed_pixels / total_pixels if total_pixels > 0 else 0
         
         if self.capture_steps:
+            diff_viz_images = {
+                "diff_colored": _save_temp_image(diff_colored),
+                "side_by_side": _save_temp_image(comparison),
+            }
             processing_steps.append(ProcessingStep(
                 name="diff_visualization",
                 description="Generate final diff visualization showing only changed regions",
@@ -437,10 +441,7 @@ class DiffProcessor:
                     "total_pixels": total_pixels,
                     "change_percentage": f"{modification_score * 100:.2f}%",
                 },
-                images={
-                    "diff_colored": self._encode_image_base64(diff_colored),
-                    "side_by_side": self._encode_image_base64(comparison),
-                },
+                images=diff_viz_images,
                 duration_ms=(time.time() - step_start) * 1000,
             ))
         

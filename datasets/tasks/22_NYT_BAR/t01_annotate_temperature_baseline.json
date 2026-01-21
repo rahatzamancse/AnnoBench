@@ -1,0 +1,39 @@
+{
+    "task_id": "t01_annotate_temperature_baseline",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add baseline reference and temperature direction labels to the winter temperature bar chart",
+    "prompt": "Look at this bar chart showing the difference between average winter temperatures by year and a 20th century average from 1895 to 2018. Warmer years are shown in red/pink (above baseline) and cooler years in blue/purple (below baseline). Add the following annotations: (1) Add a label '20th century average' with a bracket or line pointing to the zero baseline (horizontal axis), (2) Add 'Warmer' label with an upward arrow indicator near the top-left of the y-axis, (3) Add 'Cooler' label with a downward arrow indicator near the bottom-left of the y-axis. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "arrow"],
+        "count": {"text": 3, "arrow": 2},
+        "text_patterns": [
+            "20th\\s*[Cc]entury\\s*[Aa]verage",
+            "[Ww]armer",
+            "[Cc]ooler"
+        ],
+        "regions": [
+            {
+                "name": "baseline_label",
+                "bounds": {"x": [0.0, 0.30], "y": [0.40, 0.60]},
+                "tolerance": 0.20
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

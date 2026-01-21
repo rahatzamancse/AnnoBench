@@ -1,0 +1,45 @@
+{
+    "task_id": "t01_annotate_patent_comparison",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add country labels and Xi Jinping's term marker to the patent applications grouped bar chart",
+    "prompt": "Look at this grouped bar chart comparing patent applications between China (red) and the U.S. (blue) from 2000 to 2020. Add the following annotations: (1) Add a legend or labels identifying 'China' for the red bars and 'U.S.' for the blue bars in the upper left area, (2) Add a vertical dashed reference line at 2012 with label 'XI JINPING'S TERM' at the top, indicating when Xi Jinping's leadership began and China's patent applications accelerated dramatically. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line"],
+        "count": {"text": 3, "reference_line": 1},
+        "text_patterns": [
+            "[Cc]hina",
+            "U\\.?S\\.?",
+            "[Xx]i\\s*[Jj]inping",
+            "[Tt]erm"
+        ],
+        "regions": [
+            {
+                "name": "legend_area",
+                "bounds": {"x": [0.0, 0.25], "y": [0.10, 0.30]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "xi_term_line",
+                "bounds": {"x": [0.50, 0.60], "y": [0.0, 0.15]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

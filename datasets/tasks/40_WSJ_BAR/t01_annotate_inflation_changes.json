@@ -1,0 +1,50 @@
+{
+    "task_id": "t01_annotate_inflation_changes",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add target rate reference line and inflation explanation callouts to the CPI bar chart",
+    "prompt": "Look at this bar chart showing change in consumer-price index from a year earlier, from January 2020 to May 2021. Solid bars show when inflation rose, hatched bars show when inflation fell. Add the following annotations: (1) Add a horizontal dashed reference line at 2% with label 'Target rate: 2%', (2) Add a callout with arrow pointing to the March-April 2020 drop saying 'Annual inflation slumped at the onset of the pandemic, with a March drop pulling the rate below 2%.', (3) Add a callout with arrow pointing to the March 2021 rise saying 'March 2021 prices were high relative to 2020's slump, which helped boost inflation above 2%.', (4) Add a label at the final May 2021 bar showing 'MAY 2021 5.0% annual inflation'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line", "arrow"],
+        "count": {"text": 4, "reference_line": 1, "arrow": 2},
+        "text_patterns": [
+            "[Tt]arget\\s*[Rr]ate",
+            "2\\s*%",
+            "[Pp]andemic",
+            "[Ss]lump",
+            "[Mm]arch\\s*2021",
+            "[Bb]oost",
+            "[Mm]ay\\s*2021",
+            "5\\.?0\\s*%",
+            "[Aa]nnual\\s*[Ii]nflation"
+        ],
+        "regions": [
+            {
+                "name": "target_line",
+                "bounds": {"x": [0.30, 0.70], "y": [0.55, 0.70]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "may_2021_label",
+                "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.35]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

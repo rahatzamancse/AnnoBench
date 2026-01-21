@@ -1,0 +1,37 @@
+{
+    "task_id": "t01_annotate_covid_deaths",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add COVID-19 period highlight to the world deaths line chart",
+    "prompt": "Look at this line chart showing world estimated deaths per year in millions from 1980 to 2022. The chart shows a relatively steady increase until a dramatic spike in 2020-2021. Add the following annotation: Add a shaded region with label 'Covid-19' highlighting the 2020-2021 period when deaths spiked dramatically from about 58 million to approximately 68 million per year. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "highlight"],
+        "count": {"text": 1, "highlight": 1},
+        "text_patterns": [
+            "[Cc]ovid-?19"
+        ],
+        "regions": [
+            {
+                "name": "covid_period",
+                "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.70]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

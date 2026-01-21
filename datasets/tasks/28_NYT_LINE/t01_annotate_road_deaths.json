@@ -1,0 +1,41 @@
+{
+    "task_id": "t01_annotate_road_deaths",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add country labels to the road accident deaths multi-line chart",
+    "prompt": "Look at this multi-line chart showing deaths from road accidents per million people from 1994 to 2020 for multiple OECD countries. The United States is highlighted as a thick blue line, while other countries are shown in grey. Add the following annotations: (1) Label the thick blue line as 'United States' at the right end, (2) Label the highest line at the start (around 250 per million) as 'Lithuania', (3) Label the second highest declining line as 'Latvia', (4) Label the line that ends around 60-70 at the bottom as 'France', (5) Label the lowest line at the end as 'Japan'. Position labels at the right end of each line for clarity. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 5},
+        "text_patterns": [
+            "[Uu]nited\\s*[Ss]tates",
+            "[Ll]ithuania",
+            "[Ll]atvia",
+            "[Ff]rance",
+            "[Jj]apan"
+        ],
+        "regions": [
+            {
+                "name": "country_labels",
+                "bounds": {"x": [0.80, 1.0], "y": [0.0, 1.0]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

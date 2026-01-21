@@ -1,0 +1,44 @@
+{
+    "task_id": "t01_annotate_price_categories",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add category labels, value annotations, and normal fluctuation range to the consumer prices grouped bar chart",
+    "prompt": "Look at this grouped bar chart showing consumer goods prices change from a year earlier, comparing nonedible products (brown/yellow) versus edible products (green) across three time periods. Add the following annotations: (1) Add category header labels 'NONEDIBLE PRODUCTS' above the left group and 'EDIBLE PRODUCTS' above the right group, (2) Add percentage values on top of each bar: 3.4%, 3.3%, 5.3 for nonedible and 1.8, 1.0, 4.2 for edible, (3) Add a horizontal dashed reference band or lines at 1-2% with a callout on the right saying 'Prices normally fluctuate between 1%-2% year over year', (4) Add a '5%' reference line at the top. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line"],
+        "count": {"text": 9, "reference_line": 1},
+        "text_patterns": [
+            "[Nn]onedible\\s*[Pp]roducts",
+            "[Ee]dible\\s*[Pp]roducts",
+            "3\\.4\\s*%",
+            "5\\.3",
+            "4\\.2",
+            "1\\s*%?-?2\\s*%",
+            "[Ff]luctuate",
+            "[Yy]ear\\s*[Oo]ver\\s*[Yy]ear"
+        ],
+        "regions": [
+            {
+                "name": "category_labels",
+                "bounds": {"x": [0.15, 0.85], "y": [0.0, 0.20]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

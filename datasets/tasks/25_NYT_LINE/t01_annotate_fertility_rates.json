@@ -1,0 +1,42 @@
+{
+    "task_id": "t01_annotate_fertility_rates",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add country labels, policy annotations, and replacement rate reference to the fertility rate chart",
+    "prompt": "Look at this line chart comparing fertility rates of India and China from 1950 to 2100. The chart shows historical data as solid lines and projections (after ~2020) as dotted lines. Add the following annotations: (1) Label the orange line as 'India' near the middle of the chart, (2) Label the teal/blue line as 'China' near the middle of the chart, (3) Add a shaded region or bracket around the steep decline in China's fertility rate (late 1970s to early 1980s) with label 'One-child policy', (4) Add a horizontal dashed reference line at fertility rate 2.1 (approximately) with label 'Approx. fertility rate for a stable population' on the right side, (5) Add 'Projected' label with an arrow at the top where projections begin (around 2020), (6) Add a callout near India's line around 2020 saying 'India's fertility rate ensures a roughly stable population'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line", "highlight"],
+        "count": {"text": 6, "reference_line": 1, "highlight": 1},
+        "text_patterns": [
+            "[Ii]ndia",
+            "[Cc]hina",
+            "[Oo]ne-?[Cc]hild\\s*[Pp]olicy",
+            "[Ss]table\\s*[Pp]opulation",
+            "[Pp]rojected",
+            "[Ff]ertility\\s*[Rr]ate"
+        ],
+        "regions": [
+            {
+                "name": "one_child_policy",
+                "bounds": {"x": [0.15, 0.35], "y": [0.40, 0.80]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

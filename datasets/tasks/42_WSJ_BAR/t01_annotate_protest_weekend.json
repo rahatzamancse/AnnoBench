@@ -1,0 +1,37 @@
+{
+    "task_id": "t01_annotate_protest_weekend",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add weekend highlight to the George Floyd protests bar chart",
+    "prompt": "Look at this bar chart showing the estimated number of places with protests following George Floyd's death, from May 26 to June 7, 2020. The protests peaked around May 30-31. Add the following annotation: Add a shaded region or bracket with the label 'WEEKEND' highlighting the May 30-31 period (Saturday-Sunday) when protests were at their peak (approximately 180-200 locations). Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "highlight"],
+        "count": {"text": 1, "highlight": 1},
+        "text_patterns": [
+            "[Ww]eekend"
+        ],
+        "regions": [
+            {
+                "name": "weekend_highlight",
+                "bounds": {"x": [0.30, 0.50], "y": [0.0, 0.30]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

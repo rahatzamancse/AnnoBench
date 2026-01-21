@@ -1,0 +1,44 @@
+{
+    "task_id": "t01_annotate_cable_news",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add network labels and event callouts to the cable news viewership chart",
+    "prompt": "Look at this multi-line chart showing viewers of the 8pm weekday slot in millions for cable news networks from March to May 2023. Add the following annotations: (1) Add network labels near their respective lines: 'Fox' (red, top), 'MSNBC' (light blue), 'CNN' (dark blue), 'Newsmax' (pink, bottom), (2) Add a callout with arrow pointing to the Fox peak (around 6.5 million) saying 'Donald Trump arraigned', (3) Add a callout pointing to a Fox spike saying 'Carlson interviews Trump', (4) Add a callout pointing to the Fox drop saying 'Carlson sacked', (5) Add a callout pointing to the CNN spike saying 'Trump's \"town-hall\" interview on CNN'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "arrow"],
+        "count": {"text": 8, "arrow": 4},
+        "text_patterns": [
+            "[Ff]ox",
+            "[Mm][Ss][Nn][Bb][Cc]",
+            "[Cc][Nn][Nn]",
+            "[Nn]ewsmax",
+            "[Dd]onald\\s*[Tt]rump\\s*[Aa]rraigned",
+            "[Cc]arlson\\s*[Ii]nterviews\\s*[Tt]rump",
+            "[Cc]arlson\\s*[Ss]acked",
+            "[Tt]own-?[Hh]all"
+        ],
+        "regions": [
+            {
+                "name": "network_labels",
+                "bounds": {"x": [0.0, 0.25], "y": [0.30, 0.90]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

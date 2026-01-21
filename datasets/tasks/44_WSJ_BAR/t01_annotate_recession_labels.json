@@ -1,0 +1,44 @@
+{
+    "task_id": "t01_annotate_recession_labels",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add major recession labels with duration to the historical recessions bar chart",
+    "prompt": "Look at this horizontal bar chart showing past U.S. recessions since 1857, sorted by duration in months. Pink bars represent 1857-1979 recessions and grey bars represent 1980-2022 recessions. Add the following annotations: (1) Label the August 1929 bar (second longest, ~43 months) with '43 months The Great Depression' on the right side, (2) Label the December 2007 bar (grey, ~18 months) with '18 months Financial crisis', (3) Label the March 2001 bar with '8 months 2001 recession', (4) Label the February 2020 bar (shortest, ~2 months) with '2 months Covid-19 recession'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "arrow"],
+        "count": {"text": 4, "arrow": 4},
+        "text_patterns": [
+            "43\\s*[Mm]onths",
+            "[Gg]reat\\s*[Dd]epression",
+            "18\\s*[Mm]onths",
+            "[Ff]inancial\\s*[Cc]risis",
+            "8\\s*[Mm]onths",
+            "2001\\s*[Rr]ecession",
+            "2\\s*[Mm]onths",
+            "[Cc]ovid-?19\\s*[Rr]ecession"
+        ],
+        "regions": [
+            {
+                "name": "recession_labels",
+                "bounds": {"x": [0.70, 1.0], "y": [0.0, 1.0]},
+                "tolerance": 0.20
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

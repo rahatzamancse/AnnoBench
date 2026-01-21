@@ -3,18 +3,15 @@ Computer Vision annotation evaluator.
 Uses OCR and shape detection on diff images to evaluate annotations.
 """
 
-import base64
 import math
 import os
 import tempfile
 import time
-from io import BytesIO
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from PIL import Image
 
 from ..base_evaluator import EvaluatorFactory
 from .base_annotation_evaluator import (
@@ -23,7 +20,7 @@ from .base_annotation_evaluator import (
     BaseAnnotationEvaluator,
     ProcessingStepInfo,
 )
-from .diff_processor import DiffProcessor, DiffResult, ProcessingStep
+from .diff_processor import DiffProcessor, DiffResult, ProcessingStep, _save_temp_image
 
 
 class CVAnnotationEvaluator(BaseAnnotationEvaluator):
@@ -61,23 +58,6 @@ class CVAnnotationEvaluator(BaseAnnotationEvaluator):
         
         # Processing steps captured during evaluation
         self._processing_steps: List[ProcessingStep] = []
-    
-    @staticmethod
-    def _encode_image_base64(image: np.ndarray, format: str = "PNG") -> str:
-        """Encode a numpy image array to base64 string."""
-        if image is None:
-            return ""
-        if len(image.shape) == 3 and image.shape[2] == 3:
-            image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        elif len(image.shape) == 2:
-            image_rgb = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
-        else:
-            image_rgb = image
-        
-        pil_image = Image.fromarray(image_rgb)
-        buffer = BytesIO()
-        pil_image.save(buffer, format=format)
-        return base64.b64encode(buffer.getvalue()).decode("utf-8")
     
     @property
     def ocr_reader(self):
@@ -152,8 +132,8 @@ class CVAnnotationEvaluator(BaseAnnotationEvaluator):
                 "annotated_shape": list(annotated.shape),
             },
             images={
-                "original": self._encode_image_base64(original),
-                "annotated": self._encode_image_base64(annotated),
+                "original": original_path,
+                "annotated": annotated_path,
             },
             duration_ms=(time.time() - step_start) * 1000,
         ))
@@ -177,6 +157,11 @@ class CVAnnotationEvaluator(BaseAnnotationEvaluator):
         )
         annotations.extend(text_annotations)
         
+        # Save OCR visualization
+        ocr_images = {}
+        if ocr_visualization is not None:
+            ocr_images["ocr_visualization"] = _save_temp_image(ocr_visualization)
+        
         self._processing_steps.append(ProcessingStep(
             name="ocr_detection",
             description="Run OCR (Optical Character Recognition) on diff regions to detect text annotations",
@@ -193,9 +178,7 @@ class CVAnnotationEvaluator(BaseAnnotationEvaluator):
                 ],
                 "ocr_enabled": self.ocr_reader is not False,
             },
-            images={
-                "ocr_visualization": self._encode_image_base64(ocr_visualization) if ocr_visualization is not None else "",
-            },
+            images=ocr_images,
             duration_ms=(time.time() - step_start) * 1000,
         ))
         
@@ -205,6 +188,11 @@ class CVAnnotationEvaluator(BaseAnnotationEvaluator):
             annotated, diff_result.added_mask, width, height
         )
         annotations.extend(shape_annotations)
+        
+        # Save shape detection visualization
+        shape_images = {}
+        if shape_visualization is not None:
+            shape_images["shape_visualization"] = _save_temp_image(shape_visualization)
         
         self._processing_steps.append(ProcessingStep(
             name="shape_detection",
@@ -221,9 +209,7 @@ class CVAnnotationEvaluator(BaseAnnotationEvaluator):
                     for a in shape_annotations
                 ],
             },
-            images={
-                "shape_visualization": self._encode_image_base64(shape_visualization) if shape_visualization is not None else "",
-            },
+            images=shape_images,
             duration_ms=(time.time() - step_start) * 1000,
         ))
         

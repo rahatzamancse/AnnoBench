@@ -111,3 +111,7 @@ __all__ = [
 # Auto-import all renderer modules to trigger registration
 # Add new renderers here as they are created
 from . import ggplot2_renderer  # noqa: F401, E402
+from . import svg_renderer  # noqa: F401, E402
+from . import vegalite_renderer  # noqa: F401, E402
+from . import vega_renderer  # noqa: F401, E402
+from . import d3_renderer  # noqa: F401, E402

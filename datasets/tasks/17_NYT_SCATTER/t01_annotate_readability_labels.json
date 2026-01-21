@@ -1,0 +1,47 @@
+{
+    "task_id": "t01_annotate_readability_labels",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add website/app labels and reading level indicators to the readability scatter plot",
+    "prompt": "Look at this scatter plot showing the relationship between reading time (minutes to read) and readability score for various websites and texts. Add the following annotations: (1) Label the circled data points with their names - the highest readability score point as 'Baidu', points in the upper area as 'Walt Disney', 'GoDaddy', 'CNN', 'DeviantArt', and 'Airbnb', (2) Add labels for notable book references shown as grey circles: 'Critique of Pure Reason' near the top-left, 'Harry Potter and the Sorcerer's Stone' near the bottom, 'Pride and Prejudice' and 'Great Expectations' in the lower-left area, (3) Add horizontal reference lines with reading level labels on the right: 'Professional career reading level' at around 1450, 'College reading level' at around 1300, and 'High school reading level' at around 1100, (4) Add a 'Harder to read' arrow indicator pointing upward on the left side. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line", "arrow"],
+        "count": {"text": 12, "reference_line": 3, "arrow": 1},
+        "text_patterns": [
+            "[Bb]aidu",
+            "[Ww]alt\\s*[Dd]isney",
+            "[Cc][Nn][Nn]",
+            "[Aa]irbnb",
+            "[Hh]arry\\s*[Pp]otter",
+            "[Pp]ride\\s*and\\s*[Pp]rejudice",
+            "[Pp]rofessional",
+            "[Cc]ollege",
+            "[Hh]igh\\s*[Ss]chool",
+            "[Rr]eading\\s*[Ll]evel",
+            "[Hh]arder\\s*to\\s*[Rr]ead"
+        ],
+        "regions": [
+            {
+                "name": "reading_level_labels",
+                "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.80]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

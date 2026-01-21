@@ -1,0 +1,40 @@
+{
+    "task_id": "t01_annotate_holiday_markers",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add holiday reference lines to the COVID-19 daily cases chart",
+    "prompt": "Look at this line chart showing daily COVID-19 cases in the U.S. as a 7-day rolling average from February 2020 to November 2020. Add the following annotations: (1) Add a vertical dashed reference line at late May with label 'Memorial Day' at the top, (2) Add a vertical dashed reference line at early July with label 'July 4' at the top, (3) Add a vertical dashed reference line at early September with label 'Labor Day' at the top, (4) Add a vertical dashed reference line at mid-October with label 'Columbus Day' at the top. These holiday markers help show how case counts changed after major gathering events. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line"],
+        "count": {"text": 4, "reference_line": 4},
+        "text_patterns": [
+            "[Mm]emorial\\s*[Dd]ay",
+            "[Jj]uly\\s*4",
+            "[Ll]abor\\s*[Dd]ay",
+            "[Cc]olumbus\\s*[Dd]ay"
+        ],
+        "regions": [
+            {
+                "name": "holiday_labels",
+                "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.15]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

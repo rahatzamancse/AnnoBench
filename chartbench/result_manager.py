@@ -2,11 +2,10 @@
 Result Manager for ChartBench.
 
 Handles saving and loading benchmark results. Each benchmark run is saved
-in a separate directory with a JSON file and extracted images for better
-organization and smaller JSON files.
+in a separate directory with a JSON file. Images are saved directly to disk
+by evaluators, with only file paths stored in JSON.
 """
 
-import base64
 import json
 import re
 import shutil
@@ -42,6 +41,7 @@ class TaskResult:
     evaluation: dict[str, Any]
     duration_seconds: float
     metadata: dict[str, Any] = field(default_factory=dict)
+    manual_evaluation: dict[str, Any] | None = None  # Manual evaluation result if provided
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -56,6 +56,7 @@ class TaskResult:
             "evaluation": self.evaluation,
             "duration_seconds": self.duration_seconds,
             "metadata": self.metadata,
+            "manual_evaluation": self.manual_evaluation,
         }
 
     @classmethod
@@ -72,7 +73,42 @@ class TaskResult:
             evaluation=data.get("evaluation", {}),
             duration_seconds=data.get("duration_seconds", 0.0),
             metadata=data.get("metadata", {}),
+            manual_evaluation=data.get("manual_evaluation"),
         )
+    
+    def get_effective_score(self) -> tuple[float, float, str]:
+        """
+        Get the effective score for this task based on evaluation priority.
+        
+        Priority:
+        1. Manual evaluation (if provided)
+        2. Defined evaluator result (if available)
+        3. No score (task not counted)
+        
+        Returns:
+            Tuple of (score, max_score, source) where source is 'manual', 'automatic', or 'none'.
+        """
+        # Check manual evaluation first
+        if self.manual_evaluation and self.manual_evaluation.get("manual_evaluation_result"):
+            result = self.manual_evaluation["manual_evaluation_result"]
+            return (
+                result.get("score", 0.0),
+                result.get("max_score", 100.0),
+                "manual",
+            )
+        
+        # Check automatic evaluation
+        if self.evaluation and not self.evaluation.get("error"):
+            # Check if there's an actual score (not just pending manual eval)
+            if not self.evaluation.get("manual_evaluation_required", False):
+                return (
+                    self.evaluation.get("score", 0.0),
+                    self.evaluation.get("max_score", 100.0),
+                    "automatic",
+                )
+        
+        # No valid score
+        return (0.0, 0.0, "none")
 
 
 @dataclass
@@ -293,68 +329,13 @@ class ResultManager:
         """Get the JSON file path for a run ID."""
         return self._get_run_dir(run_id) / "results.json"
 
-    def _save_image(self, base64_data: str, image_path: Path) -> None:
-        """Save a base64-encoded image to disk."""
-        image_path.parent.mkdir(parents=True, exist_ok=True)
-        image_bytes = base64.b64decode(base64_data)
-        with open(image_path, 'wb') as f:
-            f.write(image_bytes)
-
-    def _extract_and_save_images(
-        self, 
-        run_data: dict[str, Any], 
-        run_dir: Path
-    ) -> dict[str, Any]:
-        """
-        Extract images from run data, save them to disk, and replace
-        base64 data with relative paths.
-        
-        Args:
-            run_data: The run data dictionary.
-            run_dir: The run directory path.
-        
-        Returns:
-            Modified run data with image paths instead of base64 data.
-        """
-        for chart_result in run_data.get("chart_results", []):
-            chart_id = chart_result.get("chart_id", "unknown")
-            
-            for task_result in chart_result.get("task_results", []):
-                task_id = task_result.get("task_id", "unknown")
-                metadata = task_result.get("metadata", {})
-                processing_steps = metadata.get("processing_steps", [])
-                
-                for step_idx, step in enumerate(processing_steps):
-                    step_name = step.get("name", f"step_{step_idx}")
-                    images = step.get("images", {})
-                    
-                    if not images:
-                        continue
-                    
-                    new_images = {}
-                    for image_key, base64_data in images.items():
-                        if not base64_data:
-                            continue
-                        
-                        # Create organized path: images/{chart_id}/{task_id}/{step_name}_{image_key}.png
-                        image_filename = f"{step_name}_{image_key}.png"
-                        relative_path = f"images/{chart_id}/{task_id}/{image_filename}"
-                        full_path = run_dir / relative_path
-                        
-                        self._save_image(base64_data, full_path)
-                        new_images[image_key] = relative_path
-                    
-                    step["images"] = new_images
-        
-        return run_data
-
     def save_run(self, run: BenchmarkRun) -> Path:
         """
         Save a benchmark run to disk.
         
         Creates a directory with the run ID containing:
         - results.json: The benchmark results with image paths
-        - images/: Directory containing extracted images organized by chart/task
+        - images/: Directory for images saved by evaluators
         
         Args:
             run: BenchmarkRun object to save.
@@ -365,9 +346,8 @@ class ResultManager:
         run_dir = self._get_run_dir(run.run_id)
         run_dir.mkdir(parents=True, exist_ok=True)
         
-        # Convert to dict and extract images
+        # Convert to dict and save
         run_data = run.to_dict()
-        run_data = self._extract_and_save_images(run_data, run_dir)
         
         # Save JSON file
         json_path = run_dir / "results.json"
@@ -561,6 +541,7 @@ class ResultManager:
         chart_results: list[ChartResult],
         start_time: datetime,
         end_time: datetime,
+        run_id: str | None = None,
     ) -> BenchmarkRun:
         """
         Create a BenchmarkRun object with computed fields.
@@ -576,12 +557,14 @@ class ResultManager:
             chart_results: List of ChartResult objects.
             start_time: When the benchmark started.
             end_time: When the benchmark ended.
+            run_id: Optional pre-generated run ID. If None, auto-generates.
         
         Returns:
             BenchmarkRun object ready to save.
         """
         model_name = model_info.get("model_name", "unknown")
-        run_id = self._generate_run_id(model_name, start_time)
+        if run_id is None:
+            run_id = self._generate_run_id(model_name, start_time)
         duration = (end_time - start_time).total_seconds()
         
         # Compute summary
@@ -687,6 +670,11 @@ class ResultManager:
         """
         Compute summary statistics from chart results.
         
+        Uses the effective score priority:
+        1. Manual evaluation (if provided)
+        2. Automatic evaluation (if available)
+        3. Not counted (if no valid score)
+        
         Args:
             chart_results: List of ChartResult objects.
         
@@ -700,6 +688,7 @@ class ResultManager:
         qa_tasks = 0
         annotation_tasks = 0
         errors = 0
+        tasks_counted = 0
         
         for chart_result in chart_results:
             for task_result in chart_result.task_results:
@@ -710,11 +699,23 @@ class ResultManager:
                     errors += 1
                     continue
                 
-                if evaluation.get("correct", False):
-                    total_correct += 1
+                # Get effective score using priority logic
+                score, max_score, source = task_result.get_effective_score()
                 
-                total_score += evaluation.get("score", 0.0)
-                max_possible_score += evaluation.get("max_score", 100.0)
+                # Only count tasks with valid scores
+                if source != "none":
+                    tasks_counted += 1
+                    total_score += score
+                    max_possible_score += max_score
+                    
+                    # Determine correctness from the appropriate source
+                    if source == "manual":
+                        # Consider correct if score is >= 60% of max
+                        if max_score > 0 and score / max_score >= 0.6:
+                            total_correct += 1
+                    elif source == "automatic":
+                        if evaluation.get("correct", False):
+                            total_correct += 1
                 
                 if task_result.task_type == "annotation":
                     annotation_tasks += 1
@@ -724,7 +725,7 @@ class ResultManager:
         return BenchmarkSummary(
             total_tasks=total_tasks,
             total_correct=total_correct,
-            accuracy=total_correct / total_tasks if total_tasks > 0 else 0.0,
+            accuracy=total_correct / tasks_counted if tasks_counted > 0 else 0.0,
             total_score=total_score,
             max_possible_score=max_possible_score,
             score_percentage=(total_score / max_possible_score * 100) if max_possible_score > 0 else 0.0,

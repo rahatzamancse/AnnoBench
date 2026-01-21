@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Eye, EyeOff, Save, RefreshCw, Server, Key, Thermometer, Hash, Zap, Clock } from 'lucide-svelte';
+	import { Eye, EyeOff, Save, RefreshCw, Server, Key, Thermometer, Hash, Zap, Clock, Image } from 'lucide-svelte';
 	import { llmConfigState } from '$lib/stores.svelte';
 
 	let showApiKey = $state(false);
@@ -40,6 +40,9 @@
 
 		// Update vision support based on model
 		updateVisionSupport();
+		
+		// Enable image generation by default for OpenAI
+		llmConfigState.supports_image_generation = target.value === 'openai';
 	}
 
 	function handleModelChange(e: Event) {
@@ -67,6 +70,8 @@
 		llmConfigState.api_key = '';
 		llmConfigState.base_url = '';
 		llmConfigState.supports_vision = true;
+		llmConfigState.supports_image_generation = true;  // Enabled for OpenAI
+		llmConfigState.image_generation_model = 'gpt-image-1';
 		llmConfigState.temperature = 0.1;
 		llmConfigState.max_tokens = 2048;
 		llmConfigState.timeout = 600;
@@ -139,6 +144,71 @@
 					</p>
 				</div>
 			</div>
+
+			<!-- Image Generation Support Toggle -->
+			<div class="flex items-center justify-between rounded-lg bg-white/5 px-4 py-3">
+				<div class="flex items-center gap-3">
+					<div
+						class="flex h-8 w-8 items-center justify-center rounded-lg {llmConfigState.supports_image_generation ? 'bg-purple-500/20' : 'bg-white/10'}"
+					>
+						<Image
+							class="h-4 w-4 {llmConfigState.supports_image_generation ? 'text-purple-400' : 'text-white/40'}"
+						/>
+					</div>
+					<div>
+						<p class="text-sm font-medium text-white">Image Generation</p>
+						<p class="text-xs text-white/40">
+							Enable if model can generate images as output (rare)
+						</p>
+					</div>
+				</div>
+				<label class="relative inline-flex cursor-pointer items-center">
+					<input
+						type="checkbox"
+						bind:checked={llmConfigState.supports_image_generation}
+						class="peer sr-only"
+					/>
+					<div class="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-purple-500/50 peer-checked:after:translate-x-full peer-checked:after:bg-purple-400 peer-focus:outline-none"></div>
+				</label>
+			</div>
+
+			{#if llmConfigState.supports_image_generation}
+				<div class="space-y-4">
+					<div class="rounded-lg bg-purple-500/10 border border-purple-500/20 p-4 text-sm text-purple-300">
+						<p class="font-medium">Image Generation Enabled</p>
+						<p class="text-xs text-purple-300/60 mt-1">
+							Tasks with raster (image) output format will use the image generation model below to create annotated charts.
+						</p>
+					</div>
+
+					{#if llmConfigState.provider === 'openai'}
+						<div>
+							<label for="image_gen_model" class="mb-2 block text-sm font-medium text-white/60">
+								Image Generation Model
+							</label>
+							<select
+								id="image_gen_model"
+								bind:value={llmConfigState.image_generation_model}
+								class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+							>
+								<option value="dall-e-3">DALL-E 3 (Recommended)</option>
+								<option value="dall-e-2">DALL-E 2 (Faster, lower quality)</option>
+								<option value="gpt-image-1">GPT Image 1 (Experimental)</option>
+							</select>
+							<p class="mt-2 text-xs text-white/30">
+								Model used to generate images. gpt-image-1 is recommended for best quality and stability.
+							</p>
+						</div>
+					{:else}
+						<div class="rounded-lg bg-amber-500/10 border border-amber-500/20 p-4 text-sm text-amber-300">
+							<p class="font-medium">Note: Ollama Image Generation</p>
+							<p class="text-xs text-amber-300/60 mt-1">
+								Most Ollama models do not support image generation. This feature is primarily designed for OpenAI models.
+							</p>
+						</div>
+					{/if}
+				</div>
+			{/if}
 		</div>
 	</div>
 

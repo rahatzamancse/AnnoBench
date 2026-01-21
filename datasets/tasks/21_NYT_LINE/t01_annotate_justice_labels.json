@@ -1,0 +1,48 @@
+{
+    "task_id": "t01_annotate_justice_labels",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add Supreme Court justice names and ideological scale indicators to the multi-line chart",
+    "prompt": "Look at this multi-line chart showing Supreme Court justices' ideological scores (Martin-Quinn score) over time from 1988 to 2017. Add the following annotations: (1) Label each justice's line at the right end with their name: 'Thomas' at the top (+4), 'Alito' around +2, 'Gorsuch' and 'Roberts' in the middle-upper area, 'Kennedy' highlighted in yellow/gold, 'Breyer' and 'Kagan' around -2, 'Ginsburg' and 'Sotomayor' at the bottom around -3, (2) Add a horizontal reference line at score 0 labeled 'Median justice', (3) Add ideological scale indicators on the left: 'MORE CONSERVATIVE' with an upward arrow near the top, and 'MORE LIBERAL' with a downward arrow near the bottom. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line", "arrow"],
+        "count": {"text": 11, "reference_line": 1, "arrow": 2},
+        "text_patterns": [
+            "[Tt]homas",
+            "[Aa]lito",
+            "[Gg]orsuch",
+            "[Rr]oberts",
+            "[Kk]ennedy",
+            "[Bb]reyer",
+            "[Kk]agan",
+            "[Gg]insburg",
+            "[Ss]otomayor",
+            "[Mm]edian\\s*[Jj]ustice",
+            "[Cc]onservative",
+            "[Ll]iberal"
+        ],
+        "regions": [
+            {
+                "name": "justice_labels",
+                "bounds": {"x": [0.85, 1.0], "y": [0.0, 1.0]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

@@ -1,0 +1,42 @@
+{
+    "task_id": "t01_annotate_gdp_forecasts",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add forecaster legend and trend line label to the China GDP overtake forecasts scatter plot",
+    "prompt": "Look at this scatter plot showing forecasts of the year China's GDP will overtake the United States', with different forecasters represented by different colored dots. Add the following annotations: (1) Add a legend in the upper left area identifying the forecasters: 'Goldman Sachs' (dark grey), 'OECD' (light grey), 'EIU' (red), 'The Economist' (pink), (2) Add a label 'Trend line' pointing to or near the curved grey trend line that shows how predictions have changed over time, (3) Add a label on the right y-axis clarifying 'Predicted overtake year'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 6},
+        "text_patterns": [
+            "[Gg]oldman\\s*[Ss]achs",
+            "[Oo][Ee][Cc][Dd]",
+            "[Ee][Ii][Uu]",
+            "[Tt]he\\s*[Ee]conomist",
+            "[Tt]rend\\s*[Ll]ine",
+            "[Pp]redicted\\s*[Oo]vertake\\s*[Yy]ear"
+        ],
+        "regions": [
+            {
+                "name": "legend_area",
+                "bounds": {"x": [0.0, 0.40], "y": [0.0, 0.25]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": true,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

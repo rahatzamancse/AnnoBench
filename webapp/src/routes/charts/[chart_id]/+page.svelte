@@ -14,7 +14,8 @@
 		Gauge,
 		FileOutput,
 		Eye,
-		EyeOff
+		EyeOff,
+		Play
 	} from 'lucide-svelte';
 	import { API_BASE, getDifficultyColor, lightbox } from '$lib/utils';
 	import type { TaskInfo } from '$lib/stores.svelte';
@@ -246,11 +247,10 @@
 									Rendered Preview
 								</span>
 							</div>
-							{#key selectedFormat + formatData.content}
+							{#key selectedFormat}
 								<ChartRenderer
 									format={selectedFormat as RenderableFormat}
-									content={formatData.content}
-									chartId={chartId}
+									chartId={chartId ?? ''}
 								/>
 							{/key}
 						</div>
@@ -363,12 +363,21 @@
 										<Gauge class="h-3.5 w-3.5" />
 										<span>Evaluation: {task.evaluation_method}</span>
 									</div>
-									{#if task.output_format}
-										<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-cyan)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-cyan)]">
-											<FileOutput class="h-3 w-3" />
-											{task.output_format}
-										</span>
-									{/if}
+									<div class="flex items-center gap-2">
+										{#if task.output_format}
+											<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-cyan)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-cyan)]">
+												<FileOutput class="h-3 w-3" />
+												{task.output_format}
+											</span>
+										{/if}
+										<a
+											href="/benchmark?chart={chartId}&task={task.task_id}"
+											class="text-[var(--color-aurora-cyan)] hover:text-[var(--color-aurora-cyan)]/80 transition-colors"
+											title="Run this task"
+										>
+											<Play class="h-4 w-4" />
+										</a>
+									</div>
 								</div>
 							</div>
 						{/each}
@@ -437,12 +446,21 @@
 										<Gauge class="h-3.5 w-3.5" />
 										<span>Evaluation: {task.evaluation_method}</span>
 									</div>
-									{#if task.output_format}
-										<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-purple)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-purple)]">
-											<FileOutput class="h-3 w-3" />
-											{task.output_format}
-										</span>
-									{/if}
+									<div class="flex items-center gap-2">
+										{#if task.output_format}
+											<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-purple)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-purple)]">
+												<FileOutput class="h-3 w-3" />
+												{task.output_format}
+											</span>
+										{/if}
+										<a
+											href="/benchmark?chart={chartId}&task={task.task_id}"
+											class="text-[var(--color-aurora-purple)] hover:text-[var(--color-aurora-purple)]/80 transition-colors"
+											title="Run this task"
+										>
+											<Play class="h-4 w-4" />
+										</a>
+									</div>
 								</div>
 							</div>
 						{/each}
