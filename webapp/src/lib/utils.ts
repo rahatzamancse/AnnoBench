@@ -75,9 +75,8 @@ export function lightbox(node: HTMLImageElement) {
 	};
 }
 
-// API_BASE can be configured via environment variable at build time
-// For production, set PUBLIC_API_BASE to your API URL
-export const API_BASE = import.meta.env.PUBLIC_API_BASE || 'http://localhost:8000';
+// In development, connect directly to backend; in production, use nginx proxy
+export const API_BASE = import.meta.env.DEV ? 'http://localhost:8000' : '/api';
 
 export async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
 	const response = await fetch(`${API_BASE}${endpoint}`, {

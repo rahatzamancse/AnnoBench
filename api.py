@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
@@ -61,6 +61,9 @@ app.add_middleware(
 # Initialize managers
 dataset = DatasetManager()
 result_manager = ResultManager()
+
+# Create API router (nginx handles /api prefix stripping)
+router = APIRouter()
 
 
 # Pydantic models for API responses
@@ -138,13 +141,13 @@ class ManualEvaluationSubmission(BaseModel):
 
 # API Endpoints
 
-@app.get("/")
+@router.get("/")
 async def root():
     """API root endpoint."""
     return {"message": "AnnoBench API", "version": "1.0.0"}
 
 
-@app.get("/charts", response_model=List[ChartInfoResponse])
+@router.get("/charts", response_model=List[ChartInfoResponse])
 async def get_charts():
     """Get all available charts."""
     charts = dataset.list_charts()
@@ -161,7 +164,7 @@ async def get_charts():
     ]
 
 
-@app.get("/charts/{chart_id}")
+@router.get("/charts/{chart_id}")
 async def get_chart(chart_id: str):
     """Get a specific chart's details."""
     try:
@@ -201,7 +204,7 @@ async def get_chart(chart_id: str):
     }
 
 
-@app.get("/charts/{chart_id}/file/{filename:path}")
+@router.get("/charts/{chart_id}/file/{filename:path}")
 async def get_chart_file(chart_id: str, filename: str):
     """Serve a chart file (image, svg, etc.)."""
     try:
@@ -212,7 +215,7 @@ async def get_chart_file(chart_id: str, filename: str):
     return FileResponse(file_path)
 
 
-@app.get("/charts/{chart_id}/tasks", response_model=List[TaskInfoResponse])
+@router.get("/charts/{chart_id}/tasks", response_model=List[TaskInfoResponse])
 async def get_chart_tasks(chart_id: str):
     """Get all tasks for a specific chart."""
     tasks = dataset.list_tasks(chart_id)
@@ -233,7 +236,7 @@ async def get_chart_tasks(chart_id: str):
     ]
 
 
-@app.get("/tasks")
+@router.get("/tasks")
 async def get_all_tasks():
     """Get all tasks across all charts."""
     all_tasks = dataset.get_all_tasks()
@@ -255,7 +258,7 @@ async def get_all_tasks():
     ]
 
 
-@app.post("/benchmark/run")
+@router.post("/benchmark/run")
 async def run_benchmark(request: BenchmarkRequest):
     """Run benchmark with SSE progress updates."""
     
@@ -761,7 +764,7 @@ async def run_benchmark(request: BenchmarkRequest):
 
 # Benchmark Runs API Endpoints
 
-@app.get("/benchmark/runs")
+@router.get("/benchmark/runs")
 async def list_benchmark_runs(
     model_name: Optional[str] = Query(None, description="Filter by model name (substring match)"),
     min_accuracy: Optional[float] = Query(None, description="Minimum accuracy threshold"),
@@ -779,7 +782,7 @@ async def list_benchmark_runs(
     }
 
 
-@app.get("/benchmark/runs/latest")
+@router.get("/benchmark/runs/latest")
 async def get_latest_benchmark_run():
     """Get the most recent benchmark run."""
     run = result_manager.get_latest_run()
@@ -789,7 +792,7 @@ async def get_latest_benchmark_run():
     return _format_benchmark_run_response(run)
 
 
-@app.get("/benchmark/runs/{run_id}")
+@router.get("/benchmark/runs/{run_id}")
 async def get_benchmark_run(run_id: str):
     """Get a specific benchmark run by ID."""
     try:
@@ -800,7 +803,7 @@ async def get_benchmark_run(run_id: str):
     return _format_benchmark_run_response(run)
 
 
-@app.delete("/benchmark/runs/{run_id}")
+@router.delete("/benchmark/runs/{run_id}")
 async def delete_benchmark_run(run_id: str):
     """Delete a benchmark run."""
     if result_manager.delete_run(run_id):
@@ -808,7 +811,7 @@ async def delete_benchmark_run(run_id: str):
     raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
 
 
-@app.post("/benchmark/runs/{run_id}/tasks/{chart_id}/{task_id}/manual-evaluation")
+@router.post("/benchmark/runs/{run_id}/tasks/{chart_id}/{task_id}/manual-evaluation")
 async def submit_manual_evaluation(
     run_id: str,
     chart_id: str,
@@ -893,7 +896,7 @@ async def submit_manual_evaluation(
     }
 
 
-@app.get("/benchmark/runs/{run_id}/tasks/{chart_id}/{task_id}/manual-evaluation/questions")
+@router.get("/benchmark/runs/{run_id}/tasks/{chart_id}/{task_id}/manual-evaluation/questions")
 async def get_manual_evaluation_questions(
     run_id: str,
     chart_id: str,
@@ -950,7 +953,7 @@ async def get_manual_evaluation_questions(
     }
 
 
-@app.get("/benchmark/runs/{run_id}/images/{image_path:path}")
+@router.get("/benchmark/runs/{run_id}/images/{image_path:path}")
 async def get_benchmark_run_image(run_id: str, image_path: str):
     """Serve an image from a benchmark run."""
     run_dir = result_manager._get_run_dir(run_id)
@@ -1051,7 +1054,7 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
     }
 
 
-@app.get("/evaluators")
+@router.get("/evaluators")
 async def get_evaluators():
     """Get list of available evaluators."""
     return {
@@ -1059,7 +1062,7 @@ async def get_evaluators():
     }
 
 
-@app.get("/runners")
+@router.get("/runners")
 async def get_runners():
     """Get list of available runner types."""
     return {
@@ -1078,7 +1081,7 @@ class RenderRequest(BaseModel):
     height: int = 600
 
 
-@app.get("/renderers")
+@router.get("/renderers")
 async def get_renderers():
     """
     Get list of available chart renderers.
@@ -1094,7 +1097,7 @@ async def get_renderers():
     }
 
 
-@app.get("/renderers/{format_name}")
+@router.get("/renderers/{format_name}")
 async def get_renderer_info(format_name: str):
     """Get information about a specific renderer."""
     try:
@@ -1111,7 +1114,7 @@ async def get_renderer_info(format_name: str):
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@app.post("/render/{format_name}")
+@router.post("/render/{format_name}")
 async def render_chart(format_name: str, request: RenderRequest):
     """
     Render chart code to a PNG image.
@@ -1152,7 +1155,7 @@ async def render_chart(format_name: str, request: RenderRequest):
     }
 
 
-@app.post("/render/{format_name}/png")
+@router.post("/render/{format_name}/png")
 async def render_chart_png(format_name: str, request: RenderRequest):
     """
     Render chart code and return the PNG image directly.
@@ -1192,7 +1195,7 @@ async def render_chart_png(format_name: str, request: RenderRequest):
     )
 
 
-@app.get("/charts/{chart_id}/render/{format_name}")
+@router.get("/charts/{chart_id}/render/{format_name}")
 async def render_chart_by_id(
     chart_id: str,
     format_name: str,
@@ -1274,7 +1277,7 @@ async def render_chart_by_id(
     )
 
 
-@app.get("/charts/{chart_id}/render/{format_name}/base64")
+@router.get("/charts/{chart_id}/render/{format_name}/base64")
 async def render_chart_by_id_base64(
     chart_id: str,
     format_name: str,
@@ -1343,6 +1346,10 @@ async def render_chart_by_id_base64(
         "error": result.error,
         "logs": result.logs,
     }
+
+
+# Include the router (nginx proxies /api/* to /*)
+app.include_router(router)
 
 
 if __name__ == "__main__":
