@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from chartbench.evaluators import EvaluatorFactory
+from annobench.evaluators import EvaluatorFactory
 
 
 class TestExactMatchEvaluator:

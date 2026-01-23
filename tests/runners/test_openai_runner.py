@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 # Import with real openai library
-from chartbench.runners.adapters.openai import OpenAIRunner
+from annobench.runners.adapters.openai import OpenAIRunner
 
 
 class TestOpenAIRunnerInit:

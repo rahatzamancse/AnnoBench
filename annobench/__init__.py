@@ -1,5 +1,5 @@
 """
-ChartBench - A comprehensive benchmark for evaluating LLM understanding of charts.
+AnnoBench - A comprehensive benchmark for evaluating LLM understanding of charts.
 
 This package provides tools for benchmarking LLM models on chart understanding tasks.
 """

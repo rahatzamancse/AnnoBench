@@ -1,5 +1,5 @@
 """
-ChartBench Evaluators Package
+AnnoBench Evaluators Package
 """
 
 from .base_evaluator import BaseEvaluator, EvaluatorFactory

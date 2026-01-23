@@ -1,5 +1,5 @@
 """
-Semantic match evaluator for ChartBench tasks.
+Semantic match evaluator for AnnoBench tasks.
 Evaluates based on presence of key elements and semantic understanding.
 """
 

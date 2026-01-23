@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 """
-ChartBench API Server
+AnnoBench API Server
 FastAPI backend for the annotation benchmark visualization webapp.
 """
 
@@ -19,32 +19,32 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
-# Import ChartBench components
-from chartbench.evaluators import (
+# Import AnnoBench components
+from annobench.evaluators import (
     EvaluatorFactory,
     ManualEvaluator,
     get_default_manual_evaluator_config,
 )
-from chartbench.runners import RunnerFactory
-from chartbench.dataset_manager import (
+from annobench.runners import RunnerFactory
+from annobench.dataset_manager import (
     DatasetManager,
     ChartNotFoundError,
 )
-from chartbench.result_manager import (
+from annobench.result_manager import (
     ResultManager,
     BenchmarkRun,
     ChartResult,
     TaskResult as TaskResultData,
     RunNotFoundError,
 )
-from chartbench.task_executor import TaskExecutor, TaskExecutorConfig
-from chartbench.evaluators.annotation.diff_processor import sanitize_for_json
-import chartbench.runners.adapters.ollama  # noqa: F401
-import chartbench.runners.adapters.openai  # noqa: F401
-from chartbench.renderers import RendererFactory, RendererError
+from annobench.task_executor import TaskExecutor, TaskExecutorConfig
+from annobench.evaluators.annotation.diff_processor import sanitize_for_json
+import annobench.runners.adapters.ollama  # noqa: F401
+import annobench.runners.adapters.openai  # noqa: F401
+from annobench.renderers import RendererFactory, RendererError
 
 app = FastAPI(
-    title="ChartBench API",
+    title="AnnoBench API",
     description="API for chart annotation benchmark visualization",
     version="1.0.0",
 )
@@ -141,7 +141,7 @@ class ManualEvaluationSubmission(BaseModel):
 @app.get("/")
 async def root():
     """API root endpoint."""
-    return {"message": "ChartBench API", "version": "1.0.0"}
+    return {"message": "AnnoBench API", "version": "1.0.0"}
 
 
 @app.get("/charts", response_model=List[ChartInfoResponse])

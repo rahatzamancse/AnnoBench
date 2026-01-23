@@ -1,4 +1,4 @@
-# ChartBench - LLM Chart Understanding Benchmark
+# AnnoBench - LLM Chart Understanding Benchmark
 
 A comprehensive benchmark dataset for evaluating Large Language Models (LLMs) and their understanding of charts and data visualizations.
 
@@ -23,7 +23,7 @@ A comprehensive benchmark dataset for evaluating Large Language Models (LLMs) an
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd ChartBench
+cd AnnoBench
 
 uv sync
 ```
@@ -32,17 +32,17 @@ uv sync
 
 ```bash
 # Run with Ollama (vision model)
-python chartbench.py --model llama3.2-vision --runner-type ollama
+python annobench.py --model llama3.2-vision --runner-type ollama
 
 # Run with OpenAI GPT-4 Vision
 export OPENAI_API_KEY=your-api-key
-python chartbench.py --config config.yaml  # Configure with type: openai
+python annobench.py --config config.yaml  # Configure with type: openai
 
 # Run with specific chart types
-python chartbench.py --model llama3.2-vision --chart-types bar_chart scatter_plot
+python annobench.py --model llama3.2-vision --chart-types bar_chart scatter_plot
 
 # Save results to custom location
-python chartbench.py --model llama3.2-vision --output results/my_results.json
+python annobench.py --model llama3.2-vision --output results/my_results.json
 ```
 
 ## Architecture
@@ -50,9 +50,9 @@ python chartbench.py --model llama3.2-vision --output results/my_results.json
 ### Directory Structure
 
 ```
-ChartBench/
-├── chartbench.py              # Main CLI script
-├── chartbench/                # Main package (code)
+AnnoBench/
+├── annobench.py              # Main CLI script
+├── annobench/                # Main package (code)
 │   ├── evaluators/            # Evaluation logic
 │   │   ├── base_evaluator.py
 │   │   ├── exact_match_evaluator.py
@@ -114,7 +114,7 @@ ChartBench/
 ### Adding a New Evaluator
 
 ```python
-from chartbench.evaluators.base_evaluator import BaseEvaluator, EvaluatorFactory
+from annobench.evaluators.base_evaluator import BaseEvaluator, EvaluatorFactory
 
 class MyEvaluator(BaseEvaluator):
     def evaluate(self, model_output, expected_answer):
@@ -132,7 +132,7 @@ EvaluatorFactory.register_evaluator("my_method", MyEvaluator)
 ### Adding a New Runner
 
 ```python
-from chartbench.runners.base_runner import BaseRunner, RunnerFactory
+from annobench.runners.base_runner import BaseRunner, RunnerFactory
 
 class MyRunner(BaseRunner):
     def generate(self, prompt, image_path=None, system_prompt=None):

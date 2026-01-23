@@ -1,5 +1,5 @@
 """
-Manual Evaluator for ChartBench.
+Manual Evaluator for AnnoBench.
 
 Provides a human-in-the-loop evaluation mechanism where users can score
 benchmark task results manually. Supports various question types for

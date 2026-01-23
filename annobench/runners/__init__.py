@@ -1,5 +1,5 @@
 """
-ChartBench Runners Package
+AnnoBench Runners Package
 """
 
 from .base_runner import BaseRunner, RunnerFactory

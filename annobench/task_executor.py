@@ -91,7 +91,7 @@ class TaskExecutor:
     Executes benchmark tasks with an LLM runner.
     
     This class encapsulates the common logic for running tasks that is shared
-    between the CLI (chartbench.py) and API (api.py).
+    between the CLI (annobench.py) and API (api.py).
     """
     
     def __init__(
@@ -162,7 +162,7 @@ class TaskExecutor:
             with tempfile.NamedTemporaryFile(
                 suffix=".png", 
                 delete=False,
-                prefix=f"chartbench_original_{input_type}_"
+                prefix=f"annobench_original_{input_type}_"
             ) as f:
                 f.write(result.image_data)
                 return f.name
@@ -461,7 +461,7 @@ class TaskExecutor:
                     with tempfile.NamedTemporaryFile(
                         suffix=".png", 
                         delete=False,
-                        prefix="chartbench_model_output_"
+                        prefix="annobench_model_output_"
                     ) as f:
                         f.write(img_data)
                         rendered_image_path = f.name

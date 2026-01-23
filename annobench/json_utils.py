@@ -1,5 +1,5 @@
 """
-JSON Utilities for ChartBench.
+JSON Utilities for AnnoBench.
 
 Provides unified loading for JSON variants (JSON, HJSON, JSONC, JSON5).
 """

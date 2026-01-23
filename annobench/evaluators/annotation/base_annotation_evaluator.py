@@ -1,5 +1,5 @@
 """
-Base annotation evaluator class for ChartBench.
+Base annotation evaluator class for AnnoBench.
 Defines common annotation types, region checking, and scoring logic.
 """
 

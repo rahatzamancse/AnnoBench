@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from chartbench.evaluators.base_evaluator import BaseEvaluator, EvaluatorFactory
+from annobench.evaluators.base_evaluator import BaseEvaluator, EvaluatorFactory
 
 
 class DummyEvaluator(BaseEvaluator):

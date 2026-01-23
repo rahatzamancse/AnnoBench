@@ -1,5 +1,5 @@
 """
-Ollama adapter for ChartBench.
+Ollama adapter for AnnoBench.
 Supports both text-only and vision models running on Ollama.
 """
 

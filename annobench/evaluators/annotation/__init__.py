@@ -1,5 +1,5 @@
 """
-Annotation evaluators package for ChartBench.
+Annotation evaluators package for AnnoBench.
 Evaluates LLM capabilities in adding annotations to charts.
 """
 

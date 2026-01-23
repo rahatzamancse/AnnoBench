@@ -1,5 +1,5 @@
 """
-Numeric match evaluator for ChartBench tasks.
+Numeric match evaluator for AnnoBench tasks.
 """
 
 from typing import Any, Dict

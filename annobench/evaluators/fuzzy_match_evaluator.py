@@ -1,5 +1,5 @@
 """
-Fuzzy match evaluator for ChartBench tasks.
+Fuzzy match evaluator for AnnoBench tasks.
 """
 
 from typing import Any, Dict

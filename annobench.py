@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ChartBench - A comprehensive benchmark for evaluating LLM understanding of charts and visualizations.
+AnnoBench - A comprehensive benchmark for evaluating LLM understanding of charts and visualizations.
 
 This tool evaluates various LLM models (text-only, vision, multimodal) on their ability to
 understand and analyze different types of charts.
@@ -15,25 +15,25 @@ import yaml
 from datetime import datetime
 import traceback
 
-from chartbench.runners import RunnerFactory
-from chartbench.dataset_manager import DatasetManager
-from chartbench.result_manager import (
+from annobench.runners import RunnerFactory
+from annobench.dataset_manager import DatasetManager
+from annobench.result_manager import (
     ResultManager,
     BenchmarkRun,
     ChartResult,
     TaskResult,
 )
-from chartbench.task_executor import TaskExecutor, TaskExecutorConfig
-import chartbench.runners.adapters.ollama  # noqa: F401 - Import to trigger registration
-import chartbench.runners.adapters.openai  # noqa: F401 - Import to trigger registration
+from annobench.task_executor import TaskExecutor, TaskExecutorConfig
+import annobench.runners.adapters.ollama  # noqa: F401 - Import to trigger registration
+import annobench.runners.adapters.openai  # noqa: F401 - Import to trigger registration
 
 
-class ChartBench:
+class AnnoBench:
     """Main benchmark orchestrator."""
     
     def __init__(self, config_path: str):
         """
-        Initialize ChartBench.
+        Initialize AnnoBench.
         
         Args:
             config_path: Path to YAML configuration file
@@ -90,7 +90,7 @@ class ChartBench:
             BenchmarkRun object with complete results, or None on error
         """
         print("=" * 70)
-        print("ChartBench - Chart Understanding Benchmark")
+        print("AnnoBench - Chart Understanding Benchmark")
         print("=" * 70)
         
         # Record start time
@@ -255,7 +255,7 @@ class ChartBench:
 def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(
-        description="ChartBench - Benchmark LLMs on chart understanding"
+        description="AnnoBench - Benchmark LLMs on chart understanding"
     )
     
     parser.add_argument(
@@ -268,7 +268,7 @@ def main():
     args = parser.parse_args()
     
     # Initialize benchmark
-    bench = ChartBench(args.config)
+    bench = AnnoBench(args.config)
     
     # Run benchmark
     benchmark_run = bench.run_benchmark()

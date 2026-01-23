@@ -11,7 +11,7 @@ To add a new renderer:
 3. Use the @RendererFactory.register("format_name") decorator
 
 Example:
-    from chartbench.renderers import RendererFactory, BaseRenderer
+    from annobench.renderers import RendererFactory, BaseRenderer
 
     @RendererFactory.register("matplotlib")
     class MatplotlibRenderer(BaseRenderer):

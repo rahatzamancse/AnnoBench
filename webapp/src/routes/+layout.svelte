@@ -45,7 +45,7 @@
 				<ChartColumn class="h-5 w-5 text-white" />
 			</div>
 			<div>
-				<h1 class="text-lg font-semibold text-white">ChartBench</h1>
+				<h1 class="text-lg font-semibold text-white">AnnoBench</h1>
 				<p class="text-xs text-white/40">Annotation Benchmark</p>
 			</div>
 		</div>

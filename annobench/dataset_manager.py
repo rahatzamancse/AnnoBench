@@ -1,5 +1,5 @@
 """
-Dataset Manager for ChartBench.
+Dataset Manager for AnnoBench.
 
 Centralized manager for reading charts and tasks from the dataset.
 Provides validation with lenient mode (warns about issues, uses defaults).
@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from chartbench.json_utils import load_json_file, find_json_files, JSON_EXTENSIONS
+from annobench.json_utils import load_json_file, find_json_files, JSON_EXTENSIONS
 
 
 # Input type to file pattern mapping - single source of truth

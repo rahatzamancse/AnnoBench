@@ -1,5 +1,5 @@
 """
-Base evaluator class for ChartBench tasks.
+Base evaluator class for AnnoBench tasks.
 All specific evaluators should inherit from this class.
 """
 

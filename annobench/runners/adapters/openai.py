@@ -1,5 +1,5 @@
 """
-OpenAI adapter for ChartBench.
+OpenAI adapter for AnnoBench.
 Supports both text-only and vision models (GPT-4 Vision, GPT-4o, etc.).
 Also supports image generation via OpenAI's images API.
 """

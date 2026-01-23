@@ -1,5 +1,5 @@
 """
-ChartBench Runner Adapters
+AnnoBench Runner Adapters
 """
 
 # Import adapters to register them with the factory

@@ -1,6 +1,6 @@
 #! /usr/bin/env python3
 """
-Basic tests for ChartBench components.
+Basic tests for AnnoBench components.
 """
 
 import sys
@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 def test_imports():
     """Test that basic imports work."""
-    from chartbench.evaluators import BaseEvaluator, EvaluatorFactory
-    from chartbench.runners import BaseRunner, RunnerFactory
+    from annobench.evaluators import BaseEvaluator, EvaluatorFactory
+    from annobench.runners import BaseRunner, RunnerFactory
     
     assert BaseEvaluator is not None
     assert EvaluatorFactory is not None
@@ -22,7 +22,7 @@ def test_imports():
 
 def test_evaluator_factory():
     """Test evaluator factory registration."""
-    from chartbench.evaluators import EvaluatorFactory
+    from annobench.evaluators import EvaluatorFactory
     
     # Check that evaluators are registered
     assert "exact_match" in EvaluatorFactory._evaluators
@@ -33,7 +33,7 @@ def test_evaluator_factory():
 
 def test_numeric_match_evaluator():
     """Test numeric match evaluator."""
-    from chartbench.evaluators import EvaluatorFactory
+    from annobench.evaluators import EvaluatorFactory
     
     task_config = {
         "evaluation_method": "numeric_match",
@@ -65,7 +65,7 @@ def test_numeric_match_evaluator():
 
 def test_fuzzy_match_evaluator():
     """Test fuzzy match evaluator."""
-    from chartbench.evaluators import EvaluatorFactory
+    from annobench.evaluators import EvaluatorFactory
     
     task_config = {
         "evaluation_method": "fuzzy_match",
@@ -90,7 +90,7 @@ def test_fuzzy_match_evaluator():
 
 def test_semantic_match_evaluator():
     """Test semantic match evaluator."""
-    from chartbench.evaluators import EvaluatorFactory
+    from annobench.evaluators import EvaluatorFactory
     
     task_config = {
         "evaluation_method": "semantic_match",
@@ -123,7 +123,7 @@ def test_semantic_match_evaluator():
 
 def test_runner_factory():
     """Test runner factory registration."""
-    from chartbench.runners import RunnerFactory
+    from annobench.runners import RunnerFactory
     
     # Check that ollama runner is registered
     assert "ollama" in RunnerFactory._runners

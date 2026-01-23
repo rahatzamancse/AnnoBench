@@ -75,7 +75,7 @@
 	<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-midnight-700)] to-[var(--color-midnight-800)] p-8">
 		<div class="relative z-10">
 			<h1 class="mb-2 text-4xl font-bold text-white">
-				Welcome to <span class="gradient-text">ChartBench</span>
+				Welcome to <span class="gradient-text">AnnoBench</span>
 			</h1>
 			<p class="mb-6 max-w-2xl text-lg text-white/60">
 				Evaluate LLM capabilities in understanding and annotating charts. Explore datasets, configure

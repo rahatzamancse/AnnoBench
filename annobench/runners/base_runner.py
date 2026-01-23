@@ -1,5 +1,5 @@
 """
-Base runner class for ChartBench.
+Base runner class for AnnoBench.
 All model adapters should inherit from this class.
 """
 

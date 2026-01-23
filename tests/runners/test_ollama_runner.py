@@ -9,7 +9,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from chartbench.runners.adapters.ollama import OllamaRunner
+from annobench.runners.adapters.ollama import OllamaRunner
 
 
 class TestOllamaRunnerInit:
@@ -172,7 +172,7 @@ class TestOllamaRunnerTextGeneration:
     def test_generate_text_only_error(self, mocker):
         """Test text generation with API error."""
         import requests
-        mocker.patch('chartbench.runners.adapters.ollama.requests.post', 
+        mocker.patch('annobench.runners.adapters.ollama.requests.post', 
                      side_effect=requests.exceptions.RequestException("Connection error"))
         
         config = {"model_name": "llama3"}
@@ -410,7 +410,7 @@ class TestOllamaRunnerErrorHandling:
         mock_response = mocker.Mock()
         mock_response.status_code = 500
         mock_response.raise_for_status.side_effect = requests.exceptions.HTTPError("Server error")
-        mocker.patch('chartbench.runners.adapters.ollama.requests.post', 
+        mocker.patch('annobench.runners.adapters.ollama.requests.post', 
                      return_value=mock_response)
         
         config = {"model_name": "llama3"}

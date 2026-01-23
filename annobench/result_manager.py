@@ -1,5 +1,5 @@
 """
-Result Manager for ChartBench.
+Result Manager for AnnoBench.
 
 Handles saving and loading benchmark results. Each benchmark run is saved
 in a separate directory with a JSON file. Images are saved directly to disk
@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from chartbench.json_utils import load_json_file, JSONParseError
+from annobench.json_utils import load_json_file, JSONParseError
 
 
 class ResultError(Exception):
@@ -607,7 +607,7 @@ class ResultManager:
         
         with open(output_path, 'w') as f:
             f.write("=" * 70 + "\n")
-            f.write("ChartBench - Benchmark Summary Report\n")
+            f.write("AnnoBench - Benchmark Summary Report\n")
             f.write("=" * 70 + "\n\n")
             
             # Model information

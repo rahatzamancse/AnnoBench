@@ -1,5 +1,5 @@
 """
-Exact match evaluator for ChartBench tasks.
+Exact match evaluator for AnnoBench tasks.
 """
 
 from typing import Any, Dict
