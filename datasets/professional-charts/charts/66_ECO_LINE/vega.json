@@ -1,0 +1,199 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "width": 520,
+  "height": 380,
+  "padding": {"top": 65, "left": 20, "right": 50, "bottom": 70},
+  "background": "white",
+  "title": {
+    "text": "Course Correction",
+    "subtitle": "United States, federal funds raget rate, upper limit, %",
+    "anchor": "start",
+    "offset": 10,
+    "font": "Arial",
+    "fontSize": 22,
+    "fontWeight": "bold",
+    "color": "#111111",
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 14,
+    "subtitleColor": "#555555",
+    "subtitlePadding": 6
+  },
+  "data": [
+    {
+      "name": "history",
+      "values": [
+        {"year": 2015.0, "rate": 0.25},
+        {"year": 2015.9, "rate": 0.25},
+        {"year": 2016.0, "rate": 0.5},
+        {"year": 2016.5, "rate": 0.75},
+        {"year": 2017.0, "rate": 1.0},
+        {"year": 2017.4, "rate": 1.25},
+        {"year": 2017.8, "rate": 1.5},
+        {"year": 2018.2, "rate": 1.75},
+        {"year": 2018.5, "rate": 2.0},
+        {"year": 2018.8, "rate": 2.25},
+        {"year": 2019.0, "rate": 2.25},
+        {"year": 2019.3, "rate": 2.0},
+        {"year": 2019.6, "rate": 1.75},
+        {"year": 2019.9, "rate": 1.5},
+        {"year": 2020.0, "rate": 0.25},
+        {"year": 2021.6, "rate": 0.25},
+        {"year": 2022.0, "rate": 0.5},
+        {"year": 2022.1, "rate": 1.0},
+        {"year": 2022.2, "rate": 1.5},
+        {"year": 2022.3, "rate": 2.25},
+        {"year": 2022.4, "rate": 3.0},
+        {"year": 2022.6, "rate": 3.75},
+        {"year": 2022.8, "rate": 4.25},
+        {"year": 2023.1, "rate": 4.75}
+      ]
+    },
+    {
+      "name": "expectations_march1",
+      "values": [
+        {"year": 2023.1, "rate": 4.9},
+        {"year": 2023.2, "rate": 5.1},
+        {"year": 2023.3, "rate": 5.25},
+        {"year": 2023.6, "rate": 5.25},
+        {"year": 2023.8, "rate": 5.15}
+      ]
+    },
+    {
+      "name": "expectations_march21",
+      "values": [
+        {"year": 2023.1, "rate": 4.9},
+        {"year": 2023.2, "rate": 4.8},
+        {"year": 2023.35, "rate": 4.6},
+        {"year": 2023.55, "rate": 4.4},
+        {"year": 2023.7, "rate": 4.2},
+        {"year": 2023.85, "rate": 4.0}
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [2015, 2023.9],
+      "range": "width",
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [0, 6],
+      "range": "height",
+      "nice": false,
+      "zero": true
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "values": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+      "labelExpr": "datum.value == 2015 ? '2015' : substring(format(datum.value, '0f'), 2, 4)",
+      "labelColor": "#555555",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "tickColor": "#111111",
+      "tickSize": 0,
+      "domainColor": "#111111",
+      "domainWidth": 1,
+      "grid": false
+    },
+    {
+      "orient": "right",
+      "scale": "y",
+      "values": [0, 1, 2, 3, 4, 5, 6],
+      "labelColor": "#555555",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "tickSize": 0,
+      "domain": false,
+      "grid": true,
+      "gridColor": "#d9d9d9",
+      "gridWidth": 1
+    }
+  ],
+  "marks": [
+    {
+      "type": "line",
+      "from": {"data": "history"},
+      "encode": {
+        "enter": {
+          "x": {"scale": "x", "field": "year"},
+          "y": {"scale": "y", "field": "rate"},
+          "stroke": {"value": "#1f5f8b"},
+          "strokeWidth": {"value": 4},
+          "interpolate": {"value": "step-after"}
+        }
+      }
+    },
+    {
+      "type": "line",
+      "from": {"data": "expectations_march1"},
+      "encode": {
+        "enter": {
+          "x": {"scale": "x", "field": "year"},
+          "y": {"scale": "y", "field": "rate"},
+          "stroke": {"value": "#a9a59a"},
+          "strokeWidth": {"value": 3},
+          "interpolate": {"value": "step-after"}
+        }
+      }
+    },
+    {
+      "type": "line",
+      "from": {"data": "expectations_march21"},
+      "encode": {
+        "enter": {
+          "x": {"scale": "x", "field": "year"},
+          "y": {"scale": "y", "field": "rate"},
+          "stroke": {"value": "#43b4c3"},
+          "strokeWidth": {"value": 3},
+          "interpolate": {"value": "step-after"}
+        }
+      }
+    },
+    {
+      "type": "rect",
+      "encode": {
+        "enter": {
+          "x": {"value": 10},
+          "y": {"value": -72},
+          "width": {"value": 50},
+          "height": {"value": 6},
+          "fill": {"value": "#e64b2c"}
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": {"value": 10},
+          "y": {"signal": "height + 40"},
+          "text": {"value": "Source: Bloomberg"},
+          "font": {"value": "Arial"},
+          "fontSize": {"value": 12},
+          "fill": {"value": "#8c8c8c"}
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": {"value": 10},
+          "y": {"signal": "height + 60"},
+          "text": {"value": "The Economist"},
+          "font": {"value": "Times New Roman"},
+          "fontSize": {"value": 16},
+          "fill": {"value": "#8c8c8c"}
+        }
+      }
+    }
+  ]
+}

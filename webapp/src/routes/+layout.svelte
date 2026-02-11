@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import {
 		ChartColumn,
+		Database,
 		FileCode,
 		Play,
 		Settings,
@@ -10,6 +11,8 @@
 		ChevronRight
 	} from 'lucide-svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
+	import { datasetsState, loadDatasets, selectDataset } from '$lib/stores.svelte';
+	import { onMount } from 'svelte';
 
 	let { children } = $props();
 
@@ -21,6 +24,10 @@
 	];
 
 	let currentPath = $derived(page.url.pathname);
+
+	onMount(() => {
+		loadDatasets();
+	});
 </script>
 
 <svelte:head>
@@ -91,11 +98,35 @@
 	<main class="ml-64 flex-1">
 		<!-- Top bar -->
 		<header
-			class="sticky top-0 z-30 flex h-16 items-center border-b border-white/5 bg-[var(--color-midnight-900)]/80 px-8 backdrop-blur-xl"
+			class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/5 bg-[var(--color-midnight-900)]/80 px-8 backdrop-blur-xl"
 		>
 			<div class="flex items-center gap-2 text-sm text-white/40">
 				<FileCode class="h-4 w-4" />
 				<span>Chart Annotation Benchmark Visualization</span>
+			</div>
+
+			<!-- Dataset selector -->
+			<div class="flex items-center gap-2">
+				<Database class="h-4 w-4 text-white/40" />
+				<span class="text-xs text-white/40">Dataset:</span>
+				{#if datasetsState.loading}
+					<span class="text-xs text-white/30">Loading...</span>
+				{:else if datasetsState.datasets.length === 0}
+					<span class="text-xs text-white/30">No datasets found</span>
+				{:else}
+					<select
+						class="rounded-md border border-white/10 bg-[var(--color-midnight-700)] px-3 py-1.5 text-sm text-white/90 outline-none transition-colors focus:border-[var(--color-aurora-cyan)]/50"
+						value={datasetsState.selectedDatasetId ?? ''}
+						onchange={(e) => {
+							const target = e.target as HTMLSelectElement;
+							if (target.value) selectDataset(target.value);
+						}}
+					>
+						{#each datasetsState.datasets as ds}
+							<option value={ds.dataset_id}>{ds.name}</option>
+						{/each}
+					</select>
+				{/if}
 			</div>
 		</header>
 

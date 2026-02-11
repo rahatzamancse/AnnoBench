@@ -44,6 +44,11 @@ class TaskValidationError(DatasetError):
     pass
 
 
+class DatasetNotFoundError(DatasetError):
+    """Raised when a dataset is not found."""
+    pass
+
+
 @dataclass
 class ChartInfo:
     """Information about a chart in the dataset."""
@@ -112,18 +117,14 @@ class DatasetManager:
     validates task definitions, and provides unified access methods.
     """
 
-    def __init__(self, datasets_dir: Path | str | None = None):
+    def __init__(self, datasets_dir: Path | str):
         """
         Initialize the dataset manager.
         
         Args:
-            datasets_dir: Path to the datasets directory. If None, uses default
-                          location relative to this file.
+            datasets_dir: Path to the dataset directory containing charts/ and tasks/.
         """
-        if datasets_dir is None:
-            self.datasets_dir = Path(__file__).parent.parent / "datasets"
-        else:
-            self.datasets_dir = Path(datasets_dir)
+        self.datasets_dir = Path(datasets_dir)
         
         self.charts_dir = self.datasets_dir / "charts"
         self.tasks_dir = self.datasets_dir / "tasks"
@@ -521,3 +522,141 @@ class DatasetManager:
                 all_tasks.append((chart_id, task))
         
         return all_tasks
+
+
+@dataclass
+class DatasetInfo:
+    """Information about a dataset."""
+    dataset_id: str
+    name: str
+    description: str
+    path: Path
+    manager: DatasetManager
+
+    def to_dict(self) -> dict[str, Any]:
+        """Convert to dictionary for JSON serialization."""
+        return {
+            "dataset_id": self.dataset_id,
+            "name": self.name,
+            "description": self.description,
+            "path": str(self.path),
+            "chart_count": len(self.manager.list_charts()),
+            "task_count": len(self.manager.get_all_tasks()),
+        }
+
+
+class MultiDatasetManager:
+    """
+    Manages multiple datasets, each with its own DatasetManager.
+    
+    Each dataset is a directory containing a metadata.json, charts/, and tasks/.
+    The directory name serves as the dataset_id.
+    """
+
+    def __init__(self, dataset_paths: list[Path | str] | None = None):
+        """
+        Initialize with explicit dataset paths or auto-discover from default location.
+        
+        Args:
+            dataset_paths: List of paths to dataset directories. Each must contain
+                          a metadata.json with at least a 'name' field, plus charts/
+                          and tasks/ subdirectories.
+                          If None, auto-discovers from <project_root>/datasets/.
+        """
+        self.datasets: dict[str, DatasetInfo] = {}
+        
+        if dataset_paths is None:
+            dataset_paths = self._auto_discover()
+        
+        for path in dataset_paths:
+            path = Path(path)
+            self._register_dataset(path)
+
+    def _auto_discover(self) -> list[Path]:
+        """
+        Auto-discover datasets from the default datasets/ directory.
+        
+        Scans for subdirectories containing a metadata.json file.
+        """
+        datasets_root = Path(__file__).parent.parent / "datasets"
+        paths = []
+        
+        if not datasets_root.exists():
+            warnings.warn(f"Datasets root directory not found: {datasets_root}")
+            return paths
+        
+        for subdir in sorted(datasets_root.iterdir()):
+            if not subdir.is_dir():
+                continue
+            # Check for metadata.json
+            has_metadata = any(
+                (subdir / f"metadata{ext}").exists()
+                for ext in JSON_EXTENSIONS
+            )
+            if has_metadata:
+                paths.append(subdir)
+        
+        return paths
+
+    def _register_dataset(self, path: Path) -> None:
+        """Register a single dataset from a directory path."""
+        if not path.exists():
+            warnings.warn(f"Dataset path does not exist: {path}")
+            return
+        
+        if not path.is_dir():
+            warnings.warn(f"Dataset path is not a directory: {path}")
+            return
+        
+        # Find and load metadata
+        metadata_path = None
+        for ext in JSON_EXTENSIONS:
+            candidate = path / f"metadata{ext}"
+            if candidate.exists():
+                metadata_path = candidate
+                break
+        
+        if metadata_path is None:
+            warnings.warn(f"No metadata.json found in dataset directory: {path}")
+            return
+        
+        metadata = load_json_file(metadata_path)
+        name = metadata.get("name")
+        if not name:
+            warnings.warn(f"Dataset metadata missing 'name' field: {metadata_path}")
+            return
+        
+        dataset_id = path.name
+        manager = DatasetManager(datasets_dir=path)
+        
+        self.datasets[dataset_id] = DatasetInfo(
+            dataset_id=dataset_id,
+            name=name,
+            description=metadata.get("description", ""),
+            path=path,
+            manager=manager,
+        )
+
+    def list_datasets(self) -> list[DatasetInfo]:
+        """List all registered datasets."""
+        return list(self.datasets.values())
+
+    def get_dataset(self, dataset_id: str) -> DatasetInfo:
+        """
+        Get a dataset by ID.
+        
+        Raises:
+            DatasetNotFoundError: If the dataset is not found.
+        """
+        if dataset_id not in self.datasets:
+            raise DatasetNotFoundError(f"Dataset not found: {dataset_id}")
+        return self.datasets[dataset_id]
+
+    def get_manager(self, dataset_id: str) -> DatasetManager:
+        """
+        Get the DatasetManager for a specific dataset.
+        
+        Raises:
+            DatasetNotFoundError: If the dataset is not found.
+        """
+        return self.get_dataset(dataset_id).manager

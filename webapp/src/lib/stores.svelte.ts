@@ -1,6 +1,15 @@
-import { API_BASE } from './utils';
+import { API_BASE, datasetApiBase, naturalCompare } from './utils';
 
 // Types
+export interface DatasetInfo {
+	dataset_id: string;
+	name: string;
+	description: string;
+	path: string;
+	chart_count: number;
+	task_count: number;
+}
+
 export interface ChartInfo {
 	chart_id: string;
 	chart_type: string;
@@ -200,6 +209,18 @@ export interface BenchmarkRun {
 }
 
 // Global state using Svelte 5 runes
+export const datasetsState = $state<{
+	datasets: DatasetInfo[];
+	selectedDatasetId: string | null;
+	loading: boolean;
+	error: string | null;
+}>({
+	datasets: [],
+	selectedDatasetId: null,
+	loading: false,
+	error: null
+});
+
 export const chartsState = $state<{
 	charts: ChartInfo[];
 	loading: boolean;
@@ -262,14 +283,53 @@ export const llmConfigState = $state<LLMConfig>({
 });
 
 // Actions
+
+export async function loadDatasets() {
+	datasetsState.loading = true;
+	datasetsState.error = null;
+
+	try {
+		const response = await fetch(`${API_BASE}/datasets`);
+		if (!response.ok) throw new Error('Failed to load datasets');
+		const data: DatasetInfo[] = await response.json();
+		datasetsState.datasets = data;
+
+		// Auto-select first dataset if none selected and load its charts
+		if (!datasetsState.selectedDatasetId && data.length > 0) {
+			datasetsState.selectedDatasetId = data[0].dataset_id;
+			loadCharts();
+		}
+	} catch (e) {
+		datasetsState.error = e instanceof Error ? e.message : 'Unknown error';
+	} finally {
+		datasetsState.loading = false;
+	}
+}
+
+export function selectDataset(datasetId: string) {
+	if (datasetsState.selectedDatasetId === datasetId) return;
+	datasetsState.selectedDatasetId = datasetId;
+	// Clear charts and benchmark state when switching datasets
+	chartsState.charts = [];
+	chartsState.tasksByChart = {};
+	chartsState.error = null;
+	resetBenchmark();
+	// Reload charts for the new dataset
+	loadCharts();
+}
+
 export async function loadCharts() {
+	const datasetId = datasetsState.selectedDatasetId;
+	if (!datasetId) return;
+
 	chartsState.loading = true;
 	chartsState.error = null;
 
 	try {
-		const response = await fetch(`${API_BASE}/charts`);
+		const response = await fetch(`${datasetApiBase(datasetId)}/charts`);
 		if (!response.ok) throw new Error('Failed to load charts');
-		chartsState.charts = await response.json();
+		const charts: ChartInfo[] = await response.json();
+		chartsState.charts = charts.sort((a, b) => naturalCompare(a.chart_id, b.chart_id));
 	} catch (e) {
 		chartsState.error = e instanceof Error ? e.message : 'Unknown error';
 	} finally {
@@ -278,6 +338,9 @@ export async function loadCharts() {
 }
 
 export async function loadTasksForCharts(chartIds: string[]) {
+	const datasetId = datasetsState.selectedDatasetId;
+	if (!datasetId) return;
+
 	chartsState.tasksLoading = true;
 
 	try {
@@ -286,7 +349,7 @@ export async function loadTasksForCharts(chartIds: string[]) {
 				if (chartsState.tasksByChart[chartId]) {
 					return { chartId, tasks: chartsState.tasksByChart[chartId] };
 				}
-				const response = await fetch(`${API_BASE}/charts/${chartId}/tasks`);
+				const response = await fetch(`${datasetApiBase(datasetId)}/charts/${chartId}/tasks`);
 				if (!response.ok) throw new Error(`Failed to load tasks for ${chartId}`);
 				const tasks = await response.json();
 				return { chartId, tasks };
@@ -306,6 +369,13 @@ export async function loadTasksForCharts(chartIds: string[]) {
 }
 
 export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite']) {
+	const datasetId = datasetsState.selectedDatasetId;
+	if (!datasetId) {
+		benchmarkState.status = 'error';
+		benchmarkState.error = 'No dataset selected';
+		return;
+	}
+
 	benchmarkState.status = 'initializing';
 	benchmarkState.progress = 0;
 	benchmarkState.results = [];
@@ -321,6 +391,7 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
+				dataset_id: datasetId,
 				llm_config: llmConfigState,
 				chart_ids: chartIds,
 				task_ids: taskIds,

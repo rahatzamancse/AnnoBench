@@ -1,0 +1,44 @@
+{
+    "task_id": "t01_annotate_fed_rate",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add market expectation labels and forecast shading to the federal funds rate chart",
+    "prompt": "Look at this step line chart titled 'Course correction' showing the United States federal funds target rate upper limit from 2015 to 2023. The chart shows the rate rising to about 2.4% in 2019, dropping to near 0% in 2020, then rapidly rising to about 4.75% in 2023, with two forked projection lines (grey and light blue) at the end. Add the following annotations: (1) Add a label 'Market expectations' in the upper right area above the forked projections, (2) Label the grey projection line 'At: March 1st' with a dot at its endpoint around 5.25%, (3) Label the light blue projection line 'March 21st' with a dot at its endpoint around 4.0%, (4) Add a light grey shaded region behind the forked projection area to indicate the forecast period. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "highlight"],
+        "count": {"text": 3, "highlight": 1},
+        "text_patterns": [
+            "[Mm]arket\\s*[Ee]xpectations",
+            "[Mm]arch\\s*1",
+            "[Mm]arch\\s*21"
+        ],
+        "regions": [
+            {
+                "name": "expectations_label",
+                "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.20]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "march_labels",
+                "bounds": {"x": [0.70, 1.0], "y": [0.05, 0.35]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

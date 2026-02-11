@@ -1,20 +1,27 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark } from 'lucide-svelte';
-	import { chartsState, loadCharts, type ChartInfo } from '$lib/stores.svelte';
-	import { API_BASE, getDifficultyColor } from '$lib/utils';
+	import { chartsState, datasetsState, loadCharts } from '$lib/stores.svelte';
+	import { datasetApiBase } from '$lib/utils';
 
 	let searchQuery = $state('');
 	let selectedType = $state<string | null>(null);
 	let tasksCache = $state<Record<string, { qa: number; annotation: number }>>({});
 
-	onMount(async () => {
-		await loadCharts();
+	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
-		// Load task counts for each chart
+	// Load task counts when charts are available (and reload when dataset changes)
+	$effect(() => {
+		if (chartsState.charts.length > 0 && chartApiBase) {
+			tasksCache = {};
+			loadTaskCounts();
+		}
+	});
+
+	async function loadTaskCounts() {
+		if (!chartApiBase) return;
 		for (const chart of chartsState.charts) {
 			try {
-				const response = await fetch(`${API_BASE}/charts/${chart.chart_id}/tasks`);
+				const response = await fetch(`${chartApiBase}/charts/${chart.chart_id}/tasks`);
 				if (response.ok) {
 					const tasks = await response.json();
 					tasksCache[chart.chart_id] = {
@@ -26,7 +33,7 @@
 				console.error('Failed to load tasks for', chart.chart_id);
 			}
 		}
-	});
+	}
 
 	const chartTypes = $derived([...new Set(chartsState.charts.map((c) => c.chart_type))]);
 
@@ -65,20 +72,16 @@
 			.join(' ');
 	}
 
-	let imageErrors = $state<Record<string, number>>({});
+	let useFallbackImage = $state<Record<string, boolean>>({});
+	let imageLoadFailed = $state<Record<string, boolean>>({});
 
-	function handleImageError(chartId: string, event: Event) {
-		const img = event.target as HTMLImageElement;
-		const errorCount = imageErrors[chartId] || 0;
-		
-		if (errorCount === 0) {
-			// First error: try render.png fallback
-			imageErrors[chartId] = 1;
-			img.src = `${API_BASE}/charts/${chartId}/file/render.png`;
+	function handleImageError(chartId: string) {
+		if (!useFallbackImage[chartId]) {
+			// thumbnail.png failed, reactively switch src to render.png
+			useFallbackImage[chartId] = true;
 		} else {
-			// Second error: hide image
-			imageErrors[chartId] = 2;
-			img.style.display = 'none';
+			// render.png also failed, show placeholder
+			imageLoadFailed[chartId] = true;
 		}
 	}
 </script>
@@ -155,12 +158,13 @@
 					<!-- Chart Preview -->
 					<div class="relative aspect-video overflow-hidden bg-[var(--color-midnight-700)]">
 						<img
-							src="{API_BASE}/charts/{chart.chart_id}/file/thumbnail.png"
+							src="{chartApiBase}/charts/{chart.chart_id}/file/{useFallbackImage[chart.chart_id] ? 'render.png' : 'thumbnail.png'}"
 							alt={chart.chart_id}
-							class="h-full w-full object-contain transition-transform group-hover:scale-105"
-							onerror={(e) => handleImageError(chart.chart_id, e)}
+							class="h-full w-full object-contain bg-white rounded transition-transform group-hover:scale-105"
+							class:hidden={imageLoadFailed[chart.chart_id]}
+							onerror={() => handleImageError(chart.chart_id)}
 						/>
-						{#if imageErrors[chart.chart_id] === 2}
+						{#if imageLoadFailed[chart.chart_id]}
 							<div class="flex h-full items-center justify-center absolute inset-0">
 								<ChartColumn class="h-16 w-16 text-white/20" />
 							</div>

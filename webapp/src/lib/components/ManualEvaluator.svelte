@@ -27,7 +27,8 @@
 	} from '$lib/stores.svelte';
 	import ChartRenderer from './ChartRenderer.svelte';
 	import CodeViewer from './CodeViewer.svelte';
-	import { API_BASE, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, lightbox } from '$lib/utils';
+	import { datasetsState } from '$lib/stores.svelte';
 
 	// Props
 	let {
@@ -58,7 +59,8 @@
 
 	// Derived values for visualization
 	const chartId = $derived(taskResult?.chart_id ?? taskInfo?.chartId ?? '');
-	const inputImageUrl = $derived(chartId ? `${API_BASE}/charts/${chartId}/file/render.png` : '');
+	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
+	const inputImageUrl = $derived(chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : '');
 	
 	// Get the annotated/output image URL
 	function getOutputImageUrl(): string | null {
@@ -66,8 +68,8 @@
 		const imageLoadingStep = taskResult.processing_steps.find(step => step.name === 'image_loading');
 		if (!imageLoadingStep?.images?.annotated) return null;
 		const imagePath = imageLoadingStep.images.annotated;
-		if (imagePath.startsWith('/')) {
-			return `${API_BASE}/charts/${chartId}/file/${imagePath.split('/').pop()}`;
+		if (imagePath.startsWith('/') && chartApiBase) {
+			return `${chartApiBase}/charts/${chartId}/file/${imagePath.split('/').pop()}`;
 		}
 		if (runId) {
 			return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${imagePath}`;
@@ -104,7 +106,7 @@
 	
 	// Fetch input format content
 	async function loadInputFormat() {
-		if (!chartId || !taskResult?.inputs_used) return;
+		if (!chartId || !taskResult?.inputs_used || !chartApiBase) return;
 		
 		// Get first code format (skip 'image')
 		const codeFormat = taskResult.inputs_used.find(f => f !== 'image');
@@ -112,7 +114,7 @@
 		
 		loadingInput = true;
 		try {
-			const response = await fetch(`${API_BASE}/charts/${chartId}`);
+			const response = await fetch(`${chartApiBase}/charts/${chartId}`);
 			if (response.ok) {
 				const data = await response.json();
 				if (data.formats && data.formats[codeFormat]) {
@@ -356,7 +358,6 @@
 											<div class="viz-render-container">
 												<ChartRenderer
 													format={inputFormatData.format as 'vegalite' | 'vega' | 'd3' | 'ggplot2' | 'svg'}
-													content={inputFormatData.content}
 													chartId={chartId}
 													class="viz-render"
 												/>
@@ -399,16 +400,6 @@
 									</div>
 								{:else if taskResult.model_output && taskResult.model_output !== '[IMAGE_OUTPUT]'}
 									<div class="viz-code-container">
-										{#if ['vegalite', 'vega', 'd3', 'ggplot2', 'svg'].includes(outputFormat)}
-											<div class="viz-render-container">
-												<ChartRenderer
-													format={outputFormat as 'vegalite' | 'vega' | 'd3' | 'ggplot2' | 'svg'}
-													content={taskResult.model_output}
-													chartId={chartId}
-													class="viz-render"
-												/>
-											</div>
-										{/if}
 										<CodeViewer
 											content={taskResult.model_output}
 											language={getCodeLanguage(outputFormat)}

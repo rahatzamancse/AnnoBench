@@ -23,12 +23,12 @@ from sse_starlette.sse import EventSourceResponse
 from annobench.evaluators import (
     EvaluatorFactory,
     ManualEvaluator,
-    get_default_manual_evaluator_config,
 )
 from annobench.runners import RunnerFactory
 from annobench.dataset_manager import (
-    DatasetManager,
     ChartNotFoundError,
+    DatasetNotFoundError,
+    MultiDatasetManager,
 )
 from annobench.result_manager import (
     ResultManager,
@@ -42,6 +42,7 @@ from annobench.evaluators.annotation.diff_processor import sanitize_for_json
 import annobench.runners.adapters.ollama  # noqa: F401
 import annobench.runners.adapters.openai  # noqa: F401
 from annobench.renderers import RendererFactory, RendererError
+from annobench.revisit_exporter import export_revisit_study, RevisitExportError, RevisitStudyMetadata
 
 app = FastAPI(
     title="AnnoBench API",
@@ -58,15 +59,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize managers
-dataset = DatasetManager()
+# Initialize managers (populated in main or on import)
+datasets: MultiDatasetManager = MultiDatasetManager()
 result_manager = ResultManager()
 
 # Create API router (nginx handles /api prefix stripping)
 router = APIRouter()
 
 
-# Pydantic models for API responses
+def _get_dataset_manager(dataset_id: str):
+    """Resolve a dataset_id to its DatasetManager, or raise 404."""
+    try:
+        return datasets.get_manager(dataset_id)
+    except DatasetNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Dataset not found: {dataset_id}")
+
+
+# =============================================================================
+# Pydantic Models
+# =============================================================================
+
 class ChartInfoResponse(BaseModel):
     chart_id: str
     chart_type: str
@@ -103,33 +115,11 @@ class LLMConfig(BaseModel):
 
 
 class BenchmarkRequest(BaseModel):
+    dataset_id: str
     llm_config: LLMConfig
     chart_ids: Optional[List[str]] = None
     task_ids: Optional[List[str]] = None
     input_types: List[str] = ["vegalite"]
-
-
-class ProcessingStep(BaseModel):
-    """A single step in the annotation processing pipeline."""
-    name: str
-    description: str
-    status: str  # "success", "warning", "error"
-    data: Dict[str, Any] = {}
-    images: Dict[str, str] = {}  # Base64 encoded images
-    duration_ms: Optional[float] = None
-
-
-class TaskResult(BaseModel):
-    task_id: str
-    task_type: str
-    chart_id: str
-    prompt: str
-    model_output: str
-    evaluation: Dict[str, Any]
-    inputs_used: List[str]
-    status: str  # "pending", "running", "completed", "error"
-    error: Optional[str] = None
-    processing_steps: Optional[List[ProcessingStep]] = None
 
 
 class ManualEvaluationSubmission(BaseModel):
@@ -139,7 +129,88 @@ class ManualEvaluationSubmission(BaseModel):
     notes: Optional[str] = None
 
 
-# API Endpoints
+class RevisitStudyRequest(BaseModel):
+    """Request to export a Revisit user study."""
+    study_name: str
+    title: Optional[str] = None
+    authors: Optional[List[str]] = None
+    description: Optional[str] = None
+    organizations: Optional[List[str]] = None
+    contact_email: Optional[str] = None
+
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+def _sanitize_data_dict(data: dict) -> dict:
+    """Remove or convert absolute paths and base64 data from a dict."""
+    if not data:
+        return data
+    sanitized = {}
+    for k, v in data.items():
+        if k.endswith('_base64') or k == 'base64':
+            continue
+        if isinstance(v, str) and v.startswith('/'):
+            sanitized[k] = f"[file: {Path(v).name}]"
+        elif isinstance(v, dict):
+            sanitized[k] = _sanitize_data_dict(v)
+        elif isinstance(v, list):
+            sanitized[k] = [
+                _sanitize_data_dict(item) if isinstance(item, dict) else item
+                for item in v
+            ]
+        else:
+            sanitized[k] = v
+    return sanitized
+
+
+def _sanitize_metadata(metadata: dict) -> dict:
+    """Remove base64 data and temp file paths from metadata."""
+    if not metadata:
+        return metadata
+    for k in [
+        k for k, v in metadata.items()
+        if k.endswith('_base64') or k == 'base64'
+        or (isinstance(v, str) and v.startswith('/tmp/'))
+    ]:
+        del metadata[k]
+    return metadata
+
+
+def _create_manual_evaluator(task_config: dict) -> ManualEvaluator:
+    """Create a ManualEvaluator from a task configuration dict."""
+    return ManualEvaluator({
+        "evaluation_method": "manual",
+        "evaluation_params": task_config.get("manual_evaluation_params", {}),
+        "points": task_config.get("points", 100),
+    })
+
+
+def _get_run_or_404(run_id: str) -> BenchmarkRun:
+    """Load a benchmark run or raise 404."""
+    try:
+        return result_manager.get_run(run_id)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+
+
+def _find_task_in_run(run: BenchmarkRun, chart_id: str, task_id: str):
+    """Find a task result within a benchmark run. Returns (chart_result, task_result) or raises 404."""
+    for cr in run.chart_results:
+        if cr.chart_id == chart_id:
+            for tr in cr.task_results:
+                if tr.task_id == task_id:
+                    return cr, tr
+    raise HTTPException(
+        status_code=404,
+        detail=f"Task not found: {chart_id}/{task_id}",
+    )
+
+
+# =============================================================================
+# Dataset & Chart & Task Endpoints
+# =============================================================================
 
 @router.get("/")
 async def root():
@@ -147,10 +218,17 @@ async def root():
     return {"message": "AnnoBench API", "version": "1.0.0"}
 
 
-@router.get("/charts", response_model=List[ChartInfoResponse])
-async def get_charts():
-    """Get all available charts."""
-    charts = dataset.list_charts()
+@router.get("/datasets")
+async def list_datasets():
+    """List all available datasets."""
+    return [d.to_dict() for d in datasets.list_datasets()]
+
+
+@router.get("/datasets/{dataset_id}/charts", response_model=List[ChartInfoResponse])
+async def get_charts(dataset_id: str):
+    """Get all available charts in a dataset."""
+    dm = _get_dataset_manager(dataset_id)
+    charts = dm.list_charts()
     return [
         ChartInfoResponse(
             chart_id=c.chart_id,
@@ -164,28 +242,28 @@ async def get_charts():
     ]
 
 
-@router.get("/charts/{chart_id}")
-async def get_chart(chart_id: str):
+@router.get("/datasets/{dataset_id}/charts/{chart_id}")
+async def get_chart(dataset_id: str, chart_id: str):
     """Get a specific chart's details."""
+    dm = _get_dataset_manager(dataset_id)
     try:
-        chart_info = dataset.get_chart(chart_id)
+        chart_info = dm.get_chart(chart_id)
     except ChartNotFoundError:
         raise HTTPException(status_code=404, detail=f"Chart {chart_id} not found")
     
-    # Get available formats and their content
     formats = {}
-    chart_inputs = dataset.get_chart_inputs(chart_id)
+    chart_inputs = dm.get_chart_inputs(chart_id)
     
     for format_type, file_path in chart_inputs.items():
         if format_type == "raster":
             formats[format_type] = {
                 "type": "image",
                 "path": str(file_path),
-                "url": f"/charts/{chart_id}/file/{file_path.name}",
+                "url": f"/datasets/{dataset_id}/charts/{chart_id}/file/{file_path.name}",
             }
         else:
             try:
-                content = dataset.get_chart_file_content(chart_id, format_type)
+                content = dm.get_chart_file_content(chart_id, format_type)
                 formats[format_type] = {
                     "type": "text",
                     "content": content,
@@ -204,21 +282,23 @@ async def get_chart(chart_id: str):
     }
 
 
-@router.get("/charts/{chart_id}/file/{filename:path}")
-async def get_chart_file(chart_id: str, filename: str):
+@router.get("/datasets/{dataset_id}/charts/{chart_id}/file/{filename:path}")
+async def get_chart_file(dataset_id: str, chart_id: str, filename: str):
     """Serve a chart file (image, svg, etc.)."""
+    dm = _get_dataset_manager(dataset_id)
     try:
-        file_path = dataset.get_chart_file_path(chart_id, filename)
+        file_path = dm.get_chart_file_path(chart_id, filename)
     except ChartNotFoundError:
         raise HTTPException(status_code=404, detail="File not found")
     
     return FileResponse(file_path)
 
 
-@router.get("/charts/{chart_id}/tasks", response_model=List[TaskInfoResponse])
-async def get_chart_tasks(chart_id: str):
+@router.get("/datasets/{dataset_id}/charts/{chart_id}/tasks", response_model=List[TaskInfoResponse])
+async def get_chart_tasks(dataset_id: str, chart_id: str):
     """Get all tasks for a specific chart."""
-    tasks = dataset.list_tasks(chart_id)
+    dm = _get_dataset_manager(dataset_id)
+    tasks = dm.list_tasks(chart_id)
     return [
         TaskInfoResponse(
             task_id=t.task_id,
@@ -236,10 +316,11 @@ async def get_chart_tasks(chart_id: str):
     ]
 
 
-@router.get("/tasks")
-async def get_all_tasks():
-    """Get all tasks across all charts."""
-    all_tasks = dataset.get_all_tasks()
+@router.get("/datasets/{dataset_id}/tasks")
+async def get_all_tasks(dataset_id: str):
+    """Get all tasks across all charts in a dataset."""
+    dm = _get_dataset_manager(dataset_id)
+    all_tasks = dm.get_all_tasks()
     return [
         {
             "chart_id": chart_id,
@@ -258,9 +339,14 @@ async def get_all_tasks():
     ]
 
 
+# =============================================================================
+# Benchmark Run (SSE)
+# =============================================================================
+
 @router.post("/benchmark/run")
 async def run_benchmark(request: BenchmarkRequest):
     """Run benchmark with SSE progress updates."""
+    dm = _get_dataset_manager(request.dataset_id)
     
     async def generate_events():
         start_time = datetime.now()
@@ -278,14 +364,12 @@ async def run_benchmark(request: BenchmarkRequest):
                 "timeout": request.llm_config.timeout,
             }
             
-            # Use provided API key or fall back to environment variable
             api_key = request.llm_config.api_key or os.environ.get("OPENAI_API_KEY", "")
             if api_key:
                 runner_config["api_key"] = api_key
             if request.llm_config.base_url:
                 runner_config["base_url"] = request.llm_config.base_url
             
-            # Send initialization event
             yield {
                 "event": "init",
                 "data": json.dumps({
@@ -329,8 +413,8 @@ async def run_benchmark(request: BenchmarkRequest):
             }
             await asyncio.sleep(0.1)
             
-            # Discover charts and tasks using DatasetManager
-            charts = dataset.list_charts()
+            # Discover charts and tasks
+            charts = dm.list_charts()
             if request.chart_ids:
                 charts = [c for c in charts if c.chart_id in request.chart_ids]
             
@@ -339,7 +423,7 @@ async def run_benchmark(request: BenchmarkRequest):
             charts_info: Dict[str, Any] = {}
             
             for chart in charts:
-                chart_tasks = dataset.list_tasks(chart.chart_id)
+                chart_tasks = dm.list_tasks(chart.chart_id)
                 if request.task_ids:
                     chart_tasks = [t for t in chart_tasks if t.task_id in request.task_ids]
                 if chart_tasks:
@@ -366,18 +450,18 @@ async def run_benchmark(request: BenchmarkRequest):
             executor_config = TaskExecutorConfig(
                 input_types=request.input_types if request.input_types else None,
                 allow_partial_credit=True,
-                save_detailed=True,  # Save full task config for manual evaluation support
+                save_detailed=True,
                 system_prompt=None,
             )
-            task_executor = TaskExecutor(dataset, executor_config)
+            task_executor = TaskExecutor(dm, executor_config)
             
             # Run benchmark and collect results
             completed = 0
             chart_results: List[ChartResult] = []
-            flat_results: List[Dict[str, Any]] = []  # For SSE compatibility
+            flat_results: List[Dict[str, Any]] = []
             
             for chart_id, tasks in tasks_by_chart.items():
-                chart_info = charts_info[chart_id]  # Always exists since we built both from same charts
+                chart_info = charts_info[chart_id]
                 task_results: List[TaskResultData] = []
                 
                 for task in tasks:
@@ -402,44 +486,16 @@ async def run_benchmark(request: BenchmarkRequest):
                     task_result = exec_result.task_result
                     task_results.append(task_result)
                     
-                    # Extract data for SSE events
                     evaluation = task_result.evaluation
                     has_error = "error" in evaluation
                     processing_steps = exec_result.processing_steps or []
                     inputs_used = task_result.metadata.get("chart_inputs_used", {}).get("inputs_used", [])
                     
-                    # Copy all images from processing_steps to run directory
-                    # Structure: images/{chart_id}/{task_id}/{step_name}_{image_key}.png
+                    # Copy images from processing steps to run directory
                     if processing_steps:
                         images_task_dir = run_dir / "images" / chart_id / task_id
                         images_task_dir.mkdir(parents=True, exist_ok=True)
                         
-                        # Helper to sanitize paths in data dict (remove absolute paths)
-                        def sanitize_data_dict(data: dict) -> dict:
-                            """Remove or convert absolute paths and sensitive data from a dict."""
-                            if not data:
-                                return data
-                            sanitized = {}
-                            for k, v in data.items():
-                                # Skip base64 encoded data
-                                if k.endswith('_base64') or k == 'base64':
-                                    continue
-                                # Convert absolute paths to just filename or skip
-                                if isinstance(v, str) and v.startswith('/'):
-                                    # Keep just the filename for reference, but mark as [file]
-                                    sanitized[k] = f"[file: {Path(v).name}]"
-                                elif isinstance(v, dict):
-                                    sanitized[k] = sanitize_data_dict(v)
-                                elif isinstance(v, list):
-                                    sanitized[k] = [
-                                        sanitize_data_dict(item) if isinstance(item, dict) else item
-                                        for item in v
-                                    ]
-                                else:
-                                    sanitized[k] = v
-                            return sanitized
-                        
-                        # Process each step and copy images
                         for step in processing_steps:
                             if isinstance(step, dict):
                                 step_images = step.get("images", {})
@@ -450,9 +506,8 @@ async def run_benchmark(request: BenchmarkRequest):
                                 step_name = getattr(step, "name", "unknown")
                                 step_data = getattr(step, "data", {})
                             
-                            # Sanitize the data dict
                             if step_data:
-                                sanitized_data = sanitize_data_dict(step_data)
+                                sanitized_data = _sanitize_data_dict(step_data)
                                 if isinstance(step, dict):
                                     step["data"] = sanitized_data
                                 else:
@@ -461,32 +516,24 @@ async def run_benchmark(request: BenchmarkRequest):
                             if not step_images:
                                 continue
                             
-                            # Copy each image and update path
                             new_images = {}
                             for img_key, img_value in step_images.items():
                                 if not img_value:
                                     continue
                                 
-                                # Determine the relative path for this image
                                 relative_path = f"images/{chart_id}/{task_id}/{step_name}_{img_key}.png"
-                                dst_path = run_dir / relative_path
                                 
-                                # Check if img_value is a path that exists
                                 if isinstance(img_value, str):
                                     src_path = Path(img_value)
                                     if src_path.exists():
                                         try:
-                                            shutil.copy2(src_path, dst_path)
+                                            shutil.copy2(src_path, run_dir / relative_path)
                                             new_images[img_key] = relative_path
                                         except Exception as e:
                                             print(f"Failed to copy image {img_value}: {e}")
-                                            # Don't keep absolute path on failure
                                     elif img_value.startswith("images/"):
-                                        # Already a relative path
                                         new_images[img_key] = img_value
-                                    # Skip absolute paths that don't exist
                             
-                            # Update the step's images dict
                             if isinstance(step, dict):
                                 step["images"] = new_images
                             else:
@@ -496,92 +543,67 @@ async def run_benchmark(request: BenchmarkRequest):
                     if exec_result.rendered_image_path:
                         src_path = Path(exec_result.rendered_image_path)
                         if src_path.exists():
-                            # Create images directory for this task
                             images_task_dir = run_dir / "images" / chart_id / task_id
                             images_task_dir.mkdir(parents=True, exist_ok=True)
                             
-                            # Save the generated image
                             annotated_relative = f"images/{chart_id}/{task_id}/image_loading_annotated.png"
-                            dst_path = run_dir / annotated_relative
-                            shutil.copy2(src_path, dst_path)
+                            shutil.copy2(src_path, run_dir / annotated_relative)
                             
-                            # Get and copy original image for comparison
+                            # Copy original image for comparison
                             original_relative = None
                             try:
-                                chart_info = charts_info.get(chart_id)
-                                if chart_info:
-                                    original_img_path = chart_info.base_path / "render.png"
-                                    if original_img_path.exists():
-                                        original_relative = f"images/{chart_id}/{task_id}/image_loading_original.png"
-                                        original_dst = run_dir / original_relative
-                                        shutil.copy2(original_img_path, original_dst)
+                                original_img_path = chart_info.base_path / "render.png"
+                                if original_img_path.exists():
+                                    original_relative = f"images/{chart_id}/{task_id}/image_loading_original.png"
+                                    shutil.copy2(original_img_path, run_dir / original_relative)
                             except Exception:
                                 pass
                             
-                            # Check if there's already an image_loading step
+                            # Add or update image_loading processing step
                             has_image_loading = any(
                                 (s.get("name") if isinstance(s, dict) else getattr(s, "name", None)) == "image_loading"
                                 for s in processing_steps
                             )
                             
                             if not has_image_loading:
-                                # Create image_loading processing step
                                 image_step = {
                                     "name": "image_loading",
                                     "description": "Load original and generated output images",
                                     "status": "success",
                                     "data": {},
-                                    "images": {
-                                        "annotated": annotated_relative,
-                                    },
+                                    "images": {"annotated": annotated_relative},
                                 }
                                 if original_relative:
                                     image_step["images"]["original"] = original_relative
-                                
-                                # Insert at beginning of processing steps
                                 processing_steps = [image_step] + list(processing_steps)
                             else:
-                                # Update existing image_loading step with correct paths
                                 for step in processing_steps:
                                     step_name = step.get("name") if isinstance(step, dict) else getattr(step, "name", None)
                                     if step_name == "image_loading":
-                                        if isinstance(step, dict):
-                                            step["images"]["annotated"] = annotated_relative
-                                            if original_relative:
-                                                step["images"]["original"] = original_relative
-                                        else:
-                                            step.images["annotated"] = annotated_relative
-                                            if original_relative:
-                                                step.images["original"] = original_relative
+                                        imgs = step["images"] if isinstance(step, dict) else step.images
+                                        imgs["annotated"] = annotated_relative
+                                        if original_relative:
+                                            imgs["original"] = original_relative
                                         break
                             
                             task_result.metadata["saved_output_image"] = annotated_relative
                     
-                    # Sanitize task metadata - remove base64 data and absolute paths
-                    def sanitize_metadata(metadata: dict) -> dict:
-                        """Remove sensitive/large data from metadata for storage."""
-                        if not metadata:
-                            return metadata
-                        keys_to_remove = []
-                        for k, v in metadata.items():
-                            # Remove base64 encoded data
-                            if k.endswith('_base64') or k == 'base64':
-                                keys_to_remove.append(k)
-                            # Convert absolute paths to relative or remove
-                            elif isinstance(v, str) and v.startswith('/tmp/'):
-                                keys_to_remove.append(k)
-                        for k in keys_to_remove:
-                            del metadata[k]
-                        return metadata
+                    _sanitize_metadata(task_result.metadata)
                     
-                    sanitize_metadata(task_result.metadata)
-                    
-                    # Store processing_steps in task_result metadata for persistence
                     if processing_steps:
                         task_result.metadata["processing_steps"] = processing_steps
                     
-                    if not has_error:
-                        # Send output event
+                    # Build result (unified for both success and error paths)
+                    manual_evaluator = _create_manual_evaluator(task.raw_config)
+                    manual_questions = manual_evaluator.get_questions()
+                    
+                    if has_error:
+                        error_msg = evaluation.get("error", "Unknown error")
+                        effective_score, effective_max, score_source = 0, 0, "none"
+                    else:
+                        error_msg = None
+                        effective_score, effective_max, score_source = task_result.get_effective_score()
+                        # Send output preview for successful tasks
                         yield {
                             "event": "task_output",
                             "data": json.dumps({
@@ -592,104 +614,46 @@ async def run_benchmark(request: BenchmarkRequest):
                             }),
                         }
                         await asyncio.sleep(0.1)
-                        
-                        # Get manual evaluation questions
-                        manual_eval_params = task.raw_config.get("manual_evaluation_params", {})
-                        manual_config = {
-                            "evaluation_method": "manual",
-                            "evaluation_params": manual_eval_params,
-                            "points": task.raw_config.get("points", 100),
-                        }
-                        manual_evaluator = ManualEvaluator(manual_config)
-                        manual_questions = manual_evaluator.get_questions()
-                        
-                        # Get effective score info
-                        effective_score, effective_max, score_source = task_result.get_effective_score()
-                        
-                        # Create flat result for SSE compatibility
-                        result = sanitize_for_json({
-                            "chart_id": chart_id,
-                            "task_id": task_id,
-                            "task_type": task_type,
-                            "prompt": task.prompt,
-                            "model_output": task_result.model_output,
-                            "evaluation": evaluation,
-                            "inputs_used": inputs_used,
-                            "status": "completed",
-                            "duration_seconds": task_result.duration_seconds,
-                            "processing_steps": processing_steps,
-                            # Manual evaluation fields
-                            "manual_evaluation": task_result.manual_evaluation,
-                            "manual_evaluation_questions": manual_questions,
-                            "effective_score": effective_score,
-                            "effective_max_score": effective_max,
-                            "score_source": score_source,
-                        })
-                        flat_results.append(result)
-                        
-                        yield {
-                            "event": "task_complete",
-                            "data": json.dumps({
-                                "status": "completed",
-                                "chart_id": chart_id,
-                                "task_id": task_id,
-                                "result": result,
-                                "run_id": run_id,  # Include run_id for image URLs
-                                "progress": (completed + 1) / total_tasks if total_tasks > 0 else 1,
-                            }),
-                        }
-                    else:
-                        # Error case
-                        error_msg = evaluation.get("error", "Unknown error")
-                        
-                        # Still provide manual evaluation questions for error cases
-                        manual_eval_params = task.raw_config.get("manual_evaluation_params", {})
-                        manual_config = {
-                            "evaluation_method": "manual",
-                            "evaluation_params": manual_eval_params,
-                            "points": task.raw_config.get("points", 100),
-                        }
-                        manual_evaluator = ManualEvaluator(manual_config)
-                        manual_questions = manual_evaluator.get_questions()
-                        
-                        result = sanitize_for_json({
-                            "chart_id": chart_id,
-                            "task_id": task_id,
-                            "task_type": task_type,
-                            "prompt": task.prompt,
-                            "model_output": task_result.model_output,
-                            "evaluation": evaluation,
-                            "inputs_used": inputs_used,
-                            "status": "error",
-                            "error": error_msg,
-                            "duration_seconds": task_result.duration_seconds,
-                            "processing_steps": processing_steps,  # Include processing steps
-                            # Manual evaluation fields
-                            "manual_evaluation": None,
-                            "manual_evaluation_questions": manual_questions,
-                            "effective_score": 0,
-                            "effective_max_score": 0,
-                            "score_source": "none",
-                        })
-                        flat_results.append(result)
-                        
-                        yield {
-                            "event": "task_error",
-                            "data": json.dumps({
-                                "status": "error",
-                                "chart_id": chart_id,
-                                "task_id": task_id,
-                                "error": error_msg,
-                                "result": result,  # Include full result for display
-                                "run_id": run_id,  # Include run_id for image URLs
-                                "progress": (completed + 1) / total_tasks if total_tasks > 0 else 1,
-                            }),
-                        }
+                    
+                    result = sanitize_for_json({
+                        "chart_id": chart_id,
+                        "task_id": task_id,
+                        "task_type": task_type,
+                        "prompt": task.prompt,
+                        "model_output": task_result.model_output,
+                        "evaluation": evaluation,
+                        "inputs_used": inputs_used,
+                        "status": "error" if has_error else "completed",
+                        "error": error_msg,
+                        "duration_seconds": task_result.duration_seconds,
+                        "processing_steps": processing_steps,
+                        "manual_evaluation": None if has_error else task_result.manual_evaluation,
+                        "manual_evaluation_questions": manual_questions,
+                        "effective_score": effective_score,
+                        "effective_max_score": effective_max,
+                        "score_source": score_source,
+                    })
+                    flat_results.append(result)
+                    
+                    event_data = {
+                        "status": "error" if has_error else "completed",
+                        "chart_id": chart_id,
+                        "task_id": task_id,
+                        "result": result,
+                        "run_id": run_id,
+                        "progress": (completed + 1) / total_tasks if total_tasks > 0 else 1,
+                    }
+                    if has_error:
+                        event_data["error"] = error_msg
+                    
+                    yield {
+                        "event": "task_error" if has_error else "task_complete",
+                        "data": json.dumps(event_data),
+                    }
                     
                     completed += 1
                     await asyncio.sleep(0.1)
                 
-                # Create ChartResult
                 chart_results.append(ChartResult(
                     chart_id=chart_id,
                     chart_type=chart_info.chart_type,
@@ -697,20 +661,16 @@ async def run_benchmark(request: BenchmarkRequest):
                     chart_metadata=chart_info.to_dict(),
                 ))
             
-            # Record end time
             end_time = datetime.now()
             
-            # Build benchmark config
-            benchmark_config = {
-                "input_types": request.input_types,
-                "chart_ids": request.chart_ids,
-                "task_ids": request.task_ids,
-            }
-            
-            # Create and save BenchmarkRun (use the run_id we generated earlier)
             benchmark_run = result_manager.create_run(
                 model_info=model_info,
-                benchmark_config=benchmark_config,
+                benchmark_config={
+                    "dataset_id": request.dataset_id,
+                    "input_types": request.input_types,
+                    "chart_ids": request.chart_ids,
+                    "task_ids": request.task_ids,
+                },
                 charts_selected=list(tasks_by_chart.keys()),
                 tasks_selected=request.task_ids,
                 chart_results=chart_results,
@@ -719,31 +679,26 @@ async def run_benchmark(request: BenchmarkRequest):
                 run_id=run_id,
             )
             
-            # Save the run
             saved_path = result_manager.save_run(benchmark_run)
             
-            # Calculate summary for SSE response
-            summary = {
-                "total_tasks": benchmark_run.summary.total_tasks,
-                "completed": benchmark_run.summary.total_tasks - benchmark_run.summary.errors,
-                "errors": benchmark_run.summary.errors,
-                "correct": benchmark_run.summary.total_correct,
-                "accuracy": benchmark_run.summary.accuracy,
-                "total_score": benchmark_run.summary.total_score,
-                "max_score": benchmark_run.summary.max_possible_score,
-                "score_percentage": benchmark_run.summary.score_percentage,
-                "qa_tasks": benchmark_run.summary.qa_tasks,
-                "annotation_tasks": benchmark_run.summary.annotation_tasks,
-            }
-            
-            # Send completion event
             yield {
                 "event": "complete",
                 "data": json.dumps(sanitize_for_json({
                     "status": "complete",
                     "run_id": benchmark_run.run_id,
                     "results": flat_results,
-                    "summary": summary,
+                    "summary": {
+                        "total_tasks": benchmark_run.summary.total_tasks,
+                        "completed": benchmark_run.summary.total_tasks - benchmark_run.summary.errors,
+                        "errors": benchmark_run.summary.errors,
+                        "correct": benchmark_run.summary.total_correct,
+                        "accuracy": benchmark_run.summary.accuracy,
+                        "total_score": benchmark_run.summary.total_score,
+                        "max_score": benchmark_run.summary.max_possible_score,
+                        "score_percentage": benchmark_run.summary.score_percentage,
+                        "qa_tasks": benchmark_run.summary.qa_tasks,
+                        "annotation_tasks": benchmark_run.summary.annotation_tasks,
+                    },
                     "duration_seconds": benchmark_run.duration_seconds,
                     "saved_to": str(saved_path),
                 })),
@@ -762,13 +717,15 @@ async def run_benchmark(request: BenchmarkRequest):
     return EventSourceResponse(generate_events())
 
 
-# Benchmark Runs API Endpoints
+# =============================================================================
+# Benchmark Runs API
+# =============================================================================
 
 @router.get("/benchmark/runs")
 async def list_benchmark_runs(
-    model_name: Optional[str] = Query(None, description="Filter by model name (substring match)"),
+    model_name: Optional[str] = Query(None, description="Filter by model name"),
     min_accuracy: Optional[float] = Query(None, description="Minimum accuracy threshold"),
-    limit: Optional[int] = Query(None, description="Maximum number of runs to return"),
+    limit: Optional[int] = Query(None, description="Maximum number of runs"),
 ):
     """List all benchmark runs with optional filtering."""
     runs = result_manager.list_runs(
@@ -776,10 +733,7 @@ async def list_benchmark_runs(
         min_accuracy=min_accuracy,
         limit=limit,
     )
-    return {
-        "runs": [r.to_dict() for r in runs],
-        "total": len(runs),
-    }
+    return {"runs": [r.to_dict() for r in runs], "total": len(runs)}
 
 
 @router.get("/benchmark/runs/latest")
@@ -788,19 +742,13 @@ async def get_latest_benchmark_run():
     run = result_manager.get_latest_run()
     if run is None:
         return {"run": None, "message": "No benchmark runs found"}
-    
     return _format_benchmark_run_response(run)
 
 
 @router.get("/benchmark/runs/{run_id}")
 async def get_benchmark_run(run_id: str):
     """Get a specific benchmark run by ID."""
-    try:
-        run = result_manager.get_run(run_id)
-    except RunNotFoundError:
-        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
-    
-    return _format_benchmark_run_response(run)
+    return _format_benchmark_run_response(_get_run_or_404(run_id))
 
 
 @router.delete("/benchmark/runs/{run_id}")
@@ -818,60 +766,19 @@ async def submit_manual_evaluation(
     task_id: str,
     submission: ManualEvaluationSubmission,
 ):
-    """
-    Submit a manual evaluation for a specific task in a benchmark run.
+    """Submit a manual evaluation for a specific task in a benchmark run."""
+    run = _get_run_or_404(run_id)
+    _, task_result = _find_task_in_run(run, chart_id, task_id)
     
-    The manual evaluation result will be saved and used for scoring
-    with higher priority than automatic evaluations.
-    """
-    # Load the run
-    try:
-        run = result_manager.get_run(run_id)
-    except RunNotFoundError:
-        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
-    
-    # Find the task result
-    task_result = None
-    chart_result = None
-    task_index = None
-    
-    for cr in run.chart_results:
-        if cr.chart_id == chart_id:
-            chart_result = cr
-            for i, tr in enumerate(cr.task_results):
-                if tr.task_id == task_id:
-                    task_result = tr
-                    task_index = i
-                    break
-            break
-    
-    if not task_result:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Task not found: {chart_id}/{task_id}",
-        )
-    
-    # Get the task configuration to get manual evaluator settings
     task_config = task_result.metadata.get("task_full", {})
+    manual_evaluator = _create_manual_evaluator(task_config)
     
-    # Create a ManualEvaluator with either task-specific or default config
-    manual_eval_params = task_config.get("manual_evaluation_params", {})
-    manual_config = {
-        "evaluation_method": "manual",
-        "evaluation_params": manual_eval_params,
-        "points": task_config.get("points", 100),
-    }
-    
-    manual_evaluator = ManualEvaluator(manual_config)
-    
-    # Evaluate with the submitted responses
     evaluation_result = manual_evaluator.evaluate_with_responses(
         responses=submission.responses,
         evaluator_id=submission.evaluator_id,
         notes=submission.notes,
     )
     
-    # Check for validation errors
     if evaluation_result.get("validation_errors"):
         raise HTTPException(
             status_code=400,
@@ -881,10 +788,7 @@ async def submit_manual_evaluation(
             },
         )
     
-    # Update the task result with manual evaluation
     task_result.manual_evaluation = evaluation_result
-    
-    # Re-save the run with updated results
     result_manager.save_run(run)
     
     return {
@@ -902,54 +806,17 @@ async def get_manual_evaluation_questions(
     chart_id: str,
     task_id: str,
 ):
-    """
-    Get the manual evaluation questions for a specific task.
+    """Get the manual evaluation questions for a specific task."""
+    run = _get_run_or_404(run_id)
+    _, task_result = _find_task_in_run(run, chart_id, task_id)
     
-    Returns the questions configured for this task, or default questions
-    if none are specified.
-    """
-    # Load the run
-    try:
-        run = result_manager.get_run(run_id)
-    except RunNotFoundError:
-        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
-    
-    # Find the task result
-    task_result = None
-    for cr in run.chart_results:
-        if cr.chart_id == chart_id:
-            for tr in cr.task_results:
-                if tr.task_id == task_id:
-                    task_result = tr
-                    break
-            break
-    
-    if not task_result:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Task not found: {chart_id}/{task_id}",
-        )
-    
-    # Get the task configuration
     task_config = task_result.metadata.get("task_full", {})
-    
-    # Create evaluator to get questions
-    manual_eval_params = task_config.get("manual_evaluation_params", {})
-    manual_config = {
-        "evaluation_method": "manual",
-        "evaluation_params": manual_eval_params,
-        "points": task_config.get("points", 100),
-    }
-    
-    manual_evaluator = ManualEvaluator(manual_config)
-    
-    # Check if there's already a manual evaluation submitted
-    existing_evaluation = task_result.manual_evaluation
+    manual_evaluator = _create_manual_evaluator(task_config)
     
     return {
         "questions": manual_evaluator.get_questions(),
-        "has_existing_evaluation": existing_evaluation is not None,
-        "existing_evaluation": existing_evaluation,
+        "has_existing_evaluation": task_result.manual_evaluation is not None,
+        "existing_evaluation": task_result.manual_evaluation,
     }
 
 
@@ -962,7 +829,6 @@ async def get_benchmark_run_image(run_id: str, image_path: str):
     if not full_path.exists():
         raise HTTPException(status_code=404, detail=f"Image not found: {image_path}")
     
-    # Ensure the path is within the run directory (security)
     try:
         full_path.resolve().relative_to(run_dir.resolve())
     except ValueError:
@@ -971,24 +837,46 @@ async def get_benchmark_run_image(run_id: str, image_path: str):
     return FileResponse(full_path)
 
 
+@router.post("/benchmark/runs/{run_id}/revisit-study")
+async def post_revisit_study(run_id: str, request: RevisitStudyRequest):
+    """Export a benchmark run as a Revisit user study ZIP file."""
+    run = _get_run_or_404(run_id)
+    run_dir = result_manager._get_run_dir(run_id)
+
+    metadata = RevisitStudyMetadata(
+        study_name=request.study_name,
+        title=request.title,
+        authors=request.authors,
+        description=request.description,
+        organizations=request.organizations,
+        contact_email=request.contact_email,
+    )
+
+    try:
+        zip_bytes = export_revisit_study(run, run_dir, metadata)
+    except RevisitExportError as e:
+        detail: Any = {"message": str(e)}
+        if e.missing_images:
+            detail["missing"] = e.missing_images
+        raise HTTPException(status_code=400, detail=detail)
+
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{request.study_name}.zip"',
+        },
+    )
+
+
 def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
     """Format a BenchmarkRun for API response with flattened task results."""
-    # Flatten task results for compatibility with webapp
     task_results = []
     for chart_result in run.chart_results:
         for task in chart_result.task_results:
-            # Get effective score for this task
             effective_score, effective_max, score_source = task.get_effective_score()
-            
-            # Get manual evaluation questions (default if not specified)
             task_config = task.metadata.get("task_full", {})
-            manual_eval_params = task_config.get("manual_evaluation_params", {})
-            manual_config = {
-                "evaluation_method": "manual",
-                "evaluation_params": manual_eval_params,
-                "points": task_config.get("points", 100),
-            }
-            manual_evaluator = ManualEvaluator(manual_config)
+            manual_evaluator = _create_manual_evaluator(task_config)
             
             task_results.append({
                 "chart_id": task.chart_id,
@@ -1002,10 +890,8 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
                 "error": task.evaluation.get("error"),
                 "duration_seconds": task.duration_seconds,
                 "processing_steps": task.metadata.get("processing_steps"),
-                # Manual evaluation fields
                 "manual_evaluation": task.manual_evaluation,
                 "manual_evaluation_questions": manual_evaluator.get_questions(),
-                # Effective score info
                 "effective_score": effective_score,
                 "effective_max_score": effective_max,
                 "score_source": score_source,
@@ -1022,29 +908,26 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
             tasks_counted += 1
             total_score += tr["effective_score"]
             max_possible_score += tr["effective_max_score"]
-            # Consider correct if >= 60%
             if tr["effective_max_score"] > 0 and tr["effective_score"] / tr["effective_max_score"] >= 0.6:
                 total_correct += 1
-    
-    summary = {
-        "total_tasks": run.summary.total_tasks,
-        "completed": run.summary.total_tasks - run.summary.errors,
-        "errors": run.summary.errors,
-        "correct": total_correct,
-        "accuracy": total_correct / tasks_counted if tasks_counted > 0 else 0.0,
-        "total_score": total_score,
-        "max_score": max_possible_score,
-        "score_percentage": (total_score / max_possible_score * 100) if max_possible_score > 0 else 0.0,
-        "qa_tasks": run.summary.qa_tasks,
-        "annotation_tasks": run.summary.annotation_tasks,
-        "tasks_with_scores": tasks_counted,
-        "tasks_pending_manual": sum(1 for tr in task_results if tr["score_source"] == "none"),
-    }
     
     return {
         "run_id": run.run_id,
         "results": task_results,
-        "summary": summary,
+        "summary": {
+            "total_tasks": run.summary.total_tasks,
+            "completed": run.summary.total_tasks - run.summary.errors,
+            "errors": run.summary.errors,
+            "correct": total_correct,
+            "accuracy": total_correct / tasks_counted if tasks_counted > 0 else 0.0,
+            "total_score": total_score,
+            "max_score": max_possible_score,
+            "score_percentage": (total_score / max_possible_score * 100) if max_possible_score > 0 else 0.0,
+            "qa_tasks": run.summary.qa_tasks,
+            "annotation_tasks": run.summary.annotation_tasks,
+            "tasks_with_scores": tasks_counted,
+            "tasks_pending_manual": sum(1 for tr in task_results if tr["score_source"] == "none"),
+        },
         "model_info": run.model_info,
         "timestamp": run.timestamp,
         "duration_seconds": run.duration_seconds,
@@ -1054,115 +937,50 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
     }
 
 
+# =============================================================================
+# Discovery & Rendering Endpoints
+# =============================================================================
+
 @router.get("/evaluators")
 async def get_evaluators():
     """Get list of available evaluators."""
-    return {
-        "evaluators": list(EvaluatorFactory._evaluators.keys()),
-    }
+    return {"evaluators": list(EvaluatorFactory._evaluators.keys())}
 
 
 @router.get("/runners")
 async def get_runners():
     """Get list of available runner types."""
-    return {
-        "runners": RunnerFactory.list_available_runners(),
-    }
-
-
-# =============================================================================
-# Chart Rendering API Endpoints
-# =============================================================================
-
-class RenderRequest(BaseModel):
-    """Request to render chart code."""
-    code: str
-    width: int = 800
-    height: int = 600
+    return {"runners": RunnerFactory.list_available_runners()}
 
 
 @router.get("/renderers")
 async def get_renderers():
-    """
-    Get list of available chart renderers.
-
-    Returns information about each registered renderer including:
-    - format: The format identifier (e.g., "ggplot2")
-    - name: Human-readable name
-    - description: What the renderer does
-    - available: Whether it can be used (dependencies installed)
-    """
-    return {
-        "renderers": RendererFactory.list_available(),
-    }
+    """Get list of available chart renderers."""
+    return {"renderers": RendererFactory.list_available()}
 
 
-@router.get("/renderers/{format_name}")
-async def get_renderer_info(format_name: str):
-    """Get information about a specific renderer."""
+@router.get("/datasets/{dataset_id}/charts/{chart_id}/render/{format_name}")
+async def render_chart_by_id(
+    dataset_id: str,
+    chart_id: str,
+    format_name: str,
+    width: int = Query(default=800, ge=100, le=4000),
+    height: int = Query(default=600, ge=100, le=4000),
+):
+    """Render a chart's code to PNG and return the image directly."""
+    dm = _get_dataset_manager(dataset_id)
     try:
-        renderer = RendererFactory.get_renderer(format_name)
-        return {
-            "format": format_name,
-            "name": renderer.name,
-            "description": renderer.description,
-            "available": renderer.is_available(),
-            "file_extensions": renderer.file_extensions,
-            "timeout_seconds": renderer.timeout_seconds,
-        }
-    except RendererError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        chart_info = dm.get_chart(chart_id)
+    except ChartNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Chart not found: {chart_id}")
 
-
-@router.post("/render/{format_name}")
-async def render_chart(format_name: str, request: RenderRequest):
-    """
-    Render chart code to a PNG image.
-
-    Args:
-        format_name: The renderer format (e.g., "ggplot2")
-        request: RenderRequest with code and optional dimensions
-
-    Returns:
-        JSON with:
-        - success: boolean
-        - image_base64: Base64-encoded PNG (if successful)
-        - error: Error message (if failed)
-        - logs: Renderer output logs
-    """
-    try:
-        renderer = RendererFactory.get_renderer(format_name)
-    except RendererError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-    if not renderer.is_available():
+    if format_name not in chart_info.available_formats:
         raise HTTPException(
-            status_code=503,
-            detail=f"Renderer '{format_name}' is not available. Required dependencies may not be installed.",
+            status_code=404,
+            detail=f"Format '{format_name}' not available for chart '{chart_id}'. "
+                   f"Available: {', '.join(chart_info.available_formats)}"
         )
 
-    result = await renderer.render(
-        code=request.code,
-        width=request.width,
-        height=request.height,
-    )
-
-    return {
-        "success": result.success,
-        "image_base64": result.image_base64,
-        "error": result.error,
-        "logs": result.logs,
-    }
-
-
-@router.post("/render/{format_name}/png")
-async def render_chart_png(format_name: str, request: RenderRequest):
-    """
-    Render chart code and return the PNG image directly.
-
-    This endpoint returns the raw PNG binary data with appropriate headers,
-    suitable for direct use in <img> tags.
-    """
     try:
         renderer = RendererFactory.get_renderer(format_name)
     except RendererError as e:
@@ -1174,178 +992,23 @@ async def render_chart_png(format_name: str, request: RenderRequest):
             detail=f"Renderer '{format_name}' is not available.",
         )
 
-    result = await renderer.render(
-        code=request.code,
-        width=request.width,
-        height=request.height,
-    )
+    try:
+        code = dm.get_chart_file_content(chart_id, format_name)
+        if isinstance(code, bytes):
+            code = code.decode("utf-8")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to read chart code: {str(e)}")
+
+    result = await renderer.render(code=code, width=width, height=height)
 
     if not result.success:
-        raise HTTPException(
-            status_code=400,
-            detail=result.error or "Rendering failed",
-        )
+        raise HTTPException(status_code=400, detail=result.error or "Rendering failed")
 
     return Response(
         content=result.image_data,
         media_type="image/png",
-        headers={
-            "Cache-Control": "no-cache",
-        },
+        headers={"Cache-Control": "max-age=3600"},
     )
-
-
-@router.get("/charts/{chart_id}/render/{format_name}")
-async def render_chart_by_id(
-    chart_id: str,
-    format_name: str,
-    width: int = Query(default=800, ge=100, le=4000),
-    height: int = Query(default=600, ge=100, le=4000),
-):
-    """
-    Render a chart's code directly to a PNG image.
-
-    This endpoint fetches the chart's code in the specified format and renders it
-    to PNG, returning the image directly. This is useful for displaying chart
-    previews without the frontend needing to fetch the code first.
-
-    Args:
-        chart_id: Chart identifier
-        format_name: The format to render (svg, vegalite, vega, d3, ggplot2)
-        width: Output image width (default 800, range 100-4000)
-        height: Output image height (default 600, range 100-4000)
-
-    Returns:
-        PNG image binary data
-    """
-    # Validate chart exists
-    try:
-        chart_info = dataset.get_chart(chart_id)
-    except ChartNotFoundError:
-        raise HTTPException(status_code=404, detail=f"Chart not found: {chart_id}")
-
-    # Check if the format is available for this chart
-    if format_name not in chart_info.available_formats:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Format '{format_name}' not available for chart '{chart_id}'. "
-                   f"Available formats: {', '.join(chart_info.available_formats)}"
-        )
-
-    # Get the renderer
-    try:
-        renderer = RendererFactory.get_renderer(format_name)
-    except RendererError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-    if not renderer.is_available():
-        raise HTTPException(
-            status_code=503,
-            detail=f"Renderer '{format_name}' is not available. Required dependencies may not be installed.",
-        )
-
-    # Get the chart code
-    try:
-        code = dataset.get_chart_file_content(chart_id, format_name)
-        if isinstance(code, bytes):
-            code = code.decode("utf-8")
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to read chart code: {str(e)}"
-        )
-
-    # Render the chart
-    result = await renderer.render(
-        code=code,
-        width=width,
-        height=height,
-    )
-
-    if not result.success:
-        raise HTTPException(
-            status_code=400,
-            detail=result.error or "Rendering failed",
-        )
-
-    return Response(
-        content=result.image_data,
-        media_type="image/png",
-        headers={
-            "Cache-Control": "max-age=3600",  # Cache for 1 hour since chart code doesn't change often
-        },
-    )
-
-
-@router.get("/charts/{chart_id}/render/{format_name}/base64")
-async def render_chart_by_id_base64(
-    chart_id: str,
-    format_name: str,
-    width: int = Query(default=800, ge=100, le=4000),
-    height: int = Query(default=600, ge=100, le=4000),
-):
-    """
-    Render a chart's code to PNG and return as base64.
-
-    Same as /charts/{chart_id}/render/{format_name} but returns JSON with base64 data
-    instead of raw binary.
-
-    Returns:
-        JSON with:
-        - success: boolean
-        - image_base64: Base64-encoded PNG (if successful)
-        - error: Error message (if failed)
-    """
-    # Validate chart exists
-    try:
-        chart_info = dataset.get_chart(chart_id)
-    except ChartNotFoundError:
-        raise HTTPException(status_code=404, detail=f"Chart not found: {chart_id}")
-
-    # Check if the format is available for this chart
-    if format_name not in chart_info.available_formats:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Format '{format_name}' not available for chart '{chart_id}'. "
-                   f"Available formats: {', '.join(chart_info.available_formats)}"
-        )
-
-    # Get the renderer
-    try:
-        renderer = RendererFactory.get_renderer(format_name)
-    except RendererError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-    if not renderer.is_available():
-        raise HTTPException(
-            status_code=503,
-            detail=f"Renderer '{format_name}' is not available. Required dependencies may not be installed.",
-        )
-
-    # Get the chart code
-    try:
-        code = dataset.get_chart_file_content(chart_id, format_name)
-        if isinstance(code, bytes):
-            code = code.decode("utf-8")
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to read chart code: {str(e)}"
-        )
-
-    # Render the chart
-    result = await renderer.render(
-        code=code,
-        width=width,
-        height=height,
-    )
-
-    return {
-        "success": result.success,
-        "image_base64": result.image_base64,
-        "error": result.error,
-        "logs": result.logs,
-    }
 
 
 # Include the router (nginx proxies /api/* to /*)
@@ -1353,6 +1016,26 @@ app.include_router(router)
 
 
 if __name__ == "__main__":
+    import argparse
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
 
+    parser = argparse.ArgumentParser(description="AnnoBench API Server")
+    parser.add_argument(
+        "--dataset",
+        action="append",
+        dest="dataset_paths",
+        metavar="PATH",
+        help="Path to a dataset directory (repeatable). Each must contain metadata.json, charts/, and tasks/. "
+             "If none specified, auto-discovers from datasets/ directory.",
+    )
+    parser.add_argument("--host", default="0.0.0.0", help="Host to bind to (default: 0.0.0.0)")
+    parser.add_argument("--port", type=int, default=8000, help="Port to bind to (default: 8000)")
+
+    args = parser.parse_args()
+
+    # Re-initialize with CLI-provided dataset paths
+    if args.dataset_paths:
+        datasets = MultiDatasetManager(dataset_paths=[Path(p) for p in args.dataset_paths])
+    # else: uses the auto-discovered default already set at module level
+
+    uvicorn.run(app, host=args.host, port=args.port)

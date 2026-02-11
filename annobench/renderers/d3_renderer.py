@@ -102,9 +102,12 @@ class D3Renderer(BaseRenderer):
                     # Launch browser
                     browser = await p.chromium.launch(headless=True)
                     
-                    # Create context with specific viewport
+                    # Use a large viewport so D3 charts are never clipped.
+                    # D3 code defines its own SVG dimensions which can be
+                    # much larger than the requested width/height.
+                    large_viewport = max(width, 4000)
                     context = await browser.new_context(
-                        viewport={"width": width + 40, "height": height + 40},
+                        viewport={"width": large_viewport, "height": large_viewport},
                         device_scale_factor=2,  # For retina quality
                     )
                     
@@ -123,14 +126,18 @@ class D3Renderer(BaseRenderer):
                         chart_element = await page.query_selector("svg")
                     
                     if chart_element:
-                        # Screenshot just the chart element
+                        # Screenshot just the chart element at its full rendered size
                         png_bytes = await chart_element.screenshot(type="png")
                     else:
-                        # Fallback to full page screenshot
-                        png_bytes = await page.screenshot(
-                            type="png",
-                            clip={"x": 0, "y": 0, "width": width + 40, "height": height + 40}
-                        )
+                        # Fallback: screenshot the full body content
+                        body = await page.query_selector("body")
+                        if body:
+                            png_bytes = await body.screenshot(type="png")
+                        else:
+                            png_bytes = await page.screenshot(
+                                type="png",
+                                full_page=True,
+                            )
                     
                     await browser.close()
 
@@ -169,12 +176,10 @@ class D3Renderer(BaseRenderer):
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{ 
-            background: white; 
-            padding: 20px;
+            background: white;
+            display: inline-block;
         }}
         svg {{
-            max-width: 100%;
-            height: auto;
             display: block;
         }}
     </style>

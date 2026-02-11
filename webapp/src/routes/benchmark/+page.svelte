@@ -35,6 +35,7 @@
 		benchmarkState,
 		llmConfigState,
 		chartsState,
+		datasetsState,
 		runsState,
 		loadCharts,
 		loadTasksForCharts,
@@ -50,8 +51,10 @@
 		type RunSummary,
 		type ManualEvaluationResponse
 	} from '$lib/stores.svelte';
-	import { API_BASE, getDifficultyColor, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getDifficultyColor, lightbox } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
+
+	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
 	let selectedCharts = $state<string[]>([]);
 	let selectedTasks = $state<Record<string, string[]>>({});
@@ -66,6 +69,16 @@
 	let loadingRunId = $state<string | null>(null);
 	let manualEvalModalTask = $state<TaskResult | null>(null);
 	let submittingManualEval = $state<string | null>(null);
+	let showRevisitModal = $state(false);
+	let downloadingStudy = $state(false);
+	let revisitForm = $state({
+		studyName: '',
+		title: '',
+		authors: '',
+		description: '',
+		organizations: '',
+		contactEmail: ''
+	});
 
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 
@@ -190,8 +203,8 @@
 		const imagePath = imageLoadingStep.images.annotated;
 		
 		// Check if it's an absolute path (from the filesystem)
-		if (imagePath.startsWith('/')) {
-			return `${API_BASE}/charts/${result.chart_id}/file/${imagePath.split('/').pop()}`;
+		if (imagePath.startsWith('/') && chartApiBase) {
+			return `${chartApiBase}/charts/${result.chart_id}/file/${imagePath.split('/').pop()}`;
 		}
 		
 		// It's a relative path - construct API URL
@@ -500,6 +513,63 @@
 		}
 	}
 
+	function openRevisitModal() {
+		const modelName = benchmarkState.modelInfo?.model_name ?? 'unknown';
+		revisitForm = {
+			studyName: `benchmark-study-${benchmarkState.runId ?? 'export'}`,
+			title: `LLM Chart Benchmark Evaluation: ${modelName}`,
+			authors: 'LLMChartBench',
+			description: `Human evaluation of LLM chart benchmark results for ${modelName}`,
+			organizations: 'University of Utah',
+			contactEmail: 'rahat.zaman@utah.edu'
+		};
+		showRevisitModal = true;
+	}
+
+	async function submitRevisitExport() {
+		if (!benchmarkState.runId || downloadingStudy) return;
+		downloadingStudy = true;
+		try {
+			const body: Record<string, unknown> = {
+				study_name: revisitForm.studyName.trim()
+			};
+			if (revisitForm.title.trim()) body.title = revisitForm.title.trim();
+			if (revisitForm.authors.trim()) body.authors = revisitForm.authors.split(',').map((a: string) => a.trim()).filter(Boolean);
+			if (revisitForm.description.trim()) body.description = revisitForm.description.trim();
+			if (revisitForm.organizations.trim()) body.organizations = revisitForm.organizations.split(',').map((o: string) => o.trim()).filter(Boolean);
+			if (revisitForm.contactEmail.trim()) body.contact_email = revisitForm.contactEmail.trim();
+
+			const response = await fetch(
+				`${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/revisit-study`,
+				{
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(body)
+				}
+			);
+			if (!response.ok) {
+				const err = await response.json().catch(() => ({ detail: 'Download failed' }));
+				const msg = typeof err.detail === 'string' ? err.detail : err.detail?.message || 'Download failed';
+				alert(`Failed to export Revisit study: ${msg}`);
+				return;
+			}
+			const blob = await response.blob();
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `${revisitForm.studyName.trim()}.zip`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+			showRevisitModal = false;
+		} catch (e) {
+			alert(`Failed to export Revisit study: ${e}`);
+		} finally {
+			downloadingStudy = false;
+		}
+	}
+
 	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
 </script>
 
@@ -557,6 +627,15 @@
 					>
 						<RotateCcw class="h-4 w-4" />
 						Reset
+					</button>
+				{/if}
+				{#if benchmarkState.results.length > 0 && benchmarkState.runId}
+					<button
+						onclick={openRevisitModal}
+						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-4 py-2 text-sm text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/20"
+					>
+						<Download class="h-4 w-4" />
+						Download Revisit Study
 					</button>
 				{/if}
 				<button
@@ -1113,7 +1192,7 @@
 														<img
 															src={annotatedImageUrl}
 															alt="Annotated chart output"
-															class="w-full h-auto max-h-96 object-contain rounded"
+															class="w-full h-auto max-h-96 object-contain rounded bg-white"
 															use:lightbox
 														/>
 													</div>
@@ -1354,4 +1433,130 @@
 		taskResult={modalTask}
 		runId={benchmarkState.runId}
 	/>
+{/if}
+
+<!-- Revisit Study Export Modal -->
+{#if showRevisitModal}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="dialog">
+		<div class="glass w-full max-w-lg rounded-2xl border border-white/10 p-6 shadow-2xl mx-4">
+			<div class="flex items-center justify-between mb-6">
+				<div class="flex items-center gap-3">
+					<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20">
+						<Download class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+					</div>
+					<div>
+						<h3 class="text-lg font-semibold text-white">Export Revisit Study</h3>
+						<p class="text-xs text-white/40">Configure study metadata for the user study</p>
+					</div>
+				</div>
+				<button
+					onclick={() => (showRevisitModal = false)}
+					class="rounded-lg p-1.5 text-white/40 hover:bg-white/10 hover:text-white"
+				>
+					<X class="h-5 w-5" />
+				</button>
+			</div>
+
+			<form
+				onsubmit={(e) => { e.preventDefault(); submitRevisitExport(); }}
+				class="space-y-4"
+			>
+				<div>
+					<label for="rv-study-name" class="mb-1 block text-xs font-medium text-white/60">
+						Study Name <span class="text-[var(--color-aurora-pink)]">*</span>
+					</label>
+					<input
+						id="rv-study-name"
+						type="text"
+						required
+						bind:value={revisitForm.studyName}
+						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+						placeholder="my-benchmark-study"
+					/>
+					<p class="mt-1 text-[10px] text-white/30">Used as the directory name in the ZIP</p>
+				</div>
+
+				<div>
+					<label for="rv-title" class="mb-1 block text-xs font-medium text-white/60">Title</label>
+					<input
+						id="rv-title"
+						type="text"
+						bind:value={revisitForm.title}
+						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+						placeholder="LLM Chart Benchmark Evaluation"
+					/>
+				</div>
+
+				<div class="grid grid-cols-2 gap-4">
+					<div>
+						<label for="rv-authors" class="mb-1 block text-xs font-medium text-white/60">Authors</label>
+						<input
+							id="rv-authors"
+							type="text"
+							bind:value={revisitForm.authors}
+							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							placeholder="Author 1, Author 2"
+						/>
+						<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
+					</div>
+					<div>
+						<label for="rv-orgs" class="mb-1 block text-xs font-medium text-white/60">Organizations</label>
+						<input
+							id="rv-orgs"
+							type="text"
+							bind:value={revisitForm.organizations}
+							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							placeholder="University of Utah"
+						/>
+						<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
+					</div>
+				</div>
+
+				<div>
+					<label for="rv-desc" class="mb-1 block text-xs font-medium text-white/60">Description</label>
+					<textarea
+						id="rv-desc"
+						rows="2"
+						bind:value={revisitForm.description}
+						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 resize-none"
+						placeholder="Human evaluation of LLM chart benchmark results"
+					></textarea>
+				</div>
+
+				<div>
+					<label for="rv-email" class="mb-1 block text-xs font-medium text-white/60">Contact Email</label>
+					<input
+						id="rv-email"
+						type="email"
+						bind:value={revisitForm.contactEmail}
+						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+						placeholder="contact@example.com"
+					/>
+				</div>
+
+				<div class="flex items-center justify-end gap-3 pt-2">
+					<button
+						type="button"
+						onclick={() => (showRevisitModal = false)}
+						class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+					>
+						Cancel
+					</button>
+					<button
+						type="submit"
+						disabled={!revisitForm.studyName.trim() || downloadingStudy}
+						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-purple)] to-[var(--color-aurora-cyan)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+					>
+						{#if downloadingStudy}
+							<Loader2 class="h-4 w-4 animate-spin" />
+							Exporting...
+						{:else}
+							<Download class="h-4 w-4" />
+							Export & Download
+						{/if}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
 {/if}

@@ -1,0 +1,564 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Forest plot of mask guidance studies (no callout annotations).",
+  "width": 1200,
+  "height": 640,
+  "background": "white",
+  "padding": { "left": 30, "right": 30, "top": 20, "bottom": 40 },
+  "autosize": "none",
+
+  "data": [
+    {
+      "name": "rows",
+      "values": [
+        { "id": 0, "study": "Cowling 2008", "studyRow": true, "sampleType": "dot", "sampleText": "266", "illness": "L", "rr": 1.15, "lo": 0.70, "hi": 2.10, "kind": "gray" },
+        { "id": 1, "study": "Cowling 2008", "studyRow": false, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 0.90, "lo": 0.60, "hi": 1.60, "kind": "gray" },
+
+        { "id": 2, "study": "MacIntyre 2009", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "L", "rr": 2.40, "lo": 0.95, "hi": 6.60, "kind": "gray" },
+        { "id": 3, "study": "MacIntyre 2009", "studyRow": false, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 1.15, "lo": 0.78, "hi": 1.75, "kind": "orange" },
+
+        { "id": 4, "study": "Canini 2010", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 1.00, "lo": 0.70, "hi": 1.45, "kind": "gray" },
+
+        { "id": 5, "study": "Aiello 2010", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "S*", "rr": 0.86, "lo": 0.72, "hi": 1.03, "kind": "orange" },
+
+        { "id": 6, "study": "Suess 2012", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "L", "rr": 0.42, "lo": 0.18, "hi": 1.10, "kind": "gray" },
+        { "id": 7, "study": "Suess 2012", "studyRow": false, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 0.58, "lo": 0.25, "hi": 1.55, "kind": "gray" },
+
+        { "id": 8, "study": "Aiello 2012", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "L", "rr": 0.92, "lo": 0.68, "hi": 1.28, "kind": "orange" },
+        { "id": 9, "study": "Aiello 2012", "studyRow": false, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 1.12, "lo": 0.88, "hi": 1.42, "kind": "orange" },
+
+        { "id": 10, "study": "Barasheed 2014", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 0.62, "lo": 0.38, "hi": 1.02, "kind": "gray" },
+
+        { "id": 11, "study": "MacIntyre 2016", "studyRow": true, "sampleType": "dot", "sampleText": "", "illness": "L*", "rr": 1.02, "lo": 0.09, "hi": 14.0, "kind": "gray" },
+        { "id": 12, "study": "MacIntyre 2016", "studyRow": false, "sampleType": "dot", "sampleText": "", "illness": "S", "rr": 0.35, "lo": 0.07, "hi": 5.50, "kind": "gray" },
+
+        { "id": 13, "study": "Alfelali 2020", "studyRow": true, "sampleType": "open", "sampleText": "7,600", "illness": "L", "rr": 1.35, "lo": 0.92, "hi": 2.05, "kind": "orange" },
+        { "id": 14, "study": "Alfelali 2020", "studyRow": false, "sampleType": "open", "sampleText": "", "illness": "S", "rr": 1.12, "lo": 0.90, "hi": 1.40, "kind": "orange" },
+
+        { "id": 15, "study": "Bundgaard 2021", "studyRow": true, "sampleType": "open", "sampleText": "", "illness": "L", "rr": 0.85, "lo": 0.70, "hi": 1.03, "kind": "orange" },
+
+        { "id": 16, "study": "Abaluck 2022", "studyRow": true, "sampleType": "bubble", "sampleText": "336k", "illness": "L*", "rr": 0.95, "lo": 0.90, "hi": 1.00, "kind": "red" },
+        { "id": 17, "study": "Abaluck 2022", "studyRow": false, "sampleType": "bubble", "sampleText": "", "illness": "S", "rr": 0.93, "lo": 0.89, "hi": 0.99, "kind": "red" }
+      ]
+    },
+    {
+      "name": "minorTicks",
+      "values": [
+        { "v": 0.2 }, { "v": 0.3 }, { "v": 0.4 }, { "v": 0.5 }, { "v": 0.6 }, { "v": 0.7 }, { "v": 0.8 }, { "v": 0.9 },
+        { "v": 2 }, { "v": 3 }, { "v": 4 }, { "v": 5 }, { "v": 6 }, { "v": 7 }, { "v": 8 }, { "v": 9 }
+      ]
+    }
+  ],
+
+  "signals": [
+    { "name": "colStudyX", "value": 20 },
+    { "name": "colSampleX", "value": 170 },
+    { "name": "plotX", "value": 500 },
+    { "name": "plotW", "value": 590 },
+    { "name": "rightX", "value": 1145 }
+  ],
+
+  "scales": [
+    {
+      "name": "y",
+      "type": "band",
+      "domain": { "data": "rows", "field": "id" },
+      "range": [90, 600],
+      "paddingInner": 0.25,
+      "paddingOuter": 0.1
+    },
+    {
+      "name": "x",
+      "type": "log",
+      "domain": [0.08, 15],
+      "range": [{ "signal": "plotX" }, { "signal": "plotX + plotW" }],
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "ciFill",
+      "type": "ordinal",
+      "domain": ["gray", "orange", "red"],
+      "range": ["#d9d8cf", "#f7c8ba", "#f7c8ba"]
+    },
+    {
+      "name": "ptFill",
+      "type": "ordinal",
+      "domain": ["gray", "orange", "red"],
+      "range": ["#8b8a82", "#f26f4b", "#e41a1c"]
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rect",
+      "encode": {
+        "enter": { "x": { "value": 0 }, "x2": { "signal": "width" }, "y": { "value": 0 }, "y2": { "signal": "height" }, "fill": { "value": "white" } }
+      }
+    },
+
+    {
+      "type": "group",
+      "name": "header",
+      "encode": { "enter": { "x": { "value": 0 }, "y": { "value": 10 }, "width": { "signal": "width" }, "height": { "value": 70 } } },
+      "marks": [
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "colStudyX" },
+              "y": { "value": 55 },
+              "text": { "value": "Study" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 16 },
+              "fontWeight": { "value": 600 },
+              "fill": { "value": "#333" }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "colSampleX" },
+              "y": { "value": 55 },
+              "text": { "value": "Sample size" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 16 },
+              "fontWeight": { "value": 600 },
+              "fill": { "value": "#333" }
+            }
+          }
+        },
+
+        {
+          "type": "rect",
+          "encode": { "enter": { "x": { "value": 20 }, "y": { "value": 8 }, "width": { "value": 16 }, "height": { "value": 16 }, "fill": { "value": "#d9d8cf" } } }
+        },
+        { "type": "rect", "encode": { "enter": { "x": { "value": 40 }, "y": { "value": 8 }, "width": { "value": 16 }, "height": { "value": 16 }, "fill": { "value": "#f7c8ba" } } } },
+        { "type": "rect", "encode": { "enter": { "x": { "value": 60 }, "y": { "value": 8 }, "width": { "value": 16 }, "height": { "value": 16 }, "fill": { "value": "#f7a890" } } } },
+        { "type": "rect", "encode": { "enter": { "x": { "value": 80 }, "y": { "value": 8 }, "width": { "value": 16 }, "height": { "value": 16 }, "fill": { "value": "#f26f4b" } } } },
+        { "type": "rect", "encode": { "enter": { "x": { "value": 100 }, "y": { "value": 8 }, "width": { "value": 16 }, "height": { "value": 16 }, "fill": { "value": "#e41a1c" } } } },
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "value": 125 },
+              "y": { "value": 21 },
+              "text": { "value": "Higher confidence in estimate" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 14 },
+              "fill": { "value": "#333" },
+              "baseline": { "value": "middle" }
+            }
+          }
+        },
+
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "plotX + plotW/2 - 140" },
+              "y": { "value": 55 },
+              "text": { "value": "Mask guidance reduces risk \u2190" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 14 },
+              "fontWeight": { "value": 600 },
+              "fill": { "value": "#333" }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "plotX + plotW/2 + 55" },
+              "y": { "value": 55 },
+              "text": { "value": "\u2192 Mask guidance increases risk" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 14 },
+              "fontWeight": { "value": 600 },
+              "fill": { "value": "#333" }
+            }
+          }
+        },
+
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "rightX - 5" },
+              "y": { "value": 18 },
+              "text": { "value": "Illness:" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 14 },
+              "fontWeight": { "value": 600 },
+              "fill": { "value": "#333" },
+              "align": { "value": "left" }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "rightX - 5" },
+              "y": { "value": 38 },
+              "text": { "value": "L  Confirmed in lab" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 14 },
+              "fill": { "value": "#333" },
+              "align": { "value": "left" }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "encode": {
+            "enter": {
+              "x": { "signal": "rightX - 5" },
+              "y": { "value": 58 },
+              "text": { "value": "S  Self-reported" },
+              "font": { "value": "sans-serif" },
+              "fontSize": { "value": 14 },
+              "fill": { "value": "#333" },
+              "align": { "value": "left" }
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "value": 10 },
+          "x2": { "signal": "width - 10" },
+          "y": { "value": 82 },
+          "stroke": { "value": "#cfcfcf" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "value": 10 },
+          "x2": { "signal": "width - 10" },
+          "y": { "scale": "y", "field": "id" },
+          "stroke": { "value": "#d8d8d8" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 1 },
+          "y": { "value": 90 },
+          "y2": { "value": 600 },
+          "stroke": { "value": "#111" },
+          "strokeWidth": { "value": 2 }
+        }
+      }
+    },
+
+    {
+      "type": "rect",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "lo" },
+          "x2": { "scale": "x", "field": "hi" },
+          "y": { "scale": "y", "field": "id", "offset": -10 },
+          "height": { "value": 20 },
+          "fill": { "scale": "ciFill", "field": "kind" }
+        }
+      }
+    },
+
+    {
+      "type": "symbol",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "rr" },
+          "y": { "scale": "y", "field": "id" },
+          "size": { "value": 170 },
+          "shape": [
+            { "test": "datum.kind === 'gray'", "value": "circle" },
+            { "value": "square" }
+          ],
+          "fill": { "scale": "ptFill", "field": "kind" },
+          "stroke": { "value": "transparent" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "signal": "colStudyX" },
+          "y": { "scale": "y", "field": "id" },
+          "text": [
+            { "test": "datum.studyRow", "field": "study" },
+            { "value": "" }
+          ],
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 16 },
+          "fill": { "value": "#333" },
+          "baseline": { "value": "middle" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "signal": "colSampleX" },
+          "y": { "scale": "y", "field": "id" },
+          "text": { "value": "\u2022" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 18 },
+          "fill": { "value": "#333" },
+          "baseline": { "value": "middle" }
+        }
+      }
+    },
+    {
+      "type": "symbol",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "signal": "colSampleX - 12" },
+          "y": { "scale": "y", "field": "id" },
+          "size": [
+            { "test": "datum.sampleType === 'bubble' && datum.studyRow", "value": 3600 },
+            { "test": "datum.sampleType === 'open' && datum.studyRow", "value": 140 },
+            { "value": 0 }
+          ],
+          "shape": { "value": "circle" },
+          "fill": { "value": "transparent" },
+          "stroke": { "value": "#333" },
+          "strokeWidth": [
+            { "test": "datum.sampleType === 'bubble' && datum.studyRow", "value": 2 },
+            { "test": "datum.sampleType === 'open' && datum.studyRow", "value": 2 },
+            { "value": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "signal": "colSampleX + 10" },
+          "y": { "scale": "y", "field": "id" },
+          "text": [
+            { "test": "datum.sampleText !== '' && datum.studyRow", "field": "sampleText" },
+            { "value": "" }
+          ],
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#333" },
+          "baseline": { "value": "middle" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": { "data": "rows" },
+      "encode": {
+        "enter": {
+          "x": { "signal": "rightX" },
+          "y": { "scale": "y", "field": "id" },
+          "text": { "field": "illness" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#555" },
+          "baseline": { "value": "middle" },
+          "align": { "value": "left" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "signal": "plotX + plotW*0.72" },
+          "y": { "value": 116 },
+          "text": { "value": "95% confidence interval" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#666" }
+        }
+      }
+    },
+
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "signal": "plotX" },
+          "x2": { "signal": "plotX + plotW" },
+          "y": { "value": 610 },
+          "stroke": { "value": "#cfcfcf" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "from": { "data": "minorTicks" },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "v" },
+          "y": { "value": 610 },
+          "y2": { "value": 604 },
+          "stroke": { "value": "#555" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 0.1 },
+          "y": { "value": 610 },
+          "y2": { "value": 598 },
+          "stroke": { "value": "#555" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 1 },
+          "y": { "value": 610 },
+          "y2": { "value": 598 },
+          "stroke": { "value": "#555" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 10 },
+          "y": { "value": 610 },
+          "y2": { "value": 598 },
+          "stroke": { "value": "#555" },
+          "strokeWidth": { "value": 1 }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 0.1 },
+          "y": { "value": 632 },
+          "text": { "value": "0.1x" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#555" },
+          "align": { "value": "center" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 1 },
+          "y": { "value": 632 },
+          "text": { "value": "1x" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#555" },
+          "align": { "value": "center" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "value": 10 },
+          "y": { "value": 632 },
+          "text": { "value": "10x" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fill": { "value": "#555" },
+          "align": { "value": "center" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "signal": "plotX + plotW/2" },
+          "y": { "value": 668 },
+          "text": { "value": "Risk ratio of mask-wearing group\ncompared with control, log scale" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 14 },
+          "fontWeight": { "value": 600 },
+          "fill": { "value": "#333" },
+          "align": { "value": "center" },
+          "baseline": { "value": "top" },
+          "lineHeight": { "value": 18 }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 20 },
+          "y": { "value": 700 },
+          "text": { "value": "*Not included in meta-analysis by Cochrane" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 12 },
+          "fill": { "value": "#777" }
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "x": { "value": 215 },
+          "y": { "value": 525 },
+          "text": { "value": "\u2193 Covid-19 studies" },
+          "font": { "value": "sans-serif" },
+          "fontSize": { "value": 16 },
+          "fontWeight": { "value": 600 },
+          "fill": { "value": "#333" }
+        }
+      }
+    }
+  ]
+}
+

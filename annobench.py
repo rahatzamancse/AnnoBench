@@ -7,16 +7,18 @@ understand and analyze different types of charts.
 """
 
 import argparse
-import sys
 import os
 import re
-from typing import Dict, Any
-import yaml
-from datetime import datetime
+import sys
 import traceback
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
 
 from annobench.runners import RunnerFactory
-from annobench.dataset_manager import DatasetManager
+from annobench.dataset_manager import MultiDatasetManager
 from annobench.result_manager import (
     ResultManager,
     BenchmarkRun,
@@ -31,15 +33,24 @@ import annobench.runners.adapters.openai  # noqa: F401 - Import to trigger regis
 class AnnoBench:
     """Main benchmark orchestrator."""
     
-    def __init__(self, config_path: str):
+    def __init__(self, config_path: str, dataset_paths: list[str] | None = None):
         """
         Initialize AnnoBench.
         
         Args:
             config_path: Path to YAML configuration file
+            dataset_paths: Optional list of dataset directory paths.
+                          If None, auto-discovers from datasets/.
         """
         self.config = self._load_config(config_path)
-        self.dataset = DatasetManager()
+        self.multi_dataset = MultiDatasetManager(
+            [Path(p) for p in dataset_paths] if dataset_paths else None
+        )
+        # Use the first dataset by default for CLI
+        all_datasets = self.multi_dataset.list_datasets()
+        if not all_datasets:
+            raise RuntimeError("No datasets found. Provide --dataset paths or add datasets to datasets/.")
+        self.dataset = all_datasets[0].manager
         self.result_manager = ResultManager()
         
         # Get configuration sections
@@ -63,7 +74,7 @@ class AnnoBench:
         )
         self.task_executor = TaskExecutor(self.dataset, executor_config)
         
-    def _load_config(self, config_path: str) -> Dict[str, Any]:
+    def _load_config(self, config_path: str) -> dict[str, Any]:
         """Load configuration from YAML file with environment variable expansion."""
         try:
             with open(config_path, 'r') as f:
@@ -264,11 +275,18 @@ def main():
         required=True,
         help="Path to YAML configuration file"
     )
+    parser.add_argument(
+        "--dataset",
+        action="append",
+        dest="dataset_paths",
+        metavar="PATH",
+        help="Path to a dataset directory (repeatable). If not specified, auto-discovers from datasets/.",
+    )
     
     args = parser.parse_args()
     
     # Initialize benchmark
-    bench = AnnoBench(args.config)
+    bench = AnnoBench(args.config, dataset_paths=args.dataset_paths)
     
     # Run benchmark
     benchmark_run = bench.run_benchmark()

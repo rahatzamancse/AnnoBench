@@ -1,0 +1,43 @@
+{
+    "task_id": "t01_annotate_grain_exports",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add event callouts to the Ukraine grain exports stacked bar chart",
+    "prompt": "Look at this stacked bar chart titled 'Against the grain' showing Ukraine's selected food exports (rapeseed, sunflower seeds, sunflower oil, wheat, maize) to neighbouring countries in $m from 2019 to 2022. Add the following annotations: (1) Add a vertical line with label 'Russia invades Ukraine' pointing to the period in early 2022 when exports began surging, (2) Add a callout label 'Creation of \"solidarity corridors\" for transporting grain' with an arrow pointing to the peak export period in mid-to-late 2022. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "arrow", "reference_line"],
+        "count": {"text": 2, "arrow": 1, "reference_line": 1},
+        "text_patterns": [
+            "[Rr]ussia\\s*[Ii]nvades\\s*[Uu]kraine",
+            "[Ss]olidarity\\s*[Cc]orridors"
+        ],
+        "regions": [
+            {
+                "name": "invasion_label",
+                "bounds": {"x": [0.55, 0.80], "y": [0.30, 0.70]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "corridors_label",
+                "bounds": {"x": [0.55, 0.90], "y": [0.05, 0.40]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

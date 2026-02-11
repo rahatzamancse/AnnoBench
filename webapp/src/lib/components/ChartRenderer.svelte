@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { AlertTriangle, Loader2 } from 'lucide-svelte';
-	import { API_BASE } from '$lib/utils';
+	import { datasetApiBase } from '$lib/utils';
+	import { datasetsState } from '$lib/stores.svelte';
 
 	interface Props {
 		format: 'svg' | 'vegalite' | 'vega' | 'd3' | 'ggplot2';
@@ -15,9 +16,11 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
+	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
+
 	// Direct URL to the rendered image
 	const imageUrl = $derived(
-		`${API_BASE}/charts/${chartId}/render/${format}?width=${width}&height=${height}`
+		`${chartApiBase}/charts/${chartId}/render/${format}?width=${width}&height=${height}`
 	);
 
 	function handleLoad() {
@@ -32,16 +35,14 @@
 </script>
 
 <div class="chart-renderer relative rounded-lg overflow-hidden bg-[var(--color-midnight-700)] {className}">
-	{#if loading}
-		<div class="absolute inset-0 flex items-center justify-center z-10">
-			<div class="flex flex-col items-center gap-3 text-white/60">
-				<Loader2 class="h-8 w-8 animate-spin" />
-				<span class="text-sm">Rendering {format} chart...</span>
+	{#if !chartApiBase}
+		<div class="flex items-center justify-center h-[300px]">
+			<div class="flex flex-col items-center gap-3 text-white/60 max-w-md text-center px-4">
+				<AlertTriangle class="h-8 w-8 text-amber-400" />
+				<span class="text-sm">No dataset selected</span>
 			</div>
 		</div>
-	{/if}
-
-	{#if error}
+	{:else if error}
 		<div class="flex items-center justify-center h-[300px]">
 			<div class="flex flex-col items-center gap-3 text-white/60 max-w-md text-center px-4">
 				<AlertTriangle class="h-8 w-8 text-amber-400" />
@@ -49,11 +50,19 @@
 			</div>
 		</div>
 	{:else}
-		<div class="flex items-center justify-center p-4 bg-white rounded-lg min-h-[300px]">
+		{#if loading}
+			<div class="absolute inset-0 flex items-center justify-center z-10">
+				<div class="flex flex-col items-center gap-3 text-white/60">
+					<Loader2 class="h-8 w-8 animate-spin" />
+					<span class="text-sm">Rendering {format} chart...</span>
+				</div>
+			</div>
+		{/if}
+		<div class="flex items-center justify-center p-4 bg-[var(--color-midnight-700)] rounded-lg min-h-[300px]">
 			<img
 				src={imageUrl}
 				alt="{format} Chart - {chartId}"
-				class="max-w-full max-h-[500px] object-contain"
+				class="max-w-full max-h-[500px] object-contain bg-white rounded"
 				class:opacity-0={loading}
 				onload={handleLoad}
 				onerror={handleError}

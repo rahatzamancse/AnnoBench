@@ -1,0 +1,54 @@
+{
+    "task_id": "t01_annotate_state_labels",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add US state name labels and trend line to the deaths of despair vs religious attendance scatter plot",
+    "prompt": "Look at this scatter plot showing US states' deaths of despair per 100,000 people (1986-88) versus religious-service attendance (lower to higher on x-axis, 15-35 on y-axis). Add the following annotations: (1) Add state name labels next to each data point. The key states to label are: 'California' (upper left, ~33), 'Arizona' (upper center, ~34), 'Florida' (upper right of center, ~32), 'Oregon' (left, ~29), 'Colorado' (center-left, ~29), 'Pennsylvania' (center, ~26), 'Michigan' (center, ~25.5), 'Massachusetts' (left, ~25), 'Kentucky' (center, ~24), 'New York' (center-left, ~23.5), 'Louisiana' (center, ~23), 'Oklahoma' (center, ~23), 'Georgia' (right, ~25), 'Tennessee' (right, ~24), 'Connecticut' (center-left, ~21), 'Minnesota' (center, ~20), 'Mississippi' (center-right, ~20), 'North Dakota' (far right, ~20), (2) Add a dashed red downward-sloping trend line through the data points. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "reference_line"],
+        "count": {"text": 18, "reference_line": 1},
+        "text_patterns": [
+            "[Cc]alifornia",
+            "[Aa]rizona",
+            "[Ff]lorida",
+            "[Oo]regon",
+            "[Cc]olorado",
+            "[Pp]ennsylvania",
+            "[Mm]ichigan",
+            "[Mm]assachusetts",
+            "[Kk]entucky",
+            "[Nn]ew\\s*[Yy]ork",
+            "[Ll]ouisiana",
+            "[Oo]klahoma",
+            "[Gg]eorgia",
+            "[Tt]ennessee",
+            "[Cc]onnecticut",
+            "[Mm]innesota",
+            "[Mm]ississippi",
+            "[Nn]orth\\s*[Dd]akota"
+        ],
+        "regions": [
+            {
+                "name": "state_labels",
+                "bounds": {"x": [0.0, 1.0], "y": [0.0, 1.0]},
+                "tolerance": 0.20
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

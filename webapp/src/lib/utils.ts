@@ -78,6 +78,14 @@ export function lightbox(node: HTMLImageElement) {
 // In development, connect directly to backend; in production, use nginx proxy
 export const API_BASE = import.meta.env.DEV ? 'http://localhost:8000' : '/api';
 
+/**
+ * Build the API base URL for a dataset's charts/tasks endpoints.
+ * Returns e.g. "http://localhost:8000/datasets/my-dataset"
+ */
+export function datasetApiBase(datasetId: string): string {
+	return `${API_BASE}/datasets/${encodeURIComponent(datasetId)}`;
+}
+
 export async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
 	const response = await fetch(`${API_BASE}${endpoint}`, {
 		...options,
@@ -107,6 +115,14 @@ export function getTaskTypeColor(taskType: string): string {
 		default:
 			return 'var(--color-aurora-cyan)';
 	}
+}
+
+/**
+ * Natural sort comparator — sorts strings with embedded numbers in human order.
+ * e.g. "chart-2" < "chart-10" instead of lexicographic "chart-10" < "chart-2".
+ */
+export function naturalCompare(a: string, b: string): number {
+	return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
 
 export function getDifficultyColor(difficulty: string): string {

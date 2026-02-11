@@ -1,0 +1,127 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 620,
+  "height": 340,
+  "background": "white",
+  "padding": { "left": 70, "right": 25, "top": 70, "bottom": 55 },
+  "data": {
+    "values": [
+      { "year": 2006, "income": 58746 },
+      { "year": 2007, "income": 59200 },
+      { "year": 2008, "income": 57300 },
+      { "year": 2009, "income": 56700 },
+      { "year": 2010, "income": 55500 },
+      { "year": 2011, "income": 54850 },
+      { "year": 2012, "income": 54569 },
+      { "year": 2013, "income": 54700 },
+      { "year": 2014, "income": 56300 },
+      { "year": 2015, "income": 58200 },
+      { "year": 2016, "income": 60200 },
+      { "year": 2017, "income": 61372 }
+    ]
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "sans-serif",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "fill": "#2b2b2b"
+      },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": { "value": -42 },
+        "text": { "value": "Middle-Class Income (Median Household Income)" }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "fill": "#6b6b6b"
+      },
+      "encoding": {
+        "x": { "value": 0 },
+        "y": { "value": -16 },
+        "text": { "value": "(Obama era shaded)" }
+      }
+    },
+    {
+      "mark": {
+        "type": "line",
+        "stroke": "#2f6f8f",
+        "strokeWidth": 3,
+        "strokeCap": "round",
+        "strokeJoin": "round"
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "quantitative",
+          "scale": { "zero": false, "nice": false },
+          "axis": {
+            "title": null,
+            "values": [2006, 2012, 2017],
+            "tickSize": 0,
+            "domain": false,
+            "labelPadding": 10,
+            "labelColor": "#6b6b6b",
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "grid": false
+          }
+        },
+        "y": {
+          "field": "income",
+          "type": "quantitative",
+          "scale": { "domain": [40000, 62000], "zero": false, "nice": false },
+          "axis": {
+            "title": null,
+            "values": [40000, 50000, 60000],
+            "grid": true,
+            "gridColor": "#e6e6e6",
+            "gridWidth": 1,
+            "tickSize": 0,
+            "domain": false,
+            "labelPadding": 8,
+            "labelColor": "#6b6b6b",
+            "labelFont": "sans-serif",
+            "labelFontSize": 12,
+            "format": "~s"
+          }
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "fill": "#2f6f8f",
+        "stroke": "white",
+        "strokeWidth": 2,
+        "size": 90
+      },
+      "encoding": {
+        "x": { "field": "year", "type": "quantitative" },
+        "y": { "field": "income", "type": "quantitative" }
+      }
+    }
+  ],
+  "config": {
+    "view": { "stroke": "transparent" },
+    "axis": {
+      "labelFont": "sans-serif",
+      "titleFont": "sans-serif",
+      "domainColor": "#cccccc",
+      "tickColor": "#cccccc",
+      "titleColor": "#6b6b6b"
+    }
+  }
+}
+

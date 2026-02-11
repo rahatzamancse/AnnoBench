@@ -1,0 +1,50 @@
+{
+    "task_id": "t01_annotate_douban_views",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add line labels and pandemic highlight to the Douban film views chart",
+    "prompt": "Look at this multi-line chart showing the share of total views on Douban (seasonally adjusted, %) from 2011 to 2022 with three colored lines (light blue, red, grey). Add the following annotations: (1) Label the light blue line as 'Anglo films' near its start around 55% in 2011, (2) Label the red line as 'Mainland Chinese' near its peak around 58% in 2021, (3) Label the grey line as 'Other origin' near the bottom around 15-20%, (4) Add a shaded grey region for the 'Pandemic' period covering approximately 2020-2021 when significant shifts occurred. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text", "highlight"],
+        "count": {"text": 4, "highlight": 1},
+        "text_patterns": [
+            "[Aa]nglo\\s*[Ff]ilms",
+            "[Mm]ainland\\s*[Cc]hinese",
+            "[Oo]ther\\s*[Oo]rigin",
+            "[Pp]andemic"
+        ],
+        "regions": [
+            {
+                "name": "anglo_label",
+                "bounds": {"x": [0.0, 0.25], "y": [0.05, 0.30]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "chinese_label",
+                "bounds": {"x": [0.70, 1.0], "y": [0.0, 0.25]},
+                "tolerance": 0.15
+            },
+            {
+                "name": "pandemic_region",
+                "bounds": {"x": [0.70, 0.90], "y": [0.0, 1.0]},
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}

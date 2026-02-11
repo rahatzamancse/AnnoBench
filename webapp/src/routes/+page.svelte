@@ -1,29 +1,35 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock } from 'lucide-svelte';
-	import { chartsState, loadCharts, runsState, loadRunsList, loadRun } from '$lib/stores.svelte';
-	import { API_BASE } from '$lib/utils';
+	import { chartsState, datasetsState, runsState, loadRunsList, loadRun } from '$lib/stores.svelte';
+	import { datasetApiBase } from '$lib/utils';
 
 	let totalTasks = $state(0);
 	let annotationTasks = $state(0);
 	let qaTasks = $state(0);
 
-	onMount(async () => {
-		await loadCharts();
-		await loadRunsList();
+	onMount(() => {
+		loadRunsList();
+	});
 
-		// Load task counts
-		try {
-			const response = await fetch(`${API_BASE}/tasks`);
-			if (response.ok) {
-				const tasks = await response.json();
-				totalTasks = tasks.length;
-				annotationTasks = tasks.filter((t: { task_type: string }) => t.task_type === 'annotation').length;
-				qaTasks = totalTasks - annotationTasks;
+	// Load/reload task counts when dataset changes
+	$effect(() => {
+		const datasetId = datasetsState.selectedDatasetId;
+		if (!datasetId) return;
+
+		(async () => {
+			try {
+				const response = await fetch(`${datasetApiBase(datasetId)}/tasks`);
+				if (response.ok) {
+					const tasks = await response.json();
+					totalTasks = tasks.length;
+					annotationTasks = tasks.filter((t: { task_type: string }) => t.task_type === 'annotation').length;
+					qaTasks = totalTasks - annotationTasks;
+				}
+			} catch (e) {
+				console.error('Failed to load tasks:', e);
 			}
-		} catch (e) {
-			console.error('Failed to load tasks:', e);
-		}
+		})();
 	});
 
 	function formatTimestamp(timestamp: string): string {

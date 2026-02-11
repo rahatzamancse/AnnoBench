@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import {
 		ArrowLeft,
@@ -17,12 +16,13 @@
 		EyeOff,
 		Play
 	} from 'lucide-svelte';
-	import { API_BASE, getDifficultyColor, lightbox } from '$lib/utils';
-	import type { TaskInfo } from '$lib/stores.svelte';
+	import { datasetApiBase, getDifficultyColor, lightbox } from '$lib/utils';
+	import { datasetsState, type TaskInfo } from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
 
 	let chartId = $derived(page.params.chart_id);
+	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 	let chartData = $state<{
 		chart_id: string;
 		metadata: Record<string, unknown>;
@@ -42,18 +42,22 @@
 		return renderableFormats.includes(format as RenderableFormat);
 	}
 
-	onMount(async () => {
-		await loadChartData();
+	// Load chart data when chartApiBase changes (dataset selection or page mount)
+	$effect(() => {
+		if (chartApiBase) {
+			loadChartData();
+		}
 	});
 
 	async function loadChartData() {
+		if (!chartApiBase) return;
 		loading = true;
 		error = null;
 
 		try {
 			const [chartResponse, tasksResponse] = await Promise.all([
-				fetch(`${API_BASE}/charts/${chartId}`),
-				fetch(`${API_BASE}/charts/${chartId}/tasks`)
+				fetch(`${chartApiBase}/charts/${chartId}`),
+				fetch(`${chartApiBase}/charts/${chartId}/tasks`)
 			]);
 
 			if (!chartResponse.ok) throw new Error('Failed to load chart');
@@ -139,15 +143,15 @@
 			<div class="hidden sm:block shrink-0">
 				<div class="w-48 h-32 rounded-lg overflow-hidden bg-[var(--color-midnight-700)]">
 					<img
-						src="{API_BASE}/charts/{chartId}/file/thumbnail.png"
+						src="{chartApiBase}/charts/{chartId}/file/thumbnail.png"
 						alt={chartId}
-						class="w-full h-full object-contain"
+						class="w-full h-full object-contain bg-white rounded"
 						use:lightbox
 						onerror={(e) => {
 							const img = e.target as HTMLImageElement;
 							if (!img.dataset.fallback) {
 								img.dataset.fallback = '1';
-								img.src = `${API_BASE}/charts/${chartId}/file/render.png`;
+								img.src = `${chartApiBase}/charts/${chartId}/file/render.png`;
 							}
 						}}
 					/>
@@ -210,9 +214,9 @@
 				<div class="glass overflow-hidden rounded-xl">
 					<div class="bg-[var(--color-midnight-700)] p-4">
 						<img
-							src="{API_BASE}/charts/{chartId}/file/render.png"
+							src="{chartApiBase}/charts/{chartId}/file/render.png"
 							alt={chartId}
-							class="mx-auto max-h-[500px] object-contain"
+							class="mx-auto max-h-[500px] object-contain bg-white rounded"
 							use:lightbox
 						/>
 					</div>

@@ -1,0 +1,42 @@
+{
+    "task_id": "t01_annotate_mask_studies",
+    "task_type": "annotation",
+    "difficulty": "hard",
+    "description": "Add study description callouts and axis label to the mask studies forest plot",
+    "prompt": "Look at this forest plot showing risk ratios of mask-wearing guidance across multiple studies, with confidence intervals displayed as grey bars and point estimates as dots/squares. Add the following annotations: (1) Add a callout box near MacIntyre 2009 saying 'Australian households with a child with flu-like illness were asked to wear masks. Just 38% did', (2) Add a callout box near Suess 2012 saying 'American university students divided into mask v non-mask groups based on halls of residence', (3) Add a callout box near Aiello 2012 saying '245 households in Beijing with a flu-positive family member randomised into mask or control groups', (4) Add a callout box near Alfelali 2020 saying 'Recruited 7,600 Muslim haj pilgrims over three seasons. Only 25% of people in the mask group wore one', (5) Add a callout box near Abaluck 2022 saying 'The only big study of mask mandates during the pandemic, conducted across 600 villages in Bangladesh', (6) Add an x-axis label 'Risk ratio of mask-wearing group compared with control, log scale'. Return the annotated image.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": ["text"],
+        "count": {"text": 6},
+        "text_patterns": [
+            "[Aa]ustralian\\s*[Hh]ouseholds",
+            "[Aa]merican\\s*[Uu]niversity",
+            "245\\s*[Hh]ouseholds",
+            "[Mm]uslim\\s*[Hh]aj\\s*[Pp]ilgrims",
+            "600\\s*[Vv]illages\\s*in\\s*[Bb]angladesh",
+            "[Rr]isk\\s*[Rr]atio"
+        ],
+        "regions": [
+            {
+                "name": "callout_area",
+                "bounds": {"x": [0.25, 0.75], "y": [0.10, 0.90]},
+                "tolerance": 0.20
+            }
+        ]
+    },
+    "evaluation_method": "annotation_cv",
+    "evaluation_params": {
+        "require_all_types": false,
+        "position_tolerance": 0.2,
+        "partial_credit": true,
+        "min_contour_area": 50,
+        "weights": {
+            "presence": 0.30,
+            "accuracy": 0.30,
+            "relevance": 0.20,
+            "clarity": 0.10,
+            "preservation": 0.10
+        }
+    },
+    "points": 50
+}
