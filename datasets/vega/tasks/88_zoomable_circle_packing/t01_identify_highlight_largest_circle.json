@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_largest_circle",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the largest child circle in the packing visualization",
+  "prompt": "The circle packing visualization shows a hierarchy with nested circles. The largest visible child circle occupies the upper-left portion of the main circle. Highlight this dominant subcircle and add a label noting it represents the largest category in the hierarchy.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(largest|dominant|biggest|category)"],
+    "regions": [
+      {
+        "name": "largest_child",
+        "bounds": {"x": [0.1, 0.55], "y": [0.05, 0.5]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 15
+}

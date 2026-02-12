@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_most_efficient",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the most fuel-efficient car in the scatter plot",
+  "prompt": "In the Horsepower vs Miles per Gallon scatter plot, the most fuel-efficient point sits near the top-left with approximately 45+ MPG and around 50-70 horsepower. This appears to be a Japanese car (orange dot). Circle this point and add a label noting it as the most fuel-efficient vehicle.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(most.*efficient|highest.*mpg|best.*fuel)"],
+    "regions": [
+      {
+        "name": "most_efficient_point",
+        "bounds": {"x": [0.1, 0.35], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

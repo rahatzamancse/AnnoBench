@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_mode",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the tallest column in the wheat plot indicating the mode",
+  "prompt": "Highlight the tallest stack of circles near x = 0.0, which represents the most frequent value in the normal distribution sample. Add a text label 'Mode ≈ 0'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["[Mm]ode|0\\.0"],
+    "regions": [
+      {
+        "name": "mode_column",
+        "bounds": {"x": [0.45, 0.55], "y": [0.0, 0.5]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 15
+}

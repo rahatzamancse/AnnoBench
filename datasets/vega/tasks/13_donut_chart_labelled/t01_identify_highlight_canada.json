@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_canada",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight Canada as the dominant segment",
+  "prompt": "Annotate the country with the largest share in this donut chart.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["[Cc]anada|30%"],
+    "regions": [
+      {
+        "name": "canada_slice",
+        "bounds": {"x": [0.55, 1.0], "y": [0.3, 0.7]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

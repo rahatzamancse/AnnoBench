@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_dot_plot_types",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the density dot plot and histogram dot plot side by side",
+  "prompt": "Add text annotations to both panels comparing the two approaches: label the left panel 'Density Dot Plot: dots placed at true values' and the right panel 'Histogram Dot Plot: dots aligned to bin centers'. Draw enclosures around the tallest stacks in each plot and note any differences in shape.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["[Dd]ensity|true values", "[Hh]istogram|bin centers"],
+    "regions": [
+      {
+        "name": "density_plot_peak",
+        "bounds": {"x": [0.1, 0.4], "y": [0.0, 0.8]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "histogram_plot_peak",
+        "bounds": {"x": [0.6, 0.85], "y": [0.0, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

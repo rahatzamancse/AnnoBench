@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_peak_delay",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the most common arrival delay range",
+  "prompt": "In the Arrival Delay histogram at the top, the tallest bar appears around -5 to 5 minutes, indicating most flights arrive roughly on time. Highlight this peak bar and label it as the modal delay range.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(most.*common|modal|peak|on.*time)"],
+    "regions": [
+      {
+        "name": "peak_delay_bar",
+        "bounds": {"x": [0.2, 0.35], "y": [0.0, 0.18]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

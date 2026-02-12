@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_reference_baseline",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add a reference line at the baseline value to contextualize the random variation",
+  "prompt": "Add a horizontal reference line at the value of 5 (the baseline signal value) and label it 'Expected baseline = 5'. Note in a text annotation that the variation in bar heights is due to random noise, not a real underlying trend, illustrating how HOPs help viewers understand uncertainty.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text"],
+    "count": {"reference_line": 1, "text": 1},
+    "text_patterns": ["[Bb]aseline|5", "[Rr]andom|[Nn]oise|[Uu]ncertainty"],
+    "regions": [
+      {
+        "name": "baseline_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.45, 0.55]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 25
+}

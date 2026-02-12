@@ -1,0 +1,21 @@
+{
+  "task_id": "t04_reference_wages_threshold",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Add a horizontal reference line at the average wage level",
+  "prompt": "The wages line (red) stays relatively flat for most of the chart's range, hovering around 10-15 shillings until it rises sharply after 1800. Draw a horizontal reference line at approximately 10 shillings and label it 'Typical pre-1800 wage level'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text"],
+    "count": {"reference_line": 1, "text": 1},
+    "text_patterns": ["(?i)(typical|average|pre.?1800|wage)"],
+    "regions": [
+      {
+        "name": "wage_reference_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.75, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

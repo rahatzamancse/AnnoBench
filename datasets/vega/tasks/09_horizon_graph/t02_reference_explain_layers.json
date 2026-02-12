@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_explain_layers",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add annotations explaining how the horizon graph layers encode values",
+  "prompt": "Add an explanatory annotation to the horizon graph. Draw a reference line at the fold boundary (where the lighter band meets the darker band) and add text explaining that the darker overlay indicates values above the midpoint (approximately 45), while the lighter band shows values below it. Point to a high-value region (e.g., near x=4) and a low-value region (e.g., near x=15) as examples.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text", "arrow"],
+    "count": {"reference_line": 1, "text": 2, "arrow": 2},
+    "text_patterns": ["[Dd]arker|[Hh]igh", "[Ll]ighter|[Ll]ow"],
+    "regions": [
+      {
+        "name": "high_value_region",
+        "bounds": {"x": [0.12, 0.22], "y": [0.0, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "low_value_region",
+        "bounds": {"x": [0.7, 0.8], "y": [0.0, 0.7]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

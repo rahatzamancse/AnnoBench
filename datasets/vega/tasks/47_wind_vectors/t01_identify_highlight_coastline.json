@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_coastline",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Trace the outline of Great Britain visible from wind vector patterns",
+  "prompt": "Annotate the most recognizable landmass revealed by the wind patterns in this vector field.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["Great Britain|Britain|UK|United Kingdom"],
+    "regions": [
+      {
+        "name": "great_britain_outline",
+        "bounds": {"x": [0.25, 0.55], "y": [0.05, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

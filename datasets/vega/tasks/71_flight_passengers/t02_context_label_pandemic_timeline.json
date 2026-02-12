@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_context_label_pandemic_timeline",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Add pandemic timeline annotations with key events",
+  "prompt": "This chart tracks monthly passenger changes at SeaTac airport from Oct 2019 to Apr 2020. Annotate the following events along the timeline: (1) Jan 2020: first COVID-19 case confirmed in Washington State (near SeaTac) — the line was still near 0% change, (2) Feb 2020: the sharp decline begins as the first U.S. outbreak occurs in Kirkland, WA, (3) Mar-Apr 2020: national lockdowns cause a near-total collapse in air travel. Add a shaded region from Feb to Apr 2020 indicating the pandemic impact zone, and add a reference line at 0% change.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "reference_line"],
+    "count": {"text": 3, "highlight": 1, "reference_line": 1},
+    "text_patterns": ["(?i)(first.*case|washington|jan)", "(?i)(kirkland|outbreak|feb)", "(?i)(lockdown|collapse|mar|apr)"],
+    "regions": [
+      {
+        "name": "first_case",
+        "bounds": {"x": [0.4, 0.55], "y": [0.05, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "pandemic_zone",
+        "bounds": {"x": [0.55, 1.0], "y": [0.2, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

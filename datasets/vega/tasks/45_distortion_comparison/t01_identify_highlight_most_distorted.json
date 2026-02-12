@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_most_distorted",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Highlight the country with the greatest area distortion between projections",
+  "prompt": "Annotate the country that appears most distorted between the two map projections shown.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["arrow", "text"],
+    "count": {"arrow": 1, "text": 1},
+    "text_patterns": ["distort|greatest.*difference|largest.*discrepancy"],
+    "regions": [
+      {
+        "name": "most_distorted_country",
+        "bounds": {"x": [0.2, 0.8], "y": [0.5, 0.95]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_max",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the longest bar in the nested bar chart",
+  "prompt": "Highlight the longest bar in the chart. The top group's sub-category 'b' has a value of about 6.8, making it the longest bar. Mark it with a distinctive highlight.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["6\\.8", "[Mm]ax|[Ll]ongest"],
+    "regions": [
+      {
+        "name": "top_group_bar_b",
+        "bounds": {"x": [0.0, 1.0], "y": [0.1, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_categories",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the performance of category B versus category C",
+  "prompt": "Compare categories B and C across all four positions. Category B has generally higher values (0.7, 0.2, 1.1, 0.8) compared to category C (0.6, 0.1, 0.2, 0.7). Add annotations highlighting this difference — for example, bracket each group and show their totals or averages.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["B", "C"],
+    "regions": [
+      {
+        "name": "category_B_group",
+        "bounds": {"x": [0.0, 1.0], "y": [0.33, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "category_C_group",
+        "bounds": {"x": [0.0, 1.0], "y": [0.65, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

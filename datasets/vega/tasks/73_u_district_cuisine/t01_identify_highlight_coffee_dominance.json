@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_coffee_dominance",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight coffee as the most prevalent cuisine category",
+  "prompt": "In the ridgeline plot of Seattle's University District cuisine, coffee has the tallest and widest density peaks, showing it is ubiquitous along the entire avenue. Highlight the coffee row at the top and add a label noting its dominance.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(coffee|most.*prevalent|dominant|ubiquitous)"],
+    "regions": [
+      {
+        "name": "coffee_row",
+        "bounds": {"x": [0.0, 0.85], "y": [0.05, 0.15]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

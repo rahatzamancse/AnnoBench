@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_max_wheat",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the period with the highest wheat price",
+  "prompt": "In Playfair's wheat and wages chart, identify the peak wheat price, which appears around 1800-1820 reaching above 80 shillings. Circle or highlight the tallest bar and add a label indicating the approximate peak price.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(peak|highest|max).*wheat|8[0-9]"],
+    "regions": [
+      {
+        "name": "peak_wheat_area",
+        "bounds": {"x": [0.85, 1.0], "y": [0.05, 0.35]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

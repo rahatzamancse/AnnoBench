@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_largest_group",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the group with the most points in the beeswarm plot",
+  "prompt": "Annotate the most populated group in this beeswarm plot.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["largest|most|group [12]|~?\\d+ (dots|points|nodes)"],
+    "regions": [
+      {
+        "name": "largest_group",
+        "bounds": {"x": [0.08, 0.25], "y": [0.0, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

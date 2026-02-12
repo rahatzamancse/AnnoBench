@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_summarize_negative_trend",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add a trend arrow showing the negative correlation between horsepower and fuel efficiency",
+  "prompt": "Draw a diagonal arrow from the upper-left area (low HP, high MPG) to the lower-right area (high HP, low MPG) to indicate the negative correlation between Horsepower and Miles per Gallon. Add text near the arrow saying 'More power = less efficiency'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["arrow", "text"],
+    "count": {"arrow": 1, "text": 1},
+    "text_patterns": ["[Pp]ower|[Ee]fficiency|[Nn]egative|correlation"],
+    "regions": [
+      {
+        "name": "trend_start",
+        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "trend_end",
+        "bounds": {"x": [0.65, 1.0], "y": [0.65, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

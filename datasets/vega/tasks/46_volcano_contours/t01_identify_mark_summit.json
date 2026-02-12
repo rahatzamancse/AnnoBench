@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_mark_summit",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Mark the summit (highest point) of Maungawhau volcano",
+  "prompt": "Annotate the highest point of the volcano in this contour plot.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["[Ss]ummit|[Pp]eak|196"],
+    "regions": [
+      {
+        "name": "summit_area",
+        "bounds": {"x": [0.15, 0.45], "y": [0.15, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

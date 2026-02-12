@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_context_label_transition",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the visual transition from blue to red stripes",
+  "prompt": "The warming stripes show a clear visual transition from predominantly blue (cooler than average) in the early decades to predominantly red (warmer than average) in recent decades. Add a vertical marker or bracket around the approximate transition zone where the stripes shift from mostly blue to mostly red (roughly the 1970s-1980s), and label it as the period when global warming became clearly evident in the temperature record.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 1, "reference_line": 1},
+    "text_patterns": ["(?i)(transition|shift|warming.*evident|blue.*to.*red)"],
+    "regions": [
+      {
+        "name": "transition_zone",
+        "bounds": {"x": [0.55, 0.75], "y": [0.15, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

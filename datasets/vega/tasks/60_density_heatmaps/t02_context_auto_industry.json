@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_auto_industry",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Add context about the 1970s-80s auto industry differences between regions",
+  "prompt": "Add contextual annotations explaining the regional auto industry differences visible in these density heatmaps: (1) Japanese cars cluster at higher MPG values (~25-35) reflecting the fuel-efficient compact cars that dominated Japanese exports after the 1973 oil crisis, (2) US cars show a broader, lower MPG distribution (~10-25) reflecting the prevalence of larger vehicles and V8 engines, (3) European cars show an intermediate pattern. Add a text label near each panel with these observations.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 3},
+    "text_patterns": ["Japan.*fuel.*efficient|compact|oil crisis", "US.*larger|V8|broad", "Europe.*intermediate|between"],
+    "regions": [
+      {
+        "name": "japan_panel",
+        "bounds": {"x": [0.3, 0.55], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "usa_panel",
+        "bounds": {"x": [0.6, 0.85], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "europe_panel",
+        "bounds": {"x": [0.05, 0.3], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 45
+}

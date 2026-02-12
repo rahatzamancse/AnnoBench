@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_two_packages",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the relative sizes of the 'animate' and 'vis' top-level packages",
+  "prompt": "Compare the 'animate' package (orange region, center-left) and the 'vis' package (blue region, center-right) in this Flare treemap. Draw enclosures around each and add text labels noting which occupies more area, indicating a larger total code size.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 2, "text": 2},
+    "text_patterns": ["animate", "vis"],
+    "regions": [
+      {
+        "name": "animate_package",
+        "bounds": {"x": [0.2, 0.55], "y": [0.0, 0.55]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "vis_package",
+        "bounds": {"x": [0.55, 0.85], "y": [0.0, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

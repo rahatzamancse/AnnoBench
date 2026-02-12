@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_species_separation",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare which variable pairs best separate the three penguin species",
+  "prompt": "The 4x4 scatter plot matrix shows relationships among Beak Length, Beak Depth, Flipper Length, and Body Mass for three penguin species (Adelie in blue, Chinstrap in orange, Gentoo in pink). Some panels show clear species separation while others show overlap. Identify the panel with the best species separation (Beak Depth vs Flipper Length or similar) and the panel with the most overlap. Circle or enclose both panels and add text explaining which measurement pair is most useful for distinguishing species.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["(?i)(best.*separat|distinguish|clear)", "(?i)(overlap|mixed|poor)"],
+    "regions": [
+      {
+        "name": "best_separation_panel",
+        "bounds": {"x": [0.0, 0.5], "y": [0.25, 0.75]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "most_overlap_panel",
+        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.5]},
+        "tolerance": 0.25
+      }
+    ]
+  },
+  "points": 30
+}

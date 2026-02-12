@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_longest_life",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the president with the longest lifespan",
+  "prompt": "The timeline shows the lifespans and presidencies of the first five U.S. presidents. Adams and Jefferson both died on the same day (July 4, 1826) and lived the longest. Highlight whichever president's lifespan bar extends furthest and add a text note about their remarkable longevity.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(adams|jefferson|longest|longevity|1826)"],
+    "regions": [
+      {
+        "name": "longest_lived_president",
+        "bounds": {"x": [0.0, 0.8], "y": [0.15, 0.55]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 15
+}

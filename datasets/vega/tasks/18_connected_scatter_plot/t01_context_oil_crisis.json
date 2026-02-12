@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_context_oil_crisis",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Label the 1970s oil crisis and its impact on gas prices and driving",
+  "prompt": "Between 1973 and 1980, gas prices spiked dramatically from about $2.00 to over $3.25 (inflation-adjusted), driven by the 1973 Arab Oil Embargo and 1979 Iranian Revolution. Miles driven also stalled during this period. Add a text annotation near the 1973-1980 loop at the top-left of the chart labeling it '1970s Oil Crises' with an arrow pointing to the 1980 peak.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["[Oo]il [Cc]ris", "1970"],
+    "regions": [
+      {
+        "name": "oil_crisis_peak",
+        "bounds": {"x": [0.3, 0.5], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

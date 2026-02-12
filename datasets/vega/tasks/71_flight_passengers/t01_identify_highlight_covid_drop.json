@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_covid_drop",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the dramatic COVID-19 traffic drop",
+  "prompt": "The chart shows Seattle-Tacoma airport passenger traffic change from prior year. There is a catastrophic drop starting February 2020, reaching approximately -94% by April 2020. Highlight the April 2020 data point and add a label noting the COVID-19 pandemic impact.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(covid|pandemic|lockdown|-9[0-9]%)"],
+    "regions": [
+      {
+        "name": "covid_drop_point",
+        "bounds": {"x": [0.8, 1.0], "y": [0.7, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_identify_tail_deviations",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Identify and annotate tail deviations from the theoretical distributions",
+  "prompt": "In the Normal Q-Q plot (right panel), circle the few outlier points at the extreme tails (near quantile -3 and +2.5) where the empirical data deviates from the theoretical normal. Add text annotations: 'Light left tail' near the bottom-left outlier and 'Heavy right tail' near the top-right outliers. In the Uniform Q-Q plot (left panel), circle the flat regions at both ends of the S-curve that show the data is more concentrated than a uniform distribution.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 4, "text": 2},
+    "text_patterns": ["[Tt]ail|[Ll]eft", "[Tt]ail|[Rr]ight"],
+    "regions": [
+      {
+        "name": "normal_lower_tail",
+        "bounds": {"x": [0.52, 0.65], "y": [0.75, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "normal_upper_tail",
+        "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.25]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 40
+}

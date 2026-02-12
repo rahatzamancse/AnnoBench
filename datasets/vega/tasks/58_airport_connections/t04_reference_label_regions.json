@@ -1,0 +1,21 @@
+{
+  "task_id": "t04_reference_label_regions",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Label notable airports in the sparse Mountain/Plains region",
+  "prompt": "Notice the large gap with few airports in the Mountain and Plains states (center of the map). Add a text note explaining this sparse coverage region, and label the key connecting airports that serve this area: Denver (DEN) and Salt Lake City (SLC). Draw arrows pointing to each.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["DEN|Denver", "SLC|Salt Lake|sparse|gap"],
+    "regions": [
+      {
+        "name": "sparse_region",
+        "bounds": {"x": [0.2, 0.45], "y": [0.2, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

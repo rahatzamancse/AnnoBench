@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_error_bar_widths",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare varieties with wide vs narrow confidence intervals",
+  "prompt": "Some barley varieties show very wide 95% confidence intervals (indicating high variability across sites), while others have narrow intervals (more consistent). Compare the variety with the widest error bars against the one with the narrowest. Add text annotations explaining what the different widths mean for reliability of yield estimates.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Ww]ide|[Vv]ariab|[Ii]nconsistent", "[Nn]arrow|[Cc]onsistent|[Rr]eliable"],
+    "regions": [
+      {
+        "name": "wide_error_bar_variety",
+        "bounds": {"x": [0.1, 0.9], "y": [0.0, 0.5]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "narrow_error_bar_variety",
+        "bounds": {"x": [0.3, 0.7], "y": [0.5, 1.0]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "t03_context_nazi_gdr_decline",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate population trends during Nazi rule and GDR periods with historical context",
+  "prompt": "The chart shades two historical periods: Nazi Rule (1933-1945, gray) and GDR/East Germany (1948-1989, pink). During Nazi rule, population grew rapidly from ~16,000 to ~29,000 — likely due to industrialization and Berlin's expansion. During the GDR period, population peaked around 29,881 in 1964 then steadily declined to ~22,000 by 1989 as people fled to the West. Add annotations for: (1) the rapid growth during Nazi era with a note about wartime Berlin area expansion, (2) the population peak around 1964, and (3) the steady decline under the GDR with a note about emigration to West Germany.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "highlight"],
+    "count": {"text": 3, "arrow": 2, "highlight": 1},
+    "text_patterns": ["(?i)(nazi|industriali|berlin|expansion)", "(?i)(peak|29.?881|1964)", "(?i)(decline|emigrat|fled|west)"],
+    "regions": [
+      {
+        "name": "nazi_growth",
+        "bounds": {"x": [0.3, 0.5], "y": [0.25, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "gdr_peak",
+        "bounds": {"x": [0.5, 0.65], "y": [0.15, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "gdr_decline",
+        "bounds": {"x": [0.6, 0.8], "y": [0.2, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

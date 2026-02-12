@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_highest_yield",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the barley variety with the highest average yield",
+  "prompt": "Annotate the barley variety with the best performance in this error bar chart.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["[Tt]rebi", "[Hh]ighest|[Tt]op"],
+    "regions": [
+      {
+        "name": "trebi_point",
+        "bounds": {"x": [0.4, 0.65], "y": [0.0, 0.12]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

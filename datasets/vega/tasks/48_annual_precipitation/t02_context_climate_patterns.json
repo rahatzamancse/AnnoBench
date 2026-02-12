@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_climate_patterns",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate major global climate patterns visible in the 2016 precipitation data",
+  "prompt": "Add contextual annotations to this 2016 global precipitation map explaining the major climate patterns visible: (1) Label the dark purple equatorial band as the ITCZ with >2500mm annual rainfall, (2) Point out the Sahara Desert region in North Africa as a notably dry area with <500mm, (3) Note the high precipitation zone over Southeast Asia and the western Pacific related to monsoon patterns. Use text labels with arrows for each annotation.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 3},
+    "text_patterns": ["ITCZ|equator|2500", "Sahara|dry|desert", "monsoon|Southeast Asia|Pacific"],
+    "regions": [
+      {
+        "name": "itcz_region",
+        "bounds": {"x": [0.1, 0.9], "y": [0.35, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "sahara_region",
+        "bounds": {"x": [0.35, 0.55], "y": [0.25, 0.4]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "southeast_asia",
+        "bounds": {"x": [0.65, 0.85], "y": [0.3, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

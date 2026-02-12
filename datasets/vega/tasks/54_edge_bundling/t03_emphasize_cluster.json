@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_emphasize_cluster",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Highlight the tightly coupled 'vis.data' cluster showing heavy internal dependencies",
+  "prompt": "In this Flare edge bundling diagram, identify a cluster of nodes that are heavily interconnected — such as the 'data' package nodes (DataSprite, NodeSprite, EdgeSprite, DataList, Data) in the lower-left region. Draw an enclosure around these nodes and add text noting they form a tightly coupled module with many mutual dependencies. Also draw an arrow pointing to the dense bundle of edges connecting them.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text", "arrow"],
+    "count": {"enclosure": 1, "text": 1, "arrow": 1},
+    "text_patterns": ["tight.*coupl|mutual.*depend|interconnect|data.*package"],
+    "regions": [
+      {
+        "name": "data_cluster",
+        "bounds": {"x": [0.0, 0.2], "y": [0.4, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 40
+}

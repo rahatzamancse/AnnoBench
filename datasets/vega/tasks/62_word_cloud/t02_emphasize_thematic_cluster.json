@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_emphasize_thematic_cluster",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Highlight words related to the 'interaction' theme visible in the word cloud",
+  "prompt": "Several large words in this Vega research word cloud relate to interactive visualization: 'INTERACTION', 'INTERACTIVE', 'SELECTIONS', 'EVENT', 'REACTIVE'. Draw enclosures or highlights around these words and add a text note labeling them as part of the 'Interactive Visualization' research theme, which is a core focus of the Vega project.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 3, "text": 1},
+    "text_patterns": ["[Ii]nteractive.*[Vv]isualization|interaction.*theme|core.*focus"],
+    "regions": [
+      {
+        "name": "interaction_words",
+        "bounds": {"x": [0.4, 0.85], "y": [0.15, 0.55]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

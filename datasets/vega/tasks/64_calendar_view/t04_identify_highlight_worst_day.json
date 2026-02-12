@@ -1,0 +1,21 @@
+{
+  "task_id": "t04_identify_highlight_worst_day",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the single darkest cell representing the worst daily drop",
+  "prompt": "Annotate the single worst trading day visible in this calendar view.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["worst.*day|largest.*drop|biggest.*decline"],
+    "regions": [
+      {
+        "name": "worst_day",
+        "bounds": {"x": [0.55, 0.85], "y": [0.55, 0.62]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

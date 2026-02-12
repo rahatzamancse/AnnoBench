@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_small_vs_large",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the five small equal-value countries against the larger segments",
+  "prompt": "Five countries (United States, France, Germany, Italy, UK) each have a value of 1, together making up about 15% of the total. Meanwhile, the top three countries (Canada=10, Argentina=8, India=7) account for about 76%. Enclose the cluster of five tiny slices at the top of the donut and label them 'Small nations: ~15% combined'. Then add a contrasting label near the large segments saying 'Top 3: ~76%'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 2},
+    "text_patterns": ["15%|[Ss]mall", "76%|[Tt]op 3"],
+    "regions": [
+      {
+        "name": "small_slices_cluster",
+        "bounds": {"x": [0.35, 0.85], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "large_slices_area",
+        "bounds": {"x": [0.0, 0.7], "y": [0.3, 0.9]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

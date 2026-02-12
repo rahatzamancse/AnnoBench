@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_reference_overall_mean",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Add a vertical reference line at the grand mean yield",
+  "prompt": "Add a vertical reference line at the approximate overall mean barley yield across all varieties (around 33-34). Label it 'Grand Mean'. This helps identify which varieties are above vs below average.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text"],
+    "count": {"reference_line": 1, "text": 1},
+    "text_patterns": ["[Mm]ean|[Aa]verage", "3[3-4]"],
+    "regions": [
+      {
+        "name": "mean_line",
+        "bounds": {"x": [0.4, 0.55], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

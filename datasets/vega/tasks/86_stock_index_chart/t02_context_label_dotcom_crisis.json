@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_context_label_dotcom_crisis",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the dot-com bust and 2008 financial crisis effects on stocks",
+  "prompt": "The stock chart spans from 2000 to 2010. In the early years (2000-2003), several stocks show significant losses following the dot-com bust — particularly MSFT which fell to around -60%. Then around 2008-2009, most stocks dip again during the financial crisis. Add a vertical shaded region or markers for each event period and label them. Note which stocks were most affected in each downturn.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "reference_line"],
+    "count": {"text": 2, "highlight": 2, "reference_line": 1},
+    "text_patterns": ["(?i)(dot.?com|bust|2000.?2003)", "(?i)(financial.*crisis|2008|recession)"],
+    "regions": [
+      {
+        "name": "dotcom_bust",
+        "bounds": {"x": [0.0, 0.3], "y": [0.3, 0.9]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "financial_crisis",
+        "bounds": {"x": [0.6, 0.8], "y": [0.2, 0.7]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

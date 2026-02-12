@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_depth_levels",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add reference lines marking the depth levels of the tree hierarchy",
+  "prompt": "Add vertical reference lines to mark each depth level of this Flare package hierarchy tree. Label the root level (depth 0: 'flare'), the package level (depth 1: analytics, animate, data, etc.), the class level (depth 2), and the leaf level (depth 3). Use dashed vertical lines and text labels for each level.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text"],
+    "count": {"reference_line": 4, "text": 4},
+    "text_patterns": ["[Rr]oot|[Dd]epth 0", "[Pp]ackage|[Dd]epth 1", "[Cc]lass|[Dd]epth 2", "[Ll]eaf|[Dd]epth 3"],
+    "regions": [
+      {
+        "name": "root_level",
+        "bounds": {"x": [0.0, 0.1], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "leaf_level",
+        "bounds": {"x": [0.85, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 30
+}

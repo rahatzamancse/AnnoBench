@@ -1,0 +1,21 @@
+{
+  "task_id": "t04_reference_national_average",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add a reference annotation for the national average unemployment rate in 2009",
+  "prompt": "Add a text annotation near the legend stating that the national average unemployment rate in 2009 was approximately 9.3%. Note in the annotation that counties shaded in the two darkest blue bins (above ~8.6%) are above the national average, while lighter counties are below it.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 1},
+    "text_patterns": ["9\\.3%|[Nn]ational\\s*[Aa]verage"],
+    "regions": [
+      {
+        "name": "legend_area",
+        "bounds": {"x": [0.75, 1.0], "y": [0.5, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

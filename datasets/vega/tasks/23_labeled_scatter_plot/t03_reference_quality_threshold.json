@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_reference_quality_threshold",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add reference lines marking the threshold for 'great' films on both rating scales",
+  "prompt": "Add a vertical reference line at Rotten Tomatoes Rating = 75 and a horizontal reference line at IMDB Rating = 7.0. Label the upper-right quadrant formed by these lines as 'Critically Acclaimed' with an arrow pointing into that region.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text", "arrow"],
+    "count": {"reference_line": 2, "text": 1, "arrow": 1},
+    "text_patterns": ["[Cc]ritically\\s*[Aa]cclaimed"],
+    "regions": [
+      {
+        "name": "acclaimed_quadrant",
+        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

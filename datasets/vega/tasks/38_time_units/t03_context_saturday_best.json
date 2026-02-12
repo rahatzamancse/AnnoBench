@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_context_saturday_best",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add contextual annotation about Saturday being the best day to fly",
+  "prompt": "Highlight the Saturday bar (the shortest, ~4 min average delay) and add a text annotation saying 'Best day to fly: Saturday has 3x less delay than Friday'. Draw an arrow comparing Saturday and Friday bars. Note that this data is from January-March 2001, a period with significant winter weather delays.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text", "arrow"],
+    "count": {"highlight": 1, "text": 1, "arrow": 1},
+    "text_patterns": ["[Ss]aturday|[Bb]est day|3x"],
+    "regions": [
+      {
+        "name": "saturday_bar",
+        "bounds": {"x": [0.88, 1.0], "y": [0.3, 1.0]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 30
+}

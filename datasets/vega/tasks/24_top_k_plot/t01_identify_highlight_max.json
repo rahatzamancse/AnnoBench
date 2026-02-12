@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_max",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the director with the highest average worldwide gross",
+  "prompt": "Highlight David Yates' bar, which leads the chart at approximately $1 billion in average worldwide gross. Add a text annotation near his bar with the approximate dollar value.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["\\$.*[Bb]illion|\\$1,?0"],
+    "regions": [
+      {
+        "name": "david_yates_bar",
+        "bounds": {"x": [0.15, 1.0], "y": [0.0, 0.1]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 15
+}

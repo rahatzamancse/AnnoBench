@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_extreme_sizes",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the largest and smallest bubbles to show the data range",
+  "prompt": "Compare the largest and smallest bubbles in this packed bubble chart. The largest are D and L (amount: 0.91 each) and the smallest are G and O (amount: 0.19 each). Draw arrows pointing to one of the largest and one of the smallest, and add text labels showing their values. Add a note about the roughly 4.8x size ratio between the extremes.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 2},
+    "text_patterns": ["0\\.91|largest", "0\\.19|smallest", "4\\.?8|ratio|range"],
+    "regions": [
+      {
+        "name": "largest_bubble",
+        "bounds": {"x": [0.35, 0.6], "y": [0.3, 0.6]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "smallest_bubble",
+        "bounds": {"x": [0.35, 0.55], "y": [0.55, 0.8]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

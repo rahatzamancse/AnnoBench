@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_identify_highlight_agreement",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Highlight the dense cluster where IMDB and RT ratings agree",
+  "prompt": "Annotate the area where both rating sources show the strongest agreement.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["[Aa]greement|[Cc]onsensus"],
+    "regions": [
+      {
+        "name": "agreement_zone",
+        "bounds": {"x": [0.35, 0.85], "y": [0.1, 0.45]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

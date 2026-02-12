@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_compare_groups",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the three nested groups by their average bar lengths",
+  "prompt": "Annotate how the three groups in this nested bar chart compare to each other overall.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 3},
+    "text_patterns": ["5\\.7|5\\.\\d", "4\\.4", "4\\.8|4\\.9"],
+    "regions": [
+      {
+        "name": "group_0_area",
+        "bounds": {"x": [0.5, 1.0], "y": [0.0, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "group_1_area",
+        "bounds": {"x": [0.3, 0.8], "y": [0.4, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "group_2_area",
+        "bounds": {"x": [0.3, 0.8], "y": [0.65, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

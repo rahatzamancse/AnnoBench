@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_dominant_word",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the most prominent word in the cloud",
+  "prompt": "Annotate the dominant theme visible in this word cloud.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["VEGA|most.*frequent|dominant"],
+    "regions": [
+      {
+        "name": "vega_word",
+        "bounds": {"x": [0.15, 0.4], "y": [0.4, 0.65]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 10
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_usa_cluster",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the USA car density cluster which dominates the higher horsepower range",
+  "prompt": "Circle the USA (blue) density cluster that spans roughly 100-200 HP and 10-25 MPG, noting it is the largest and most spread-out group in the chart.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["USA|[Aa]merican|[Ll]argest"],
+    "regions": [
+      {
+        "name": "usa_cluster",
+        "bounds": {"x": [0.2, 0.9], "y": [0.3, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

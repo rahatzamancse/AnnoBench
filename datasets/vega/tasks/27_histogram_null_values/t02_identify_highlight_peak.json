@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_identify_highlight_peak",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Highlight the peak bin and annotate the distribution shape",
+  "prompt": "Highlight the tallest bar in the IMDB Rating histogram (the bin around rating 7, with nearly 1000 films). Add a text annotation saying 'Most common rating: 7' and draw an arrow from the text to the peak bar. Also add a reference line at the peak count value.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text", "arrow", "reference_line"],
+    "count": {"highlight": 1, "text": 1, "arrow": 1, "reference_line": 1},
+    "text_patterns": ["[Mm]ost common|rating.*7|peak"],
+    "regions": [
+      {
+        "name": "peak_bin",
+        "bounds": {"x": [0.55, 0.72], "y": [0.0, 0.2]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 30
+}

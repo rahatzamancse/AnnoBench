@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_density_gradient",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the density gradient from center to edges",
+  "prompt": "The binned plot shows a clear density gradient — dark blue at center fading to light yellow/green at the edges. Draw an arrow from the center (densest) outward toward one of the sparse corners, and add text describing how the density decreases radially. Also mark the approximate boundary where bins transition from the dense core (blue/teal) to sparse periphery (yellow/green).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "enclosure"],
+    "count": {"text": 2, "arrow": 1, "enclosure": 1},
+    "text_patterns": ["(?i)(gradient|decrease|radial)", "(?i)(dense.*core|sparse.*peripher)"],
+    "regions": [
+      {
+        "name": "dense_core",
+        "bounds": {"x": [0.2, 0.7], "y": [0.2, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "sparse_edge",
+        "bounds": {"x": [0.0, 0.2], "y": [0.0, 0.3]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

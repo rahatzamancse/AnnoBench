@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_mode",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the tallest bin (mode) of the histogram",
+  "prompt": "Highlight the tallest bar in the histogram, which is the bin centered near 0.0 with a count of approximately 115. Add a text label above it saying 'Mode'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["[Mm]ode|115|[Pp]eak"],
+    "regions": [
+      {
+        "name": "mode_bin",
+        "bounds": {"x": [0.45, 0.6], "y": [0.0, 0.3]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 15
+}

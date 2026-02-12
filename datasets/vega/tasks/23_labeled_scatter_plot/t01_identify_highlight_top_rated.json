@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_top_rated",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the highest-rated film in the top-right corner of the scatter plot",
+  "prompt": "Circle the film 'The Godfather' in the top-right area of the scatter plot (near RT Rating ~100, IMDB Rating ~9.0) and add a text label saying 'Highest Rated'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["[Hh]ighest\\s*[Rr]ated"],
+    "regions": [
+      {
+        "name": "godfather_point",
+        "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.15]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 15
+}

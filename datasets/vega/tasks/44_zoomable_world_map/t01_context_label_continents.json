@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_context_label_continents",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the continents on the world map",
+  "prompt": "Add text labels for each of the seven continents on this world map. Place each label approximately at the center of the respective landmass.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 7},
+    "text_patterns": ["Africa", "Europe", "Asia", "North America", "South America", "Australia|Oceania", "Antarctica"],
+    "regions": [
+      {
+        "name": "africa_label",
+        "bounds": {"x": [0.4, 0.6], "y": [0.35, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "north_america_label",
+        "bounds": {"x": [0.05, 0.3], "y": [0.1, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

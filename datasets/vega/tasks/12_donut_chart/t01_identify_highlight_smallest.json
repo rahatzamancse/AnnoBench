@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_smallest",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the smallest slice in the donut chart",
+  "prompt": "Identify and highlight the smallest segment in the donut chart. The peach/orange-tinted slice (id 4, value 3) is the thinnest arc. Mark it with an arrow pointing to it.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["arrow", "text"],
+    "count": {"arrow": 1, "text": 1},
+    "text_patterns": ["3|[Ss]mallest|7\\.9%"],
+    "regions": [
+      {
+        "name": "smallest_slice",
+        "bounds": {"x": [0.3, 0.6], "y": [0.7, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

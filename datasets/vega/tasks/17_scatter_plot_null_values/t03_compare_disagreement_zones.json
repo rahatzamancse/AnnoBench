@@ -1,0 +1,26 @@
+{
+  "task_id": "t03_compare_disagreement_zones",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate regions where critics and audiences disagree strongly",
+  "prompt": "Some movies have high IMDB ratings but low Rotten Tomatoes scores (upper-left region), meaning audiences liked them more than critics. Others have high RT scores but low IMDB ratings (lower-right), meaning critics liked them but audiences did not. Mark both disagreement zones with enclosures. Label the upper-left zone 'Audience favorites, critics panned' and the lower-right zone 'Critics favorites, audience panned'. Add arrows from each label to its zone.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text", "arrow"],
+    "count": {"enclosure": 2, "text": 2, "arrow": 2},
+    "text_patterns": ["[Aa]udience.*fav|[Cc]ritics.*pan", "[Cc]ritics.*fav|[Aa]udience.*pan"],
+    "regions": [
+      {
+        "name": "audience_favorites_zone",
+        "bounds": {"x": [0.0, 0.3], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "critics_favorites_zone",
+        "bounds": {"x": [0.65, 1.0], "y": [0.65, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

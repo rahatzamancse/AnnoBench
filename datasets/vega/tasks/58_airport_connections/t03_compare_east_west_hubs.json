@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_compare_east_west_hubs",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the density of airport hubs between East and West coasts",
+  "prompt": "Annotate the difference in airport hub density between the eastern and western halves of the country.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text"],
+    "count": {"reference_line": 1, "text": 2},
+    "text_patterns": ["[Ee]ast|ATL|ORD|denser|more.*hubs", "[Ww]est|DEN|LAX|spread|fewer"],
+    "regions": [
+      {
+        "name": "dividing_line",
+        "bounds": {"x": [0.4, 0.5], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 30
+}

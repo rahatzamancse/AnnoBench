@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_emphasize_high_hp_cluster",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Highlight the cluster of high-horsepower vehicles",
+  "prompt": "A group of cars with Horsepower above 150 clusters in the lower-right area with MPG mostly under 20. These likely represent muscle cars or large-engine vehicles. Enclose this cluster and add a label such as 'High-performance / low-efficiency vehicles'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["[Hh]igh.*[Pp]erformance|[Mm]uscle|[Ll]ow.*efficienc"],
+    "regions": [
+      {
+        "name": "high_hp_cluster",
+        "bounds": {"x": [0.55, 0.95], "y": [0.6, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

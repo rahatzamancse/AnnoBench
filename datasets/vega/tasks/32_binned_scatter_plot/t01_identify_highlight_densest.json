@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_densest",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the densest bin in the scatter plot",
+  "prompt": "Highlight the largest circle in the binned scatter plot, located around 75-100 Horsepower and 20-25 Miles per Gallon, which represents the highest concentration of cars. Add a label with the approximate count.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["\\d+|[Dd]ensest|[Mm]ost\\s*common"],
+    "regions": [
+      {
+        "name": "densest_bin",
+        "bounds": {"x": [0.2, 0.5], "y": [0.4, 0.7]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

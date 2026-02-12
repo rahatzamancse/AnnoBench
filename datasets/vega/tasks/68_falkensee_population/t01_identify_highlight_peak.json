@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_peak",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the all-time peak population point",
+  "prompt": "The population of Falkensee reaches its highest recorded value of 41,777 in 2014 at the right end of the chart. Mark this point and add a label showing the peak population value.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 1, "highlight": 1},
+    "text_patterns": ["(?i)(41.?777|peak|highest|maximum)"],
+    "regions": [
+      {
+        "name": "peak_population",
+        "bounds": {"x": [0.85, 1.0], "y": [0.1, 0.35]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

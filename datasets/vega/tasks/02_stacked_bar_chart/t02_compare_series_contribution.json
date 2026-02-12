@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_series_contribution",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the two series across categories where one dominates the other",
+  "prompt": "Compare the two color series in the stacked bar chart. Find and annotate a category where the blue series (c=0) is substantially larger than the orange series (c=1), and one where the opposite is true. For instance, at category 8 blue dominates (68 vs 16), while at category 3 orange dominates (87 vs 19). Add arrows pointing to each and label them.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["arrow", "text"],
+    "count": {"arrow": 2, "text": 2},
+    "text_patterns": ["blue.*domin|c=0.*larger", "orange.*domin|c=1.*larger"],
+    "regions": [
+      {
+        "name": "category_8_area",
+        "bounds": {"x": [0.8, 0.92], "y": [0.3, 0.9]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "category_3_area",
+        "bounds": {"x": [0.27, 0.38], "y": [0.2, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

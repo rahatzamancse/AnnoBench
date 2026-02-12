@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_reference_average_total",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Add a reference line at the average total across all stacked bars",
+  "prompt": "Add a horizontal reference line showing the average total height of the stacked bars. Label it with the approximate average value.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["reference_line", "text"],
+    "count": {"reference_line": 1, "text": 1},
+    "text_patterns": ["[Aa]vg|[Aa]verage", "\\d+"],
+    "regions": [
+      {
+        "name": "average_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.3, 0.5]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

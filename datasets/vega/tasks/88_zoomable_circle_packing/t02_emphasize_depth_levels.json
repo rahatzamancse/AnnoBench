@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_emphasize_depth_levels",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the hierarchy depth levels visible in the circle packing",
+  "prompt": "The circle packing shows multiple levels of hierarchy: the outermost dark purple circle is level 1, the medium-sized circles inside are level 2, and the smallest circles nested within are level 3+. Add text labels pointing to examples at each visible depth level (at least 3 levels), noting the hierarchical structure. Use arrows to point from labels to representative circles at each level.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 3},
+    "text_patterns": ["(?i)(level.*1|root|outer)", "(?i)(level.*2|child|mid)", "(?i)(level.*3|leaf|inner|small)"],
+    "regions": [
+      {
+        "name": "level_1",
+        "bounds": {"x": [0.0, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.3
+      },
+      {
+        "name": "level_2",
+        "bounds": {"x": [0.1, 0.6], "y": [0.05, 0.55]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "level_3",
+        "bounds": {"x": [0.15, 0.4], "y": [0.1, 0.4]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_gentoo",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the Gentoo penguin species as having the highest body mass",
+  "prompt": "Highlight the Gentoo box plot, which shows the highest body mass distribution with a median around 5,000g. Add a text label saying 'Heaviest species'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["[Hh]eaviest|[Ll]argest|[Gg]entoo"],
+    "regions": [
+      {
+        "name": "gentoo_box",
+        "bounds": {"x": [0.4, 1.0], "y": [0.65, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "t03_context_appalachia_delta",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate persistent poverty regions visible in the unemployment data",
+  "prompt": "Identify and annotate three regions of persistently high unemployment that reflect structural poverty rather than just the 2009 recession: (1) The Appalachian region stretching from West Virginia through eastern Kentucky — draw an enclosure and label 'Appalachia: structural poverty', (2) The Mississippi Delta region in western Mississippi/eastern Arkansas — label 'Mississippi Delta', (3) Native American reservations in South Dakota and Arizona (visible as dark patches) — label 'Reservation counties'. These patterns predate the Great Recession and reflect long-term economic disadvantage.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 3, "text": 3},
+    "text_patterns": ["[Aa]ppalachia|structural", "[Dd]elta|[Mm]ississippi", "[Rr]eservation|[Nn]ative"],
+    "regions": [
+      {
+        "name": "appalachia",
+        "bounds": {"x": [0.6, 0.8], "y": [0.25, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "mississippi_delta",
+        "bounds": {"x": [0.5, 0.65], "y": [0.4, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "reservation_counties",
+        "bounds": {"x": [0.15, 0.35], "y": [0.15, 0.4]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 50
+}

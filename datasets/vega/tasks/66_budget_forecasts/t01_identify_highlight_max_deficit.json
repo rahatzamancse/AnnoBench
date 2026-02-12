@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_max_deficit",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the year with the deepest budget deficit",
+  "prompt": "The chart shows U.S. budget forecasts versus actual outcomes from 1982 to 2018. The actual budget line (bold blue) reaches its lowest point around 2009-2010, dipping to approximately -$1.5 trillion. Add a text label near that lowest point indicating 'Peak Deficit: ~$1.5T (2010)' and draw an arrow pointing to the trough of the bold line.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)peak.*deficit", "(?i)1\\.5.*T", "(?i)2010"],
+    "regions": [
+      {
+        "name": "deficit_trough_area",
+        "bounds": {"x": [0.6, 0.85], "y": [0.7, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

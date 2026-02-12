@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_context_label_unemployment_belt",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate geographic patterns in unemployment distribution",
+  "prompt": "The U.S. unemployment map reveals geographic patterns: high unemployment clusters appear in the rural South and Appalachia, parts of the Pacific Northwest, and some counties in California's Central Valley. Lower unemployment appears in the Great Plains and parts of the Mountain West. Add text labels identifying at least two of these regional patterns and draw arrows or enclosures around the relevant geographic areas.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure", "arrow"],
+    "count": {"text": 2, "enclosure": 2, "arrow": 1},
+    "text_patterns": ["(?i)(south|appalachia|rural|high)", "(?i)(plains|mountain|low.*unemploy)"],
+    "regions": [
+      {
+        "name": "high_unemployment_south",
+        "bounds": {"x": [0.3, 0.7], "y": [0.5, 0.9]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "low_unemployment_plains",
+        "bounds": {"x": [0.3, 0.55], "y": [0.15, 0.5]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

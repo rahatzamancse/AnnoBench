@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_curve_shape",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight where the loess curve deviates from a straight line",
+  "prompt": "Annotate where the loess curve's shape differs most noticeably from a simple straight-line fit.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 1},
+    "text_patterns": ["[Cc]urve|[Bb]end|[Ss]teep"],
+    "regions": [
+      {
+        "name": "curve_bend_area",
+        "bounds": {"x": [0.1, 0.35], "y": [0.5, 0.75]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}
