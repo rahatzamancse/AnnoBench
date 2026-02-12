@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_snow_events",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the rare snow events in Seattle's weather data",
+  "prompt": "This Seattle weather exploration (2012-2015) shows that snow (purple dots) is extremely rare in Seattle due to its mild Pacific maritime climate. The bar chart confirms snow has the fewest occurrences (~20 days out of ~1,460). Add a text annotation with an arrow pointing to the cluster of purple snow dots (appearing in January-February at low temperatures around 0-5°C), labeling it 'Rare Seattle snow: only ~20 days in 4 years'. Add another annotation near the bar chart's snow bar reinforcing how uncommon snow is compared to rain and sun.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Ss]now|[Rr]are|20.*days", "[Ss]now|[Uu]ncommon|[Ff]ewest"],
+    "regions": [
+      {
+        "name": "snow_cluster",
+        "bounds": {"x": [0.0, 0.15], "y": [0.45, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "snow_bar",
+        "bounds": {"x": [0.0, 0.15], "y": [0.82, 0.92]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_decline",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the magnitude of yield decline across sites",
+  "prompt": "This slope graph shows barley yields at six sites from 1931 to 1932. Agricultural yields vary significantly by location due to soil quality, weather, and farming practices. Annotate the chart to compare the declines: (1) Highlight the site with the steepest decline (Grand Rapids, dropping from ~35 to ~20 — the steepest downward slope) with an arrow and label stating 'Largest decline', (2) Highlight the site with the smallest decline (Waseca, relatively flat) with a text label 'Smallest decline', and (3) Add a text note summarizing that most sites saw yield decreases from 1931 to 1932, possibly due to weather conditions.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 1},
+    "text_patterns": ["(?i)(largest|steepest|biggest).*(decline|drop)", "(?i)(smallest|least|minimal).*(decline|drop)", "(?i)(most|majority|overall).*(decrease|decline|drop)"],
+    "regions": [
+      {
+        "name": "grand_rapids_decline",
+        "bounds": {"x": [0.3, 0.75], "y": [0.2, 0.75]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "waseca_minimal_decline",
+        "bounds": {"x": [0.3, 0.75], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

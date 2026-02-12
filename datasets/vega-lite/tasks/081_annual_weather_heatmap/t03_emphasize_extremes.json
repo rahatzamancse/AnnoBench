@@ -1,0 +1,26 @@
+{
+  "task_id": "t03_emphasize_extremes",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Highlight temperature extremes and the mild Pacific Northwest climate signature",
+  "prompt": "This Seattle temperature heatmap reveals the Pacific Northwest's characteristic mild climate. Add the following annotations: (1) Encircle or highlight the coldest cells (lightest colors, around December-January) and label them 'Coldest days ~6°C', (2) Encircle or highlight the hottest cells (darkest colors, around July-August) and label them 'Hottest days ~36°C', (3) Add a text annotation noting that Seattle rarely sees extreme cold (below freezing) even in winter, reflecting its maritime climate, and (4) Add a reference indicator showing the approximate color scale midpoint (~20°C) with a text label.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure", "arrow"],
+    "count": {"text": 3, "enclosure": 2, "arrow": 1},
+    "text_patterns": ["(?i)(cold|~?6|winter|low)", "(?i)(hot|~?36|summer|high)", "(?i)(mild|maritime|moderate|rarely)"],
+    "regions": [
+      {
+        "name": "coldest_region",
+        "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "hottest_region",
+        "bounds": {"x": [0.0, 1.0], "y": [0.45, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

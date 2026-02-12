@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_reference_balance",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add reference annotations about work-life balance",
+  "prompt": "This bar chart shows daily time allocation across activities. Add annotations: (1) Draw a vertical reference line at 20% and label it as a benchmark for balanced time allocation across 5 activities. (2) Highlight that Exercise and Eating each only get ~8% of the day by adding a text note near those short bars suggesting 'Below ideal allocation'. (3) Add a note near the TV bar (~17%) pointing out that screen time exceeds exercise time by 2:1.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(20%|benchmark|balanced)", "(?i)(below|ideal|insufficient)", "(?i)(screen|TV|exercise|2:1)"],
+    "regions": [
+      {
+        "name": "reference_line_20pct",
+        "bounds": {"x": [0.35, 0.55], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "short_bars_note",
+        "bounds": {"x": [0.1, 0.5], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "tv_vs_exercise",
+        "bounds": {"x": [0.2, 0.7], "y": [0.45, 0.7]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

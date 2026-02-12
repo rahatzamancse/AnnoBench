@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_reference_zero",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add a reference line at zero and annotate the distribution pattern",
+  "prompt": "This residuals plot shows movie rating deltas from the average across decades (1930-2010). Add annotations: (1) A horizontal reference line at Rating Delta = 0 (the average), labeled 'Average IMDB Rating', (2) A text note in the upper-right area observing that more recent films (2000s-2010s) show a denser cloud of both positive and negative residuals reflecting the explosion of movie production, (3) A text note in the upper-left area observing that older films (1930s-1950s) tend to skew positive, as only well-regarded classics survive in the database—a form of survivorship bias.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(average|zero|baseline)", "(?i)(recent|2000|denser|more\\s*films|production)", "(?i)(older|classic|1930|1950|survivor|bias|skew)"],
+    "regions": [
+      {
+        "name": "zero_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.3, 0.45]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "recent_cluster",
+        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "classic_cluster",
+        "bounds": {"x": [0.0, 0.3], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

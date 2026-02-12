@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_peak_hours",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the peak and off-peak flight departure time periods",
+  "prompt": "This focus+context histogram shows the distribution of flight departure times across a 24-hour day from a sample of 5,000 flights. The distribution reveals clear aviation industry patterns. Add text annotations with arrows marking the early morning lull (0:00-5:00, very few flights) and the peak departure window (7:00-9:00 and 13:00-14:00). Label the quiet period as 'Red-eye gap: minimal departures' and the peak as 'Peak departure hours'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Rr]ed.eye|[Ll]ull|[Mm]inimal|quiet|off.peak", "[Pp]eak|[Bb]usiest|[Hh]igh.*depart"],
+    "regions": [
+      {
+        "name": "early_morning_lull",
+        "bounds": {"x": [0.0, 0.2], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "peak_departure",
+        "bounds": {"x": [0.25, 0.6], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

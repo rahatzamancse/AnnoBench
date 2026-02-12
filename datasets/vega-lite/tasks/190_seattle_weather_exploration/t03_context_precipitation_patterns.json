@@ -1,0 +1,26 @@
+{
+  "task_id": "t03_context_precipitation_patterns",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate the relationship between temperature, precipitation, and weather types",
+  "prompt": "This comprehensive Seattle weather visualization encodes temperature (y-axis), time of year (x-axis), weather type (color), and precipitation amount (point size). Add annotations for three key insights: (1) An enclosure around the largest circles in the winter months (Nov-Feb), noting 'Heavy precipitation events concentrate in winter rainy season'; (2) A text annotation in the summer area pointing out that even when it rains in summer, precipitation amounts are small (small circles); (3) A reference line at 15°C on the y-axis labeled 'Comfortable threshold: above 15°C mostly sunny days'. This reflects Seattle's Mediterranean-like dry summer and wet winter climate pattern.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure", "reference_line"],
+    "count": {"text": 3, "enclosure": 1, "reference_line": 1},
+    "text_patterns": ["[Hh]eavy.*precip|[Ww]inter.*rain|[Cc]oncentrat", "[Ss]ummer.*small|[Ll]ight.*rain", "[Cc]omfort|15.*C|[Ss]unny"],
+    "regions": [
+      {
+        "name": "heavy_winter_precip",
+        "bounds": {"x": [0.0, 0.2], "y": [0.2, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "summer_light_rain",
+        "bounds": {"x": [0.4, 0.65], "y": [0.05, 0.35]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

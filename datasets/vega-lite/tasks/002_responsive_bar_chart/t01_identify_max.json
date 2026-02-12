@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_max",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the origin with the highest number of cars",
+  "prompt": "This bar chart shows car counts from the classic cars dataset grouped by country of origin (Europe, Japan, USA). Annotate the bar with the highest count by adding a text label above it showing its exact value and an arrow pointing to the top of that bar. The USA dominates the dataset, reflecting the heavy representation of American manufacturers in the original 1970s–80s automotive survey.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["\\b2[45]\\d\\b", "USA", "highest"],
+    "regions": [
+      {
+        "name": "usa_bar_top",
+        "bounds": {"x": [0.6, 1.0], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_gentoo_separation",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the clear separation of Gentoo from other species",
+  "prompt": "Add an annotation highlighting that the Gentoo penguin box plot is clearly separated from Adelie and Chinstrap with no overlap in their interquartile ranges. Draw a vertical reference line at approximately 4000g marking the separation boundary. Add a text label reading 'Clear species separation' and an arrow pointing to the gap between the Chinstrap and Gentoo distributions. Among Palmer Archipelago penguins, Gentoo's larger body mass is a reliable field identification marker.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "reference_line"],
+    "count": {"text": 1, "arrow": 1, "reference_line": 1},
+    "text_patterns": ["[Ss]eparation|[Gg]ap|Gentoo"],
+    "regions": [
+      {
+        "name": "separation_gap",
+        "bounds": {"x": [0.35, 0.6], "y": [0.35, 0.75]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

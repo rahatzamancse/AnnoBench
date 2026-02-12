@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_peak",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the most common IMDB rating bin in the histogram",
+  "prompt": "Annotate this histogram of IMDB movie ratings by adding a text label above the tallest bar (the 6.0–7.0 rating bin, which has roughly 1,000 movies) indicating it as the most common rating range. Draw an arrow from the label pointing down to the top of that bar.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(most common|peak|modal|highest)", "(?i)6"],
+    "regions": [
+      {
+        "name": "peak_bar_and_label",
+        "bounds": {"x": [0.45, 0.75], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

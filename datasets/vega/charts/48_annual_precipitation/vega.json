@@ -4,95 +4,52 @@
   "width": 600,
   "height": 300,
   "autosize": "fit-x",
+
   "signals": [
     {
-      "name": "projection",
-      "value": "naturalEarth1",
-      "bind": {
-        "input": "select",
-        "options": [
-          "azimuthalEqualArea",
-          "equalEarth",
-          "equirectangular",
-          "naturalEarth1",
-          "mollweide",
-          "orthographic"
-        ]
-      }
+      "name": "projection", "value": "naturalEarth1",
+      "bind": {"input": "select", "options": [
+        "azimuthalEqualArea", "equalEarth", "equirectangular",
+        "naturalEarth1", "mollweide", "orthographic"
+      ]}
     },
     {
-      "name": "scale",
-      "value": 110,
-      "bind": {
-        "input": "range",
-        "min": 50,
-        "max": 400,
-        "step": 5
-      }
+      "name": "scale", "value": 110,
+      "bind": {"input": "range", "min": 50, "max": 400, "step": 5}
     },
     {
-      "name": "rotate0",
-      "value": 0,
-      "bind": {
-        "input": "range",
-        "min": -180,
-        "max": 180,
-        "step": 1
-      }
+      "name": "rotate0", "value": 0,
+      "bind": {"input": "range", "min": -180, "max": 180, "step": 1}
     },
     {
-      "name": "rotate1",
-      "value": 0,
-      "bind": {
-        "input": "range",
-        "min": 0,
-        "max": 360,
-        "step": 1
-      }
+      "name": "rotate1", "value": 0,
+      "bind": {"input": "range", "min": 0, "max": 360, "step": 1}
     },
     {
-      "name": "rotate2",
-      "value": 0,
-      "bind": {
-        "input": "range",
-        "min": 0,
-        "max": 360,
-        "step": 1
-      }
+      "name": "rotate2", "value": 0,
+      "bind": {"input": "range", "min": 0, "max": 360, "step": 1}
     },
     {
-      "name": "opacity",
-      "value": 0.5,
-      "bind": {
-        "input": "range",
-        "min": 0,
-        "max": 1,
-        "step": 0.01
-      }
+      "name": "opacity", "value": 0.5,
+      "bind": {"input": "range", "min": 0, "max": 1, "step": 0.01}
     },
     {
-      "name": "levels",
-      "value": 6,
-      "bind": {
-        "input": "range",
-        "min": 2,
-        "max": 12,
-        "step": 1
-      }
+      "name": "levels", "value": 6,
+      "bind": {"input": "range", "min": 2, "max": 12, "step": 1}
     },
     {
-      "name": "stop",
-      "value": 3000
+      "name": "stop", "value": 3000
     },
     {
       "name": "step",
       "update": "stop / levels"
     }
   ],
+
   "data": [
     {
       "name": "precipitation",
-      "url": "../../data/annual-precip.json"
+      "url": "data/annual-precip.json"
     },
     {
       "name": "contours",
@@ -100,71 +57,46 @@
       "transform": [
         {
           "type": "isocontour",
-          "thresholds": {
-            "signal": "sequence(step, stop, step)"
-          }
+          "thresholds": {"signal": "sequence(step, stop, step)"}
         }
       ]
     },
     {
       "name": "world",
-      "url": "../../data/world-110m.json",
-      "format": {
-        "type": "topojson",
-        "feature": "countries"
-      }
+      "url": "data/world-110m.json",
+      "format": {"type": "topojson", "feature": "countries"}
     }
   ],
+
   "projections": [
     {
       "name": "projection",
-      "type": {
-        "signal": "projection"
-      },
-      "scale": {
-        "signal": "scale"
-      },
-      "rotate": {
-        "signal": "[rotate0, rotate1, rotate2]"
-      },
-      "translate": {
-        "signal": "[width/2, height/2]"
-      }
+      "type": {"signal": "projection"},
+      "scale": {"signal": "scale"},
+      "rotate": {"signal": "[rotate0, rotate1, rotate2]"},
+      "translate": {"signal": "[width/2, height/2]"}
     }
   ],
+
   "scales": [
     {
       "name": "color",
       "type": "quantize",
-      "domain": {
-        "signal": "[0, stop]"
-      },
-      "range": {
-        "scheme": "bluepurple",
-        "count": {
-          "signal": "levels"
-        }
-      }
+      "domain": {"signal": "[0, stop]"},
+      "range": {"scheme": "bluepurple", "count": {"signal": "levels"}}
     }
   ],
+
   "marks": [
     {
       "type": "shape",
       "clip": true,
-      "from": {
-        "data": "world"
-      },
+      "from": {"data": "world"},
       "encode": {
         "update": {
-          "strokeWidth": {
-            "value": 1
-          },
-          "stroke": {
-            "value": "#eee"
-          },
-          "fill": {
-            "value": "#ddd"
-          }
+          "strokeWidth": {"value": 1},
+          "stroke": {"value": "#eee"},
+          "fill": {"value": "#ddd"}
         }
       },
       "transform": [
@@ -177,18 +109,11 @@
     {
       "type": "shape",
       "clip": true,
-      "from": {
-        "data": "contours"
-      },
+      "from": { "data": "contours"},
       "encode": {
         "update": {
-          "fill": {
-            "scale": "color",
-            "field": "contour.value"
-          },
-          "fillOpacity": {
-            "signal": "opacity"
-          }
+          "fill": {"scale": "color", "field": "contour.value"},
+          "fillOpacity": {"signal": "opacity"}
         }
       },
       "transform": [
@@ -200,6 +125,7 @@
       ]
     }
   ],
+
   "legends": [
     {
       "title": "Annual Precipitation (mm)",
@@ -215,11 +141,8 @@
       "direction": "horizontal"
     }
   ],
+
   "config": {
-    "legend": {
-      "layout": {
-        "anchor": "middle"
-      }
-    }
+    "legend": {"layout": {"anchor": "middle"}}
   }
 }

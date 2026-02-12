@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_failures",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the failed builds in the bump chart",
+  "prompt": "This bump chart shows the results of 16 software builds, with each build's outcome plotted as PASSED, FAILED, or SKIPPED. In continuous integration pipelines, tracking build failures is critical for maintaining code quality. Annotate the chart by: (1) Adding a highlight or enclosure around the consecutive FAILED builds (builds 3 and 4) with a text label 'Consecutive failures — potential regression', and (2) Adding text labels next to each FAILED point (builds 3, 4, 8, 14) marking them with a 'FAIL' indicator.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 1, "text": 3},
+    "text_patterns": ["(?i)(consecutive|regression|fail)", "(?i)(fail|broken)"],
+    "regions": [
+      {
+        "name": "consecutive_failures",
+        "bounds": {"x": [0.12, 0.3], "y": [0.0, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -1,0 +1,36 @@
+{
+  "task_id": "t02_context_demographic",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate demographic generation cohorts on the population pyramid",
+  "prompt": "This horizontal bar chart shows the US population by age group in 2000. Add annotations to mark the major generational cohorts visible in the data: draw a bracket or highlight over the age groups 5–20 (Millennials / Gen Y, born 1980–1995), 25–40 (Generation X, born 1960–1975), and 55–75 (Baby Boomers, born 1925–1945 post-war). Add text labels naming each cohort. Also add a text note near the 85–90 groups pointing out the steep decline in the oldest demographics, reflecting lower life expectancy of the Silent Generation.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "enclosure"],
+    "count": {"text": 4, "highlight": 3},
+    "text_patterns": ["[Mm]illennial", "[Gg]en.?X|[Gg]eneration X", "[Bb]oom", "[Ss]ilent|decline|oldest"],
+    "regions": [
+      {
+        "name": "millennials_region",
+        "bounds": {"x": [0.0, 1.0], "y": [0.05, 0.25]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "genx_region",
+        "bounds": {"x": [0.0, 1.0], "y": [0.25, 0.45]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "boomers_region",
+        "bounds": {"x": [0.0, 1.0], "y": [0.5, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "oldest_decline",
+        "bounds": {"x": [0.0, 0.5], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

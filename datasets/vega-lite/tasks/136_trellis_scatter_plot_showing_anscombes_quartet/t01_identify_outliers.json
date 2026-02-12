@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_outliers",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify and label the key outlier points in Anscombe's Quartet",
+  "prompt": "Anscombe's Quartet is a famous dataset created by statistician Francis Anscombe in 1973 to demonstrate why visualizing data is essential. All four series share nearly identical summary statistics (mean, variance, correlation, regression line), yet look completely different. Add text labels with arrows pointing to: (1) the single outlier in Series III (the point with Y ~12.7 that dramatically deviates from the otherwise perfect linear relationship), and (2) the single extreme X-value outlier in Series IV (the point at X ~19, Y ~12.5 that single-handedly creates the correlation).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Ss]eries\\s*III|[Oo]utlier|12\\.7", "[Ss]eries\\s*IV|[Ee]xtreme|19"],
+    "regions": [
+      {
+        "name": "series_iii_outlier",
+        "bounds": {"x": [0.5, 0.75], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "series_iv_outlier",
+        "bounds": {"x": [0.95, 1.0], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

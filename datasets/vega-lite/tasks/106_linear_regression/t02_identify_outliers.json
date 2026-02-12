@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_identify_outliers",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Identify notable outlier regions in the movie ratings scatterplot",
+  "prompt": "Add annotations highlighting outlier regions in the movie ratings data. Enclose the region of high Rotten Tomatoes but low IMDB ratings (bottom-right, films critics loved but audiences didn't) and the region of low Rotten Tomatoes but high IMDB ratings (top-left, audience favorites that critics panned). Add text labels for each: 'Critics\\'s favorites' and 'Audience favorites'. These divergence zones often contain cult classics, niche genre films, or critically acclaimed art-house movies that don't appeal to mainstream audiences.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["[Cc]ritic|[Cc]ritically", "[Aa]udience|[Cc]ult"],
+    "regions": [
+      {
+        "name": "high_rt_low_imdb",
+        "bounds": {"x": [0.7, 1.0], "y": [0.6, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "low_rt_high_imdb",
+        "bounds": {"x": [0.0, 0.3], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

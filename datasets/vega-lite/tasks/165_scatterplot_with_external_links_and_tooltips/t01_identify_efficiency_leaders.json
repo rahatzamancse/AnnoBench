@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_efficiency_leaders",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Identify the most fuel-efficient cars and annotate the HP vs MPG tradeoff",
+  "prompt": "In this scatterplot of Horsepower vs Miles per Gallon colored by Origin, add the following annotations: (1) Draw a trend line showing the negative correlation between HP and MPG. (2) Encircle the cluster of Japanese cars (orange) in the high-MPG, low-HP region (upper-left) and label it 'Japanese efficiency leaders: Honda, Toyota, Datsun'. (3) Encircle the cluster of American cars (red) in the high-HP, low-MPG region (lower-right) and label it 'American muscle: Pontiac, Chevrolet, Ford'. (4) Note the few outliers — high-HP cars with decent MPG — as exceptional engineering achievements of the era.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure", "reference_line"],
+    "count": {"text": 3, "enclosure": 2, "reference_line": 1},
+    "text_patterns": ["(?i)(japan|honda|toyota|datsun|efficien)", "(?i)(american|muscle|pontiac|chevrolet|ford)", "(?i)(outlier|exceptional|trend)"],
+    "regions": [
+      {
+        "name": "japanese_cluster",
+        "bounds": {"x": [0.05, 0.35], "y": [0.0, 0.45]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "american_cluster",
+        "bounds": {"x": [0.5, 0.95], "y": [0.5, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_summarize_stability",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Summarize build stability with pass rate and annotate stable vs unstable periods",
+  "prompt": "This bump chart tracks 16 build results as PASSED, FAILED, or SKIPPED. Build stability metrics help teams decide when to ship software. Annotate the chart by: (1) Drawing a shaded highlight over the most stable period (builds 9-13 where most builds pass) labeled 'Stable period', (2) Drawing a shaded highlight over the most unstable period (builds 3-5 with failures and skips) labeled 'Unstable period', and (3) Adding a summary text annotation stating the overall pass rate (approximately 9 out of 16 builds passed, ~56%).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 2, "text": 3},
+    "text_patterns": ["(?i)(stable|reliable)", "(?i)(unstable|flaky)", "(?i)(pass.*rate|56%|9.*16|9.*out)"],
+    "regions": [
+      {
+        "name": "stable_period",
+        "bounds": {"x": [0.5, 0.85], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "unstable_period",
+        "bounds": {"x": [0.12, 0.35], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

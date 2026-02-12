@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_mpg_threshold",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Add a reference line at 30 MPG as the fuel efficiency threshold",
+  "prompt": "Add a horizontal reference line at 30 Miles per Gallon and label it 'CAFE standard threshold (~30 MPG)'. This represents an approximate target for the Corporate Average Fuel Economy standards introduced in the 1970s. Highlight the cars above this line and add a text label counting approximately how many cars exceed this threshold. Note that most cars above the line are Japanese or European in origin.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "highlight"],
+    "count": {"text": 2, "reference_line": 1, "highlight": 1},
+    "text_patterns": ["(?i)(cafe|fuel\\s*economy|30\\s*mpg)", "(?i)(japan|europe|above|exceed)"],
+    "regions": [
+      {
+        "name": "above_30mpg_region",
+        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "reference_line_area",
+        "bounds": {"x": [0.0, 1.0], "y": [0.25, 0.45]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

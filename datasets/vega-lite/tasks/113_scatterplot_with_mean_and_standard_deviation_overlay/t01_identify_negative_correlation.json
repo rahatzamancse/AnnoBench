@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_negative_correlation",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the negative correlation between horsepower and fuel efficiency",
+  "prompt": "Add an annotation highlighting the clear negative correlation between Horsepower and Miles per Gallon. Draw an arrow or trend indicator showing the downward direction from high MPG/low HP to low MPG/high HP. Add a text label reading 'Higher HP = Lower MPG'. The mean line (~23 MPG) with its standard deviation band shows where most cars cluster. During the 1970s-80s automotive era, this trade-off was a central design constraint as manufacturers balanced performance with fuel economy mandates.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["[Hh]igher\\s*HP|[Nn]egative|[Cc]orrelat|[Ll]ower\\s*MPG"],
+    "regions": [
+      {
+        "name": "trend_direction",
+        "bounds": {"x": [0.1, 0.8], "y": [0.1, 0.8]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 20
+}

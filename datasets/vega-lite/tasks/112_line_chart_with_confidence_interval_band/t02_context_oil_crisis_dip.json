@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_context_oil_crisis_dip",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the dip around 1972-1974 and the oil crisis context",
+  "prompt": "Add annotations highlighting the dip in fuel efficiency around 1972-1974, before the sharp improvement. Add a shaded highlight over the 1972-1974 region, a text label reading '1973 Oil Crisis' with an arrow pointing to the dip, and a reference line at the pre-crisis MPG level (~17 MPG). Also note that the confidence interval band widens toward 1980, suggesting greater variance in fuel efficiency as manufacturers introduced both fuel-efficient compacts and remaining larger vehicles during the transition period.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "highlight", "reference_line"],
+    "count": {"text": 2, "arrow": 1, "highlight": 1, "reference_line": 1},
+    "text_patterns": ["[Oo]il\\s*[Cc]risis|1973", "[Cc]onfidence|[Ww]iden|[Vv]ariance"],
+    "regions": [
+      {
+        "name": "oil_crisis_dip",
+        "bounds": {"x": [0.15, 0.4], "y": [0.45, 0.75]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "widening_ci_region",
+        "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_emphasize_gap",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Emphasize the largest gap between performance and target in the bullet chart",
+  "prompt": "On this bullet chart, the Order Size metric shows the most critical performance gap. Add an arrow spanning from the current measure (~320) to the target marker (~550) with a text label showing 'Gap: ~$230 (42% below target)'. Also add a highlight or enclosure around the Order Size row to draw attention to it as the area requiring immediate action. Finally, add a text note near the New Customers row noting it is also below target (~1650 vs 2100), making these two KPIs priority focus areas.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "highlight"],
+    "count": {"text": 2, "arrow": 1, "highlight": 1},
+    "text_patterns": ["[Gg]ap|230|42%|[Oo]rder", "[Cc]ustomer|[Pp]riority|[Bb]elow"],
+    "regions": [
+      {
+        "name": "order_size_gap",
+        "bounds": {"x": [0.3, 1.0], "y": [0.25, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "new_customers_note",
+        "bounds": {"x": [0.3, 1.0], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

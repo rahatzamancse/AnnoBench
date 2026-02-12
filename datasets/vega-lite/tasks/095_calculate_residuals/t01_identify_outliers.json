@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_outliers",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the most extreme positive and negative rating outliers",
+  "prompt": "This dot plot shows each movie's IMDB rating difference from the overall average, colored by that delta (blue = above average, orange = below). The most extreme outliers reach +3 (top, outstanding films) and around -5 (bottom, very poorly rated films). Add text annotations with arrows pointing to: (1) the cluster of highest positive outliers (Rating Delta ~+3, top of chart), labeling them 'Critically acclaimed outliers', and (2) the most extreme negative outlier(s) near -5, labeling them 'Worst-rated films'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(acclaimed|best|top|positive|outlier)", "(?i)(worst|lowest|negative|poor)"],
+    "regions": [
+      {
+        "name": "top_outliers",
+        "bounds": {"x": [0.3, 0.9], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "bottom_outliers",
+        "bounds": {"x": [0.1, 0.6], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

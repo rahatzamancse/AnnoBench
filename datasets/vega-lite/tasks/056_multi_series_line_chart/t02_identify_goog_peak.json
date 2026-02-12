@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_identify_goog_peak",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify Google's all-time high in the chart",
+  "prompt": "This multi-series line chart shows daily stock prices for five major tech companies from 2000 to 2010. Google (GOOG) dramatically outperformed all other stocks, reaching a peak price of approximately $700 around late 2007 before the financial crisis pullback. Annotate the chart by: (1) Adding an arrow pointing to GOOG's peak value (the highest point on the entire chart, approximately $700), and (2) Adding a text label 'GOOG all-time high ~$700' near the peak.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(goog|google).*(high|peak|700|max)"],
+    "regions": [
+      {
+        "name": "goog_peak",
+        "bounds": {"x": [0.55, 0.75], "y": [0.0, 0.12]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

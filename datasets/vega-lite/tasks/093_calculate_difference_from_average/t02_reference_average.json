@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_average",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the average line and explain the filtering threshold",
+  "prompt": "The chart shows a red vertical line representing the average IMDB rating across all movies (~6.7). Only movies rated more than 2.5 points above this average are shown. Add annotations: (1) Label the red reference line with 'Average IMDB Rating: ~6.7', (2) Add a text note explaining 'Only movies >2.5 above average shown (rating > ~9.2)', and (3) Add a highlight on the gap between the average line and the start of the bars to visually emphasize how far above average these classic films rate. These are among the most beloved films in cinema history.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "arrow"],
+    "count": {"text": 2, "highlight": 1, "arrow": 1},
+    "text_patterns": ["(?i)(average|~?6\\.?7|mean)", "(?i)(2\\.5|above|threshold|>\\s*9)"],
+    "regions": [
+      {
+        "name": "average_line",
+        "bounds": {"x": [0.55, 0.7], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "gap_area",
+        "bounds": {"x": [0.55, 0.85], "y": [0.2, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

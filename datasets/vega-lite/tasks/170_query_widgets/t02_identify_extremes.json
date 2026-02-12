@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the most fuel-efficient and most powerful highlighted cars",
+  "prompt": "In this interactive scatterplot of classic cars filtered by cylinder count and year, identify the highlighted car with the highest Miles_per_Gallon and the highlighted car with the highest Horsepower. Add text labels with arrows pointing to each of these data points, noting their approximate values.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Hh]ighest.*MPG|[Bb]est.*fuel|[Mm]ost.*efficien", "[Hh]ighest.*HP|[Mm]ost.*power"],
+    "regions": [
+      {
+        "name": "highest_mpg_point",
+        "bounds": {"x": [0.0, 0.4], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "highest_hp_point",
+        "bounds": {"x": [0.4, 0.9], "y": [0.3, 0.8]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 20
+}

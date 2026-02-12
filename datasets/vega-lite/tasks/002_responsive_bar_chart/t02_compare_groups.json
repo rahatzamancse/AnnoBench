@@ -1,0 +1,36 @@
+{
+  "task_id": "t02_compare_groups",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the three origin groups with value labels and a reference line",
+  "prompt": "This bar chart shows car counts by country of origin from the classic cars dataset. Add text labels on top of each bar showing their approximate values. Also draw a horizontal reference line at the average count across all three origins. Label the reference line 'Average'. This allows viewers to quickly see that European and Japanese cars are well below average while American cars pull the mean upward.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 4, "reference_line": 1},
+    "text_patterns": ["Europe", "Japan", "USA", "[Aa]verage"],
+    "regions": [
+      {
+        "name": "europe_bar_label",
+        "bounds": {"x": [0.05, 0.35], "y": [0.5, 0.85]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "japan_bar_label",
+        "bounds": {"x": [0.3, 0.6], "y": [0.5, 0.85]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "usa_bar_label",
+        "bounds": {"x": [0.6, 0.95], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "average_line",
+        "bounds": {"x": [0.05, 0.95], "y": [0.3, 0.7]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

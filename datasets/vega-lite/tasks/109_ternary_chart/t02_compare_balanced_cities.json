@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_compare_balanced_cities",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare cities with relatively balanced socioeconomic distributions",
+  "prompt": "Add annotations to highlight the cities with more balanced socioeconomic distributions. Enclose the cluster of cities near the center of the ternary chart (Crystalport, Azureon, Aurelian City) that have relatively even distributions across High, Medium, and Low levels. Add a text label noting 'Balanced distribution' and contrast this cluster with the extreme outliers by drawing a reference region around the central area of the triangle.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 1},
+    "text_patterns": ["[Bb]alanced|[Ee]ven|[Cc]entral", "Crystalport|Azureon|Aurelian"],
+    "regions": [
+      {
+        "name": "central_cluster",
+        "bounds": {"x": [0.3, 0.55], "y": [0.4, 0.65]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

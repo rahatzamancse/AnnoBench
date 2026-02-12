@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_performance_tiers",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate performance tiers across the horsepower distribution",
+  "prompt": "This heat lane chart shows the distribution of car horsepower from the classic cars dataset. Annotate three performance tiers: (1) Draw an enclosure around the 40–100 HP range and label it 'Economy Cars' — these include fuel-efficient compacts popular during the 1973 and 1979 oil crises. (2) Highlight the 100–160 HP range as 'Mid-Range' — family sedans and early sports cars. (3) Mark the sparse 180–240 HP range as 'Performance / Muscle Cars' — the tail of the distribution representing V8-powered vehicles from the waning muscle car era. Add text notes explaining how CAFE fuel economy standards pushed manufacturers toward lower horsepower in this period.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure", "highlight"],
+    "count": {"text": 4, "enclosure": 2, "highlight": 1},
+    "text_patterns": ["[Ee]conomy", "[Mm]id.?[Rr]ange", "[Pp]erformance|[Mm]uscle", "CAFE|fuel|oil crisis"],
+    "regions": [
+      {
+        "name": "economy_range",
+        "bounds": {"x": [0.1, 0.45], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "midrange",
+        "bounds": {"x": [0.4, 0.7], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "performance_tail",
+        "bounds": {"x": [0.7, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

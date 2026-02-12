@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_ratings",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add context about IMDB rating conventions and notable thresholds",
+  "prompt": "This density plot shows the distribution of IMDB movie ratings. Add contextual annotations: (1) Draw a vertical reference line at rating 7.0 and label it 'IMDB Top 250 threshold' to indicate the approximate minimum rating for highly-regarded films. (2) Add a text note near the low-rating tail (1–3 range) explaining that very few films receive extremely low ratings on IMDB, partly due to selection bias. (3) Shade or highlight the region above rating 8.0 as 'Critically acclaimed' territory.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "highlight"],
+    "count": {"text": 3, "reference_line": 1, "highlight": 1},
+    "text_patterns": ["(?i)(top 250|threshold|highly.?regarded)", "(?i)(few|rare|bias|selection)", "(?i)(acclaimed|excellent|outstanding)"],
+    "regions": [
+      {
+        "name": "top250_line",
+        "bounds": {"x": [0.6, 0.75], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "low_rating_note",
+        "bounds": {"x": [0.0, 0.25], "y": [0.3, 0.9]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "acclaimed_region",
+        "bounds": {"x": [0.75, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

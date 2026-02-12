@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_compare_gender_overlap",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the gender difference visible in the layered overlap",
+  "prompt": "This layered bar chart overlays semi-transparent male (orange) and female (purple) population bars by age. For younger age groups (0–15), males slightly exceed females — annotate this with a text note and an arrow pointing to the visible orange overshoot. For older ages (70+), females significantly exceed males — annotate this with another text note and arrow. Draw a vertical reference line at age 55 marking the approximate crossover point where female population begins to exceed male, driven by the gender gap in mortality rates.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "reference_line"],
+    "count": {"text": 3, "arrow": 2, "reference_line": 1},
+    "text_patterns": ["[Mm]ale.*exceed|boy|birth", "[Ff]emale.*exceed|women|longevity", "crossover|transition"],
+    "regions": [
+      {
+        "name": "young_male_overshoot",
+        "bounds": {"x": [0.0, 0.2], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "elderly_female_excess",
+        "bounds": {"x": [0.7, 1.0], "y": [0.3, 0.9]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "crossover_line",
+        "bounds": {"x": [0.5, 0.65], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

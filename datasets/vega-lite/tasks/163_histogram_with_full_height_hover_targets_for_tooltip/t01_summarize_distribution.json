@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_summarize_distribution",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Summarize the IMDB rating distribution shape and highlight the peak",
+  "prompt": "This histogram shows the distribution of IMDB movie ratings. The distribution is roughly bell-shaped with a slight left skew. Add a text label above the tallest bar (the 6.0-7.0 bin, which has nearly 1,000 movies) marking it as the mode: 'Peak: ~1000 movies rated 6-7'. Add a reference line at the approximate median (around 6.5) and label it 'Median ≈ 6.5'. Note with a text annotation that very few movies receive ratings below 3 or above 9.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(peak|mode|1.?000)", "(?i)(median|6\\.5)", "(?i)(few|rare|below\\s*3|above\\s*9)"],
+    "regions": [
+      {
+        "name": "peak_bar",
+        "bounds": {"x": [0.45, 0.65], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "low_rating_tail",
+        "bounds": {"x": [0.05, 0.25], "y": [0.6, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

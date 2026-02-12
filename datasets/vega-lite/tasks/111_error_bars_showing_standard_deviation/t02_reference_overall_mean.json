@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_overall_mean",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add an overall mean reference line and compare varieties above and below it",
+  "prompt": "Add a vertical reference line at the approximate overall mean barley yield (~33 bushels/acre) across all varieties. Highlight varieties with means above this threshold in one group and those below in another. Add text labels for 'Above average' and 'Below average' groups. Include a note explaining that in the historic Minnesota barley trials, varieties like Trebi and Wisconsin No. 38 showed distinct yield advantages, which guided farmer adoption decisions in the Upper Midwest.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "highlight"],
+    "count": {"text": 3, "reference_line": 1, "highlight": 2},
+    "text_patterns": ["[Aa]bove|[Hh]igher", "[Bb]elow|[Ll]ower", "[Mm]ean|33|[Aa]verage"],
+    "regions": [
+      {
+        "name": "above_average_varieties",
+        "bounds": {"x": [0.4, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "below_average_varieties",
+        "bounds": {"x": [0.0, 0.5], "y": [0.0, 1.0]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

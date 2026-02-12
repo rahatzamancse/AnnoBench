@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_dominant",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the industry with the largest unemployment share",
+  "prompt": "This stacked area chart shows unemployment counts across multiple industries from 2000 to 2010. Identify and annotate the industry that consistently contributes the most to total unemployment (appears to be Manufacturing or Construction based on its large area). Add a text label with the industry name and an arrow pointing to its area in the chart.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(manufactur|construct|largest|dominant)"],
+    "regions": [
+      {
+        "name": "dominant_industry_area",
+        "bounds": {"x": [0.3, 0.7], "y": [0.3, 0.8]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 20
+}

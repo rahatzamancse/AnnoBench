@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_reference_percentiles",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add reference lines at key percentile thresholds on the cumulative distribution",
+  "prompt": "This cumulative frequency distribution shows the running total of IMDB movie ratings. Add annotations: (1) Draw a horizontal reference line at the 50th percentile (approximately 1,600 cumulative count) and label it 'Median (~6.5 rating)'. (2) Draw another horizontal reference line at the 90th percentile (approximately 2,900 cumulative count) and label it '90th percentile (~8.0 rating)'. (3) Add a text note explaining that the steep section between ratings 5–8 contains the bulk of the movies.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 2},
+    "text_patterns": ["(?i)(median|50th)", "(?i)(90th|percentile)", "(?i)(steep|bulk|majority)"],
+    "regions": [
+      {
+        "name": "median_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.45, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "90th_percentile_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.1, 0.25]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "steep_section_note",
+        "bounds": {"x": [0.3, 0.7], "y": [0.2, 0.6]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_compare_cylinders",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare horsepower distributions across different cylinder counts",
+  "prompt": "This strip plot shows the relationship between horsepower and the number of cylinders in a classic car dataset. Add annotations: (1) Draw an enclosure around the 4-cylinder row's main cluster (40–110 hp) and label it 'Economy cars: 4-cyl, 40–110 hp'. (2) Add a text note near the 8-cylinder row highlighting that these are typically high-horsepower muscle cars and trucks (100–230 hp). (3) Note that 4-cylinder cars cluster tightly at lower hp while 8-cylinder cars spread across a wider range, reflecting the diversity of V8 applications from trucks to sports cars.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 3, "enclosure": 1},
+    "text_patterns": ["(?i)(economy|4.?cyl)", "(?i)(muscle|truck|8.?cyl|V8)", "(?i)(cluster|spread|range|diversity)"],
+    "regions": [
+      {
+        "name": "4cyl_cluster",
+        "bounds": {"x": [0.05, 0.5], "y": [0.1, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "8cyl_range",
+        "bounds": {"x": [0.2, 0.95], "y": [0.75, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

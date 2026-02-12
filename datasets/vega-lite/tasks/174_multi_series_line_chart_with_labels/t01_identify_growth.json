@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_growth",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Label the fastest growing stock and its growth inflection point",
+  "prompt": "This multi-series line chart shows stock prices for five major tech companies (AAPL, AMZN, GOOG, IBM, MSFT) from 2000 to 2010. Google (GOOG) experienced the most dramatic price appreciation, going from its 2004 IPO to over $700 by late 2007. Add an arrow and text annotation pointing to where GOOG's price first exceeded $400 (around early 2006), labeling it as 'GOOG breaks $400'. Add another text annotation near the end of the chart summarizing the final 2010 prices: GOOG ~$550, AAPL ~$210, IBM ~$130, AMZN ~$120, MSFT ~$30.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 1},
+    "text_patterns": ["GOOG.*\\$?400|break", "\\$?550|final.*price|2010.*price"],
+    "regions": [
+      {
+        "name": "goog_breakout",
+        "bounds": {"x": [0.4, 0.6], "y": [0.2, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "final_prices_summary",
+        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.5]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 25
+}

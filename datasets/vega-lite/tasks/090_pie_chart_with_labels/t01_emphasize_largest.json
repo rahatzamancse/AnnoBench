@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_emphasize_largest",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Emphasize the largest slice and add value annotations",
+  "prompt": "This labeled pie chart shows 6 categories (a through f) with their names displayed outside each slice. Category 'c' has the largest value (10 out of 38 total). Add a highlight or enclosure around slice 'c' to emphasize it, and add a text label showing its percentage '~26%' with an arrow pointing to the slice.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "enclosure"],
+    "count": {"text": 1, "arrow": 1, "enclosure": 1},
+    "text_patterns": ["(?i)(~?26%|largest|category\\s*c)"],
+    "regions": [
+      {
+        "name": "slice_c",
+        "bounds": {"x": [0.3, 0.8], "y": [0.5, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_mode",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the most frequent value in the Wilkinson dot plot",
+  "prompt": "This Wilkinson dot plot shows the frequency distribution of values 1 through 4. Annotate the tallest column of dots (value 1, with 10 dots) with a text label 'Mode: value 1 (n=10)' and draw an arrow pointing to the column.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(mode|most frequent)", "(?i)(10|value 1)"],
+    "regions": [
+      {
+        "name": "mode_column",
+        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

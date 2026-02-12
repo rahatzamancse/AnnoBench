@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the highest and lowest rated movie genres",
+  "prompt": "This dot plot shows the mean IMDB rating for each major movie genre, with a custom axis ranging from 'Poor' (0) to 'Neutral' (5) to 'Great' (10). Film critics and audiences often debate which genres produce the best-rated movies. Annotate the chart by: (1) Adding a text label next to the highest-rated genre (Documentary, near the rightmost dot) marking it as the top-rated genre, and (2) Adding a text label next to the lowest-rated genre (Horror, near the leftmost dot) marking it as the lowest-rated genre. Use arrows from labels to the respective dots.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(highest|top|best).*(rat|genre)", "(?i)(lowest|bottom|worst).*(rat|genre)"],
+    "regions": [
+      {
+        "name": "documentary_region",
+        "bounds": {"x": [0.5, 0.95], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "horror_region",
+        "bounds": {"x": [0.3, 0.6], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

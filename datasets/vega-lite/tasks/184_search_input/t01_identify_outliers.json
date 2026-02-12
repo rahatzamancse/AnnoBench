@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_identify_outliers",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label notable outlier cars in the searchable scatterplot",
+  "prompt": "This scatterplot with search functionality shows all cars in the classic automotive dataset (Horsepower vs Miles_per_Gallon). Add text annotations with arrows identifying three notable groups: (1) the highest MPG car (~47 MPG, ~50 HP) likely a fuel-efficient economy car, (2) the highest HP car (~230 HP, ~12 MPG) likely a muscle car, and (3) the dense cluster center where most cars congregate (~80 HP, ~25 MPG).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 3},
+    "text_patterns": ["[Hh]ighest.*MPG|[Ee]conom|47", "[Hh]ighest.*HP|[Mm]uscle|230", "[Dd]ense|[Mm]ost.*cars|[Cc]luster"],
+    "regions": [
+      {
+        "name": "highest_mpg",
+        "bounds": {"x": [0.1, 0.3], "y": [0.0, 0.1]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "highest_hp",
+        "bounds": {"x": [0.85, 1.0], "y": [0.7, 0.9]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "cluster_center",
+        "bounds": {"x": [0.2, 0.5], "y": [0.25, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_compare_gaps",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the gap between film ratings and their year's average",
+  "prompt": "Each bar shows a film's IMDB rating, and the red tick shows the average rating for that film's release year. Add annotations to: (1) Identify the film with the largest gap between its rating and the year's average (the bar extending farthest beyond the red tick), adding an arrow and label like 'Largest gap above year average', (2) Add a text note explaining that the red ticks represent per-year averages (which vary by year), and (3) Highlight the variation in red tick positions across films, noting that earlier decades often had higher average ratings than later ones.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "highlight"],
+    "count": {"text": 2, "arrow": 1, "highlight": 1},
+    "text_patterns": ["(?i)(largest\\s*gap|biggest\\s*differ|most\\s*above)", "(?i)(red|tick|year.?average|per.year)"],
+    "regions": [
+      {
+        "name": "largest_gap_film",
+        "bounds": {"x": [0.5, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 35
+}

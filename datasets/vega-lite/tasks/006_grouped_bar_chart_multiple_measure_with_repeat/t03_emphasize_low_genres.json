@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_emphasize_low_genres",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Emphasize genres with negligible gross revenue",
+  "prompt": "This grouped bar chart shows total gross by genre. Several genres (Concert/Performance, Documentary, Black Comedy, Western) have very small bars that are nearly invisible at this scale. Draw an enclosure or highlight around these low-revenue genres and add a text note explaining that niche genres like documentary and concert films earn a tiny fraction of mainstream genre revenue, often relying on awards buzz or streaming distribution rather than theatrical box office.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure", "highlight"],
+    "count": {"text": 1, "enclosure": 1},
+    "text_patterns": ["niche|small|low|negligible|fraction", "[Dd]ocumentary|[Cc]oncert|[Ww]estern|[Bb]lack"],
+    "regions": [
+      {
+        "name": "low_revenue_genres",
+        "bounds": {"x": [0.25, 0.55], "y": [0.7, 1.0]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the most positive and most negative bars",
+  "prompt": "This bar chart displays both positive and negative values with a zero baseline. Identify the bar with the highest positive value (D = 91) and the bar with the most negative value (C = -33). Add text labels and arrows pointing to each. The zero baseline clearly divides the chart into gains (above) and losses (below).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["91|D|highest|max", "-33|C|lowest|min|negative"],
+    "regions": [
+      {
+        "name": "bar_d_top",
+        "bounds": {"x": [0.3, 0.45], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "bar_c_bottom",
+        "bounds": {"x": [0.2, 0.35], "y": [0.6, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

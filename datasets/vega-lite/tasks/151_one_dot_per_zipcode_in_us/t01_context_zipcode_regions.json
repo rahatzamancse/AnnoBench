@@ -1,0 +1,36 @@
+{
+  "task_id": "t01_context_zipcode_regions",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Label the major US zipcode regions revealed by the first-digit color coding",
+  "prompt": "This map shows every US zipcode as a dot, colored by the first digit (0-9). The US Postal Service assigns zipcode prefixes geographically from east to west. Add text labels for at least four major regions: '0 - New England/Northeast' in the top-right, '3 - Southeast' in the lower-right, '7 - South Central (Texas)' in the south, and '9 - West Coast' on the left side. Draw arrows from each label to the corresponding color cluster. Note that this geographic pattern dates back to 1963 when the ZIP Code system was introduced.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 4, "arrow": 4},
+    "text_patterns": ["(?i)(new\\s*england|northeast).*0", "(?i)(southeast).*3", "(?i)(texas|south\\s*central).*7", "(?i)(west\\s*coast).*9"],
+    "regions": [
+      {
+        "name": "northeast_0_region",
+        "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "southeast_3_region",
+        "bounds": {"x": [0.55, 0.85], "y": [0.4, 0.75]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "texas_7_region",
+        "bounds": {"x": [0.3, 0.55], "y": [0.5, 0.85]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "west_coast_9_region",
+        "bounds": {"x": [0.0, 0.25], "y": [0.05, 0.65]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

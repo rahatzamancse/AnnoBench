@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_identify_high_unemployment_regions",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Identify and label the regions with highest unemployment rates on the US county map",
+  "prompt": "On this US county-level unemployment choropleth, identify the darkest-colored regions (highest unemployment rates, above 0.2). These cluster in specific areas known for persistent economic challenges. Add text labels pointing to: (1) the Mississippi Delta region in the Deep South, (2) Appalachian counties in Kentucky/West Virginia, (3) Native American reservations in the Southwest (Arizona). Add arrows from each label to the corresponding dark-shaded region. These areas reflect longstanding structural unemployment tied to deindustrialization, rural poverty, and historical inequities.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 3},
+    "text_patterns": ["(?i)(mississippi|delta|deep\\s*south)", "(?i)(appalachia|kentucky|west\\s*virginia)", "(?i)(reservation|native|southwest|arizona)"],
+    "regions": [
+      {
+        "name": "mississippi_delta",
+        "bounds": {"x": [0.5, 0.7], "y": [0.4, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "appalachia",
+        "bounds": {"x": [0.6, 0.8], "y": [0.2, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "southwest_reservations",
+        "bounds": {"x": [0.15, 0.35], "y": [0.3, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

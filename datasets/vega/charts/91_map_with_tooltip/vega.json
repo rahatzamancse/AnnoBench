@@ -3,25 +3,12 @@
   "description": "An example of a custom tooltip (on a map)",
   "width": 960,
   "height": 500,
-  "padding": {
-    "top": 30
-  },
+  "padding": {"top": 30},
   "background": "white",
   "autosize": "none",
   "signals": [
-    {
-      "name": "mapCenter",
-      "description": "Map center",
-      "value": [
-        -95,
-        38
-      ]
-    },
-    {
-      "name": "scale",
-      "description": "Map scale",
-      "value": 900
-    },
+    {"name": "mapCenter", "description": "Map center", "value": [-95, 38]},
+    {"name": "scale", "description": "Map scale", "value": 900},
     {
       "name": "zoom",
       "description": "Map scale multiplier for the tooltip",
@@ -82,25 +69,15 @@
           "update": "datum.id",
           "force": true
         },
-        {
-          "events": "@shapeMap:pointerout",
-          "update": "null",
-          "force": true
-        }
+        {"events": "@shapeMap:pointerout", "update": "null", "force": true}
       ]
     },
     {
       "name": "mousePositionXY",
       "description": "Mouse [x,y] position over the map",
-      "value": [
-        null,
-        null
-      ],
+      "value": [null, null],
       "on": [
-        {
-          "events": "@shapeMap:pointermove",
-          "update": "xy()"
-        },
+        {"events": "@shapeMap:pointermove", "update": "xy()"},
         {
           "events": "@shapeMap:pointerout",
           "update": "[null, null]",
@@ -111,10 +88,7 @@
     {
       "name": "countyCentroid",
       "description": "Centroid coordinates of the county under cursor",
-      "value": [
-        null,
-        null
-      ],
+      "value": [null, null],
       "on": [
         {
           "events": "@shapeMap:pointermove",
@@ -126,26 +100,17 @@
   "data": [
     {
       "name": "unemp",
-      "url": "../../data/unemployment.tsv",
-      "format": {
-        "type": "tsv",
-        "parse": "auto",
-        "delimiter": "\t"
-      }
+      "url": "data/unemployment.tsv",
+      "format": {"type": "tsv", "parse": "auto", "delimiter": "\t"}
     },
     {
       "name": "counties-json",
-      "url": "../../data/us-10m.json",
-      "format": {
-        "type": "topojson",
-        "feature": "counties"
-      }
+      "url": "data/us-10m.json",
+      "format": {"type": "topojson", "feature": "counties"}
     },
     {
       "name": "data-counties",
-      "source": [
-        "counties-json"
-      ],
+      "source": ["counties-json"],
       "transform": [
         {
           "type": "formula",
@@ -156,80 +121,38 @@
           "type": "lookup",
           "from": "unemp",
           "key": "id",
-          "fields": [
-            "id"
-          ],
-          "values": [
-            "rate"
-          ]
+          "fields": ["id"],
+          "values": ["rate"]
         },
-        {
-          "type": "filter",
-          "expr": "datum.rate != null"
-        }
+        {"type": "filter", "expr": "datum.rate != null"}
       ]
     },
     {
       "name": "data-county",
       "source": "data-counties",
-      "transform": [
-        {
-          "type": "filter",
-          "expr": "datum.id==county"
-        }
-      ]
+      "transform": [{"type": "filter", "expr": "datum.id==county"}]
     }
   ],
   "projections": [
     {
       "name": "projection",
       "type": "mercator",
-      "scale": {
-        "signal": "scale"
-      },
-      "center": [
-        {
-          "signal": "mapCenter[0]"
-        },
-        {
-          "signal": "mapCenter[1]"
-        }
-      ],
-      "translate": [
-        {
-          "signal": "width/2"
-        },
-        {
-          "signal": "height/2"
-        }
-      ]
+      "scale": {"signal": "scale"},
+      "center": [{"signal": "mapCenter[0]"}, {"signal": "mapCenter[1]"}],
+      "translate": [{"signal": "width/2"}, {"signal": "height/2"}]
     },
     {
       "name": "projectionCounty",
       "type": "mercator",
-      "scale": {
-        "signal": "scale*zoom"
-      },
-      "rotate": [
-        0,
-        0,
-        0
-      ],
+      "scale": {"signal": "scale*zoom"},
+      "rotate": [0, 0, 0],
       "center": [
-        {
-          "signal": "countyCentroid[0]"
-        },
-        {
-          "signal": "countyCentroid[1]"
-        }
+        {"signal": "countyCentroid[0]"},
+        {"signal": "countyCentroid[1]"}
       ],
       "translate": [
-        {
-          "signal": "tooltipSize/2"
-        },
-        {
-          "signal": "tooltipSize/2*1.25"
-        }
+        {"signal": "tooltipSize/2"},
+        {"signal": "tooltipSize/2*1.25"}
       ]
     }
   ],
@@ -237,14 +160,8 @@
     {
       "name": "color",
       "type": "quantize",
-      "domain": [
-        0,
-        0.15
-      ],
-      "range": {
-        "scheme": "blues",
-        "count": 7
-      }
+      "domain": [0, 0.15],
+      "range": {"scheme": "blues", "count": 7}
     }
   ],
   "legends": [
@@ -260,23 +177,9 @@
       "name": "shapeMap",
       "interactive": true,
       "type": "shape",
-      "from": {
-        "data": "data-counties"
-      },
-      "encode": {
-        "update": {
-          "fill": {
-            "scale": "color",
-            "field": "rate"
-          }
-        }
-      },
-      "transform": [
-        {
-          "type": "geoshape",
-          "projection": "projection"
-        }
-      ]
+      "from": {"data": "data-counties"},
+      "encode": {"update": {"fill": {"scale": "color", "field": "rate"}}},
+      "transform": [{"type": "geoshape", "projection": "projection"}]
     },
     {
       "name": "grpTooltip",
@@ -284,101 +187,51 @@
       "zindex": 1,
       "encode": {
         "enter": {
-          "clip": {
-            "signal": "true"
-          },
-          "cornerRadius": {
-            "signal": "100"
-          },
-          "strokeWidth": {
-            "signal": "tooltipStrokeWidth"
-          },
-          "stroke": {
-            "signal": "tooltipStroke"
-          },
-          "fill": {
-            "signal": "tooltipFill"
-          },
-          "fillOpacity": {
-            "signal": "tooltipFillOpacity"
-          }
+          "clip": {"signal": "true"},
+          "cornerRadius": {"signal": "100"},
+          "strokeWidth": {"signal": "tooltipStrokeWidth"},
+          "stroke": {"signal": "tooltipStroke"},
+          "fill": {"signal": "tooltipFill"},
+          "fillOpacity": {"signal": "tooltipFillOpacity"}
         },
         "update": {
-          "x": {
-            "signal": "mousePositionXY[0]"
-          },
-          "y": {
-            "signal": "mousePositionXY[1]"
-          },
-          "width": {
-            "signal": "county==null ? 0 : tooltipSize"
-          },
-          "height": {
-            "signal": "county==null ? 0 : tooltipSize"
-          }
+          "x": {"signal": "mousePositionXY[0]"},
+          "y": {"signal": "mousePositionXY[1]"},
+          "width": {"signal": "county==null ? 0 : tooltipSize"},
+          "height": {"signal": "county==null ? 0 : tooltipSize"}
         }
       },
       "marks": [
         {
           "name": "shapeCountyInTooltip",
           "type": "shape",
-          "from": {
-            "data": "data-county"
-          },
+          "from": {"data": "data-county"},
           "encode": {
             "enter": {
-              "fill": {
-                "scale": "color",
-                "field": "rate"
-              },
-              "stroke": {
-                "signal": "tooltipCountyStroke"
-              },
-              "strokeWidth": {
-                "signal": "tooltipCountyStrokeWidth"
-              }
+              "fill": {"scale": "color", "field": "rate"},
+              "stroke": {"signal": "tooltipCountyStroke"},
+              "strokeWidth": {"signal": "tooltipCountyStrokeWidth"}
             }
           },
-          "transform": [
-            {
-              "type": "geoshape",
-              "projection": "projectionCounty"
-            }
-          ]
+          "transform": [{"type": "geoshape", "projection": "projectionCounty"}]
         },
         {
           "type": "text",
-          "from": {
-            "data": "shapeCountyInTooltip"
-          },
+          "from": {"data": "shapeCountyInTooltip"},
           "encode": {
             "enter": {
-              "fontSize": {
-                "signal": "tooltipTextFontSize"
-              },
-              "fontWeight": {
-                "value": "bold"
-              },
-              "align": {
-                "value": "center"
-              },
-              "fill": {
-                "signal": "tooltipTextFill"
-              },
-              "lineBreak": {
-                "value": "/"
-              }
+              "fontSize": {"signal": "tooltipTextFontSize"},
+              "fontWeight": {"value": "bold"},
+              "align": {"value": "center"},
+              "fill": {"signal": "tooltipTextFill"},
+              "lineBreak": {"value": "/"}
             },
             "update": {
               "text": {
                 "signal": "'County '+datum.datum.id+'/'+format(datum.datum.rate, '0.1%')"
               },
-              "x": {
-                "signal": "tooltipSize/2"
-              },
-              "y": {
-                "signal": "tooltipSize/4"
-              }
+              "x": {"signal": "tooltipSize/2"},
+              "y": {"signal": "tooltipSize/4"}
             }
           }
         }

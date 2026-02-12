@@ -11,17 +11,24 @@
 		ChevronRight
 	} from 'lucide-svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
+	import { goto } from '$app/navigation';
 	import { datasetsState, loadDatasets, selectDataset } from '$lib/stores.svelte';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
 
-	const navItems = [
+	const chartsHref = $derived(
+		datasetsState.selectedDatasetId
+			? `/charts/${datasetsState.selectedDatasetId}`
+			: '/charts'
+	);
+
+	const navItems = $derived([
 		{ href: '/', label: 'Dashboard', icon: Sparkles },
-		{ href: '/charts', label: 'Charts', icon: ChartColumn },
+		{ href: chartsHref, label: 'Charts', icon: ChartColumn },
 		{ href: '/benchmark', label: 'Benchmark', icon: Play },
 		{ href: '/settings', label: 'Settings', icon: Settings }
-	];
+	]);
 
 	let currentPath = $derived(page.url.pathname);
 
@@ -60,7 +67,9 @@
 		<!-- Navigation -->
 		<nav class="flex-1 space-y-1 p-4">
 			{#each navItems as item}
-				{@const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href))}
+				{@const isActive = item.href.startsWith('/charts')
+					? (currentPath === '/charts' || currentPath.startsWith('/charts/'))
+					: (currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)))}
 				<a
 					href={item.href}
 					class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all
@@ -117,10 +126,17 @@
 					<select
 						class="rounded-md border border-white/10 bg-[var(--color-midnight-700)] px-3 py-1.5 text-sm text-white/90 outline-none transition-colors focus:border-[var(--color-aurora-cyan)]/50"
 						value={datasetsState.selectedDatasetId ?? ''}
-						onchange={(e) => {
-							const target = e.target as HTMLSelectElement;
-							if (target.value) selectDataset(target.value);
-						}}
+					onchange={(e) => {
+						const target = e.target as HTMLSelectElement;
+						if (target.value) {
+							selectDataset(target.value);
+							// If on a charts page, navigate to the new dataset URL
+							// so the URL-driven state stays in sync
+							if (currentPath.startsWith('/charts')) {
+								goto(`/charts/${target.value}`, { replaceState: true });
+							}
+						}
+					}}
 					>
 						{#each datasetsState.datasets as ds}
 							<option value={ds.dataset_id}>{ds.name}</option>

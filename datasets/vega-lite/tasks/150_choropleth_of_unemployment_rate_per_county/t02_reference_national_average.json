@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_national_average",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Add a reference annotation for the national average unemployment rate",
+  "prompt": "On the unemployment choropleth, add a text annotation in a clear area (such as the ocean region below the map) stating the approximate national average unemployment rate and noting that counties shaded darker than the midpoint of the color scale experience above-average unemployment. Highlight the broad swath of lighter-colored counties in the Great Plains (Kansas, Nebraska, the Dakotas) and label them as 'Low unemployment: Great Plains agricultural counties'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 2, "highlight": 1},
+    "text_patterns": ["(?i)(national|average|overall)", "(?i)(great\\s*plains|agricultural|low\\s*unemployment)"],
+    "regions": [
+      {
+        "name": "great_plains_region",
+        "bounds": {"x": [0.3, 0.5], "y": [0.15, 0.45]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "annotation_area",
+        "bounds": {"x": [0.0, 1.0], "y": [0.7, 1.0]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 20
+}

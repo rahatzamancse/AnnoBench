@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_imputed_points",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the imputed data points in the line chart",
+  "prompt": "Add annotations to identify the two imputed data points in the chart. The values for Jan 3 and Jan 6 were originally missing and were filled in by averaging adjacent values. Draw arrows pointing to the data points on Jan 3 (imputed as ~60) and Jan 6 (imputed as ~49), and add text labels reading 'Imputed: avg of neighbors' near each point.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Ii]mput|[Mm]issing|[Aa]vg|[Aa]verage", "Jan\\s*3|Jan\\s*6|[Nn]eighbor"],
+    "regions": [
+      {
+        "name": "jan3_imputed_point",
+        "bounds": {"x": [0.2, 0.45], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "jan6_imputed_point",
+        "bounds": {"x": [0.55, 0.75], "y": [0.15, 0.45]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

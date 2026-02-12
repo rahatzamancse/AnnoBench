@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_densest_region",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the densest region in the IMDB vs Rotten Tomatoes heatmap",
+  "prompt": "In the central heatmap showing IMDB Rating vs Rotten Tomatoes Rating, identify and highlight the densest cell (darkest color, highest count of movies). Add a text label near it indicating the approximate rating range (e.g., 'Most movies: IMDB 6-7, RT 80-100'). Draw an arrow from the label to the cell.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "highlight"],
+    "count": {"text": 1, "arrow": 1, "highlight": 1},
+    "text_patterns": ["(?i)most\\s*movies|densest|highest", "(?i)\\d"],
+    "regions": [
+      {
+        "name": "densest_cell",
+        "bounds": {"x": [0.35, 0.65], "y": [0.15, 0.45]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

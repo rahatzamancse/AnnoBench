@@ -529,8 +529,68 @@ class ResultManager:
         # Apply limit
         if limit is not None:
             summaries = summaries[:limit]
-        
+
         return summaries
+
+    def get_runs_for_chart(
+        self,
+        chart_id: str,
+        dataset_id: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """
+        Get runs that contain results for a specific chart.
+
+        For each run that includes this chart_id (and optionally matches dataset_id),
+        returns a minimal payload: run_id, model_info, timestamp, duration_seconds,
+        and the single matching chart_result as a dict.
+
+        Args:
+            chart_id: Chart ID to look for.
+            dataset_id: If provided, only include runs where benchmark_config.dataset_id matches.
+            limit: Maximum number of runs to return (default 50).
+
+        Returns:
+            List of dicts with keys: run_id, model_info, timestamp, duration_seconds, chart_result.
+            Sorted by timestamp descending.
+        """
+        runs: list[dict[str, Any]] = []
+
+        for file_path in self._find_result_files():
+            try:
+                data = load_json_file(file_path)
+                if "run_id" not in data:
+                    continue
+
+                run_dataset_id = (data.get("benchmark_config") or {}).get("dataset_id")
+                if dataset_id is not None and run_dataset_id != dataset_id:
+                    continue
+
+                chart_results_raw = data.get("chart_results", [])
+                matching_cr: dict[str, Any] | None = None
+                for cr in chart_results_raw:
+                    if cr.get("chart_id") == chart_id:
+                        matching_cr = cr
+                        break
+
+                if matching_cr is None:
+                    continue
+
+                runs.append({
+                    "run_id": data["run_id"],
+                    "model_info": data.get("model_info", {}),
+                    "timestamp": data.get("timestamp", ""),
+                    "duration_seconds": data.get("duration_seconds", 0.0),
+                    "chart_result": matching_cr,
+                })
+            except (JSONParseError, KeyError) as e:
+                warnings.warn(f"Error reading result file {file_path}: {e}")
+                continue
+
+        runs.sort(key=lambda x: x["timestamp"], reverse=True)
+        if limit is not None:
+            runs = runs[:limit]
+        return runs
 
     def create_run(
         self,

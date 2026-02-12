@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_growth",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the standout stock performance in the trellis area chart",
+  "prompt": "This small multiples chart shows stock prices for AAPL, AMZN, IBM, and MSFT from 2000 to 2010. Add a text label with an arrow in the AAPL panel pointing to the dramatic price surge starting around 2004-2005 that accelerated through 2007-2010, reaching roughly $200. This corresponds to Apple's transformation under Steve Jobs with the iPod, iTunes, and especially the iPhone launch in 2007 that turned Apple into the world's most valuable company.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["AAPL|[Aa]pple|iPh?one|iPod|\\$?200|[Ss]urge"],
+    "regions": [
+      {
+        "name": "aapl_surge",
+        "bounds": {"x": [0.5, 1.0], "y": [0.0, 0.25]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

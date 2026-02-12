@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_cluster",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the densest region in the heatmap",
+  "prompt": "This 2D histogram heatmap shows the joint distribution of IMDB and Rotten Tomatoes ratings for movies. Annotate the darkest cells (the densest concentration around IMDB 6.5–7.5 and RT 60–90) with a text label 'Densest region: ~20+ movies per cell' and draw an enclosure around the cluster of darkest cells.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 1, "enclosure": 1},
+    "text_patterns": ["(?i)(densest|darkest|highest|concentration)", "(?i)(20|movies)"],
+    "regions": [
+      {
+        "name": "dense_region",
+        "bounds": {"x": [0.45, 0.75], "y": [0.15, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

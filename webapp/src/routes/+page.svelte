@@ -48,6 +48,12 @@
 		return `${minutes}m ${secs.toFixed(0)}s`;
 	}
 
+	const chartsHref = $derived(
+		datasetsState.selectedDatasetId ?? datasetsState.datasets[0]?.dataset_id
+			? `/charts/${datasetsState.selectedDatasetId ?? datasetsState.datasets[0]?.dataset_id}`
+			: '/charts'
+	);
+
 	const stats = $derived([
 		{
 			label: 'Total Charts',
@@ -96,7 +102,7 @@
 					Start Benchmark
 				</a>
 				<a
-					href="/charts"
+					href={chartsHref}
 					class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-6 py-3 font-medium text-white transition-all hover:bg-white/10"
 				>
 					Explore Charts

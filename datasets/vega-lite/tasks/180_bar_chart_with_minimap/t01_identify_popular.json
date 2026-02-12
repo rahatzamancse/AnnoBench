@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_popular",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the most common car models in the dataset",
+  "prompt": "This horizontal bar chart with minimap shows the count of each car model in the classic cars dataset. The longest bars at the top represent the most frequently appearing car models. Add text annotations with arrows pointing to the top 2-3 longest bars, labeling each with the car model name and its count. These represent the most popular production models in the classic automotive dataset.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Mm]ost.*common|[Tt]op|[Pp]opular|[Ff]requen", "\\d+.*count|count.*\\d+"],
+    "regions": [
+      {
+        "name": "top_bars",
+        "bounds": {"x": [0.2, 0.8], "y": [0.0, 0.1]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 15
+}

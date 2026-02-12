@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_compare_origins",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare car origins by fuel efficiency and power characteristics",
+  "prompt": "This scatterplot shows Horsepower vs Miles_per_Gallon for classic cars from Europe, Japan, and the USA, reflecting the different automotive design philosophies of the 1970s-80s. Add enclosure annotations around the cluster of Japanese cars (generally high MPG, low HP) and the cluster of American cars (spread across a wider HP range with generally lower MPG). Label each enclosure with the origin name and a brief characterization, e.g., 'Japanese cars: fuel-efficient' and 'American cars: higher power, lower economy'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["[Jj]apan|[Jj]apanese", "[Aa]merican|USA"],
+    "regions": [
+      {
+        "name": "japanese_cluster",
+        "bounds": {"x": [0.05, 0.4], "y": [0.05, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "american_cluster",
+        "bounds": {"x": [0.2, 0.85], "y": [0.3, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

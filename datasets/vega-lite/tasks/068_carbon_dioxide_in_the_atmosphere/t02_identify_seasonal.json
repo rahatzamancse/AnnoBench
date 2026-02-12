@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_identify_seasonal",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the seasonal oscillation pattern in CO2 levels",
+  "prompt": "This CO2 concentration chart shows a distinctive sawtooth pattern within each decade line — this is the seasonal oscillation caused by plants in the Northern Hemisphere absorbing CO2 during spring/summer (photosynthesis) and releasing it in fall/winter. This 'breathing of the Earth' was one of Charles David Keeling's key discoveries. Annotate the chart by: (1) Adding an arrow pointing to a peak in one of the oscillation cycles (e.g., within the 1990 decade line) labeled 'Winter peak — plants dormant', and (2) Adding an arrow pointing to a trough in the same cycle labeled 'Summer trough — plants absorb CO2'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(winter|peak|dormant|fall)", "(?i)(summer|trough|absorb|photosynth)"],
+    "regions": [
+      {
+        "name": "oscillation_peak",
+        "bounds": {"x": [0.2, 0.5], "y": [0.35, 0.55]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "oscillation_trough",
+        "bounds": {"x": [0.3, 0.6], "y": [0.4, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

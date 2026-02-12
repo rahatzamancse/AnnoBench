@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_scale",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add reference annotations explaining the log scale and order-of-magnitude grouping",
+  "prompt": "This histogram uses a logarithmic x-axis spanning from 0.001 to 1,000. Add annotations: (1) Place text labels at major orders of magnitude (e.g., 0.01, 1, 100) on or near the x-axis to reinforce the log scale. (2) Add a note near the top of the chart explaining that each bar spans one order of magnitude. (3) Draw a reference line at x=1 to separate sub-unit from super-unit values.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(order of magnitude|log|logarithm)", "(?i)(0\\.01|1|100)"],
+    "regions": [
+      {
+        "name": "reference_line_at_1",
+        "bounds": {"x": [0.35, 0.55], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "scale_explanation",
+        "bounds": {"x": [0.2, 0.9], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

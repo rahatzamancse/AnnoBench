@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the highest and lowest price points on the candlestick chart",
+  "prompt": "This candlestick chart shows stock price movements during summer 2009, a period of recovery following the Great Recession. Add a text label with an arrow pointing to the highest price point (around $33 near June 14) and another pointing to the lowest price (around $23 near late July). The overall downward trend from June to July reflects the uncertainty that persisted even as markets began stabilizing after the March 2009 bottom.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Hh]igh(est)?|\\$?33|[Pp]eak", "[Ll]ow(est)?|\\$?23|[Bb]ottom"],
+    "regions": [
+      {
+        "name": "highest_price",
+        "bounds": {"x": [0.2, 0.4], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "lowest_price",
+        "bounds": {"x": [0.7, 0.95], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

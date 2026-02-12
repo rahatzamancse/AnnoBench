@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_identify_tail_deviations",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Highlight tail deviations from normality in the QQ plots",
+  "prompt": "Add annotations to the normal QQ plot (right panel) highlighting the slight deviations in the tails. Enclose the upper-right tail region where points curve away from a straight line, and similarly enclose the lower-left tail. Add text labels explaining that these S-shaped deviations suggest the data has slightly lighter tails than a perfect normal distribution.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["[Tt]ail|[Dd]eviat", "[Ll]ighter|[Ss]\\-shaped|[Cc]urve"],
+    "regions": [
+      {
+        "name": "upper_tail",
+        "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "lower_tail",
+        "bounds": {"x": [0.52, 0.72], "y": [0.7, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

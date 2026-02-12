@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_identify_diagonal",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the diagonal cells showing correct predictions",
+  "prompt": "This confusion matrix heatmap shows predicted vs actual classifications for three classes (A, B, C). The diagonal cells represent correct predictions: A-A (13), B-B (10), C-C (9). Add enclosure annotations around each diagonal cell and label them with their counts. Add a summary text annotation stating the overall accuracy: 32 out of 38 total predictions were correct (~84% accuracy).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 3},
+    "text_patterns": ["13|10|9|[Cc]orrect", "84%|32.*38|[Aa]ccuracy"],
+    "regions": [
+      {
+        "name": "cell_aa",
+        "bounds": {"x": [0.05, 0.35], "y": [0.05, 0.35]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "cell_bb",
+        "bounds": {"x": [0.35, 0.6], "y": [0.35, 0.65]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "cell_cc",
+        "bounds": {"x": [0.6, 0.85], "y": [0.65, 0.95]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 20
+}

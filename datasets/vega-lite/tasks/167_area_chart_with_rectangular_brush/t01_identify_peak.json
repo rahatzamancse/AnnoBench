@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_peak",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the peak unemployment count on the area chart",
+  "prompt": "This area chart tracks total unemployment counts across U.S. industries from 2000 to 2010. Identify and label the peak unemployment point, which occurs around late 2009 when unemployment surged past 15,000 during the Great Recession. Add a text annotation with an arrow pointing to the peak, noting the approximate value.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["[Pp]eak|[Mm]ax|15.?000|[Hh]ighest"],
+    "regions": [
+      {
+        "name": "peak_unemployment",
+        "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

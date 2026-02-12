@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the best and worst months in the waterfall chart",
+  "prompt": "This waterfall chart tracks monthly profit and loss, starting at $4,000 and ending at $7,375. Identify the best month (largest gain) and worst month (largest loss). January shows a gain of +1,707 and June shows the largest loss of -1,481. Add text labels with arrows pointing to the January bar ('Best month: Jan +1,707') and June bar ('Worst month: Jun -1,481').",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(best|jan|\\+1[,.]?707|largest\\s*gain)", "(?i)(worst|jun|\\-?1[,.]?481|largest\\s*loss)"],
+    "regions": [
+      {
+        "name": "january_bar",
+        "bounds": {"x": [0.08, 0.16], "y": [0.2, 0.5]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "june_bar",
+        "bounds": {"x": [0.4, 0.48], "y": [0.4, 0.7]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 20
+}

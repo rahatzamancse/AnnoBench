@@ -688,6 +688,52 @@ export async function getManualEvaluationQuestions(
 	}
 }
 
+// Cost Estimation
+export interface CostEstimate {
+	total_charts: number;
+	total_tasks: number;
+	tasks_with_image_input: number;
+	tasks_with_image_output: number;
+	estimated_prompt_tokens: number;
+	estimated_completion_tokens: number;
+	task_type_counts: Record<string, number>;
+	input_type_counts: Record<string, number>;
+}
+
+export async function estimateBenchmarkCost(
+	chartIds?: string[],
+	taskIds?: string[],
+	inputTypes: string[] = ['vegalite']
+): Promise<CostEstimate | null> {
+	const datasetId = datasetsState.selectedDatasetId;
+	if (!datasetId) return null;
+
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/estimate-cost`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				dataset_id: datasetId,
+				llm_config: llmConfigState,
+				chart_ids: chartIds,
+				task_ids: taskIds,
+				input_types: inputTypes
+			})
+		});
+
+		if (!response.ok) {
+			const err = await response.json().catch(() => ({ detail: 'Estimation failed' }));
+			console.error('Cost estimation failed:', err);
+			return null;
+		}
+
+		return (await response.json()) as CostEstimate;
+	} catch (e) {
+		console.error('Cost estimation error:', e);
+		return null;
+	}
+}
+
 function recomputeSummary() {
 	if (!benchmarkState.results.length) return;
 

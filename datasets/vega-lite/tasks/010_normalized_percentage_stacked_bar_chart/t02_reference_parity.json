@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_reference_parity",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add a 50% reference line and annotate gender parity breakpoint",
+  "prompt": "This normalized stacked bar chart shows male vs female population proportions by age in the US in 2000. Draw a horizontal reference line at 50% and label it 'Gender Parity'. Then add a text annotation with an arrow at the approximate age where the split begins to diverge noticeably (around age 55–65), explaining that differential mortality rates cause the male proportion to decline after middle age. Also annotate the 90+ group where men make up only about 25% of the population.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "arrow"],
+    "count": {"text": 3, "reference_line": 1, "arrow": 2},
+    "text_patterns": ["50%|[Pp]arity", "[Dd]iverge|mortality|decline", "90|25%|oldest"],
+    "regions": [
+      {
+        "name": "parity_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.45, 0.55]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "divergence_point",
+        "bounds": {"x": [0.55, 0.75], "y": [0.3, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "extreme_elderly",
+        "bounds": {"x": [0.9, 1.0], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

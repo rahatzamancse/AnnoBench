@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the wettest and driest months in Seattle's precipitation data",
+  "prompt": "Seattle is famous for its rainy reputation, but precipitation varies greatly by season. On this chart of average monthly precipitation, add text labels identifying November as the wettest month and July as the driest month, including their approximate mean precipitation values. Place labels near the top of each respective bar.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 2},
+    "text_patterns": ["[Nn]ov(ember)?|[Ww]ettest", "[Jj]ul(y)?|[Dd]riest"],
+    "regions": [
+      {
+        "name": "november_bar_top",
+        "bounds": {"x": [0.8, 0.95], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "july_bar_top",
+        "bounds": {"x": [0.45, 0.6], "y": [0.8, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

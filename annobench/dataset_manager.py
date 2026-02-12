@@ -368,13 +368,16 @@ class DatasetManager:
         expected_annotations = task_config.get("expected_annotations")
         output_format = task_config.get("output_format")
         
+        # Default evaluation method depends on task type
+        default_eval = "manual" if task_type == "annotation" else "exact_match"
+        
         return TaskInfo(
             task_id=task_id,
             task_type=task_type,
             difficulty=task_config.get("difficulty", "medium"),
             description=task_config.get("description", ""),
             prompt=prompt,
-            evaluation_method=task_config.get("evaluation_method", "exact_match"),
+            evaluation_method=task_config.get("evaluation_method", default_eval),
             points=task_config.get("points", 100),
             expected_answers=expected_answers,
             expected_annotations=expected_annotations,

@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_compare_spread_across_species",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the spread and IQR across all three penguin species",
+  "prompt": "Add annotations comparing the interquartile range (IQR) spread across all three penguin species. Highlight each species' box (IQR) and add text labels showing approximate IQR values: Adelie (~650g), Chinstrap (~462g), and Gentoo (~800g). Add a reference line at 4000g to visually separate the lighter species from Gentoo. Include a text note explaining that Gentoo has both the highest median and widest IQR, indicating greater body mass variability among individuals in the Palmer Archipelago population.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "reference_line"],
+    "count": {"text": 4, "highlight": 3, "reference_line": 1},
+    "text_patterns": ["Adelie|650", "Chinstrap|462", "Gentoo|800", "IQR|[Vv]ariab|[Ss]pread"],
+    "regions": [
+      {
+        "name": "adelie_box",
+        "bounds": {"x": [0.05, 0.4], "y": [0.3, 0.8]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "chinstrap_box",
+        "bounds": {"x": [0.35, 0.65], "y": [0.3, 0.8]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "gentoo_box",
+        "bounds": {"x": [0.6, 0.95], "y": [0.0, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

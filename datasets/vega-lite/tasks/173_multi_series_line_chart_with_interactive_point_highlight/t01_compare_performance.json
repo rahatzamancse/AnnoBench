@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_compare_performance",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the best and worst performing stocks over the decade",
+  "prompt": "This chart shows stock prices of five major tech companies (AAPL, AMZN, GOOG, IBM, MSFT) from 2000 to 2010. GOOG was the clear price leader, peaking over $700. Add text annotations comparing the best performer (GOOG, reaching ~$700) and the most stable performer (IBM, hovering around $80-130 throughout). Draw arrows to GOOG's peak and IBM's relatively flat trajectory. Add a summary text noting that despite being in the same sector, these tech stocks showed dramatically different growth trajectories during this decade.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 2},
+    "text_patterns": ["GOOG|[Gg]oogle.*leader|top|best", "IBM.*stable|flat|steady", "[Dd]ifferent|[Dd]ramatic|[Dd]ivergen"],
+    "regions": [
+      {
+        "name": "goog_peak_area",
+        "bounds": {"x": [0.55, 0.85], "y": [0.0, 0.25]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "ibm_flat_area",
+        "bounds": {"x": [0.6, 1.0], "y": [0.7, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

@@ -19,7 +19,8 @@ class BaseEvaluator(ABC):
             task_config: Dictionary containing task configuration
         """
         self.task_config = task_config
-        self.evaluation_method = task_config.get("evaluation_method", "exact_match")
+        default_eval = "manual" if task_config.get("task_type") == "annotation" else "exact_match"
+        self.evaluation_method = task_config.get("evaluation_method", default_eval)
         self.evaluation_params = task_config.get("evaluation_params", {})
         self.max_points = task_config.get("points", 100)
         
@@ -240,7 +241,8 @@ class EvaluatorFactory:
         Returns:
             Appropriate evaluator instance
         """
-        evaluation_method = task_config.get("evaluation_method", "exact_match")
+        default_eval = "manual" if task_config.get("task_type") == "annotation" else "exact_match"
+        evaluation_method = task_config.get("evaluation_method", default_eval)
         
         evaluator_class = cls._evaluators.get(evaluation_method)
         if not evaluator_class:

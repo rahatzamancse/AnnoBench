@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_compare_inverse",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the inverse relationship between temperature and precipitation in Seattle",
+  "prompt": "This dual-axis chart reveals a striking inverse relationship in Seattle's climate: temperatures peak in summer when precipitation is lowest, and vice versa. This is driven by the North Pacific High pressure system that blocks rain-bearing storms in summer. Add annotations: (1) Add a text label near July where the temperature band peaks and the precipitation line dips, noting 'Summer Peak: Hot & Dry', (2) Add a text label near November-December where precipitation peaks and temperatures are low, noting 'Winter: Cold & Wet', and (3) Draw arrows showing the inverse crossing pattern between the two variables around April and October.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Ss]ummer|[Hh]ot|[Dd]ry|[Jj]ul", "[Ww]inter|[Cc]old|[Ww]et|[Nn]ov"],
+    "regions": [
+      {
+        "name": "summer_peak",
+        "bounds": {"x": [0.4, 0.65], "y": [0.0, 0.4]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "winter_wet",
+        "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

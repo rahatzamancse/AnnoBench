@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_summarize_cycle",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Summarize the daily temperature cycle pattern visible across the trellis rows",
+  "prompt": "This trellis visualization reveals the diurnal (daily) temperature cycle across Seattle's year. Add annotations: (1) Draw an arrow along the left side from the 6:00 AM row to the 3:00 PM row labeled 'Morning warming' to show how the area shapes grow wider from morning to afternoon, (2) Draw another arrow from 3:00 PM to midnight labeled 'Evening cooling' showing the narrowing pattern, (3) Add a text label near the July-August columns in the Noon-3PM rows noting 'Maximum diurnal range in summer' where the daily temperature swing is greatest, and (4) Add a text label near the January columns noting 'Minimal diurnal range in winter' when Seattle's overcast skies limit both heating and cooling.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Mm]orning|[Ww]arming", "[Mm]aximum|[Dd]iurnal|[Ss]ummer", "[Mm]inimal|[Dd]iurnal|[Ww]inter|[Oo]vercast"],
+    "regions": [
+      {
+        "name": "morning_warming_arrow",
+        "bounds": {"x": [0.0, 0.1], "y": [0.2, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "summer_max_range",
+        "bounds": {"x": [0.4, 0.7], "y": [0.4, 0.65]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "winter_min_range",
+        "bounds": {"x": [0.0, 0.15], "y": [0.4, 0.65]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

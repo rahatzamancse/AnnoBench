@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_cluster",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the densest cluster in the 2D histogram scatterplot",
+  "prompt": "This 2D histogram scatterplot compares IMDB and Rotten Tomatoes ratings for movies. The circle sizes represent the number of movies in each bin. Annotate the densest region (around IMDB 6–7, Rotten Tomatoes 80–95, where the largest circles appear with ~150 movies) with a text label 'Highest concentration' and draw an enclosure around the cluster of largest circles.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 1, "enclosure": 1},
+    "text_patterns": ["(?i)(highest|densest|most|concentration|cluster)"],
+    "regions": [
+      {
+        "name": "dense_cluster",
+        "bounds": {"x": [0.5, 0.8], "y": [0.0, 0.25]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

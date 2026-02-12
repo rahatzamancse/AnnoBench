@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the largest positive and negative bars",
+  "prompt": "This horizontal bar chart shows positive and negative values with labels at the end of each bar. Identify the category with the highest value (D = 91) and the most negative value (C = -33). Add arrows pointing to each and add text annotations labeling them as 'Maximum' and 'Minimum' respectively.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["91|[Mm]ax", "-33|[Mm]in"],
+    "regions": [
+      {
+        "name": "bar_d",
+        "bounds": {"x": [0.5, 1.0], "y": [0.3, 0.45]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "bar_c",
+        "bounds": {"x": [0.0, 0.3], "y": [0.2, 0.35]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

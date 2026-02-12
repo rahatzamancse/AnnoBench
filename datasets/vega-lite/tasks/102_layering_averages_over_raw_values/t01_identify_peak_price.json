@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_peak_price",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the peak Google stock price year",
+  "prompt": "Add an annotation to highlight the peak average Google (GOOG) stock price, which occurs around 2007. Place a text label near the peak of the mean line indicating 'Peak Avg. Price ~$540' and draw an arrow pointing to it. Google's stock price surged in the mid-2000s as the company dominated online search and advertising, peaking before the 2008 financial crisis.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["[Pp]eak|[Hh]igh|540|2007"],
+    "regions": [
+      {
+        "name": "peak_region_2007",
+        "bounds": {"x": [0.4, 0.65], "y": [0.0, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

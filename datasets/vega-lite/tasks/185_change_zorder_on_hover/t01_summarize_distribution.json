@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_summarize_distribution",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add trend line and annotate the HP-MPG relationship",
+  "prompt": "This scatterplot of classic cars shows the inverse relationship between Horsepower and Miles_per_Gallon. Add a reference line showing the approximate downward trend from upper-left (~50 HP, 40 MPG) to lower-right (~230 HP, 10 MPG). Add a text annotation labeling the trend as 'Power vs. efficiency trade-off: a fundamental constraint of 1970s-80s automotive engineering'. Add enclosures around two distinct sub-populations: the compact/economy cluster (40-100 HP, 25-45 MPG) and the performance cluster (130-230 HP, 8-18 MPG).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "enclosure"],
+    "count": {"text": 2, "reference_line": 1, "enclosure": 2},
+    "text_patterns": ["[Tt]rade.off|[Pp]ower.*efficien|[Ff]undamental", "[Cc]ompact|[Ee]conomy|[Pp]erformance"],
+    "regions": [
+      {
+        "name": "economy_cluster",
+        "bounds": {"x": [0.05, 0.4], "y": [0.05, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "performance_cluster",
+        "bounds": {"x": [0.5, 1.0], "y": [0.6, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

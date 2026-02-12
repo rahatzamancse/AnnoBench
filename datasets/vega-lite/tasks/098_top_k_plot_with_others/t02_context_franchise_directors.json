@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_franchise_directors",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate franchise-driven directors and the Others category",
+  "prompt": "Add contextual annotations to the chart highlighting the role of major film franchises. Enclose or highlight the bars for David Yates (Harry Potter), James Cameron (Avatar/Titanic), and George Lucas (Star Wars) with text labels noting their key franchises. Also add a text note near the 'All Others' bar explaining that it aggregates all remaining directors. These blockbuster franchises are the primary drivers of high average worldwide gross.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "enclosure"],
+    "count": {"text": 4, "highlight": 3},
+    "text_patterns": ["Harry Potter|[Ff]ranchise", "Avatar|Titanic|Cameron", "Star Wars|Lucas", "[Oo]thers|[Aa]ggregate|[Rr]emaining"],
+    "regions": [
+      {
+        "name": "david_yates_bar",
+        "bounds": {"x": [0.2, 1.0], "y": [0.05, 0.2]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "james_cameron_bar",
+        "bounds": {"x": [0.2, 0.95], "y": [0.15, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "all_others_bar",
+        "bounds": {"x": [0.0, 0.4], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 40
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_compare_layers",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the individual histogram bars with the cumulative bars",
+  "prompt": "This layered chart overlays a regular histogram (yellow/green bars) on top of a cumulative histogram (blue bars) of IMDB ratings. Add annotations: (1) Label one of the yellow bars (e.g., the tallest one at rating 6–7) with 'Bin count: ~1,000'. (2) Label the corresponding blue bar at the same rating range with its cumulative count value. (3) Add a text legend note explaining that 'Blue = cumulative total, Yellow = individual bin count'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 2},
+    "text_patterns": ["(?i)(bin count|individual)", "(?i)(cumulative|running|total)", "(?i)(blue|yellow)"],
+    "regions": [
+      {
+        "name": "yellow_bar_label",
+        "bounds": {"x": [0.5, 0.75], "y": [0.55, 0.8]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "blue_bar_label",
+        "bounds": {"x": [0.5, 0.75], "y": [0.2, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "legend_note",
+        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.3]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

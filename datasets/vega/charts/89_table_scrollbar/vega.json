@@ -6,14 +6,8 @@
   "padding": 5,
   "background": "#FFFFFF",
   "config": {
-    "title": {
-      "font": "Tahoma",
-      "fontSize": 18
-    },
-    "text": {
-      "font": "Tahoma",
-      "fontSize": 16
-    }
+    "title": {"font": "Tahoma", "fontSize": 18},
+    "text": {"font": "Tahoma", "fontSize": 16}
   },
   "signals": [
     {
@@ -21,11 +15,7 @@
       "description": "The number of rows displayed in the table (visible without scrolling)",
       "value": 10
     },
-    {
-      "name": "rowHeight",
-      "description": "Row height in pixels",
-      "value": 40
-    },
+    {"name": "rowHeight", "description": "Row height in pixels", "value": 40},
     {
       "name": "scrollAreaHeight",
       "description": "Scroll area height in pixels",
@@ -61,10 +51,7 @@
       "value": 1,
       "on": [
         {
-          "events": {
-            "type": "wheel",
-            "consume": true
-          },
+          "events": {"type": "wheel", "consume": true},
           "update": "clamp(round(scrollPosition+event.deltaY/abs(event.deltaY)*pow(1.0001, event.deltaY*pow(16, event.deltaMode)),0),1,scrollPositionMax)"
         },
         {
@@ -89,14 +76,8 @@
       "name": "scrollbarFillOpacity",
       "value": 0.2,
       "on": [
-        {
-          "events": "view:pointerover",
-          "update": "0.4"
-        },
-        {
-          "events": "view:pointerout",
-          "update": "0.2"
-        }
+        {"events": "view:pointerover", "update": "0.4"},
+        {"events": "view:pointerout", "update": "0.2"}
       ]
     }
   ],
@@ -104,13 +85,7 @@
     {
       "name": "dataset-raw",
       "transform": [
-        {
-          "type": "sequence",
-          "start": 1,
-          "stop": 251,
-          "step": 1,
-          "as": "id"
-        }
+        {"type": "sequence", "start": 1, "stop": 251, "step": 1, "as": "id"}
       ]
     },
     {
@@ -121,13 +96,7 @@
           "type": "filter",
           "expr": "(datum.id>=scrollPosition)&&(datum.id<(scrollPosition+rowsToDisplay))"
         },
-        {
-          "type": "collect",
-          "sort": {
-            "field": "id",
-            "order": "ascending"
-          }
-        }
+        {"type": "collect", "sort": {"field": "id", "order": "ascending"}}
       ]
     }
   ],
@@ -135,78 +104,41 @@
     {
       "name": "scaleY",
       "type": "band",
-      "domain": {
-        "data": "dataset",
-        "field": "id",
-        "sort": true
-      },
+      "domain": {"data": "dataset", "field": "id", "sort": true},
       "range": [
-        {
-          "signal": "0"
-        },
-        {
-          "signal": "rowHeight*length(data('dataset'))"
-        }
+        {"signal": "0"},
+        {"signal": "rowHeight*length(data('dataset'))"}
       ]
     },
     {
       "name": "scaleScrollBarY",
       "type": "linear",
-      "domain": [
-        1,
-        {
-          "signal": "scrollPositionMax"
-        }
-      ],
+      "domain": [1, {"signal": "scrollPositionMax"}],
       "range": [
-        {
-          "signal": "0"
-        },
-        {
-          "signal": "rowHeight*rowsToDisplay-scrollBarHeight-1"
-        }
+        {"signal": "0"},
+        {"signal": "rowHeight*rowsToDisplay-scrollBarHeight-1"}
       ]
     },
     {
       "name": "scaleRowStripeColors",
       "type": "ordinal",
-      "domain": [
-        0,
-        1
-      ],
-      "range": [
-        "#FFFFFF",
-        "#EAEAEA"
-      ]
+      "domain": [0, 1],
+      "range": ["#FFFFFF", "#EAEAEA"]
     }
   ],
-  "title": {
-    "text": "Scrollbar Example"
-  },
+  "title": {"text": "Scrollbar Example"},
   "marks": [
     {
       "name": "rule-scrolltrack-1",
       "type": "rule",
       "encode": {
         "update": {
-          "x": {
-            "signal": "width-scrollBarWidth-2"
-          },
-          "x2": {
-            "signal": "width-scrollBarWidth-2"
-          },
-          "y": {
-            "signal": "0"
-          },
-          "y2": {
-            "signal": "scrollAreaHeight"
-          },
-          "stroke": {
-            "signal": "'black'"
-          },
-          "strokeWidth": {
-            "signal": "0.2"
-          }
+          "x": {"signal": "width-scrollBarWidth-2"},
+          "x2": {"signal": "width-scrollBarWidth-2"},
+          "y": {"signal": "0"},
+          "y2": {"signal": "scrollAreaHeight"},
+          "stroke": {"signal": "'black'"},
+          "strokeWidth": {"signal": "0.2"}
         }
       }
     },
@@ -215,24 +147,12 @@
       "type": "rule",
       "encode": {
         "update": {
-          "x": {
-            "signal": "width"
-          },
-          "x2": {
-            "signal": "width"
-          },
-          "y": {
-            "signal": "0"
-          },
-          "y2": {
-            "signal": "scrollAreaHeight"
-          },
-          "stroke": {
-            "signal": "'black'"
-          },
-          "strokeWidth": {
-            "signal": "0.2"
-          }
+          "x": {"signal": "width"},
+          "x2": {"signal": "width"},
+          "y": {"signal": "0"},
+          "y2": {"signal": "scrollAreaHeight"},
+          "stroke": {"signal": "'black'"},
+          "strokeWidth": {"signal": "0.2"}
         }
       }
     },
@@ -241,50 +161,25 @@
       "type": "rect",
       "encode": {
         "update": {
-          "x": {
-            "signal": "width-scrollBarWidth-1"
-          },
-          "y": {
-            "scale": "scaleScrollBarY",
-            "signal": "scrollPosition"
-          },
-          "width": {
-            "signal": "scrollBarWidth"
-          },
-          "height": {
-            "signal": "scrollBarHeight"
-          },
-          "fill": {
-            "value": "#666666"
-          },
-          "fillOpacity": {
-            "signal": "scrollbarFillOpacity"
-          }
+          "x": {"signal": "width-scrollBarWidth-1"},
+          "y": {"scale": "scaleScrollBarY", "signal": "scrollPosition"},
+          "width": {"signal": "scrollBarWidth"},
+          "height": {"signal": "scrollBarHeight"},
+          "fill": {"value": "#666666"},
+          "fillOpacity": {"signal": "scrollbarFillOpacity"}
         }
       }
     },
     {
       "name": "rect-table-cell",
       "type": "rect",
-      "from": {
-        "data": "dataset"
-      },
+      "from": {"data": "dataset"},
       "encode": {
         "update": {
-          "x": {
-            "signal": "0"
-          },
-          "x2": {
-            "signal": "width-scrollBarWidth-3"
-          },
-          "y": {
-            "scale": "scaleY",
-            "field": "id",
-            "band": 0
-          },
-          "height": {
-            "signal": "rowHeight"
-          },
+          "x": {"signal": "0"},
+          "x2": {"signal": "width-scrollBarWidth-3"},
+          "y": {"scale": "scaleY", "field": "id", "band": 0},
+          "height": {"signal": "rowHeight"},
           "fill": {
             "scale": "scaleRowStripeColors",
             "signal": "(ceil(datum.id/2,0)==datum.id/2)?1:0"
@@ -295,28 +190,14 @@
     {
       "name": "text-cell-content",
       "type": "text",
-      "from": {
-        "data": "dataset"
-      },
+      "from": {"data": "dataset"},
       "encode": {
         "update": {
-          "text": {
-            "signal": "'Test Row #'+datum.id"
-          },
-          "dx": {
-            "value": 5
-          },
-          "y": {
-            "scale": "scaleY",
-            "field": "id",
-            "band": 0.5
-          },
-          "baseline": {
-            "value": "middle"
-          },
-          "align": {
-            "value": "left"
-          }
+          "text": {"signal": "'Test Row #'+datum.id"},
+          "dx": {"value": 5},
+          "y": {"scale": "scaleY", "field": "id", "band": 0.5},
+          "baseline": {"value": "middle"},
+          "align": {"value": "left"}
         }
       }
     }

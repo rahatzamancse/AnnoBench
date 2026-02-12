@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_emphasize_proportion",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight a specific proportion of the person icons in the isotype grid",
+  "prompt": "This isotype grid displays 100 person icons in a 10x10 layout. Imagine this represents a population sample. Add an enclosure around the first 25 icons (top-left quarter) and label it '25% of population'. Add a text annotation explaining that this grid represents a common way to visualize proportions and percentages in infographics.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 1},
+    "text_patterns": ["25\\s*%|quarter", "[Pp]roportion|[Pp]ercentage|[Ii]nfographic"],
+    "regions": [
+      {
+        "name": "quarter_enclosure",
+        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

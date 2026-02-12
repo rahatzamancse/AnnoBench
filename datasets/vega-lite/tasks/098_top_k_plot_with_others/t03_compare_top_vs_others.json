@@ -1,0 +1,26 @@
+{
+  "task_id": "t03_compare_top_vs_others",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Compare the top director's gross to the All Others category",
+  "prompt": "Add annotations comparing David Yates's average worldwide gross with the 'All Others' category. Place text labels showing the approximate values for both bars and add a reference line at the 'All Others' level to emphasize how dramatically the top directors outperform the average director in the movie industry.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 2, "reference_line": 1},
+    "text_patterns": ["David Yates|[Tt]op", "[Oo]thers|[Aa]verage"],
+    "regions": [
+      {
+        "name": "david_yates_bar",
+        "bounds": {"x": [0.2, 1.0], "y": [0.05, 0.2]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "all_others_bar",
+        "bounds": {"x": [0.0, 0.4], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

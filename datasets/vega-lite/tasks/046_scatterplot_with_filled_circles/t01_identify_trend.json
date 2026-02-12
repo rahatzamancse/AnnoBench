@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_trend",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the negative correlation between horsepower and fuel efficiency",
+  "prompt": "This scatterplot shows horsepower vs. miles per gallon for classic cars. There is a clear negative correlation — as horsepower increases, fuel efficiency decreases. Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(negative|inverse|correlation)", "(?i)(most efficient|46|highest MPG)"],
+    "regions": [
+      {
+        "name": "trend_area",
+        "bounds": {"x": [0.1, 0.9], "y": [0.1, 0.9]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "efficient_outlier",
+        "bounds": {"x": [0.1, 0.3], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

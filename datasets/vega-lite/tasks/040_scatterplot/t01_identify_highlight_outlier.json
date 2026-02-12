@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_outlier",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the most fuel-efficient car in the scatterplot",
+  "prompt": "Find the car with the highest Miles per Gallon in this scatterplot and highlight it. Draw a circle or enclosure around that point and add a text label saying something like 'Most Fuel Efficient'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["[Ff]uel\\s*[Ee]fficient|[Hh]ighest\\s*MPG|[Mm]ost\\s*[Ee]fficient|[Bb]est\\s*MPG"],
+    "regions": [
+      {
+        "name": "highest_mpg_point",
+        "bounds": {"x": [0.1, 0.35], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

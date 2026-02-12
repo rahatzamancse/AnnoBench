@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_nulls",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify and label the null value points shown in grey",
+  "prompt": "This scatterplot of IMDB vs. Rotten Tomatoes ratings shows movies with missing data as grey points along the edges (x=0 or y=0 axes). Annotate the grey points along the left edge (IMDB = 0, i.e., null IMDB rating) and the bottom edge (RT = 0, i.e., null RT rating) with text labels: 'Missing IMDB rating' and 'Missing RT rating' respectively. Draw arrows pointing to each cluster of grey points.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(missing|null).*IMDB", "(?i)(missing|null).*R(otten )?T(omatoes)?"],
+    "regions": [
+      {
+        "name": "null_imdb_edge",
+        "bounds": {"x": [0.0, 0.1], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "null_rt_edge",
+        "bounds": {"x": [0.0, 1.0], "y": [0.9, 1.0]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 20
+}

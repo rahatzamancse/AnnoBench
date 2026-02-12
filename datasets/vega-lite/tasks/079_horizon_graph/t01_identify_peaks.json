@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_peaks",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the peak values in the horizon graph",
+  "prompt": "This horizon graph uses two overlapping layers to show values of y across x positions 1-20. The darker shaded regions indicate values above 50 (the folded layer). Identify and annotate the two highest peaks in the data. Add text labels with approximate y values and arrows pointing to the darkest/tallest peaks (the values at x=4 with y≈91 and x=8 with y≈87).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(~?9[01]|~?8[67]|peak|max)"],
+    "regions": [
+      {
+        "name": "peak_at_x4",
+        "bounds": {"x": [0.12, 0.25], "y": [0.0, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "peak_at_x8",
+        "bounds": {"x": [0.32, 0.45], "y": [0.0, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -139,6 +139,18 @@ class RevisitStudyRequest(BaseModel):
     contact_email: Optional[str] = None
 
 
+class CostEstimateResponse(BaseModel):
+    """Response from the cost estimation endpoint."""
+    total_charts: int
+    total_tasks: int
+    tasks_with_image_input: int
+    tasks_with_image_output: int
+    estimated_prompt_tokens: int
+    estimated_completion_tokens: int
+    task_type_counts: Dict[str, int]
+    input_type_counts: Dict[str, int]
+
+
 # =============================================================================
 # Helper Functions
 # =============================================================================
@@ -337,6 +349,99 @@ async def get_all_tasks(dataset_id: str):
         }
         for chart_id, task in all_tasks
     ]
+
+
+# =============================================================================
+# Benchmark Cost Estimation
+# =============================================================================
+
+@router.post("/benchmark/estimate-cost", response_model=CostEstimateResponse)
+async def estimate_benchmark_cost(request: BenchmarkRequest):
+    """Estimate the cost of running a benchmark before actually running it.
+
+    Discovers the same charts/tasks that ``run_benchmark`` would use, then
+    computes token estimates and image counts without executing anything.
+    """
+    dm = _get_dataset_manager(request.dataset_id)
+
+    # Discover charts and tasks (mirrors run_benchmark logic)
+    charts = dm.list_charts()
+    if request.chart_ids:
+        charts = [c for c in charts if c.chart_id in request.chart_ids]
+
+    tasks_by_chart: Dict[str, list] = {}
+    for chart in charts:
+        chart_tasks = dm.list_tasks(chart.chart_id)
+        if request.task_ids:
+            chart_tasks = [t for t in chart_tasks if t.task_id in request.task_ids]
+        if chart_tasks:
+            tasks_by_chart[chart.chart_id] = chart_tasks
+
+    total_tasks = sum(len(tasks) for tasks in tasks_by_chart.values())
+    tasks_with_image_input = 0
+    tasks_with_image_output = 0
+    total_prompt_chars = 0
+    task_type_counts: Dict[str, int] = {}
+    input_type_counts: Dict[str, int] = {}
+
+    # Determine the effective input types for chart_inputs lookup
+    effective_input_types = request.input_types if request.input_types else None
+
+    for chart_id, tasks in tasks_by_chart.items():
+        # Get chart inputs once per chart
+        try:
+            chart_inputs = dm.get_chart_inputs(chart_id, effective_input_types)
+        except Exception:
+            chart_inputs = {}
+
+        # Count input types from this chart (each chart counted once per type)
+        for inp_type in chart_inputs:
+            input_type_counts[inp_type] = input_type_counts.get(inp_type, 0) + 1
+
+        # Estimate text content size for this chart's text inputs
+        text_input_chars = 0
+        for inp_type in ["svg", "vegalite", "vega", "d3", "ggplot2"]:
+            if inp_type in chart_inputs:
+                try:
+                    content = dm.get_chart_file_content(chart_id, inp_type)
+                    if isinstance(content, bytes):
+                        content = content.decode("utf-8", errors="replace")
+                    text_input_chars += len(content)
+                except Exception:
+                    pass
+
+        has_raster_input = "raster" in chart_inputs
+
+        for task in tasks:
+            # Task type counts
+            task_type_counts[task.task_type] = task_type_counts.get(task.task_type, 0) + 1
+
+            # Image input: raster in chart inputs and vision is enabled
+            if has_raster_input and request.llm_config.supports_vision:
+                tasks_with_image_input += 1
+
+            # Image output: output_format is raster
+            if task.output_format == "raster":
+                tasks_with_image_output += 1
+
+            # Accumulate prompt character count:
+            #   prompt text + system instruction overhead (~300 chars) + text input content
+            total_prompt_chars += len(task.prompt) + 300 + text_input_chars
+
+    # Rough token estimate: ~4 characters per token
+    estimated_prompt_tokens = total_prompt_chars // 4
+    estimated_completion_tokens = request.llm_config.max_tokens * total_tasks
+
+    return CostEstimateResponse(
+        total_charts=len(tasks_by_chart),
+        total_tasks=total_tasks,
+        tasks_with_image_input=tasks_with_image_input,
+        tasks_with_image_output=tasks_with_image_output,
+        estimated_prompt_tokens=estimated_prompt_tokens,
+        estimated_completion_tokens=estimated_completion_tokens,
+        task_type_counts=task_type_counts,
+        input_type_counts=input_type_counts,
+    )
 
 
 # =============================================================================
@@ -552,12 +657,12 @@ async def run_benchmark(request: BenchmarkRequest):
                             # Copy original image for comparison
                             original_relative = None
                             try:
-                                original_img_path = chart_info.base_path / "render.png"
+                                original_img_path = chart_info.chart_dir / "render.png"
                                 if original_img_path.exists():
                                     original_relative = f"images/{chart_id}/{task_id}/image_loading_original.png"
                                     shutil.copy2(original_img_path, run_dir / original_relative)
-                            except Exception:
-                                pass
+                            except Exception as e:
+                                print(f"Failed to copy original image for {chart_id}/{task_id}: {e}")
                             
                             # Add or update image_loading processing step
                             has_image_loading = any(
@@ -736,6 +841,27 @@ async def list_benchmark_runs(
     return {"runs": [r.to_dict() for r in runs], "total": len(runs)}
 
 
+@router.get("/benchmark/runs/by-chart")
+async def get_runs_by_chart(
+    chart_id: str = Query(..., description="Chart ID to find runs for"),
+    dataset_id: Optional[str] = Query(None, description="Filter by dataset ID"),
+    limit: int = Query(50, ge=1, le=200, description="Maximum number of runs to return"),
+):
+    """Get runs that contain results for a specific chart, with task_results in API shape."""
+    raw_runs = result_manager.get_runs_for_chart(chart_id=chart_id, dataset_id=dataset_id, limit=limit)
+    runs = []
+    for r in raw_runs:
+        task_results = _format_task_results_from_chart_result(r["chart_result"])
+        runs.append({
+            "run_id": r["run_id"],
+            "model_info": r["model_info"],
+            "timestamp": r["timestamp"],
+            "duration_seconds": r["duration_seconds"],
+            "task_results": task_results,
+        })
+    return {"runs": runs}
+
+
 @router.get("/benchmark/runs/latest")
 async def get_latest_benchmark_run():
     """Get the most recent benchmark run."""
@@ -869,33 +995,40 @@ async def post_revisit_study(run_id: str, request: RevisitStudyRequest):
     )
 
 
+def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Build the list of task result dicts (API shape) from a single chart_result dict."""
+    task_results = []
+    for task_data in chart_result_data.get("task_results", []):
+        task = TaskResultData.from_dict(task_data)
+        effective_score, effective_max, score_source = task.get_effective_score()
+        task_config = task.metadata.get("task_full", {})
+        manual_evaluator = _create_manual_evaluator(task_config)
+        task_results.append({
+            "chart_id": task.chart_id,
+            "task_id": task.task_id,
+            "task_type": task.task_type,
+            "prompt": task.prompt,
+            "model_output": task.model_output,
+            "evaluation": task.evaluation,
+            "inputs_used": task.metadata.get("chart_inputs_used", {}).get("inputs_used", []),
+            "status": "error" if task.evaluation.get("error") else "completed",
+            "error": task.evaluation.get("error"),
+            "duration_seconds": task.duration_seconds,
+            "processing_steps": task.metadata.get("processing_steps"),
+            "manual_evaluation": task.manual_evaluation,
+            "manual_evaluation_questions": manual_evaluator.get_questions(),
+            "effective_score": effective_score,
+            "effective_max_score": effective_max,
+            "score_source": score_source,
+        })
+    return task_results
+
+
 def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
     """Format a BenchmarkRun for API response with flattened task results."""
     task_results = []
     for chart_result in run.chart_results:
-        for task in chart_result.task_results:
-            effective_score, effective_max, score_source = task.get_effective_score()
-            task_config = task.metadata.get("task_full", {})
-            manual_evaluator = _create_manual_evaluator(task_config)
-            
-            task_results.append({
-                "chart_id": task.chart_id,
-                "task_id": task.task_id,
-                "task_type": task.task_type,
-                "prompt": task.prompt,
-                "model_output": task.model_output,
-                "evaluation": task.evaluation,
-                "inputs_used": task.metadata.get("chart_inputs_used", {}).get("inputs_used", []),
-                "status": "error" if task.evaluation.get("error") else "completed",
-                "error": task.evaluation.get("error"),
-                "duration_seconds": task.duration_seconds,
-                "processing_steps": task.metadata.get("processing_steps"),
-                "manual_evaluation": task.manual_evaluation,
-                "manual_evaluation_questions": manual_evaluator.get_questions(),
-                "effective_score": effective_score,
-                "effective_max_score": effective_max,
-                "score_source": score_source,
-            })
+        task_results.extend(_format_task_results_from_chart_result(chart_result.to_dict()))
     
     # Recompute summary using effective scores
     total_score = 0.0

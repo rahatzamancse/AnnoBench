@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_breakout",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the breakout in GOOG's price in late 2007",
+  "prompt": "This line chart with conditional axis styling shows Google's stock price during 2006-2007, a period of significant growth for the company. In October 2007, Google's stock surged past $600 on strong earnings driven by its dominant position in search advertising. Annotate the chart by: (1) Adding an arrow pointing to the sharp price breakout in Q4 2007 (where the price surges from ~$530 to ~$700), and (2) Adding a text label 'Q4 2007 breakout — strong ad revenue' near this region.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(breakout|surge|q4|2007|ad|revenue)"],
+    "regions": [
+      {
+        "name": "breakout_region",
+        "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

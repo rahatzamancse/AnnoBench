@@ -17,119 +17,53 @@
   "autosize": "pad",
   "config": {},
   "signals": [
-    {
-      "name": "fontMain",
-      "value": "Tahoma"
-    },
-    {
-      "name": "labelColor",
-      "value": "#808080"
-    },
-    {
-      "name": "labelDataSrcColor",
-      "value": "#CCCCCC"
-    },
-    {
-      "name": "basePeriodColor",
-      "value": "black"
-    },
-    {
-      "name": "titleFontSize",
-      "value": "16"
-    },
-    {
-      "name": "labelFontSizeMajor",
-      "value": "20"
-    },
-    {
-      "name": "labelFontSizeMinor",
-      "value": "14"
-    },
-    {
-      "name": "legendFontSize",
-      "value": "12"
-    },
-    {
-      "name": "labelDataSrcFontSize",
-      "value": "12"
-    },
-    {
-      "name": "basePeriodS",
-      "value": "1951"
-    },
-    {
-      "name": "basePeriodE",
-      "value": "1980"
-    },
+    {"name": "fontMain", "value": "Tahoma"},
+    {"name": "labelColor", "value": "#808080"},
+    {"name": "labelDataSrcColor", "value": "#CCCCCC"},
+    {"name": "basePeriodColor", "value": "black"},
+    {"name": "titleFontSize", "value": "16"},
+    {"name": "labelFontSizeMajor", "value": "20"},
+    {"name": "labelFontSizeMinor", "value": "14"},
+    {"name": "legendFontSize", "value": "12"},
+    {"name": "labelDataSrcFontSize", "value": "12"},
+    {"name": "basePeriodS", "value": "1951"},
+    {"name": "basePeriodE", "value": "1980"},
     {
       "name": "selectedStripeTemp",
       "description": "Temperature in the selected year (stripe). To dispaly as a tick on the legend.",
       "value": "0",
       "on": [
-        {
-          "events": "@stripe:pointerover",
-          "update": "datum.temp"
-        },
-        {
-          "events": "@stripe:pointerout",
-          "update": "0"
-        }
+        {"events": "@stripe:pointerover", "update": "datum.temp"},
+        {"events": "@stripe:pointerout", "update": "0"}
       ]
     }
   ],
   "data": [
     {
       "name": "dataset",
-      "url": "../../data/global-temp.csv",
-      "format": {
-        "type": "csv",
-        "parse": "auto",
-        "delimiter": ","
-      }
+      "url": "data/global-temp.csv",
+      "format": {"type": "csv", "parse": "auto", "delimiter": ","}
     }
   ],
   "scales": [
     {
       "name": "scaleX",
       "type": "linear",
-      "domain": {
-        "data": "dataset",
-        "field": "year"
-      },
-      "range": [
-        0,
-        {
-          "signal": "width"
-        }
-      ],
+      "domain": {"data": "dataset", "field": "year"},
+      "range": [0, {"signal": "width"}],
       "zero": false
     },
     {
       "name": "scaleY",
       "type": "point",
-      "domain": [
-        1
-      ],
-      "range": [
-        0,
-        {
-          "signal": "height"
-        }
-      ]
+      "domain": [1],
+      "range": [0, {"signal": "height"}]
     },
     {
       "name": "scaleYForLegendTick",
       "type": "linear",
-      "domain": {
-        "data": "dataset",
-        "field": "temp"
-      },
-      "range": [
-        0,
-        {
-          "signal": "height"
-        }
-      ],
+      "domain": {"data": "dataset", "field": "temp"},
+      "range": [0, {"signal": "height"}],
       "zero": false,
       "reverse": true
     },
@@ -157,10 +91,7 @@
           "#08306B"
         ]
       },
-      "domain": {
-        "data": "dataset",
-        "field": "temp"
-      },
+      "domain": {"data": "dataset", "field": "temp"},
       "reverse": true,
       "domainMid": 0
     }
@@ -170,12 +101,8 @@
       "signal": "'Global Temperature in 1880-2021 (compared to '+ basePeriodS+'-'+basePeriodE+' average)'"
     },
     "anchor": "start",
-    "font": {
-      "signal": "fontMain"
-    },
-    "fontSize": {
-      "signal": "titleFontSize"
-    },
+    "font": {"signal": "fontMain"},
+    "fontSize": {"signal": "titleFontSize"},
     "fontWeight": "lighter",
     "subtitle": "Reproduction of 'warming stripes' chart originally designed by Ed Hawkins",
     "subtitlePadding": 5
@@ -185,26 +112,14 @@
       "scale": "scaleX",
       "orient": "bottom",
       "domain": false,
-      "tickCount": {
-        "signal": "5"
-      },
-      "labelColor": {
-        "signal": "labelColor"
-      },
+      "tickCount": {"signal": "5"},
+      "labelColor": {"signal": "labelColor"},
       "format": ".4",
       "encode": {
-        "ticks": {
-          "update": {
-            "y": {
-              "value": -3
-            }
-          }
-        },
+        "ticks": {"update": {"y": {"value": -3}}},
         "labels": {
           "update": {
-            "y": {
-              "value": 8
-            },
+            "y": {"value": 8},
             "fontSize": {
               "signal": "(datum.value==1900||datum.value==2000)?labelFontSizeMajor:labelFontSizeMinor"
             }
@@ -216,30 +131,20 @@
       "scale": "scaleX",
       "orient": "top",
       "domain": true,
-      "tickCount": {
-        "signal": "length(data('dataset'))"
-      },
-      "labelFontSize": {
-        "signal": "0"
-      },
+      "tickCount": {"signal": "length(data('dataset'))"},
+      "labelFontSize": {"signal": "0"},
       "format": ".4",
       "encode": {
         "ticks": {
           "enter": {
-            "stroke": {
-              "signal": "basePeriodColor"
-            },
+            "stroke": {"signal": "basePeriodColor"},
             "strokeWidth": {
               "signal": "(datum.value==basePeriodS||datum.value==basePeriodE)?1:0"
             }
           }
         },
         "labels": {
-          "enter": {
-            "fill": {
-              "signal": "basePeriodColor"
-            }
-          },
+          "enter": {"fill": {"signal": "basePeriodColor"}},
           "update": {
             "fontSize": {
               "signal": "(datum.value==basePeriodS||datum.value==basePeriodE)?labelFontSizeMinor:0"
@@ -247,23 +152,11 @@
           }
         },
         "domain": {
-          "enter": {
-            "stroke": {
-              "signal": "basePeriodColor"
-            }
-          },
+          "enter": {"stroke": {"signal": "basePeriodColor"}},
           "update": {
-            "x": {
-              "scale": "scaleX",
-              "signal": "basePeriodS"
-            },
-            "x2": {
-              "scale": "scaleX",
-              "signal": "basePeriodE"
-            },
-            "strokeWidth": {
-              "signal": "0.9"
-            }
+            "x": {"scale": "scaleX", "signal": "basePeriodS"},
+            "x2": {"scale": "scaleX", "signal": "basePeriodE"},
+            "strokeWidth": {"signal": "0.9"}
           }
         }
       }
@@ -279,19 +172,13 @@
       "encode": {
         "ticks": {
           "update": {
-            "x": {
-              "value": -7
-            },
-            "x2": {
-              "value": 13
-            },
+            "x": {"value": -7},
+            "x2": {"value": 13},
             "y": {
               "scale": "scaleYForLegendTick",
               "signal": "selectedStripeTemp"
             },
-            "strokeWidth": {
-              "signal": "datum.value==0?0.5:0"
-            }
+            "strokeWidth": {"signal": "datum.value==0?0.5:0"}
           }
         }
       }
@@ -301,30 +188,20 @@
     {
       "fill": "colorHawkins",
       "orient": "none",
-      "legendX": {
-        "signal": "width+40"
-      },
+      "legendX": {"signal": "width+40"},
       "legendY": -40,
       "padding": 20,
-      "title": "\u00b0C",
+      "title": "°C",
       "titleColor": "gray",
       "tickCount": 10,
       "tickMinStep": 0.2,
-      "titleFontSize": {
-        "signal": "labelFontSizeMinor"
-      },
+      "titleFontSize": {"signal": "labelFontSizeMinor"},
       "encode": {
         "labels": {
           "enter": {
-            "dx": {
-              "value": 3
-            },
-            "fontSize": {
-              "signal": "legendFontSize"
-            },
-            "fill": {
-              "signal": "labelColor"
-            }
+            "dx": {"value": 3},
+            "fontSize": {"signal": "legendFontSize"},
+            "fill": {"signal": "labelColor"}
           },
           "update": {
             "text": {
@@ -340,55 +217,26 @@
       "name": "stripe",
       "type": "rect",
       "interactive": true,
-      "from": {
-        "data": "dataset"
-      },
+      "from": {"data": "dataset"},
       "encode": {
         "update": {
-          "fill": {
-            "scale": "colorHawkins",
-            "field": "temp"
-          },
-          "opacity": {
-            "value": 1
-          },
-          "height": {
-            "signal": "height*0.92"
-          },
-          "width": {
-            "signal": "4.0"
-          },
-          "stroke": {
-            "value": "gray"
-          },
-          "strokeWidth": {
-            "value": 0
-          },
-          "xc": {
-            "scale": "scaleX",
-            "field": "year"
-          },
-          "yc": {
-            "scale": "scaleY",
-            "value": 1
-          },
+          "fill": {"scale": "colorHawkins", "field": "temp"},
+          "opacity": {"value": 1},
+          "height": {"signal": "height*0.92"},
+          "width": {"signal": "4.0"},
+          "stroke": {"value": "gray"},
+          "strokeWidth": {"value": 0},
+          "xc": {"scale": "scaleX", "field": "year"},
+          "yc": {"scale": "scaleY", "value": 1},
           "tooltip": {
-            "signal": "datum.year+': '+(datum.temp>0?'+':'')+datum.temp+'\u00b0C'"
+            "signal": "datum.year+': '+(datum.temp>0?'+':'')+datum.temp+'°C'"
           }
         },
         "hover": {
-          "y": {
-            "value": 3
-          },
-          "height": {
-            "signal": "height*0.92+10"
-          },
-          "width": {
-            "signal": "4.2"
-          },
-          "strokeWidth": {
-            "value": 0.05
-          }
+          "y": {"value": 3},
+          "height": {"signal": "height*0.92+10"},
+          "width": {"signal": "4.2"},
+          "strokeWidth": {"value": 0.05}
         }
       }
     },
@@ -397,32 +245,18 @@
       "type": "text",
       "encode": {
         "enter": {
-          "fill": {
-            "signal": "labelDataSrcColor"
-          },
-          "text": {
-            "value": "Data Source: NASA \ud83d\udd17"
-          },
+          "fill": {"signal": "labelDataSrcColor"},
+          "text": {"value": "Data Source: NASA 🔗"},
           "href": {
             "value": "https://climate.nasa.gov/vital-signs/global-temperature/"
           },
-          "cursor": {
-            "value": "pointer"
-          }
+          "cursor": {"value": "pointer"}
         },
         "update": {
-          "opacity": {
-            "value": 1
-          },
-          "x": {
-            "signal": "width"
-          },
-          "y": {
-            "signal": "height+50"
-          },
-          "fontSize": {
-            "signal": "labelDataSrcFontSize"
-          }
+          "opacity": {"value": 1},
+          "x": {"signal": "width"},
+          "y": {"signal": "height+50"},
+          "fontSize": {"signal": "labelDataSrcFontSize"}
         }
       }
     }

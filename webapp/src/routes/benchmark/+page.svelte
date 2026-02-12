@@ -16,20 +16,12 @@
 		ChartColumn,
 		Zap,
 		CircleAlert,
-		Layers,
 		Clock,
-		Image,
 		Eye,
 		EyeOff,
-		ChevronUp,
-		AlertTriangle,
-		CheckCircle2,
-		XCircle,
 		History,
 		Trash2,
-		Download,
-		ClipboardCheck,
-		User
+		Download
 	} from 'lucide-svelte';
 	import {
 		benchmarkState,
@@ -45,14 +37,19 @@
 		loadRun,
 		deleteRun,
 		submitManualEvaluation,
+		selectDataset,
+		estimateBenchmarkCost,
 		type TaskResult,
 		type ProcessingStep,
 		type TaskInfo,
 		type RunSummary,
-		type ManualEvaluationResponse
+		type ManualEvaluationResponse,
+		type CostEstimate
 	} from '$lib/stores.svelte';
 	import { API_BASE, datasetApiBase, getDifficultyColor, lightbox } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
+	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
+	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
 
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
@@ -62,15 +59,15 @@
 	let inputTypes = $state<string[]>(['vegalite']);
 	let showConfig = $state(false);
 	let showHistory = $state(false);
-	let expandedResult = $state<string | null>(null);
-	let expandedSteps = $state<Set<string>>(new Set());
-	let expandedStepImages = $state<Set<string>>(new Set());
 	let deletingRunId = $state<string | null>(null);
 	let loadingRunId = $state<string | null>(null);
 	let manualEvalModalTask = $state<TaskResult | null>(null);
 	let submittingManualEval = $state<string | null>(null);
 	let showRevisitModal = $state(false);
 	let downloadingStudy = $state(false);
+	let showCostModal = $state(false);
+	let costEstimate = $state<CostEstimate | null>(null);
+	let estimatingCost = $state(false);
 	let revisitForm = $state({
 		studyName: '',
 		title: '',
@@ -81,69 +78,6 @@
 	});
 
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
-
-	function toggleStep(resultId: string, stepIndex: number) {
-		const key = `${resultId}-${stepIndex}`;
-		const newSet = new Set(expandedSteps);
-		if (newSet.has(key)) {
-			newSet.delete(key);
-		} else {
-			newSet.add(key);
-		}
-		expandedSteps = newSet;
-	}
-
-	function isStepExpanded(resultId: string, stepIndex: number): boolean {
-		return expandedSteps.has(`${resultId}-${stepIndex}`);
-	}
-
-	function toggleStepImage(resultId: string, stepIndex: number, imageKey: string) {
-		const key = `${resultId}-${stepIndex}-${imageKey}`;
-		const newSet = new Set(expandedStepImages);
-		if (newSet.has(key)) {
-			newSet.delete(key);
-		} else {
-			newSet.add(key);
-		}
-		expandedStepImages = newSet;
-	}
-
-	function isStepImageExpanded(resultId: string, stepIndex: number, imageKey: string): boolean {
-		return expandedStepImages.has(`${resultId}-${stepIndex}-${imageKey}`);
-	}
-
-	function getStepStatusIcon(status: string) {
-		switch (status) {
-			case 'success':
-				return CheckCircle2;
-			case 'warning':
-				return AlertTriangle;
-			case 'error':
-				return XCircle;
-			default:
-				return CheckCircle2;
-		}
-	}
-
-	function getStepStatusColor(status: string) {
-		switch (status) {
-			case 'success':
-				return 'var(--color-aurora-green)';
-			case 'warning':
-				return 'var(--color-aurora-amber)';
-			case 'error':
-				return 'var(--color-aurora-pink)';
-			default:
-				return 'var(--color-aurora-cyan)';
-		}
-	}
-
-	function formatDuration(ms: number | undefined): string {
-		if (!ms) return '';
-		if (ms < 1) return '<1ms';
-		if (ms < 1000) return `${ms.toFixed(0)}ms`;
-		return `${(ms / 1000).toFixed(2)}s`;
-	}
 
 	function formatSeconds(seconds: number | null | undefined): string {
 		if (seconds === null || seconds === undefined) return '-';
@@ -162,117 +96,24 @@
 		}
 	}
 
-	function formatDataValue(value: unknown): string {
-		if (value === null || value === undefined) return 'null';
-		if (typeof value === 'object') {
-			return JSON.stringify(value, null, 2);
-		}
-		return String(value);
-	}
-
-	/**
-	 * Check if a task has image output (either image annotation task or model generated an image)
-	 */
-	function isImageAnnotationTask(result: TaskResult): boolean {
-		// Check if task explicitly expects image output
-		if (result.task_type === 'annotation' && result.task_id.endsWith('_image')) {
-			return true;
-		}
-		// Check if model output indicates image generation
-		if (result.model_output === '[IMAGE_OUTPUT]') {
-			return true;
-		}
-		// Check if there's an annotated image in processing_steps
-		if (result.processing_steps?.some(step => step.name === 'image_loading' && step.images?.annotated)) {
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Get the annotated image URL from processing steps.
-	 * Returns the URL for the annotated image if available.
-	 */
-	function getAnnotatedImageUrl(result: TaskResult): string | null {
-		if (!result.processing_steps) return null;
-		
-		// Find the image_loading step which has the annotated image
-		const imageLoadingStep = result.processing_steps.find(step => step.name === 'image_loading');
-		if (!imageLoadingStep?.images?.annotated) return null;
-		
-		const imagePath = imageLoadingStep.images.annotated;
-		
-		// Check if it's an absolute path (from the filesystem)
-		if (imagePath.startsWith('/') && chartApiBase) {
-			return `${chartApiBase}/charts/${result.chart_id}/file/${imagePath.split('/').pop()}`;
-		}
-		
-		// It's a relative path - construct API URL
-		if (benchmarkState.runId) {
-			return `${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/images/${imagePath}`;
-		}
-		
-		return null;
-	}
-
-	/**
-	 * Get image URL from a processing step image (file paths only)
-	 */
-	function getStepImageUrl(imagePath: string): string {
-		// It's a file path - construct API URL
-		if (benchmarkState.runId) {
-			return `${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/images/${imagePath}`;
-		}
-		
-		// Fallback - return as-is
-		return imagePath;
-	}
-
-	/**
-	 * Get the input format for a task result (e.g., "image", "vegalite", etc.)
-	 */
-	function getInputFormat(result: TaskResult): string {
-		if (result.inputs_used && result.inputs_used.length > 0) {
-			return result.inputs_used.join(', ');
-		}
-		return 'unknown';
-	}
-
-	/**
-	 * Get the output format for a task result
-	 */
-	function getOutputFormat(result: TaskResult): string {
-		if (result.task_type === 'qa') {
-			return 'text';
-		}
-		// Annotation tasks
-		if (result.task_id.endsWith('_image')) {
-			return 'image';
-		}
-		// For other annotation tasks, output format matches the input format
-		if (result.inputs_used && result.inputs_used.length > 0) {
-			// Filter out 'image' as output is typically the code format
-			const codeFormats = result.inputs_used.filter(f => f !== 'image');
-			if (codeFormats.length > 0) {
-				return codeFormats[0];
-			}
-		}
-		return 'json';
-	}
-
 	onMount(async () => {
-		await loadCharts();
 		await loadRunsList();
 
-		// Check for pre-selected chart from URL
+		// Check for dataset from URL (e.g. ?dataset=vega-lite&chart=...)
+		const datasetParam = page.url.searchParams.get('dataset');
 		const chartParam = page.url.searchParams.get('chart');
 		const taskParam = page.url.searchParams.get('task');
-		
+
+		if (datasetParam) {
+			selectDataset(datasetParam);
+		}
+		await loadCharts();
+
 		if (chartParam) {
 			selectedCharts = [chartParam];
 			// Load tasks for the selected chart
 			await loadTasksForCharts([chartParam]);
-			
+
 			// If a specific task is requested, pre-select it and expand the chart
 			if (taskParam) {
 				selectedTasks = {
@@ -382,7 +223,36 @@
 	async function startBenchmark() {
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
+
+		// Show cost confirmation modal before running
+		estimatingCost = true;
+		showCostModal = true;
+		try {
+			const estimate = await estimateBenchmarkCost(chartIds, taskIds, inputTypes);
+			if (estimate) {
+				costEstimate = estimate;
+			} else {
+				// If estimation fails, still allow running but without cost data
+				costEstimate = null;
+			}
+		} catch {
+			costEstimate = null;
+		} finally {
+			estimatingCost = false;
+		}
+	}
+
+	async function confirmBenchmarkRun() {
+		showCostModal = false;
+		costEstimate = null;
+		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
+		const taskIds = getSelectedTaskIds();
 		await runBenchmark(chartIds, taskIds, inputTypes);
+	}
+
+	function cancelBenchmarkRun() {
+		showCostModal = false;
+		costEstimate = null;
 	}
 
 	async function handleLoadRun(runId: string) {
@@ -406,79 +276,12 @@
 		}
 	}
 
-	function getResultIcon(result: TaskResult) {
-		if (result.status === 'running') return Loader2;
-		if (result.status === 'error') return X;
-		// Use effective score to determine icon
-		if (result.score_source === 'manual' || result.score_source === 'automatic') {
-			const effectiveScore = result.effective_score ?? 0;
-			const effectiveMax = result.effective_max_score ?? 100;
-			if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
-				return Check;
-			}
-		}
-		if (result.evaluation?.correct) return Check;
-		return X;
-	}
-
-	function getResultColor(result: TaskResult) {
-		if (result.status === 'running') return 'var(--color-aurora-amber)';
-		if (result.status === 'error') return 'var(--color-aurora-pink)';
-		// Use effective score to determine color
-		if (result.score_source === 'manual' || result.score_source === 'automatic') {
-			const effectiveScore = result.effective_score ?? 0;
-			const effectiveMax = result.effective_max_score ?? 100;
-			if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
-				return 'var(--color-aurora-green)';
-			}
-			return 'var(--color-aurora-pink)';
-		}
-		if (result.evaluation?.correct) return 'var(--color-aurora-green)';
-		return 'var(--color-aurora-pink)';
-	}
-
-
 	function openManualEvalModal(result: TaskResult) {
 		manualEvalModalTask = result;
 	}
 
 	function closeManualEvalModal() {
 		manualEvalModalTask = null;
-	}
-
-	function getManualEvalScore(result: TaskResult): { score: number; maxScore: number } | null {
-		const evalResult = result.manual_evaluation?.manual_evaluation_result;
-		if (evalResult && typeof evalResult.score === 'number') {
-			return {
-				score: evalResult.score,
-				maxScore: evalResult.max_score ?? 100
-			};
-		}
-		return null;
-	}
-
-	function getScoreSourceLabel(source: string | undefined): string {
-		switch (source) {
-			case 'manual':
-				return 'Manual';
-			case 'automatic':
-				return 'Auto';
-			case 'none':
-			default:
-				return 'Pending';
-		}
-	}
-
-	function getScoreSourceColor(source: string | undefined): string {
-		switch (source) {
-			case 'manual':
-				return 'var(--color-aurora-purple)';
-			case 'automatic':
-				return 'var(--color-aurora-cyan)';
-			case 'none':
-			default:
-				return 'var(--color-aurora-amber)';
-		}
 	}
 
 	async function handleManualEvalSubmit(
@@ -1036,354 +839,20 @@
 	{/if}
 
 	<!-- Results List -->
-	{#if benchmarkState.results.length > 0}
+	{#if benchmarkState.results.length > 0 && benchmarkState.runId}
 		<div class="glass rounded-xl">
 			<div class="border-b border-white/10 p-4">
 				<h2 class="font-semibold text-white">Results ({benchmarkState.results.length})</h2>
 			</div>
 			<div class="divide-y divide-white/5">
-				{#each benchmarkState.results as result}
-					{@const Icon = getResultIcon(result)}
-					<div class="p-4">
-						<button
-							onclick={() => (expandedResult = expandedResult === result.task_id ? null : result.task_id)}
-							class="flex w-full items-center justify-between text-left"
-						>
-							<div class="flex items-center gap-4">
-								<div
-									class="flex h-10 w-10 items-center justify-center rounded-lg"
-									style="background: {getResultColor(result)}20"
-								>
-									<Icon
-										class="h-5 w-5 {result.status === 'running' ? 'animate-spin' : ''}"
-										style="color: {getResultColor(result)}"
-									/>
-								</div>
-								<div>
-									<div class="flex items-center gap-2">
-										<span class="font-medium text-white">{result.task_id}</span>
-										{#if result.task_type === 'annotation'}
-											<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-										{:else}
-											<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-										{/if}
-									</div>
-									<div class="flex items-center gap-2 mt-0.5">
-										<span class="text-sm text-white/40">{result.chart_id}</span>
-										<span class="text-white/20">•</span>
-										<span class="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
-											<span class="text-white/30">in:</span>
-											<span class="text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
-										</span>
-										<span class="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
-											<span class="text-white/30">out:</span>
-											<span class="text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
-										</span>
-									</div>
-								</div>
-							</div>
-							<div class="flex items-center gap-4">
-								{#if result.duration_seconds}
-									<span class="text-xs text-white/40">
-										{result.duration_seconds.toFixed(1)}s
-									</span>
-								{/if}
-								<!-- Score source indicator -->
-								<span
-									class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-									style="background: {getScoreSourceColor(result.score_source)}20; color: {getScoreSourceColor(result.score_source)}"
-								>
-									{#if result.score_source === 'manual'}
-										<User class="h-3 w-3" />
-									{:else if result.score_source === 'automatic'}
-										<Zap class="h-3 w-3" />
-									{:else}
-										<ClipboardCheck class="h-3 w-3" />
-									{/if}
-									{getScoreSourceLabel(result.score_source)}
-								</span>
-								<!-- Effective score display -->
-								{#if result.score_source !== 'none' && result.effective_score !== undefined}
-									<span class="text-sm text-white/60">
-										{result.effective_score.toFixed(1)}/{result.effective_max_score}
-									</span>
-								{:else if typeof result.evaluation?.score === 'number'}
-									<span class="text-sm text-white/40">
-										{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
-									</span>
-								{/if}
-								<ChevronRight
-									class="h-5 w-5 text-white/40 transition-transform {expandedResult === result.task_id ? 'rotate-90' : ''}"
-								/>
-							</div>
-						</button>
-
-						{#if expandedResult === result.task_id}
-							{@const manualScore = getManualEvalScore(result)}
-							<div class="mt-4 space-y-4 border-t border-white/10 pt-4">
-								<!-- Manual Evaluation Button -->
-								<div class="manual-eval-section">
-									<button
-										type="button"
-										onclick={() => openManualEvalModal(result)}
-										class="flex w-full items-center justify-between rounded-lg bg-[var(--color-aurora-purple)]/10 p-4 transition-colors hover:bg-[var(--color-aurora-purple)]/20"
-									>
-										<div class="flex items-center gap-3">
-											<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20">
-												<ClipboardCheck class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-											</div>
-											<div>
-												<span class="text-sm font-medium text-white">Manual Evaluation</span>
-												<p class="text-xs text-white/40">
-													{#if manualScore}
-														Score: {manualScore.score.toFixed(1)}/{manualScore.maxScore}
-													{:else}
-														Click to evaluate this task
-													{/if}
-												</p>
-											</div>
-										</div>
-										<div class="flex items-center gap-2">
-											{#if manualScore}
-												<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-green)]">
-													Submitted
-												</span>
-											{:else}
-												<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-amber)]">
-													Pending
-												</span>
-											{/if}
-											<ChevronRight class="h-5 w-5 text-white/40" />
-										</div>
-									</button>
-								</div>
-
-								<!-- Prompt -->
-								<div>
-									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
-									<p class="text-sm text-white/60">{result.prompt}</p>
-								</div>
-
-								<!-- Inputs Used -->
-								<div>
-									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Inputs</p>
-									<div class="flex gap-2">
-										{#each result.inputs_used as input}
-											<span class="rounded bg-white/10 px-2 py-0.5 text-xs text-white/60">{input}</span>
-										{/each}
-									</div>
-								</div>
-
-								<!-- Model Output -->
-								<div>
-									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
-									
-									{#if isImageAnnotationTask(result)}
-										{@const annotatedImageUrl = getAnnotatedImageUrl(result)}
-										{#if annotatedImageUrl}
-											<!-- Show the rendered annotated image prominently for image tasks -->
-											<div class="mb-4">
-												<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/5 p-4">
-													<div class="flex items-center gap-2 mb-3">
-														<Image class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-														<span class="text-sm font-medium text-[var(--color-aurora-purple)]">Generated Image Output</span>
-													</div>
-													<div class="rounded-lg overflow-hidden bg-black/20 p-2">
-														<img
-															src={annotatedImageUrl}
-															alt="Annotated chart output"
-															class="w-full h-auto max-h-96 object-contain rounded bg-white"
-															use:lightbox
-														/>
-													</div>
-												</div>
-											</div>
-											
-											<!-- Show raw output in collapsible section (only if it's not just the image marker) -->
-											{#if result.model_output && result.model_output !== '[IMAGE_OUTPUT]'}
-												<details class="group">
-													<summary class="cursor-pointer text-xs text-white/40 hover:text-white/60 flex items-center gap-1">
-														<ChevronRight class="h-3 w-3 group-open:rotate-90 transition-transform" />
-														Show raw model output (annotation instructions)
-													</summary>
-													<pre class="mt-2 max-h-48 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-												</details>
-											{/if}
-										{:else if result.model_output === '[IMAGE_OUTPUT]'}
-											<!-- Image was generated but failed to save/load -->
-											<div class="rounded-lg border border-[var(--color-aurora-amber)]/30 bg-[var(--color-aurora-amber)]/5 p-4">
-												<p class="text-sm text-[var(--color-aurora-amber)]">Image was generated but could not be loaded. Check the processing steps for more details.</p>
-											</div>
-										{:else}
-											<!-- No annotated image available, show raw output -->
-											<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-										{/if}
-									{:else}
-										<!-- Regular text output for non-image tasks -->
-										<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-									{/if}
-								</div>
-
-								<!-- Processing Steps (for any task with processing steps) -->
-								{#if result.processing_steps && result.processing_steps.length > 0}
-									<div>
-										<div class="mb-2 flex items-center gap-2">
-											<Layers class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-											<p class="text-xs font-medium uppercase tracking-wider text-white/30">
-												Processing Pipeline ({result.processing_steps.length} steps)
-											</p>
-										</div>
-										<div class="space-y-2">
-											{#each result.processing_steps as step, stepIndex}
-												{@const StepIcon = getStepStatusIcon(step.status)}
-												{@const stepColor = getStepStatusColor(step.status)}
-												{@const hasImages = step.images && Object.keys(step.images).length > 0}
-												{@const hasData = step.data && Object.keys(step.data).length > 0}
-												{@const isExpanded = isStepExpanded(result.task_id, stepIndex)}
-												<div class="rounded-lg border border-white/10 bg-white/5 overflow-hidden">
-													<!-- Step Header -->
-													<button
-														onclick={() => toggleStep(result.task_id, stepIndex)}
-														class="flex w-full items-center gap-3 p-3 hover:bg-white/5 transition-colors"
-													>
-														<div
-															class="flex h-6 w-6 items-center justify-center rounded-full"
-															style="background: {stepColor}20"
-														>
-															<StepIcon class="h-3.5 w-3.5" style="color: {stepColor}" />
-														</div>
-														<div class="flex-1 text-left">
-															<div class="flex items-center gap-2">
-																<span class="text-sm font-medium text-white">{step.name.replace(/_/g, ' ')}</span>
-																{#if step.duration_ms}
-																	<span class="flex items-center gap-1 text-xs text-white/30">
-																		<Clock class="h-3 w-3" />
-																		{formatDuration(step.duration_ms)}
-																	</span>
-																{/if}
-																{#if hasImages}
-																	<span class="flex items-center gap-1 text-xs text-[var(--color-aurora-cyan)]">
-																		<Image class="h-3 w-3" />
-																		{Object.keys(step.images).length}
-																	</span>
-																{/if}
-															</div>
-															<p class="text-xs text-white/40 mt-0.5">{step.description}</p>
-														</div>
-														{#if isExpanded}
-															<ChevronUp class="h-4 w-4 text-white/40" />
-														{:else}
-															<ChevronDown class="h-4 w-4 text-white/40" />
-														{/if}
-													</button>
-
-													<!-- Step Details (Expanded) -->
-													{#if isExpanded}
-														<div class="border-t border-white/10 p-3 space-y-3">
-															<!-- Step Data -->
-															{#if hasData}
-																<div>
-																	<p class="text-xs font-medium text-white/30 mb-2">Data</p>
-																	<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-																		{#each Object.entries(step.data) as [key, value]}
-																			<div class="rounded bg-black/20 p-2">
-																				<p class="text-xs text-white/40 font-mono">{key}</p>
-																				{#if typeof value === 'object' && value !== null}
-																					<pre class="text-xs text-white/60 mt-1 overflow-auto max-h-32"><code>{formatDataValue(value)}</code></pre>
-																				{:else}
-																					<p class="text-sm text-white/80 font-mono mt-0.5">{formatDataValue(value)}</p>
-																				{/if}
-																			</div>
-																		{/each}
-																	</div>
-																</div>
-															{/if}
-
-															<!-- Step Images -->
-															{#if hasImages}
-																<div>
-																	<p class="text-xs font-medium text-white/30 mb-2">Images</p>
-																	<div class="grid gap-3 md:grid-cols-2">
-																		{#each Object.entries(step.images) as [imageKey, imageData]}
-																			{@const isImageExpanded = isStepImageExpanded(result.task_id, stepIndex, imageKey)}
-																			{#if imageData}
-																				<div class="rounded-lg border border-white/10 overflow-hidden">
-																					<button
-																						onclick={() => toggleStepImage(result.task_id, stepIndex, imageKey)}
-																						class="flex w-full items-center justify-between p-2 bg-white/5 hover:bg-white/10 transition-colors"
-																					>
-																						<span class="text-xs font-medium text-white/60">{imageKey.replace(/_/g, ' ')}</span>
-																						{#if isImageExpanded}
-																							<EyeOff class="h-3.5 w-3.5 text-white/40" />
-																						{:else}
-																							<Eye class="h-3.5 w-3.5 text-white/40" />
-																						{/if}
-																					</button>
-																					{#if isImageExpanded}
-																						<div class="p-2 bg-black/30">
-																							<img
-																								src={getStepImageUrl(imageData)}
-																								alt={imageKey}
-																								class="w-full h-auto rounded"
-																								use:lightbox
-																							/>
-																						</div>
-																					{/if}
-																				</div>
-																			{/if}
-																		{/each}
-																	</div>
-																</div>
-															{/if}
-														</div>
-													{/if}
-												</div>
-											{/each}
-										</div>
-									</div>
-								{/if}
-
-								<!-- Automatic Evaluation -->
-								{#if result.evaluation}
-									<div>
-										<div class="flex items-center gap-2 mb-2">
-											<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-											<p class="text-xs font-medium uppercase tracking-wider text-white/30">Automatic Evaluation</p>
-											{#if result.score_source === 'automatic'}
-												<span class="rounded-full bg-[var(--color-aurora-cyan)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-cyan)]">
-													Active
-												</span>
-											{:else if result.score_source === 'manual'}
-												<span class="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/40">
-													Overridden
-												</span>
-											{/if}
-										</div>
-										{#if result.evaluation.subscores}
-											<div class="grid gap-2 md:grid-cols-5">
-												{#each Object.entries(result.evaluation.subscores as Record<string, number>) as [name, score]}
-													<div class="rounded-lg bg-white/5 p-2 text-center">
-														<p class="text-xs text-white/40 capitalize">{name}</p>
-														<p class="text-sm font-medium text-white">{(Number(score) * 100).toFixed(0)}%</p>
-													</div>
-												{/each}
-											</div>
-										{/if}
-										{#if result.evaluation.explanation}
-											<p class="mt-2 text-sm text-white/40">{result.evaluation.explanation}</p>
-										{/if}
-									</div>
-								{/if}
-
-								<!-- Error -->
-								{#if result.error}
-									<div class="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-										{result.error}
-									</div>
-								{/if}
-							</div>
-						{/if}
-					</div>
+				{#each benchmarkState.results as result (result.task_id)}
+					<TaskResultRow
+						result={result}
+						runId={benchmarkState.runId}
+						chartApiBase={chartApiBase}
+						showChartId={true}
+						onOpenManualEval={openManualEvalModal}
+					/>
 				{/each}
 			</div>
 		</div>
@@ -1559,4 +1028,67 @@
 			</form>
 		</div>
 	</div>
+{/if}
+
+<!-- Cost Confirmation Modal -->
+{#if showCostModal}
+	{#if estimatingCost}
+		<div
+			class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+			role="dialog"
+		>
+			<div
+				class="glass mx-4 flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-white/10 p-8 shadow-2xl"
+			>
+				<Loader2 class="h-8 w-8 animate-spin text-[var(--color-aurora-cyan)]" />
+				<p class="text-sm text-white/60">Estimating benchmark cost...</p>
+				<button
+					onclick={cancelBenchmarkRun}
+					class="mt-2 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-xs text-white/40 hover:bg-white/10 hover:text-white"
+				>
+					Cancel
+				</button>
+			</div>
+		</div>
+	{:else if costEstimate}
+		<CostConfirmationModal
+			estimate={costEstimate}
+			llmConfig={llmConfigState}
+			onConfirm={confirmBenchmarkRun}
+			onCancel={cancelBenchmarkRun}
+		/>
+	{:else}
+		<!-- Estimation failed - still allow running -->
+		<div
+			class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+			role="dialog"
+		>
+			<div
+				class="glass mx-4 w-full max-w-sm rounded-2xl border border-white/10 p-6 shadow-2xl"
+			>
+				<div class="mb-4 flex items-center gap-3">
+					<CircleAlert class="h-5 w-5 text-[var(--color-aurora-amber)]" />
+					<p class="text-sm text-white">Could not estimate cost</p>
+				</div>
+				<p class="mb-5 text-xs text-white/40">
+					Cost estimation failed. You can still run the benchmark.
+				</p>
+				<div class="flex items-center justify-end gap-3">
+					<button
+						onclick={cancelBenchmarkRun}
+						class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+					>
+						Cancel
+					</button>
+					<button
+						onclick={confirmBenchmarkRun}
+						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+					>
+						<Play class="h-4 w-4" />
+						Run Anyway
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
 {/if}

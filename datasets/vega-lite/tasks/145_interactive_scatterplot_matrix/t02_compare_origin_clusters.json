@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_origin_clusters",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Encircle and label the three origin clusters across key subplots",
+  "prompt": "In the scatterplot matrix, choose the MPG vs Horsepower subplot (bottom-right) and the Acceleration vs Horsepower subplot (middle-right). In each subplot, draw enclosure regions around the three origin clusters (USA, Japan, Europe) and label each cluster. USA cars should cluster at high horsepower/low MPG, while Japanese and European cars cluster at lower horsepower/higher MPG. Add a summary text note explaining that the 1970s automotive landscape was divided between American power and imported efficiency.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 4, "enclosure": 3},
+    "text_patterns": ["(?i)(usa|america)", "(?i)(japan)", "(?i)(europe)", "(?i)(1970|automotive|power|efficien)"],
+    "regions": [
+      {
+        "name": "mpg_vs_hp_subplot",
+        "bounds": {"x": [0.66, 1.0], "y": [0.66, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "accel_vs_hp_subplot",
+        "bounds": {"x": [0.66, 1.0], "y": [0.33, 0.66]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

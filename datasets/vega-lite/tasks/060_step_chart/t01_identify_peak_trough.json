@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_peak_trough",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify GOOG's peak and trough during the 2008 crisis",
+  "prompt": "This step chart shows Google's stock price from approximately 2004 to 2010. Google was one of the most closely watched tech stocks of the decade, and the 2008 financial crisis caused a dramatic selloff across the entire market. Annotate the chart by: (1) Adding an arrow pointing to the peak price (~$700, around late 2007) with a label 'All-time high ~$700', and (2) Adding an arrow pointing to the trough (~$300, around early 2009) with a label 'Crisis low ~$300 — lost over 50%'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(high|peak|700|max)", "(?i)(low|trough|300|crisis|lost|50%)"],
+    "regions": [
+      {
+        "name": "peak_region",
+        "bounds": {"x": [0.4, 0.6], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "trough_region",
+        "bounds": {"x": [0.6, 0.8], "y": [0.55, 0.75]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

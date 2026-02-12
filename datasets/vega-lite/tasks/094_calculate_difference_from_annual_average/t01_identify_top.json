@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_top",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the highest-rated films relative to their year's average",
+  "prompt": "This chart shows films rated at least 2.5 points above their year's average IMDB rating. The red tick marks show each year's average rating, while bars show actual film ratings. Identify and annotate the top 2 films with the highest absolute ratings (likely Schindler's List and The Shawshank Redemption, both cinema classics with ratings near 9+). Add text labels with arrows pointing to their bars.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(schindler|shawshank|highest|top.rated)"],
+    "regions": [
+      {
+        "name": "top_films",
+        "bounds": {"x": [0.8, 1.0], "y": [0.4, 0.6]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 20
+}

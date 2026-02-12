@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_generations",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate generational cohorts and the pyramid's shape interpretation",
+  "prompt": "This US population pyramid for 2000 displays the age-sex distribution. Annotate three key features: (1) Draw a bracket and label around the broad middle section (ages 30–45) marking the 'Baby Boom Echo / Gen X' — these are the largest cohorts. (2) Highlight the narrowing at ages 55–70 labeled 'Birth Dearth' reflecting lower birth rates during the late 1930s Depression and WWII era. (3) Add a text annotation at the very top of the pyramid (ages 85–90) noting the tapered peak and explaining it reflects the 'Silent Generation' survivors — the oldest Americans with rapidly declining numbers. Draw a vertical reference line at zero to emphasize the symmetry axis.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "reference_line", "enclosure"],
+    "count": {"text": 3, "highlight": 2, "reference_line": 1},
+    "text_patterns": ["[Bb]oom|[Gg]en.?X", "[Dd]earth|[Dd]epression|WWII", "[Ss]ilent|oldest|taper"],
+    "regions": [
+      {
+        "name": "boom_echo",
+        "bounds": {"x": [0.0, 1.0], "y": [0.3, 0.55]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "birth_dearth",
+        "bounds": {"x": [0.0, 1.0], "y": [0.55, 0.75]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "silent_generation_top",
+        "bounds": {"x": [0.2, 0.8], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

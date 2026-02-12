@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_highlight_max",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the tallest bar in the simple bar chart",
+  "prompt": "Look at this bar chart showing values for categories A through I. Add an arrow pointing to the top of the tallest bar and add a text label near it showing its category letter and value.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["arrow", "text"],
+    "count": {"arrow": 1, "text": 1},
+    "text_patterns": ["D", "91"],
+    "regions": [
+      {
+        "name": "tallest_bar_top",
+        "bounds": {"x": [0.35, 0.55], "y": [0.0, 0.25]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

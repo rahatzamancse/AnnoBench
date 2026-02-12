@@ -1,0 +1,21 @@
+{
+  "task_id": "t03_summarize_overall",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Summarize the overall yield change pattern across all sites",
+  "prompt": "This comet chart compares barley yields between 1931 and 1932 across 10 varieties and 6 sites. The color gradient from blue to orange shows which variety-site combinations saw decreases versus increases. Overall, most sites show predominantly blue comets (yield decreases) except Morris. Annotate the chart by: (1) Adding a text annotation at the top of the chart summarizing 'Overall: Most sites saw yield decreases from 1931 to 1932', and (2) Adding an arrow pointing to the thickest comet in the chart (highest yield variety-site combination) noting 'Highest yield observation'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 1},
+    "text_patterns": ["(?i)(overall|most|majority).*(decrease|decline|drop)", "(?i)(highest|thickest|largest).*(yield)"],
+    "regions": [
+      {
+        "name": "summary_top",
+        "bounds": {"x": [0.1, 0.9], "y": [0.0, 0.1]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -5,40 +5,26 @@
   "height": 400,
   "padding": 5,
   "autosize": "pad",
+
   "signals": [
     {
-      "name": "bandwidth",
-      "value": -1,
-      "bind": {
-        "input": "range",
-        "min": -1,
-        "max": 100,
-        "step": 1
-      }
+      "name": "bandwidth", "value": -1,
+      "bind": {"input": "range", "min": -1, "max": 100, "step": 1}
     },
     {
-      "name": "resolve",
-      "value": "shared",
-      "bind": {
-        "input": "select",
-        "options": [
-          "independent",
-          "shared"
-        ]
-      }
+      "name": "resolve", "value": "shared",
+      "bind": {"input": "select", "options": ["independent", "shared"]}
     },
     {
-      "name": "counts",
-      "value": true,
-      "bind": {
-        "input": "checkbox"
-      }
+      "name": "counts", "value": true,
+      "bind": {"input": "checkbox"}
     }
   ],
+
   "data": [
     {
       "name": "source",
-      "url": "../../data/cars.json",
+      "url": "data/cars.json",
       "transform": [
         {
           "type": "filter",
@@ -52,29 +38,12 @@
       "transform": [
         {
           "type": "kde2d",
-          "groupby": [
-            "Origin"
-          ],
-          "size": [
-            {
-              "signal": "width"
-            },
-            {
-              "signal": "height"
-            }
-          ],
-          "x": {
-            "expr": "scale('x', datum.Horsepower)"
-          },
-          "y": {
-            "expr": "scale('y', datum.Miles_per_Gallon)"
-          },
-          "bandwidth": {
-            "signal": "[bandwidth, bandwidth]"
-          },
-          "counts": {
-            "signal": "counts"
-          }
+          "groupby": ["Origin"],
+          "size": [{"signal": "width"}, {"signal": "height"}],
+          "x": {"expr": "scale('x', datum.Horsepower)"},
+          "y": {"expr": "scale('y', datum.Miles_per_Gallon)"},
+          "bandwidth": {"signal": "[bandwidth, bandwidth]"},
+          "counts": {"signal": "counts"}
         }
       ]
     },
@@ -85,14 +54,13 @@
         {
           "type": "isocontour",
           "field": "grid",
-          "resolve": {
-            "signal": "resolve"
-          },
+          "resolve": {"signal": "resolve"},
           "levels": 3
         }
       ]
     }
   ],
+
   "scales": [
     {
       "name": "x",
@@ -100,10 +68,7 @@
       "round": true,
       "nice": true,
       "zero": true,
-      "domain": {
-        "data": "source",
-        "field": "Horsepower"
-      },
+      "domain": {"data": "source", "field": "Horsepower"},
       "range": "width"
     },
     {
@@ -112,25 +77,20 @@
       "round": true,
       "nice": true,
       "zero": true,
-      "domain": {
-        "data": "source",
-        "field": "Miles_per_Gallon"
-      },
+      "domain": {"data": "source", "field": "Miles_per_Gallon"},
       "range": "height"
     },
     {
       "name": "color",
       "type": "ordinal",
       "domain": {
-        "data": "source",
-        "field": "Origin",
-        "sort": {
-          "order": "descending"
-        }
+        "data": "source", "field": "Origin",
+        "sort": {"order": "descending"}
       },
       "range": "category"
     }
   ],
+
   "axes": [
     {
       "scale": "x",
@@ -149,100 +109,59 @@
       "title": "Miles_per_Gallon"
     }
   ],
+
   "legends": [
-    {
-      "stroke": "color",
-      "symbolType": "stroke"
-    }
+    {"stroke": "color", "symbolType": "stroke"}
   ],
+
   "marks": [
     {
       "name": "marks",
       "type": "symbol",
-      "from": {
-        "data": "source"
-      },
+      "from": {"data": "source"},
       "encode": {
         "update": {
-          "x": {
-            "scale": "x",
-            "field": "Horsepower"
-          },
-          "y": {
-            "scale": "y",
-            "field": "Miles_per_Gallon"
-          },
-          "size": {
-            "value": 4
-          },
-          "fill": {
-            "value": "#ccc"
-          }
+          "x": {"scale": "x", "field": "Horsepower"},
+          "y": {"scale": "y", "field": "Miles_per_Gallon"},
+          "size": {"value": 4},
+          "fill": {"value": "#ccc"}
         }
       }
     },
     {
       "type": "image",
-      "from": {
-        "data": "density"
-      },
+      "from": {"data": "density"},
       "encode": {
         "update": {
-          "x": {
-            "value": 0
-          },
-          "y": {
-            "value": 0
-          },
-          "width": {
-            "signal": "width"
-          },
-          "height": {
-            "signal": "height"
-          },
-          "aspect": {
-            "value": false
-          }
+          "x": {"value": 0},
+          "y": {"value": 0},
+          "width": {"signal": "width"},
+          "height": {"signal": "height"},
+          "aspect": {"value": false}
         }
       },
       "transform": [
         {
           "type": "heatmap",
           "field": "datum.grid",
-          "resolve": {
-            "signal": "resolve"
-          },
-          "color": {
-            "expr": "scale('color', datum.datum.Origin)"
-          }
+          "resolve": {"signal": "resolve"},
+          "color": {"expr": "scale('color', datum.datum.Origin)"}
         }
       ]
     },
     {
       "type": "path",
       "clip": true,
-      "from": {
-        "data": "contours"
-      },
+      "from": {"data": "contours"},
       "encode": {
         "enter": {
-          "strokeWidth": {
-            "value": 1
-          },
-          "strokeOpacity": {
-            "value": 1
-          },
-          "stroke": {
-            "scale": "color",
-            "field": "Origin"
-          }
+          "strokeWidth": {"value": 1},
+          "strokeOpacity": {"value": 1},
+          "stroke": {"scale": "color", "field": "Origin"}
         }
       },
       "transform": [
-        {
-          "type": "geopath",
-          "field": "datum.contour"
-        }
+        { "type": "geopath", "field": "datum.contour" }
       ]
     }
   ]

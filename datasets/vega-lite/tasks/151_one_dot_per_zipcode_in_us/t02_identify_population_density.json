@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_identify_population_density",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight areas of high and low zipcode density as a proxy for population",
+  "prompt": "The density of dots on this zipcode map reveals population patterns. Add a text annotation near the dense Eastern Seaboard (particularly the BosWash corridor from Boston to Washington DC) labeling it 'Highest density: BosWash megalopolis'. Add another text label near the sparse Great Plains region (Montana, Wyoming, the Dakotas) labeling it 'Low density: Great Plains'. Draw enclosures around each region.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 2, "enclosure": 2},
+    "text_patterns": ["(?i)(boswash|megalopolis|dense|eastern)", "(?i)(great\\s*plains|sparse|low\\s*density)"],
+    "regions": [
+      {
+        "name": "boswash_corridor",
+        "bounds": {"x": [0.75, 1.0], "y": [0.1, 0.45]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "great_plains",
+        "bounds": {"x": [0.25, 0.5], "y": [0.05, 0.35]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

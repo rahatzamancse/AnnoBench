@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_spikes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the major wheat price spikes on the historical chart",
+  "prompt": "This recreation of William Playfair's famous 1822 chart shows wheat prices and wages in England from 1565 to 1821. Add text labels with arrows pointing to the two most dramatic wheat price spikes: (1) the spike around 1800-1810 reaching approximately 80-83 shillings per quarter bushel during the Napoleonic Wars when continental trade blockades disrupted grain supply, and (2) the earlier spike around 1595-1600 reaching ~65 shillings during the great Elizabethan harvest failures.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Nn]apoleon|1800|1810|[Bb]lockade|80", "[Ee]lizabeth|1595|1600|[Hh]arvest|65"],
+    "regions": [
+      {
+        "name": "napoleonic_spike",
+        "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "elizabethan_spike",
+        "bounds": {"x": [0.05, 0.15], "y": [0.15, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

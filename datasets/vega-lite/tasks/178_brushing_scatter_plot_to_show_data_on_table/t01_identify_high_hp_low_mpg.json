@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_high_hp_low_mpg",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the high-horsepower low-MPG region in the scatterplot",
+  "prompt": "This composite visualization shows a scatterplot of classic cars (HP vs MPG) alongside a data table. The table shows that many high-horsepower cars (130-225 HP) have MPG values around 14-18, and are predominantly American-made. Add a text annotation with an arrow pointing to the cluster of high-HP, low-MPG cars (bottom-right of scatter), labeling it 'American muscle cars: high power, low economy'. Add another text annotation near the upper-left cluster noting 'Efficient imports: low HP, high MPG'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Aa]merican|[Mm]uscle|[Hh]igh.*power", "[Ee]fficien|[Ii]mport|[Ll]ow.*HP"],
+    "regions": [
+      {
+        "name": "high_hp_low_mpg",
+        "bounds": {"x": [0.25, 0.55], "y": [0.6, 0.95]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "low_hp_high_mpg",
+        "bounds": {"x": [0.0, 0.25], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

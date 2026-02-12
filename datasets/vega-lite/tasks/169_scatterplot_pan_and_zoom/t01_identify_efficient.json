@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_efficient",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the most fuel-efficient cars in the zoomed view",
+  "prompt": "This zoomed-in scatterplot focuses on cars with 75-150 HP and 20-40 MPG from the classic cars dataset. Identify and label the cars achieving the best fuel efficiency in this view (those near the top, around 36-38 MPG). Add text annotations with arrows pointing to these high-MPG data points, noting they represent the most fuel-efficient cars in the mid-power range.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["[Ee]fficien|[Bb]est.*MPG|[Tt]op.*MPG|36|37|38"],
+    "regions": [
+      {
+        "name": "most_efficient_cars",
+        "bounds": {"x": [0.0, 0.4], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

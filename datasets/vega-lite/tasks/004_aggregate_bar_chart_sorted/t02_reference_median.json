@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_median",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add a median reference line and highlight working-age population groups",
+  "prompt": "This sorted horizontal bar chart shows US population by age group in 2000. Draw a vertical reference line at the median population value across all age groups and label it 'Median Population'. Then highlight (e.g., with a colored shading or enclosure) the working-age groups (ages 20–60) that fall above the median. Add a text note explaining that these prime working-age cohorts form the backbone of the US labor force and tax base.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "highlight"],
+    "count": {"text": 2, "reference_line": 1, "highlight": 1},
+    "text_patterns": ["[Mm]edian", "[Ww]orking.?age|labor|tax"],
+    "regions": [
+      {
+        "name": "median_line",
+        "bounds": {"x": [0.3, 0.7], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "working_age_highlight",
+        "bounds": {"x": [0.0, 1.0], "y": [0.1, 0.65]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

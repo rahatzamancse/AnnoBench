@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_reference_threshold",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add annotations explaining the hazardous PM2.5 threshold and the days exceeding it",
+  "prompt": "This chart shows PM2.5 levels in Beijing over 15 days. The World Health Organization considers PM2.5 above 300 µg/m³ to be hazardous. Add a text label near the threshold line reading 'WHO Hazardous Level (300 µg/m³)'. Also add text annotations on the bars for Day 9 (394.8) and Day 10 (199.5), highlighting Day 9 as the only day that crosses into the hazardous zone. Use an enclosure or highlight to visually distinguish the red-highlighted portion of Day 9's bar.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line", "highlight"],
+    "count": {"text": 3, "reference_line": 1, "highlight": 1},
+    "text_patterns": ["WHO|hazardous|300", "394\\.?8?", "199\\.?5?"],
+    "regions": [
+      {
+        "name": "threshold_line_label",
+        "bounds": {"x": [0.5, 1.0], "y": [0.2, 0.35]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "day9_highlight",
+        "bounds": {"x": [0.5, 0.65], "y": [0.0, 0.25]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

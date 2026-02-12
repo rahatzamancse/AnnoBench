@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_top_vs_bottom",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the top 3 fruits with the remaining fruits",
+  "prompt": "Add annotations comparing the top 3 fruits (orange: 21, grapes: 13, green apple: 8) with the remaining 5 fruits. Draw a horizontal reference line or separator between the top 3 and bottom 5, and add text labels showing that the top 3 account for 42 out of 54 total (78%). Highlight the top 3 bars and add a text note reading 'Top 3 = 78% of all fruit'. The long-tail distribution typical of preference data is clearly visible in this chart.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight", "reference_line"],
+    "count": {"text": 2, "highlight": 1, "reference_line": 1},
+    "text_patterns": ["[Tt]op\\s*3|78%|42", "[Ll]ong.?tail|[Rr]emaining|22%"],
+    "regions": [
+      {
+        "name": "top_3_bars",
+        "bounds": {"x": [0.0, 0.85], "y": [0.0, 0.4]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "bottom_5_bars",
+        "bounds": {"x": [0.0, 0.4], "y": [0.45, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

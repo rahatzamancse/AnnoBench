@@ -3,6 +3,7 @@
   "description": "A contour plot of the Maungawhau volcano in New Zealand.",
   "width": 960,
   "autosize": "none",
+
   "signals": [
     {
       "name": "grid",
@@ -13,21 +14,15 @@
       "update": "round(grid.height * width / grid.width)"
     },
     {
-      "name": "smooth",
-      "value": true,
-      "bind": {
-        "input": "radio",
-        "options": [
-          true,
-          false
-        ]
-      }
+      "name": "smooth", "value": true,
+      "bind": {"input": "radio", "options": [true, false]}
     }
   ],
+
   "data": [
     {
       "name": "volcano",
-      "url": "../../data/volcano.json"
+      "url": "data/volcano.json"
     },
     {
       "name": "contours",
@@ -35,50 +30,32 @@
       "transform": [
         {
           "type": "isocontour",
-          "scale": {
-            "expr": "width / datum.width"
-          },
-          "smooth": {
-            "signal": "smooth"
-          },
-          "thresholds": {
-            "signal": "sequence(90, 195, 5)"
-          }
+          "scale": {"expr": "width / datum.width"},
+          "smooth": {"signal": "smooth"},
+          "thresholds": {"signal": "sequence(90, 195, 5)"}
         }
       ]
     }
   ],
+
   "scales": [
     {
       "name": "color",
       "type": "linear",
-      "domain": [
-        90,
-        190
-      ],
-      "range": {
-        "scheme": "blueorange"
-      }
+      "domain": [90, 190],
+      "range": {"scheme": "blueorange"}
     }
   ],
+
   "marks": [
     {
       "type": "path",
-      "from": {
-        "data": "contours"
-      },
+      "from": {"data": "contours"},
       "encode": {
         "enter": {
-          "stroke": {
-            "value": "#ccc"
-          },
-          "strokeWidth": {
-            "value": 1
-          },
-          "fill": {
-            "scale": "color",
-            "field": "contour.value"
-          }
+          "stroke": {"value": "#ccc"},
+          "strokeWidth": {"value": 1},
+          "fill": {"scale": "color", "field": "contour.value"}
         }
       },
       "transform": [

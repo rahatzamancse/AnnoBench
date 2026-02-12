@@ -5,48 +5,28 @@
   "width": 500,
   "height": 500,
   "autosize": "pad",
+
   "signals": [
     {
-      "name": "method",
-      "value": "linear",
-      "bind": {
-        "input": "select",
-        "options": [
-          "linear",
-          "log",
-          "exp",
-          "pow",
-          "quad",
-          "poly"
-        ]
-      }
+      "name": "method", "value": "linear",
+      "bind": {"input": "select", "options": [
+        "linear", "log", "exp", "pow", "quad", "poly"
+      ]}
     },
     {
-      "name": "polyOrder",
-      "value": 3,
-      "bind": {
-        "input": "range",
-        "min": 1,
-        "max": 10,
-        "step": 1
-      }
+      "name": "polyOrder", "value": 3,
+      "bind": {"input": "range", "min": 1, "max": 10, "step": 1}
     },
     {
-      "name": "groupby",
-      "value": "none",
-      "bind": {
-        "input": "select",
-        "options": [
-          "none",
-          "genre"
-        ]
-      }
+      "name": "groupby", "value": "none",
+      "bind": {"input": "select", "options": ["none", "genre"]}
     }
   ],
+
   "data": [
     {
       "name": "movies",
-      "url": "../../data/movies.json",
+      "url": "data/movies.json",
       "transform": [
         {
           "type": "filter",
@@ -60,72 +40,43 @@
       "transform": [
         {
           "type": "regression",
-          "groupby": [
-            {
-              "signal": "groupby === 'genre' ? 'Major Genre' : 'foo'"
-            }
-          ],
-          "method": {
-            "signal": "method"
-          },
-          "order": {
-            "signal": "polyOrder"
-          },
-          "extent": {
-            "signal": "domain('x')"
-          },
+          "groupby": [{"signal": "groupby === 'genre' ? 'Major Genre' : 'foo'"}],
+          "method": {"signal": "method"},
+          "order": {"signal": "polyOrder"},
+          "extent": {"signal": "domain('x')"},
           "x": "Rotten Tomatoes Rating",
           "y": "IMDB Rating",
-          "as": [
-            "u",
-            "v"
-          ]
+          "as": ["u", "v"]
         }
       ]
     }
   ],
+
   "scales": [
     {
       "name": "x",
       "type": "linear",
-      "domain": {
-        "data": "movies",
-        "field": "Rotten Tomatoes Rating"
-      },
+      "domain": {"data": "movies", "field": "Rotten Tomatoes Rating"},
       "range": "width"
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {
-        "data": "movies",
-        "field": "IMDB Rating"
-      },
+      "domain": {"data": "movies", "field": "IMDB Rating"},
       "range": "height"
     }
   ],
+
   "marks": [
     {
       "type": "symbol",
-      "from": {
-        "data": "movies"
-      },
+      "from": {"data": "movies"},
       "encode": {
         "enter": {
-          "x": {
-            "scale": "x",
-            "field": "Rotten Tomatoes Rating"
-          },
-          "y": {
-            "scale": "y",
-            "field": "IMDB Rating"
-          },
-          "fillOpacity": {
-            "value": 0.5
-          },
-          "size": {
-            "value": 16
-          }
+          "x": {"scale": "x", "field": "Rotten Tomatoes Rating"},
+          "y": {"scale": "y", "field": "IMDB Rating"},
+          "fillOpacity": {"value": 0.5},
+          "size": {"value": 16}
         }
       }
     },
@@ -141,22 +92,12 @@
       "marks": [
         {
           "type": "line",
-          "from": {
-            "data": "curve"
-          },
+          "from": {"data": "curve"},
           "encode": {
             "enter": {
-              "x": {
-                "scale": "x",
-                "field": "u"
-              },
-              "y": {
-                "scale": "y",
-                "field": "v"
-              },
-              "stroke": {
-                "value": "firebrick"
-              }
+              "x": {"scale": "x", "field": "u"},
+              "y": {"scale": "y", "field": "v"},
+              "stroke": {"value": "firebrick"}
             }
           }
         }

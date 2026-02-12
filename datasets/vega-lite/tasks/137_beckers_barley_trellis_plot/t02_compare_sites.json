@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_sites",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare yield levels across the six experimental sites",
+  "prompt": "This barley trellis plot from the 1930s Minnesota agricultural experiments shows median yields across six sites. Add annotations comparing the sites: (1) Add a text label in the Waseca panel noting it has the highest overall yields (~40-65 bushels), as Waseca's fertile southern Minnesota soils were ideal for barley, (2) Add a text label in the Grand Rapids panel noting it has among the lowest yields (~15-40 bushels), reflecting the shorter growing season in northern Minnesota, and (3) Add a reference line at approximately 30 bushels in each panel to help compare performance across sites, as this represents a reasonable baseline yield for 1930s barley.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 2, "reference_line": 1},
+    "text_patterns": ["[Ww]aseca|[Hh]ighest|[Ff]ertile", "[Gg]rand\\s*[Rr]apids|[Ll]owest|[Ss]horter"],
+    "regions": [
+      {
+        "name": "waseca_panel",
+        "bounds": {"x": [0.5, 1.0], "y": [0.66, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "grand_rapids_panel",
+        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.33]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_compare_species",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare body mass distributions across the three penguin species",
+  "prompt": "This stacked density plot shows the body mass distribution of three penguin species (Adelie, Chinstrap, and Gentoo). Add annotations: (1) Label the peak of each species' density contribution with the species name and approximate peak body mass (Adelie ~3,700g, Chinstrap ~3,700g, Gentoo ~5,000g). (2) Draw arrows from each label to the corresponding peak region in the stacked area.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 3},
+    "text_patterns": ["(?i)adelie", "(?i)chinstrap", "(?i)gentoo", "(?i)(3[,.]?700|5[,.]?000)"],
+    "regions": [
+      {
+        "name": "adelie_peak",
+        "bounds": {"x": [0.15, 0.4], "y": [0.0, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "chinstrap_peak",
+        "bounds": {"x": [0.15, 0.4], "y": [0.0, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "gentoo_peak",
+        "bounds": {"x": [0.45, 0.7], "y": [0.0, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extremes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the highest and lowest rated movie genres",
+  "prompt": "This bar chart shows mean IMDB ratings by movie genre with genre labels overlaid on the bars. Identify the genre with the highest average rating and the genre with the lowest rating. Add text annotations with arrows pointing to each, showing the approximate rating value. Note that genres with fewer films (like Musical or Western) may have higher or more volatile average ratings compared to high-volume genres like Drama or Comedy.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["highest|best|top", "lowest|worst|bottom", "\\d\\.\\d"],
+    "regions": [
+      {
+        "name": "highest_rated_genre",
+        "bounds": {"x": [0.0, 0.8], "y": [0.6, 0.75]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "lowest_rated_genre",
+        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.1]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 20
+}

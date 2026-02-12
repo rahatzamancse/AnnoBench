@@ -10,7 +10,7 @@ import json
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from annobench.result_manager import BenchmarkRun, TaskResult
@@ -26,8 +26,10 @@ class RevisitStudyMetadata:
     organizations: Optional[List[str]] = None
     contact_email: Optional[str] = None
 
-# HTML stimulus templates live alongside this module
+# HTML and markdown templates live alongside this module
 _TEMPLATES_DIR = Path(__file__).parent / "revisit_templates"
+
+_MARKDOWN_TRIALS = ("intro.md", "task-description.md", "conclusion.md")
 
 
 # =============================================================================
@@ -91,20 +93,60 @@ def _build_revisit_config(
             "instructionLocation": "aboveStimulus",
             "response": [
                 {
-                    "id": "score",
+                    "id": "presence",
                     "type": "likert",
-                    "numItems": 10,
-                    "leftLabel": "Very Poor",
-                    "rightLabel": "Excellent",
-                    "prompt": "Rate the quality of the model's output",
-                    "location": "belowStimulus",
+                    "numItems": 5,
+                    "leftLabel": "Not Present",
+                    "rightLabel": "Fully Present",
+                    "prompt": "Are all the the expected annotations present in the output chart?",
+                    "location": "sidebar",
+                    "required": True,
+                },
+                {
+                    "id": "accuracy",
+                    "type": "likert",
+                    "numItems": 5,
+                    "leftLabel": "Very Inaccurate",
+                    "rightLabel": "Very Accurate",
+                    "prompt": "Are the positions of the annotations accurate in the output chart?",
+                    "location": "sidebar",
+                    "required": True,
+                },
+                {
+                    "id": "clarity",
+                    "type": "likert",
+                    "numItems": 5,
+                    "leftLabel": "Not Clear at all",
+                    "rightLabel": "Very Clear",
+                    "prompt": "Are the annotations blurry/distorted/overlapping/etc. or clearly visible?",
+                    "location": "sidebar",
+                    "required": True,
+                },
+                {
+                    "id": "preservation",
+                    "type": "likert",
+                    "numItems": 5,
+                    "leftLabel": "Not Preserved",
+                    "rightLabel": "Fully Preserved",
+                    "prompt": "Is the rest of the visualization chart preserved (same as the input visualization)?",
+                    "location": "sidebar",
+                    "required": True,
+                },
+                {
+                    "id": "style_consistency",
+                    "type": "likert",
+                    "numItems": 5,
+                    "leftLabel": "Very Inconsistent",
+                    "rightLabel": "Very Consistent",
+                    "prompt": "Are the annotation's color, font, size and other aspects stylistically consistent with the input visualization?",
+                    "location": "sidebar",
                     "required": True,
                 },
                 {
                     "id": "feedback",
                     "type": "longText",
                     "prompt": "Optional feedback or comments",
-                    "location": "belowStimulus",
+                    "location": "sidebar",
                     "required": False,
                 },
             ],
@@ -136,8 +178,25 @@ def _build_revisit_config(
         },
     }
 
-    components: Dict[str, Any] = {}
-    component_keys: List[str] = []
+    components: Dict[str, Any] = {
+        "intro": {
+            "type": "markdown",
+            "path": f"{study_name}/assets/intro.md",
+            "response": [],
+        },
+        "task-description": {
+            "type": "markdown",
+            "path": f"{study_name}/assets/task-description.md",
+            "response": [],
+        },
+        "conclusion": {
+            "type": "markdown",
+            "path": f"{study_name}/assets/conclusion.md",
+            "response": [],
+        }
+    }
+    task_component_keys: List[str] = []
+
 
     for tc in task_components:
         key = tc["key"]
@@ -145,7 +204,15 @@ def _build_revisit_config(
             "baseComponent": tc["base"],
             "parameters": tc["parameters"],
         }
-        component_keys.append(key)
+        task_component_keys.append(key)
+
+    # Sequence: intro -> instruction -> task-description -> [random tasks] -> conclusion
+    sequence_components: List[Any] = [
+        "intro",
+        "task-description",
+        {"order": "random", "components": task_component_keys},
+        "conclusion",
+    ]
 
     return {
         "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.3.2/src/parser/StudyConfigSchema.json",
@@ -165,13 +232,13 @@ def _build_revisit_config(
             "studyEndMsg": "**Thank you for completing the study.",
             "withProgressBar": True,
             "autoDownloadStudy": True,
-            "withSidebar": True,
+            "withSidebar": True
         },
         "baseComponents": base_components,
         "components": components,
         "sequence": {
-            "order": "random",
-            "components": component_keys,
+            "order": "fixed",
+            "components": sequence_components,
         },
     }
 
@@ -217,6 +284,12 @@ def export_revisit_study(
         zf.write(_TEMPLATES_DIR / "image-output-stimulus.html", f"{assets_prefix}/image-output-stimulus.html")
         zf.write(_TEMPLATES_DIR / "text-output-stimulus.html", f"{assets_prefix}/text-output-stimulus.html")
 
+        # Write markdown trials from revisit_templates into assets
+        for name in _MARKDOWN_TRIALS:
+            src = _TEMPLATES_DIR / name
+            if src.exists():
+                zf.write(src, f"{assets_prefix}/{name}")
+
         for chart_result in run.chart_results:
             for task_result in chart_result.task_results:
                 chart_id = task_result.chart_id
@@ -231,15 +304,15 @@ def export_revisit_study(
                     missing_images.append(f"{chart_id}/{task_id}: input image (image_loading original)")
                     continue
 
-                # Add input image to ZIP
-                input_zip_path = f"{assets_prefix}/{chart_id}/input.png"
+                # Add input image to ZIP (per-task path to avoid collisions)
+                input_zip_path = f"{assets_prefix}/{chart_id}/{task_id}/input.png"
                 zf.write(images["input"], input_zip_path)
 
                 output_image = images["output"]
 
                 if output_image is not None:
                     # Annotation task with image output
-                    output_zip_path = f"{assets_prefix}/{chart_id}/output.png"
+                    output_zip_path = f"{assets_prefix}/{chart_id}/{task_id}/output.png"
                     zf.write(output_image, output_zip_path)
 
                     task_components.append({
@@ -250,8 +323,8 @@ def export_revisit_study(
                             "taskType": task_type,
                             "chartId": chart_id,
                             "taskId": task_id,
-                            "inputImage": f"{chart_id}/input.png",
-                            "outputImage": f"{chart_id}/output.png",
+                            "inputImage": f"{chart_id}/{task_id}/input.png",
+                            "outputImage": f"{chart_id}/{task_id}/output.png",
                         },
                     })
                 else:
@@ -269,7 +342,7 @@ def export_revisit_study(
                             "taskType": task_type,
                             "chartId": chart_id,
                             "taskId": task_id,
-                            "inputImage": f"{chart_id}/input.png",
+                            "inputImage": f"{chart_id}/{task_id}/input.png",
                             "modelOutput": model_output,
                         },
                     })

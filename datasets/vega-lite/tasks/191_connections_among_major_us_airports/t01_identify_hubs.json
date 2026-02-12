@@ -1,0 +1,36 @@
+{
+  "task_id": "t01_identify_hubs",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Label the major airline hub airports on the US map",
+  "prompt": "This map visualizes connections among major U.S. airports in 2008, with circle size representing the number of routes. The largest circles correspond to the busiest hub airports in the American hub-and-spoke airline system. Add text annotations with arrows pointing to the four largest hub airports: Atlanta (ATL, Southeast - the world's busiest airport), Chicago O'Hare (ORD, Midwest), Dallas/Fort Worth (DFW, South-Central), and Denver (DEN, Mountain West). Label each with its airport code and note its role as a major airline hub.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 4, "arrow": 4},
+    "text_patterns": ["ATL|[Aa]tlanta", "ORD|[Cc]hicago", "DFW|[Dd]allas", "DEN|[Dd]enver"],
+    "regions": [
+      {
+        "name": "atlanta_hub",
+        "bounds": {"x": [0.65, 0.8], "y": [0.5, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "chicago_hub",
+        "bounds": {"x": [0.55, 0.7], "y": [0.2, 0.4]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "dallas_hub",
+        "bounds": {"x": [0.4, 0.55], "y": [0.55, 0.75]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "denver_hub",
+        "bounds": {"x": [0.3, 0.4], "y": [0.3, 0.5]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

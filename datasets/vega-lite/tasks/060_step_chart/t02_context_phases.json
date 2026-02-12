@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_phases",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the three main phases of GOOG stock movement",
+  "prompt": "This step chart shows Google's stock price from 2004 to 2010. Google's stock went through three distinct phases: post-IPO growth (2004-2007), the financial crisis crash (2007-2009), and recovery (2009-2010). Annotate the chart by: (1) Adding a shaded highlight region over the growth phase (2004-2007) labeled 'Post-IPO growth', (2) Adding a shaded highlight region over the crash period (2007-2009) labeled 'Financial crisis', and (3) Adding a shaded highlight region over the recovery (2009-2010) labeled 'Recovery'. Also add a horizontal reference line at approximately $400 representing the pre-crisis baseline.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text", "reference_line"],
+    "count": {"highlight": 3, "text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(post.?ipo|growth|rise)", "(?i)(financial|crisis|crash)", "(?i)(recovery|rebound)"],
+    "regions": [
+      {
+        "name": "growth_phase",
+        "bounds": {"x": [0.0, 0.45], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "crash_phase",
+        "bounds": {"x": [0.4, 0.75], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      },
+      {
+        "name": "recovery_phase",
+        "bounds": {"x": [0.7, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.1
+      }
+    ]
+  },
+  "points": 35
+}

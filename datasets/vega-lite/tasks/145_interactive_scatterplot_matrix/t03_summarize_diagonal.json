@@ -1,0 +1,31 @@
+{
+  "task_id": "t03_summarize_diagonal",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the diagonal identity subplots in the scatterplot matrix",
+  "prompt": "In the scatterplot matrix, the diagonal subplots (top-left, center, bottom-right where a variable is plotted against itself) show perfect linear patterns. Add a text label to each diagonal subplot explaining that it is an identity plot (same variable on both axes). For example, on the top-right subplot label it 'Horsepower vs Horsepower (identity)'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 3},
+    "text_patterns": ["(?i)identity|same\\s*var"],
+    "regions": [
+      {
+        "name": "diagonal_top_right",
+        "bounds": {"x": [0.66, 1.0], "y": [0.0, 0.33]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "diagonal_center",
+        "bounds": {"x": [0.33, 0.66], "y": [0.33, 0.66]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "diagonal_bottom_left",
+        "bounds": {"x": [0.0, 0.33], "y": [0.66, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

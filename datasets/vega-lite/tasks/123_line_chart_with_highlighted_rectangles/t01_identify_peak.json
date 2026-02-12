@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_peak",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the peak population point on the Falkensee population timeline",
+  "prompt": "This chart shows the population of Falkensee, a German city near Berlin, from 1875 to 2014. Add a text label with an arrow pointing to the highest population point (around 2014, approximately 41,777 residents), noting it as the all-time peak. Falkensee's growth after reunification reflects the suburbanization trend around Berlin.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["41,?777|[Pp]eak|[Hh]ighest"],
+    "regions": [
+      {
+        "name": "peak_2014",
+        "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

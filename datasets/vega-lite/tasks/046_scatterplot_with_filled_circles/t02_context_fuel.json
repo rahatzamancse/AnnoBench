@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_context_fuel",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add automotive historical context about fuel efficiency and the oil crisis",
+  "prompt": "This scatterplot of horsepower vs. MPG for classic cars reflects the fuel efficiency tradeoffs of the 1970s–80s automotive era. Add context annotations: (1) Draw a horizontal reference line at 25 MPG and label it 'Post-oil-crisis efficiency target' — after the 1973 OPEC oil embargo, CAFE standards pushed manufacturers toward this benchmark. (2) Add a text note near the high-HP/low-MPG cluster (150+ HP, <15 MPG) identifying them as 'Pre-crisis American muscle: V8 engines prioritizing power over economy'. (3) Add a text note near the low-HP/high-MPG cluster mentioning 'Japanese imports & European compacts: efficient 4-cylinder engines'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(oil crisis|CAFE|embargo|efficiency)", "(?i)(muscle|V8|American|power)", "(?i)(Japanese|European|compact|efficient)"],
+    "regions": [
+      {
+        "name": "mpg_reference",
+        "bounds": {"x": [0.0, 1.0], "y": [0.4, 0.55]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "muscle_car_note",
+        "bounds": {"x": [0.55, 1.0], "y": [0.65, 0.95]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "compact_note",
+        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.35]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

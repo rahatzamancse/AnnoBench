@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_identify_outliers",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the highest-horsepower outlier in the strip plot",
+  "prompt": "This strip plot shows horsepower by cylinder count for classic cars. Identify the rightmost tick mark(s) in the 8-cylinder row (around 230 hp) and annotate with a text label 'Highest HP: ~230' and an arrow pointing to it. These represent the most powerful production cars in the dataset, likely large-displacement American V8 engines.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(highest|max|230)", "(?i)(powerful|V8|American)"],
+    "regions": [
+      {
+        "name": "max_hp_point",
+        "bounds": {"x": [0.85, 1.0], "y": [0.75, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

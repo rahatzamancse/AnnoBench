@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_trajectories",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the contrasting trajectories of all four teams",
+  "prompt": "This rank chart shows World Cup 2018 Group F standings over three matchdays. The group produced dramatic swings: Sweden rose from rank 2 to rank 1 (qualifying top), Mexico maintained rank 1 for two matchdays before dropping, and South Korea climbed from last place to rank 3 with a stunning 2-0 win over Germany. Annotate the chart by: (1) Adding a text label next to Sweden's final rank 1 position noting 'Sweden: Group winners', (2) Adding a text label at Mexico's matchday 3 position noting 'Mexico: Advanced despite loss on final day', (3) Adding a text label at South Korea's matchday 3 position noting 'South Korea: Famous 2-0 win over Germany', and (4) Drawing a reference line between ranks 2 and 3 labeled 'Qualification cutoff — top 2 advance'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 1},
+    "text_patterns": ["(?i)(sweden|winner|first)", "(?i)(mexico|advance|qualif)", "(?i)(south korea|2-0|famous|upset)"],
+    "regions": [
+      {
+        "name": "sweden_rank1",
+        "bounds": {"x": [0.6, 0.9], "y": [0.0, 0.3]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "qualification_line",
+        "bounds": {"x": [0.0, 1.0], "y": [0.35, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

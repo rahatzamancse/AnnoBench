@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_peaks",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the peak stock price for GOOG and AAPL",
+  "prompt": "This multi-series line chart tracks stock prices of major tech companies (GOOG, AAPL, AMZN, MSFT) from 2000 to 2010. GOOG reached its highest price of over $700 before the 2008 financial crisis, and AAPL was on a strong growth trajectory. Add text annotations with arrows pointing to GOOG's peak price (around late 2007, ~$700) and AAPL's price at the end of the chart (~$200 in 2010).",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["GOOG|[Gg]oogle.*700|peak", "AAPL|[Aa]pple.*200"],
+    "regions": [
+      {
+        "name": "goog_peak",
+        "bounds": {"x": [0.6, 0.85], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "aapl_end",
+        "bounds": {"x": [0.85, 1.0], "y": [0.55, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_peak",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the most common horsepower range in the car dataset",
+  "prompt": "This histogram shows the relative frequency of horsepower values across cars in a classic automotive dataset. Annotate the tallest bar (the 60–80 hp bin at roughly 28%) with a text label such as 'Most common: ~28% of cars' and an arrow pointing to it. This range corresponds to typical economy cars of the 1970s–80s era.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["(?i)(most common|peak|highest)", "(?i)(28|economy)"],
+    "regions": [
+      {
+        "name": "peak_bar_label",
+        "bounds": {"x": [0.2, 0.45], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

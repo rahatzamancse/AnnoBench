@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_industry_sizes",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare the relative sizes of the largest unemployment-contributing industries",
+  "prompt": "In the stacked area chart, identify and label the three industries that contribute the most to total unemployment. Add text labels with arrows pointing to each: (1) the largest dark band (likely Manufacturing or Construction), (2) the second largest (Business services or Wholesale and Retail Trade), and (3) a smaller but notable one. Add a note explaining that service-sector unemployment tends to be more cyclical while government employment provides a stabilizing buffer during recessions.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 4, "arrow": 3},
+    "text_patterns": ["(?i)(manufactur|construct)", "(?i)(business|retail|wholesale)", "(?i)(service|cyclical|government|stabiliz)"],
+    "regions": [
+      {
+        "name": "largest_band",
+        "bounds": {"x": [0.0, 0.5], "y": [0.2, 0.6]},
+        "tolerance": 0.2
+      },
+      {
+        "name": "second_band",
+        "bounds": {"x": [0.0, 0.5], "y": [0.4, 0.8]},
+        "tolerance": 0.2
+      }
+    ]
+  },
+  "points": 30
+}

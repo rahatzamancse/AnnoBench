@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_top",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the highest-rated movies in the chart",
+  "prompt": "This bar chart shows movies with IMDB ratings more than 2.5 points above the average, with a red vertical line marking the average rating (~6.7). The top-rated films include 'The Shawshank Redemption' and 'The Godfather', both iconic in cinema history. Add text labels with arrows pointing to the two longest bars (highest rated movies) identifying them as the top-rated films in the dataset.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["(?i)(shawshank|godfather|top.rated|highest)"],
+    "regions": [
+      {
+        "name": "top_rated_bars",
+        "bounds": {"x": [0.8, 1.0], "y": [0.7, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

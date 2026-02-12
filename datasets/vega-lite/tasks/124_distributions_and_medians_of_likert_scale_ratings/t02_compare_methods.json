@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_methods",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare toolbar vs gesture preferences across the Likert scale questions",
+  "prompt": "This chart compares user ratings across multiple usability dimensions for a table repair tool study. Add annotations to compare the toolbar vs gesture interaction methods: (1) Add a text label near 'Easier on Phone' highlighting that its median (~1.5) strongly favors the Toolbar, (2) Add a text label near 'Easier on Tablet' noting the median (~3.0) shows no clear preference, and (3) Highlight the contrast between these two rows with an enclosure around both, noting that device form factor influences interaction preference.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "enclosure"],
+    "count": {"text": 3, "enclosure": 1},
+    "text_patterns": ["[Pp]hone|[Tt]oolbar|1\\.5", "[Tt]ablet|[Nn]o\\s*clear|3\\.0", "[Dd]evice|[Ff]orm\\s*factor|[Cc]ontrast"],
+    "regions": [
+      {
+        "name": "phone_row",
+        "bounds": {"x": [0.2, 0.85], "y": [0.55, 0.7]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "tablet_row",
+        "bounds": {"x": [0.2, 0.85], "y": [0.65, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

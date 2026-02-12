@@ -1,0 +1,26 @@
+{
+  "task_id": "t03_reference_income",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Add income threshold reference lines from the World Bank classification",
+  "prompt": "This Gapminder bubble plot uses a log-scaled income axis. Add vertical reference lines at the World Bank income classification thresholds: (1) A reference line at income = $1,036 labeled 'Low income threshold'. (2) A reference line at income = $12,696 labeled 'High income threshold'. This divides the chart into the World Bank's income groups and helps contextualize where countries fall.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 2, "reference_line": 2},
+    "text_patterns": ["(?i)(low income|\\$1.?036)", "(?i)(high income|\\$12.?696)"],
+    "regions": [
+      {
+        "name": "low_income_line",
+        "bounds": {"x": [0.1, 0.25], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "high_income_line",
+        "bounds": {"x": [0.45, 0.6], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 25
+}

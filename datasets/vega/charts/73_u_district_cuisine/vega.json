@@ -5,6 +5,7 @@
   "height": 380,
   "padding": 5,
   "autosize": "pad",
+
   "config": {
     "text": {
       "font": "Ideal Sans, Avenir Next, Helvetica"
@@ -20,21 +21,12 @@
       "labelFontSize": 12
     }
   },
+
   "signals": [
-    {
-      "name": "size",
-      "value": 2.3
-    },
-    {
-      "name": "domainMax",
-      "value": 5000
-    },
-    {
-      "name": "bandwidth",
-      "value": 0.0005
-    },
-    {
-      "name": "offsets",
+    { "name": "size", "value": 2.3 },
+    { "name": "domainMax", "value": 5000 },
+    { "name": "bandwidth", "value": 0.0005 },
+    { "name": "offsets",
       "value": {
         "bubbletea": -1,
         "chinese": -1.5,
@@ -119,70 +111,44 @@
       ]
     }
   ],
+
   "data": [
     {
       "name": "source",
-      "url": "../../data/udistrict.json"
+      "url": "data/udistrict.json"
     },
     {
       "name": "annotation",
       "values": [
-        {
-          "name": "Boat St.",
-          "align": "left",
-          "lat": 47.6516
-        },
-        {
-          "name": "40th St.",
-          "align": "center",
-          "lat": 47.655363
-        },
-        {
-          "name": "42nd St.",
-          "align": "center",
-          "lat": 47.6584
-        },
-        {
-          "name": "45th St.",
-          "align": "center",
-          "lat": 47.6614
-        },
-        {
-          "name": "50th St.",
-          "align": "center",
-          "lat": 47.664924
-        },
-        {
-          "name": "55th St.",
-          "align": "center",
-          "lat": 47.668519
-        }
+        {"name": "Boat St.", "align": "left",   "lat": 47.651600},
+        {"name": "40th St.", "align": "center", "lat": 47.655363},
+        {"name": "42nd St.", "align": "center", "lat": 47.658400},
+        {"name": "45th St.", "align": "center", "lat": 47.661400},
+        {"name": "50th St.", "align": "center", "lat": 47.664924},
+        {"name": "55th St.", "align": "center", "lat": 47.668519}
       ]
     }
   ],
+
   "title": {
-    "text": "A Mile-Long Global Food Market: Mapping Cuisine from \u201cThe Ave\u201d",
+    "text": "A Mile-Long Global Food Market: Mapping Cuisine from “The Ave”",
     "orient": "top",
     "anchor": "start",
     "frame": "group",
     "encode": {
       "update": {
-        "dx": {
-          "value": -1
-        }
+        "dx": {"value": -1}
       }
     }
   },
+
   "scales": [
     {
       "name": "xscale",
       "type": "linear",
       "range": "width",
       "zero": false,
-      "domain": {
-        "data": "source",
-        "field": "lat"
-      }
+      "domain": {"data": "source", "field": "lat"}
     },
     {
       "name": "yscale",
@@ -190,31 +156,22 @@
       "range": "height",
       "round": true,
       "padding": 0,
-      "domain": {
-        "signal": "categories"
-      }
+      "domain": {"signal": "categories"}
     },
     {
       "name": "color",
       "type": "ordinal",
-      "range": {
-        "signal": "colors"
-      },
-      "domain": {
-        "signal": "categories"
-      }
+      "range": {"signal": "colors"},
+      "domain": {"signal": "categories"}
     },
     {
       "name": "names",
       "type": "ordinal",
-      "domain": {
-        "signal": "categories"
-      },
-      "range": {
-        "signal": "names"
-      }
+      "domain": {"signal": "categories"},
+      "range": {"signal": "names"}
     }
   ],
+
   "axes": [
     {
       "orient": "right",
@@ -224,93 +181,44 @@
       "encode": {
         "labels": {
           "update": {
-            "dx": {
-              "value": 2
-            },
-            "dy": {
-              "value": 2
-            },
-            "y": {
-              "scale": "yscale",
-              "field": "value",
-              "band": 1
-            },
-            "text": {
-              "scale": "names",
-              "field": "value"
-            },
-            "baseline": {
-              "value": "bottom"
-            }
+            "dx": {"value": 2},
+            "dy": {"value": 2},
+            "y": {"scale": "yscale", "field": "value", "band": 1},
+            "text": {"scale": "names", "field": "value"},
+            "baseline": {"value": "bottom"}
           }
         }
       }
     }
   ],
+
   "marks": [
     {
       "type": "rule",
-      "from": {
-        "data": "annotation"
-      },
+      "from": {"data": "annotation"},
       "encode": {
         "update": {
-          "x": {
-            "signal": "round(scale('xscale', datum.lat)) + 0.5"
-          },
-          "y": {
-            "value": 20
-          },
-          "x2": {
-            "signal": "round(scale('xscale', datum.lat)) + 0.5"
-          },
-          "y2": {
-            "signal": "height",
-            "offset": 6
-          },
-          "stroke": {
-            "value": "#ddd"
-          },
-          "strokeDash": {
-            "value": [
-              3,
-              2
-            ]
-          }
+          "x": {"signal": "round(scale('xscale', datum.lat)) + 0.5"},
+          "y": {"value": 20},
+          "x2": {"signal": "round(scale('xscale', datum.lat)) + 0.5"},
+          "y2": {"signal": "height", "offset": 6},
+          "stroke": {"value": "#ddd"},
+          "strokeDash": {"value": [3, 2]}
         }
       }
     },
     {
       "type": "text",
-      "from": {
-        "data": "annotation"
-      },
+      "from": {"data": "annotation"},
       "encode": {
         "update": {
-          "x": {
-            "scale": "xscale",
-            "field": "lat",
-            "offset": 0
-          },
-          "dx": {
-            "signal": "datum.align === 'left' ? -1 : 0"
-          },
-          "y": {
-            "signal": "height",
-            "offset": 6
-          },
-          "align": {
-            "field": "align"
-          },
-          "baseline": {
-            "value": "top"
-          },
-          "text": {
-            "field": "name"
-          },
-          "fontStyle": {
-            "value": "italic"
-          }
+          "x": {"scale": "xscale", "field": "lat", "offset": 0},
+          "dx": {"signal": "datum.align === 'left' ? -1 : 0"},
+          "y": {"signal": "height", "offset": 6},
+          "align": {"field": "align"},
+          "baseline": {"value": "top"},
+          "text": {"field": "name"},
+          "fontStyle": {"value": "italic"}
         }
       }
     },
@@ -322,37 +230,17 @@
           "name": "category",
           "groupby": "key",
           "aggregate": {
-            "ops": [
-              "min",
-              "max",
-              "count"
-            ],
-            "fields": [
-              "lat",
-              "lat",
-              "lat"
-            ],
-            "as": [
-              "min_lat",
-              "max_lat",
-              "count"
-            ]
+            "ops": ["min", "max", "count"],
+            "fields": ["lat", "lat", "lat"],
+            "as": ["min_lat", "max_lat", "count"]
           }
         }
       },
       "encode": {
         "update": {
-          "y": {
-            "scale": "yscale",
-            "field": "key"
-          },
-          "width": {
-            "signal": "width"
-          },
-          "height": {
-            "scale": "yscale",
-            "band": 1
-          }
+          "y": {"scale": "yscale", "field": "key"},
+          "width": {"signal": "width"},
+          "height": {"scale": "yscale", "band": 1}
         }
       },
       "sort": {
@@ -360,10 +248,7 @@
         "order": "ascending"
       },
       "signals": [
-        {
-          "name": "height",
-          "update": "bandwidth('yscale')"
-        }
+        {"name": "height", "update": "bandwidth('yscale')"}
       ],
       "data": [
         {
@@ -373,15 +258,11 @@
             {
               "type": "density",
               "steps": 200,
-              "extent": {
-                "signal": "domain('xscale')"
-              },
+              "extent": {"signal": "domain('xscale')"},
               "distribution": {
                 "function": "kde",
                 "field": "lat",
-                "bandwidth": {
-                  "signal": "bandwidth"
-                }
+                "bandwidth": {"signal": "bandwidth"}
               }
             }
           ]
@@ -391,59 +272,25 @@
         {
           "name": "yinner",
           "type": "linear",
-          "range": [
-            {
-              "signal": "height"
-            },
-            {
-              "signal": "0 - size * height"
-            }
-          ],
-          "domain": [
-            0,
-            {
-              "signal": "domainMax"
-            }
-          ]
+          "range": [{"signal": "height"}, {"signal": "0 - size * height"}],
+          "domain": [0, {"signal": "domainMax"}]
         }
       ],
       "marks": [
         {
           "type": "area",
-          "from": {
-            "data": "density"
-          },
+          "from": {"data": "density"},
           "encode": {
             "enter": {
-              "fill": {
-                "scale": "color",
-                "field": {
-                  "parent": "key"
-                }
-              },
-              "fillOpacity": {
-                "value": 0.7
-              },
-              "stroke": {
-                "value": "white"
-              },
-              "strokeWidth": {
-                "value": 1
-              }
+              "fill": {"scale": "color", "field": {"parent": "key"}},
+              "fillOpacity": {"value": 0.7},
+              "stroke": {"value": "white"},
+              "strokeWidth": {"value": 1}
             },
             "update": {
-              "x": {
-                "scale": "xscale",
-                "field": "value"
-              },
-              "y": {
-                "scale": "yinner",
-                "signal": "parent.count * datum.density"
-              },
-              "y2": {
-                "scale": "yinner",
-                "value": 0
-              }
+              "x": {"scale": "xscale", "field": "value"},
+              "y": {"scale": "yinner", "signal": "parent.count * datum.density"},
+              "y2": {"scale": "yinner", "value": 0}
             }
           }
         },
@@ -452,64 +299,29 @@
           "clip": true,
           "encode": {
             "update": {
-              "y": {
-                "signal": "height",
-                "offset": -0.5
-              },
-              "x": {
-                "scale": "xscale",
-                "field": {
-                  "parent": "min_lat"
-                },
-                "offset": {
-                  "signal": "scale('xscale', 0) - scale('xscale', 2*bandwidth) + (offsets[parent.key] || 1) - 3"
-                }
-              },
-              "x2": {
-                "signal": "width"
-              },
-              "stroke": {
-                "value": "#aaa"
-              },
-              "strokeWidth": {
-                "value": 0.25
-              },
-              "strokeOpacity": {
-                "value": 1
-              }
+              "y": {"signal": "height", "offset": -0.5},
+              "x": {"scale": "xscale", "field": {"parent": "min_lat"},
+                    "offset": {"signal": "scale('xscale', 0) - scale('xscale', 2*bandwidth) + (offsets[parent.key] || 1) - 3"}},
+              "x2": {"signal": "width"},
+              "stroke": {"value": "#aaa"},
+              "strokeWidth": {"value": 0.25},
+              "strokeOpacity": {"value": 1}
             }
           }
         },
         {
           "type": "symbol",
-          "from": {
-            "data": "category"
-          },
+          "from": {"data": "category"},
           "encode": {
             "enter": {
-              "fillOpacity": {
-                "value": 0
-              },
-              "size": {
-                "value": 50
-              },
-              "tooltip": {
-                "field": "name"
-              }
+              "fillOpacity": {"value": 0},
+              "size": {"value": 50},
+              "tooltip": {"field": "name"}
             },
             "update": {
-              "x": {
-                "scale": "xscale",
-                "field": "lat"
-              },
-              "y": {
-                "scale": "yscale",
-                "band": 0.5
-              },
-              "fill": {
-                "scale": "color",
-                "field": "key"
-              }
+              "x": {"scale": "xscale", "field": "lat"},
+              "y": {"scale": "yscale", "band": 0.5},
+              "fill": {"scale": "color", "field": "key"}
             }
           }
         }

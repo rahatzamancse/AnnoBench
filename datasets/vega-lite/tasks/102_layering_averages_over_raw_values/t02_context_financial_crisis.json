@@ -1,0 +1,21 @@
+{
+  "task_id": "t02_context_financial_crisis",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the 2008 financial crisis dip in Google stock",
+  "prompt": "Add annotations highlighting the impact of the 2008 financial crisis on Google stock. Mark the price decline visible between 2007 and 2008 where the mean line drops from its peak. Add a shaded region or highlight over the 2008 area, and include a text label reading '2008 Financial Crisis' with an arrow pointing to the dip. Also add a reference line at the pre-crisis peak level to show how far the average dropped.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "reference_line", "highlight"],
+    "count": {"text": 1, "arrow": 1, "reference_line": 1, "highlight": 1},
+    "text_patterns": ["2008|[Ff]inancial\\s*[Cc]risis|[Dd]ip|[Dd]ecline"],
+    "regions": [
+      {
+        "name": "crisis_dip_region",
+        "bounds": {"x": [0.55, 0.8], "y": [0.2, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

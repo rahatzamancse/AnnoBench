@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_compare_varieties",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Compare yield performance of varieties across all sites",
+  "prompt": "This comet chart displays barley yield changes (1931 to 1932) for 10 varieties at 6 sites. Agricultural researchers use such comparisons to identify robust crop varieties that perform consistently across locations. Annotate the chart by: (1) Highlighting the variety with the most consistent decrease across sites (look for a row that is mostly blue/dark across all columns) with a text label like 'Most consistent decline', (2) Highlighting any variety that shows mixed results (some sites increase, others decrease) with a label 'Variable performance', (3) Adding a text annotation for the Trebi variety which shows notably thick comets (high yield) at some sites, and (4) Adding a legend-like text note explaining 'Blue = yield decreased, Orange = yield increased'.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["highlight", "text"],
+    "count": {"highlight": 2, "text": 3},
+    "text_patterns": ["(?i)(consistent|uniform).*(decline|decrease)", "(?i)(variable|mixed|inconsistent)", "(?i)(blue|orange).*(decrease|increase)"],
+    "regions": [
+      {
+        "name": "consistent_decline_row",
+        "bounds": {"x": [0.0, 1.0], "y": [0.1, 0.25]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "variable_row",
+        "bounds": {"x": [0.0, 1.0], "y": [0.4, 0.6]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 40
+}

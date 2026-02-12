@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_components",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the proportions of the pyramid scene components",
+  "prompt": "This creative pie chart depicts a pyramid against a sky using three segments: Sky (75%), Shady side of a pyramid (10%), and Sunny side of a pyramid (15%). Add percentage text labels directly onto each segment: '75%' on the sky area, '10%' on the dark pyramid side, and '15%' on the light pyramid side. This will make the visual proportions of the scene immediately clear.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 3},
+    "text_patterns": ["(?i)75%", "(?i)10%", "(?i)15%"],
+    "regions": [
+      {
+        "name": "sky_area",
+        "bounds": {"x": [0.1, 0.9], "y": [0.0, 0.55]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "pyramid_area",
+        "bounds": {"x": [0.1, 0.7], "y": [0.55, 0.95]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

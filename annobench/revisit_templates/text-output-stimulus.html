@@ -8,28 +8,19 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #1a1a2e; padding: 24px; }
-        .header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge-annotation { background: #e8d5f5; color: #7c3aed; }
-        .badge-qa { background: #d5e8f5; color: #2563eb; }
-        .meta { font-size: 13px; color: #6b7280; }
         .prompt-section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
         .prompt-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #9ca3af; margin-bottom: 8px; }
         .prompt-text { font-size: 14px; line-height: 1.6; color: #374151; }
-        .content-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
-        .card-header { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 13px; font-weight: 600; color: #374151; }
-        .card-body { padding: 12px; display: flex; align-items: center; justify-content: center; min-height: 300px; background: #fafafa; }
-        .card-body img { max-width: 100%; max-height: 500px; object-fit: contain; border-radius: 4px; }
-        .text-output { padding: 16px; font-size: 14px; line-height: 1.7; color: #374151; white-space: pre-wrap; word-wrap: break-word; font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; background: #f9fafb; min-height: 300px; }
+        .content-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: visible; display: flex; flex-direction: column; }
+        .card-header { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 13px; font-weight: 600; color: #374151; flex-shrink: 0; }
+        .card-body { padding: 12px; display: flex; align-items: center; justify-content: center; height: 420px; background: #fafafa; flex: 1; min-height: 0; }
+        .card-body img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+        .text-output { padding: 16px; font-size: 14px; line-height: 1.7; color: #374151; white-space: pre-wrap; word-wrap: break-word; font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; background: #f9fafb; height: 420px; box-sizing: border-box; overflow: auto; }
         @media (max-width: 768px) { .content-container { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <div class="header">
-        <span id="taskBadge" class="badge badge-qa">Q&amp;A</span>
-        <span id="metaInfo" class="meta"></span>
-    </div>
     <div class="prompt-section">
         <div class="prompt-label">Task Prompt</div>
         <div id="promptText" class="prompt-text"></div>
@@ -48,10 +39,6 @@
 <script>
     Revisit.onDataReceive((data) => {
         document.getElementById('promptText').textContent = data.taskPrompt || '';
-        document.getElementById('metaInfo').textContent = (data.chartId || '') + ' / ' + (data.taskId || '');
-        const badge = document.getElementById('taskBadge');
-        badge.textContent = data.taskType === 'qa' ? 'Q&A' : 'Annotation';
-        badge.className = 'badge ' + (data.taskType === 'qa' ? 'badge-qa' : 'badge-annotation');
         document.getElementById('inputImg').src = data.inputImage || '';
         document.getElementById('modelOutput').textContent = data.modelOutput || '';
     });

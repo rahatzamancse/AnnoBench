@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_summarize_trend",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Summarize the exponential relationship between IMDB rating and gross revenue",
+  "prompt": "This chart shows that the relationship between movie quality (IMDB rating) and commercial success is not linear — it is exponential. Higher-rated films don't just earn slightly more; they earn dramatically more. Add annotations: (1) Add a trend description text near the middle of the chart noting 'Exponential growth: each rating point above 7 roughly doubles mean gross', (2) Add a reference line at approximately $50M labeled 'Industry break-even threshold' to contextualize which rating bins represent profitable movies on average, and (3) Add a text label at the steep rise between ratings 7-10 for the Worldwide Gross line noting that this reflects the 'blockbuster effect' — the global movie market disproportionately rewards critically acclaimed films through word-of-mouth, awards buzz, and extended theatrical runs.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 2, "reference_line": 1},
+    "text_patterns": ["[Ee]xponential|[Dd]oubles|[Rr]ating", "[Bb]lockbuster|[Ww]ord.of.mouth|[Aa]wards|[Gg]lobal"],
+    "regions": [
+      {
+        "name": "exponential_label",
+        "bounds": {"x": [0.3, 0.7], "y": [0.3, 0.6]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "blockbuster_effect",
+        "bounds": {"x": [0.6, 1.0], "y": [0.0, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

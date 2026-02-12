@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_outliers",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight outlier cars with unusually high MPG or horsepower",
+  "prompt": "This scatterplot shows the classic cars dataset plotting Horsepower vs Miles_per_Gallon. Identify and label the notable outliers: the car(s) achieving over 45 MPG (top-left region, likely fuel-efficient economy cars from the oil crisis era) and the high-horsepower car(s) exceeding 200 HP with low MPG (bottom-right, likely muscle cars). Add text labels with arrows pointing to each outlier group.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Hh]igh.*MPG|[Ee]conom|[Ff]uel.efficien", "[Hh]igh.*HP|[Mm]uscle|[Pp]ower"],
+    "regions": [
+      {
+        "name": "high_mpg_outliers",
+        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "high_hp_outliers",
+        "bounds": {"x": [0.75, 1.0], "y": [0.7, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

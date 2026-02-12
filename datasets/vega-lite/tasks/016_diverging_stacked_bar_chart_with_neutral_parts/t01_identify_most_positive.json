@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_most_positive",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the question with the most positive sentiment",
+  "prompt": "This diverging stacked bar chart shows survey sentiment responses for eight questions, with neutral responses straddling the zero mark. Identify the question with the strongest positive sentiment (Question 8, which shows 100% Strongly Agree) and annotate it with a text label and arrow. Also note the question with the most disagreement (Question 2) with another annotation.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Qq]uestion 8|100%|[Ss]trongly [Aa]gree", "[Qq]uestion 2|disagree|negative"],
+    "regions": [
+      {
+        "name": "question_8_bar",
+        "bounds": {"x": [0.3, 1.0], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "question_2_bar",
+        "bounds": {"x": [0.0, 0.5], "y": [0.1, 0.25]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

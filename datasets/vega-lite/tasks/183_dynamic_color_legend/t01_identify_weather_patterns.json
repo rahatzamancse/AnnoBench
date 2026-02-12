@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_identify_weather_patterns",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Label key weather patterns in the Seattle temperature scatter",
+  "prompt": "This visualization shows Seattle weather from 2012-2015 with daily temperatures colored by weather type and sized by precipitation. The scatter plot reveals Seattle's mild maritime climate. Add a text annotation with an arrow pointing to the summer peak temperatures (July, ~35°C) labeling it 'Summer highs: rare heat waves in normally mild Seattle'. Add another annotation at the winter temperature floor (January, near 0°C) noting 'Winter lows: rarely freezing due to Pacific influence'. In the bar chart below, add an annotation near the 'sun' bar noting it is the most frequent weather type.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 3, "arrow": 2},
+    "text_patterns": ["[Ss]ummer|[Hh]eat|35|[Hh]igh", "[Ww]inter|[Ff]reezing|[Pp]acific|[Ll]ow", "[Ss]un|[Mm]ost.*frequent"],
+    "regions": [
+      {
+        "name": "summer_peak",
+        "bounds": {"x": [0.35, 0.65], "y": [0.0, 0.15]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "winter_floor",
+        "bounds": {"x": [0.0, 0.2], "y": [0.45, 0.65]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "sun_bar",
+        "bounds": {"x": [0.0, 0.8], "y": [0.85, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

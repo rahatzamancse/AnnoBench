@@ -1,0 +1,26 @@
+{
+  "task_id": "t03_context_hub_spoke",
+  "task_type": "annotation",
+  "difficulty": "hard",
+  "description": "Annotate the hub-and-spoke system and geographic coverage gaps",
+  "prompt": "This 2008 U.S. airport map reveals the hub-and-spoke model that dominates American commercial aviation post-deregulation. Add annotations for: (1) Draw an enclosure around the Midwest/Great Plains area where there are many small dots but few large hubs, labeling it 'Sparse coverage: rural regions depend on regional connectors'; (2) Point to Hawaii's airports in the bottom-left with a text note 'Hawaii: isolated hub dependent on long-haul mainland connections'; (3) Add a text annotation near the central U.S. explaining that after airline deregulation in 1978, carriers consolidated around hub airports, creating the visible size disparity between hub and spoke airports.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "enclosure"],
+    "count": {"text": 3, "arrow": 1, "enclosure": 1},
+    "text_patterns": ["[Ss]parse|[Rr]ural|[Rr]egional", "[Hh]awaii|[Ii]solated|[Ll]ong.haul", "[Dd]eregulation|[Hh]ub.*spoke|1978|[Cc]onsolidat"],
+    "regions": [
+      {
+        "name": "sparse_midwest",
+        "bounds": {"x": [0.25, 0.55], "y": [0.15, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "hawaii",
+        "bounds": {"x": [0.15, 0.35], "y": [0.8, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 45
+}

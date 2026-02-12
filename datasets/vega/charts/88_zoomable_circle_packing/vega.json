@@ -11,13 +11,7 @@
       "description": "The duration for the zoom transitions. Fade-in transitions will be the same duration, but will be delayed per the amount set here.",
       "on": [
         {
-          "events": {
-            "type": "click",
-            "marknames": [
-              "circles",
-              "background"
-            ]
-          },
+          "events": {"type": "click", "marknames": ["circles", "background"]},
           "update": "(event.metaKey || event.ctrlKey ? 4 : 1) *750"
         }
       ]
@@ -28,11 +22,7 @@
       "description": "The scale used for zooming based on the focused node",
       "on": [
         {
-          "events": [
-            {
-              "signal": "focus"
-            }
-          ],
+          "events": [{"signal": "focus"}],
           "update": "focus ? width/(focus.r*2) : 1"
         }
       ]
@@ -48,17 +38,11 @@
       "description": "The zoomed-in node in the hierarchy",
       "on": [
         {
-          "events": {
-            "type": "click",
-            "markname": "background"
-          },
+          "events": {"type": "click", "markname": "background"},
           "update": "{id: root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1,'children': root['children']}"
         },
         {
-          "events": {
-            "type": "click",
-            "markname": "circles"
-          },
+          "events": {"type": "click", "markname": "circles"},
           "update": "(focus['x'] === datum['x'] && focus['y'] === datum['y'] && focus['r'] === datum['r'] && focus['r'] !== root['r']) ? {'id': root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1, 'children': root['children']} : {'id': datum['id'], 'x': datum['x'], 'y': datum['y'], 'r': datum['r'], 'k': k, 'children': datum['children']}"
         }
       ]
@@ -71,12 +55,7 @@
     {
       "name": "timer",
       "description": "The timer to be used for transitions such as zoom, fade, etc.",
-      "on": [
-        {
-          "events": "timer",
-          "update": "now()"
-        }
-      ]
+      "on": [{"events": "timer", "update": "now()"}]
     },
     {
       "name": "interpolateTime",
@@ -85,10 +64,7 @@
         {
           "events": {
             "type": "click",
-            "marknames": [
-              "circles",
-              "background"
-            ]
+            "marknames": ["circles", "background"]
           },
           "update": "{'start': timer, 'end': timer+duration}"
         }
@@ -109,9 +85,7 @@
       "description": "The delayed time for easing",
       "on": [
         {
-          "events": {
-            "signal": "interpolateTime"
-          },
+          "events": {"signal": "interpolateTime"},
           "update": "{'start': interpolateTime['end'], 'end': interpolateTime['end']+duration}"
         }
       ]
@@ -134,10 +108,7 @@
         {
           "events": {
             "type": "click",
-            "marknames": [
-              "circles",
-              "background"
-            ],
+            "marknames": ["circles", "background"],
             "filter": [
               "!event.altKey && !event.shiftKey",
               "event.button === 0"
@@ -149,14 +120,8 @@
         {
           "events": {
             "type": "click",
-            "marknames": [
-              "circles",
-              "background"
-            ],
-            "filter": [
-              "event.altKey || event.shiftKey",
-              "event.button === 0"
-            ]
+            "marknames": ["circles", "background"],
+            "filter": ["event.altKey || event.shiftKey", "event.button === 0"]
           },
           "update": "focus0['id'] === focus['id'] ? !showDetails : true"
         }
@@ -166,7 +131,7 @@
   "data": [
     {
       "name": "source",
-      "url": "../../data/flare.json",
+      "url": "data/flare.json",
       "transform": [
         {
           "type": "formula",
@@ -184,74 +149,29 @@
       "name": "tree",
       "source": "source",
       "transform": [
-        {
-          "type": "stratify",
-          "key": "id",
-          "parentKey": "parent"
-        },
+        {"type": "stratify", "key": "id", "parentKey": "parent"},
         {
           "type": "pack",
           "field": "size",
-          "sort": {
-            "field": "value"
-          },
-          "size": [
-            {
-              "signal": "width"
-            },
-            {
-              "signal": "height"
-            }
-          ]
+          "sort": {"field": "value"},
+          "size": [{"signal": "width"}, {"signal": "height"}]
         }
       ]
     },
     {
       "name": "focus0",
-      "on": [
-        {
-          "trigger": "focus",
-          "insert": "focus"
-        }
-      ],
+      "on": [{"trigger": "focus", "insert": "focus"}],
       "transform": [
-        {
-          "type": "formula",
-          "expr": "now()",
-          "as": "now"
-        },
+        {"type": "formula", "expr": "now()", "as": "now"},
         {
           "type": "window",
-          "ops": [
-            "row_number"
-          ],
-          "as": [
-            "row"
-          ],
-          "sort": {
-            "field": "now",
-            "order": "descending"
-          }
+          "ops": ["row_number"],
+          "as": ["row"],
+          "sort": {"field": "now", "order": "descending"}
         },
-        {
-          "type": "filter",
-          "expr": "datum['row'] ? datum['row'] == 2 : true "
-        },
-        {
-          "type": "project",
-          "fields": [
-            "id",
-            "x",
-            "y",
-            "r",
-            "children"
-          ]
-        },
-        {
-          "type": "formula",
-          "expr": "width/(datum['r']*2)",
-          "as": "k"
-        }
+        {"type": "filter", "expr": "datum['row'] ? datum['row'] == 2 : true "},
+        {"type": "project", "fields": ["id", "x", "y", "r", "children"]},
+        {"type": "formula", "expr": "width/(datum['r']*2)", "as": "k"}
       ]
     },
     {
@@ -274,13 +194,8 @@
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {
-        "data": "tree",
-        "field": "depth"
-      },
-      "range": {
-        "scheme": "magma"
-      }
+      "domain": {"data": "tree", "field": "depth"},
+      "range": {"scheme": "magma"}
     }
   ],
   "marks": [
@@ -290,21 +205,11 @@
       "type": "rect",
       "encode": {
         "enter": {
-          "x": {
-            "signal": "-padding['left']"
-          },
-          "y": {
-            "signal": "-padding['top']"
-          },
-          "width": {
-            "signal": "width+padding['left']+padding['right']"
-          },
-          "height": {
-            "signal": "height+padding['top']+padding['bottom']"
-          },
-          "fillOpacity": {
-            "value": 0
-          }
+          "x": {"signal": "-padding['left']"},
+          "y": {"signal": "-padding['top']"},
+          "width": {"signal": "width+padding['left']+padding['right']"},
+          "height": {"signal": "height+padding['top']+padding['bottom']"},
+          "fillOpacity": {"value": 0}
         }
       }
     },
@@ -312,24 +217,13 @@
       "name": "circles",
       "description": "the zoomable packed circles",
       "type": "symbol",
-      "from": {
-        "data": "tree"
-      },
+      "from": {"data": "tree"},
       "encode": {
         "enter": {
-          "shape": {
-            "value": "circle"
-          },
-          "fill": {
-            "scale": "color",
-            "field": "depth"
-          },
-          "cursor": {
-            "value": "pointer"
-          },
-          "tooltip": {
-            "field": "name"
-          }
+          "shape": {"value": "circle"},
+          "fill": {"scale": "color", "field": "depth"},
+          "cursor": {"value": "pointer"},
+          "tooltip": {"field": "name"}
         },
         "update": {
           "x": {
@@ -361,9 +255,7 @@
           "color": {
             "signal": "showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'"
           },
-          "strokeWidth": {
-            "value": 2
-          }
+          "strokeWidth": {"value": 2}
         }
       }
     },
@@ -371,34 +263,17 @@
       "name": "details_title",
       "details": "the name of the node (appears on zoom)",
       "type": "text",
-      "from": {
-        "data": "details_data"
-      },
+      "from": {"data": "details_data"},
       "interactive": false,
       "encode": {
         "enter": {
-          "text": {
-            "signal": "datum['name']"
-          },
-          "fill": {
-            "scale": "color",
-            "field": "depth"
-          },
-          "fontSize": {
-            "signal": "0.055*width"
-          },
-          "align": {
-            "value": "center"
-          },
-          "x": {
-            "signal": "width/2"
-          },
-          "y": {
-            "signal": "height/4"
-          },
-          "opacity": {
-            "value": 0
-          }
+          "text": {"signal": "datum['name']"},
+          "fill": {"scale": "color", "field": "depth"},
+          "fontSize": {"signal": "0.055*width"},
+          "align": {"value": "center"},
+          "x": {"signal": "width/2"},
+          "y": {"signal": "height/4"},
+          "opacity": {"value": 0}
         },
         "update": {
           "opacity": {
@@ -411,33 +286,17 @@
       "name": "details",
       "description": "additional information about the node (appears on zoom)",
       "type": "text",
-      "from": {
-        "data": "details_data"
-      },
+      "from": {"data": "details_data"},
       "interactive": false,
       "encode": {
         "enter": {
-          "text": {
-            "signal": "datum['details']"
-          },
-          "fontSize": {
-            "signal": "0.045*width"
-          },
-          "align": {
-            "value": "center"
-          },
-          "x": {
-            "signal": "width/2"
-          },
-          "y": {
-            "signal": "height/3"
-          },
-          "fill": {
-            "value": "gray"
-          },
-          "opacity": {
-            "value": 0
-          }
+          "text": {"signal": "datum['details']"},
+          "fontSize": {"signal": "0.045*width"},
+          "align": {"value": "center"},
+          "x": {"signal": "width/2"},
+          "y": {"signal": "height/3"},
+          "fill": {"value": "gray"},
+          "opacity": {"value": 0}
         },
         "update": {
           "opacity": {
@@ -453,15 +312,11 @@
       "type": "text",
       "encode": {
         "enter": {
-          "fontSize": {
-            "value": 14
-          },
+          "fontSize": {"value": 14},
           "text": {
-            "signal": "['interactivity instructions:', '\u2022 click on a node to zoom-in','\u2022 for nodes with children, shift + click to see details for that node', '\u2022 to slow down animations, \u2318 + click (Mac) / \u229e + click (Windows)']"
+            "signal": "['interactivity instructions:', '• click on a node to zoom-in','• for nodes with children, shift + click to see details for that node', '• to slow down animations, ⌘ + click (Mac) / ⊞ + click (Windows)']"
           },
-          "y": {
-            "signal": "height+5"
-          }
+          "y": {"signal": "height+5"}
         },
         "update": {
           "opacity": {

@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_clusters",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Identify the dense cluster of 4-cylinder cars",
+  "prompt": "This jittered dot plot shows the relationship between Horsepower and number of Cylinders for a classic car dataset. The 4-cylinder category dominated the market especially during the fuel-economy push of the 1970s and 1980s. Annotate the chart by: (1) Drawing an enclosure around the dense cluster of 4-cylinder cars (between roughly 50-120 HP), and (2) Adding a text label noting that 4-cylinder cars form the largest and densest group, reflecting the era's preference for fuel-efficient engines.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["enclosure", "text"],
+    "count": {"enclosure": 1, "text": 1},
+    "text_patterns": ["(?i)(4.?cyl|four.?cyl|densest|largest|fuel)"],
+    "regions": [
+      {
+        "name": "four_cylinder_cluster",
+        "bounds": {"x": [0.1, 0.5], "y": [0.05, 0.4]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

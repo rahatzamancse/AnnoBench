@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_compare_countries",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare livestock counts between Great Britain and the United States",
+  "prompt": "This isotype dot plot shows livestock populations (cattle, pigs, sheep) for Great Britain and the United States using animal-shaped icons. Add annotations: (1) Label each row with the count of animals: Great Britain has 3 cattle, 2 pigs, 10 sheep; United States has 9 cattle, 6 pigs, 7 sheep. (2) Add a text note highlighting that Great Britain has significantly more sheep than the US (10 vs 7), while the US dominates in cattle (9 vs 3) — reflecting the historic importance of sheep farming in Britain and cattle ranching in America.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text"],
+    "count": {"text": 7},
+    "text_patterns": ["(?i)(3|cattle)", "(?i)(10|sheep)", "(?i)(9|cattle)", "(?i)(britain|sheep|farming)", "(?i)(america|cattle|ranch)"],
+    "regions": [
+      {
+        "name": "gb_labels",
+        "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.45]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "us_labels",
+        "bounds": {"x": [0.0, 1.0], "y": [0.5, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

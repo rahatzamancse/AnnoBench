@@ -1,0 +1,31 @@
+{
+  "task_id": "t02_reference_threshold",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Add performance threshold reference lines for smooth vs. choppy rendering",
+  "prompt": "This chart shows the distribution of frame render times in fps. Add annotations: (1) Draw a vertical reference line at 60 fps and label it 'Smooth (60 fps target)' to indicate the standard target for smooth rendering. (2) Draw another vertical reference line at 30 fps labeled 'Minimum playable'. (3) Add a text note near the low-fps tail (below 15 fps) warning that these frames cause noticeable stutter.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "reference_line"],
+    "count": {"text": 3, "reference_line": 2},
+    "text_patterns": ["(?i)(smooth|60\\s*fps|target)", "(?i)(minimum|playable|30\\s*fps)", "(?i)(stutter|lag|choppy)"],
+    "regions": [
+      {
+        "name": "60fps_line",
+        "bounds": {"x": [0.2, 0.45], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "30fps_line",
+        "bounds": {"x": [0.4, 0.6], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "stutter_warning",
+        "bounds": {"x": [0.6, 1.0], "y": [0.3, 0.9]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 35
+}

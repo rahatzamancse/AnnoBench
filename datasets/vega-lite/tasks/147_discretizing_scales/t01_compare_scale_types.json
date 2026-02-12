@@ -1,0 +1,31 @@
+{
+  "task_id": "t01_compare_scale_types",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Compare how the three discretizing scale types categorize the same data",
+  "prompt": "This chart shows three discretizing scale types (Quantize, Quantile, Threshold) applied to the same data. Annotate the key differences: In the Quantize panel, add a text note explaining that equal-width bins are used. In the Quantile panel, note that equal-count bins are used. In the Threshold panel, note the custom breakpoints at 30 and 70. Highlight the value 55 across all three panels and label how it falls into different categories in each scale type.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 4, "highlight": 3},
+    "text_patterns": ["(?i)equal.*width|equal.*interval", "(?i)equal.*count|quantile", "(?i)(custom|breakpoint|threshold).*30.*70|30.*70"],
+    "regions": [
+      {
+        "name": "quantize_panel",
+        "bounds": {"x": [0.0, 0.35], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "quantile_panel",
+        "bounds": {"x": [0.35, 0.65], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "threshold_panel",
+        "bounds": {"x": [0.65, 1.0], "y": [0.0, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

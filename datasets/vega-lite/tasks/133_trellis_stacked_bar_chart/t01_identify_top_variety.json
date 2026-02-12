@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_top_variety",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the highest-yielding barley variety across both years",
+  "prompt": "This chart shows barley yields from a classic 1930s agricultural experiment across six Minnesota sites. Add a text label with an arrow pointing to the Trebi variety in 1931, which had the highest total yield (~250 bushels summed across all sites). Trebi was a six-row barley variety known for its high yield potential, which made it popular in the upper Midwest despite lower malting quality.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["[Tt]rebi|[Hh]ighest|250|[Yy]ield"],
+    "regions": [
+      {
+        "name": "trebi_1931",
+        "bounds": {"x": [0.1, 0.5], "y": [0.65, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

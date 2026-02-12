@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_context_hurricane_belt",
+  "task_type": "annotation",
+  "difficulty": "medium",
+  "description": "Annotate the hurricane-prone states and explain the geographic pattern",
+  "prompt": "In the bottom choropleth showing hurricanes per state, Florida is by far the darkest, followed by Texas and the Gulf/Atlantic coast states. Add a text label on Florida: 'FL: Most hurricane-prone state (~120 hurricanes)'. Add an enclosure around the Gulf Coast states (TX, LA, MS, AL, FL) and label it 'Hurricane Alley: Gulf Coast most vulnerable'. Add a text note explaining that warm Gulf of Mexico waters fuel hurricanes, making this region especially susceptible during the June-November Atlantic hurricane season.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow", "enclosure"],
+    "count": {"text": 3, "arrow": 1, "enclosure": 1},
+    "text_patterns": ["(?i)(florida|fl).*hurricane", "(?i)(hurricane\\s*alley|gulf\\s*coast)", "(?i)(warm|gulf.*mexico|hurricane\\s*season)"],
+    "regions": [
+      {
+        "name": "florida",
+        "bounds": {"x": [0.65, 0.85], "y": [0.75, 0.95]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "gulf_coast",
+        "bounds": {"x": [0.35, 0.85], "y": [0.75, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 30
+}

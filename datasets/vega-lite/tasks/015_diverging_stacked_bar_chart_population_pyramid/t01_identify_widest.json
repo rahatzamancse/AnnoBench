@@ -1,0 +1,21 @@
+{
+  "task_id": "t01_identify_widest",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the widest point of the population pyramid",
+  "prompt": "This population pyramid shows the US age-sex distribution in 2000 as a diverging stacked bar chart, with females extending left and males extending right. Identify the age group that forms the widest point of the pyramid (approximately age 35–40) and add a text label and arrow pointing to it. This bulge corresponds to the late Baby Boom generation and early Gen X cohorts, who were at peak working age in 2000.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 1, "arrow": 1},
+    "text_patterns": ["35|40", "[Bb]aby [Bb]oom|[Gg]en.?X|widest|bulge|peak"],
+    "regions": [
+      {
+        "name": "widest_bars",
+        "bounds": {"x": [0.0, 1.0], "y": [0.35, 0.55]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 15
+}

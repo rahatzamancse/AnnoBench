@@ -1,0 +1,26 @@
+{
+  "task_id": "t01_identify_extreme_mpg",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Label the highest and lowest MPG cars in the scatterplot",
+  "prompt": "This scatterplot shows classic car data from the 1970s-80s fuel economy era. Add text annotations labeling the car with the highest Miles_per_Gallon (near the top of the chart, around 46 MPG) and the car with the lowest Miles_per_Gallon (near the bottom, around 9 MPG). Draw arrows from each label pointing to the respective data point.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "arrow"],
+    "count": {"text": 2, "arrow": 2},
+    "text_patterns": ["[Hh]ighest|[Mm]ax|[Tt]op.*MPG", "[Ll]owest|[Mm]in|[Bb]ottom.*MPG"],
+    "regions": [
+      {
+        "name": "highest_mpg_annotation",
+        "bounds": {"x": [0.05, 0.45], "y": [0.0, 0.2]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "lowest_mpg_annotation",
+        "bounds": {"x": [0.3, 0.85], "y": [0.8, 1.0]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}

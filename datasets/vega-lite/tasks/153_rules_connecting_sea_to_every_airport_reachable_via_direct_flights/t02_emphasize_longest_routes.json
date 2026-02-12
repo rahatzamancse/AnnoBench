@@ -1,0 +1,26 @@
+{
+  "task_id": "t02_emphasize_longest_routes",
+  "task_type": "annotation",
+  "difficulty": "easy",
+  "description": "Highlight the longest direct flight routes from Seattle",
+  "prompt": "On the SEA flight route map, identify the longest routes that stretch to the far East Coast and Southeast. Add text labels near the endpoints of the longest visible routes (likely to Florida and the Northeast) and note the approximate distance. Highlight these long routes with arrows or enclosures to distinguish them from the shorter West Coast connections.",
+  "output_format": "raster",
+  "expected_annotations": {
+    "types": ["text", "highlight"],
+    "count": {"text": 2, "highlight": 2},
+    "text_patterns": ["(?i)(longest|farthest|east\\s*coast|florida)", "(?i)(mile|km|distance|route)"],
+    "regions": [
+      {
+        "name": "far_east_destination",
+        "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.5]},
+        "tolerance": 0.15
+      },
+      {
+        "name": "southeast_destination",
+        "bounds": {"x": [0.6, 0.9], "y": [0.4, 0.8]},
+        "tolerance": 0.15
+      }
+    ]
+  },
+  "points": 20
+}
