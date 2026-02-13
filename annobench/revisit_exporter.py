@@ -90,7 +90,8 @@ def _build_revisit_config(
             "type": "website",
             "path": f"{study_name}/assets/image-output-stimulus.html",
             "instruction": "Rate how well the model performed the annotation task on this chart.",
-            "instructionLocation": "aboveStimulus",
+            "instructionLocation": "sideBar",
+            "sidebarWidth":600,
             "response": [
                 {
                     "id": "presence",
@@ -179,20 +180,25 @@ def _build_revisit_config(
     }
 
     components: Dict[str, Any] = {
-        "intro": {
+        "Introduction": {
             "type": "markdown",
             "path": f"{study_name}/assets/intro.md",
             "response": [],
+            "nextOnEnter": True,
+            "withSidebar": False,
         },
         "task-description": {
             "type": "markdown",
             "path": f"{study_name}/assets/task-description.md",
             "response": [],
+            "nextOnEnter": True,
+            "withSidebar": False,
         },
         "conclusion": {
             "type": "markdown",
             "path": f"{study_name}/assets/conclusion.md",
             "response": [],
+            "withSidebar": False,
         }
     }
     task_component_keys: List[str] = []
@@ -206,9 +212,9 @@ def _build_revisit_config(
         }
         task_component_keys.append(key)
 
-    # Sequence: intro -> instruction -> task-description -> [random tasks] -> conclusion
+    # Sequence: Introduction -> instruction -> task-description -> [random tasks] -> conclusion
     sequence_components: List[Any] = [
-        "intro",
+        "Introduction",
         "task-description",
         {"order": "random", "components": task_component_keys},
         "conclusion",

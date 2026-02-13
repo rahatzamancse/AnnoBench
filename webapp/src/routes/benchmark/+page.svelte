@@ -69,12 +69,12 @@
 	let costEstimate = $state<CostEstimate | null>(null);
 	let estimatingCost = $state(false);
 	let revisitForm = $state({
-		studyName: '',
-		title: '',
+		studyName: 'annobench',
+		title: 'AnnoBench Chart Benchmark Evaluation',
 		authors: '',
-		description: '',
-		organizations: '',
-		contactEmail: ''
+		description: 'Human evaluation of LLM chart benchmark results',
+		organizations: 'University of Utah',
+		contactEmail: 'contact@example.com'
 	});
 
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
@@ -316,19 +316,6 @@
 		}
 	}
 
-	function openRevisitModal() {
-		const modelName = benchmarkState.modelInfo?.model_name ?? 'unknown';
-		revisitForm = {
-			studyName: `benchmark-study-${benchmarkState.runId ?? 'export'}`,
-			title: `LLM Chart Benchmark Evaluation: ${modelName}`,
-			authors: 'LLMChartBench',
-			description: `Human evaluation of LLM chart benchmark results for ${modelName}`,
-			organizations: 'University of Utah',
-			contactEmail: 'rahat.zaman@utah.edu'
-		};
-		showRevisitModal = true;
-	}
-
 	async function submitRevisitExport() {
 		if (!benchmarkState.runId || downloadingStudy) return;
 		downloadingStudy = true;
@@ -434,7 +421,7 @@
 				{/if}
 				{#if benchmarkState.results.length > 0 && benchmarkState.runId}
 					<button
-						onclick={openRevisitModal}
+						onclick={() => { showRevisitModal = true; }}
 						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-4 py-2 text-sm text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/20"
 					>
 						<Download class="h-4 w-4" />
@@ -940,66 +927,65 @@
 						required
 						bind:value={revisitForm.studyName}
 						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-						placeholder="my-benchmark-study"
 					/>
 					<p class="mt-1 text-[10px] text-white/30">Used as the directory name in the ZIP</p>
 				</div>
 
 				<div>
-					<label for="rv-title" class="mb-1 block text-xs font-medium text-white/60">Title</label>
+					<label for="rv-title" class="mb-1 block text-xs font-medium text-white/60">Title <span class="text-[var(--color-aurora-pink)]">*</span></label>
 					<input
 						id="rv-title"
 						type="text"
+						required
 						bind:value={revisitForm.title}
 						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-						placeholder="LLM Chart Benchmark Evaluation"
 					/>
 				</div>
 
 				<div class="grid grid-cols-2 gap-4">
 					<div>
-						<label for="rv-authors" class="mb-1 block text-xs font-medium text-white/60">Authors</label>
+						<label for="rv-authors" class="mb-1 block text-xs font-medium text-white/60">Authors <span class="text-[var(--color-aurora-pink)]">*</span></label>
 						<input
 							id="rv-authors"
 							type="text"
+							required
 							bind:value={revisitForm.authors}
 							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-							placeholder="Author 1, Author 2"
 						/>
 						<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
 					</div>
 					<div>
-						<label for="rv-orgs" class="mb-1 block text-xs font-medium text-white/60">Organizations</label>
+						<label for="rv-orgs" class="mb-1 block text-xs font-medium text-white/60">Organizations <span class="text-[var(--color-aurora-pink)]">*</span></label>
 						<input
 							id="rv-orgs"
 							type="text"
+							required
 							bind:value={revisitForm.organizations}
 							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-							placeholder="University of Utah"
 						/>
 						<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
 					</div>
 				</div>
 
 				<div>
-					<label for="rv-desc" class="mb-1 block text-xs font-medium text-white/60">Description</label>
+					<label for="rv-desc" class="mb-1 block text-xs font-medium text-white/60">Description <span class="text-[var(--color-aurora-pink)]">*</span></label>
 					<textarea
 						id="rv-desc"
 						rows="2"
+						required
 						bind:value={revisitForm.description}
 						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 resize-none"
-						placeholder="Human evaluation of LLM chart benchmark results"
 					></textarea>
 				</div>
 
 				<div>
-					<label for="rv-email" class="mb-1 block text-xs font-medium text-white/60">Contact Email</label>
+					<label for="rv-email" class="mb-1 block text-xs font-medium text-white/60">Contact Email <span class="text-[var(--color-aurora-pink)]">*</span></label>
 					<input
 						id="rv-email"
 						type="email"
+						required
 						bind:value={revisitForm.contactEmail}
 						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-						placeholder="contact@example.com"
 					/>
 				</div>
 
@@ -1013,7 +999,7 @@
 					</button>
 					<button
 						type="submit"
-						disabled={!revisitForm.studyName.trim() || downloadingStudy}
+						disabled={!revisitForm.studyName.trim() || !revisitForm.title.trim() || !revisitForm.authors.trim() || !revisitForm.organizations.trim() || !revisitForm.description.trim() || !revisitForm.contactEmail.trim() || downloadingStudy}
 						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-purple)] to-[var(--color-aurora-cyan)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
 					>
 						{#if downloadingStudy}
