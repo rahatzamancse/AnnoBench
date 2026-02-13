@@ -7,6 +7,7 @@ containing parameterized HTML stimuli and a config.json with baseComponents.
 
 import io
 import json
+import re
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +31,26 @@ class RevisitStudyMetadata:
 _TEMPLATES_DIR = Path(__file__).parent / "revisit_templates"
 
 _MARKDOWN_TRIALS = ("intro.md", "task-description.md", "conclusion.md")
+
+_TEMPLATE_EXTENSIONS = (".md", ".html")
+
+
+def _template_env(study_name: str, metadata: RevisitStudyMetadata) -> Dict[str, str]:
+    """Build environment for {{var_name}} substitution in templates."""
+    return {
+        "study_name": study_name,
+        "title": metadata.title or "",
+        "description": metadata.description or "",
+        "contact_email": metadata.contact_email or "",
+    }
+
+
+def _preprocess_template(content: str, env: Dict[str, str]) -> str:
+    """Replace {{var_name}} in content with env[var_name]. Unknown vars left unchanged."""
+    def repl(match: re.Match) -> str:
+        key = match.group(1)
+        return str(env[key]) if key in env else match.group(0)
+    return re.sub(r"\{\{(\w+)\}\}", repl, content)
 
 
 # =============================================================================
@@ -89,59 +110,28 @@ def _build_revisit_config(
         "image-output-base": {
             "type": "website",
             "path": f"{study_name}/assets/image-output-stimulus.html",
-            "instruction": "Rate how well the model performed the annotation task on this chart.",
-            "instructionLocation": "sideBar",
-            "sidebarWidth":600,
+            "instruction": "",
+            "instructionLocation": "sidebar",
+            "nextButtonLocation": "sidebar",
+            "sidebarWidth": 600,
             "response": [
                 {
-                    "id": "presence",
-                    "type": "likert",
-                    "numItems": 5,
-                    "leftLabel": "Not Present",
-                    "rightLabel": "Fully Present",
-                    "prompt": "Are all the the expected annotations present in the output chart?",
+                    "id": "ratings",
+                    "prompt": "Rate the Annotation Quality based on each of the following categories.",
+                    # "secondaryText": 'Please click on the "Help" button on the top-right to see what each row means.',
                     "location": "sidebar",
-                    "required": True,
-                },
-                {
-                    "id": "accuracy",
-                    "type": "likert",
-                    "numItems": 5,
-                    "leftLabel": "Very Inaccurate",
-                    "rightLabel": "Very Accurate",
-                    "prompt": "Are the positions of the annotations accurate in the output chart?",
-                    "location": "sidebar",
-                    "required": True,
-                },
-                {
-                    "id": "clarity",
-                    "type": "likert",
-                    "numItems": 5,
-                    "leftLabel": "Not Clear at all",
-                    "rightLabel": "Very Clear",
-                    "prompt": "Are the annotations blurry/distorted/overlapping/etc. or clearly visible?",
-                    "location": "sidebar",
-                    "required": True,
-                },
-                {
-                    "id": "preservation",
-                    "type": "likert",
-                    "numItems": 5,
-                    "leftLabel": "Not Preserved",
-                    "rightLabel": "Fully Preserved",
-                    "prompt": "Is the rest of the visualization chart preserved (same as the input visualization)?",
-                    "location": "sidebar",
-                    "required": True,
-                },
-                {
-                    "id": "style_consistency",
-                    "type": "likert",
-                    "numItems": 5,
-                    "leftLabel": "Very Inconsistent",
-                    "rightLabel": "Very Consistent",
-                    "prompt": "Are the annotation's color, font, size and other aspects stylistically consistent with the input visualization?",
-                    "location": "sidebar",
-                    "required": True,
+                    "type": "matrix-radio",
+                    "answerOptions": ["Very Poor", "Poor", "Fair", "Good", "Excellent"],
+                    "excludeFromRandomization": True,
+                    "withDivider": False,
+                    "questionOptions": [
+                        "Expected Annotations Present",
+                        "Annotations Accurately Placed",
+                        "Annotations Clearly Visible",
+                        "Original Chart Preserved",
+                        "Styling Consistent with Input",
+                    ],
+                    "stylesheetPath": f"{study_name}/assets/ratings.css",
                 },
                 {
                     "id": "feedback",
@@ -232,10 +222,10 @@ def _build_revisit_config(
         },
         "uiConfig": {
             "contactEmail": contact_email,
-            "helpTextPath": "assets/help.md",
+            "helpTextPath": f"{study_name}/assets/task-description.md",
             "logoPath": "revisitAssets/revisitLogoSquare.svg",
             "nextOnEnter": False,
-            "studyEndMsg": "**Thank you for completing the study.",
+            "studyEndMsg": "Thank you for completing the study. You can close this window now.",
             "withProgressBar": True,
             "autoDownloadStudy": True,
             "withSidebar": True
@@ -280,21 +270,33 @@ def export_revisit_study(
     """
     study_name = metadata.study_name
     assets_prefix = f"{study_name}/assets"
+    env = _template_env(study_name, metadata)
 
     buf = io.BytesIO()
     missing_images: List[str] = []
     task_components: List[Dict[str, Any]] = []
 
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        # Write the two HTML templates from disk
-        zf.write(_TEMPLATES_DIR / "image-output-stimulus.html", f"{assets_prefix}/image-output-stimulus.html")
-        zf.write(_TEMPLATES_DIR / "text-output-stimulus.html", f"{assets_prefix}/text-output-stimulus.html")
+    def add_template_file(src: Path, arcname: str) -> None:
+        if src.suffix in _TEMPLATE_EXTENSIONS:
+            content = src.read_text(encoding="utf-8")
+            zf.writestr(arcname, _preprocess_template(content, env))
+        else:
+            zf.write(src, arcname)
 
-        # Write markdown trials from revisit_templates into assets
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.write(_TEMPLATES_DIR / "ratings.css", f"{assets_prefix}/ratings.css")
+        zf.write(_TEMPLATES_DIR / "example.png", f"{assets_prefix}/example.png")
+        zf.write(_TEMPLATES_DIR / "example-description.png", f"{assets_prefix}/example-description.png")
+
+        # Write markdown trials from revisit_templates into assets (with variable substitution)
         for name in _MARKDOWN_TRIALS:
             src = _TEMPLATES_DIR / name
             if src.exists():
-                zf.write(src, f"{assets_prefix}/{name}")
+                add_template_file(src, f"{assets_prefix}/{name}")
+
+        # Write html trials from revisit_templates into assets (with variable substitution)
+        for src in _TEMPLATES_DIR.glob("*.html"):
+            add_template_file(src, f"{assets_prefix}/{src.name}")
 
         for chart_result in run.chart_results:
             for task_result in chart_result.task_results:
