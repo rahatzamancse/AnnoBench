@@ -1,14 +1,29 @@
 {
     "task_id": "t01_annotate",
     "task_type": "annotation",
-    "difficulty": "medium",
+    "tags": [
+        "medium",
+        "highlight",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
     "description": "Highlight a bar and make its label and value bold",
     "prompt": "Find the bar named Washingtonpost.com, and then highlight the bar with a different color. Also make the label and the value of the bar to be bold.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["highlight", "text"],
-        "count": {"highlight": 1, "text": 2},
-        "text_patterns": ["[Ww]ashingtonpost", "Washingtonpost\\.com"]
+        "types": [
+            "highlight",
+            "text"
+        ],
+        "count": {
+            "highlight": 1,
+            "text": 2
+        },
+        "text_patterns": [
+            "[Ww]ashingtonpost",
+            "Washingtonpost\\.com"
+        ]
     },
     "evaluation_method": "annotation_structural",
     "evaluation_params": {
@@ -18,11 +33,10 @@
         "weights": {
             "presence": 0.25,
             "accuracy": 0.35,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 40
 }
-

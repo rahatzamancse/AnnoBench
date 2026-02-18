@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_compare_day_night_range",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the temperature range between daytime and nighttime hours in summer",
-  "prompt": "In this small multiples chart, compare the summer (Jul-Aug) temperature range between the afternoon rows (2:00 PM - 4:00 PM, which show the widest bands) and the early morning rows (3:00 AM - 5:00 AM, which show narrower bands). Draw arrows or brackets highlighting both ranges and add text noting the diurnal temperature swing is most pronounced in summer, with afternoons being significantly warmer than early mornings.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["(?i)(afternoon|daytime|warm)", "(?i)(morning|night|cool|narrow)"],
-    "regions": [
-      {
-        "name": "afternoon_summer",
-        "bounds": {"x": [0.45, 0.7], "y": [0.3, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "early_morning_summer",
-        "bounds": {"x": [0.45, 0.7], "y": [0.75, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_day_night_range",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the temperature range between daytime and nighttime hours in summer",
+    "prompt": "In this small multiples chart, compare the summer (Jul-Aug) temperature range between the afternoon rows (2:00 PM - 4:00 PM, which show the widest bands) and the early morning rows (3:00 AM - 5:00 AM, which show narrower bands). Draw arrows or brackets highlighting both ranges and add text noting the diurnal temperature swing is most pronounced in summer, with afternoons being significantly warmer than early mornings.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)(afternoon|daytime|warm)",
+            "(?i)(morning|night|cool|narrow)"
+        ],
+        "regions": [
+            {
+                "name": "afternoon_summer",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.7
+                    ],
+                    "y": [
+                        0.3,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "early_morning_summer",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.7
+                    ],
+                    "y": [
+                        0.75,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

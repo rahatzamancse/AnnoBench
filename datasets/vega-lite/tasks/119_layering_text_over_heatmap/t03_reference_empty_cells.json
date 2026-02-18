@@ -1,26 +1,62 @@
 {
-  "task_id": "t03_reference_empty_cells",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Highlight the sparse and empty cells in the heatmap",
-  "prompt": "Add annotations highlighting the sparse or missing cells in the heatmap. Note that 3-cylinder and 5-cylinder cars are almost entirely absent from the dataset, and 8-cylinder cars are exclusively from the USA. Draw enclosures around the empty/sparse columns (3-cyl, 5-cyl) and add a text label reading 'Rare cylinder counts'. Also highlight the USA 8-cylinder cell (103 cars) with a text note explaining 'V8 engines: American specialty'. Add a reference line or visual separator between the common cylinder counts (4, 6, 8) and rare ones (3, 5). In the automotive industry, 3 and 5-cylinder configurations were engineering oddities during this era.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "reference_line"],
-    "count": {"text": 2, "enclosure": 2, "reference_line": 1},
-    "text_patterns": ["[Rr]are|3.cyl|5.cyl|[Ee]mpty", "V8|8.cyl|American|USA"],
-    "regions": [
-      {
-        "name": "rare_cylinder_columns",
-        "bounds": {"x": [0.05, 0.25], "y": [0.0, 0.95]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "usa_8cyl_cell",
-        "bounds": {"x": [0.7, 0.9], "y": [0.55, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t03_reference_empty_cells",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "indicator",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the sparse and empty cells in the heatmap",
+    "prompt": "Add annotations highlighting the sparse or missing cells in the heatmap. Note that 3-cylinder and 5-cylinder cars are almost entirely absent from the dataset, and 8-cylinder cars are exclusively from the USA. Draw enclosures around the empty/sparse columns (3-cyl, 5-cyl) and add a text label reading 'Rare cylinder counts'. Also highlight the USA 8-cylinder cell (103 cars) with a text note explaining 'V8 engines: American specialty'. Add a reference line or visual separator between the common cylinder counts (4, 6, 8) and rare ones (3, 5). In the automotive industry, 3 and 5-cylinder configurations were engineering oddities during this era.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Rr]are|3.cyl|5.cyl|[Ee]mpty",
+            "V8|8.cyl|American|USA"
+        ],
+        "regions": [
+            {
+                "name": "rare_cylinder_columns",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.25
+                    ],
+                    "y": [
+                        0.0,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "usa_8cyl_cell",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.9
+                    ],
+                    "y": [
+                        0.55,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

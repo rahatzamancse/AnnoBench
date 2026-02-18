@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the all-time high S&P 500 price visible in the chart",
-  "prompt": "The chart shows S&P 500 stock prices from 2000 to 2010. The price reaches its highest point around late 2007, peaking near 1,550. Mark this peak with a text label showing the approximate value and year.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(peak|high|1.?5[0-9]{2}|2007)"],
-    "regions": [
-      {
-        "name": "sp500_peak",
-        "bounds": {"x": [0.65, 0.8], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the all-time high S&P 500 price visible in the chart",
+    "prompt": "The chart shows S&P 500 stock prices from 2000 to 2010. The price reaches its highest point around late 2007, peaking near 1,550. Mark this peak with a text label showing the approximate value and year.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(peak|high|1.?5[0-9]{2}|2007)"
+        ],
+        "regions": [
+            {
+                "name": "sp500_peak",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.8
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

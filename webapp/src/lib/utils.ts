@@ -125,16 +125,94 @@ export function naturalCompare(a: string, b: string): number {
 	return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-export function getDifficultyColor(difficulty: string): string {
-	switch (difficulty) {
+export type TagCategory = 'difficulty' | 'annotation-type' | 'data-source' | 'ensemble';
+
+const ANNOTATION_TYPE_TAGS = new Set(['enclosure', 'connector', 'text', 'glyph', 'highlight', 'indicator', 'geometric']);
+
+export function getTagCategory(tag: string): TagCategory {
+	if (tag === 'easy' || tag === 'medium' || tag === 'hard') return 'difficulty';
+	if (ANNOTATION_TYPE_TAGS.has(tag)) return 'annotation-type';
+	if (tag === 'internal-annotation' || tag === 'external-annotation') return 'data-source';
+	return 'ensemble';
+}
+
+export function getTagColor(tag: string): string {
+	switch (tag) {
 		case 'easy':
 			return 'var(--color-aurora-green)';
 		case 'medium':
 			return 'var(--color-aurora-amber)';
 		case 'hard':
 			return 'var(--color-aurora-pink)';
+		case 'enclosure':
+			return '#818cf8';
+		case 'connector':
+			return '#a78bfa';
+		case 'text':
+			return '#22d3ee';
+		case 'glyph':
+			return '#fbbf24';
+		case 'highlight':
+			return '#f472b6';
+		case 'indicator':
+			return '#2dd4bf';
+		case 'geometric':
+			return '#fb923c';
+		case 'internal-annotation':
+			return '#4ade80';
+		case 'external-annotation':
+			return '#f87171';
 		default:
+			if (tag.endsWith('-ensemble')) return '#c4b5fd';
 			return 'var(--color-aurora-cyan)';
 	}
+}
+
+export function getTagLabel(tag: string): string {
+	switch (tag) {
+		case 'internal-annotation':
+			return 'internal';
+		case 'external-annotation':
+			return 'external';
+		default:
+			return tag;
+	}
+}
+
+export function getCategoryLabel(cat: TagCategory): string {
+	switch (cat) {
+		case 'difficulty':
+			return 'Difficulty';
+		case 'annotation-type':
+			return 'Annotation Type';
+		case 'data-source':
+			return 'Data Source';
+		case 'ensemble':
+			return 'Ensemble';
+	}
+}
+
+export const FILTERABLE_TAGS: { category: TagCategory; tags: string[] }[] = [
+	{ category: 'difficulty', tags: ['easy', 'medium', 'hard'] },
+	{ category: 'annotation-type', tags: ['enclosure', 'connector', 'text', 'highlight', 'indicator', 'glyph', 'geometric'] },
+	{ category: 'data-source', tags: ['internal-annotation', 'external-annotation'] }
+];
+
+/**
+ * Group an array of tags by category, in display order:
+ * difficulty -> annotation types -> data source -> ensemble
+ */
+export function groupTags(tags: string[]): { category: TagCategory; tags: string[] }[] {
+	const groups: Record<TagCategory, string[]> = {
+		'difficulty': [],
+		'annotation-type': [],
+		'data-source': [],
+		'ensemble': []
+	};
+	for (const tag of tags) {
+		groups[getTagCategory(tag)].push(tag);
+	}
+	const order: TagCategory[] = ['difficulty', 'annotation-type', 'data-source', 'ensemble'];
+	return order.filter((cat) => groups[cat].length > 0).map((cat) => ({ category: cat, tags: groups[cat] }));
 }
 

@@ -1,26 +1,61 @@
 {
-  "task_id": "t02_context_crash",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the 2008 financial crisis crash and recovery in Google's stock",
-  "prompt": "Google's stock price experienced a dramatic crash during the 2008 financial crisis, dropping from around $700 to roughly $300. Annotate this chart by: (1) adding a text label 'Financial Crisis' near the steep decline period, (2) drawing an arrow from the peak (~$700) down toward the trough (~$300) to show the magnitude of the drop, and (3) adding a reference line at approximately $300 marking the post-crash low.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "reference_line"],
-    "count": {"text": 1, "arrow": 1, "reference_line": 1},
-    "text_patterns": ["(?i)(financial\\s*crisis|crash|2008|decline|drop)"],
-    "regions": [
-      {
-        "name": "crash_period",
-        "bounds": {"x": [0.5, 0.8], "y": [0.0, 0.8]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "trough_area",
-        "bounds": {"x": [0.65, 0.85], "y": [0.5, 0.75]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_crash",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "indicator",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the 2008 financial crisis crash and recovery in Google's stock",
+    "prompt": "Google's stock price experienced a dramatic crash during the 2008 financial crisis, dropping from around $700 to roughly $300. Annotate this chart by: (1) adding a text label 'Financial Crisis' near the steep decline period, (2) drawing an arrow from the peak (~$700) down toward the trough (~$300) to show the magnitude of the drop, and (3) adding a reference line at approximately $300 marking the post-crash low.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "reference_line"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(financial\\s*crisis|crash|2008|decline|drop)"
+        ],
+        "regions": [
+            {
+                "name": "crash_period",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.8
+                    ],
+                    "y": [
+                        0.0,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "trough_area",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.85
+                    ],
+                    "y": [
+                        0.5,
+                        0.75
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

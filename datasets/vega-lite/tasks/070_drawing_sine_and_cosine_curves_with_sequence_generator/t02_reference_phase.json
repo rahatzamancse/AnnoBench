@@ -1,31 +1,78 @@
 {
-  "task_id": "t02_reference_phase",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the phase shift and period of sine and cosine",
-  "prompt": "This chart displays sin(x) and cos(x) from 0 to ~4π. A fundamental relationship in trigonometry is that cos(x) = sin(x + π/2), meaning cosine leads sine by a phase shift of π/2 radians. Annotate the chart by: (1) Drawing a horizontal reference line at y=0 labeled 'Zero crossing line', (2) Drawing a double-headed arrow between a sin(x) peak and the corresponding cos(x) peak to show the π/2 phase shift, with a text label 'Phase shift = π/2', (3) Drawing a double-headed arrow spanning one full period (from x=0 to x≈6.28) labeled 'Period = 2π', and (4) Adding reference lines at y=1 and y=-1 labeled 'Amplitude = 1'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "arrow", "text"],
-    "count": {"reference_line": 3, "arrow": 2, "text": 3},
-    "text_patterns": ["(?i)(zero|crossing)", "(?i)(phase|π/2|shift)", "(?i)(period|2π)", "(?i)(amplitude|1)"],
-    "regions": [
-      {
-        "name": "zero_line",
-        "bounds": {"x": [0.0, 1.0], "y": [0.45, 0.55]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "phase_shift_area",
-        "bounds": {"x": [0.0, 0.25], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "period_span",
-        "bounds": {"x": [0.0, 0.5], "y": [0.85, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_reference_phase",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "connector",
+        "text",
+        "8-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate the phase shift and period of sine and cosine",
+    "prompt": "This chart displays sin(x) and cos(x) from 0 to ~4π. A fundamental relationship in trigonometry is that cos(x) = sin(x + π/2), meaning cosine leads sine by a phase shift of π/2 radians. Annotate the chart by: (1) Drawing a horizontal reference line at y=0 labeled 'Zero crossing line', (2) Drawing a double-headed arrow between a sin(x) peak and the corresponding cos(x) peak to show the π/2 phase shift, with a text label 'Phase shift = π/2', (3) Drawing a double-headed arrow spanning one full period (from x=0 to x≈6.28) labeled 'Period = 2π', and (4) Adding reference lines at y=1 and y=-1 labeled 'Amplitude = 1'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "arrow",
+            "text"
+        ],
+        "count": {
+            "reference_line": 3,
+            "arrow": 2,
+            "text": 3
+        },
+        "text_patterns": [
+            "(?i)(zero|crossing)",
+            "(?i)(phase|π/2|shift)",
+            "(?i)(period|2π)",
+            "(?i)(amplitude|1)"
+        ],
+        "regions": [
+            {
+                "name": "zero_line",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.45,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "phase_shift_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.25
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "period_span",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.85,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

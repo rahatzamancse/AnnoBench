@@ -1,31 +1,77 @@
 {
-  "task_id": "t04_context_label_demographic_transition",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the demographic transition stages visible in the 1980 data",
-  "prompt": "Hans Rosling's Gapminder data for 1980 shows countries at different stages of the demographic transition. Annotate three zones: (1) Upper-left: 'Post-transition' countries (Europe, East Asia) with low fertility and high life expectancy, (2) Middle: 'In-transition' countries (Americas, Middle East) with declining fertility and improving life expectancy, (3) Lower-right: 'Pre-transition' countries (Sub-Saharan Africa, South Asia) with high fertility and lower life expectancy. Add shaded regions or enclosures for each zone with descriptive labels, and add a note about the year being 1980 — a pivotal moment as many developing nations were beginning their transitions.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "arrow"],
-    "count": {"text": 3, "enclosure": 3, "arrow": 1},
-    "text_patterns": ["(?i)(post.?transition|developed)", "(?i)(in.?transition|developing|declining)", "(?i)(pre.?transition|high.*fertil)"],
-    "regions": [
-      {
-        "name": "post_transition",
-        "bounds": {"x": [0.05, 0.3], "y": [0.0, 0.25]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "in_transition",
-        "bounds": {"x": [0.25, 0.6], "y": [0.15, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "pre_transition",
-        "bounds": {"x": [0.55, 1.0], "y": [0.45, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t04_context_label_demographic_transition",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "enclosure",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the demographic transition stages visible in the 1980 data",
+    "prompt": "Hans Rosling's Gapminder data for 1980 shows countries at different stages of the demographic transition. Annotate three zones: (1) Upper-left: 'Post-transition' countries (Europe, East Asia) with low fertility and high life expectancy, (2) Middle: 'In-transition' countries (Americas, Middle East) with declining fertility and improving life expectancy, (3) Lower-right: 'Pre-transition' countries (Sub-Saharan Africa, South Asia) with high fertility and lower life expectancy. Add shaded regions or enclosures for each zone with descriptive labels, and add a note about the year being 1980 — a pivotal moment as many developing nations were beginning their transitions.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 3,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(post.?transition|developed)",
+            "(?i)(in.?transition|developing|declining)",
+            "(?i)(pre.?transition|high.*fertil)"
+        ],
+        "regions": [
+            {
+                "name": "post_transition",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "in_transition",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.6
+                    ],
+                    "y": [
+                        0.15,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "pre_transition",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        1.0
+                    ],
+                    "y": [
+                        0.45,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

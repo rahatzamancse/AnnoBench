@@ -1,31 +1,73 @@
 {
-  "task_id": "t01_identify_boundary",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the boundary between observed and predicted data",
-  "prompt": "This line chart uses solid and dashed line styles to distinguish between observed data (A through E) and predicted/forecasted data (E through H). The transition point at 'E' (value 81) is where the actual data ends and the prediction begins. Distinguishing observed from projected data is critical for honest data communication. Annotate the chart by: (1) Adding a vertical reference line at category 'E' labeled 'Forecast boundary', (2) Adding a text label on the left (solid line) side stating 'Observed data', and (3) Adding a text label on the right (dashed line) side stating 'Predicted values'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 2},
-    "text_patterns": ["(?i)(observed|actual|measured)", "(?i)(predicted|forecast|project)"],
-    "regions": [
-      {
-        "name": "boundary_line",
-        "bounds": {"x": [0.5, 0.65], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "observed_side",
-        "bounds": {"x": [0.1, 0.5], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "predicted_side",
-        "bounds": {"x": [0.6, 0.95], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_boundary",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "indicator",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the boundary between observed and predicted data",
+    "prompt": "This line chart uses solid and dashed line styles to distinguish between observed data (A through E) and predicted/forecasted data (E through H). The transition point at 'E' (value 81) is where the actual data ends and the prediction begins. Distinguishing observed from projected data is critical for honest data communication. Annotate the chart by: (1) Adding a vertical reference line at category 'E' labeled 'Forecast boundary', (2) Adding a text label on the left (solid line) side stating 'Observed data', and (3) Adding a text label on the right (dashed line) side stating 'Predicted values'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 2
+        },
+        "text_patterns": [
+            "(?i)(observed|actual|measured)",
+            "(?i)(predicted|forecast|project)"
+        ],
+        "regions": [
+            {
+                "name": "boundary_line",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "observed_side",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.5
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "predicted_side",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.95
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

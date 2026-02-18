@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_compare_color_groups",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the green-colored and orange-colored leaf node clusters",
-  "prompt": "In this circle packing layout, there are two distinct color groups for leaf nodes: green circles (concentrated in the upper-left) and orange circles (distributed throughout). Add enclosures around the two main clusters of green circles and the largest cluster of orange circles, and add text noting which color group appears to represent a specific package type in the Flare hierarchy.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 2, "text": 2},
-    "text_patterns": ["green|analytics", "orange"],
-    "regions": [
-      {
-        "name": "green_cluster",
-        "bounds": {"x": [0.1, 0.5], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "orange_cluster",
-        "bounds": {"x": [0.2, 0.8], "y": [0.4, 0.9]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_color_groups",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the green-colored and orange-colored leaf node clusters",
+    "prompt": "In this circle packing layout, there are two distinct color groups for leaf nodes: green circles (concentrated in the upper-left) and orange circles (distributed throughout). Add enclosures around the two main clusters of green circles and the largest cluster of orange circles, and add text noting which color group appears to represent a specific package type in the Flare hierarchy.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 2,
+            "text": 2
+        },
+        "text_patterns": [
+            "green|analytics",
+            "orange"
+        ],
+        "regions": [
+            {
+                "name": "green_cluster",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.5
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "orange_cluster",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.8
+                    ],
+                    "y": [
+                        0.4,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 30
 }

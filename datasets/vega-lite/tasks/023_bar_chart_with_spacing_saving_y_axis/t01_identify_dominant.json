@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_dominant",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the dominant origin in the car dataset",
-  "prompt": "This horizontal bar chart with a spacing-saving y-axis shows car counts by origin from the classic cars dataset. The USA bar dramatically exceeds Europe and Japan. Add a text label at the end of the USA bar showing its approximate count (~253) with an arrow. Add a text note explaining that American manufacturers dominated the 1970s–80s car market represented in this dataset, with models from GM, Ford, and Chrysler comprising the majority of entries.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 1},
-    "text_patterns": ["25[0-5]|USA|American", "domin|major|GM|Ford"],
-    "regions": [
-      {
-        "name": "usa_bar_end",
-        "bounds": {"x": [0.7, 1.0], "y": [0.6, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_dominant",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Highlight the dominant origin in the car dataset",
+    "prompt": "This horizontal bar chart with a spacing-saving y-axis shows car counts by origin from the classic cars dataset. The USA bar dramatically exceeds Europe and Japan. Add a text label at the end of the USA bar showing its approximate count (~253) with an arrow. Add a text note explaining that American manufacturers dominated the 1970s–80s car market represented in this dataset, with models from GM, Ford, and Chrysler comprising the majority of entries.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "25[0-5]|USA|American",
+            "domin|major|GM|Ford"
+        ],
+        "regions": [
+            {
+                "name": "usa_bar_end",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.6,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

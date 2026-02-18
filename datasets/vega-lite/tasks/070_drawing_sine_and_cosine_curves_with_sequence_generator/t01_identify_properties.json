@@ -1,31 +1,71 @@
 {
-  "task_id": "t01_identify_properties",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify key properties of the sine and cosine curves",
-  "prompt": "This chart shows the classic sine and cosine functions plotted from 0 to approximately 4π (~12.7). These fundamental trigonometric functions are the building blocks of signal processing, wave physics, and countless engineering applications. Annotate the chart by: (1) Adding a text label at the first peak of sin(x) at x≈π/2 (≈1.57) noting 'sin(x) peak = 1', (2) Adding a text label at the first peak of cos(x) at x=0 noting 'cos(x) peak = 1 at x=0', and (3) Adding a text label at one of the intersection points where sin(x) = cos(x) (around x≈0.8 or x≈3.9) noting 'sin(x) = cos(x)'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 3},
-    "text_patterns": ["(?i)(sin|peak|1)", "(?i)(cos|peak|x.*=.*0)", "(?i)(sin.*=.*cos|intersect|equal|crossing)"],
-    "regions": [
-      {
-        "name": "sin_peak",
-        "bounds": {"x": [0.08, 0.2], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "cos_start",
-        "bounds": {"x": [0.0, 0.1], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "intersection",
-        "bounds": {"x": [0.04, 0.15], "y": [0.15, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_properties",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify key properties of the sine and cosine curves",
+    "prompt": "This chart shows the classic sine and cosine functions plotted from 0 to approximately 4π (~12.7). These fundamental trigonometric functions are the building blocks of signal processing, wave physics, and countless engineering applications. Annotate the chart by: (1) Adding a text label at the first peak of sin(x) at x≈π/2 (≈1.57) noting 'sin(x) peak = 1', (2) Adding a text label at the first peak of cos(x) at x=0 noting 'cos(x) peak = 1 at x=0', and (3) Adding a text label at one of the intersection points where sin(x) = cos(x) (around x≈0.8 or x≈3.9) noting 'sin(x) = cos(x)'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 3
+        },
+        "text_patterns": [
+            "(?i)(sin|peak|1)",
+            "(?i)(cos|peak|x.*=.*0)",
+            "(?i)(sin.*=.*cos|intersect|equal|crossing)"
+        ],
+        "regions": [
+            {
+                "name": "sin_peak",
+                "bounds": {
+                    "x": [
+                        0.08,
+                        0.2
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "cos_start",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.1
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "intersection",
+                "bounds": {
+                    "x": [
+                        0.04,
+                        0.15
+                    ],
+                    "y": [
+                        0.15,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

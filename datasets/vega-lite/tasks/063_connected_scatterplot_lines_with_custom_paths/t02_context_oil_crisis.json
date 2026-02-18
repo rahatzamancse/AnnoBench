@@ -1,31 +1,78 @@
 {
-  "task_id": "t02_context_oil_crisis",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate key energy-related events on the driving and gas price trajectory",
-  "prompt": "This connected scatterplot traces the co-evolution of US miles driven and gas prices over decades. Several major energy events shaped this trajectory, including the 1970s oil crises, the cheap gas era of the 1990s, and the 2000s oil price surge. Annotate the chart by: (1) Encircling the cluster in the upper-left area (low miles, high gas price ~$2.2-$2.4 at ~3,500-4,500 miles) and label it '1970s-80s: Oil crisis era', (2) Adding a text label near the bottom-center region (low gas, medium miles ~7,000-9,000 miles at ~$1.2-$1.7) noting '1990s: Cheap gas era', (3) Adding an arrow to the sharp upward spike on the right side where gas prices surged past $3.0 near 10,000 miles, labeled '2000s oil price surge', and (4) Adding a text note summarizing 'Miles driven increased steadily until gas prices spiked in the 2000s'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text", "arrow"],
-    "count": {"enclosure": 1, "text": 3, "arrow": 1},
-    "text_patterns": ["(?i)(1970|oil|crisis)", "(?i)(1990|cheap|gas)", "(?i)(2000|surge|spike)", "(?i)(miles|increase|steady)"],
-    "regions": [
-      {
-        "name": "oil_crisis_era",
-        "bounds": {"x": [0.0, 0.25], "y": [0.15, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "cheap_gas_era",
-        "bounds": {"x": [0.5, 0.85], "y": [0.65, 0.95]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "2000s_surge",
-        "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.4]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_oil_crisis",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "enclosure",
+        "text",
+        "connector",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate key energy-related events on the driving and gas price trajectory",
+    "prompt": "This connected scatterplot traces the co-evolution of US miles driven and gas prices over decades. Several major energy events shaped this trajectory, including the 1970s oil crises, the cheap gas era of the 1990s, and the 2000s oil price surge. Annotate the chart by: (1) Encircling the cluster in the upper-left area (low miles, high gas price ~$2.2-$2.4 at ~3,500-4,500 miles) and label it '1970s-80s: Oil crisis era', (2) Adding a text label near the bottom-center region (low gas, medium miles ~7,000-9,000 miles at ~$1.2-$1.7) noting '1990s: Cheap gas era', (3) Adding an arrow to the sharp upward spike on the right side where gas prices surged past $3.0 near 10,000 miles, labeled '2000s oil price surge', and (4) Adding a text note summarizing 'Miles driven increased steadily until gas prices spiked in the 2000s'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 3,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(1970|oil|crisis)",
+            "(?i)(1990|cheap|gas)",
+            "(?i)(2000|surge|spike)",
+            "(?i)(miles|increase|steady)"
+        ],
+        "regions": [
+            {
+                "name": "oil_crisis_era",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.25
+                    ],
+                    "y": [
+                        0.15,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "cheap_gas_era",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.85
+                    ],
+                    "y": [
+                        0.65,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "2000s_surge",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

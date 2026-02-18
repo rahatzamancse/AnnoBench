@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Label the peak population age group for each gender",
-  "prompt": "This trellis bar chart shows the US population distribution by age and gender from the 2000 Census. Add text labels with arrows pointing to the peak age group for each gender: both peak around age 35-40 (~11.5 million for females, ~11.5 million for males), reflecting the large Baby Boomer generation born in the mid-1960s who were in their mid-30s at the time of the 2000 Census.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["[Ff]emale|[Pp]eak|35|40|[Bb]aby\\s*[Bb]oomer", "[Mm]ale|[Pp]eak|35|40"],
-    "regions": [
-      {
-        "name": "female_peak",
-        "bounds": {"x": [0.35, 0.55], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "male_peak",
-        "bounds": {"x": [0.35, 0.55], "y": [0.5, 0.65]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the peak population age group for each gender",
+    "prompt": "This trellis bar chart shows the US population distribution by age and gender from the 2000 Census. Add text labels with arrows pointing to the peak age group for each gender: both peak around age 35-40 (~11.5 million for females, ~11.5 million for males), reflecting the large Baby Boomer generation born in the mid-1960s who were in their mid-30s at the time of the 2000 Census.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Ff]emale|[Pp]eak|35|40|[Bb]aby\\s*[Bb]oomer",
+            "[Mm]ale|[Pp]eak|35|40"
+        ],
+        "regions": [
+            {
+                "name": "female_peak",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "male_peak",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.5,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

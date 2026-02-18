@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_compare_systems_performance",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Compare steady-state performance between Falcon and Square Crossfilter",
-  "prompt": "Add annotations comparing the typical (steady-state) performance of Falcon vs Square Crossfilter (3M). Falcon maintains a consistent ~60 fps while Square Crossfilter shows much more variable and generally lower performance. Add text labels near each system's typical performance level and draw a reference line at 60 fps to indicate the real-time rendering threshold.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 2, "reference_line": 1},
-    "text_patterns": ["Falcon|~?60\\s*fps", "Square|[Cc]rossfilter|[Vv]ariable"],
-    "regions": [
-      {
-        "name": "falcon_steady_state",
-        "bounds": {"x": [0.1, 0.9], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "square_variable_region",
-        "bounds": {"x": [0.1, 0.9], "y": [0.3, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_compare_systems_performance",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "indicator",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare steady-state performance between Falcon and Square Crossfilter",
+    "prompt": "Add annotations comparing the typical (steady-state) performance of Falcon vs Square Crossfilter (3M). Falcon maintains a consistent ~60 fps while Square Crossfilter shows much more variable and generally lower performance. Add text labels near each system's typical performance level and draw a reference line at 60 fps to indicate the real-time rendering threshold.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "Falcon|~?60\\s*fps",
+            "Square|[Cc]rossfilter|[Vv]ariable"
+        ],
+        "regions": [
+            {
+                "name": "falcon_steady_state",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "square_variable_region",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.9
+                    ],
+                    "y": [
+                        0.3,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

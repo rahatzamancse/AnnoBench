@@ -1,26 +1,60 @@
 {
-  "task_id": "t02_compare_ratings",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare IMDB and Rotten Tomatoes rating distributions for valid data points",
-  "prompt": "This scatterplot shows IMDB vs. Rotten Tomatoes ratings with null values shown in grey. Focusing on the valid (blue) data points, add annotations: (1) Draw an enclosure around the main cluster of data (IMDB 5–8, RT 40–100) and label it 'Core distribution'. (2) Add a text note pointing out the positive correlation: 'Higher IMDB ratings generally correspond to higher RT scores'. (3) Highlight the region of disagreement where some movies have high RT (80+) but lower IMDB (3–5) and label it 'Critics liked, audiences less so'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 3, "enclosure": 1},
-    "text_patterns": ["(?i)(core|main|cluster)", "(?i)(correlat|positive|correspond)", "(?i)(disagree|critic|audience)"],
-    "regions": [
-      {
-        "name": "core_cluster",
-        "bounds": {"x": [0.4, 0.85], "y": [0.0, 0.7]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "disagreement_region",
-        "bounds": {"x": [0.15, 0.45], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_ratings",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare IMDB and Rotten Tomatoes rating distributions for valid data points",
+    "prompt": "This scatterplot shows IMDB vs. Rotten Tomatoes ratings with null values shown in grey. Focusing on the valid (blue) data points, add annotations: (1) Draw an enclosure around the main cluster of data (IMDB 5–8, RT 40–100) and label it 'Core distribution'. (2) Add a text note pointing out the positive correlation: 'Higher IMDB ratings generally correspond to higher RT scores'. (3) Highlight the region of disagreement where some movies have high RT (80+) but lower IMDB (3–5) and label it 'Critics liked, audiences less so'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(core|main|cluster)",
+            "(?i)(correlat|positive|correspond)",
+            "(?i)(disagree|critic|audience)"
+        ],
+        "regions": [
+            {
+                "name": "core_cluster",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "disagreement_region",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.45
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

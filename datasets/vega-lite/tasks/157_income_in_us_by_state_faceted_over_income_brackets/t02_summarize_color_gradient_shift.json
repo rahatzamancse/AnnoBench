@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_summarize_color_gradient_shift",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Summarize how the color pattern shifts from low to high income brackets",
-  "prompt": "Looking at the full sequence of faceted maps from lowest to highest income brackets, add annotations describing the overall pattern shift. Near the top maps (low brackets), add a text note: 'Low income: darker in South & rural areas'. Near the middle maps, note: 'Middle income: most uniform distribution'. Near the bottom maps (high brackets), note: 'High income: darker in coastal & urban states'. Draw arrows alongside the facet column to indicate this progression from rural/Southern concentration to coastal/urban concentration.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 2},
-    "text_patterns": ["(?i)(low.*income|south|rural)", "(?i)(middle.*income|uniform)", "(?i)(high.*income|coastal|urban)"],
-    "regions": [
-      {
-        "name": "top_facets",
-        "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "middle_facets",
-        "bounds": {"x": [0.0, 1.0], "y": [0.35, 0.65]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "bottom_facets",
-        "bounds": {"x": [0.0, 1.0], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_summarize_color_gradient_shift",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Summarize how the color pattern shifts from low to high income brackets",
+    "prompt": "Looking at the full sequence of faceted maps from lowest to highest income brackets, add annotations describing the overall pattern shift. Near the top maps (low brackets), add a text note: 'Low income: darker in South & rural areas'. Near the middle maps, note: 'Middle income: most uniform distribution'. Near the bottom maps (high brackets), note: 'High income: darker in coastal & urban states'. Draw arrows alongside the facet column to indicate this progression from rural/Southern concentration to coastal/urban concentration.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)(low.*income|south|rural)",
+            "(?i)(middle.*income|uniform)",
+            "(?i)(high.*income|coastal|urban)"
+        ],
+        "regions": [
+            {
+                "name": "top_facets",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "middle_facets",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.35,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "bottom_facets",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

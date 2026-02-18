@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_reference_half",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Show which categories together make up more than half the total",
-  "prompt": "In this pie chart, categories 'c' (10), 'f' (8), and 'e' (7) together account for 25 out of 38 total (~65.8%). Add annotations to: (1) Draw an enclosure or bracket around these three adjacent slices, (2) Add a text label 'Combined: ~66% of total' near the grouped slices, and (3) Add a text note for the remaining three categories (a, b, d) reading '~34%' to show the contrast. This highlights how more than half the total is concentrated in just three categories.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 2, "enclosure": 1},
-    "text_patterns": ["(?i)(~?6[56]%|combined|together|majority)", "(?i)(~?34%|remaining|rest|minority)"],
-    "regions": [
-      {
-        "name": "large_group",
-        "bounds": {"x": [0.0, 0.7], "y": [0.2, 0.95]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_half",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Show which categories together make up more than half the total",
+    "prompt": "In this pie chart, categories 'c' (10), 'f' (8), and 'e' (7) together account for 25 out of 38 total (~65.8%). Add annotations to: (1) Draw an enclosure or bracket around these three adjacent slices, (2) Add a text label 'Combined: ~66% of total' near the grouped slices, and (3) Add a text note for the remaining three categories (a, b, d) reading '~34%' to show the contrast. This highlights how more than half the total is concentrated in just three categories.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(~?6[56]%|combined|together|majority)",
+            "(?i)(~?34%|remaining|rest|minority)"
+        ],
+        "regions": [
+            {
+                "name": "large_group",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.7
+                    ],
+                    "y": [
+                        0.2,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 30
 }

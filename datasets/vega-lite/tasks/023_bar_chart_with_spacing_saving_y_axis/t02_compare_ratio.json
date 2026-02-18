@@ -1,26 +1,63 @@
 {
-  "task_id": "t02_compare_ratio",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the ratio between US and non-US car counts",
-  "prompt": "This horizontal bar chart shows car counts by origin. Add value labels to all three bars. Draw a vertical reference line at the combined count of Europe and Japan (approximately 140 cars) and add a text annotation comparing it to the USA count, noting that American cars outnumber all imported cars combined. Add a bracket or enclosure grouping Europe and Japan together labeled 'Imports'. This reflects the pre-globalization era of the US auto market before Japanese brands gained significant market share in the late 1980s.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "enclosure"],
-    "count": {"text": 4, "reference_line": 1, "enclosure": 1},
-    "text_patterns": ["\\d{2,3}", "[Ii]mport", "outnumber|more|combined"],
-    "regions": [
-      {
-        "name": "imports_group",
-        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "combined_reference",
-        "bounds": {"x": [0.4, 0.6], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_ratio",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "enclosure",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare the ratio between US and non-US car counts",
+    "prompt": "This horizontal bar chart shows car counts by origin. Add value labels to all three bars. Draw a vertical reference line at the combined count of Europe and Japan (approximately 140 cars) and add a text annotation comparing it to the USA count, noting that American cars outnumber all imported cars combined. Add a bracket or enclosure grouping Europe and Japan together labeled 'Imports'. This reflects the pre-globalization era of the US auto market before Japanese brands gained significant market share in the late 1980s.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "enclosure"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "\\d{2,3}",
+            "[Ii]mport",
+            "outnumber|more|combined"
+        ],
+        "regions": [
+            {
+                "name": "imports_group",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "combined_reference",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.6
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

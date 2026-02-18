@@ -1,31 +1,74 @@
 {
-  "task_id": "t01_identify_extreme_cities",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Identify cities with extreme socioeconomic distributions",
-  "prompt": "Add annotations to highlight the cities with the most extreme socioeconomic distributions on the ternary chart. Identify Solaris Bay (dominated by medium socioeconomic level, positioned near the top), Verdancia (dominated by high socioeconomic level, positioned near the bottom-left), and Mistral Heights (dominated by low socioeconomic level, positioned near the bottom-right). Add text labels near each with their dominant socioeconomic percentage, and draw arrows pointing to each city's data point.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["Solaris|[Mm]edium", "Verdancia|[Hh]igh", "Mistral|[Ll]ow"],
-    "regions": [
-      {
-        "name": "solaris_bay_top",
-        "bounds": {"x": [0.35, 0.65], "y": [0.1, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "verdancia_bottom_left",
-        "bounds": {"x": [0.0, 0.25], "y": [0.7, 0.95]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "mistral_heights_bottom_right",
-        "bounds": {"x": [0.7, 0.95], "y": [0.7, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_identify_extreme_cities",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify cities with extreme socioeconomic distributions",
+    "prompt": "Add annotations to highlight the cities with the most extreme socioeconomic distributions on the ternary chart. Identify Solaris Bay (dominated by medium socioeconomic level, positioned near the top), Verdancia (dominated by high socioeconomic level, positioned near the bottom-left), and Mistral Heights (dominated by low socioeconomic level, positioned near the bottom-right). Add text labels near each with their dominant socioeconomic percentage, and draw arrows pointing to each city's data point.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "Solaris|[Mm]edium",
+            "Verdancia|[Hh]igh",
+            "Mistral|[Ll]ow"
+        ],
+        "regions": [
+            {
+                "name": "solaris_bay_top",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.65
+                    ],
+                    "y": [
+                        0.1,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "verdancia_bottom_left",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.25
+                    ],
+                    "y": [
+                        0.7,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "mistral_heights_bottom_right",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.95
+                    ],
+                    "y": [
+                        0.7,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

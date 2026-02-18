@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_emphasize_aapl",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Emphasize Apple's remarkable growth trajectory from 2003 to 2010",
-  "prompt": "This halo-stroke multi-series line chart shows five tech stock prices from 2000-2010. Apple's transformation under Steve Jobs — with the iPod (2001), iTunes Store (2003), and iPhone (2007) — drove its stock from under $20 to over $200 by 2010. Annotate the chart by: (1) Adding a text label near AAPL's 2003 starting point (~$10) noting 'Pre-iPod era', and (2) Adding another text label near AAPL's 2010 endpoint (~$200) noting 'iPhone era — 20x growth'. Draw an arrow connecting these two labels along AAPL's growth trajectory.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 1},
-    "text_patterns": ["(?i)(pre.?ipod|early|start|low)", "(?i)(iphone|20x|growth|transform)"],
-    "regions": [
-      {
-        "name": "aapl_start",
-        "bounds": {"x": [0.1, 0.3], "y": [0.85, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "aapl_end",
-        "bounds": {"x": [0.85, 1.0], "y": [0.55, 0.8]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t02_emphasize_aapl",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Emphasize Apple's remarkable growth trajectory from 2003 to 2010",
+    "prompt": "This halo-stroke multi-series line chart shows five tech stock prices from 2000-2010. Apple's transformation under Steve Jobs — with the iPod (2001), iTunes Store (2003), and iPhone (2007) — drove its stock from under $20 to over $200 by 2010. Annotate the chart by: (1) Adding a text label near AAPL's 2003 starting point (~$10) noting 'Pre-iPod era', and (2) Adding another text label near AAPL's 2010 endpoint (~$200) noting 'iPhone era — 20x growth'. Draw an arrow connecting these two labels along AAPL's growth trajectory.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(pre.?ipod|early|start|low)",
+            "(?i)(iphone|20x|growth|transform)"
+        ],
+        "regions": [
+            {
+                "name": "aapl_start",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.3
+                    ],
+                    "y": [
+                        0.85,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "aapl_end",
+                "bounds": {
+                    "x": [
+                        0.85,
+                        1.0
+                    ],
+                    "y": [
+                        0.55,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

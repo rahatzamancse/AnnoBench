@@ -1,26 +1,63 @@
 {
-  "task_id": "t01_compare_income_extremes",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Compare the lowest and highest income bracket maps to reveal geographic income inequality",
-  "prompt": "This faceted choropleth shows income distribution by state across multiple income brackets. Compare the top facet (lowest income bracket) with the bottom facet (highest income bracket). In the lowest income bracket map, highlight the Deep South states (Mississippi, Alabama, Louisiana) which have the highest percentages and label them 'Highest poverty concentration: Deep South'. In the highest income bracket map, highlight the Northeast corridor (Connecticut, New Jersey, Maryland) and label them 'Highest earners: Northeast corridor'. Add a summary text note explaining that this geographic pattern reflects persistent regional economic disparities in the US, with Southern states historically having lower median incomes.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "arrow"],
-    "count": {"text": 3, "highlight": 2, "arrow": 2},
-    "text_patterns": ["(?i)(poverty|low.*income).*south", "(?i)(high.*earn|wealthy).*northeast", "(?i)(disparit|inequalit|regional)"],
-    "regions": [
-      {
-        "name": "low_bracket_south",
-        "bounds": {"x": [0.4, 0.8], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "high_bracket_northeast",
-        "bounds": {"x": [0.6, 1.0], "y": [0.85, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t01_compare_income_extremes",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "highlight",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare the lowest and highest income bracket maps to reveal geographic income inequality",
+    "prompt": "This faceted choropleth shows income distribution by state across multiple income brackets. Compare the top facet (lowest income bracket) with the bottom facet (highest income bracket). In the lowest income bracket map, highlight the Deep South states (Mississippi, Alabama, Louisiana) which have the highest percentages and label them 'Highest poverty concentration: Deep South'. In the highest income bracket map, highlight the Northeast corridor (Connecticut, New Jersey, Maryland) and label them 'Highest earners: Northeast corridor'. Add a summary text note explaining that this geographic pattern reflects persistent regional economic disparities in the US, with Southern states historically having lower median incomes.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "highlight": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)(poverty|low.*income).*south",
+            "(?i)(high.*earn|wealthy).*northeast",
+            "(?i)(disparit|inequalit|regional)"
+        ],
+        "regions": [
+            {
+                "name": "low_bracket_south",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.8
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "high_bracket_northeast",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        1.0
+                    ],
+                    "y": [
+                        0.85,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 40
 }

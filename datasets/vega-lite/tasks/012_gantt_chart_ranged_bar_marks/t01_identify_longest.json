@@ -1,21 +1,46 @@
 {
-  "task_id": "t01_identify_longest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the longest task in the Gantt chart",
-  "prompt": "This Gantt chart shows three tasks (A, B, C) with their start and end times. Identify the task with the longest duration and annotate it with a text label showing its duration (end minus start) and an arrow pointing to the bar. Also add text labels at the start and end of each task showing their time values.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 1},
-    "text_patterns": ["[Bb]", "5|duration|longest", "\\d+"],
-    "regions": [
-      {
-        "name": "task_b_bar",
-        "bounds": {"x": [0.25, 0.85], "y": [0.3, 0.7]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_longest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the longest task in the Gantt chart",
+    "prompt": "This Gantt chart shows three tasks (A, B, C) with their start and end times. Identify the task with the longest duration and annotate it with a text label showing its duration (end minus start) and an arrow pointing to the bar. Also add text labels at the start and end of each task showing their time values.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Bb]",
+            "5|duration|longest",
+            "\\d+"
+        ],
+        "regions": [
+            {
+                "name": "task_b_bar",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.85
+                    ],
+                    "y": [
+                        0.3,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

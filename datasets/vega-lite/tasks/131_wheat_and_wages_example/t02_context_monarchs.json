@@ -1,31 +1,73 @@
 {
-  "task_id": "t02_context_monarchs",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add contextual annotations linking monarch reigns to economic conditions",
-  "prompt": "Playfair's original chart uniquely combined economic data with political history. On this recreation showing wheat prices and wages with monarch timelines, add annotations: (1) Add a text note during Cromwell's Commonwealth period (~1649-1660) noting the relatively stable wheat prices during the Interregnum, (2) Add a text note during George III's reign (~1760-1820) highlighting the unprecedented wheat price volatility driven by the American Revolution, French Revolution, and Napoleonic Wars, and (3) Add a highlight or enclosure around the period 1750-1821 where wages (the blue/red area) finally began to rise significantly after centuries of near-stagnation.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 2, "highlight": 1},
-    "text_patterns": ["[Cc]romwell|[Cc]ommonwealth|[Ss]table|[Ii]nterregnum", "[Gg]eorge\\s*III|[Nn]apoleon|[Vv]olatil"],
-    "regions": [
-      {
-        "name": "cromwell_period",
-        "bounds": {"x": [0.28, 0.4], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "george_iii_period",
-        "bounds": {"x": [0.7, 0.95], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "wage_rise_highlight",
-        "bounds": {"x": [0.65, 1.0], "y": [0.5, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_monarchs",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add contextual annotations linking monarch reigns to economic conditions",
+    "prompt": "Playfair's original chart uniquely combined economic data with political history. On this recreation showing wheat prices and wages with monarch timelines, add annotations: (1) Add a text note during Cromwell's Commonwealth period (~1649-1660) noting the relatively stable wheat prices during the Interregnum, (2) Add a text note during George III's reign (~1760-1820) highlighting the unprecedented wheat price volatility driven by the American Revolution, French Revolution, and Napoleonic Wars, and (3) Add a highlight or enclosure around the period 1750-1821 where wages (the blue/red area) finally began to rise significantly after centuries of near-stagnation.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 2,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "[Cc]romwell|[Cc]ommonwealth|[Ss]table|[Ii]nterregnum",
+            "[Gg]eorge\\s*III|[Nn]apoleon|[Vv]olatil"
+        ],
+        "regions": [
+            {
+                "name": "cromwell_period",
+                "bounds": {
+                    "x": [
+                        0.28,
+                        0.4
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "george_iii_period",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.95
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "wage_rise_highlight",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        1.0
+                    ],
+                    "y": [
+                        0.5,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

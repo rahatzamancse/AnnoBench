@@ -1,26 +1,61 @@
 {
-  "task_id": "t02_context_hierarchy_depth",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Label the concentric rings to explain the hierarchy depth levels",
-  "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 4},
-    "text_patterns": ["root|flare", "package|depth 1", "sub-?package|depth 2", "class|depth 3|leaf"],
-    "regions": [
-      {
-        "name": "root_circle",
-        "bounds": {"x": [0.3, 0.5], "y": [0.35, 0.55]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "outer_ring",
-        "bounds": {"x": [0.0, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_hierarchy_depth",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "8-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the concentric rings to explain the hierarchy depth levels",
+    "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 4
+        },
+        "text_patterns": [
+            "root|flare",
+            "package|depth 1",
+            "sub-?package|depth 2",
+            "class|depth 3|leaf"
+        ],
+        "regions": [
+            {
+                "name": "root_circle",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.5
+                    ],
+                    "y": [
+                        0.35,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "outer_ring",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 35
 }

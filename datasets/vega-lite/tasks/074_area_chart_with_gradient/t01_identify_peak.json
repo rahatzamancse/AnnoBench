@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the all-time high of Google's stock price",
-  "prompt": "This chart shows Google's (GOOG) stock price over time. Annotate the all-time high price point, which occurs around late 2007 at approximately $700. Add a text label with the approximate price and an arrow pointing to the peak.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(peak|high|~?\\$?7[0-9]{2}|all.time)"],
-    "regions": [
-      {
-        "name": "stock_peak",
-        "bounds": {"x": [0.45, 0.65], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the all-time high of Google's stock price",
+    "prompt": "This chart shows Google's (GOOG) stock price over time. Annotate the all-time high price point, which occurs around late 2007 at approximately $700. Add a text label with the approximate price and an arrow pointing to the peak.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(peak|high|~?\\$?7[0-9]{2}|all.time)"
+        ],
+        "regions": [
+            {
+                "name": "stock_peak",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

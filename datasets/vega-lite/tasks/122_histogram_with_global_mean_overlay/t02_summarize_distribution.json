@@ -1,31 +1,77 @@
 {
-  "task_id": "t02_summarize_distribution",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Summarize the shape of the IMDB rating distribution with annotations",
-  "prompt": "The distribution of IMDB ratings reveals interesting patterns about how audiences rate movies. Add annotations to this histogram that summarize the distribution: (1) a text label noting the left skew with very few movies rated below 3, (2) highlight the peak bin (6-7) with an enclosure and label it as the modal rating range, and (3) add a text note near the mean line explaining that the mean (~6.3) sits just below the mode, confirming the slight negative skew. This pattern reflects the well-known 'IMDB ratings inflation' phenomenon.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "reference_line"],
-    "count": {"text": 3, "enclosure": 1, "reference_line": 1},
-    "text_patterns": ["[Ss]kew|[Ff]ew.*below", "[Mm]ode|[Mm]odal|[Pp]eak", "[Mm]ean|6\\.3"],
-    "regions": [
-      {
-        "name": "left_tail_note",
-        "bounds": {"x": [0.0, 0.3], "y": [0.3, 0.8]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "peak_bin_enclosure",
-        "bounds": {"x": [0.45, 0.75], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "mean_line_note",
-        "bounds": {"x": [0.5, 0.75], "y": [0.3, 0.6]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_summarize_distribution",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "indicator",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Summarize the shape of the IMDB rating distribution with annotations",
+    "prompt": "The distribution of IMDB ratings reveals interesting patterns about how audiences rate movies. Add annotations to this histogram that summarize the distribution: (1) a text label noting the left skew with very few movies rated below 3, (2) highlight the peak bin (6-7) with an enclosure and label it as the modal rating range, and (3) add a text note near the mean line explaining that the mean (~6.3) sits just below the mode, confirming the slight negative skew. This pattern reflects the well-known 'IMDB ratings inflation' phenomenon.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Ss]kew|[Ff]ew.*below",
+            "[Mm]ode|[Mm]odal|[Pp]eak",
+            "[Mm]ean|6\\.3"
+        ],
+        "regions": [
+            {
+                "name": "left_tail_note",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.3,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "peak_bin_enclosure",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.75
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "mean_line_note",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.75
+                    ],
+                    "y": [
+                        0.3,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

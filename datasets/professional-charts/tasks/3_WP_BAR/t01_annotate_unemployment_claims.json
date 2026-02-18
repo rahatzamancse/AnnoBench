@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_unemployment_claims",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add recent data callout to the unemployment claims bar chart",
     "prompt": "Look at this bar chart showing U.S. initial claims for unemployment insurance in 2020. The chart shows the dramatic spike during the COVID-19 pandemic starting in late March, peaking at nearly 7 million claims per week, then gradually declining. Add the following annotation: Add a callout with an arrow pointing to one of the recent bars (around July) with the label 'July 5 to July 11' and the value '1,300,000' to show the current week's claims at the time of the chart. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "arrow"],
-        "count": {"text": 1, "arrow": 1},
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
         "text_patterns": [
             "[Jj]uly\\s*5\\s*to\\s*[Jj]uly\\s*11",
             "1,?300,?000"
@@ -15,7 +27,16 @@
         "regions": [
             {
                 "name": "july_callout",
-                "bounds": {"x": [0.70, 1.0], "y": [0.35, 0.60]},
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.35,
+                        0.6
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -27,11 +48,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

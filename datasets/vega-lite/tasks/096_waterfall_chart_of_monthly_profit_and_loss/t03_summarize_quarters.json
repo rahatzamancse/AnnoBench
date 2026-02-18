@@ -1,26 +1,65 @@
 {
-  "task_id": "t03_summarize_quarters",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Summarize quarterly performance patterns in the waterfall chart",
-  "prompt": "Analyze the monthly waterfall chart and add quarterly performance summaries: (1) Add a text annotation for Q1 (Jan-Mar): 'Q1: Net -748 (volatile start)', since +1707-1425-1030 = -748, (2) Add a text annotation for Q2 (Apr-Jun): 'Q2: Net -736 (continued decline)', since +1812-1067-1481 = -736, (3) Add a text annotation for Q3 (Jul-Sep): 'Q3: Net +3,550 (strong recovery)', since +1228+1176+1146 = +3550, (4) Add a text annotation for Q4 (Oct-Dec): 'Q4: Net +1,309 (solid finish)', since +1205-1388+1492 = +1309. Also add highlight regions over Q3 to emphasize it as the strongest quarter. Encircle the consecutive decline in Feb-Mar and May-Jun with a note about seasonal weakness.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "enclosure"],
-    "count": {"text": 5, "highlight": 1, "enclosure": 1},
-    "text_patterns": ["(?i)(Q1|quarter\\s*1)", "(?i)(Q2|quarter\\s*2)", "(?i)(Q3|quarter\\s*3|strong|recover)", "(?i)(Q4|quarter\\s*4|solid|finish)", "(?i)(decline|weak|consecutive|loss)"],
-    "regions": [
-      {
-        "name": "q1_bars",
-        "bounds": {"x": [0.08, 0.26], "y": [0.0, 0.9]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "q3_bars",
-        "bounds": {"x": [0.46, 0.66], "y": [0.0, 0.9]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_summarize_quarters",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "highlight",
+        "enclosure",
+        "7-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Summarize quarterly performance patterns in the waterfall chart",
+    "prompt": "Analyze the monthly waterfall chart and add quarterly performance summaries: (1) Add a text annotation for Q1 (Jan-Mar): 'Q1: Net -748 (volatile start)', since +1707-1425-1030 = -748, (2) Add a text annotation for Q2 (Apr-Jun): 'Q2: Net -736 (continued decline)', since +1812-1067-1481 = -736, (3) Add a text annotation for Q3 (Jul-Sep): 'Q3: Net +3,550 (strong recovery)', since +1228+1176+1146 = +3550, (4) Add a text annotation for Q4 (Oct-Dec): 'Q4: Net +1,309 (solid finish)', since +1205-1388+1492 = +1309. Also add highlight regions over Q3 to emphasize it as the strongest quarter. Encircle the consecutive decline in Feb-Mar and May-Jun with a note about seasonal weakness.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "enclosure"
+        ],
+        "count": {
+            "text": 5,
+            "highlight": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(Q1|quarter\\s*1)",
+            "(?i)(Q2|quarter\\s*2)",
+            "(?i)(Q3|quarter\\s*3|strong|recover)",
+            "(?i)(Q4|quarter\\s*4|solid|finish)",
+            "(?i)(decline|weak|consecutive|loss)"
+        ],
+        "regions": [
+            {
+                "name": "q1_bars",
+                "bounds": {
+                    "x": [
+                        0.08,
+                        0.26
+                    ],
+                    "y": [
+                        0.0,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "q3_bars",
+                "bounds": {
+                    "x": [
+                        0.46,
+                        0.66
+                    ],
+                    "y": [
+                        0.0,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 45
 }

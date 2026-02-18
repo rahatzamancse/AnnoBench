@@ -22,7 +22,7 @@ export interface ChartInfo {
 export interface TaskInfo {
 	task_id: string;
 	task_type: string;
-	difficulty: string;
+	tags: string[];
 	description: string;
 	prompt: string;
 	evaluation_method: string;

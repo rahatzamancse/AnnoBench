@@ -1,31 +1,71 @@
 {
-  "task_id": "t02_compare_ratings",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the distribution patterns across MPAA rating categories",
-  "prompt": "The movie industry's economics vary dramatically by MPAA rating. Add annotations comparing the facets: (1) Add a text note in the PG-13 panel observing it has the densest cluster of data points, reflecting that PG-13 is the most commercially viable rating in Hollywood since its introduction in 1984, (2) Add a text note in the R panel noting the much smaller spread and fewer high-grossing films, since R ratings limit the audience, (3) Add a text note in the G panel highlighting that despite having few movies, G-rated films tend to have high DVD sales relative to gross (strong positive correlation), suggesting family films have exceptional home video appeal.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 3},
-    "text_patterns": ["PG.13|[Dd]ensest|[Cc]ommercial", "R.rated|[Ss]maller|[Ll]imit", "G.rated|[Ff]amily|DVD|[Hh]ome"],
-    "regions": [
-      {
-        "name": "pg13_panel",
-        "bounds": {"x": [0.0, 0.5], "y": [0.65, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "r_panel",
-        "bounds": {"x": [0.5, 1.0], "y": [0.65, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "g_panel",
-        "bounds": {"x": [0.5, 1.0], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_ratings",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare the distribution patterns across MPAA rating categories",
+    "prompt": "The movie industry's economics vary dramatically by MPAA rating. Add annotations comparing the facets: (1) Add a text note in the PG-13 panel observing it has the densest cluster of data points, reflecting that PG-13 is the most commercially viable rating in Hollywood since its introduction in 1984, (2) Add a text note in the R panel noting the much smaller spread and fewer high-grossing films, since R ratings limit the audience, (3) Add a text note in the G panel highlighting that despite having few movies, G-rated films tend to have high DVD sales relative to gross (strong positive correlation), suggesting family films have exceptional home video appeal.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 3
+        },
+        "text_patterns": [
+            "PG.13|[Dd]ensest|[Cc]ommercial",
+            "R.rated|[Ss]maller|[Ll]imit",
+            "G.rated|[Ff]amily|DVD|[Hh]ome"
+        ],
+        "regions": [
+            {
+                "name": "pg13_panel",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.65,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "r_panel",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.65,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "g_panel",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

@@ -1,21 +1,44 @@
 {
-  "task_id": "t03_reference_efficient_cars",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a reference line for fuel-efficient cars (>30 MPG) on the Miles_per_Gallon axis",
-  "prompt": "Add a horizontal reference line at 30 MPG on the Miles_per_Gallon axis, labeled 'High Efficiency Threshold (30 MPG)'. Highlight the lines that pass above this threshold and note they tend to be 4-cylinder cars from the late 1970s-1980s.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["30.*MPG|[Hh]igh.*[Ee]fficiency|threshold"],
-    "regions": [
-      {
-        "name": "mpg_threshold",
-        "bounds": {"x": [0.7, 0.85], "y": [0.15, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t03_reference_efficient_cars",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a reference line for fuel-efficient cars (>30 MPG) on the Miles_per_Gallon axis",
+    "prompt": "Add a horizontal reference line at 30 MPG on the Miles_per_Gallon axis, labeled 'High Efficiency Threshold (30 MPG)'. Highlight the lines that pass above this threshold and note they tend to be 4-cylinder cars from the late 1970s-1980s.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "30.*MPG|[Hh]igh.*[Ee]fficiency|threshold"
+        ],
+        "regions": [
+            {
+                "name": "mpg_threshold",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.85
+                    ],
+                    "y": [
+                        0.15,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 25
 }

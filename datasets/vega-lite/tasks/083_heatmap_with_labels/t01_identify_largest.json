@@ -1,21 +1,47 @@
 {
-  "task_id": "t01_identify_largest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the most common car category in the heatmap",
-  "prompt": "This labeled heatmap shows the count of cars by Origin and number of Cylinders. The cell with the highest count is USA with 4 cylinders at 108 cars. Annotate this cell with an enclosure (circle or rectangle) to highlight it and add a text label such as 'Most common: USA 4-cyl (108)' with an arrow pointing to the cell.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "enclosure"],
-    "count": {"text": 1, "arrow": 1, "enclosure": 1},
-    "text_patterns": ["(?i)(most.common|largest|108|USA|4.cyl)"],
-    "regions": [
-      {
-        "name": "usa_4cyl_cell",
-        "bounds": {"x": [0.05, 0.3], "y": [0.55, 0.85]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_largest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "enclosure",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the most common car category in the heatmap",
+    "prompt": "This labeled heatmap shows the count of cars by Origin and number of Cylinders. The cell with the highest count is USA with 4 cylinders at 108 cars. Annotate this cell with an enclosure (circle or rectangle) to highlight it and add a text label such as 'Most common: USA 4-cyl (108)' with an arrow pointing to the cell.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "enclosure"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(most.common|largest|108|USA|4.cyl)"
+        ],
+        "regions": [
+            {
+                "name": "usa_4cyl_cell",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.3
+                    ],
+                    "y": [
+                        0.55,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

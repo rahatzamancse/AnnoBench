@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_r_squared",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the R-squared value and explain its meaning",
-  "prompt": "Add an annotation to emphasize the R² = 0.55 value displayed on the chart and explain its significance. Draw an arrow pointing to the R² text and add a nearby label explaining that this means approximately 55% of the variance in IMDB ratings can be explained by Rotten Tomatoes ratings. In the film industry, critics (Rotten Tomatoes) and audiences (IMDB) often agree on quality but diverge for genre films, blockbusters, and cult favorites.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["R²|R\\^2|0\\.55|55%|[Vv]ariance"],
-    "regions": [
-      {
-        "name": "r_squared_label",
-        "bounds": {"x": [0.6, 1.0], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_r_squared",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the R-squared value and explain its meaning",
+    "prompt": "Add an annotation to emphasize the R² = 0.55 value displayed on the chart and explain its significance. Draw an arrow pointing to the R² text and add a nearby label explaining that this means approximately 55% of the variance in IMDB ratings can be explained by Rotten Tomatoes ratings. In the film industry, critics (Rotten Tomatoes) and audiences (IMDB) often agree on quality but diverge for genre films, blockbusters, and cult favorites.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "R²|R\\^2|0\\.55|55%|[Vv]ariance"
+        ],
+        "regions": [
+            {
+                "name": "r_squared_label",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

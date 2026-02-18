@@ -1,21 +1,48 @@
 {
-  "task_id": "t03_context_snow",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the rare snow occurrences in Seattle's weather data",
-  "prompt": "This stacked bar chart shows Seattle weather by month. Snow events are extremely rare in Seattle's mild maritime climate. Highlight the snow segments (visible in a few winter months) with arrows and add a text annotation explaining that Seattle sits at sea level near Puget Sound, so snowfall is uncommon — only a few days per year on average, though notable events like the 2008 and 2019 snowstorms caused major disruptions to the city.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "highlight"],
-    "count": {"text": 1, "arrow": 2, "highlight": 1},
-    "text_patterns": ["[Ss]now", "[Rr]are|uncommon|infrequent"],
-    "regions": [
-      {
-        "name": "snow_segments",
-        "bounds": {"x": [0.0, 0.2], "y": [0.85, 1.0]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t03_context_snow",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "highlight",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the rare snow occurrences in Seattle's weather data",
+    "prompt": "This stacked bar chart shows Seattle weather by month. Snow events are extremely rare in Seattle's mild maritime climate. Highlight the snow segments (visible in a few winter months) with arrows and add a text annotation explaining that Seattle sits at sea level near Puget Sound, so snowfall is uncommon — only a few days per year on average, though notable events like the 2008 and 2019 snowstorms caused major disruptions to the city.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 2,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "[Ss]now",
+            "[Rr]are|uncommon|infrequent"
+        ],
+        "regions": [
+            {
+                "name": "snow_segments",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.2
+                    ],
+                    "y": [
+                        0.85,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 30
 }

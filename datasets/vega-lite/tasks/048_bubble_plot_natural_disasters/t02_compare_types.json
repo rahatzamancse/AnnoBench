@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_compare_types",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare disaster types by their overall death toll patterns",
-  "prompt": "This bubble plot shows deaths from different natural disaster types over time. Add annotations comparing disaster categories: (1) Draw an enclosure around the Drought row's large bubbles and label it 'Drought: historically the deadliest disaster type'. (2) Draw an enclosure around the Epidemic row and label it 'Epidemics: second deadliest, dominated by early 20th century pandemics'. (3) Add a text note near the Wildfire and Volcanic activity rows observing that 'Wildfires and volcanic events have relatively low death tolls compared to droughts and epidemics'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 3, "enclosure": 2},
-    "text_patterns": ["(?i)(drought|deadliest)", "(?i)(epidemic|pandemic|second)", "(?i)(wildfire|volcanic|low|relatively)"],
-    "regions": [
-      {
-        "name": "drought_row",
-        "bounds": {"x": [0.0, 0.85], "y": [0.0, 0.12]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "epidemic_row",
-        "bounds": {"x": [0.0, 0.85], "y": [0.15, 0.28]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "low_death_types",
-        "bounds": {"x": [0.0, 0.85], "y": [0.75, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_types",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare disaster types by their overall death toll patterns",
+    "prompt": "This bubble plot shows deaths from different natural disaster types over time. Add annotations comparing disaster categories: (1) Draw an enclosure around the Drought row's large bubbles and label it 'Drought: historically the deadliest disaster type'. (2) Draw an enclosure around the Epidemic row and label it 'Epidemics: second deadliest, dominated by early 20th century pandemics'. (3) Add a text note near the Wildfire and Volcanic activity rows observing that 'Wildfires and volcanic events have relatively low death tolls compared to droughts and epidemics'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "(?i)(drought|deadliest)",
+            "(?i)(epidemic|pandemic|second)",
+            "(?i)(wildfire|volcanic|low|relatively)"
+        ],
+        "regions": [
+            {
+                "name": "drought_row",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.12
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "epidemic_row",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.85
+                    ],
+                    "y": [
+                        0.15,
+                        0.28
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "low_death_types",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.85
+                    ],
+                    "y": [
+                        0.75,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 30
 }

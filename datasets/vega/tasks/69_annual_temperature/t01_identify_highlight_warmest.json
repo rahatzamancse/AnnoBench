@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_warmest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the warmest hour and month combination",
-  "prompt": "The ridgeline chart shows Seattle annual temperatures by hour. The widest area bands appear during summer months (Jul-Aug) at afternoon hours (2-4 PM). Highlight the area that represents the hottest typical period and label it.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 1, "highlight": 1},
-    "text_patterns": ["(?i)(warmest|hottest|peak.*temp|summer.*afternoon)"],
-    "regions": [
-      {
-        "name": "warmest_period",
-        "bounds": {"x": [0.45, 0.7], "y": [0.35, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_warmest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the warmest hour and month combination",
+    "prompt": "The ridgeline chart shows Seattle annual temperatures by hour. The widest area bands appear during summer months (Jul-Aug) at afternoon hours (2-4 PM). Highlight the area that represents the hottest typical period and label it.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(warmest|hottest|peak.*temp|summer.*afternoon)"
+        ],
+        "regions": [
+            {
+                "name": "warmest_period",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.7
+                    ],
+                    "y": [
+                        0.35,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

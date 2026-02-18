@@ -1,14 +1,25 @@
 {
     "task_id": "t08_annotate_values_image",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "7-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add value labels above each bar in the chart image",
     "prompt": "Look at this bar chart image showing sales data for different products. Add text annotations showing the numeric value above each bar. The values should be clearly visible and positioned directly above each bar. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text"],
-        "count": {"text": 7},
-        "text_patterns": ["\\d+"]
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 7
+        },
+        "text_patterns": [
+            "\\d+"
+        ]
     },
     "evaluation_method": "annotation_cv",
     "evaluation_params": {
@@ -19,11 +30,10 @@
         "weights": {
             "presence": 0.35,
             "accuracy": 0.25,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 40
 }
-

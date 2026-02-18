@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_context_penguins",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add ecological context about penguin morphology and habitat",
-  "prompt": "This scatterplot shows flipper length vs. body mass for Adelie, Chinstrap, and Gentoo penguins. Add rich ecological annotations: (1) Label the Gentoo cluster noting 'Gentoo penguins are the fastest swimmers (~36 km/h) — their longer flippers (210–230mm) are an adaptation for speed'. (2) Add a note near the Adelie cluster: 'Adelie penguins are the most widespread Antarctic species, adapted to pack ice'. (3) Add a note near the Chinstrap points: 'Chinstrap penguins are named for the thin black band under their head'. (4) Draw a trend line or arrow showing the overall positive relationship between flipper length and body mass.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 1},
-    "text_patterns": ["(?i)(gentoo|fastest|swimmer|speed)", "(?i)(adelie|widespread|ice)", "(?i)(chinstrap|band|head)"],
-    "regions": [
-      {
-        "name": "gentoo_note",
-        "bounds": {"x": [0.55, 1.0], "y": [0.0, 0.4]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "adelie_note",
-        "bounds": {"x": [0.0, 0.45], "y": [0.35, 0.75]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "chinstrap_note",
-        "bounds": {"x": [0.2, 0.6], "y": [0.45, 0.85]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t02_context_penguins",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add ecological context about penguin morphology and habitat",
+    "prompt": "This scatterplot shows flipper length vs. body mass for Adelie, Chinstrap, and Gentoo penguins. Add rich ecological annotations: (1) Label the Gentoo cluster noting 'Gentoo penguins are the fastest swimmers (~36 km/h) — their longer flippers (210–230mm) are an adaptation for speed'. (2) Add a note near the Adelie cluster: 'Adelie penguins are the most widespread Antarctic species, adapted to pack ice'. (3) Add a note near the Chinstrap points: 'Chinstrap penguins are named for the thin black band under their head'. (4) Draw a trend line or arrow showing the overall positive relationship between flipper length and body mass.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(gentoo|fastest|swimmer|speed)",
+            "(?i)(adelie|widespread|ice)",
+            "(?i)(chinstrap|band|head)"
+        ],
+        "regions": [
+            {
+                "name": "gentoo_note",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "adelie_note",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.45
+                    ],
+                    "y": [
+                        0.35,
+                        0.75
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "chinstrap_note",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.6
+                    ],
+                    "y": [
+                        0.45,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 40
 }

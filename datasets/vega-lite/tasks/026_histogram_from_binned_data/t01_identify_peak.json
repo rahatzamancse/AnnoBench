@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the tallest bar in the pre-binned histogram",
-  "prompt": "Annotate this histogram by labeling the tallest bar (the 14–16 bin with a count of 127) as the modal bin. Place a text label above or beside it with the exact count value and an arrow pointing to the bar.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["127", "(?i)(peak|mode|tallest|highest)"],
-    "regions": [
-      {
-        "name": "peak_bar_label",
-        "bounds": {"x": [0.3, 0.55], "y": [0.0, 0.25]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the tallest bar in the pre-binned histogram",
+    "prompt": "Annotate this histogram by labeling the tallest bar (the 14–16 bin with a count of 127) as the modal bin. Place a text label above or beside it with the exact count value and an arrow pointing to the bar.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "127",
+            "(?i)(peak|mode|tallest|highest)"
+        ],
+        "regions": [
+            {
+                "name": "peak_bar_label",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

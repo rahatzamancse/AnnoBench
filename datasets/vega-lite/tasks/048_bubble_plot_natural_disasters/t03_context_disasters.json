@@ -1,36 +1,90 @@
 {
-  "task_id": "t03_context_disasters",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add detailed historical context for major disaster events",
-  "prompt": "This bubble plot shows global deaths from natural disasters since 1900. Add rich historical annotations: (1) Label the 1970 Extreme Weather large bubble with '1970 Bhola Cyclone, Bangladesh — killed ~500,000'. (2) Label the 2004 Earthquake large bubble with '2004 Indian Ocean tsunami — ~230,000 deaths'. (3) Label the 2010 Earthquake bubble with '2010 Haiti earthquake — ~316,000 deaths'. (4) Add a text note near the Flood row around 1959 with '1959 China floods during the Great Leap Forward'. (5) Add a summary note at the top: 'Early 20th century had the most catastrophic death tolls — modern warning systems and infrastructure have saved millions of lives'. Draw arrows from each label to its corresponding bubble.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 5, "arrow": 4},
-    "text_patterns": ["(?i)(bhola|cyclone|bangladesh)", "(?i)(tsunami|indian ocean|2004)", "(?i)(haiti|2010)", "(?i)(china|great leap|1959)", "(?i)(warning|infrastructure|modern|saved)"],
-    "regions": [
-      {
-        "name": "bhola_cyclone",
-        "bounds": {"x": [0.55, 0.7], "y": [0.32, 0.45]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "tsunami_2004",
-        "bounds": {"x": [0.8, 0.95], "y": [0.1, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "haiti_earthquake",
-        "bounds": {"x": [0.85, 0.95], "y": [0.1, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "china_floods_1959",
-        "bounds": {"x": [0.45, 0.55], "y": [0.4, 0.6]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 50
+    "task_id": "t03_context_disasters",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "9-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add detailed historical context for major disaster events",
+    "prompt": "This bubble plot shows global deaths from natural disasters since 1900. Add rich historical annotations: (1) Label the 1970 Extreme Weather large bubble with '1970 Bhola Cyclone, Bangladesh — killed ~500,000'. (2) Label the 2004 Earthquake large bubble with '2004 Indian Ocean tsunami — ~230,000 deaths'. (3) Label the 2010 Earthquake bubble with '2010 Haiti earthquake — ~316,000 deaths'. (4) Add a text note near the Flood row around 1959 with '1959 China floods during the Great Leap Forward'. (5) Add a summary note at the top: 'Early 20th century had the most catastrophic death tolls — modern warning systems and infrastructure have saved millions of lives'. Draw arrows from each label to its corresponding bubble.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 5,
+            "arrow": 4
+        },
+        "text_patterns": [
+            "(?i)(bhola|cyclone|bangladesh)",
+            "(?i)(tsunami|indian ocean|2004)",
+            "(?i)(haiti|2010)",
+            "(?i)(china|great leap|1959)",
+            "(?i)(warning|infrastructure|modern|saved)"
+        ],
+        "regions": [
+            {
+                "name": "bhola_cyclone",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.7
+                    ],
+                    "y": [
+                        0.32,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "tsunami_2004",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        0.95
+                    ],
+                    "y": [
+                        0.1,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "haiti_earthquake",
+                "bounds": {
+                    "x": [
+                        0.85,
+                        0.95
+                    ],
+                    "y": [
+                        0.1,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "china_floods_1959",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.55
+                    ],
+                    "y": [
+                        0.4,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 50
 }

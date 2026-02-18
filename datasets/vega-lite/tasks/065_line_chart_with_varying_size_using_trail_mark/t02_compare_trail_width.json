@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_compare_trail_width",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare how trail width encodes price growth for AAPL vs MSFT",
-  "prompt": "This trail chart encodes stock price as both vertical position and line thickness for five tech companies from 2000 to 2010. Apple's trail gradually thickens as its stock rose from ~$25 to over $200, while Microsoft's trail remains thin throughout. This dual encoding powerfully illustrates how the market shifted from legacy software (MSFT) to consumer tech (AAPL). Annotate the chart by: (1) Drawing an enclosure around AAPL's widening trail in the 2008-2010 region and label it 'AAPL: iPhone-era growth visible in thickening trail', (2) Adding a text label near MSFT's consistently thin line noting 'MSFT: Stagnant price = thin trail', and (3) Adding an arrow showing AAPL's trajectory from thin to thick.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text", "arrow"],
-    "count": {"enclosure": 1, "text": 2, "arrow": 1},
-    "text_patterns": ["(?i)(aapl|apple).*(thick|growth|iphone|widen)", "(?i)(msft|microsoft).*(thin|stagnant|flat)"],
-    "regions": [
-      {
-        "name": "aapl_thickening",
-        "bounds": {"x": [0.7, 1.0], "y": [0.6, 0.85]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "msft_thin",
-        "bounds": {"x": [0.0, 0.5], "y": [0.9, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_trail_width",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "connector",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare how trail width encodes price growth for AAPL vs MSFT",
+    "prompt": "This trail chart encodes stock price as both vertical position and line thickness for five tech companies from 2000 to 2010. Apple's trail gradually thickens as its stock rose from ~$25 to over $200, while Microsoft's trail remains thin throughout. This dual encoding powerfully illustrates how the market shifted from legacy software (MSFT) to consumer tech (AAPL). Annotate the chart by: (1) Drawing an enclosure around AAPL's widening trail in the 2008-2010 region and label it 'AAPL: iPhone-era growth visible in thickening trail', (2) Adding a text label near MSFT's consistently thin line noting 'MSFT: Stagnant price = thin trail', and (3) Adding an arrow showing AAPL's trajectory from thin to thick.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(aapl|apple).*(thick|growth|iphone|widen)",
+            "(?i)(msft|microsoft).*(thin|stagnant|flat)"
+        ],
+        "regions": [
+            {
+                "name": "aapl_thickening",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.6,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "msft_thin",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.9,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

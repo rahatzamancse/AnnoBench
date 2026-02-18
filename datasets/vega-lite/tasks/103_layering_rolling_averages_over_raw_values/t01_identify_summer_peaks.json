@@ -1,26 +1,58 @@
 {
-  "task_id": "t01_identify_summer_peaks",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the summer temperature peaks in the rolling average",
-  "prompt": "Add annotations to identify the summer temperature peaks visible in the Seattle weather data. Place text labels near each July peak of the rolling mean line (approximately 25-28°C). Mark at least two summer peaks with arrows. Seattle's summers are characterized by warm, dry weather with temperatures peaking in July and August, a sharp contrast to its mild, wet winters.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["[Ss]ummer|[Pp]eak|July|2[5-8]"],
-    "regions": [
-      {
-        "name": "summer_2012",
-        "bounds": {"x": [0.1, 0.25], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "summer_2013",
-        "bounds": {"x": [0.3, 0.45], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_summer_peaks",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the summer temperature peaks in the rolling average",
+    "prompt": "Add annotations to identify the summer temperature peaks visible in the Seattle weather data. Place text labels near each July peak of the rolling mean line (approximately 25-28°C). Mark at least two summer peaks with arrows. Seattle's summers are characterized by warm, dry weather with temperatures peaking in July and August, a sharp contrast to its mild, wet winters.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Ss]ummer|[Pp]eak|July|2[5-8]"
+        ],
+        "regions": [
+            {
+                "name": "summer_2012",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.25
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "summer_2013",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.45
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

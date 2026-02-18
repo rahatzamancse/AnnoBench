@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_emphasize_misclass",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Highlight the misclassification pattern between classes B and C",
-  "prompt": "This confusion matrix shows that while class A is perfectly classified (13/13), there is notable confusion between classes B and C: 6 actual B instances were misclassified as C. Add an arrow pointing to the B-predicted-as-C cell (count=6) with a text label 'Main error: 6 B→C misclassifications'. Add a text annotation near class A's row noting 'Class A: perfect classification (13/13)'. Add a reference line or enclosure highlighting the off-diagonal cells to emphasize the error pattern.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "enclosure"],
-    "count": {"text": 2, "arrow": 1, "enclosure": 1},
-    "text_patterns": ["B.*C|misclass|error.*6", "[Cc]lass.*A.*perfect|13"],
-    "regions": [
-      {
-        "name": "bc_misclass_cell",
-        "bounds": {"x": [0.6, 0.85], "y": [0.35, 0.65]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "class_a_row",
-        "bounds": {"x": [0.05, 0.85], "y": [0.05, 0.35]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_emphasize_misclass",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "enclosure",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the misclassification pattern between classes B and C",
+    "prompt": "This confusion matrix shows that while class A is perfectly classified (13/13), there is notable confusion between classes B and C: 6 actual B instances were misclassified as C. Add an arrow pointing to the B-predicted-as-C cell (count=6) with a text label 'Main error: 6 B→C misclassifications'. Add a text annotation near class A's row noting 'Class A: perfect classification (13/13)'. Add a reference line or enclosure highlighting the off-diagonal cells to emphasize the error pattern.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "enclosure"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "B.*C|misclass|error.*6",
+            "[Cc]lass.*A.*perfect|13"
+        ],
+        "regions": [
+            {
+                "name": "bc_misclass_cell",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.85
+                    ],
+                    "y": [
+                        0.35,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "class_a_row",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.85
+                    ],
+                    "y": [
+                        0.05,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 30
 }

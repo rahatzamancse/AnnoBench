@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_max_bar",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the tallest bar in the chart",
-  "prompt": "The bar chart shows 25 data points with randomly generated values. The tallest bar is at position 22 with a value of 100. Highlight this bar and add a label 'Maximum: 100'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 1, "highlight": 1},
-    "text_patterns": ["(?i)(max|100|tallest|highest)"],
-    "regions": [
-      {
-        "name": "max_bar",
-        "bounds": {"x": [0.82, 0.9], "y": [0.0, 0.2]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 10
+    "task_id": "t01_identify_highlight_max_bar",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the tallest bar in the chart",
+    "prompt": "The bar chart shows 25 data points with randomly generated values. The tallest bar is at position 22 with a value of 100. Highlight this bar and add a label 'Maximum: 100'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(max|100|tallest|highest)"
+        ],
+        "regions": [
+            {
+                "name": "max_bar",
+                "bounds": {
+                    "x": [
+                        0.82,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 10
 }

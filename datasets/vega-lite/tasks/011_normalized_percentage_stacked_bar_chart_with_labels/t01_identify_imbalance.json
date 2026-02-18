@@ -1,21 +1,46 @@
 {
-  "task_id": "t01_identify_imbalance",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the age group with the greatest gender imbalance",
-  "prompt": "This normalized percentage stacked bar chart with embedded population labels shows male vs female proportions by age group in the US in 2000. Identify the age group with the greatest gender imbalance (age 90, where females far outnumber males) and add a text annotation with an arrow pointing to it. Note the actual population counts visible in the labels — at age 90 there are roughly 336,303 males but 1,064,581 females, reflecting that women's life expectancy exceeds men's by approximately 5 years in the United States.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["90", "[Ff]emale|[Ww]omen", "imbalance|life expectancy|outnumber"],
-    "regions": [
-      {
-        "name": "age_90_bar",
-        "bounds": {"x": [0.0, 1.0], "y": [0.92, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_imbalance",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "external-annotation"
+    ],
+    "description": "Highlight the age group with the greatest gender imbalance",
+    "prompt": "This normalized percentage stacked bar chart with embedded population labels shows male vs female proportions by age group in the US in 2000. Identify the age group with the greatest gender imbalance (age 90, where females far outnumber males) and add a text annotation with an arrow pointing to it. Note the actual population counts visible in the labels — at age 90 there are roughly 336,303 males but 1,064,581 females, reflecting that women's life expectancy exceeds men's by approximately 5 years in the United States.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "90",
+            "[Ff]emale|[Ww]omen",
+            "imbalance|life expectancy|outnumber"
+        ],
+        "regions": [
+            {
+                "name": "age_90_bar",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.92,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 20
 }

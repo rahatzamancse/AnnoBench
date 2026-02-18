@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_risk_threshold",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the risk threshold shown in the quantile dot plot",
-  "prompt": "The red dots to the left of the vertical line represent a 5% risk threshold for missing the bus. Highlight these red dots and add a label saying '5% chance of missing the bus if arriving at ~9 min'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["highlight", "text"],
-    "count": {"highlight": 1, "text": 1},
-    "text_patterns": ["5%|[Rr]isk|[Mm]issing"],
-    "regions": [
-      {
-        "name": "red_dots_area",
-        "bounds": {"x": [0.2, 0.35], "y": [0.2, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_risk_threshold",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "highlight",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the risk threshold shown in the quantile dot plot",
+    "prompt": "The red dots to the left of the vertical line represent a 5% risk threshold for missing the bus. Highlight these red dots and add a label saying '5% chance of missing the bus if arriving at ~9 min'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "highlight",
+            "text"
+        ],
+        "count": {
+            "highlight": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "5%|[Rr]isk|[Mm]issing"
+        ],
+        "regions": [
+            {
+                "name": "red_dots_area",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.35
+                    ],
+                    "y": [
+                        0.2,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

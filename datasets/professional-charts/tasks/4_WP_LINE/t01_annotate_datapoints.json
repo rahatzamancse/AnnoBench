@@ -1,28 +1,72 @@
 {
     "task_id": "t01_annotate_datapoints",
     "task_type": "annotation",
-    "difficulty": "medium",
+    "tags": [
+        "medium",
+        "highlight",
+        "text",
+        "6-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add data point annotations showing key values on the gas usage recovery chart",
     "prompt": "Look at this line chart showing gas usage for cars and trucks. Add visual annotations to highlight three key data points: (1) Add a filled dot at the beginning of 2019 with the label '8.7 million' showing the baseline level, (2) Add a filled dot at the peak before the pandemic drop around March 2020 with the label '9.7 million', and (3) Add an open circle at the end of July 2020 with the label '8.8 million' showing the recovery level. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["highlight", "text"],
-        "count": {"highlight": 3, "text": 3},
-        "text_patterns": ["8\\.7", "9\\.7", "8\\.8", "million"],
+        "types": [
+            "highlight",
+            "text"
+        ],
+        "count": {
+            "highlight": 3,
+            "text": 3
+        },
+        "text_patterns": [
+            "8\\.7",
+            "9\\.7",
+            "8\\.8",
+            "million"
+        ],
         "regions": [
             {
                 "name": "start_point",
-                "bounds": {"x": [0.0, 0.25], "y": [0.15, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.25
+                    ],
+                    "y": [
+                        0.15,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "peak_point",
-                "bounds": {"x": [0.55, 0.75], "y": [0.1, 0.3]},
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.75
+                    ],
+                    "y": [
+                        0.1,
+                        0.3
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "end_point",
-                "bounds": {"x": [0.85, 1.0], "y": [0.15, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.85,
+                        1.0
+                    ],
+                    "y": [
+                        0.15,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -34,11 +78,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 40

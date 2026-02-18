@@ -62,9 +62,6 @@ class AnnoBench:
         # Set input types from config
         self.input_types = benchmark_config.get("input_types", [])
         
-        # Set other benchmark options
-        self.difficulty_levels = benchmark_config.get("difficulty_levels", [])
-        
         # Create task executor with config
         executor_config = TaskExecutorConfig(
             input_types=self.input_types if self.input_types else None,
@@ -168,10 +165,7 @@ class AnnoBench:
             print(f"{'='*70}")
             
             # Get tasks for this chart using DatasetManager
-            task_infos = self.dataset.list_tasks(
-                chart_id, 
-                self.difficulty_levels if self.difficulty_levels else None
-            )
+            task_infos = self.dataset.list_tasks(chart_id)
             
             # Convert TaskInfo to raw dict for compatibility
             tasks = [t.raw_config for t in task_infos]
@@ -233,7 +227,6 @@ class AnnoBench:
         # Build benchmark config for result
         benchmark_config_result = {
             "input_types": self.input_types if self.input_types else "all",
-            "difficulty_levels": self.difficulty_levels if self.difficulty_levels else "all",
             "chart_types": chart_types,
         }
         

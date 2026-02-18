@@ -1,31 +1,75 @@
 {
-  "task_id": "t02_context_agreement",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add context about critic vs. audience rating agreement visible in the heatmap",
-  "prompt": "This heatmap shows IMDB vs. Rotten Tomatoes ratings for movies. The diagonal band of darker cells reveals the positive correlation between the two rating systems. Add annotations: (1) Draw a diagonal reference line from the lower-left to upper-right indicating the general agreement trend. (2) Label the diagonal as 'Critic-Audience agreement corridor'. (3) Add a text note in the sparse upper-left corner (low IMDB, high RT) explaining 'Few films are loved by critics but hated by audiences'. (4) Add a text note in the sparse lower-right corner (high IMDB, low RT) explaining 'Some popular films are poorly reviewed by critics'. (5) Add a summary note that overall the two systems correlate positively but with significant scatter.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 4, "reference_line": 1},
-    "text_patterns": ["(?i)(agreement|corridor|correlation)", "(?i)(critic|audience)", "(?i)(loved|hated|popular|poorly)", "(?i)(correlat|scatter|positive)"],
-    "regions": [
-      {
-        "name": "diagonal_corridor",
-        "bounds": {"x": [0.1, 0.9], "y": [0.1, 0.9]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "upper_left_sparse",
-        "bounds": {"x": [0.0, 0.3], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "lower_right_sparse",
-        "bounds": {"x": [0.65, 0.95], "y": [0.6, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_agreement",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add context about critic vs. audience rating agreement visible in the heatmap",
+    "prompt": "This heatmap shows IMDB vs. Rotten Tomatoes ratings for movies. The diagonal band of darker cells reveals the positive correlation between the two rating systems. Add annotations: (1) Draw a diagonal reference line from the lower-left to upper-right indicating the general agreement trend. (2) Label the diagonal as 'Critic-Audience agreement corridor'. (3) Add a text note in the sparse upper-left corner (low IMDB, high RT) explaining 'Few films are loved by critics but hated by audiences'. (4) Add a text note in the sparse lower-right corner (high IMDB, low RT) explaining 'Some popular films are poorly reviewed by critics'. (5) Add a summary note that overall the two systems correlate positively but with significant scatter.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(agreement|corridor|correlation)",
+            "(?i)(critic|audience)",
+            "(?i)(loved|hated|popular|poorly)",
+            "(?i)(correlat|scatter|positive)"
+        ],
+        "regions": [
+            {
+                "name": "diagonal_corridor",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.9
+                    ],
+                    "y": [
+                        0.1,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "upper_left_sparse",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "lower_right_sparse",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.95
+                    ],
+                    "y": [
+                        0.6,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

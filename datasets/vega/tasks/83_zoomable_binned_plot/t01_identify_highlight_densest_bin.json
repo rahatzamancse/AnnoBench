@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_densest_bin",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the densest bin in the binned scatter plot",
-  "prompt": "The binned scatter plot uses color intensity to show point density. The darkest blue bin appears near the center of the plot around coordinates (-0.1, 0.0). Highlight or circle this densest bin and add a label indicating it contains the highest concentration of data points.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 1, "highlight": 1},
-    "text_patterns": ["(?i)(densest|highest.*concentrat|most.*points)"],
-    "regions": [
-      {
-        "name": "densest_bin",
-        "bounds": {"x": [0.3, 0.55], "y": [0.35, 0.6]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_densest_bin",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the densest bin in the binned scatter plot",
+    "prompt": "The binned scatter plot uses color intensity to show point density. The darkest blue bin appears near the center of the plot around coordinates (-0.1, 0.0). Highlight or circle this densest bin and add a label indicating it contains the highest concentration of data points.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(densest|highest.*concentrat|most.*points)"
+        ],
+        "regions": [
+            {
+                "name": "densest_bin",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.55
+                    ],
+                    "y": [
+                        0.35,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

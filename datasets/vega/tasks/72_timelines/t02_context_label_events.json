@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_context_label_events",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add contextual annotations connecting historical events to presidencies",
-  "prompt": "The timeline already shows key events (Declaration of Independence, U.S. Constitution, Louisiana Purchase, Monroe Doctrine). Add annotations connecting these events to the relevant presidencies: the Declaration of Independence occurred while all five future presidents were alive but none yet in office; the Louisiana Purchase happened during Jefferson's presidency (his red bar); and the Monroe Doctrine was issued during Monroe's term. Draw arrows from each event to the relevant presidential term bar.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["arrow", "text"],
-    "count": {"arrow": 2, "text": 2},
-    "text_patterns": ["(?i)(jefferson|louisiana)", "(?i)(monroe.*doctrine|monroe)"],
-    "regions": [
-      {
-        "name": "louisiana_purchase_link",
-        "bounds": {"x": [0.5, 0.75], "y": [0.0, 0.65]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "monroe_doctrine_link",
-        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.85]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_context_label_events",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "connector",
+        "text",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add contextual annotations connecting historical events to presidencies",
+    "prompt": "The timeline already shows key events (Declaration of Independence, U.S. Constitution, Louisiana Purchase, Monroe Doctrine). Add annotations connecting these events to the relevant presidencies: the Declaration of Independence occurred while all five future presidents were alive but none yet in office; the Louisiana Purchase happened during Jefferson's presidency (his red bar); and the Monroe Doctrine was issued during Monroe's term. Draw arrows from each event to the relevant presidential term bar.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "arrow",
+            "text"
+        ],
+        "count": {
+            "arrow": 2,
+            "text": 2
+        },
+        "text_patterns": [
+            "(?i)(jefferson|louisiana)",
+            "(?i)(monroe.*doctrine|monroe)"
+        ],
+        "regions": [
+            {
+                "name": "louisiana_purchase_link",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.75
+                    ],
+                    "y": [
+                        0.0,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "monroe_doctrine_link",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 30
 }

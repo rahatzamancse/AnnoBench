@@ -1,26 +1,60 @@
 {
-  "task_id": "t02_reference_averages",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add reference lines for average HP and MPG within the visible range",
-  "prompt": "In this zoomed scatterplot of classic car data (75-150 HP, 20-40 MPG), add two reference lines: a vertical reference line at approximately 95 HP (the approximate mean horsepower in this view) and a horizontal reference line at approximately 27 MPG (the approximate mean fuel economy in this view). Label each line. Also add text annotations in the four quadrants created by the reference lines: 'Low HP, High MPG' (top-left), 'High HP, High MPG' (top-right), 'Low HP, Low MPG' (bottom-left), 'High HP, Low MPG' (bottom-right).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 4, "reference_line": 2},
-    "text_patterns": ["[Ll]ow.*HP.*[Hh]igh.*MPG", "[Hh]igh.*HP.*[Ll]ow.*MPG", "[Mm]ean|[Aa]vg|[Aa]verage"],
-    "regions": [
-      {
-        "name": "top_left_quadrant",
-        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.45]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "bottom_right_quadrant",
-        "bounds": {"x": [0.45, 1.0], "y": [0.55, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_reference_averages",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add reference lines for average HP and MPG within the visible range",
+    "prompt": "In this zoomed scatterplot of classic car data (75-150 HP, 20-40 MPG), add two reference lines: a vertical reference line at approximately 95 HP (the approximate mean horsepower in this view) and a horizontal reference line at approximately 27 MPG (the approximate mean fuel economy in this view). Label each line. Also add text annotations in the four quadrants created by the reference lines: 'Low HP, High MPG' (top-left), 'High HP, High MPG' (top-right), 'Low HP, Low MPG' (bottom-left), 'High HP, Low MPG' (bottom-right).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 2
+        },
+        "text_patterns": [
+            "[Ll]ow.*HP.*[Hh]igh.*MPG",
+            "[Hh]igh.*HP.*[Ll]ow.*MPG",
+            "[Mm]ean|[Aa]vg|[Aa]verage"
+        ],
+        "regions": [
+            {
+                "name": "top_left_quadrant",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.35
+                    ],
+                    "y": [
+                        0.0,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "bottom_right_quadrant",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        1.0
+                    ],
+                    "y": [
+                        0.55,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

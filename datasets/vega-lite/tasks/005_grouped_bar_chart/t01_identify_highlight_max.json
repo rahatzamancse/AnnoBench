@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_max",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the tallest bar in the grouped bar chart",
-  "prompt": "This grouped bar chart shows three groups (x, y, z) across three categories (A, B, C). Identify the single tallest bar in the entire chart and highlight it with an arrow and a text label showing its category, group, and value.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["arrow", "text"],
-    "count": {"arrow": 1, "text": 1},
-    "text_patterns": ["B|z|1\\.1|[Hh]ighest|[Mm]ax"],
-    "regions": [
-      {
-        "name": "tallest_bar_bz",
-        "bounds": {"x": [0.45, 0.65], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_highlight_max",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "connector",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the tallest bar in the grouped bar chart",
+    "prompt": "This grouped bar chart shows three groups (x, y, z) across three categories (A, B, C). Identify the single tallest bar in the entire chart and highlight it with an arrow and a text label showing its category, group, and value.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "arrow",
+            "text"
+        ],
+        "count": {
+            "arrow": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "B|z|1\\.1|[Hh]ighest|[Mm]ax"
+        ],
+        "regions": [
+            {
+                "name": "tallest_bar_bz",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

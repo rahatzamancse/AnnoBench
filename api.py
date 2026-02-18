@@ -91,7 +91,7 @@ class ChartInfoResponse(BaseModel):
 class TaskInfoResponse(BaseModel):
     task_id: str
     task_type: str
-    difficulty: str
+    tags: List[str] = []
     description: str
     prompt: str
     evaluation_method: str
@@ -315,7 +315,7 @@ async def get_chart_tasks(dataset_id: str, chart_id: str):
         TaskInfoResponse(
             task_id=t.task_id,
             task_type=t.task_type,
-            difficulty=t.difficulty,
+            tags=t.tags,
             description=t.description,
             prompt=t.prompt,
             evaluation_method=t.evaluation_method,
@@ -338,7 +338,7 @@ async def get_all_tasks(dataset_id: str):
             "chart_id": chart_id,
             "task_id": task.task_id,
             "task_type": task.task_type,
-            "difficulty": task.difficulty,
+            "tags": task.tags,
             "description": task.description,
             "prompt": task.prompt,
             "evaluation_method": task.evaluation_method,

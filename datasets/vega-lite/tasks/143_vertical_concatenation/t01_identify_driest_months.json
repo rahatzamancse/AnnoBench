@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_driest_months",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the driest summer months in Seattle's precipitation chart",
-  "prompt": "In the top bar chart showing Seattle's mean precipitation by month, annotate the driest months (July and August). Add a text label near each bar indicating it is part of Seattle's characteristically dry summer season. Draw an arrow from the label to each bar. Seattle is famous for its rainy reputation, yet summers are remarkably dry — highlight this contrast.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["(?i)dr(y|iest)", "(?i)(jul|aug|summer)"],
-    "regions": [
-      {
-        "name": "july_bar",
-        "bounds": {"x": [0.35, 0.50], "y": [0.0, 0.45]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "august_bar",
-        "bounds": {"x": [0.42, 0.58], "y": [0.0, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_driest_months",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the driest summer months in Seattle's precipitation chart",
+    "prompt": "In the top bar chart showing Seattle's mean precipitation by month, annotate the driest months (July and August). Add a text label near each bar indicating it is part of Seattle's characteristically dry summer season. Draw an arrow from the label to each bar. Seattle is famous for its rainy reputation, yet summers are remarkably dry — highlight this contrast.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)dr(y|iest)",
+            "(?i)(jul|aug|summer)"
+        ],
+        "regions": [
+            {
+                "name": "july_bar",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "august_bar",
+                "bounds": {
+                    "x": [
+                        0.42,
+                        0.58
+                    ],
+                    "y": [
+                        0.0,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

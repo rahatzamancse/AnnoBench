@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_identify_peaks_troughs",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Label the major peaks and troughs in the S&P 500 price",
-  "prompt": "This S&P 500 chart shows the index price from 2000 to 2010. Add text annotations with arrows pointing to the three key price levels: (1) the initial peak around early 2000 at ~$1,500, (2) the lowest trough around 2002-2003 at ~$800, and (3) the 2007 peak at ~$1,550 before the financial crisis. These represent the major turning points that shaped a generation of investor sentiment.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["2000.*peak|1.?500|[Ii]nitial.*peak", "[Tt]rough|[Ll]ow|800|[Bb]ottom", "2007.*peak|1.?550|[Pp]re.crisis"],
-    "regions": [
-      {
-        "name": "2000_peak",
-        "bounds": {"x": [0.0, 0.15], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "2003_trough",
-        "bounds": {"x": [0.2, 0.35], "y": [0.35, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "2007_peak",
-        "bounds": {"x": [0.6, 0.75], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t02_identify_peaks_troughs",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the major peaks and troughs in the S&P 500 price",
+    "prompt": "This S&P 500 chart shows the index price from 2000 to 2010. Add text annotations with arrows pointing to the three key price levels: (1) the initial peak around early 2000 at ~$1,500, (2) the lowest trough around 2002-2003 at ~$800, and (3) the 2007 peak at ~$1,550 before the financial crisis. These represent the major turning points that shaped a generation of investor sentiment.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "2000.*peak|1.?500|[Ii]nitial.*peak",
+            "[Tt]rough|[Ll]ow|800|[Bb]ottom",
+            "2007.*peak|1.?550|[Pp]re.crisis"
+        ],
+        "regions": [
+            {
+                "name": "2000_peak",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "2003_trough",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.35
+                    ],
+                    "y": [
+                        0.35,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "2007_peak",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.75
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

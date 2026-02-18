@@ -1,26 +1,60 @@
 {
-  "task_id": "t02_compare_gender_longevity",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the gender gap in longevity visible in older age groups",
-  "prompt": "The US 2000 Census population pyramid reveals the well-documented gender gap in life expectancy. Add annotations: (1) Add an enclosure around the 75+ age groups in the Female panel, noting that female population significantly exceeds male population at these ages (e.g., ~2M females at age 80 vs ~1.2M males), (2) Add a text label in the Male panel near age 85-90 noting the steep dropoff — male population at 90 is nearly zero while females still have ~300K, and (3) Add a text note explaining this reflects the ~5-year female life expectancy advantage observed throughout the 20th century in developed nations.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 3, "enclosure": 1},
-    "text_patterns": ["[Ff]emale|75\\+|[Ee]xceed", "[Mm]ale|[Dd]ropoff|85|90", "[Ll]ife\\s*[Ee]xpectancy|[Gg]ender\\s*[Gg]ap|5.year"],
-    "regions": [
-      {
-        "name": "female_elderly",
-        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.45]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "male_elderly",
-        "bounds": {"x": [0.7, 1.0], "y": [0.5, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_compare_gender_longevity",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the gender gap in longevity visible in older age groups",
+    "prompt": "The US 2000 Census population pyramid reveals the well-documented gender gap in life expectancy. Add annotations: (1) Add an enclosure around the 75+ age groups in the Female panel, noting that female population significantly exceeds male population at these ages (e.g., ~2M females at age 80 vs ~1.2M males), (2) Add a text label in the Male panel near age 85-90 noting the steep dropoff — male population at 90 is nearly zero while females still have ~300K, and (3) Add a text note explaining this reflects the ~5-year female life expectancy advantage observed throughout the 20th century in developed nations.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "[Ff]emale|75\\+|[Ee]xceed",
+            "[Mm]ale|[Dd]ropoff|85|90",
+            "[Ll]ife\\s*[Ee]xpectancy|[Gg]ender\\s*[Gg]ap|5.year"
+        ],
+        "regions": [
+            {
+                "name": "female_elderly",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "male_elderly",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.5,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

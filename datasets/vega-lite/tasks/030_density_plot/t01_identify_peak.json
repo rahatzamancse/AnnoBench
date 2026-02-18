@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the peak density in the IMDB rating distribution",
-  "prompt": "This density plot shows the distribution of IMDB movie ratings. Annotate the peak of the curve (around rating 6.5–7.0, where density reaches roughly 0.3) with a text label 'Peak density at ~6.8' and an arrow pointing to the apex of the curve.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(peak|mode|maximum)", "(?i)(6\\.[5-9]|7\\.0|0\\.3)"],
-    "regions": [
-      {
-        "name": "peak_area",
-        "bounds": {"x": [0.55, 0.8], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the peak density in the IMDB rating distribution",
+    "prompt": "This density plot shows the distribution of IMDB movie ratings. Annotate the peak of the curve (around rating 6.5–7.0, where density reaches roughly 0.3) with a text label 'Peak density at ~6.8' and an arrow pointing to the apex of the curve.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(peak|mode|maximum)",
+            "(?i)(6\\.[5-9]|7\\.0|0\\.3)"
+        ],
+        "regions": [
+            {
+                "name": "peak_area",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.8
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

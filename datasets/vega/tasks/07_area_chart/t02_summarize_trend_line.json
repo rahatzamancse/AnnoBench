@@ -1,21 +1,44 @@
 {
-  "task_id": "t02_summarize_trend_line",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a trend line showing the overall declining tendency",
-  "prompt": "The area chart shows a cyclical pattern with peaks and valleys, but the overall trend appears to decline from left to right. Add a downward-sloping trend line across the chart to illustrate this decline, and label it 'Declining trend'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["[Dd]eclin|[Tt]rend"],
-    "regions": [
-      {
-        "name": "trend_line_area",
-        "bounds": {"x": [0.0, 1.0], "y": [0.3, 0.7]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_summarize_trend_line",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a trend line showing the overall declining tendency",
+    "prompt": "The area chart shows a cyclical pattern with peaks and valleys, but the overall trend appears to decline from left to right. Add a downward-sloping trend line across the chart to illustrate this decline, and label it 'Declining trend'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Dd]eclin|[Tt]rend"
+        ],
+        "regions": [
+            {
+                "name": "trend_line_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.3,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 25
 }

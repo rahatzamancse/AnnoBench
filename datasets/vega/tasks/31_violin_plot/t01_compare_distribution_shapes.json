@@ -1,31 +1,74 @@
 {
-  "task_id": "t01_compare_distribution_shapes",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the distribution shapes of the three penguin species",
-  "prompt": "Annotate the widest part of each violin to indicate the mode of each species' body mass distribution. Note that Adelie (blue) shows a unimodal shape centered around 3,500g, Chinstrap (orange) is similarly shaped around 3,700g, and Gentoo (red/pink) has a wider spread centered around 5,000g.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["[Aa]delie|3[,.]?500", "[Cc]hinstrap|3[,.]?700", "[Gg]entoo|5[,.]?000"],
-    "regions": [
-      {
-        "name": "adelie_violin",
-        "bounds": {"x": [0.1, 0.5], "y": [0.0, 0.33]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "chinstrap_violin",
-        "bounds": {"x": [0.1, 0.55], "y": [0.33, 0.66]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "gentoo_violin",
-        "bounds": {"x": [0.35, 0.95], "y": [0.66, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_compare_distribution_shapes",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the distribution shapes of the three penguin species",
+    "prompt": "Annotate the widest part of each violin to indicate the mode of each species' body mass distribution. Note that Adelie (blue) shows a unimodal shape centered around 3,500g, Chinstrap (orange) is similarly shaped around 3,700g, and Gentoo (red/pink) has a wider spread centered around 5,000g.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "[Aa]delie|3[,.]?500",
+            "[Cc]hinstrap|3[,.]?700",
+            "[Gg]entoo|5[,.]?000"
+        ],
+        "regions": [
+            {
+                "name": "adelie_violin",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        0.33
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "chinstrap_violin",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.55
+                    ],
+                    "y": [
+                        0.33,
+                        0.66
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "gentoo_violin",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.95
+                    ],
+                    "y": [
+                        0.66,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

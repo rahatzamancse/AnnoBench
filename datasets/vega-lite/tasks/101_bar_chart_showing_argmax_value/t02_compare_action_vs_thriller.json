@@ -1,26 +1,63 @@
 {
-  "task_id": "t02_compare_action_vs_thriller",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the two highest-budget genres: Action and Thriller/Suspense",
-  "prompt": "Add annotations comparing the production budgets for Action and Thriller/Suspense, the two genres with the highest budgets for their top US-grossing films. Highlight both bars, add text labels with approximate budget values, and add a reference line at the $100M mark. In Hollywood, these two genres dominate big-budget filmmaking, with Action and Thriller/Suspense films routinely receiving the largest studio investments for tentpole releases.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "reference_line"],
-    "count": {"text": 2, "highlight": 2, "reference_line": 1},
-    "text_patterns": ["[Aa]ction", "[Tt]hriller|[Ss]uspense", "\\$?100"],
-    "regions": [
-      {
-        "name": "action_bar",
-        "bounds": {"x": [0.15, 1.0], "y": [0.08, 0.18]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "thriller_bar",
-        "bounds": {"x": [0.15, 0.95], "y": [0.78, 0.88]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_action_vs_thriller",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "indicator",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the two highest-budget genres: Action and Thriller/Suspense",
+    "prompt": "Add annotations comparing the production budgets for Action and Thriller/Suspense, the two genres with the highest budgets for their top US-grossing films. Highlight both bars, add text labels with approximate budget values, and add a reference line at the $100M mark. In Hollywood, these two genres dominate big-budget filmmaking, with Action and Thriller/Suspense films routinely receiving the largest studio investments for tentpole releases.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "highlight": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Aa]ction",
+            "[Tt]hriller|[Ss]uspense",
+            "\\$?100"
+        ],
+        "regions": [
+            {
+                "name": "action_bar",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        1.0
+                    ],
+                    "y": [
+                        0.08,
+                        0.18
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "thriller_bar",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.95
+                    ],
+                    "y": [
+                        0.78,
+                        0.88
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

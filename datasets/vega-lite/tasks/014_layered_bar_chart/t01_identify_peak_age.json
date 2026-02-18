@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_peak_age",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the peak population age group",
-  "prompt": "This layered bar chart shows overlapping male and female population bars by age group in the US in 2000. Identify the age group with the highest combined population (age 35) and add a text label showing the approximate total and an arrow pointing to the top of the bars. The age 35–39 cohort in 2000 represents the tail end of the Baby Boom echo — the children of post-WWII Baby Boomers entering their peak earning years.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["35", "11.*[Mm]illion|11,?\\d{3}|peak"],
-    "regions": [
-      {
-        "name": "peak_bar",
-        "bounds": {"x": [0.3, 0.45], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_peak_age",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the peak population age group",
+    "prompt": "This layered bar chart shows overlapping male and female population bars by age group in the US in 2000. Identify the age group with the highest combined population (age 35) and add a text label showing the approximate total and an arrow pointing to the top of the bars. The age 35–39 cohort in 2000 represents the tail end of the Baby Boom echo — the children of post-WWII Baby Boomers entering their peak earning years.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "35",
+            "11.*[Mm]illion|11,?\\d{3}|peak"
+        ],
+        "regions": [
+            {
+                "name": "peak_bar",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.45
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

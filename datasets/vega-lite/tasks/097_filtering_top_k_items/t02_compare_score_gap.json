@@ -1,26 +1,60 @@
 {
-  "task_id": "t02_compare_score_gap",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the score gap between the top and bottom students in the top 5",
-  "prompt": "Annotate the chart to compare the top-ranked student (A, score 100) with the lowest in the top 5 (T, score 78). Add text labels showing both scores, draw a reference line at the mean score of the top 5 students, and add a text note indicating the 22-point gap between the highest and lowest ranked students.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 3, "reference_line": 1},
-    "text_patterns": ["100", "78", "[Gg]ap|[Dd]ifference|22"],
-    "regions": [
-      {
-        "name": "top_bar_area",
-        "bounds": {"x": [0.1, 1.0], "y": [0.0, 0.25]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "bottom_bar_area",
-        "bounds": {"x": [0.1, 0.9], "y": [0.75, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_score_gap",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the score gap between the top and bottom students in the top 5",
+    "prompt": "Annotate the chart to compare the top-ranked student (A, score 100) with the lowest in the top 5 (T, score 78). Add text labels showing both scores, draw a reference line at the mean score of the top 5 students, and add a text note indicating the 22-point gap between the highest and lowest ranked students.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "100",
+            "78",
+            "[Gg]ap|[Dd]ifference|22"
+        ],
+        "regions": [
+            {
+                "name": "top_bar_area",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "bottom_bar_area",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.9
+                    ],
+                    "y": [
+                        0.75,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

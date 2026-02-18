@@ -1,31 +1,77 @@
 {
-  "task_id": "t02_reference_seasonal",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the mean line and highlight the dry summer vs wet winter seasonal pattern",
-  "prompt": "Seattle's climate follows a classic Pacific Northwest pattern with wet winters and dry summers driven by the seasonal shift of the Pacific High pressure system. On this precipitation chart, add a text label on the red mean line indicating the overall average precipitation value. Then add two shaded highlight regions: one over the dry months (June–August) labeled 'Dry Season' and one over the wet months (October–December) labeled 'Wet Season'. This contrast explains why Seattle feels rainy despite moderate annual totals.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "highlight"],
-    "count": {"text": 3, "reference_line": 1, "highlight": 2},
-    "text_patterns": ["[Mm]ean|[Aa]verage|3\\.0", "[Dd]ry\\s*[Ss]eason", "[Ww]et\\s*[Ss]eason"],
-    "regions": [
-      {
-        "name": "mean_line_label",
-        "bounds": {"x": [0.0, 0.5], "y": [0.35, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "dry_season_region",
-        "bounds": {"x": [0.4, 0.7], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "wet_season_region",
-        "bounds": {"x": [0.75, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_reference_seasonal",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "highlight",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate the mean line and highlight the dry summer vs wet winter seasonal pattern",
+    "prompt": "Seattle's climate follows a classic Pacific Northwest pattern with wet winters and dry summers driven by the seasonal shift of the Pacific High pressure system. On this precipitation chart, add a text label on the red mean line indicating the overall average precipitation value. Then add two shaded highlight regions: one over the dry months (June–August) labeled 'Dry Season' and one over the wet months (October–December) labeled 'Wet Season'. This contrast explains why Seattle feels rainy despite moderate annual totals.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "highlight"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 1,
+            "highlight": 2
+        },
+        "text_patterns": [
+            "[Mm]ean|[Aa]verage|3\\.0",
+            "[Dd]ry\\s*[Ss]eason",
+            "[Ww]et\\s*[Ss]eason"
+        ],
+        "regions": [
+            {
+                "name": "mean_line_label",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.35,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "dry_season_region",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.7
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "wet_season_region",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

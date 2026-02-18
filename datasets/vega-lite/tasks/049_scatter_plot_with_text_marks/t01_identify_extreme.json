@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_extreme",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the most fuel-efficient and most powerful cars",
-  "prompt": "This scatter plot uses text marks to show the relationship between Horsepower and Miles per Gallon for cars from Europe (E), Japan (J), and USA (U). The automotive industry has long grappled with the trade-off between power and fuel economy. Annotate the chart by: (1) Adding a text label near the top-left area pointing out the most fuel-efficient car (highest MPG, around 46 MPG at ~50 HP), and (2) Adding a text label near the bottom-right area highlighting the most powerful car (around 230 HP). Use arrows pointing from each label to the respective data point.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["(?i)(fuel.?efficient|highest.*mpg|most.*efficient)", "(?i)(most.*powerful|highest.*horsepower|max.*hp)"],
-    "regions": [
-      {
-        "name": "high_mpg_region",
-        "bounds": {"x": [0.05, 0.35], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "high_hp_region",
-        "bounds": {"x": [0.8, 1.0], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_extreme",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the most fuel-efficient and most powerful cars",
+    "prompt": "This scatter plot uses text marks to show the relationship between Horsepower and Miles per Gallon for cars from Europe (E), Japan (J), and USA (U). The automotive industry has long grappled with the trade-off between power and fuel economy. Annotate the chart by: (1) Adding a text label near the top-left area pointing out the most fuel-efficient car (highest MPG, around 46 MPG at ~50 HP), and (2) Adding a text label near the bottom-right area highlighting the most powerful car (around 230 HP). Use arrows pointing from each label to the respective data point.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)(fuel.?efficient|highest.*mpg|most.*efficient)",
+            "(?i)(most.*powerful|highest.*horsepower|max.*hp)"
+        ],
+        "regions": [
+            {
+                "name": "high_mpg_region",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.35
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "high_hp_region",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

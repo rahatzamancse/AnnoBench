@@ -1,26 +1,61 @@
 {
-  "task_id": "t02_reference_shifts",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add reference lines separating morning, afternoon, and evening flight blocks",
-  "prompt": "This histogram displays flight departure times over 24 hours. Add vertical reference lines at 6:00, 12:00, and 18:00 to divide the day into four operational blocks. Label each block: 'Night (0-6)' with very few flights, 'Morning (6-12)' with heavy departures, 'Afternoon (12-18)' with sustained activity, and 'Evening (18-24)' showing gradual decline. Add a horizontal reference line at approximately 300 flights to indicate the high-traffic threshold.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 4, "reference_line": 4},
-    "text_patterns": ["[Nn]ight|0.*6", "[Mm]orning|6.*12", "[Aa]fternoon|12.*18", "[Ee]vening|18.*24"],
-    "regions": [
-      {
-        "name": "morning_block",
-        "bounds": {"x": [0.2, 0.5], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "afternoon_block",
-        "bounds": {"x": [0.5, 0.75], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_shifts",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "8-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add reference lines separating morning, afternoon, and evening flight blocks",
+    "prompt": "This histogram displays flight departure times over 24 hours. Add vertical reference lines at 6:00, 12:00, and 18:00 to divide the day into four operational blocks. Label each block: 'Night (0-6)' with very few flights, 'Morning (6-12)' with heavy departures, 'Afternoon (12-18)' with sustained activity, and 'Evening (18-24)' showing gradual decline. Add a horizontal reference line at approximately 300 flights to indicate the high-traffic threshold.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 4
+        },
+        "text_patterns": [
+            "[Nn]ight|0.*6",
+            "[Mm]orning|6.*12",
+            "[Aa]fternoon|12.*18",
+            "[Ee]vening|18.*24"
+        ],
+        "regions": [
+            {
+                "name": "morning_block",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "afternoon_block",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.75
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

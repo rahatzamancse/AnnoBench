@@ -1,26 +1,61 @@
 {
-  "task_id": "t01_identify_best",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the highest-performing cell and setting in the trellis grid",
-  "prompt": "This compact trellis grid compares performance metrics across Factor A (a1-a3) and Factor B (b1-b3) for three settings (x, y, z). Add a text label with an arrow pointing to the cell (a3, b3) setting x, which achieves the highest value at 99%. Also add a highlight or enclosure around the entire a2 row, which shows consistently high performance across all Factor B levels and settings, suggesting a2 is the most robust configuration.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "highlight"],
-    "count": {"text": 1, "arrow": 1, "highlight": 1},
-    "text_patterns": ["a3.*b3|99%|[Hh]ighest"],
-    "regions": [
-      {
-        "name": "a3_b3_cell",
-        "bounds": {"x": [0.66, 1.0], "y": [0.66, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "a2_row_highlight",
-        "bounds": {"x": [0.0, 1.0], "y": [0.33, 0.66]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_best",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "highlight",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the highest-performing cell and setting in the trellis grid",
+    "prompt": "This compact trellis grid compares performance metrics across Factor A (a1-a3) and Factor B (b1-b3) for three settings (x, y, z). Add a text label with an arrow pointing to the cell (a3, b3) setting x, which achieves the highest value at 99%. Also add a highlight or enclosure around the entire a2 row, which shows consistently high performance across all Factor B levels and settings, suggesting a2 is the most robust configuration.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "a3.*b3|99%|[Hh]ighest"
+        ],
+        "regions": [
+            {
+                "name": "a3_b3_cell",
+                "bounds": {
+                    "x": [
+                        0.66,
+                        1.0
+                    ],
+                    "y": [
+                        0.66,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "a2_row_highlight",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.33,
+                        0.66
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_record",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the day with the widest record temperature range",
-  "prompt": "This weekly weather chart shows record ranges (light gray), normal ranges (dark gray), and actual temperatures (black) for each day. Find the day where the light gray record range bar is tallest (widest temperature spread) and add a label indicating it has the most extreme historical temperature variability.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 1, "highlight": 1},
-    "text_patterns": ["(?i)(record|widest|extreme|variab)"],
-    "regions": [
-      {
-        "name": "widest_record_day",
-        "bounds": {"x": [0.0, 1.0], "y": [0.1, 0.9]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_record",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the day with the widest record temperature range",
+    "prompt": "This weekly weather chart shows record ranges (light gray), normal ranges (dark gray), and actual temperatures (black) for each day. Find the day where the light gray record range bar is tallest (widest temperature spread) and add a label indicating it has the most extreme historical temperature variability.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(record|widest|extreme|variab)"
+        ],
+        "regions": [
+            {
+                "name": "widest_record_day",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.1,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 15
 }

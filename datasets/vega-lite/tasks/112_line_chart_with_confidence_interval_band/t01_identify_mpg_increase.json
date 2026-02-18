@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_mpg_increase",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the overall upward trend in fuel efficiency",
-  "prompt": "Add an annotation highlighting the upward trend in average miles per gallon from 1970 to 1982. Place a text label near the end of the trend line noting 'MPG nearly doubled' and draw an arrow along the direction of the trend. The dramatic improvement in fuel efficiency during this period was driven by the 1973 oil crisis and subsequent CAFE standards, which forced automakers to prioritize fuel economy over horsepower.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["[Dd]oubled|[Ii]ncreas|MPG|[Ff]uel\\s*[Ee]fficiency"],
-    "regions": [
-      {
-        "name": "trend_endpoint",
-        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_mpg_increase",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the overall upward trend in fuel efficiency",
+    "prompt": "Add an annotation highlighting the upward trend in average miles per gallon from 1970 to 1982. Place a text label near the end of the trend line noting 'MPG nearly doubled' and draw an arrow along the direction of the trend. The dramatic improvement in fuel efficiency during this period was driven by the 1973 oil crisis and subsequent CAFE standards, which forced automakers to prioritize fuel economy over horsepower.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Dd]oubled|[Ii]ncreas|MPG|[Ff]uel\\s*[Ee]fficiency"
+        ],
+        "regions": [
+            {
+                "name": "trend_endpoint",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

@@ -1,26 +1,60 @@
 {
-  "task_id": "t03_context_pacific_northwest_climate",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add context about Seattle's Pacific Northwest maritime climate pattern",
-  "prompt": "Add contextual annotations to this Seattle temperature heatmap explaining the Pacific Northwest maritime climate: (1) Note the relatively mild winters (rarely below 2°C even at 5AM in January) with an arrow pointing to the bottom-left corner, (2) Note the moderate summers (peaking around 26°C) with an arrow to the bright center, and (3) Add a text note explaining that Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities. Place this note at the top or bottom of the chart.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 2},
-    "text_patterns": ["mild.*winter|rarely.*below|2.*°?C", "moderate.*summer|26.*°?C|peak", "Pacific|maritime|ocean|narrow.*range"],
-    "regions": [
-      {
-        "name": "winter_corner",
-        "bounds": {"x": [0.0, 0.15], "y": [0.8, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "summer_center",
-        "bounds": {"x": [0.45, 0.65], "y": [0.25, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t03_context_pacific_northwest_climate",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add context about Seattle's Pacific Northwest maritime climate pattern",
+    "prompt": "Add contextual annotations to this Seattle temperature heatmap explaining the Pacific Northwest maritime climate: (1) Note the relatively mild winters (rarely below 2°C even at 5AM in January) with an arrow pointing to the bottom-left corner, (2) Note the moderate summers (peaking around 26°C) with an arrow to the bright center, and (3) Add a text note explaining that Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities. Place this note at the top or bottom of the chart.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "mild.*winter|rarely.*below|2.*°?C",
+            "moderate.*summer|26.*°?C|peak",
+            "Pacific|maritime|ocean|narrow.*range"
+        ],
+        "regions": [
+            {
+                "name": "winter_corner",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.8,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "summer_center",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.65
+                    ],
+                    "y": [
+                        0.25,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 40
 }

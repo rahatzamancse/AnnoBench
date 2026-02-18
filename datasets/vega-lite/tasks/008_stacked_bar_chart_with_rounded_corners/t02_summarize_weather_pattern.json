@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_summarize_weather_pattern",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Summarize the annual weather pattern with trend annotations",
-  "prompt": "This stacked bar chart shows Seattle weather by month. Add a reference line at the overall average count of records per month. Then add text annotations at three key transition points: the shift to sunnier weather around April–May, peak summer dryness in July–August, and the return of rainy weather in October. This seasonal cycle reflects the Pacific Northwest's interaction between the Pacific High pressure system (summer) and the Aleutian Low (winter).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 3, "reference_line": 1},
-    "text_patterns": ["[Ss]pring|[Aa]pr|transition", "[Ss]ummer|peak|dry", "[Ff]all|[Oo]ct|[Rr]ain|return"],
-    "regions": [
-      {
-        "name": "spring_transition",
-        "bounds": {"x": [0.25, 0.4], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "summer_peak",
-        "bounds": {"x": [0.5, 0.65], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "fall_return",
-        "bounds": {"x": [0.7, 0.85], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_summarize_weather_pattern",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Summarize the annual weather pattern with trend annotations",
+    "prompt": "This stacked bar chart shows Seattle weather by month. Add a reference line at the overall average count of records per month. Then add text annotations at three key transition points: the shift to sunnier weather around April–May, peak summer dryness in July–August, and the return of rainy weather in October. This seasonal cycle reflects the Pacific Northwest's interaction between the Pacific High pressure system (summer) and the Aleutian Low (winter).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Ss]pring|[Aa]pr|transition",
+            "[Ss]ummer|peak|dry",
+            "[Ff]all|[Oo]ct|[Rr]ain|return"
+        ],
+        "regions": [
+            {
+                "name": "spring_transition",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.4
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "summer_peak",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "fall_return",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

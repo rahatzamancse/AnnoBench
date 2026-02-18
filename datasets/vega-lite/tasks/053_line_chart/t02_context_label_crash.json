@@ -1,31 +1,78 @@
 {
-  "task_id": "t02_context_label_crash",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add contextual annotations for the 2008 financial crisis showing the crash and recovery on Google's stock chart",
-  "prompt": "This line chart shows Google's stock price from 2004 to 2010. Add the following annotations: (1) Add an arrow pointing to the peak price around late 2007 with a label showing the approximate peak value (around $700). (2) Add a shaded region or bracket over the 2008 crash period (roughly mid-2007 to early 2009) with a label like '2008 Financial Crisis'. (3) Add a text annotation near the lowest point of the crash (around early 2009, ~$280) saying something like 'Trough: ~$280'. (4) Add an arrow or text near the recovery in 2009-2010 indicating 'Recovery'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["arrow", "text", "highlight"],
-    "count": {"arrow": 2, "text": 4, "highlight": 1},
-    "text_patterns": ["7[0-2][0-9]|[Pp]eak", "[Cc]risis|[Cc]rash|[Dd]ownturn", "[Tt]rough|[Ll]ow|2[78][0-9]", "[Rr]ecover"],
-    "regions": [
-      {
-        "name": "peak_area",
-        "bounds": {"x": [0.45, 0.65], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "trough_area",
-        "bounds": {"x": [0.65, 0.85], "y": [0.55, 0.75]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "recovery_area",
-        "bounds": {"x": [0.8, 1.0], "y": [0.15, 0.4]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 50
+    "task_id": "t02_context_label_crash",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "connector",
+        "text",
+        "highlight",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add contextual annotations for the 2008 financial crisis showing the crash and recovery on Google's stock chart",
+    "prompt": "This line chart shows Google's stock price from 2004 to 2010. Add the following annotations: (1) Add an arrow pointing to the peak price around late 2007 with a label showing the approximate peak value (around $700). (2) Add a shaded region or bracket over the 2008 crash period (roughly mid-2007 to early 2009) with a label like '2008 Financial Crisis'. (3) Add a text annotation near the lowest point of the crash (around early 2009, ~$280) saying something like 'Trough: ~$280'. (4) Add an arrow or text near the recovery in 2009-2010 indicating 'Recovery'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "arrow",
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "arrow": 2,
+            "text": 4,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "7[0-2][0-9]|[Pp]eak",
+            "[Cc]risis|[Cc]rash|[Dd]ownturn",
+            "[Tt]rough|[Ll]ow|2[78][0-9]",
+            "[Rr]ecover"
+        ],
+        "regions": [
+            {
+                "name": "peak_area",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "trough_area",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.85
+                    ],
+                    "y": [
+                        0.55,
+                        0.75
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "recovery_area",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.15,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 50
 }

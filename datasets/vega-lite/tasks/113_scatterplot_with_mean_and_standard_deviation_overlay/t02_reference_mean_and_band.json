@@ -1,31 +1,78 @@
 {
-  "task_id": "t02_reference_mean_and_band",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the mean line and standard deviation band with explanatory labels",
-  "prompt": "Add annotations to explain the statistical overlays on the scatterplot. Label the horizontal mean line with 'Mean MPG ~23' and add text labels at the upper and lower edges of the standard deviation band showing '+1 SD' and '-1 SD'. Highlight a few outlier points that fall well outside the band (e.g., high-MPG fuel-efficient cars above 40 MPG or gas-guzzlers below 10 MPG) and add text noting these as 'Fuel-efficient outliers' and 'Gas guzzlers'. In the classic cars dataset, these extremes represent economy cars like the Honda Civic versus muscle cars like the Pontiac GTO.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "highlight"],
-    "count": {"text": 4, "arrow": 2, "highlight": 2},
-    "text_patterns": ["[Mm]ean|~?23", "\\+1\\s*SD|[Uu]pper", "-1\\s*SD|[Ll]ower", "[Oo]utlier|[Gg]uzzler|[Ff]uel.*efficient"],
-    "regions": [
-      {
-        "name": "mean_line_area",
-        "bounds": {"x": [0.0, 1.0], "y": [0.4, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "high_mpg_outliers",
-        "bounds": {"x": [0.05, 0.35], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "low_mpg_outliers",
-        "bounds": {"x": [0.5, 1.0], "y": [0.75, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_reference_mean_and_band",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "highlight",
+        "8-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate the mean line and standard deviation band with explanatory labels",
+    "prompt": "Add annotations to explain the statistical overlays on the scatterplot. Label the horizontal mean line with 'Mean MPG ~23' and add text labels at the upper and lower edges of the standard deviation band showing '+1 SD' and '-1 SD'. Highlight a few outlier points that fall well outside the band (e.g., high-MPG fuel-efficient cars above 40 MPG or gas-guzzlers below 10 MPG) and add text noting these as 'Fuel-efficient outliers' and 'Gas guzzlers'. In the classic cars dataset, these extremes represent economy cars like the Honda Civic versus muscle cars like the Pontiac GTO.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "highlight"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 2,
+            "highlight": 2
+        },
+        "text_patterns": [
+            "[Mm]ean|~?23",
+            "\\+1\\s*SD|[Uu]pper",
+            "-1\\s*SD|[Ll]ower",
+            "[Oo]utlier|[Gg]uzzler|[Ff]uel.*efficient"
+        ],
+        "regions": [
+            {
+                "name": "mean_line_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.4,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "high_mpg_outliers",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.35
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "low_mpg_outliers",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.75,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

@@ -1,26 +1,63 @@
 {
-  "task_id": "t03_summarize_food_desert_area",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Identify and annotate the densest food corridor and any sparse areas",
-  "prompt": "Analyze the spatial density across all cuisine categories. The area around 42nd-45th St appears to be the densest food corridor with peaks across nearly every category. The area near Boat St. and beyond 55th St appears much sparser. Add a vertical highlighted band over the 42nd-45th St area labeled 'Peak food density zone', add another at the sparse edges labeled 'Sparse', and add a summary text noting the total number of cuisine categories (19) represented in this mile-long stretch.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "reference_line"],
-    "count": {"text": 3, "highlight": 2, "reference_line": 2},
-    "text_patterns": ["(?i)(peak.*density|densest|corridor)", "(?i)(sparse|few)", "(?i)(19|cuisine.*categor)"],
-    "regions": [
-      {
-        "name": "dense_corridor",
-        "bounds": {"x": [0.25, 0.5], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "sparse_edges",
-        "bounds": {"x": [0.0, 0.15], "y": [0.0, 1.0]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t03_summarize_food_desert_area",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "highlight",
+        "indicator",
+        "7-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify and annotate the densest food corridor and any sparse areas",
+    "prompt": "Analyze the spatial density across all cuisine categories. The area around 42nd-45th St appears to be the densest food corridor with peaks across nearly every category. The area near Boat St. and beyond 55th St appears much sparser. Add a vertical highlighted band over the 42nd-45th St area labeled 'Peak food density zone', add another at the sparse edges labeled 'Sparse', and add a summary text noting the total number of cuisine categories (19) represented in this mile-long stretch.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "highlight": 2,
+            "reference_line": 2
+        },
+        "text_patterns": [
+            "(?i)(peak.*density|densest|corridor)",
+            "(?i)(sparse|few)",
+            "(?i)(19|cuisine.*categor)"
+        ],
+        "regions": [
+            {
+                "name": "dense_corridor",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "sparse_edges",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 40
 }

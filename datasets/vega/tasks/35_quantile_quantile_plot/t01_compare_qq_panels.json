@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_compare_qq_panels",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the Q-Q plots for Uniform vs Normal theoretical distributions",
-  "prompt": "In the right panel (Normal Q-Q), note that the data points closely follow a straight diagonal line, suggesting the empirical data is well-approximated by a normal distribution. In the left panel (Uniform Q-Q), the S-shaped curve indicates the data deviates from a uniform distribution. Add a diagonal reference line in each panel and text explaining the fit quality.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 2, "text": 2},
-    "text_patterns": ["[Nn]ormal|[Gg]ood fit|straight", "[Uu]niform|S-shape|[Dd]eviat"],
-    "regions": [
-      {
-        "name": "uniform_panel",
-        "bounds": {"x": [0.0, 0.48], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "normal_panel",
-        "bounds": {"x": [0.52, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_compare_qq_panels",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the Q-Q plots for Uniform vs Normal theoretical distributions",
+    "prompt": "In the right panel (Normal Q-Q), note that the data points closely follow a straight diagonal line, suggesting the empirical data is well-approximated by a normal distribution. In the left panel (Uniform Q-Q), the S-shaped curve indicates the data deviates from a uniform distribution. Add a diagonal reference line in each panel and text explaining the fit quality.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 2,
+            "text": 2
+        },
+        "text_patterns": [
+            "[Nn]ormal|[Gg]ood fit|straight",
+            "[Uu]niform|S-shape|[Dd]eviat"
+        ],
+        "regions": [
+            {
+                "name": "uniform_panel",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.48
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "normal_panel",
+                "bounds": {
+                    "x": [
+                        0.52,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 30
 }

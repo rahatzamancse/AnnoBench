@@ -1,23 +1,66 @@
 {
     "task_id": "t01_annotate_inflation_drivers",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "connector",
+        "text",
+        "enclosure",
+        "10-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add arrows and explanatory callouts showing how used vehicles affected inflation",
     "prompt": "Look at this stacked bar chart showing inflation data. Add visual annotations to explain the used vehicle contribution to inflation: (1) Add upward arrows on the bars from March to June (the spring months) pointing to the yellow 'used vehicle' segment, (2) Add a callout box near April with text explaining 'Used vehicles added 0.3 percentage points to monthly inflation from March to April', (3) Add downward arrows on the August and September bars, and (4) Add a callout box near August/September explaining 'Used vehicle prices fell in Aug. and Sept., reducing inflation'. The word 'added' should be highlighted in the first callout and 'reducing' in the second. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["arrow", "text", "enclosure"],
-        "count": {"arrow": 6, "text": 2, "enclosure": 2},
-        "text_patterns": ["[Uu]sed vehicles?", "added", "0\\.3", "percentage points?", "inflation", "reducing", "fell", "Aug", "Sept"],
+        "types": [
+            "arrow",
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "arrow": 6,
+            "text": 2,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "[Uu]sed vehicles?",
+            "added",
+            "0\\.3",
+            "percentage points?",
+            "inflation",
+            "reducing",
+            "fell",
+            "Aug",
+            "Sept"
+        ],
         "regions": [
             {
                 "name": "spring_bars",
-                "bounds": {"x": [0.2, 0.65], "y": [0.2, 0.7]},
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.65
+                    ],
+                    "y": [
+                        0.2,
+                        0.7
+                    ]
+                },
                 "tolerance": 0.2
             },
             {
                 "name": "fall_bars",
-                "bounds": {"x": [0.75, 1.0], "y": [0.4, 0.8]},
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.4,
+                        0.8
+                    ]
+                },
                 "tolerance": 0.2
             }
         ]
@@ -30,11 +73,11 @@
         "min_contour_area": 80,
         "arrow_angle_threshold": 45,
         "weights": {
-            "presence": 0.30,
+            "presence": 0.3,
             "accuracy": 0.25,
             "relevance": 0.25,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

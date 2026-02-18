@@ -1,13 +1,28 @@
 {
     "task_id": "t01_annotate_gas_supply",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "highlight",
+        "4-ensemble",
+        "external-annotation"
+    ],
     "description": "Add event annotations to the Russia-Germany gas supply line chart",
     "prompt": "Look at this line chart showing Russia's gas supplies to Germany via the Nord Stream 1 pipeline, displaying daily flow of natural gas in gigawatt hours per day from January to September 2022. Add the following annotations: (1) Add a vertical dashed line at February 24, 2022 with a label 'Feb. 24' and annotation 'Russia invades Ukraine' pointing to the date when the invasion occurred (the flow was still high at this point), (2) Add a shaded region with label 'Maintenance shutdowns' around July-August 2022 highlighting the period when gas flow dropped significantly and had multiple shutdowns. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "reference_line", "highlight"],
-        "count": {"text": 2, "reference_line": 1, "highlight": 1},
+        "types": [
+            "text",
+            "reference_line",
+            "highlight"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1,
+            "highlight": 1
+        },
         "text_patterns": [
             "[Ff]eb\\.?\\s*24",
             "[Rr]ussia\\s*[Ii]nvades\\s*[Uu]kraine",
@@ -16,12 +31,30 @@
         "regions": [
             {
                 "name": "invasion_annotation",
-                "bounds": {"x": [0.15, 0.35], "y": [0.0, 0.40]},
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.35
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "maintenance_region",
-                "bounds": {"x": [0.65, 0.85], "y": [0.0, 0.50]},
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -33,11 +66,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

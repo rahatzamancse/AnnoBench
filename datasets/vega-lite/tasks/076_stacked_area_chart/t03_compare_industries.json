@@ -1,21 +1,47 @@
 {
-  "task_id": "t03_compare_industries",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Compare unemployment contributions of top industries over time",
-  "prompt": "Compare the unemployment contributions of the top three industries visible in the stacked area chart. For each of the three largest industry bands, add: (1) a text label identifying the industry positioned within or near its band, (2) arrows pointing to each industry's area. Also add a reference line at the total unemployment level of approximately 5,000 to show a pre-recession baseline, highlighting how much each industry grew above this level by 2009-2010.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "reference_line"],
-    "count": {"text": 3, "arrow": 3, "reference_line": 1},
-    "text_patterns": ["(?i)(manufactur|construct|business|government|education|leisure)"],
-    "regions": [
-      {
-        "name": "industry_labels_area",
-        "bounds": {"x": [0.3, 0.9], "y": [0.1, 0.9]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_compare_industries",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "indicator",
+        "7-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare unemployment contributions of top industries over time",
+    "prompt": "Compare the unemployment contributions of the top three industries visible in the stacked area chart. For each of the three largest industry bands, add: (1) a text label identifying the industry positioned within or near its band, (2) arrows pointing to each industry's area. Also add a reference line at the total unemployment level of approximately 5,000 to show a pre-recession baseline, highlighting how much each industry grew above this level by 2009-2010.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(manufactur|construct|business|government|education|leisure)"
+        ],
+        "regions": [
+            {
+                "name": "industry_labels_area",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.9
+                    ],
+                    "y": [
+                        0.1,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 45
 }

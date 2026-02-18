@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_divergence",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the point where GOOG diverges from other stocks",
-  "prompt": "This line chart with stroked point markers shows mean annual stock prices for five tech companies (AAPL, AMZN, GOOG, IBM, MSFT) from 2000 to 2010. Google went public in August 2004 and quickly outpaced all other tech stocks. Annotate the chart by: (1) Adding an arrow pointing to the 2004 data point where GOOG first appears and begins its sharp ascent, and (2) Adding a text label noting 'GOOG IPO era — rapid divergence from peers' near this inflection point.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(goog|google).*(ipo|diverg|separate|ascen)"],
-    "regions": [
-      {
-        "name": "goog_divergence_point",
-        "bounds": {"x": [0.3, 0.5], "y": [0.4, 0.7]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_divergence",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the point where GOOG diverges from other stocks",
+    "prompt": "This line chart with stroked point markers shows mean annual stock prices for five tech companies (AAPL, AMZN, GOOG, IBM, MSFT) from 2000 to 2010. Google went public in August 2004 and quickly outpaced all other tech stocks. Annotate the chart by: (1) Adding an arrow pointing to the 2004 data point where GOOG first appears and begins its sharp ascent, and (2) Adding a text label noting 'GOOG IPO era — rapid divergence from peers' near this inflection point.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(goog|google).*(ipo|diverg|separate|ascen)"
+        ],
+        "regions": [
+            {
+                "name": "goog_divergence_point",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.5
+                    ],
+                    "y": [
+                        0.4,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

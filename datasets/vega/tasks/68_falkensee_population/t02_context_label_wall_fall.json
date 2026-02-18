@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_context_label_wall_fall",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the Fall of the Berlin Wall and the subsequent population boom",
-  "prompt": "After the GDR period (pink shaded region ending around 1989), Falkensee's population declined to about 22,000 by 1990 and then surged dramatically as reunification allowed West Berliners to move to this suburb. Add a vertical reference line or marker at 1989 labeled 'Fall of the Berlin Wall' and annotate the steep population rise from ~22,000 (1990) to ~40,000 (2010) with a note like 'Reunification boom — suburb of Berlin attracts new residents'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "arrow"],
-    "count": {"text": 2, "reference_line": 1, "arrow": 1},
-    "text_patterns": ["(?i)(berlin.*wall|fall|1989)", "(?i)(reunification|boom|suburb)"],
-    "regions": [
-      {
-        "name": "wall_fall_line",
-        "bounds": {"x": [0.7, 0.85], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "reunification_boom",
-        "bounds": {"x": [0.75, 1.0], "y": [0.1, 0.55]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_label_wall_fall",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "connector",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the Fall of the Berlin Wall and the subsequent population boom",
+    "prompt": "After the GDR period (pink shaded region ending around 1989), Falkensee's population declined to about 22,000 by 1990 and then surged dramatically as reunification allowed West Berliners to move to this suburb. Add a vertical reference line or marker at 1989 labeled 'Fall of the Berlin Wall' and annotate the steep population rise from ~22,000 (1990) to ~40,000 (2010) with a note like 'Reunification boom — suburb of Berlin attracts new residents'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(berlin.*wall|fall|1989)",
+            "(?i)(reunification|boom|suburb)"
+        ],
+        "regions": [
+            {
+                "name": "wall_fall_line",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "reunification_boom",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.1,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

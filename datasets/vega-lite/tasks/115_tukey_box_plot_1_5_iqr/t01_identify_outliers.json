@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_outliers",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify outlier points beyond the 1.5 IQR whiskers",
-  "prompt": "Add annotations to identify the outlier points visible in the Tukey box plot. The Gentoo species shows outlier points beyond the 1.5 IQR whiskers. Draw arrows pointing to the outlier points and add a text label reading 'Outliers beyond 1.5x IQR'. These unusually light or heavy individual penguins may represent juveniles, breeding females, or measurement variations in the Palmer Archipelago field study.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["[Oo]utlier|1\\.5|IQR"],
-    "regions": [
-      {
-        "name": "outlier_points",
-        "bounds": {"x": [0.6, 0.95], "y": [0.2, 0.5]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_outliers",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify outlier points beyond the 1.5 IQR whiskers",
+    "prompt": "Add annotations to identify the outlier points visible in the Tukey box plot. The Gentoo species shows outlier points beyond the 1.5 IQR whiskers. Draw arrows pointing to the outlier points and add a text label reading 'Outliers beyond 1.5x IQR'. These unusually light or heavy individual penguins may represent juveniles, breeding females, or measurement variations in the Palmer Archipelago field study.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Oo]utlier|1\\.5|IQR"
+        ],
+        "regions": [
+            {
+                "name": "outlier_points",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.95
+                    ],
+                    "y": [
+                        0.2,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 15
 }

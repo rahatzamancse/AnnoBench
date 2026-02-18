@@ -1,31 +1,77 @@
 {
-  "task_id": "t02_context_tectonic_boundaries",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate tectonic plate boundary regions visible in the earthquake pattern",
-  "prompt": "The earthquake locations on the globe reveal tectonic plate boundaries. On the visible face of the globe, identify and label at least three distinct earthquake clusters: (1) the Mid-Atlantic Ridge visible as scattered dots in the Atlantic Ocean, (2) the Mediterranean-Himalayan belt with earthquakes across southern Europe and the Middle East, and (3) the western Americas subduction zone along the coast of South and Central America. Add text labels for each region and brief notes about the tectonic plate interaction causing the earthquakes.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "enclosure"],
-    "count": {"text": 3, "arrow": 3, "enclosure": 3},
-    "text_patterns": ["(?i)(mid.*atlantic|ridge)", "(?i)(mediterran|himalay|belt)", "(?i)(subduction|americas|coast)"],
-    "regions": [
-      {
-        "name": "mid_atlantic_ridge",
-        "bounds": {"x": [0.3, 0.55], "y": [0.55, 0.85]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "mediterranean_belt",
-        "bounds": {"x": [0.4, 0.7], "y": [0.15, 0.4]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "americas_subduction",
-        "bounds": {"x": [0.05, 0.3], "y": [0.3, 0.8]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_tectonic_boundaries",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "enclosure",
+        "9-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate tectonic plate boundary regions visible in the earthquake pattern",
+    "prompt": "The earthquake locations on the globe reveal tectonic plate boundaries. On the visible face of the globe, identify and label at least three distinct earthquake clusters: (1) the Mid-Atlantic Ridge visible as scattered dots in the Atlantic Ocean, (2) the Mediterranean-Himalayan belt with earthquakes across southern Europe and the Middle East, and (3) the western Americas subduction zone along the coast of South and Central America. Add text labels for each region and brief notes about the tectonic plate interaction causing the earthquakes.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3,
+            "enclosure": 3
+        },
+        "text_patterns": [
+            "(?i)(mid.*atlantic|ridge)",
+            "(?i)(mediterran|himalay|belt)",
+            "(?i)(subduction|americas|coast)"
+        ],
+        "regions": [
+            {
+                "name": "mid_atlantic_ridge",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.55
+                    ],
+                    "y": [
+                        0.55,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "mediterranean_belt",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.7
+                    ],
+                    "y": [
+                        0.15,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "americas_subduction",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.3
+                    ],
+                    "y": [
+                        0.3,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 45
 }

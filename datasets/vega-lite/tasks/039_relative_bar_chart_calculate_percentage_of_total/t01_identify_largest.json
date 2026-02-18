@@ -1,26 +1,60 @@
 {
-  "task_id": "t01_identify_largest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the activities that consume the most time",
-  "prompt": "This bar chart shows what percentage of the day is spent on each activity. Annotate the two longest bars — Sleeping and Work (both ~33% each) — with text labels showing their percentage values and draw arrows pointing to each bar. Add a note that together they account for about two-thirds of the day.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 2},
-    "text_patterns": ["(?i)(33|sleeping)", "(?i)(33|work)", "(?i)(two.?thirds|66|together)"],
-    "regions": [
-      {
-        "name": "sleeping_bar",
-        "bounds": {"x": [0.1, 1.0], "y": [0.25, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "work_bar",
-        "bounds": {"x": [0.1, 1.0], "y": [0.7, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_largest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the activities that consume the most time",
+    "prompt": "This bar chart shows what percentage of the day is spent on each activity. Annotate the two longest bars — Sleeping and Work (both ~33% each) — with text labels showing their percentage values and draw arrows pointing to each bar. Add a note that together they account for about two-thirds of the day.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)(33|sleeping)",
+            "(?i)(33|work)",
+            "(?i)(two.?thirds|66|together)"
+        ],
+        "regions": [
+            {
+                "name": "sleeping_bar",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        1.0
+                    ],
+                    "y": [
+                        0.25,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "work_bar",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_outlier_countries",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight countries with notably low life expectancy despite moderate fertility",
-  "prompt": "In the 1980 Gapminder scatter plot of Fertility vs Life Expectancy, some countries sit well below the main trend. Identify and highlight the point near the bottom-right with very high fertility (~7-8) and very low life expectancy (~44), which represents a Sub-Saharan African country. Add a label noting it as an outlier.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 1, "highlight": 1},
-    "text_patterns": ["(?i)(outlier|low.*life|sub.?saharan|poor.*health)"],
-    "regions": [
-      {
-        "name": "low_life_outlier",
-        "bounds": {"x": [0.75, 0.95], "y": [0.7, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_outlier_countries",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight countries with notably low life expectancy despite moderate fertility",
+    "prompt": "In the 1980 Gapminder scatter plot of Fertility vs Life Expectancy, some countries sit well below the main trend. Identify and highlight the point near the bottom-right with very high fertility (~7-8) and very low life expectancy (~44), which represents a Sub-Saharan African country. Add a label noting it as an outlier.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(outlier|low.*life|sub.?saharan|poor.*health)"
+        ],
+        "regions": [
+            {
+                "name": "low_life_outlier",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        0.95
+                    ],
+                    "y": [
+                        0.7,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

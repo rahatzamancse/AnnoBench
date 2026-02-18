@@ -1,13 +1,28 @@
 {
     "task_id": "t01_annotate_income_weeks",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "highlight",
+        "6-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add key data point labels and 52-week reference line to the male income line chart",
     "prompt": "Look at this line chart titled 'Not adding up' showing weeks of male income needed to cover a year of major expenses for a family of four from 1985 to 2018. Add the following annotations: (1) Add a data point marker and label at the start of the line (1985) showing '1985 30 weeks', (2) Add a data point marker and label at the end of the line (2018) showing '2018 53 weeks', (3) Add a horizontal dashed reference line at 52 weeks with the label '52 weeks' on the left side to show when expenses equal one full year of income. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "reference_line", "highlight"],
-        "count": {"text": 3, "reference_line": 1, "highlight": 2},
+        "types": [
+            "text",
+            "reference_line",
+            "highlight"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 1,
+            "highlight": 2
+        },
         "text_patterns": [
             "1985",
             "30\\s*[Ww]eeks",
@@ -18,12 +33,30 @@
         "regions": [
             {
                 "name": "start_point",
-                "bounds": {"x": [0.0, 0.25], "y": [0.55, 0.75]},
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.25
+                    ],
+                    "y": [
+                        0.55,
+                        0.75
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "end_point",
-                "bounds": {"x": [0.75, 1.0], "y": [0.10, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.1,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -35,11 +68,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

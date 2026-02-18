@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_highlight_morris_anomaly",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Highlight the famous Morris data anomaly where 1931/1932 yields are reversed",
-  "prompt": "In the Morris panel, the 1931 yields (blue) are notably lower than the 1932 yields (orange) for most varieties — the opposite pattern from all other sites where 1931 generally outperforms 1932. This reversal was famously noted by Cleveland as a possible data recording error. Circle the Morris panel and add text: 'Morris anomaly: 1931-1932 yields reversed (possible data error)'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 1, "text": 1},
-    "text_patterns": ["[Mm]orris", "[Aa]nomal|[Rr]evers|[Ee]rror"],
-    "regions": [
-      {
-        "name": "morris_panel",
-        "bounds": {"x": [0.0, 0.85], "y": [0.29, 0.45]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_identify_highlight_morris_anomaly",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "2-ensemble",
+        "external-annotation"
+    ],
+    "description": "Highlight the famous Morris data anomaly where 1931/1932 yields are reversed",
+    "prompt": "In the Morris panel, the 1931 yields (blue) are notably lower than the 1932 yields (orange) for most varieties — the opposite pattern from all other sites where 1931 generally outperforms 1932. This reversal was famously noted by Cleveland as a possible data recording error. Circle the Morris panel and add text: 'Morris anomaly: 1931-1932 yields reversed (possible data error)'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Mm]orris",
+            "[Aa]nomal|[Rr]evers|[Ee]rror"
+        ],
+        "regions": [
+            {
+                "name": "morris_panel",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.85
+                    ],
+                    "y": [
+                        0.29,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 30
 }

@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_compare_domestic_international",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare domestic vs international share for top genres",
-  "prompt": "This grouped bar chart shows Worldwide Gross and US Gross by genre. For the top 3 genres by worldwide gross (Adventure, Action, Comedy), add text annotations showing the approximate percentage of worldwide gross that comes from US domestic revenue. Draw arrows connecting each pair of bars. This reveals how heavily blockbuster genres rely on international markets — a trend that has accelerated as overseas box office revenue (especially from China) has grown dramatically since the 2000s.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["\\d{1,2}%", "[Aa]dventure|[Aa]ction|[Cc]omedy", "[Dd]omestic|US|[Ii]nternational"],
-    "regions": [
-      {
-        "name": "adventure_pair",
-        "bounds": {"x": [0.15, 0.3], "y": [0.0, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "action_pair",
-        "bounds": {"x": [0.08, 0.2], "y": [0.0, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "comedy_pair",
-        "bounds": {"x": [0.35, 0.48], "y": [0.0, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_compare_domestic_international",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare domestic vs international share for top genres",
+    "prompt": "This grouped bar chart shows Worldwide Gross and US Gross by genre. For the top 3 genres by worldwide gross (Adventure, Action, Comedy), add text annotations showing the approximate percentage of worldwide gross that comes from US domestic revenue. Draw arrows connecting each pair of bars. This reveals how heavily blockbuster genres rely on international markets — a trend that has accelerated as overseas box office revenue (especially from China) has grown dramatically since the 2000s.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "\\d{1,2}%",
+            "[Aa]dventure|[Aa]ction|[Cc]omedy",
+            "[Dd]omestic|US|[Ii]nternational"
+        ],
+        "regions": [
+            {
+                "name": "adventure_pair",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "action_pair",
+                "bounds": {
+                    "x": [
+                        0.08,
+                        0.2
+                    ],
+                    "y": [
+                        0.0,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "comedy_pair",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.48
+                    ],
+                    "y": [
+                        0.0,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

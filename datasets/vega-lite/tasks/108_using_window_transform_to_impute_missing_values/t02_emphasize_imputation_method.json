@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_emphasize_imputation_method",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Visually emphasize the imputation method by showing neighbor relationships",
-  "prompt": "Add annotations to visually explain the imputation method. For the Jan 3 imputed point, highlight both its neighbors (Jan 2 = 55, Jan 4 = 65) and add text showing the calculation '(55 + 65) / 2 = 60'. Similarly for Jan 6, highlight Jan 5 (43) and Jan 7 (55) with text '(43 + 55) / 2 = 49'. Draw enclosures around each triplet of points (neighbor-imputed-neighbor) to visually group them.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "highlight"],
-    "count": {"text": 2, "enclosure": 2, "highlight": 4},
-    "text_patterns": ["\\(55.*65\\).*60|60|[Aa]vg", "\\(43.*55\\).*49|49|[Aa]vg"],
-    "regions": [
-      {
-        "name": "jan2_to_jan4_group",
-        "bounds": {"x": [0.1, 0.55], "y": [0.0, 0.4]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "jan5_to_jan7_group",
-        "bounds": {"x": [0.45, 0.85], "y": [0.1, 0.55]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_emphasize_imputation_method",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "highlight",
+        "8-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Visually emphasize the imputation method by showing neighbor relationships",
+    "prompt": "Add annotations to visually explain the imputation method. For the Jan 3 imputed point, highlight both its neighbors (Jan 2 = 55, Jan 4 = 65) and add text showing the calculation '(55 + 65) / 2 = 60'. Similarly for Jan 6, highlight Jan 5 (43) and Jan 7 (55) with text '(43 + 55) / 2 = 49'. Draw enclosures around each triplet of points (neighbor-imputed-neighbor) to visually group them.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "highlight"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2,
+            "highlight": 4
+        },
+        "text_patterns": [
+            "\\(55.*65\\).*60|60|[Aa]vg",
+            "\\(43.*55\\).*49|49|[Aa]vg"
+        ],
+        "regions": [
+            {
+                "name": "jan2_to_jan4_group",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "jan5_to_jan7_group",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.85
+                    ],
+                    "y": [
+                        0.1,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

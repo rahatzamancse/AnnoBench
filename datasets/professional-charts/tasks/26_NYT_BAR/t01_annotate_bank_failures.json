@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_bank_failures",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "10-ensemble",
+        "external-annotation"
+    ],
     "description": "Add bank names and asset values to the U.S. bank failures bar chart",
     "prompt": "Look at this stacked bar chart showing U.S. bank failures from 2001 to 2023, sized by total assets and adjusted for inflation. Add the following annotations to label the major bank failures: (1) Label the large segment in 2008 as 'Washington Mutual Bank' with '$432 billion' and an arrow pointing to it, (2) Label the smaller banks in the 2008-2009 peak as '24 other banks' with '$94 billion', (3) For the 2023 bar on the right, add labels for each major bank: 'Silicon Valley Bank' with '$209 billion', 'Signature Bank' with '$110 billion', and 'First Republic Bank' with '$213 billion', with arrows pointing to their respective segments. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "arrow"],
-        "count": {"text": 5, "arrow": 5},
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 5,
+            "arrow": 5
+        },
         "text_patterns": [
             "[Ww]ashington\\s*[Mm]utual",
             "\\$432\\s*[Bb]illion",
@@ -21,12 +33,30 @@
         "regions": [
             {
                 "name": "wamu_label",
-                "bounds": {"x": [0.0, 0.30], "y": [0.20, 0.50]},
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.2,
+                        0.5
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "2023_labels",
-                "bounds": {"x": [0.75, 1.0], "y": [0.0, 0.80]},
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.8
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -38,11 +68,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

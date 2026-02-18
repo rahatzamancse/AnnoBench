@@ -1,26 +1,60 @@
 {
-  "task_id": "t01_context_market_crashes",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the two major market crashes visible in the S&P 500 chart",
-  "prompt": "This overview+detail chart shows the S&P 500 index price from 2000 to 2010, capturing two of the most significant market downturns in modern history. Add shaded highlight regions for the dot-com crash period (2000-2002, when the price fell from ~1,500 to ~800) labeled 'Dot-com crash: -47%' and the 2008 financial crisis (2007-2009, when it fell from ~1,550 to ~700) labeled 'Financial crisis: -55%'. Add a text annotation noting that the S&P 500 effectively had zero returns over this entire decade.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 3, "highlight": 2},
-    "text_patterns": ["[Dd]ot.com.*crash|47%", "[Ff]inancial.*crisis|55%", "[Zz]ero.*return|lost.*decade"],
-    "regions": [
-      {
-        "name": "dotcom_crash",
-        "bounds": {"x": [0.0, 0.3], "y": [0.0, 0.85]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "financial_crisis",
-        "bounds": {"x": [0.65, 0.9], "y": [0.0, 0.85]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t01_context_market_crashes",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the two major market crashes visible in the S&P 500 chart",
+    "prompt": "This overview+detail chart shows the S&P 500 index price from 2000 to 2010, capturing two of the most significant market downturns in modern history. Add shaded highlight regions for the dot-com crash period (2000-2002, when the price fell from ~1,500 to ~800) labeled 'Dot-com crash: -47%' and the 2008 financial crisis (2007-2009, when it fell from ~1,550 to ~700) labeled 'Financial crisis: -55%'. Add a text annotation noting that the S&P 500 effectively had zero returns over this entire decade.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 3,
+            "highlight": 2
+        },
+        "text_patterns": [
+            "[Dd]ot.com.*crash|47%",
+            "[Ff]inancial.*crisis|55%",
+            "[Zz]ero.*return|lost.*decade"
+        ],
+        "regions": [
+            {
+                "name": "dotcom_crash",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "financial_crisis",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

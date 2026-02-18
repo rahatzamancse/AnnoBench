@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highest_budget",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the genre with the highest production budget for its top-grossing film",
-  "prompt": "Add an annotation to highlight the Action genre, which has the highest production budget among top-grossing films per genre. Place a text label on or near the Action bar showing 'Highest Budget' and draw an arrow pointing to it. In the movie industry, action blockbusters like those in the Marvel or DC franchises typically command the largest production budgets to achieve high domestic box office returns.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["[Hh]ighest|[Aa]ction|[Bb]udget"],
-    "regions": [
-      {
-        "name": "action_bar",
-        "bounds": {"x": [0.15, 1.0], "y": [0.08, 0.18]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_highest_budget",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the genre with the highest production budget for its top-grossing film",
+    "prompt": "Add an annotation to highlight the Action genre, which has the highest production budget among top-grossing films per genre. Place a text label on or near the Action bar showing 'Highest Budget' and draw an arrow pointing to it. In the movie industry, action blockbusters like those in the Marvel or DC franchises typically command the largest production budgets to achieve high domestic box office returns.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Hh]ighest|[Aa]ction|[Bb]udget"
+        ],
+        "regions": [
+            {
+                "name": "action_bar",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        1.0
+                    ],
+                    "y": [
+                        0.08,
+                        0.18
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

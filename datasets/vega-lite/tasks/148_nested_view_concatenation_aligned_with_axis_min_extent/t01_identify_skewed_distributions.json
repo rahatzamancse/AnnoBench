@@ -1,36 +1,88 @@
 {
-  "task_id": "t01_identify_skewed_distributions",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the heavily right-skewed gross revenue distributions vs the rating distributions",
-  "prompt": "Compare the four movie histograms. The Ratings row (Rotten Tomatoes and IMDB) shows relatively spread-out distributions, while the Gross row (US Gross and Worldwide Gross) shows extremely right-skewed distributions where most movies earn very little. Add a text annotation on each Gross histogram labeling the skew: 'Extreme right skew: most movies earn under $50M'. On the IMDB histogram, add a text label noting the peak around 6-7. Draw a reference line on the Rotten Tomatoes histogram at the value 60 and label it 'Fresh threshold' (the traditional cutoff for a Fresh rating on Rotten Tomatoes).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 4, "reference_line": 1},
-    "text_patterns": ["(?i)skew", "(?i)peak.*6|6.*7", "(?i)fresh"],
-    "regions": [
-      {
-        "name": "rt_histogram",
-        "bounds": {"x": [0.0, 0.5], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "imdb_histogram",
-        "bounds": {"x": [0.5, 1.0], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "us_gross_histogram",
-        "bounds": {"x": [0.0, 0.5], "y": [0.5, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "ww_gross_histogram",
-        "bounds": {"x": [0.5, 1.0], "y": [0.5, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_identify_skewed_distributions",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the heavily right-skewed gross revenue distributions vs the rating distributions",
+    "prompt": "Compare the four movie histograms. The Ratings row (Rotten Tomatoes and IMDB) shows relatively spread-out distributions, while the Gross row (US Gross and Worldwide Gross) shows extremely right-skewed distributions where most movies earn very little. Add a text annotation on each Gross histogram labeling the skew: 'Extreme right skew: most movies earn under $50M'. On the IMDB histogram, add a text label noting the peak around 6-7. Draw a reference line on the Rotten Tomatoes histogram at the value 60 and label it 'Fresh threshold' (the traditional cutoff for a Fresh rating on Rotten Tomatoes).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)skew",
+            "(?i)peak.*6|6.*7",
+            "(?i)fresh"
+        ],
+        "regions": [
+            {
+                "name": "rt_histogram",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "imdb_histogram",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "us_gross_histogram",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.5
+                    ],
+                    "y": [
+                        0.5,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "ww_gross_histogram",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.5,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

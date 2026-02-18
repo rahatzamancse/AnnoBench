@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_preference",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the strongest user preference shown in the Likert scale ratings",
-  "prompt": "This chart shows questionnaire ratings from a user study on interactive table repair tools. Add a text label with an arrow pointing to the 'Device Preference' row, which shows the strongest consensus with a median near 4.5 (favoring Tablet). Most participants rated this question 4 or 5, indicating a clear tablet preference for this task.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["[Tt]ablet|[Ss]trongest|[Pp]reference|4\\.5"],
-    "regions": [
-      {
-        "name": "device_preference_row",
-        "bounds": {"x": [0.3, 0.85], "y": [0.75, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_preference",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the strongest user preference shown in the Likert scale ratings",
+    "prompt": "This chart shows questionnaire ratings from a user study on interactive table repair tools. Add a text label with an arrow pointing to the 'Device Preference' row, which shows the strongest consensus with a median near 4.5 (favoring Tablet). Most participants rated this question 4 or 5, indicating a clear tablet preference for this task.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Tt]ablet|[Ss]trongest|[Pp]reference|4\\.5"
+        ],
+        "regions": [
+            {
+                "name": "device_preference_row",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.85
+                    ],
+                    "y": [
+                        0.75,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

@@ -1,31 +1,80 @@
 {
-  "task_id": "t02_context_market_events",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate key market events and their impact on all five tech stocks",
-  "prompt": "This chart tracks five major tech stocks from 2000 to 2010. Add annotations for three key events: (1) A vertical reference line at approximately 2004 with a label 'GOOG IPO' marking Google's initial public offering and the start of its rapid price rise; (2) A shaded highlight over the 2008-2009 period labeled '2008 Financial Crisis' showing how all stocks dipped; (3) A text annotation near AAPL's line at the end of the chart noting 'AAPL rising: iPhone era begins (2007+)' with an arrow pointing to AAPL's accelerating growth after 2007.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "reference_line", "highlight"],
-    "count": {"text": 3, "arrow": 1, "reference_line": 1, "highlight": 1},
-    "text_patterns": ["GOOG.*IPO|IPO.*GOOG|[Gg]oogle.*IPO", "[Ff]inancial.*[Cc]risis|2008.*[Cc]risis", "AAPL|[Aa]pple|iPhone"],
-    "regions": [
-      {
-        "name": "goog_ipo_line",
-        "bounds": {"x": [0.3, 0.45], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "crisis_highlight",
-        "bounds": {"x": [0.65, 0.9], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "aapl_growth",
-        "bounds": {"x": [0.75, 1.0], "y": [0.55, 0.8]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_market_events",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "indicator",
+        "highlight",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate key market events and their impact on all five tech stocks",
+    "prompt": "This chart tracks five major tech stocks from 2000 to 2010. Add annotations for three key events: (1) A vertical reference line at approximately 2004 with a label 'GOOG IPO' marking Google's initial public offering and the start of its rapid price rise; (2) A shaded highlight over the 2008-2009 period labeled '2008 Financial Crisis' showing how all stocks dipped; (3) A text annotation near AAPL's line at the end of the chart noting 'AAPL rising: iPhone era begins (2007+)' with an arrow pointing to AAPL's accelerating growth after 2007.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "reference_line",
+            "highlight"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 1,
+            "reference_line": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "GOOG.*IPO|IPO.*GOOG|[Gg]oogle.*IPO",
+            "[Ff]inancial.*[Cc]risis|2008.*[Cc]risis",
+            "AAPL|[Aa]pple|iPhone"
+        ],
+        "regions": [
+            {
+                "name": "goog_ipo_line",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.45
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "crisis_highlight",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "aapl_growth",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.55,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

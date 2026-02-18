@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_reference_thresholds",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Add reference lines for significant delay and distance thresholds",
-  "prompt": "In the flight data crossfilter, add reference lines marking significant thresholds: (1) A vertical reference line at 1,000 miles in the distance histogram labeled 'Short vs long haul', (2) A vertical reference line at 60 minutes in the delay histogram labeled 'Significant delay threshold (1 hour)'. These thresholds are commonly used in aviation industry analysis.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 2, "reference_line": 2},
-    "text_patterns": ["[Ss]hort.*[Ll]ong|1.?000", "[Ss]ignificant.*delay|1.*hour|60.*min"],
-    "regions": [
-      {
-        "name": "distance_threshold",
-        "bounds": {"x": [0.05, 0.3], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "delay_threshold",
-        "bounds": {"x": [0.4, 0.6], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t02_reference_thresholds",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "indicator",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add reference lines for significant delay and distance thresholds",
+    "prompt": "In the flight data crossfilter, add reference lines marking significant thresholds: (1) A vertical reference line at 1,000 miles in the distance histogram labeled 'Short vs long haul', (2) A vertical reference line at 60 minutes in the delay histogram labeled 'Significant delay threshold (1 hour)'. These thresholds are commonly used in aviation industry analysis.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 2
+        },
+        "text_patterns": [
+            "[Ss]hort.*[Ll]ong|1.?000",
+            "[Ss]ignificant.*delay|1.*hour|60.*min"
+        ],
+        "regions": [
+            {
+                "name": "distance_threshold",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "delay_threshold",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.6
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

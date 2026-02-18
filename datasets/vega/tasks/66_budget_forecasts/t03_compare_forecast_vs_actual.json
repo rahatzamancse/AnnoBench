@@ -1,26 +1,62 @@
 {
-  "task_id": "t03_compare_forecast_vs_actual",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the divergence between optimistic forecasts and actual budget outcomes",
-  "prompt": "Budget forecasts consistently predicted improving fiscal conditions, but actual outcomes often diverged sharply. Highlight the region around 2001-2003 where forecasts predicted surpluses but the actual budget fell into deficit, and the region around 2008-2010 where forecasts failed to anticipate the severe recession. Enclose each divergence region and add brief explanatory text noting why the forecasts were wrong (dot-com bust for the first, Great Recession for the second).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "arrow"],
-    "count": {"text": 2, "enclosure": 2, "arrow": 1},
-    "text_patterns": ["(?i)dot.?com|tech.*bust|2001", "(?i)great.*recession|2008|financial"],
-    "regions": [
-      {
-        "name": "dotcom_divergence",
-        "bounds": {"x": [0.4, 0.6], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "recession_divergence",
-        "bounds": {"x": [0.6, 0.85], "y": [0.4, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_compare_forecast_vs_actual",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "enclosure",
+        "connector",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the divergence between optimistic forecasts and actual budget outcomes",
+    "prompt": "Budget forecasts consistently predicted improving fiscal conditions, but actual outcomes often diverged sharply. Highlight the region around 2001-2003 where forecasts predicted surpluses but the actual budget fell into deficit, and the region around 2008-2010 where forecasts failed to anticipate the severe recession. Enclose each divergence region and add brief explanatory text noting why the forecasts were wrong (dot-com bust for the first, Great Recession for the second).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)dot.?com|tech.*bust|2001",
+            "(?i)great.*recession|2008|financial"
+        ],
+        "regions": [
+            {
+                "name": "dotcom_divergence",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.6
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "recession_divergence",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.85
+                    ],
+                    "y": [
+                        0.4,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

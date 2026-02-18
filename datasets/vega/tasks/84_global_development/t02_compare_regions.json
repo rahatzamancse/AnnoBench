@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_compare_regions",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare European and Sub-Saharan African country clusters",
-  "prompt": "In the 1980 Gapminder scatter plot, Europe & Central Asia countries (light blue) cluster in the upper-left with low fertility (1.5-2.5) and high life expectancy (70-77), while Sub-Saharan Africa countries (yellow) are in the lower-right with high fertility (6-8) and low life expectancy (44-62). Draw enclosures around each cluster and add labels comparing the two regions, noting this reflects the demographic transition that Europe had already completed.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 2, "enclosure": 2},
-    "text_patterns": ["(?i)(europe|low.*fertil|high.*life)", "(?i)(sub.?saharan|africa|high.*fertil|demographic)"],
-    "regions": [
-      {
-        "name": "europe_cluster",
-        "bounds": {"x": [0.05, 0.3], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "africa_cluster",
-        "bounds": {"x": [0.7, 1.0], "y": [0.5, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_regions",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare European and Sub-Saharan African country clusters",
+    "prompt": "In the 1980 Gapminder scatter plot, Europe & Central Asia countries (light blue) cluster in the upper-left with low fertility (1.5-2.5) and high life expectancy (70-77), while Sub-Saharan Africa countries (yellow) are in the lower-right with high fertility (6-8) and low life expectancy (44-62). Draw enclosures around each cluster and add labels comparing the two regions, noting this reflects the demographic transition that Europe had already completed.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "(?i)(europe|low.*fertil|high.*life)",
+            "(?i)(sub.?saharan|africa|high.*fertil|demographic)"
+        ],
+        "regions": [
+            {
+                "name": "europe_cluster",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "africa_cluster",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.5,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

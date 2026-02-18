@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_xi_discipline",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "2-ensemble",
+        "external-annotation"
+    ],
     "description": "Add Xi Jinping's term marker to the Communist Party discipline line chart",
     "prompt": "Look at this line chart showing Communist Party members and others disciplined by party inspectors from 2001 to 2021. The number remained relatively flat until around 2013-2014, then increased dramatically. Add the following annotation: Add a vertical dashed reference line at 2012 with label 'XI JINPING'S TERM' at the top, indicating when Xi Jinping began his anti-corruption campaign which led to the dramatic increase in disciplinary actions. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "reference_line"],
-        "count": {"text": 1, "reference_line": 1},
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 1,
+            "reference_line": 1
+        },
         "text_patterns": [
             "[Xx]i\\s*[Jj]inping",
             "[Tt]erm"
@@ -15,7 +27,16 @@
         "regions": [
             {
                 "name": "xi_term_line",
-                "bounds": {"x": [0.45, 0.55], "y": [0.0, 0.15]},
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -27,11 +48,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

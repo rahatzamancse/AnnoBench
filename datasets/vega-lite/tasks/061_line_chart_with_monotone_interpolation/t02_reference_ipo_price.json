@@ -1,26 +1,60 @@
 {
-  "task_id": "t02_reference_ipo_price",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add reference line at IPO price and annotate growth milestones",
-  "prompt": "This monotone line chart shows Google's stock price from 2004 to 2010. Google's IPO price was $85 per share in August 2004, and the stock went on a remarkable run. Annotate the chart by: (1) Drawing a horizontal reference line at approximately $85 labeled 'IPO price ($85)', (2) Adding a text annotation near the point where the stock first doubled to ~$200 (around mid-2005) noting 'First double from IPO', and (3) Adding a text annotation at the chart's end noting the stock's approximate 6x return from IPO price by 2010.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 3},
-    "text_patterns": ["(?i)(ipo|\\$85|initial)", "(?i)(double|2x|200)", "(?i)(6x|return|gain)"],
-    "regions": [
-      {
-        "name": "ipo_reference",
-        "bounds": {"x": [0.0, 1.0], "y": [0.85, 0.95]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "first_double",
-        "bounds": {"x": [0.1, 0.3], "y": [0.7, 0.85]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_ipo_price",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add reference line at IPO price and annotate growth milestones",
+    "prompt": "This monotone line chart shows Google's stock price from 2004 to 2010. Google's IPO price was $85 per share in August 2004, and the stock went on a remarkable run. Annotate the chart by: (1) Drawing a horizontal reference line at approximately $85 labeled 'IPO price ($85)', (2) Adding a text annotation near the point where the stock first doubled to ~$200 (around mid-2005) noting 'First double from IPO', and (3) Adding a text annotation at the chart's end noting the stock's approximate 6x return from IPO price by 2010.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 3
+        },
+        "text_patterns": [
+            "(?i)(ipo|\\$85|initial)",
+            "(?i)(double|2x|200)",
+            "(?i)(6x|return|gain)"
+        ],
+        "regions": [
+            {
+                "name": "ipo_reference",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.85,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "first_double",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.3
+                    ],
+                    "y": [
+                        0.7,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

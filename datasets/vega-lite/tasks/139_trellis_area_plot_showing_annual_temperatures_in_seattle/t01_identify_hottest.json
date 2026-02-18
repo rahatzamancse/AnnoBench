@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_hottest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Label the hottest time of day and warmest month in the Seattle temperature normals",
-  "prompt": "This elegant trellis chart shows Seattle's temperature normals by hour of day across all months. The widest area shapes appear in the afternoon hours (3-5 PM) during July-August, representing the hottest normal temperatures. Add a text label with an arrow pointing to the peak area around 3:00 PM in July-August, noting this is Seattle's warmest typical time (~75-80°F). Also label the narrowest strips at midnight in winter months, noting Seattle's mildest overnight temperatures rarely drop below freezing thanks to Puget Sound's moderating marine influence.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 1},
-    "text_patterns": ["3.*PM|[Hh]ottest|[Ww]armest|[Pp]eak|75|80", "[Mm]idnight|[Mm]ild|[Ff]reez|[Mm]arine"],
-    "regions": [
-      {
-        "name": "afternoon_july_peak",
-        "bounds": {"x": [0.45, 0.65], "y": [0.5, 0.7]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "midnight_winter",
-        "bounds": {"x": [0.0, 0.15], "y": [0.9, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_hottest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the hottest time of day and warmest month in the Seattle temperature normals",
+    "prompt": "This elegant trellis chart shows Seattle's temperature normals by hour of day across all months. The widest area shapes appear in the afternoon hours (3-5 PM) during July-August, representing the hottest normal temperatures. Add a text label with an arrow pointing to the peak area around 3:00 PM in July-August, noting this is Seattle's warmest typical time (~75-80°F). Also label the narrowest strips at midnight in winter months, noting Seattle's mildest overnight temperatures rarely drop below freezing thanks to Puget Sound's moderating marine influence.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "3.*PM|[Hh]ottest|[Ww]armest|[Pp]eak|75|80",
+            "[Mm]idnight|[Mm]ild|[Ff]reez|[Mm]arine"
+        ],
+        "regions": [
+            {
+                "name": "afternoon_july_peak",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.65
+                    ],
+                    "y": [
+                        0.5,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "midnight_winter",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.9,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

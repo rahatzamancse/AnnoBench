@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_reference_neutral",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a reference line at the neutral rating and annotate genres above and below it",
-  "prompt": "This dot plot shows mean IMDB ratings by movie genre on a scale labeled Poor, Neutral, and Great. Movie industry analysts often use a 'Neutral' threshold to distinguish well-received genres from poorly-received ones. Annotate the chart by: (1) Drawing a vertical reference line at the 'Neutral' (5.0) position, (2) Adding a text label on the right side of the reference line saying 'Above average', (3) Adding a text label on the left side saying 'Below average', and (4) Highlighting with an enclosure the cluster of genres that score above 6.0 (Western, Black Comedy, Drama, Documentary).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text", "enclosure"],
-    "count": {"reference_line": 1, "text": 2, "enclosure": 1},
-    "text_patterns": ["(?i)above.*(average|neutral)", "(?i)below.*(average|neutral)"],
-    "regions": [
-      {
-        "name": "neutral_line",
-        "bounds": {"x": [0.45, 0.55], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "high_rated_cluster",
-        "bounds": {"x": [0.55, 0.85], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_reference_neutral",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "enclosure",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a reference line at the neutral rating and annotate genres above and below it",
+    "prompt": "This dot plot shows mean IMDB ratings by movie genre on a scale labeled Poor, Neutral, and Great. Movie industry analysts often use a 'Neutral' threshold to distinguish well-received genres from poorly-received ones. Annotate the chart by: (1) Drawing a vertical reference line at the 'Neutral' (5.0) position, (2) Adding a text label on the right side of the reference line saying 'Above average', (3) Adding a text label on the left side saying 'Below average', and (4) Highlighting with an enclosure the cluster of genres that score above 6.0 (Western, Black Comedy, Drama, Documentary).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 2,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)above.*(average|neutral)",
+            "(?i)below.*(average|neutral)"
+        ],
+        "regions": [
+            {
+                "name": "neutral_line",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "high_rated_cluster",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.85
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

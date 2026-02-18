@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_identify_bimodal",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the bimodal distribution pattern in the Gentoo penguin density",
-  "prompt": "The Gentoo penguin body mass distribution shows a subtle bimodal pattern with two peaks — one around 4,700g and another around 5,500g. This likely reflects sexual dimorphism, as male Gentoo penguins are typically heavier than females. Add text labels with arrows pointing to each peak, labeling them 'Likely female peak (~4,700g)' and 'Likely male peak (~5,500g)'. This dimorphism is common in penguin species where males need greater mass for extended fasting during incubation.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["[Ff]emale|4,?700|[Ff]irst\\s*peak", "[Mm]ale|5,?500|[Ss]econd\\s*peak"],
-    "regions": [
-      {
-        "name": "gentoo_first_peak",
-        "bounds": {"x": [0.35, 0.55], "y": [0.66, 0.9]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "gentoo_second_peak",
-        "bounds": {"x": [0.55, 0.75], "y": [0.66, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t02_identify_bimodal",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Identify the bimodal distribution pattern in the Gentoo penguin density",
+    "prompt": "The Gentoo penguin body mass distribution shows a subtle bimodal pattern with two peaks — one around 4,700g and another around 5,500g. This likely reflects sexual dimorphism, as male Gentoo penguins are typically heavier than females. Add text labels with arrows pointing to each peak, labeling them 'Likely female peak (~4,700g)' and 'Likely male peak (~5,500g)'. This dimorphism is common in penguin species where males need greater mass for extended fasting during incubation.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Ff]emale|4,?700|[Ff]irst\\s*peak",
+            "[Mm]ale|5,?500|[Ss]econd\\s*peak"
+        ],
+        "regions": [
+            {
+                "name": "gentoo_first_peak",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.66,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "gentoo_second_peak",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.75
+                    ],
+                    "y": [
+                        0.66,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

@@ -1,21 +1,48 @@
 {
-  "task_id": "t02_context_recession",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the Great Recession's impact across industries",
-  "prompt": "The stacked area chart shows a dramatic surge in unemployment starting around 2008 due to the Great Recession. Add a highlighted region over the 2008-2010 period and label it 'Great Recession'. Also add a text annotation noting that Construction was one of the hardest-hit industries during this period, with an arrow pointing to the Construction band's expansion in the stacked chart.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "arrow"],
-    "count": {"text": 2, "arrow": 1, "highlight": 1},
-    "text_patterns": ["(?i)(great\\s*recession|2008|crisis)", "(?i)(construct|hardest.hit|worst.affected)"],
-    "regions": [
-      {
-        "name": "recession_period",
-        "bounds": {"x": [0.65, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_recession",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "connector",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the Great Recession's impact across industries",
+    "prompt": "The stacked area chart shows a dramatic surge in unemployment starting around 2008 due to the Great Recession. Add a highlighted region over the 2008-2010 period and label it 'Great Recession'. Also add a text annotation noting that Construction was one of the hardest-hit industries during this period, with an arrow pointing to the Construction band's expansion in the stacked chart.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(great\\s*recession|2008|crisis)",
+            "(?i)(construct|hardest.hit|worst.affected)"
+        ],
+        "regions": [
+            {
+                "name": "recession_period",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

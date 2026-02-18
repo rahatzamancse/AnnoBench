@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_extremes",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Label the wettest and driest months in Seattle",
-  "prompt": "This bar chart shows average monthly precipitation in Seattle, reflecting the city's famously rainy Pacific Northwest climate. Add text annotations with arrows labeling the wettest month (November, over 5 inches) and the driest month (July, under 1 inch). Note that Seattle's dry summers often surprise visitors who expect rain year-round.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["[Ww]ettest|[Nn]ov|[Rr]ainiest", "[Dd]riest|[Jj]ul|[Ll]east"],
-    "regions": [
-      {
-        "name": "wettest_month",
-        "bounds": {"x": [0.75, 0.95], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "driest_month",
-        "bounds": {"x": [0.45, 0.6], "y": [0.75, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_extremes",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the wettest and driest months in Seattle",
+    "prompt": "This bar chart shows average monthly precipitation in Seattle, reflecting the city's famously rainy Pacific Northwest climate. Add text annotations with arrows labeling the wettest month (November, over 5 inches) and the driest month (July, under 1 inch). Note that Seattle's dry summers often surprise visitors who expect rain year-round.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Ww]ettest|[Nn]ov|[Rr]ainiest",
+            "[Dd]riest|[Jj]ul|[Ll]east"
+        ],
+        "regions": [
+            {
+                "name": "wettest_month",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        0.95
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "driest_month",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.6
+                    ],
+                    "y": [
+                        0.75,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

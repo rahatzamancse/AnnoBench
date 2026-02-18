@@ -1,31 +1,75 @@
 {
-  "task_id": "t01_identify_ring_of_fire",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Identify the Pacific Ring of Fire earthquake pattern on the globe",
-  "prompt": "This globe shows earthquake locations as red circles sized by magnitude. The visible earthquakes follow well-known tectonic plate boundaries. Add text annotations identifying: (1) The cluster of earthquakes near the Caribbean/Central America, part of the Ring of Fire, and label it 'Caribbean plate boundary'. (2) The Mediterranean/Southern European earthquakes along the Alpine-Himalayan belt, labeling it 'Mediterranean seismic zone — Eurasian/African plate collision'. (3) The mid-Atlantic earthquakes corresponding to the Mid-Atlantic Ridge divergent boundary. Add a summary note that roughly 90% of the world's earthquakes occur along the Ring of Fire and tectonic plate boundaries.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 3},
-    "text_patterns": ["(?i)(caribbean|ring\\s*of\\s*fire|plate)", "(?i)(mediterranean|alpine|eurasian)", "(?i)(mid.*atlantic|ridge|divergent)", "(?i)(90%|ring\\s*of\\s*fire|tectonic)"],
-    "regions": [
-      {
-        "name": "caribbean_cluster",
-        "bounds": {"x": [0.0, 0.3], "y": [0.3, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "mediterranean_cluster",
-        "bounds": {"x": [0.35, 0.6], "y": [0.15, 0.4]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "mid_atlantic",
-        "bounds": {"x": [0.2, 0.4], "y": [0.4, 0.8]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t01_identify_ring_of_fire",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Identify the Pacific Ring of Fire earthquake pattern on the globe",
+    "prompt": "This globe shows earthquake locations as red circles sized by magnitude. The visible earthquakes follow well-known tectonic plate boundaries. Add text annotations identifying: (1) The cluster of earthquakes near the Caribbean/Central America, part of the Ring of Fire, and label it 'Caribbean plate boundary'. (2) The Mediterranean/Southern European earthquakes along the Alpine-Himalayan belt, labeling it 'Mediterranean seismic zone — Eurasian/African plate collision'. (3) The mid-Atlantic earthquakes corresponding to the Mid-Atlantic Ridge divergent boundary. Add a summary note that roughly 90% of the world's earthquakes occur along the Ring of Fire and tectonic plate boundaries.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "(?i)(caribbean|ring\\s*of\\s*fire|plate)",
+            "(?i)(mediterranean|alpine|eurasian)",
+            "(?i)(mid.*atlantic|ridge|divergent)",
+            "(?i)(90%|ring\\s*of\\s*fire|tectonic)"
+        ],
+        "regions": [
+            {
+                "name": "caribbean_cluster",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.3,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "mediterranean_cluster",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.6
+                    ],
+                    "y": [
+                        0.15,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "mid_atlantic",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.4
+                    ],
+                    "y": [
+                        0.4,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 35
 }

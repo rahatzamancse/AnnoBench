@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_reference_add_mean_line",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a horizontal reference line at the mean value and label it",
-  "prompt": "Calculate the mean of all bar values in this chart and add a horizontal dashed reference line at that mean value. Label the line with the text 'Mean' and the numeric value. The bars above the mean should be easy to distinguish from those below.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["[Mm]ean", "56\\.?[0-9]*|57"],
-    "regions": [
-      {
-        "name": "mean_line_area",
-        "bounds": {"x": [0.1, 1.0], "y": [0.35, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_add_mean_line",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a horizontal reference line at the mean value and label it",
+    "prompt": "Calculate the mean of all bar values in this chart and add a horizontal dashed reference line at that mean value. Label the line with the text 'Mean' and the numeric value. The bars above the mean should be easy to distinguish from those below.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Mm]ean",
+            "56\\.?[0-9]*|57"
+        ],
+        "regions": [
+            {
+                "name": "mean_line_area",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        1.0
+                    ],
+                    "y": [
+                        0.35,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

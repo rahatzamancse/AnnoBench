@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_employer_size",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add employer size labels and trend callouts to the employment line chart",
     "prompt": "Look at this line chart showing employment by employer size from 1980 to 2016, with two lines comparing small employers (fewer than 100 employees) in blue and large employers (2,500 or more) in orange. Add the following annotations: (1) Label the blue line as 'Small employers (fewer than 100)' on the left side, (2) Label the orange line as 'Large employers (2,500 or more)' on the left side, (3) Add a callout with arrow pointing to where the lines cross in the early 1990s saying 'More Americans used to work at smaller companies than large ones...', (4) Add a callout with arrow on the right side where large employers exceed small employers saying '...but that's no longer the case.' Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "arrow"],
-        "count": {"text": 4, "arrow": 2},
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 2
+        },
         "text_patterns": [
             "[Ss]mall\\s*[Ee]mployers",
             "[Ll]arge\\s*[Ee]mployers",
@@ -19,7 +31,16 @@
         "regions": [
             {
                 "name": "employer_labels",
-                "bounds": {"x": [0.0, 0.25], "y": [0.40, 0.80]},
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.25
+                    ],
+                    "y": [
+                        0.4,
+                        0.8
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -31,11 +52,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

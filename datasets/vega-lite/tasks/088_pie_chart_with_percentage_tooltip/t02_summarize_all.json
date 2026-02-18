@@ -1,21 +1,44 @@
 {
-  "task_id": "t02_summarize_all",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add percentage labels to all slices of the pie chart",
-  "prompt": "Add percentage labels to each of the 6 slices of this pie chart. The values are: Category 1 (4, ~10.5%), Category 2 (6, ~15.8%), Category 3 (10, ~26.3%), Category 4 (3, ~7.9%), Category 5 (7, ~18.4%), Category 6 (8, ~21.1%). Place each percentage text label on or near its corresponding slice. Also highlight the smallest slice (Category 4, ~7.9%) with an enclosure to draw attention to it.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 6, "enclosure": 1},
-    "text_patterns": ["(?i)(10\\.?5?%|15\\.?8?%|26\\.?3?%|7\\.?9?%|18\\.?4?%|21\\.?1?%)"],
-    "regions": [
-      {
-        "name": "pie_center_area",
-        "bounds": {"x": [0.1, 0.8], "y": [0.05, 0.95]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_summarize_all",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "7-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add percentage labels to all slices of the pie chart",
+    "prompt": "Add percentage labels to each of the 6 slices of this pie chart. The values are: Category 1 (4, ~10.5%), Category 2 (6, ~15.8%), Category 3 (10, ~26.3%), Category 4 (3, ~7.9%), Category 5 (7, ~18.4%), Category 6 (8, ~21.1%). Place each percentage text label on or near its corresponding slice. Also highlight the smallest slice (Category 4, ~7.9%) with an enclosure to draw attention to it.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 6,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(10\\.?5?%|15\\.?8?%|26\\.?3?%|7\\.?9?%|18\\.?4?%|21\\.?1?%)"
+        ],
+        "regions": [
+            {
+                "name": "pie_center_area",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.8
+                    ],
+                    "y": [
+                        0.05,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 35
 }

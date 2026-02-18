@@ -1,21 +1,44 @@
 {
-  "task_id": "t02_summarize_add_trend",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a trend line and annotation describing the negative correlation between horsepower and MPG",
-  "prompt": "This scatterplot shows Horsepower vs Miles per Gallon for various cars. There is a clear trend between the two variables. Add a trend line (or approximate regression line) showing the overall direction of the relationship, and add a text annotation describing the trend, such as 'Higher HP = Lower MPG' or 'Negative correlation'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["[Nn]egative|[Ii]nverse|[Hh]igher.*[Ll]ower|[Dd]ecreas"],
-    "regions": [
-      {
-        "name": "trend_line_area",
-        "bounds": {"x": [0.1, 0.9], "y": [0.1, 0.9]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_summarize_add_trend",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a trend line and annotation describing the negative correlation between horsepower and MPG",
+    "prompt": "This scatterplot shows Horsepower vs Miles per Gallon for various cars. There is a clear trend between the two variables. Add a trend line (or approximate regression line) showing the overall direction of the relationship, and add a text annotation describing the trend, such as 'Higher HP = Lower MPG' or 'Negative correlation'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Nn]egative|[Ii]nverse|[Hh]igher.*[Ll]ower|[Dd]ecreas"
+        ],
+        "regions": [
+            {
+                "name": "trend_line_area",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.9
+                    ],
+                    "y": [
+                        0.1,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 30
 }

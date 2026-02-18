@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_gentoo_cluster",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the Gentoo penguin cluster that separates from other species",
-  "prompt": "In the scatter plot matrix of penguin measurements, Gentoo penguins (pink/red dots) form a distinct cluster that separates clearly from Adelie and Chinstrap in the Body Mass vs Flipper Length panel (top-right area of the matrix). Highlight the Gentoo cluster in that panel and label it.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 1, "enclosure": 1},
-    "text_patterns": ["(?i)(gentoo|largest|heavi)"],
-    "regions": [
-      {
-        "name": "gentoo_cluster",
-        "bounds": {"x": [0.55, 0.8], "y": [0.0, 0.25]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_gentoo_cluster",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "enclosure",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the Gentoo penguin cluster that separates from other species",
+    "prompt": "In the scatter plot matrix of penguin measurements, Gentoo penguins (pink/red dots) form a distinct cluster that separates clearly from Adelie and Chinstrap in the Body Mass vs Flipper Length panel (top-right area of the matrix). Highlight the Gentoo cluster in that panel and label it.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(gentoo|largest|heavi)"
+        ],
+        "regions": [
+            {
+                "name": "gentoo_cluster",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.8
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

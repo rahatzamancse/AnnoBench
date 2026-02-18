@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_context_les_miserables",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add contextual labels mapping network clusters to Les Miserables storylines",
-  "prompt": "This network shows character co-occurrences from Victor Hugo's Les Miserables. The clusters correspond to different storylines in the novel. Add contextual labels: identify the large dense cluster of light blue nodes (upper-left) as likely representing the 'Friends of the ABC' revolutionary group, the green cluster (right) as possibly the 'Patron-Minette' criminal gang or the Gillenormand family circle, and the orange nodes as characters connected to Fantine's story. Use arrows to point from each label to its cluster.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["ABC|revolut|student|Enjolras", "Patron.*Minette|criminal|Gillenormand", "Fantine"],
-    "regions": [
-      {
-        "name": "abc_cluster",
-        "bounds": {"x": [0.05, 0.4], "y": [0.0, 0.4]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "green_cluster",
-        "bounds": {"x": [0.6, 0.95], "y": [0.2, 0.6]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "fantine_cluster",
-        "bounds": {"x": [0.2, 0.5], "y": [0.15, 0.45]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_les_miserables",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add contextual labels mapping network clusters to Les Miserables storylines",
+    "prompt": "This network shows character co-occurrences from Victor Hugo's Les Miserables. The clusters correspond to different storylines in the novel. Add contextual labels: identify the large dense cluster of light blue nodes (upper-left) as likely representing the 'Friends of the ABC' revolutionary group, the green cluster (right) as possibly the 'Patron-Minette' criminal gang or the Gillenormand family circle, and the orange nodes as characters connected to Fantine's story. Use arrows to point from each label to its cluster.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "ABC|revolut|student|Enjolras",
+            "Patron.*Minette|criminal|Gillenormand",
+            "Fantine"
+        ],
+        "regions": [
+            {
+                "name": "abc_cluster",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.4
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "green_cluster",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.95
+                    ],
+                    "y": [
+                        0.2,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "fantine_cluster",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.5
+                    ],
+                    "y": [
+                        0.15,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 45
 }

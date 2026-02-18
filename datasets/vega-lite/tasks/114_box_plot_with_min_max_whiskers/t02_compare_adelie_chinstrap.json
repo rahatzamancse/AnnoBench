@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_compare_adelie_chinstrap",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the overlapping distributions of Adelie and Chinstrap penguins",
-  "prompt": "Add annotations comparing Adelie and Chinstrap penguin body masses, which show substantial overlap. Highlight both box plots and add a shaded region or reference lines showing where their interquartile ranges overlap (~3350-3950g). Add text labels noting that Adelie and Chinstrap have similar median body masses (~3700g for both), making them difficult to distinguish by weight alone. Despite similar body masses, these Palmer Archipelago species occupy different ecological niches and can be distinguished by beak morphology.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "reference_line"],
-    "count": {"text": 2, "highlight": 2, "reference_line": 1},
-    "text_patterns": ["[Oo]verlap|[Ss]imilar", "3700|[Mm]edian|[Bb]oth"],
-    "regions": [
-      {
-        "name": "adelie_box",
-        "bounds": {"x": [0.05, 0.4], "y": [0.3, 0.8]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "chinstrap_box",
-        "bounds": {"x": [0.35, 0.65], "y": [0.3, 0.8]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_adelie_chinstrap",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "indicator",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the overlapping distributions of Adelie and Chinstrap penguins",
+    "prompt": "Add annotations comparing Adelie and Chinstrap penguin body masses, which show substantial overlap. Highlight both box plots and add a shaded region or reference lines showing where their interquartile ranges overlap (~3350-3950g). Add text labels noting that Adelie and Chinstrap have similar median body masses (~3700g for both), making them difficult to distinguish by weight alone. Despite similar body masses, these Palmer Archipelago species occupy different ecological niches and can be distinguished by beak morphology.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "highlight": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Oo]verlap|[Ss]imilar",
+            "3700|[Mm]edian|[Bb]oth"
+        ],
+        "regions": [
+            {
+                "name": "adelie_box",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.4
+                    ],
+                    "y": [
+                        0.3,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "chinstrap_box",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.65
+                    ],
+                    "y": [
+                        0.3,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

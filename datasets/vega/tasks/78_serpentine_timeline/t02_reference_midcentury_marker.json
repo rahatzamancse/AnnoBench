@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_reference_midcentury_marker",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a mid-century reference and annotate the timeline's serpentine structure",
-  "prompt": "The timeline spans 100 years from 1926 to 2026 in a serpentine (snake-like) layout. Add text marking the halfway point around 1976 and add a note explaining how many major events fall in the first half versus the second half of the century. Also label the current endpoint 'Today' near 2026 at the bottom-right.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 1},
-    "text_patterns": ["(?i)(halfway|mid.*century|1976)", "(?i)(today|2026|current)"],
-    "regions": [
-      {
-        "name": "midpoint",
-        "bounds": {"x": [0.2, 0.45], "y": [0.4, 0.6]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "today_endpoint",
-        "bounds": {"x": [0.8, 1.0], "y": [0.8, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_midcentury_marker",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a mid-century reference and annotate the timeline's serpentine structure",
+    "prompt": "The timeline spans 100 years from 1926 to 2026 in a serpentine (snake-like) layout. Add text marking the halfway point around 1976 and add a note explaining how many major events fall in the first half versus the second half of the century. Also label the current endpoint 'Today' near 2026 at the bottom-right.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(halfway|mid.*century|1976)",
+            "(?i)(today|2026|current)"
+        ],
+        "regions": [
+            {
+                "name": "midpoint",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.45
+                    ],
+                    "y": [
+                        0.4,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "today_endpoint",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.8,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

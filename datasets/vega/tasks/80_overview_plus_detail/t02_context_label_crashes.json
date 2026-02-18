@@ -1,26 +1,65 @@
 {
-  "task_id": "t02_context_label_crashes",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate both major market crashes visible in the chart",
-  "prompt": "The S&P 500 chart from 2000-2010 shows two major market downturns: (1) The dot-com crash from ~1,500 in early 2000 to ~800 in late 2002, and (2) The 2008 financial crisis from ~1,550 in late 2007 to ~735 in early 2009. For each crash: add a downward arrow showing the decline, label with the event name and approximate percentage drop (~47% for dot-com, ~53% for the financial crisis), and add a shaded or highlighted region over each decline period. Also add a reference line at the ~800 level showing the approximate support level that held in both bear markets.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "highlight", "reference_line"],
-    "count": {"text": 2, "arrow": 2, "highlight": 2, "reference_line": 1},
-    "text_patterns": ["(?i)(dot.?com|tech.*crash|2000.*2002)", "(?i)(financial.*crisis|2008|great.*recession)"],
-    "regions": [
-      {
-        "name": "dotcom_crash",
-        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.7]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "financial_crisis",
-        "bounds": {"x": [0.7, 0.95], "y": [0.0, 0.7]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_label_crashes",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "highlight",
+        "indicator",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate both major market crashes visible in the chart",
+    "prompt": "The S&P 500 chart from 2000-2010 shows two major market downturns: (1) The dot-com crash from ~1,500 in early 2000 to ~800 in late 2002, and (2) The 2008 financial crisis from ~1,550 in late 2007 to ~735 in early 2009. For each crash: add a downward arrow showing the decline, label with the event name and approximate percentage drop (~47% for dot-com, ~53% for the financial crisis), and add a shaded or highlighted region over each decline period. Also add a reference line at the ~800 level showing the approximate support level that held in both bear markets.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "highlight",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2,
+            "highlight": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(dot.?com|tech.*crash|2000.*2002)",
+            "(?i)(financial.*crisis|2008|great.*recession)"
+        ],
+        "regions": [
+            {
+                "name": "dotcom_crash",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.35
+                    ],
+                    "y": [
+                        0.0,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "financial_crisis",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.95
+                    ],
+                    "y": [
+                        0.0,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

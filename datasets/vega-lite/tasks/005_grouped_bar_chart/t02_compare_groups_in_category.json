@@ -1,21 +1,47 @@
 {
-  "task_id": "t02_compare_groups_in_category",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the three groups within category B by adding annotations",
-  "prompt": "Focus on category B in this grouped bar chart. The three bars are: x=0.7, y=0.2, z=1.1. Add text labels above each bar in category B showing their values. Then add an arrow from the shortest bar (y=0.2) to the tallest bar (z=1.1) with a label showing the difference, like 'Difference: 0.9'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 1},
-    "text_patterns": ["0\\.7", "0\\.2", "1\\.1", "[Dd]iff|0\\.9"],
-    "regions": [
-      {
-        "name": "category_b_area",
-        "bounds": {"x": [0.3, 0.65], "y": [0.0, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_compare_groups_in_category",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the three groups within category B by adding annotations",
+    "prompt": "Focus on category B in this grouped bar chart. The three bars are: x=0.7, y=0.2, z=1.1. Add text labels above each bar in category B showing their values. Then add an arrow from the shortest bar (y=0.2) to the tallest bar (z=1.1) with a label showing the difference, like 'Difference: 0.9'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "0\\.7",
+            "0\\.2",
+            "1\\.1",
+            "[Dd]iff|0\\.9"
+        ],
+        "regions": [
+            {
+                "name": "category_b_area",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

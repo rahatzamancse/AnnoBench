@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_reference_freezing_line",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a freezing point reference line and annotate forecast vs actual differences",
-  "prompt": "Add a horizontal reference line at 32°F (freezing point) across the chart and label it. Also, for the weekend days (S, S) that show forecast barbells instead of solid actual bars, add a text note explaining that these are forecast ranges rather than observed temperatures.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 2},
-    "text_patterns": ["(?i)(32|freezing)", "(?i)(forecast|predicted)"],
-    "regions": [
-      {
-        "name": "freezing_line",
-        "bounds": {"x": [0.0, 1.0], "y": [0.4, 0.7]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "weekend_forecast",
-        "bounds": {"x": [0.4, 0.75], "y": [0.1, 0.9]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_reference_freezing_line",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a freezing point reference line and annotate forecast vs actual differences",
+    "prompt": "Add a horizontal reference line at 32°F (freezing point) across the chart and label it. Also, for the weekend days (S, S) that show forecast barbells instead of solid actual bars, add a text note explaining that these are forecast ranges rather than observed temperatures.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 2
+        },
+        "text_patterns": [
+            "(?i)(32|freezing)",
+            "(?i)(forecast|predicted)"
+        ],
+        "regions": [
+            {
+                "name": "freezing_line",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.4,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "weekend_forecast",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.75
+                    ],
+                    "y": [
+                        0.1,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 25
 }

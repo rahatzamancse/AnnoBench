@@ -1,31 +1,77 @@
 {
-  "task_id": "t04_context_deindustrialization",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the deindustrialization transition from manufacturing to services",
-  "prompt": "Between 1960 and 2000, the U.S. underwent deindustrialization. Manual labor jobs like 'Operative', 'Laborer', and 'Farmer' shrank, while white-collar and service jobs like 'Manager/Owner', 'Clerical Worker', and 'Teacher' grew. Draw a vertical reference line at approximately 1970 to mark the transition point. On the left side, bracket the declining blue bands (manual labor) with a label 'Industrial Era'. On the right side, bracket the growing red/pink bands (service/clerical) with a label 'Post-Industrial Era'. Add a text note: 'Deindustrialization: 1960s-2000s'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "enclosure", "text"],
-    "count": {"reference_line": 1, "enclosure": 2, "text": 3},
-    "text_patterns": ["[Dd]eindustrial", "[Ii]ndustrial [Ee]ra", "[Pp]ost-[Ii]ndustrial"],
-    "regions": [
-      {
-        "name": "transition_line_1970",
-        "bounds": {"x": [0.7, 0.82], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "industrial_jobs_left",
-        "bounds": {"x": [0.4, 0.7], "y": [0.2, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "service_jobs_right",
-        "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t04_context_deindustrialization",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "indicator",
+        "enclosure",
+        "text",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the deindustrialization transition from manufacturing to services",
+    "prompt": "Between 1960 and 2000, the U.S. underwent deindustrialization. Manual labor jobs like 'Operative', 'Laborer', and 'Farmer' shrank, while white-collar and service jobs like 'Manager/Owner', 'Clerical Worker', and 'Teacher' grew. Draw a vertical reference line at approximately 1970 to mark the transition point. On the left side, bracket the declining blue bands (manual labor) with a label 'Industrial Era'. On the right side, bracket the growing red/pink bands (service/clerical) with a label 'Post-Industrial Era'. Add a text note: 'Deindustrialization: 1960s-2000s'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "enclosure": 2,
+            "text": 3
+        },
+        "text_patterns": [
+            "[Dd]eindustrial",
+            "[Ii]ndustrial [Ee]ra",
+            "[Pp]ost-[Ii]ndustrial"
+        ],
+        "regions": [
+            {
+                "name": "transition_line_1970",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.82
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "industrial_jobs_left",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.7
+                    ],
+                    "y": [
+                        0.2,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "service_jobs_right",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_compare_sites_yield",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the highest and lowest yielding sites",
-  "prompt": "Annotate the difference in yield performance between the highest and lowest producing sites in this trellis plot.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["[Hh]ighest.*yield|Waseca", "[Ll]owest.*yield|Grand Rapids"],
-    "regions": [
-      {
-        "name": "waseca_panel",
-        "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.15]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "grand_rapids_panel",
-        "bounds": {"x": [0.0, 1.0], "y": [0.85, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_compare_sites_yield",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the highest and lowest yielding sites",
+    "prompt": "Annotate the difference in yield performance between the highest and lowest producing sites in this trellis plot.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Hh]ighest.*yield|Waseca",
+            "[Ll]owest.*yield|Grand Rapids"
+        ],
+        "regions": [
+            {
+                "name": "waseca_panel",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "grand_rapids_panel",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.85,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 25
 }

@@ -1,31 +1,72 @@
 {
-  "task_id": "t01_context_itinerary_stops",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Label each stop on the flight itinerary with the airport code and city name",
-  "prompt": "This map shows a flight itinerary connecting eight major US airports: SEA (Seattle) to SFO (San Francisco) to LAX (Los Angeles) to LAS (Las Vegas) to DFW (Dallas/Fort Worth) to DEN (Denver) to ORD (Chicago O'Hare) to JFK (New York JFK). Add a numbered text label at each stop along the route (e.g., '1. SEA - Seattle', '2. SFO - San Francisco', etc.). At the start point (SEA), add a marker labeled 'Start'. At the endpoint (JFK), add a marker labeled 'End'. This itinerary covers approximately 7,000 miles across the continental US.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 8},
-    "text_patterns": ["(?i)sea.*seattle", "(?i)sfo.*san\\s*francisco", "(?i)lax.*los\\s*angeles", "(?i)jfk.*new\\s*york"],
-    "regions": [
-      {
-        "name": "sea_start",
-        "bounds": {"x": [0.0, 0.15], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "jfk_end",
-        "bounds": {"x": [0.85, 1.0], "y": [0.1, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "dfw_midpoint",
-        "bounds": {"x": [0.35, 0.55], "y": [0.5, 0.75]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_context_itinerary_stops",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "8-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label each stop on the flight itinerary with the airport code and city name",
+    "prompt": "This map shows a flight itinerary connecting eight major US airports: SEA (Seattle) to SFO (San Francisco) to LAX (Los Angeles) to LAS (Las Vegas) to DFW (Dallas/Fort Worth) to DEN (Denver) to ORD (Chicago O'Hare) to JFK (New York JFK). Add a numbered text label at each stop along the route (e.g., '1. SEA - Seattle', '2. SFO - San Francisco', etc.). At the start point (SEA), add a marker labeled 'Start'. At the endpoint (JFK), add a marker labeled 'End'. This itinerary covers approximately 7,000 miles across the continental US.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 8
+        },
+        "text_patterns": [
+            "(?i)sea.*seattle",
+            "(?i)sfo.*san\\s*francisco",
+            "(?i)lax.*los\\s*angeles",
+            "(?i)jfk.*new\\s*york"
+        ],
+        "regions": [
+            {
+                "name": "sea_start",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "jfk_end",
+                "bounds": {
+                    "x": [
+                        0.85,
+                        1.0
+                    ],
+                    "y": [
+                        0.1,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "dfw_midpoint",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.5,
+                        0.75
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

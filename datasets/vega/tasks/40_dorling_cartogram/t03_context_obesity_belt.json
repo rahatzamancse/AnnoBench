@@ -1,31 +1,77 @@
 {
-  "task_id": "t03_context_obesity_belt",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the 'obesity belt' pattern and its real-world context",
-  "prompt": "Add contextual annotations about the 1995 U.S. obesity data: (1) Draw an enclosure around the cluster of dark, large circles in the Southeast/Midwest (MS, AL, IN, WV, MI, KY) and label it 'The Obesity Belt — correlated with food deserts and lower income', (2) Point to Colorado (CO), which appears as one of the smallest, lightest circles, and label it 'Colorado: lowest obesity rate ~10%', (3) Add a note that Alaska (AK) appears large and dark at ~20%, which is notable for its geographic isolation. Note this is 1995 data; rates have since roughly doubled nationwide.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text", "arrow"],
-    "count": {"enclosure": 1, "text": 3, "arrow": 2},
-    "text_patterns": ["[Oo]besity\\s*[Bb]elt|[Ff]ood\\s*desert", "[Cc]olorado|CO|lowest", "[Aa]laska|AK|1995"],
-    "regions": [
-      {
-        "name": "obesity_belt",
-        "bounds": {"x": [0.45, 0.8], "y": [0.35, 0.85]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "colorado",
-        "bounds": {"x": [0.25, 0.35], "y": [0.35, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "alaska",
-        "bounds": {"x": [0.0, 0.2], "y": [0.55, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_context_obesity_belt",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "enclosure",
+        "text",
+        "connector",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the 'obesity belt' pattern and its real-world context",
+    "prompt": "Add contextual annotations about the 1995 U.S. obesity data: (1) Draw an enclosure around the cluster of dark, large circles in the Southeast/Midwest (MS, AL, IN, WV, MI, KY) and label it 'The Obesity Belt — correlated with food deserts and lower income', (2) Point to Colorado (CO), which appears as one of the smallest, lightest circles, and label it 'Colorado: lowest obesity rate ~10%', (3) Add a note that Alaska (AK) appears large and dark at ~20%, which is notable for its geographic isolation. Note this is 1995 data; rates have since roughly doubled nationwide.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 3,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Oo]besity\\s*[Bb]elt|[Ff]ood\\s*desert",
+            "[Cc]olorado|CO|lowest",
+            "[Aa]laska|AK|1995"
+        ],
+        "regions": [
+            {
+                "name": "obesity_belt",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.8
+                    ],
+                    "y": [
+                        0.35,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "colorado",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.35
+                    ],
+                    "y": [
+                        0.35,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "alaska",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.2
+                    ],
+                    "y": [
+                        0.55,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_reference_temperature_threshold",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a reference boundary around the comfortable temperature zone (15-22°C)",
-  "prompt": "Draw a contour or enclosure around the region of the heatmap where temperatures fall in the comfortable range of 15-22°C (roughly the green-yellow zone). Add text labels at the boundary noting '15°C' and '22°C' thresholds. This comfortable zone appears to span from about May to October during daytime hours.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 1, "text": 2},
-    "text_patterns": ["15.*°?C", "22.*°?C"],
-    "regions": [
-      {
-        "name": "comfort_zone",
-        "bounds": {"x": [0.3, 0.75], "y": [0.1, 0.55]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_temperature_threshold",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a reference boundary around the comfortable temperature zone (15-22°C)",
+    "prompt": "Draw a contour or enclosure around the region of the heatmap where temperatures fall in the comfortable range of 15-22°C (roughly the green-yellow zone). Add text labels at the boundary noting '15°C' and '22°C' thresholds. This comfortable zone appears to span from about May to October during daytime hours.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 2
+        },
+        "text_patterns": [
+            "15.*°?C",
+            "22.*°?C"
+        ],
+        "regions": [
+            {
+                "name": "comfort_zone",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.75
+                    ],
+                    "y": [
+                        0.1,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

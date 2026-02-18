@@ -1,31 +1,77 @@
 {
-  "task_id": "t02_emphasize_divergence",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Highlight where tech stock trajectories diverged dramatically",
-  "prompt": "This chart tracks five tech stock prices from 2000 to 2010. Before 2004, all five stocks traded below $100 and followed similar trajectories. After 2004, GOOG surged while MSFT stagnated. Add a vertical reference line at approximately 2004 labeled 'Divergence point: GOOG IPO'. Add enclosure annotations around two groups: (1) the high-growth stocks (GOOG and AAPL) in the post-2006 period showing their separation from the pack, and (2) the stagnant stocks (MSFT and AMZN) that remained below $100 through most of the period. Add a summary text annotation about how the tech sector was not monolithic during this era.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "enclosure"],
-    "count": {"text": 3, "reference_line": 1, "enclosure": 2},
-    "text_patterns": ["[Dd]ivergence|IPO|2004", "[Hh]igh.growth|GOOG|AAPL", "[Ss]tagnan|MSFT|flat"],
-    "regions": [
-      {
-        "name": "divergence_line",
-        "bounds": {"x": [0.3, 0.45], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "high_growth_group",
-        "bounds": {"x": [0.5, 1.0], "y": [0.0, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "stagnant_group",
-        "bounds": {"x": [0.5, 1.0], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t02_emphasize_divergence",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "enclosure",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Highlight where tech stock trajectories diverged dramatically",
+    "prompt": "This chart tracks five tech stock prices from 2000 to 2010. Before 2004, all five stocks traded below $100 and followed similar trajectories. After 2004, GOOG surged while MSFT stagnated. Add a vertical reference line at approximately 2004 labeled 'Divergence point: GOOG IPO'. Add enclosure annotations around two groups: (1) the high-growth stocks (GOOG and AAPL) in the post-2006 period showing their separation from the pack, and (2) the stagnant stocks (MSFT and AMZN) that remained below $100 through most of the period. Add a summary text annotation about how the tech sector was not monolithic during this era.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 1,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "[Dd]ivergence|IPO|2004",
+            "[Hh]igh.growth|GOOG|AAPL",
+            "[Ss]tagnan|MSFT|flat"
+        ],
+        "regions": [
+            {
+                "name": "divergence_line",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.45
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "high_growth_group",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "stagnant_group",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 40
 }

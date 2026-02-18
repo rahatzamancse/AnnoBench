@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_extremes",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Label the day with the widest temperature range on the weekly weather plot",
-  "prompt": "This weekly weather chart shows record ranges (light gray), normal ranges (dark gray), and actual/forecast temperatures (black) for each day. Add a text label with an arrow pointing to the day with the widest record temperature range, noting the span between record low and record high. Also label the day with the narrowest actual temperature range, which indicates the most stable weather conditions.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 1},
-    "text_patterns": ["[Ww]idest|[Rr]ecord|[Rr]ange", "[Nn]arrowest|[Ss]table"],
-    "regions": [
-      {
-        "name": "widest_range_day",
-        "bounds": {"x": [0.0, 1.0], "y": [0.0, 0.5]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_extremes",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the day with the widest temperature range on the weekly weather plot",
+    "prompt": "This weekly weather chart shows record ranges (light gray), normal ranges (dark gray), and actual/forecast temperatures (black) for each day. Add a text label with an arrow pointing to the day with the widest record temperature range, noting the span between record low and record high. Also label the day with the narrowest actual temperature range, which indicates the most stable weather conditions.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Ww]idest|[Rr]ecord|[Rr]ange",
+            "[Nn]arrowest|[Ss]table"
+        ],
+        "regions": [
+            {
+                "name": "widest_range_day",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 20
 }

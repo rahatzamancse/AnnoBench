@@ -1,21 +1,44 @@
 {
-  "task_id": "t03_context_fuel_economy",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add contextual annotation about the fuel economy differences across car origins",
-  "prompt": "Add a horizontal reference line at 25 Miles per Gallon and label it 'Typical fuel economy threshold'. Note that most Japanese cars are above this line, while most American cars fall below it, reflecting the 1970s-80s oil crisis era when Japanese manufacturers focused on fuel efficiency.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["25|[Tt]hreshold|[Ff]uel\\s*econom"],
-    "regions": [
-      {
-        "name": "threshold_line",
-        "bounds": {"x": [0.0, 1.0], "y": [0.45, 0.6]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t03_context_fuel_economy",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add contextual annotation about the fuel economy differences across car origins",
+    "prompt": "Add a horizontal reference line at 25 Miles per Gallon and label it 'Typical fuel economy threshold'. Note that most Japanese cars are above this line, while most American cars fall below it, reflecting the 1970s-80s oil crisis era when Japanese manufacturers focused on fuel efficiency.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "25|[Tt]hreshold|[Ff]uel\\s*econom"
+        ],
+        "regions": [
+            {
+                "name": "threshold_line",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.45,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

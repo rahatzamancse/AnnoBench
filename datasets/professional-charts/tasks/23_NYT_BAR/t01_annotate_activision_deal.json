@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_activision_deal",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "2-ensemble",
+        "external-annotation"
+    ],
     "description": "Add annotation highlighting Microsoft's blocked Activision bid on the M&A bar chart",
     "prompt": "Look at this stacked bar chart showing U.S. mergers and acquisitions from 2010 to 2023 YTD, displaying total value of successful deals (blue) and withdrawn deals (gold/brown). Add the following annotation: Add a callout label pointing to the 2023 YTD bar (the last bar on the right) with text 'Microsoft's blocked bid for Activision' and a connecting line or arrow pointing to the withdrawn deals portion of that bar. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "arrow"],
-        "count": {"text": 1, "arrow": 1},
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
         "text_patterns": [
             "[Mm]icrosoft",
             "[Bb]locked\\s*[Bb]id",
@@ -16,8 +28,17 @@
         "regions": [
             {
                 "name": "activision_label",
-                "bounds": {"x": [0.70, 1.0], "y": [0.30, 0.70]},
-                "tolerance": 0.20
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.3,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.2
             }
         ]
     },
@@ -28,11 +49,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

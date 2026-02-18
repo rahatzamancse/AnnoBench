@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the peak unemployment period in the area chart",
-  "prompt": "The chart shows total unemployment counts across all industries from 2000 to 2010. Annotate the peak unemployment point near 2009-2010, which corresponds to the aftermath of the 2008 financial crisis. Add a text label indicating the approximate peak value (~15,000) with an arrow pointing to the highest point on the area chart.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(peak|max|highest|~?15[,.]?000)"],
-    "regions": [
-      {
-        "name": "peak_unemployment_area",
-        "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the peak unemployment period in the area chart",
+    "prompt": "The chart shows total unemployment counts across all industries from 2000 to 2010. Annotate the peak unemployment point near 2009-2010, which corresponds to the aftermath of the 2008 financial crisis. Add a text label indicating the approximate peak value (~15,000) with an arrow pointing to the highest point on the area chart.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(peak|max|highest|~?15[,.]?000)"
+        ],
+        "regions": [
+            {
+                "name": "peak_unemployment_area",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

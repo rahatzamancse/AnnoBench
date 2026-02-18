@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_context_label_surplus_era",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the Clinton-era budget surplus and the 2008 financial crisis deficit",
-  "prompt": "This chart shows U.S. budget forecasts compared with reality. Around 1998-2001, the actual budget was near or above the zero line, reflecting the Clinton-era surpluses. Then around 2008-2010, there is a dramatic plunge into deep deficit following the financial crisis. Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 2, "reference_line": 1},
-    "text_patterns": ["(?i)clinton|surplus", "(?i)financial.*crisis|crisis.*deficit"],
-    "regions": [
-      {
-        "name": "surplus_era",
-        "bounds": {"x": [0.35, 0.55], "y": [0.05, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "crisis_deficit",
-        "bounds": {"x": [0.6, 0.85], "y": [0.6, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_label_surplus_era",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the Clinton-era budget surplus and the 2008 financial crisis deficit",
+    "prompt": "This chart shows U.S. budget forecasts compared with reality. Around 1998-2001, the actual budget was near or above the zero line, reflecting the Clinton-era surpluses. Then around 2008-2010, there is a dramatic plunge into deep deficit following the financial crisis. Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)clinton|surplus",
+            "(?i)financial.*crisis|crisis.*deficit"
+        ],
+        "regions": [
+            {
+                "name": "surplus_era",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.05,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "crisis_deficit",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.85
+                    ],
+                    "y": [
+                        0.6,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

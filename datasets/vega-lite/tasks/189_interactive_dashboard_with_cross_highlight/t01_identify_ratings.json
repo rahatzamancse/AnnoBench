@@ -1,31 +1,77 @@
 {
-  "task_id": "t01_identify_ratings",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Label the densest rating regions and top genres in the movies dashboard",
-  "prompt": "This movies dashboard combines a heatmap of IMDB vs Rotten Tomatoes ratings with a genre bar chart. The heatmap reveals that most movies cluster in the 5-7 IMDB range and 40-90 Rotten Tomatoes range. Add an enclosure around this densest region in the heatmap with a label 'Rating sweet spot: most films cluster here'. In the bar chart, add text annotations with arrows labeling the top two genres by count: Drama (~800 films) and Comedy (~680 films), noting that these have dominated Hollywood production for decades.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "enclosure"],
-    "count": {"text": 3, "arrow": 2, "enclosure": 1},
-    "text_patterns": ["[Ss]weet.*spot|[Cc]luster|[Dd]ensest|[Mm]ost.*film", "[Dd]rama|800|[Tt]op.*genre", "[Cc]omedy|680|[Ss]econd"],
-    "regions": [
-      {
-        "name": "rating_cluster",
-        "bounds": {"x": [0.3, 0.7], "y": [0.05, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "drama_bar",
-        "bounds": {"x": [0.35, 0.55], "y": [0.7, 0.95]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "comedy_bar",
-        "bounds": {"x": [0.2, 0.4], "y": [0.7, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t01_identify_ratings",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "enclosure",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the densest rating regions and top genres in the movies dashboard",
+    "prompt": "This movies dashboard combines a heatmap of IMDB vs Rotten Tomatoes ratings with a genre bar chart. The heatmap reveals that most movies cluster in the 5-7 IMDB range and 40-90 Rotten Tomatoes range. Add an enclosure around this densest region in the heatmap with a label 'Rating sweet spot: most films cluster here'. In the bar chart, add text annotations with arrows labeling the top two genres by count: Drama (~800 films) and Comedy (~680 films), noting that these have dominated Hollywood production for decades.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 2,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "[Ss]weet.*spot|[Cc]luster|[Dd]ensest|[Mm]ost.*film",
+            "[Dd]rama|800|[Tt]op.*genre",
+            "[Cc]omedy|680|[Ss]econd"
+        ],
+        "regions": [
+            {
+                "name": "rating_cluster",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.7
+                    ],
+                    "y": [
+                        0.05,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "drama_bar",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.7,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "comedy_bar",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.4
+                    ],
+                    "y": [
+                        0.7,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

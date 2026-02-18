@@ -1,31 +1,74 @@
 {
-  "task_id": "t03_context_character_groups",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Label the major character group clusters visible along the diagonal",
-  "prompt": "This matrix diagram shows character co-occurrences from Victor Hugo's Les Miserables. The colored blocks along the diagonal represent distinct character groups. Add text labels identifying at least three visible cluster groups: (1) the red block near the top-left associated with Myriel and the Bishop's household, (2) the green/teal block in the middle associated with the Thenardier criminal network, and (3) the large brown block in the lower-right associated with Enjolras and the Friends of the ABC revolutionary students. Draw enclosures around each block.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 3, "text": 3},
-    "text_patterns": ["Myriel|Bishop", "Thenardier|criminal", "Enjolras|ABC|revolution|student"],
-    "regions": [
-      {
-        "name": "bishop_cluster",
-        "bounds": {"x": [0.05, 0.2], "y": [0.02, 0.12]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "thenardier_cluster",
-        "bounds": {"x": [0.4, 0.65], "y": [0.45, 0.65]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "abc_cluster",
-        "bounds": {"x": [0.7, 1.0], "y": [0.75, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_context_character_groups",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "enclosure",
+        "text",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Label the major character group clusters visible along the diagonal",
+    "prompt": "This matrix diagram shows character co-occurrences from Victor Hugo's Les Miserables. The colored blocks along the diagonal represent distinct character groups. Add text labels identifying at least three visible cluster groups: (1) the red block near the top-left associated with Myriel and the Bishop's household, (2) the green/teal block in the middle associated with the Thenardier criminal network, and (3) the large brown block in the lower-right associated with Enjolras and the Friends of the ABC revolutionary students. Draw enclosures around each block.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 3,
+            "text": 3
+        },
+        "text_patterns": [
+            "Myriel|Bishop",
+            "Thenardier|criminal",
+            "Enjolras|ABC|revolution|student"
+        ],
+        "regions": [
+            {
+                "name": "bishop_cluster",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.2
+                    ],
+                    "y": [
+                        0.02,
+                        0.12
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "thenardier_cluster",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.65
+                    ],
+                    "y": [
+                        0.45,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "abc_cluster",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.75,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

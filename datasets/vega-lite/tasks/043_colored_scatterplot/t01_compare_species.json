@@ -1,26 +1,60 @@
 {
-  "task_id": "t01_compare_species",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the three penguin species clusters in the scatterplot",
-  "prompt": "This colored scatterplot shows flipper length vs. body mass for three penguin species (Adelie, Chinstrap, Gentoo) from the Palmer Station Antarctica dataset. Add annotations: (1) Draw an enclosure around the Gentoo cluster (upper-right, larger flippers and heavier bodies) and label it 'Gentoo: largest species'. (2) Draw an enclosure around the overlapping Adelie/Chinstrap cluster (lower-left to middle) and label it 'Adelie & Chinstrap: similar size'. (3) Add a text note describing the positive correlation: 'Longer flippers correlate with heavier body mass across all species'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 3, "enclosure": 2},
-    "text_patterns": ["(?i)gentoo.*largest", "(?i)(adelie|chinstrap).*similar", "(?i)(correlat|longer.*heavier|positive)"],
-    "regions": [
-      {
-        "name": "gentoo_cluster",
-        "bounds": {"x": [0.55, 0.95], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "adelie_chinstrap_cluster",
-        "bounds": {"x": [0.05, 0.6], "y": [0.35, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_compare_species",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the three penguin species clusters in the scatterplot",
+    "prompt": "This colored scatterplot shows flipper length vs. body mass for three penguin species (Adelie, Chinstrap, Gentoo) from the Palmer Station Antarctica dataset. Add annotations: (1) Draw an enclosure around the Gentoo cluster (upper-right, larger flippers and heavier bodies) and label it 'Gentoo: largest species'. (2) Draw an enclosure around the overlapping Adelie/Chinstrap cluster (lower-left to middle) and label it 'Adelie & Chinstrap: similar size'. (3) Add a text note describing the positive correlation: 'Longer flippers correlate with heavier body mass across all species'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "(?i)gentoo.*largest",
+            "(?i)(adelie|chinstrap).*similar",
+            "(?i)(correlat|longer.*heavier|positive)"
+        ],
+        "regions": [
+            {
+                "name": "gentoo_cluster",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.95
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "adelie_chinstrap_cluster",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.6
+                    ],
+                    "y": [
+                        0.35,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

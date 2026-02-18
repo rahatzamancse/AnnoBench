@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_dominant_cell",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the cell with the highest count of records",
-  "prompt": "Add an annotation to highlight the dominant cell in the heatmap: USA with 4 cylinders, which has 108 records - by far the highest count. Draw an arrow pointing to this cell and add a text label reading 'Dominant: USA 4-cyl (108 cars)'. This reflects the American auto industry's shift toward fuel-efficient 4-cylinder engines during the 1970s-80s oil crisis era, a dramatic departure from the traditional V8-powered muscle car heritage.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["[Dd]ominant|108|USA|4.cyl"],
-    "regions": [
-      {
-        "name": "usa_4cyl_cell",
-        "bounds": {"x": [0.2, 0.45], "y": [0.55, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_dominant_cell",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the cell with the highest count of records",
+    "prompt": "Add an annotation to highlight the dominant cell in the heatmap: USA with 4 cylinders, which has 108 records - by far the highest count. Draw an arrow pointing to this cell and add a text label reading 'Dominant: USA 4-cyl (108 cars)'. This reflects the American auto industry's shift toward fuel-efficient 4-cylinder engines during the 1970s-80s oil crisis era, a dramatic departure from the traditional V8-powered muscle car heritage.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Dd]ominant|108|USA|4.cyl"
+        ],
+        "regions": [
+            {
+                "name": "usa_4cyl_cell",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.45
+                    ],
+                    "y": [
+                        0.55,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

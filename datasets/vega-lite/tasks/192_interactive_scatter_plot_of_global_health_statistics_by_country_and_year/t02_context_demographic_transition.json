@@ -1,31 +1,79 @@
 {
-  "task_id": "t02_context_demographic_transition",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the demographic transition theory visible in the 1955 data",
-  "prompt": "This 1955 global health scatter plot illustrates the demographic transition theory - the shift from high birth/death rates to low birth/death rates as countries develop. Add a curved reference line or arrow showing the theoretical transition path from lower-right (high fertility ~7, low life expectancy ~40) to upper-left (low fertility ~2, high life expectancy ~70). Label this path 'Demographic Transition Path'. Add text annotations for three stages visible in the data: (1) Near the Sub-Saharan African countries: 'Stage 2: High fertility, improving mortality'; (2) Near the Middle Eastern/Latin American countries in the middle: 'Stage 3: Fertility beginning to decline'; (3) Near the European cluster: 'Stage 4: Low fertility and mortality'. Add a note that this 1955 snapshot captures a world in the midst of the greatest demographic transformation in human history.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "reference_line"],
-    "count": {"text": 5, "arrow": 1, "reference_line": 1},
-    "text_patterns": ["[Dd]emographic.*[Tt]ransition|[Pp]ath", "[Ss]tage.*2|[Hh]igh.*fertil", "[Ss]tage.*3|[Dd]ecline|[Bb]eginning", "[Ss]tage.*4|[Ll]ow.*fertil", "[Gg]reatest|[Hh]istory|[Tt]ransformation"],
-    "regions": [
-      {
-        "name": "stage2_countries",
-        "bounds": {"x": [0.7, 1.0], "y": [0.5, 0.85]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "stage3_countries",
-        "bounds": {"x": [0.45, 0.7], "y": [0.2, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "stage4_countries",
-        "bounds": {"x": [0.1, 0.4], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 50
+    "task_id": "t02_context_demographic_transition",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "indicator",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the demographic transition theory visible in the 1955 data",
+    "prompt": "This 1955 global health scatter plot illustrates the demographic transition theory - the shift from high birth/death rates to low birth/death rates as countries develop. Add a curved reference line or arrow showing the theoretical transition path from lower-right (high fertility ~7, low life expectancy ~40) to upper-left (low fertility ~2, high life expectancy ~70). Label this path 'Demographic Transition Path'. Add text annotations for three stages visible in the data: (1) Near the Sub-Saharan African countries: 'Stage 2: High fertility, improving mortality'; (2) Near the Middle Eastern/Latin American countries in the middle: 'Stage 3: Fertility beginning to decline'; (3) Near the European cluster: 'Stage 4: Low fertility and mortality'. Add a note that this 1955 snapshot captures a world in the midst of the greatest demographic transformation in human history.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "reference_line"
+        ],
+        "count": {
+            "text": 5,
+            "arrow": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Dd]emographic.*[Tt]ransition|[Pp]ath",
+            "[Ss]tage.*2|[Hh]igh.*fertil",
+            "[Ss]tage.*3|[Dd]ecline|[Bb]eginning",
+            "[Ss]tage.*4|[Ll]ow.*fertil",
+            "[Gg]reatest|[Hh]istory|[Tt]ransformation"
+        ],
+        "regions": [
+            {
+                "name": "stage2_countries",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.5,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "stage3_countries",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.7
+                    ],
+                    "y": [
+                        0.2,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "stage4_countries",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.4
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 50
 }

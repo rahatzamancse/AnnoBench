@@ -1,31 +1,75 @@
 {
-  "task_id": "t02_emphasize_chinstrap_outliers",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Emphasize the Chinstrap outlier points and compare median values",
-  "prompt": "Add annotations emphasizing the Chinstrap outlier points visible in the plot, and compare median values across all three species. Draw arrows pointing to the Chinstrap outliers (at 2700g and 4800g) with text labels showing their values. Add text labels at each species' median line showing: Adelie 3700g, Chinstrap 3700g, Gentoo 5000g. Note that while Adelie and Chinstrap share identical medians, Gentoo's median is 1300g higher, reflecting distinct evolutionary paths among co-occurring Palmer Archipelago penguin populations.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 2},
-    "text_patterns": ["2700|4800|[Oo]utlier", "3700|Adelie|Chinstrap", "5000|Gentoo", "1300|[Hh]igher|[Dd]ifference"],
-    "regions": [
-      {
-        "name": "chinstrap_outlier_low",
-        "bounds": {"x": [0.1, 0.3], "y": [0.3, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "chinstrap_outlier_high",
-        "bounds": {"x": [0.45, 0.6], "y": [0.3, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "gentoo_median",
-        "bounds": {"x": [0.5, 0.7], "y": [0.55, 0.8]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_emphasize_chinstrap_outliers",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Emphasize the Chinstrap outlier points and compare median values",
+    "prompt": "Add annotations emphasizing the Chinstrap outlier points visible in the plot, and compare median values across all three species. Draw arrows pointing to the Chinstrap outliers (at 2700g and 4800g) with text labels showing their values. Add text labels at each species' median line showing: Adelie 3700g, Chinstrap 3700g, Gentoo 5000g. Note that while Adelie and Chinstrap share identical medians, Gentoo's median is 1300g higher, reflecting distinct evolutionary paths among co-occurring Palmer Archipelago penguin populations.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "2700|4800|[Oo]utlier",
+            "3700|Adelie|Chinstrap",
+            "5000|Gentoo",
+            "1300|[Hh]igher|[Dd]ifference"
+        ],
+        "regions": [
+            {
+                "name": "chinstrap_outlier_low",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.3
+                    ],
+                    "y": [
+                        0.3,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "chinstrap_outlier_high",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.6
+                    ],
+                    "y": [
+                        0.3,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "gentoo_median",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.7
+                    ],
+                    "y": [
+                        0.55,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

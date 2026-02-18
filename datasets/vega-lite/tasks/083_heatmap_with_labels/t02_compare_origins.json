@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_compare_origins",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare cylinder distribution patterns across car origins",
-  "prompt": "The heatmap shows distinct patterns in car manufacturing by region. Add annotations to highlight: (1) USA's dominance in both 4-cylinder (108) and 8-cylinder (74) categories, with a text note 'USA: wide cylinder range', (2) Japan's concentration in 4-cylinder cars (69), labeled 'Japan: focused on 4-cyl efficiency', and (3) Europe's similar 4-cylinder focus (66), labeled 'Europe: 4-cyl dominant'. Use arrows pointing to the key cells for each origin.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["(?i)(USA|wide|range|american)", "(?i)(japan|4.cyl|efficien|focus)", "(?i)(europe|dominant|4.cyl)"],
-    "regions": [
-      {
-        "name": "usa_cells",
-        "bounds": {"x": [0.05, 0.85], "y": [0.55, 0.85]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "japan_cells",
-        "bounds": {"x": [0.05, 0.5], "y": [0.3, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "europe_cells",
-        "bounds": {"x": [0.05, 0.5], "y": [0.05, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_origins",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare cylinder distribution patterns across car origins",
+    "prompt": "The heatmap shows distinct patterns in car manufacturing by region. Add annotations to highlight: (1) USA's dominance in both 4-cylinder (108) and 8-cylinder (74) categories, with a text note 'USA: wide cylinder range', (2) Japan's concentration in 4-cylinder cars (69), labeled 'Japan: focused on 4-cyl efficiency', and (3) Europe's similar 4-cylinder focus (66), labeled 'Europe: 4-cyl dominant'. Use arrows pointing to the key cells for each origin.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "(?i)(USA|wide|range|american)",
+            "(?i)(japan|4.cyl|efficien|focus)",
+            "(?i)(europe|dominant|4.cyl)"
+        ],
+        "regions": [
+            {
+                "name": "usa_cells",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.85
+                    ],
+                    "y": [
+                        0.55,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "japan_cells",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.5
+                    ],
+                    "y": [
+                        0.3,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "europe_cells",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.5
+                    ],
+                    "y": [
+                        0.05,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

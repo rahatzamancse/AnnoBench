@@ -76,11 +76,11 @@ class TaskInfo:
     """Information about a task in the dataset."""
     task_id: str
     task_type: str
-    difficulty: str
     description: str
     prompt: str
     evaluation_method: str
     points: int
+    tags: list[str] = field(default_factory=list)
     expected_answers: list[str] | None = None
     expected_annotations: dict[str, Any] | None = None
     evaluation_params: dict[str, Any] = field(default_factory=dict)
@@ -92,7 +92,7 @@ class TaskInfo:
         result = {
             "task_id": self.task_id,
             "task_type": self.task_type,
-            "difficulty": self.difficulty,
+            "tags": self.tags,
             "description": self.description,
             "prompt": self.prompt,
             "evaluation_method": self.evaluation_method,
@@ -274,14 +274,12 @@ class DatasetManager:
     def list_tasks(
         self,
         chart_id: str,
-        difficulty_levels: list[str] | None = None,
     ) -> list[TaskInfo]:
         """
         List all tasks for a specific chart.
         
         Args:
             chart_id: The chart identifier.
-            difficulty_levels: Optional list of difficulty levels to filter by.
         
         Returns:
             List of TaskInfo objects for matching tasks.
@@ -295,11 +293,6 @@ class DatasetManager:
         for task_file in find_json_files(task_dir):
             try:
                 task_info = self._load_task(task_file)
-                
-                # Filter by difficulty if specified
-                if difficulty_levels and task_info.difficulty not in difficulty_levels:
-                    continue
-                
                 tasks.append(task_info)
             except TaskValidationError as e:
                 warnings.warn(f"Task validation error in {task_file}: {e}")
@@ -374,11 +367,11 @@ class DatasetManager:
         return TaskInfo(
             task_id=task_id,
             task_type=task_type,
-            difficulty=task_config.get("difficulty", "medium"),
             description=task_config.get("description", ""),
             prompt=prompt,
             evaluation_method=task_config.get("evaluation_method", default_eval),
             points=task_config.get("points", 100),
+            tags=task_config.get("tags", []),
             expected_answers=expected_answers,
             expected_annotations=expected_annotations,
             evaluation_params=task_config.get("evaluation_params", {}),

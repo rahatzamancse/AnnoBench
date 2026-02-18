@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_extremes",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the highest and lowest stock price points on the chart",
-  "prompt": "This chart shows Google's stock price with point markers at each data point. Annotate both the highest price point (approximately $700 in late 2007) and the lowest price point near the start of the series (around $100 in 2004). Add text labels with approximate prices next to each annotated point.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["(?i)(~?\\$?7[0-9]{2}|high|peak|max)", "(?i)(~?\\$?1[0-9]{2}|low|min|start)"],
-    "regions": [
-      {
-        "name": "highest_point",
-        "bounds": {"x": [0.45, 0.65], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "lowest_point",
-        "bounds": {"x": [0.0, 0.2], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t01_identify_extremes",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the highest and lowest stock price points on the chart",
+    "prompt": "This chart shows Google's stock price with point markers at each data point. Annotate both the highest price point (approximately $700 in late 2007) and the lowest price point near the start of the series (around $100 in 2004). Add text labels with approximate prices next to each annotated point.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "(?i)(~?\\$?7[0-9]{2}|high|peak|max)",
+            "(?i)(~?\\$?1[0-9]{2}|low|min|start)"
+        ],
+        "regions": [
+            {
+                "name": "highest_point",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.65
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "lowest_point",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.2
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 25
 }

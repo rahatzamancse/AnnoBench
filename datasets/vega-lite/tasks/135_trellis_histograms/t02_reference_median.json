@@ -1,31 +1,75 @@
 {
-  "task_id": "t02_reference_median",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add reference lines for median horsepower in each origin panel",
-  "prompt": "On these horsepower histograms by car origin, add vertical reference lines showing the approximate median horsepower for each region: (1) Japan at ~70 HP, (2) Europe at ~80 HP, and (3) USA at ~100 HP. Label each reference line with the median value. Also add a text note in the USA panel highlighting the long right tail extending to 240 HP, noting that no Japanese or European cars in this dataset approach those power levels — reflecting American consumers' unique appetite for large-displacement engines.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 4, "reference_line": 3},
-    "text_patterns": ["[Jj]apan|~?70", "[Ee]urope|~?80", "[Uu][Ss][Aa]|~?100", "[Ll]ong\\s*tail|240|[Dd]isplacement"],
-    "regions": [
-      {
-        "name": "japan_median_line",
-        "bounds": {"x": [0.1, 0.3], "y": [0.33, 0.66]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "usa_median_line",
-        "bounds": {"x": [0.2, 0.4], "y": [0.66, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "usa_right_tail",
-        "bounds": {"x": [0.6, 1.0], "y": [0.66, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_reference_median",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "7-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add reference lines for median horsepower in each origin panel",
+    "prompt": "On these horsepower histograms by car origin, add vertical reference lines showing the approximate median horsepower for each region: (1) Japan at ~70 HP, (2) Europe at ~80 HP, and (3) USA at ~100 HP. Label each reference line with the median value. Also add a text note in the USA panel highlighting the long right tail extending to 240 HP, noting that no Japanese or European cars in this dataset approach those power levels — reflecting American consumers' unique appetite for large-displacement engines.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 3
+        },
+        "text_patterns": [
+            "[Jj]apan|~?70",
+            "[Ee]urope|~?80",
+            "[Uu][Ss][Aa]|~?100",
+            "[Ll]ong\\s*tail|240|[Dd]isplacement"
+        ],
+        "regions": [
+            {
+                "name": "japan_median_line",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.3
+                    ],
+                    "y": [
+                        0.33,
+                        0.66
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "usa_median_line",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.4
+                    ],
+                    "y": [
+                        0.66,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "usa_right_tail",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        1.0
+                    ],
+                    "y": [
+                        0.66,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

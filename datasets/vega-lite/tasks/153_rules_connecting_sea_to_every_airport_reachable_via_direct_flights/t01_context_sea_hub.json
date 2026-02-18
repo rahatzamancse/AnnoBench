@@ -1,31 +1,75 @@
 {
-  "task_id": "t01_context_sea_hub",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate SEA as a major airline hub and label key destination regions",
-  "prompt": "This map shows all direct flight routes from Seattle-Tacoma International Airport (SEA). Add a text label at the origin point (Seattle, upper-left) marking it 'SEA - Seattle-Tacoma International'. Identify and label the destination clusters: (1) the dense fan of routes to California (SFO, LAX, SAN), (2) long-haul routes to the East Coast (JFK, BOS, IAD), and (3) routes to major Midwest hubs (ORD, MSP, DEN). Add a summary note that SEA is a major hub for Alaska Airlines and Delta Air Lines, serving as a gateway to the Pacific Northwest.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 3},
-    "text_patterns": ["(?i)sea.*seattle|seattle.*tacoma", "(?i)(california|sfo|lax)", "(?i)(east\\s*coast|jfk|bos)", "(?i)(alaska\\s*airlines|delta|hub|gateway)"],
-    "regions": [
-      {
-        "name": "sea_origin",
-        "bounds": {"x": [0.05, 0.2], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "california_destinations",
-        "bounds": {"x": [0.05, 0.25], "y": [0.35, 0.7]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "east_coast_destinations",
-        "bounds": {"x": [0.75, 1.0], "y": [0.05, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t01_context_sea_hub",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate SEA as a major airline hub and label key destination regions",
+    "prompt": "This map shows all direct flight routes from Seattle-Tacoma International Airport (SEA). Add a text label at the origin point (Seattle, upper-left) marking it 'SEA - Seattle-Tacoma International'. Identify and label the destination clusters: (1) the dense fan of routes to California (SFO, LAX, SAN), (2) long-haul routes to the East Coast (JFK, BOS, IAD), and (3) routes to major Midwest hubs (ORD, MSP, DEN). Add a summary note that SEA is a major hub for Alaska Airlines and Delta Air Lines, serving as a gateway to the Pacific Northwest.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "(?i)sea.*seattle|seattle.*tacoma",
+            "(?i)(california|sfo|lax)",
+            "(?i)(east\\s*coast|jfk|bos)",
+            "(?i)(alaska\\s*airlines|delta|hub|gateway)"
+        ],
+        "regions": [
+            {
+                "name": "sea_origin",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.2
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "california_destinations",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.25
+                    ],
+                    "y": [
+                        0.35,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "east_coast_destinations",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.05,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

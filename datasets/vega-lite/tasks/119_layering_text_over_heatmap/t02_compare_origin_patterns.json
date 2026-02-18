@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_compare_origin_patterns",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare cylinder distribution patterns across car origins",
-  "prompt": "Add annotations comparing the cylinder distribution patterns across the three origins. Highlight that Japan predominantly produces 4-cylinder cars (69 out of 79), Europe focuses on 4-cylinder (66 out of 73), while the USA has a more diverse distribution across 4, 6, and 8 cylinders. Enclose the Japan and Europe 4-cylinder cells to show their concentration, and enclose the USA row to show its spread. Add text labels noting 'Japan/Europe: 4-cyl focused' and 'USA: diverse cylinder range'. This pattern reflects the different automotive philosophies: compact efficiency in Japan and Europe versus the American tradition of larger displacement engines.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 2, "enclosure": 2},
-    "text_patterns": ["Japan|Europe|4.cyl|[Ff]ocus", "USA|[Dd]iverse|[Rr]ange"],
-    "regions": [
-      {
-        "name": "japan_europe_4cyl",
-        "bounds": {"x": [0.2, 0.45], "y": [0.05, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "usa_row",
-        "bounds": {"x": [0.1, 0.85], "y": [0.55, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_origin_patterns",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare cylinder distribution patterns across car origins",
+    "prompt": "Add annotations comparing the cylinder distribution patterns across the three origins. Highlight that Japan predominantly produces 4-cylinder cars (69 out of 79), Europe focuses on 4-cylinder (66 out of 73), while the USA has a more diverse distribution across 4, 6, and 8 cylinders. Enclose the Japan and Europe 4-cylinder cells to show their concentration, and enclose the USA row to show its spread. Add text labels noting 'Japan/Europe: 4-cyl focused' and 'USA: diverse cylinder range'. This pattern reflects the different automotive philosophies: compact efficiency in Japan and Europe versus the American tradition of larger displacement engines.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "Japan|Europe|4.cyl|[Ff]ocus",
+            "USA|[Dd]iverse|[Rr]ange"
+        ],
+        "regions": [
+            {
+                "name": "japan_europe_4cyl",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.45
+                    ],
+                    "y": [
+                        0.05,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "usa_row",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.85
+                    ],
+                    "y": [
+                        0.55,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

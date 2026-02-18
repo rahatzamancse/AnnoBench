@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_budget_cuts",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "3-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add projected timeline and proposed cuts labels to the GOP budget plan bar chart",
     "prompt": "Look at this bar chart showing Budget Cuts in the G.O.P. Plan, with discretionary spending from 2015 to 2033. The chart shows historical spending as solid purple bars and projected cuts as lighter purple portions above the solid bars starting from 2024. Add the following annotations: (1) Add a vertical dashed line at 2023 with label 'Projected' at the top to indicate where projections begin, (2) Add a label 'Proposed cuts' pointing to or inside the lighter purple area (the proposed cuts portion) in the projected years. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "reference_line"],
-        "count": {"text": 2, "reference_line": 1},
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1
+        },
         "text_patterns": [
             "[Pp]rojected",
             "[Pp]roposed\\s*[Cc]uts"
@@ -15,13 +27,31 @@
         "regions": [
             {
                 "name": "projected_line",
-                "bounds": {"x": [0.45, 0.55], "y": [0.0, 0.30]},
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "cuts_label",
-                "bounds": {"x": [0.55, 0.85], "y": [0.25, 0.55]},
-                "tolerance": 0.20
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.85
+                    ],
+                    "y": [
+                        0.25,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.2
             }
         ]
     },
@@ -32,11 +62,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

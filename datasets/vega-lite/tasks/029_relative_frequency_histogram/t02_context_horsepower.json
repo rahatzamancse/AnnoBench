@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_context_horsepower",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add real-world context about car horsepower eras and categories",
-  "prompt": "This relative frequency histogram shows the distribution of car horsepower from a classic automotive dataset spanning the 1970s–80s. Add the following contextual annotations: (1) Draw a vertical reference line at 100 hp and label it 'Economy vs. Performance divide' since cars above 100 hp were typically considered performance-oriented in that era. (2) Add a text note near the right tail (160+ hp range) mentioning that these represent muscle cars and luxury vehicles, which were a small fraction of the market. (3) Highlight the left-skewed nature of the distribution with a brief note near the top.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 3, "reference_line": 1},
-    "text_patterns": ["(?i)(economy|performance|divide)", "(?i)(muscle|luxury|powerful)", "(?i)(skew|right.?tail|long tail)"],
-    "regions": [
-      {
-        "name": "100hp_reference",
-        "bounds": {"x": [0.3, 0.5], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "muscle_car_note",
-        "bounds": {"x": [0.55, 1.0], "y": [0.3, 0.9]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "skew_note",
-        "bounds": {"x": [0.2, 0.8], "y": [0.0, 0.2]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_horsepower",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add real-world context about car horsepower eras and categories",
+    "prompt": "This relative frequency histogram shows the distribution of car horsepower from a classic automotive dataset spanning the 1970s–80s. Add the following contextual annotations: (1) Draw a vertical reference line at 100 hp and label it 'Economy vs. Performance divide' since cars above 100 hp were typically considered performance-oriented in that era. (2) Add a text note near the right tail (160+ hp range) mentioning that these represent muscle cars and luxury vehicles, which were a small fraction of the market. (3) Highlight the left-skewed nature of the distribution with a brief note near the top.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(economy|performance|divide)",
+            "(?i)(muscle|luxury|powerful)",
+            "(?i)(skew|right.?tail|long tail)"
+        ],
+        "regions": [
+            {
+                "name": "100hp_reference",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "muscle_car_note",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        1.0
+                    ],
+                    "y": [
+                        0.3,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "skew_note",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.8
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

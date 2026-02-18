@@ -1,36 +1,90 @@
 {
-  "task_id": "t02_context_hub_spoke_model",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the hub-and-spoke airline network model visible in the map",
-  "prompt": "Add contextual annotations explaining the hub-and-spoke model visible in this 2008 U.S. airport connections map. Label the major hub airports (the largest circles): ATL (Atlanta), ORD (Chicago O'Hare), DFW (Dallas-Fort Worth), and DEN (Denver) with their IATA codes. Add a text note explaining that after airline deregulation in 1978, carriers consolidated routes through these major hubs to increase efficiency, which is why these airports show disproportionately large circles.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 5, "arrow": 4},
-    "text_patterns": ["ATL|Atlanta", "ORD|Chicago|O'Hare", "DFW|Dallas", "DEN|Denver", "hub.*spoke|deregulation|consolidat"],
-    "regions": [
-      {
-        "name": "atlanta",
-        "bounds": {"x": [0.6, 0.8], "y": [0.45, 0.65]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "chicago",
-        "bounds": {"x": [0.55, 0.7], "y": [0.2, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "dallas",
-        "bounds": {"x": [0.4, 0.55], "y": [0.5, 0.65]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "denver",
-        "bounds": {"x": [0.3, 0.4], "y": [0.3, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_hub_spoke_model",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "9-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the hub-and-spoke airline network model visible in the map",
+    "prompt": "Add contextual annotations explaining the hub-and-spoke model visible in this 2008 U.S. airport connections map. Label the major hub airports (the largest circles): ATL (Atlanta), ORD (Chicago O'Hare), DFW (Dallas-Fort Worth), and DEN (Denver) with their IATA codes. Add a text note explaining that after airline deregulation in 1978, carriers consolidated routes through these major hubs to increase efficiency, which is why these airports show disproportionately large circles.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 5,
+            "arrow": 4
+        },
+        "text_patterns": [
+            "ATL|Atlanta",
+            "ORD|Chicago|O'Hare",
+            "DFW|Dallas",
+            "DEN|Denver",
+            "hub.*spoke|deregulation|consolidat"
+        ],
+        "regions": [
+            {
+                "name": "atlanta",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        0.8
+                    ],
+                    "y": [
+                        0.45,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "chicago",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.7
+                    ],
+                    "y": [
+                        0.2,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "dallas",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.55
+                    ],
+                    "y": [
+                        0.5,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "denver",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.4
+                    ],
+                    "y": [
+                        0.3,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

@@ -1,26 +1,66 @@
 {
-  "task_id": "t03_context_work_hours",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate work hours patterns and after-hours coding activity",
-  "prompt": "Analyze this GitHub punch card for developer workflow patterns and add annotations: (1) Draw two vertical reference lines at approximately 9:00 and 17:00 to mark standard work hours, (2) Add a text label 'Core work hours' between the two lines, (3) Highlight or encircle the late-night commit activity (00:00-03:00 on weekdays) and label it 'Late-night commits', (4) Add a text note explaining that the midday peak likely corresponds to developers pushing code before or after lunch, and (5) Add an arrow pointing to the quietest period (early morning on weekends around 5:00-7:00 on Saturday/Sunday).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "highlight", "arrow"],
-    "count": {"text": 3, "reference_line": 2, "highlight": 1, "arrow": 1},
-    "text_patterns": ["(?i)(core|work.?hours|9.?to.?5|business)", "(?i)(late.?night|after.?hours|midnight)", "(?i)(lunch|midday|peak)"],
-    "regions": [
-      {
-        "name": "work_hours_band",
-        "bounds": {"x": [0.35, 0.7], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "late_night_area",
-        "bounds": {"x": [0.0, 0.15], "y": [0.0, 0.65]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_context_work_hours",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "highlight",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate work hours patterns and after-hours coding activity",
+    "prompt": "Analyze this GitHub punch card for developer workflow patterns and add annotations: (1) Draw two vertical reference lines at approximately 9:00 and 17:00 to mark standard work hours, (2) Add a text label 'Core work hours' between the two lines, (3) Highlight or encircle the late-night commit activity (00:00-03:00 on weekdays) and label it 'Late-night commits', (4) Add a text note explaining that the midday peak likely corresponds to developers pushing code before or after lunch, and (5) Add an arrow pointing to the quietest period (early morning on weekends around 5:00-7:00 on Saturday/Sunday).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "highlight",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 2,
+            "highlight": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(core|work.?hours|9.?to.?5|business)",
+            "(?i)(late.?night|after.?hours|midnight)",
+            "(?i)(lunch|midday|peak)"
+        ],
+        "regions": [
+            {
+                "name": "work_hours_band",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.7
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "late_night_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.0,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

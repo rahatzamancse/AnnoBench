@@ -1,26 +1,60 @@
 {
-  "task_id": "t01_context_crisis",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the 2008 financial crisis impact on tech stocks with halo stroke clarity",
-  "prompt": "This multi-series line chart with halo strokes shows daily stock prices for AAPL, AMZN, GOOG, IBM, and MSFT from 2000 to 2010. The halo effect makes overlapping lines easier to distinguish. The 2008 financial crisis caused one of the worst market downturns since the Great Depression. Annotate the chart by: (1) Adding a shaded vertical highlight region spanning approximately 2008-2009 labeled 'Financial Crisis', (2) Adding a text annotation near GOOG's sharp decline noting 'GOOG lost ~50% of its value', and (3) Adding a text annotation near AAPL's line noting its resilient recovery as 'AAPL recovered fastest'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["highlight", "text"],
-    "count": {"highlight": 1, "text": 3},
-    "text_patterns": ["(?i)(financial|crisis|2008)", "(?i)(goog|google).*(lost|drop|50%|decline)", "(?i)(aapl|apple).*(recover|resilient|fastest)"],
-    "regions": [
-      {
-        "name": "crisis_period",
-        "bounds": {"x": [0.7, 0.85], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "goog_decline",
-        "bounds": {"x": [0.65, 0.85], "y": [0.05, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_context_crisis",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "highlight",
+        "text",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the 2008 financial crisis impact on tech stocks with halo stroke clarity",
+    "prompt": "This multi-series line chart with halo strokes shows daily stock prices for AAPL, AMZN, GOOG, IBM, and MSFT from 2000 to 2010. The halo effect makes overlapping lines easier to distinguish. The 2008 financial crisis caused one of the worst market downturns since the Great Depression. Annotate the chart by: (1) Adding a shaded vertical highlight region spanning approximately 2008-2009 labeled 'Financial Crisis', (2) Adding a text annotation near GOOG's sharp decline noting 'GOOG lost ~50% of its value', and (3) Adding a text annotation near AAPL's line noting its resilient recovery as 'AAPL recovered fastest'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "highlight",
+            "text"
+        ],
+        "count": {
+            "highlight": 1,
+            "text": 3
+        },
+        "text_patterns": [
+            "(?i)(financial|crisis|2008)",
+            "(?i)(goog|google).*(lost|drop|50%|decline)",
+            "(?i)(aapl|apple).*(recover|resilient|fastest)"
+        ],
+        "regions": [
+            {
+                "name": "crisis_period",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "goog_decline",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        0.85
+                    ],
+                    "y": [
+                        0.05,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

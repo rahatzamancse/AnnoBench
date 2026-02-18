@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_compare_dependency_directions",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the legend explaining 'depends on' vs 'imported by' edge colors",
-  "prompt": "The edge bundling diagram uses two colors for dependency edges: one for 'depends on' and one for 'imported by' relationships. Add text annotations near two example dense bundles of edges, labeling one cluster showing primarily outgoing dependencies and another showing primarily incoming imports. Reference the legend in the bottom-right corner.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["depends on|outgoing|import", "imported by|incoming"],
-    "regions": [
-      {
-        "name": "legend_area",
-        "bounds": {"x": [0.8, 1.0], "y": [0.85, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_dependency_directions",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate the legend explaining 'depends on' vs 'imported by' edge colors",
+    "prompt": "The edge bundling diagram uses two colors for dependency edges: one for 'depends on' and one for 'imported by' relationships. Add text annotations near two example dense bundles of edges, labeling one cluster showing primarily outgoing dependencies and another showing primarily incoming imports. Reference the legend in the bottom-right corner.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "depends on|outgoing|import",
+            "imported by|incoming"
+        ],
+        "regions": [
+            {
+                "name": "legend_area",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.85,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 30
 }

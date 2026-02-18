@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_compare_divergent_ratings",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate films where IMDB and Rotten Tomatoes ratings strongly diverge",
-  "prompt": "Identify and highlight two groups of outlier films: (1) Films with high IMDB ratings but low Rotten Tomatoes ratings (upper-left area, e.g. 'Aeon Flux' near RT~5, IMDB~8), and (2) Films with high RT ratings but low IMDB ratings (lower-right area, e.g. 'The Ten Commandments' near RT~80, IMDB~2.5). Draw enclosures around each group and add text labels: 'Cult Favorites (high IMDB, low RT)' and 'Critics' Picks (high RT, low IMDB)'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 2, "text": 2},
-    "text_patterns": ["[Cc]ult|high IMDB", "[Cc]ritics|high RT"],
-    "regions": [
-      {
-        "name": "high_imdb_low_rt",
-        "bounds": {"x": [0.0, 0.2], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "high_rt_low_imdb",
-        "bounds": {"x": [0.7, 1.0], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_compare_divergent_ratings",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "enclosure",
+        "text",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate films where IMDB and Rotten Tomatoes ratings strongly diverge",
+    "prompt": "Identify and highlight two groups of outlier films: (1) Films with high IMDB ratings but low Rotten Tomatoes ratings (upper-left area, e.g. 'Aeon Flux' near RT~5, IMDB~8), and (2) Films with high RT ratings but low IMDB ratings (lower-right area, e.g. 'The Ten Commandments' near RT~80, IMDB~2.5). Draw enclosures around each group and add text labels: 'Cult Favorites (high IMDB, low RT)' and 'Critics' Picks (high RT, low IMDB)'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 2,
+            "text": 2
+        },
+        "text_patterns": [
+            "[Cc]ult|high IMDB",
+            "[Cc]ritics|high RT"
+        ],
+        "regions": [
+            {
+                "name": "high_imdb_low_rt",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.2
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "high_rt_low_imdb",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

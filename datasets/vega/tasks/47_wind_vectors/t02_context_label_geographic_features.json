@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_context_label_geographic_features",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Label the geographic features revealed by wind patterns over northwestern Europe",
-  "prompt": "This wind vector field shows simulated winds over northwestern Europe. Label the geographic features that can be inferred from the wind patterns: identify Great Britain (visible as a dark region in the upper-center), the coast of France (lower-left), and Scandinavia (upper-right). Add text labels and arrows pointing to each feature. Also note how the wind direction shifts around the landmasses.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["Britain|UK", "France", "Scandinavia|Norway|Sweden"],
-    "regions": [
-      {
-        "name": "britain_area",
-        "bounds": {"x": [0.25, 0.55], "y": [0.05, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "france_area",
-        "bounds": {"x": [0.2, 0.5], "y": [0.5, 0.95]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "scandinavia_area",
-        "bounds": {"x": [0.55, 0.85], "y": [0.0, 0.4]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t02_context_label_geographic_features",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Label the geographic features revealed by wind patterns over northwestern Europe",
+    "prompt": "This wind vector field shows simulated winds over northwestern Europe. Label the geographic features that can be inferred from the wind patterns: identify Great Britain (visible as a dark region in the upper-center), the coast of France (lower-left), and Scandinavia (upper-right). Add text labels and arrows pointing to each feature. Also note how the wind direction shifts around the landmasses.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "Britain|UK",
+            "France",
+            "Scandinavia|Norway|Sweden"
+        ],
+        "regions": [
+            {
+                "name": "britain_area",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.55
+                    ],
+                    "y": [
+                        0.05,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "france_area",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.5
+                    ],
+                    "y": [
+                        0.5,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "scandinavia_area",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 40
 }

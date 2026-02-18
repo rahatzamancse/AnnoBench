@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_context_recession",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the 2008 Great Recession impact on unemployment",
-  "prompt": "This chart shows U.S. unemployment across industries from 2000 to 2010. Add a shaded highlight region covering the period from roughly late 2007 to 2009 to indicate the Great Recession. Label this region 'Great Recession (2007-2009)'. Also add a reference line at approximately 6,000 on the y-axis to mark the pre-recession baseline unemployment level, with a label reading 'Pre-recession baseline'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "reference_line"],
-    "count": {"text": 2, "highlight": 1, "reference_line": 1},
-    "text_patterns": ["[Gg]reat\\s*[Rr]ecession", "[Bb]aseline|[Pp]re.recession"],
-    "regions": [
-      {
-        "name": "recession_highlight",
-        "bounds": {"x": [0.65, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "baseline_label",
-        "bounds": {"x": [0.0, 0.4], "y": [0.5, 0.75]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_recession",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "indicator",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the 2008 Great Recession impact on unemployment",
+    "prompt": "This chart shows U.S. unemployment across industries from 2000 to 2010. Add a shaded highlight region covering the period from roughly late 2007 to 2009 to indicate the Great Recession. Label this region 'Great Recession (2007-2009)'. Also add a reference line at approximately 6,000 on the y-axis to mark the pre-recession baseline unemployment level, with a label reading 'Pre-recession baseline'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "highlight": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Gg]reat\\s*[Rr]ecession",
+            "[Bb]aseline|[Pp]re.recession"
+        ],
+        "regions": [
+            {
+                "name": "recession_highlight",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "baseline_label",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.4
+                    ],
+                    "y": [
+                        0.5,
+                        0.75
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

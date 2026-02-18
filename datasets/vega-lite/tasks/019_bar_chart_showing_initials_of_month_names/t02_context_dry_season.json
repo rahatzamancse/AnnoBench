@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_context_dry_season",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate the dry summer season and wet winter season",
-  "prompt": "This bar chart shows Seattle's mean precipitation by month. Draw a horizontal reference line at 2.0 units of mean precipitation, labeled 'Dry Threshold'. Highlight the months below this threshold (approximately June through August) with a shaded region and label it 'Dry Season'. Add a text note explaining that Seattle's dry summers are driven by the Pacific High pressure system which blocks Pacific storms, giving the city one of the driest summer climates among major US cities despite its rainy reputation.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "highlight"],
-    "count": {"text": 2, "reference_line": 1, "highlight": 1},
-    "text_patterns": ["[Dd]ry|[Tt]hreshold|2\\.0", "[Pp]acific [Hh]igh|summer|driest"],
-    "regions": [
-      {
-        "name": "dry_threshold_line",
-        "bounds": {"x": [0.0, 1.0], "y": [0.55, 0.7]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "dry_months",
-        "bounds": {"x": [0.4, 0.7], "y": [0.6, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_context_dry_season",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "highlight",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the dry summer season and wet winter season",
+    "prompt": "This bar chart shows Seattle's mean precipitation by month. Draw a horizontal reference line at 2.0 units of mean precipitation, labeled 'Dry Threshold'. Highlight the months below this threshold (approximately June through August) with a shaded region and label it 'Dry Season'. Add a text note explaining that Seattle's dry summers are driven by the Pacific High pressure system which blocks Pacific storms, giving the city one of the driest summer climates among major US cities despite its rainy reputation.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "highlight"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "[Dd]ry|[Tt]hreshold|2\\.0",
+            "[Pp]acific [Hh]igh|summer|driest"
+        ],
+        "regions": [
+            {
+                "name": "dry_threshold_line",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.55,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "dry_months",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.7
+                    ],
+                    "y": [
+                        0.6,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

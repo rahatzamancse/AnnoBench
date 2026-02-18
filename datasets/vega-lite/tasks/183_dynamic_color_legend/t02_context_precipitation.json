@@ -1,31 +1,77 @@
 {
-  "task_id": "t02_context_precipitation",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate precipitation patterns and their seasonal distribution",
-  "prompt": "This Seattle weather visualization (2012-2015) encodes precipitation as point size, revealing that despite Seattle's rainy reputation, heavy precipitation events (large circles) are concentrated in the winter months. Add a shaded highlight region over the November-February period in the scatter plot labeled 'Wet season: heaviest precipitation'. Add an enclosure around the cluster of large-sized points in winter. Add a text note near the June-September region pointing out 'Dry summers: Seattle's best-kept secret'. In the bar chart, add a text annotation comparing the rain and sun counts, noting they are nearly equal (~640 each).",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "enclosure"],
-    "count": {"text": 3, "highlight": 1, "enclosure": 1},
-    "text_patterns": ["[Ww]et.*season|[Hh]eaviest|[Ww]inter.*precip", "[Dd]ry.*summer|secret|[Bb]est.kept", "[Rr]ain.*sun|equal|640|~640"],
-    "regions": [
-      {
-        "name": "wet_season",
-        "bounds": {"x": [0.0, 0.15], "y": [0.0, 0.65]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "dry_summer_note",
-        "bounds": {"x": [0.4, 0.65], "y": [0.05, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "bar_chart_note",
-        "bounds": {"x": [0.3, 0.85], "y": [0.75, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t02_context_precipitation",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "highlight",
+        "enclosure",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate precipitation patterns and their seasonal distribution",
+    "prompt": "This Seattle weather visualization (2012-2015) encodes precipitation as point size, revealing that despite Seattle's rainy reputation, heavy precipitation events (large circles) are concentrated in the winter months. Add a shaded highlight region over the November-February period in the scatter plot labeled 'Wet season: heaviest precipitation'. Add an enclosure around the cluster of large-sized points in winter. Add a text note near the June-September region pointing out 'Dry summers: Seattle's best-kept secret'. In the bar chart, add a text annotation comparing the rain and sun counts, noting they are nearly equal (~640 each).",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "highlight": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "[Ww]et.*season|[Hh]eaviest|[Ww]inter.*precip",
+            "[Dd]ry.*summer|secret|[Bb]est.kept",
+            "[Rr]ain.*sun|equal|640|~640"
+        ],
+        "regions": [
+            {
+                "name": "wet_season",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.0,
+                        0.65
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "dry_summer_note",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.65
+                    ],
+                    "y": [
+                        0.05,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "bar_chart_note",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.85
+                    ],
+                    "y": [
+                        0.75,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 40
 }

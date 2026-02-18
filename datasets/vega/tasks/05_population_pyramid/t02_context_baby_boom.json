@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_context_baby_boom",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Label the Baby Boom generation cohort in the pyramid",
-  "prompt": "The population pyramid for year 2000 shows a visible bulge at ages 35-55. This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946–1964)'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 1, "text": 1},
-    "text_patterns": ["[Bb]aby [Bb]oom", "1946.*1964"],
-    "regions": [
-      {
-        "name": "baby_boom_cohort",
-        "bounds": {"x": [0.05, 0.95], "y": [0.3, 0.58]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_context_baby_boom",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "2-ensemble",
+        "external-annotation"
+    ],
+    "description": "Label the Baby Boom generation cohort in the pyramid",
+    "prompt": "The population pyramid for year 2000 shows a visible bulge at ages 35-55. This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946–1964)'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Bb]aby [Bb]oom",
+            "1946.*1964"
+        ],
+        "regions": [
+            {
+                "name": "baby_boom_cohort",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.95
+                    ],
+                    "y": [
+                        0.3,
+                        0.58
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_busiest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the busiest commit times on the GitHub punch card",
-  "prompt": "This GitHub punch card shows developer commit activity by hour of day and day of week. The largest bubbles indicate the highest commit counts. Annotate the single busiest time slot (the largest bubble, which appears to be around Tuesday at 12:00-13:00) with a text label showing 'Peak activity' and an arrow pointing to it. This midday peak is typical of developer workflows, reflecting lunchtime or post-standup code pushes.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(peak|busiest|most|active|highest)"],
-    "regions": [
-      {
-        "name": "peak_bubble",
-        "bounds": {"x": [0.45, 0.6], "y": [0.1, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_busiest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the busiest commit times on the GitHub punch card",
+    "prompt": "This GitHub punch card shows developer commit activity by hour of day and day of week. The largest bubbles indicate the highest commit counts. Annotate the single busiest time slot (the largest bubble, which appears to be around Tuesday at 12:00-13:00) with a text label showing 'Peak activity' and an arrow pointing to it. This midday peak is typical of developer workflows, reflecting lunchtime or post-standup code pushes.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(peak|busiest|most|active|highest)"
+        ],
+        "regions": [
+            {
+                "name": "peak_bubble",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.6
+                    ],
+                    "y": [
+                        0.1,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

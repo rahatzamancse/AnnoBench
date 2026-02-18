@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_outliers",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Label the extreme outlier points in the movie gross vs DVD sales scatter plots",
-  "prompt": "This trellis scatter plot shows movie Worldwide Gross vs US DVD Sales faceted by MPAA Rating. Add text labels with arrows pointing to the most extreme outlier in the PG panel (upper-right, with ~$350M DVD sales) and the outlier in the PG-13 panel (the point with ~$320M DVD sales and high worldwide gross). These blockbuster outliers likely represent mega-franchise films that dominated both theatrical and home video markets.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["PG|[Oo]utlier|350M|[Bb]lockbuster", "PG.13|320M|[Ff]ranchise"],
-    "regions": [
-      {
-        "name": "pg_outlier",
-        "bounds": {"x": [0.5, 0.8], "y": [0.3, 0.45]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "pg13_outlier",
-        "bounds": {"x": [0.15, 0.4], "y": [0.65, 0.75]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_outliers",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the extreme outlier points in the movie gross vs DVD sales scatter plots",
+    "prompt": "This trellis scatter plot shows movie Worldwide Gross vs US DVD Sales faceted by MPAA Rating. Add text labels with arrows pointing to the most extreme outlier in the PG panel (upper-right, with ~$350M DVD sales) and the outlier in the PG-13 panel (the point with ~$320M DVD sales and high worldwide gross). These blockbuster outliers likely represent mega-franchise films that dominated both theatrical and home video markets.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "PG|[Oo]utlier|350M|[Bb]lockbuster",
+            "PG.13|320M|[Ff]ranchise"
+        ],
+        "regions": [
+            {
+                "name": "pg_outlier",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.8
+                    ],
+                    "y": [
+                        0.3,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "pg13_outlier",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.4
+                    ],
+                    "y": [
+                        0.65,
+                        0.75
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

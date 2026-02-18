@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_identify_gender_shift",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the growing female proportion among older age groups",
-  "prompt": "This normalized stacked bar chart shows the male-female population split by age group in the US in 2000. Add an arrow and text label pointing to the age group where the female proportion becomes visibly dominant (around age 70+). Note that women increasingly outnumber men at older ages due to higher female life expectancy — a well-documented demographic pattern driven by biological, behavioral, and healthcare factors.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["[Ff]emale|[Ww]omen", "life expectancy|outnumber|longevity|older"],
-    "regions": [
-      {
-        "name": "elderly_female_dominant",
-        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.55]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_gender_shift",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "external-annotation"
+    ],
+    "description": "Highlight the growing female proportion among older age groups",
+    "prompt": "This normalized stacked bar chart shows the male-female population split by age group in the US in 2000. Add an arrow and text label pointing to the age group where the female proportion becomes visibly dominant (around age 70+). Note that women increasingly outnumber men at older ages due to higher female life expectancy — a well-documented demographic pattern driven by biological, behavioral, and healthcare factors.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Ff]emale|[Ww]omen",
+            "life expectancy|outnumber|longevity|older"
+        ],
+        "regions": [
+            {
+                "name": "elderly_female_dominant",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

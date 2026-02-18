@@ -1,20 +1,41 @@
 {
     "task_id": "t01_annotate_covid_recession",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "2-ensemble",
+        "external-annotation"
+    ],
     "description": "Add COVID-19 recession callout to the U.S. recessions timeline chart",
     "prompt": "Look at this timeline bar chart showing U.S. recessions from 1857 to 2020, with recession periods displayed as vertical yellow/gold bands. Add the following annotation: Add a callout with an arrow pointing to the most recent recession band (at the far right, around 2020) with the label 'Covid-19 recession'. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "arrow"],
-        "count": {"text": 1, "arrow": 1},
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
         "text_patterns": [
             "[Cc]ovid-?19\\s*[Rr]ecession"
         ],
         "regions": [
             {
                 "name": "covid_label",
-                "bounds": {"x": [0.85, 1.0], "y": [0.0, 0.30]},
+                "bounds": {
+                    "x": [
+                        0.85,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -26,11 +47,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

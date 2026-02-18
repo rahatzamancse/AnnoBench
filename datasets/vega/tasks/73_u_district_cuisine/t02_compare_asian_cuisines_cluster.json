@@ -1,21 +1,44 @@
 {
-  "task_id": "t02_compare_asian_cuisines_cluster",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the spatial distribution of Asian cuisine categories",
-  "prompt": "The Asian cuisines (Vietnamese, Thai, Chinese, Japanese, Korean — shown in blue) are all clustered along the avenue. Compare their distributions: some appear concentrated near 42nd-45th St while others spread more broadly. Draw an enclosure around the Asian cuisine rows and add a note comparing which ones cluster tightly versus which are more dispersed along the avenue.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 1, "enclosure": 1},
-    "text_patterns": ["(?i)(asian|vietnamese|thai|chinese|japanese|korean|cluster)"],
-    "regions": [
-      {
-        "name": "asian_cuisines_block",
-        "bounds": {"x": [0.0, 0.85], "y": [0.15, 0.45]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_compare_asian_cuisines_cluster",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the spatial distribution of Asian cuisine categories",
+    "prompt": "The Asian cuisines (Vietnamese, Thai, Chinese, Japanese, Korean — shown in blue) are all clustered along the avenue. Compare their distributions: some appear concentrated near 42nd-45th St while others spread more broadly. Draw an enclosure around the Asian cuisine rows and add a note comparing which ones cluster tightly versus which are more dispersed along the avenue.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 1,
+            "enclosure": 1
+        },
+        "text_patterns": [
+            "(?i)(asian|vietnamese|thai|chinese|japanese|korean|cluster)"
+        ],
+        "regions": [
+            {
+                "name": "asian_cuisines_block",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.85
+                    ],
+                    "y": [
+                        0.15,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 25
 }

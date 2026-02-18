@@ -1,21 +1,46 @@
 {
-  "task_id": "t02_reference_add_percentage_labels",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add percentage labels to each slice of the pie chart",
-  "prompt": "This pie chart shows 6 categories with values 4, 6, 10, 3, 7, and 8 (total = 38). Add a percentage label on or near each slice showing what fraction of the total it represents. For example, category 3 with value 10 is about 26.3%. Each label should be placed within or adjacent to its slice.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 6},
-    "text_patterns": ["10\\.?[0-9]*\\s*%", "15\\.?[0-9]*\\s*%", "26\\.?[0-9]*\\s*%", "7\\.?[0-9]*\\s*%|8\\s*%", "18\\.?[0-9]*\\s*%", "21\\.?[0-9]*\\s*%"],
-    "regions": [
-      {
-        "name": "center_pie_area",
-        "bounds": {"x": [0.1, 0.8], "y": [0.1, 0.95]},
-        "tolerance": 0.25
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_reference_add_percentage_labels",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add percentage labels to each slice of the pie chart",
+    "prompt": "This pie chart shows 6 categories with values 4, 6, 10, 3, 7, and 8 (total = 38). Add a percentage label on or near each slice showing what fraction of the total it represents. For example, category 3 with value 10 is about 26.3%. Each label should be placed within or adjacent to its slice.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 6
+        },
+        "text_patterns": [
+            "10\\.?[0-9]*\\s*%",
+            "15\\.?[0-9]*\\s*%",
+            "26\\.?[0-9]*\\s*%",
+            "7\\.?[0-9]*\\s*%|8\\s*%",
+            "18\\.?[0-9]*\\s*%",
+            "21\\.?[0-9]*\\s*%"
+        ],
+        "regions": [
+            {
+                "name": "center_pie_area",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.8
+                    ],
+                    "y": [
+                        0.1,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.25
+            }
+        ]
+    },
+    "points": 30
 }

@@ -1,26 +1,60 @@
 {
-  "task_id": "t02_summarize_seasonal_pattern",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Summarize the seasonal temperature pattern with reference lines",
-  "prompt": "Add annotations summarizing the seasonal temperature cycle in Seattle. Draw horizontal reference lines at the typical summer maximum (~27°C) and winter minimum (~5°C) of the rolling average. Add text labels for both lines indicating 'Summer Max' and 'Winter Min'. Include a text note explaining the ~22°C seasonal amplitude. This annual pattern reflects the Pacific Northwest's maritime climate, with moderate seasonal swings driven by Pacific Ocean influence.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 3, "reference_line": 2},
-    "text_patterns": ["[Ss]ummer|[Mm]ax|27", "[Ww]inter|[Mm]in|5", "[Ss]easonal|[Aa]mplitude|22"],
-    "regions": [
-      {
-        "name": "summer_reference_area",
-        "bounds": {"x": [0.0, 1.0], "y": [0.05, 0.2]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "winter_reference_area",
-        "bounds": {"x": [0.0, 1.0], "y": [0.7, 0.9]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_summarize_seasonal_pattern",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Summarize the seasonal temperature pattern with reference lines",
+    "prompt": "Add annotations summarizing the seasonal temperature cycle in Seattle. Draw horizontal reference lines at the typical summer maximum (~27°C) and winter minimum (~5°C) of the rolling average. Add text labels for both lines indicating 'Summer Max' and 'Winter Min'. Include a text note explaining the ~22°C seasonal amplitude. This annual pattern reflects the Pacific Northwest's maritime climate, with moderate seasonal swings driven by Pacific Ocean influence.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "reference_line": 2
+        },
+        "text_patterns": [
+            "[Ss]ummer|[Mm]ax|27",
+            "[Ww]inter|[Mm]in|5",
+            "[Ss]easonal|[Aa]mplitude|22"
+        ],
+        "regions": [
+            {
+                "name": "summer_reference_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.05,
+                        0.2
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "winter_reference_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

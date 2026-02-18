@@ -1,31 +1,78 @@
 {
-  "task_id": "t03_reference_color_zones",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the color-coded socioeconomic zones of the ternary chart",
-  "prompt": "Add annotations explaining the color-coded regions of the ternary chart. Label the three corner zones: the red zone near 'High 100%' (bottom-left) representing cities with predominantly high socioeconomic populations, the green zone near 'Low 100%' (bottom-right) for predominantly low socioeconomic populations, and the yellow/orange zone near 'Medium 100%' (top) for predominantly medium populations. Add a text label in each zone, draw reference lines along the boundaries between zones, and include a summary note explaining that a city's position reflects its socioeconomic composition, with size indicating total population.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line", "highlight"],
-    "count": {"text": 4, "reference_line": 3, "highlight": 3},
-    "text_patterns": ["[Hh]igh|[Rr]ed", "[Ll]ow|[Gg]reen", "[Mm]edium|[Yy]ellow|[Oo]range", "[Pp]opulation|[Cc]omposition"],
-    "regions": [
-      {
-        "name": "high_zone_bottom_left",
-        "bounds": {"x": [0.0, 0.35], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "low_zone_bottom_right",
-        "bounds": {"x": [0.65, 1.0], "y": [0.7, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "medium_zone_top",
-        "bounds": {"x": [0.3, 0.7], "y": [0.05, 0.35]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_reference_color_zones",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "highlight",
+        "10-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Annotate the color-coded socioeconomic zones of the ternary chart",
+    "prompt": "Add annotations explaining the color-coded regions of the ternary chart. Label the three corner zones: the red zone near 'High 100%' (bottom-left) representing cities with predominantly high socioeconomic populations, the green zone near 'Low 100%' (bottom-right) for predominantly low socioeconomic populations, and the yellow/orange zone near 'Medium 100%' (top) for predominantly medium populations. Add a text label in each zone, draw reference lines along the boundaries between zones, and include a summary note explaining that a city's position reflects its socioeconomic composition, with size indicating total population.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line",
+            "highlight"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 3,
+            "highlight": 3
+        },
+        "text_patterns": [
+            "[Hh]igh|[Rr]ed",
+            "[Ll]ow|[Gg]reen",
+            "[Mm]edium|[Yy]ellow|[Oo]range",
+            "[Pp]opulation|[Cc]omposition"
+        ],
+        "regions": [
+            {
+                "name": "high_zone_bottom_left",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.35
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "low_zone_bottom_right",
+                "bounds": {
+                    "x": [
+                        0.65,
+                        1.0
+                    ],
+                    "y": [
+                        0.7,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "medium_zone_top",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.7
+                    ],
+                    "y": [
+                        0.05,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

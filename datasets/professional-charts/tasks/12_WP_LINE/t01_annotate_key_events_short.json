@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_key_events_short",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "indicator",
+        "text",
+        "4-ensemble",
+        "external-annotation"
+    ],
     "description": "Add vertical line annotations with text callouts for two key events during the Yemen war",
     "prompt": "Add two visual annotations to the given chart: (1) A vertical dashed line at October 2018 with a callout above reading 'Oct. 2, 2018' and “Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul.' (2) A vertical dashed line at October 2021 with a callout above reading 'Oct. 7, 2021' and 'U.N. Human Rights Council ends war crimes probe in Yemen.' Place the callouts above the chart’s data area.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["reference_line", "text"],
-        "count": {"reference_line": 2, "text": 2},
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 2,
+            "text": 2
+        },
         "text_patterns": [
             "Oct\\.?\\s*2,?\\s*2018",
             "Oct\\.?\\s*7,?\\s*2021",
@@ -26,12 +38,30 @@
         "regions": [
             {
                 "name": "oct_2018_annotation",
-                "bounds": {"x": [0.40, 0.55], "y": [0.0, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "oct_2021_annotation",
-                "bounds": {"x": [0.80, 0.95], "y": [0.0, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.8,
+                        0.95
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -43,11 +73,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

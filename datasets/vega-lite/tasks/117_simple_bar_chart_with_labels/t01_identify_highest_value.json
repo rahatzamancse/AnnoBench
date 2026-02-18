@@ -1,21 +1,47 @@
 {
-  "task_id": "t01_identify_highest_value",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the category with the highest value",
-  "prompt": "Add an annotation to highlight category B as having the highest value (55). Draw an arrow pointing to B's bar and add a text label reading 'Highest: B = 55'. Also add a horizontal reference line at the average value across all three categories (~42) to provide context for how far above average B is.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "reference_line"],
-    "count": {"text": 1, "arrow": 1, "reference_line": 1},
-    "text_patterns": ["[Hh]ighest|B|55"],
-    "regions": [
-      {
-        "name": "bar_B",
-        "bounds": {"x": [0.05, 0.95], "y": [0.3, 0.6]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_highest_value",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "indicator",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the category with the highest value",
+    "prompt": "Add an annotation to highlight category B as having the highest value (55). Draw an arrow pointing to B's bar and add a text label reading 'Highest: B = 55'. Also add a horizontal reference line at the average value across all three categories (~42) to provide context for how far above average B is.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "reference_line"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Hh]ighest|B|55"
+        ],
+        "regions": [
+            {
+                "name": "bar_B",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.95
+                    ],
+                    "y": [
+                        0.3,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

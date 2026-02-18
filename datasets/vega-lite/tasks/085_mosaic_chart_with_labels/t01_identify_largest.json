@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_largest",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the largest segment in the mosaic chart",
-  "prompt": "This mosaic chart shows the distribution of cars by Origin (Europe, Japan, USA) and number of Cylinders. The width of each column represents the proportion of cars from that origin, and the height of each cell represents the cylinder distribution within that origin. The USA column is clearly the widest, and within it, the 4-cylinder segment appears largest. Add a text label 'Largest segment: USA 4-cyl' with an arrow pointing to the largest rectangle in the chart.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(largest|biggest|most|USA|4.cyl)"],
-    "regions": [
-      {
-        "name": "usa_4cyl_block",
-        "bounds": {"x": [0.4, 0.95], "y": [0.35, 0.7]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_largest",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the largest segment in the mosaic chart",
+    "prompt": "This mosaic chart shows the distribution of cars by Origin (Europe, Japan, USA) and number of Cylinders. The width of each column represents the proportion of cars from that origin, and the height of each cell represents the cylinder distribution within that origin. The USA column is clearly the widest, and within it, the 4-cylinder segment appears largest. Add a text label 'Largest segment: USA 4-cyl' with an arrow pointing to the largest rectangle in the chart.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(largest|biggest|most|USA|4.cyl)"
+        ],
+        "regions": [
+            {
+                "name": "usa_4cyl_block",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.95
+                    ],
+                    "y": [
+                        0.35,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

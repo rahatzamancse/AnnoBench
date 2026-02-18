@@ -1,31 +1,71 @@
 {
-  "task_id": "t02_reference_elevation_zones",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Label the distinct elevation zones of the volcano contour plot",
-  "prompt": "Annotate the three elevation zones visible in the Maungawhau volcano contour plot: label the dark brown innermost region as 'High Elevation (>170m)', the orange/tan middle region as 'Mid Elevation (120-170m)', and the blue outer region as 'Low Elevation (<120m)'. Place each label within its respective zone.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 3},
-    "text_patterns": ["[Hh]igh.*[Ee]levation|>\\s*170", "[Mm]id.*[Ee]levation|120.*170", "[Ll]ow.*[Ee]levation|<\\s*120"],
-    "regions": [
-      {
-        "name": "high_elevation",
-        "bounds": {"x": [0.15, 0.45], "y": [0.15, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "mid_elevation",
-        "bounds": {"x": [0.2, 0.7], "y": [0.1, 0.7]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "low_elevation",
-        "bounds": {"x": [0.0, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_reference_elevation_zones",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Label the distinct elevation zones of the volcano contour plot",
+    "prompt": "Annotate the three elevation zones visible in the Maungawhau volcano contour plot: label the dark brown innermost region as 'High Elevation (>170m)', the orange/tan middle region as 'Mid Elevation (120-170m)', and the blue outer region as 'Low Elevation (<120m)'. Place each label within its respective zone.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 3
+        },
+        "text_patterns": [
+            "[Hh]igh.*[Ee]levation|>\\s*170",
+            "[Mm]id.*[Ee]levation|120.*170",
+            "[Ll]ow.*[Ee]levation|<\\s*120"
+        ],
+        "regions": [
+            {
+                "name": "high_elevation",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.45
+                    ],
+                    "y": [
+                        0.15,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "mid_elevation",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.7
+                    ],
+                    "y": [
+                        0.1,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "low_elevation",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 25
 }

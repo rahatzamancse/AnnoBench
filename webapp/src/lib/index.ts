@@ -1,5 +1,5 @@
 // Utility functions
-export { cn, API_BASE, fetchApi, formatScore, getTaskTypeColor, getDifficultyColor } from './utils';
+export { cn, API_BASE, fetchApi, formatScore, getTaskTypeColor, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, groupTags, FILTERABLE_TAGS } from './utils';
 
 // Stores and state management
 export {

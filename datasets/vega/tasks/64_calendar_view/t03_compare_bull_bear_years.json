@@ -1,26 +1,62 @@
 {
-  "task_id": "t03_compare_bull_bear_years",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Compare a strong bull market year against a bear market year",
-  "prompt": "Annotate and compare the most visually contrasting bull market year versus bear market year in this calendar view.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text", "arrow"],
-    "count": {"enclosure": 2, "text": 2, "arrow": 1},
-    "text_patterns": ["2013.*[Bb]ull|30%|gain", "2008.*[Bb]ear|38%|fell|loss"],
-    "regions": [
-      {
-        "name": "year_2013",
-        "bounds": {"x": [0.0, 1.0], "y": [0.3, 0.37]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "year_2008",
-        "bounds": {"x": [0.0, 1.0], "y": [0.55, 0.62]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_compare_bull_bear_years",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "enclosure",
+        "text",
+        "connector",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare a strong bull market year against a bear market year",
+    "prompt": "Annotate and compare the most visually contrasting bull market year versus bear market year in this calendar view.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "enclosure": 2,
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "2013.*[Bb]ull|30%|gain",
+            "2008.*[Bb]ear|38%|fell|loss"
+        ],
+        "regions": [
+            {
+                "name": "year_2013",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.3,
+                        0.37
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "year_2008",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.55,
+                        0.62
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 45
 }

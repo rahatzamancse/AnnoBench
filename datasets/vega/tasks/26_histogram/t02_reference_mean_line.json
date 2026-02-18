@@ -1,21 +1,47 @@
 {
-  "task_id": "t02_reference_mean_line",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a vertical reference line at the approximate mean of the distribution",
-  "prompt": "Add a vertical reference line at approximately x = 0.0, which is near the center of this roughly symmetric distribution. Label it 'Mean ≈ 0'. Also shade the region between -0.2 and 0.2 to indicate where most observations fall.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text", "highlight"],
-    "count": {"reference_line": 1, "text": 1, "highlight": 1},
-    "text_patterns": ["[Mm]ean|0\\.0|center"],
-    "regions": [
-      {
-        "name": "mean_line_area",
-        "bounds": {"x": [0.45, 0.55], "y": [0.0, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_reference_mean_line",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "highlight",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a vertical reference line at the approximate mean of the distribution",
+    "prompt": "Add a vertical reference line at approximately x = 0.0, which is near the center of this roughly symmetric distribution. Label it 'Mean ≈ 0'. Also shade the region between -0.2 and 0.2 to indicate where most observations fall.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "[Mm]ean|0\\.0|center"
+        ],
+        "regions": [
+            {
+                "name": "mean_line_area",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 25
 }

@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_summarize_nonlinear_trend",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the non-linear trend captured by LOESS regression",
-  "prompt": "Add an annotation highlighting the LOESS regression curve and its non-linear shape. Place a text label near the curve noting 'LOESS trend' and add an arrow pointing to the curved regression line. Note that the curve flattens at higher Rotten Tomatoes ratings, suggesting that beyond a certain critic rating threshold (~70), IMDB audience scores plateau. This reflects a known pattern in movie ratings where critical acclaim and audience satisfaction diverge for highly-rated films.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["LOESS|[Tt]rend|[Nn]on-?[Ll]inear|[Cc]urve"],
-    "regions": [
-      {
-        "name": "loess_curve_region",
-        "bounds": {"x": [0.3, 0.8], "y": [0.15, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_summarize_nonlinear_trend",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the non-linear trend captured by LOESS regression",
+    "prompt": "Add an annotation highlighting the LOESS regression curve and its non-linear shape. Place a text label near the curve noting 'LOESS trend' and add an arrow pointing to the curved regression line. Note that the curve flattens at higher Rotten Tomatoes ratings, suggesting that beyond a certain critic rating threshold (~70), IMDB audience scores plateau. This reflects a known pattern in movie ratings where critical acclaim and audience satisfaction diverge for highly-rated films.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "LOESS|[Tt]rend|[Nn]on-?[Ll]inear|[Cc]urve"
+        ],
+        "regions": [
+            {
+                "name": "loess_curve_region",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.8
+                    ],
+                    "y": [
+                        0.15,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

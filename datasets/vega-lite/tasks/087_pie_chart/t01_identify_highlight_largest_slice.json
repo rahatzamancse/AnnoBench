@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_largest_slice",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the largest slice in the pie chart",
-  "prompt": "Look at this pie chart with 6 categories. Identify the largest slice and highlight it by adding an arrow pointing to it and a text label indicating which category it is and its value.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["arrow", "text"],
-    "count": {"arrow": 1, "text": 1},
-    "text_patterns": ["[Cc]ategory\\s*3|3|10|[Ll]argest"],
-    "regions": [
-      {
-        "name": "largest_slice",
-        "bounds": {"x": [0.15, 0.65], "y": [0.5, 0.95]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_largest_slice",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "connector",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the largest slice in the pie chart",
+    "prompt": "Look at this pie chart with 6 categories. Identify the largest slice and highlight it by adding an arrow pointing to it and a text label indicating which category it is and its value.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "arrow",
+            "text"
+        ],
+        "count": {
+            "arrow": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Cc]ategory\\s*3|3|10|[Ll]argest"
+        ],
+        "regions": [
+            {
+                "name": "largest_slice",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        0.65
+                    ],
+                    "y": [
+                        0.5,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 15
 }

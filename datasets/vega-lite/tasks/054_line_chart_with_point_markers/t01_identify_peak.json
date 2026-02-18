@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_peak",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify GOOG's peak stock price year",
-  "prompt": "This line chart shows the mean annual stock prices of five major tech companies (AAPL, AMZN, GOOG, IBM, MSFT) from 2000 to 2010. Google's IPO in 2004 and subsequent rapid growth made it one of the most valuable tech stocks of the decade. Annotate the chart by: (1) Adding an arrow pointing to Google's peak price point (around 2007, approximately $550), and (2) Adding a text label near the peak stating 'GOOG peak ~$550 (2007)' to highlight the highest stock price in the entire chart.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(goog|google).*(peak|high|max|550|2007)"],
-    "regions": [
-      {
-        "name": "goog_peak",
-        "bounds": {"x": [0.55, 0.75], "y": [0.0, 0.15]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_peak",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify GOOG's peak stock price year",
+    "prompt": "This line chart shows the mean annual stock prices of five major tech companies (AAPL, AMZN, GOOG, IBM, MSFT) from 2000 to 2010. Google's IPO in 2004 and subsequent rapid growth made it one of the most valuable tech stocks of the decade. Annotate the chart by: (1) Adding an arrow pointing to Google's peak price point (around 2007, approximately $550), and (2) Adding a text label near the peak stating 'GOOG peak ~$550 (2007)' to highlight the highest stock price in the entire chart.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(goog|google).*(peak|high|max|550|2007)"
+        ],
+        "regions": [
+            {
+                "name": "goog_peak",
+                "bounds": {
+                    "x": [
+                        0.55,
+                        0.75
+                    ],
+                    "y": [
+                        0.0,
+                        0.15
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

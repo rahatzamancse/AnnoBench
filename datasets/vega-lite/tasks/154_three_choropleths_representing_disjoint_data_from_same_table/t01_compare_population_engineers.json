@@ -1,31 +1,74 @@
 {
-  "task_id": "t01_compare_population_engineers",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Compare population map and engineers map to find states with disproportionate engineering workforce",
-  "prompt": "Compare the top two choropleth maps (population and engineers per capita). Some states have a much higher proportion of engineers relative to their population, reflecting their tech industry presence. Add text annotations for: (1) California — darkest on both maps, label it 'CA: largest population & most engineers', (2) Virginia/Maryland — relatively dark on the engineers map but moderate population, label it 'VA/MD: defense & government tech hub', (3) Washington/Colorado — notable engineering presence label it 'WA/CO: tech corridor (Microsoft, Boeing, aerospace)'. Add arrows from each label to the corresponding states on the engineers map.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 3, "arrow": 3},
-    "text_patterns": ["(?i)(california|ca).*population|engineer", "(?i)(virginia|maryland|va|md).*defense|tech", "(?i)(washington|colorado|wa|co).*tech|microsoft|boeing"],
-    "regions": [
-      {
-        "name": "california_state",
-        "bounds": {"x": [0.0, 0.15], "y": [0.33, 0.66]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "virginia_maryland",
-        "bounds": {"x": [0.7, 0.9], "y": [0.4, 0.6]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "washington_colorado",
-        "bounds": {"x": [0.05, 0.35], "y": [0.33, 0.55]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t01_compare_population_engineers",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare population map and engineers map to find states with disproportionate engineering workforce",
+    "prompt": "Compare the top two choropleth maps (population and engineers per capita). Some states have a much higher proportion of engineers relative to their population, reflecting their tech industry presence. Add text annotations for: (1) California — darkest on both maps, label it 'CA: largest population & most engineers', (2) Virginia/Maryland — relatively dark on the engineers map but moderate population, label it 'VA/MD: defense & government tech hub', (3) Washington/Colorado — notable engineering presence label it 'WA/CO: tech corridor (Microsoft, Boeing, aerospace)'. Add arrows from each label to the corresponding states on the engineers map.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "(?i)(california|ca).*population|engineer",
+            "(?i)(virginia|maryland|va|md).*defense|tech",
+            "(?i)(washington|colorado|wa|co).*tech|microsoft|boeing"
+        ],
+        "regions": [
+            {
+                "name": "california_state",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.33,
+                        0.66
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "virginia_maryland",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.9
+                    ],
+                    "y": [
+                        0.4,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "washington_colorado",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.35
+                    ],
+                    "y": [
+                        0.33,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 40
 }

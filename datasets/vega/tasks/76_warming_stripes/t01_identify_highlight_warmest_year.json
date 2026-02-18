@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_warmest_year",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the warmest year stripe on the chart",
-  "prompt": "The warming stripes chart shows global temperature anomalies from 1880-2021 compared to 1951-1980 average. The darkest red stripe on the far right represents the warmest year. Highlight that stripe and label it with the year and approximate temperature anomaly.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 1, "highlight": 1},
-    "text_patterns": ["(?i)(warmest|hottest|202[01]|\\+1)"],
-    "regions": [
-      {
-        "name": "warmest_stripe",
-        "bounds": {"x": [0.9, 1.0], "y": [0.2, 0.85]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_warmest_year",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the warmest year stripe on the chart",
+    "prompt": "The warming stripes chart shows global temperature anomalies from 1880-2021 compared to 1951-1980 average. The darkest red stripe on the far right represents the warmest year. Highlight that stripe and label it with the year and approximate temperature anomaly.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 1,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(warmest|hottest|202[01]|\\+1)"
+        ],
+        "regions": [
+            {
+                "name": "warmest_stripe",
+                "bounds": {
+                    "x": [
+                        0.9,
+                        1.0
+                    ],
+                    "y": [
+                        0.2,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 15
 }

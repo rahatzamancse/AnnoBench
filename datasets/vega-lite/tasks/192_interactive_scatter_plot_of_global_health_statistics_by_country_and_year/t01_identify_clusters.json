@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_clusters",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Label the regional clusters in the 1955 fertility vs life expectancy plot",
-  "prompt": "This Gapminder-inspired scatter plot shows Fertility vs Life Expectancy for countries worldwide in 1955, a pivotal moment in global demographic history. Add enclosure annotations around two distinct clusters: (1) The 'developed world' cluster in the upper-left (fertility 2-4, life expectancy 65-75), dominated by European countries that had already completed their demographic transition, labeled 'Europe: post-transition (low fertility, high life expectancy)'; (2) The 'developing world' cluster in the lower-right (fertility 6-8, life expectancy 35-55), predominantly Sub-Saharan African and South Asian nations still in early development stages, labeled 'Sub-Saharan Africa & South Asia: pre-transition'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 2, "enclosure": 2},
-    "text_patterns": ["[Ee]urope|[Pp]ost.transition|[Dd]eveloped|[Ll]ow.*fertil", "[Ss]ub.Saharan|[Ss]outh.*Asia|[Pp]re.transition|[Dd]eveloping"],
-    "regions": [
-      {
-        "name": "developed_cluster",
-        "bounds": {"x": [0.1, 0.45], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "developing_cluster",
-        "bounds": {"x": [0.6, 1.0], "y": [0.4, 0.85]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_identify_clusters",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Label the regional clusters in the 1955 fertility vs life expectancy plot",
+    "prompt": "This Gapminder-inspired scatter plot shows Fertility vs Life Expectancy for countries worldwide in 1955, a pivotal moment in global demographic history. Add enclosure annotations around two distinct clusters: (1) The 'developed world' cluster in the upper-left (fertility 2-4, life expectancy 65-75), dominated by European countries that had already completed their demographic transition, labeled 'Europe: post-transition (low fertility, high life expectancy)'; (2) The 'developing world' cluster in the lower-right (fertility 6-8, life expectancy 35-55), predominantly Sub-Saharan African and South Asian nations still in early development stages, labeled 'Sub-Saharan Africa & South Asia: pre-transition'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "[Ee]urope|[Pp]ost.transition|[Dd]eveloped|[Ll]ow.*fertil",
+            "[Ss]ub.Saharan|[Ss]outh.*Asia|[Pp]re.transition|[Dd]eveloping"
+        ],
+        "regions": [
+            {
+                "name": "developed_cluster",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.45
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "developing_cluster",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        1.0
+                    ],
+                    "y": [
+                        0.4,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

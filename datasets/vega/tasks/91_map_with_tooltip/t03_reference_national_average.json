@@ -1,31 +1,77 @@
 {
-  "task_id": "t03_reference_national_average",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Add reference annotations for the national average unemployment rate",
-  "prompt": "The legend shows unemployment ranges from 2.1% to 12.9%. The national average unemployment rate is typically around 5-6%. Add a text annotation near the legend indicating the approximate national average, and on the map, highlight or draw enclosures around regions that are significantly above the national average (darkest 2-3 shades, >8.6%) and label them 'Above national average'. Also identify and label a region with notably low unemployment (<4.3%, lightest shade) as 'Below national average'. This helps viewers quickly contextualize the geographic variation against a benchmark.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "reference_line"],
-    "count": {"text": 3, "enclosure": 2, "reference_line": 1},
-    "text_patterns": ["(?i)(national.*average|5.?6%|benchmark)", "(?i)(above.*average|high|>8)", "(?i)(below.*average|low|<4)"],
-    "regions": [
-      {
-        "name": "legend_annotation",
-        "bounds": {"x": [0.8, 1.0], "y": [0.2, 0.7]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "high_unemployment_region",
-        "bounds": {"x": [0.1, 0.6], "y": [0.2, 0.8]},
-        "tolerance": 0.25
-      },
-      {
-        "name": "low_unemployment_region",
-        "bounds": {"x": [0.3, 0.6], "y": [0.1, 0.5]},
-        "tolerance": 0.25
-      }
-    ]
-  },
-  "points": 40
+    "task_id": "t03_reference_national_average",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "enclosure",
+        "indicator",
+        "6-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add reference annotations for the national average unemployment rate",
+    "prompt": "The legend shows unemployment ranges from 2.1% to 12.9%. The national average unemployment rate is typically around 5-6%. Add a text annotation near the legend indicating the approximate national average, and on the map, highlight or draw enclosures around regions that are significantly above the national average (darkest 2-3 shades, >8.6%) and label them 'Above national average'. Also identify and label a region with notably low unemployment (<4.3%, lightest shade) as 'Below national average'. This helps viewers quickly contextualize the geographic variation against a benchmark.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "reference_line"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(national.*average|5.?6%|benchmark)",
+            "(?i)(above.*average|high|>8)",
+            "(?i)(below.*average|low|<4)"
+        ],
+        "regions": [
+            {
+                "name": "legend_annotation",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.2,
+                        0.7
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "high_unemployment_region",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.6
+                    ],
+                    "y": [
+                        0.2,
+                        0.8
+                    ]
+                },
+                "tolerance": 0.25
+            },
+            {
+                "name": "low_unemployment_region",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.6
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.25
+            }
+        ]
+    },
+    "points": 40
 }

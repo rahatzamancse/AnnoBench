@@ -1,18 +1,45 @@
 {
     "task_id": "t11_annotate_crisis",
     "task_type": "annotation",
-    "difficulty": "medium",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "2-ensemble",
+        "external-annotation"
+    ],
     "description": "Add annotation highlighting the 2008 financial crisis impact",
     "prompt": "Add annotations to highlight the period when unemployment dramatically increased (around 2008-2009 financial crisis). Use a rectangular highlight to mark the crisis period and add a text label explaining it.",
     "output_format": "vegalite",
     "expected_annotations": {
-        "types": ["enclosure", "text"],
-        "count": {"enclosure": 1, "text": 1},
-        "text_patterns": ["[Cc]risis", "2008", "2009", "[Rr]ecession", "[Uu]nemployment"],
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Cc]risis",
+            "2008",
+            "2009",
+            "[Rr]ecession",
+            "[Uu]nemployment"
+        ],
         "regions": [
             {
                 "name": "crisis_period",
-                "bounds": {"x": [0.4, 0.7], "y": [0.0, 1.0]},
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.7
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -25,4 +52,3 @@
     },
     "points": 35
 }
-

@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_highlight_friday",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight Friday as the day with the highest average flight delay",
-  "prompt": "Highlight the Friday bar, which shows the highest average delay at nearly 12 minutes. Add a red highlight or enclosure around it and label it 'Worst delay day: ~12 min avg'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["highlight", "text"],
-    "count": {"highlight": 1, "text": 1},
-    "text_patterns": ["[Ff]riday|[Ww]orst|12"],
-    "regions": [
-      {
-        "name": "friday_bar",
-        "bounds": {"x": [0.75, 0.9], "y": [0.0, 0.35]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_friday",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "highlight",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight Friday as the day with the highest average flight delay",
+    "prompt": "Highlight the Friday bar, which shows the highest average delay at nearly 12 minutes. Add a red highlight or enclosure around it and label it 'Worst delay day: ~12 min avg'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "highlight",
+            "text"
+        ],
+        "count": {
+            "highlight": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Ff]riday|[Ww]orst|12"
+        ],
+        "regions": [
+            {
+                "name": "friday_bar",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 15
 }

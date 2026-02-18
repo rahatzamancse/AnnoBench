@@ -1,26 +1,58 @@
 {
-  "task_id": "t02_compare_top_vs_others",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the top director's gross against the 'All Others' aggregate",
-  "prompt": "Draw arrows from the 'David Yates' bar (top, ~$1B) and the 'All Others' bar (bottom, ~$50M) to a text annotation that states the approximate ratio between them, showing how much more the top director earns compared to the average of all other directors.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["arrow", "text"],
-    "count": {"arrow": 2, "text": 1},
-    "text_patterns": ["\\d+x|ratio|times"],
-    "regions": [
-      {
-        "name": "david_yates_bar",
-        "bounds": {"x": [0.15, 1.0], "y": [0.0, 0.1]},
-        "tolerance": 0.1
-      },
-      {
-        "name": "all_others_bar",
-        "bounds": {"x": [0.0, 0.3], "y": [0.9, 1.0]},
-        "tolerance": 0.1
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_compare_top_vs_others",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "connector",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the top director's gross against the 'All Others' aggregate",
+    "prompt": "Draw arrows from the 'David Yates' bar (top, ~$1B) and the 'All Others' bar (bottom, ~$50M) to a text annotation that states the approximate ratio between them, showing how much more the top director earns compared to the average of all other directors.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "arrow",
+            "text"
+        ],
+        "count": {
+            "arrow": 2,
+            "text": 1
+        },
+        "text_patterns": [
+            "\\d+x|ratio|times"
+        ],
+        "regions": [
+            {
+                "name": "david_yates_bar",
+                "bounds": {
+                    "x": [
+                        0.15,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.1
+                    ]
+                },
+                "tolerance": 0.1
+            },
+            {
+                "name": "all_others_bar",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.9,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.1
+            }
+        ]
+    },
+    "points": 30
 }

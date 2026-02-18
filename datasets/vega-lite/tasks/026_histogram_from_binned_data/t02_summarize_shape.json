@@ -1,26 +1,59 @@
 {
-  "task_id": "t02_summarize_shape",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Summarize the bell-curve shape and add a reference line at the approximate mean",
-  "prompt": "This histogram shows a roughly bell-shaped distribution. Add annotations: (1) Draw a vertical reference line at approximately 15 (the center of the distribution) and label it 'Approx. Mean'. (2) Add a text note near the top summarizing the distribution as approximately normal with a slight right tail.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "reference_line"],
-    "count": {"text": 2, "reference_line": 1},
-    "text_patterns": ["(?i)(mean|center|average)", "(?i)(normal|bell|symmetric|slight)"],
-    "regions": [
-      {
-        "name": "mean_reference_line",
-        "bounds": {"x": [0.35, 0.55], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "summary_text",
-        "bounds": {"x": [0.3, 0.9], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_summarize_shape",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "indicator",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Summarize the bell-curve shape and add a reference line at the approximate mean",
+    "prompt": "This histogram shows a roughly bell-shaped distribution. Add annotations: (1) Draw a vertical reference line at approximately 15 (the center of the distribution) and label it 'Approx. Mean'. (2) Add a text note near the top summarizing the distribution as approximately normal with a slight right tail.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)(mean|center|average)",
+            "(?i)(normal|bell|symmetric|slight)"
+        ],
+        "regions": [
+            {
+                "name": "mean_reference_line",
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.55
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "summary_text",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 25
 }

@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_compare_gross",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare US vs Worldwide Gross trends across IMDB ratings",
-  "prompt": "This chart reveals how movie earnings scale with IMDB ratings, showing both US Gross and Worldwide Gross. The gap between the two lines widens dramatically for highly-rated films. Add annotations: (1) Add a text label near the 8-9 rating bin where the Worldwide Gross line pulls away sharply from US Gross, noting 'International market multiplier grows with quality — top-rated films earn 2-3x more abroad', (2) Add an arrow highlighting the gap between the two lines at the 9-10 bin where Worldwide Gross reaches ~$280M vs US Gross at ~$125M, and (3) Add a text label near the 1-4 rating range noting the two lines are nearly identical, meaning low-rated films have minimal international appeal.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 1},
-    "text_patterns": ["[Ii]nternational|[Mm]ultiplier|[Qq]uality|2.3x", "[Ll]ow.rated|[Mm]inimal|[Ii]dentical|[Nn]early"],
-    "regions": [
-      {
-        "name": "high_rating_gap",
-        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "low_rating_overlap",
-        "bounds": {"x": [0.0, 0.35], "y": [0.6, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_compare_gross",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare US vs Worldwide Gross trends across IMDB ratings",
+    "prompt": "This chart reveals how movie earnings scale with IMDB ratings, showing both US Gross and Worldwide Gross. The gap between the two lines widens dramatically for highly-rated films. Add annotations: (1) Add a text label near the 8-9 rating bin where the Worldwide Gross line pulls away sharply from US Gross, noting 'International market multiplier grows with quality — top-rated films earn 2-3x more abroad', (2) Add an arrow highlighting the gap between the two lines at the 9-10 bin where Worldwide Gross reaches ~$280M vs US Gross at ~$125M, and (3) Add a text label near the 1-4 rating range noting the two lines are nearly identical, meaning low-rated films have minimal international appeal.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "[Ii]nternational|[Mm]ultiplier|[Qq]uality|2.3x",
+            "[Ll]ow.rated|[Mm]inimal|[Ii]dentical|[Nn]early"
+        ],
+        "regions": [
+            {
+                "name": "high_rating_gap",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "low_rating_overlap",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.35
+                    ],
+                    "y": [
+                        0.6,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

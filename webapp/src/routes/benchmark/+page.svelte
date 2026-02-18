@@ -46,7 +46,7 @@
 		type ManualEvaluationResponse,
 		type CostEstimate
 	} from '$lib/stores.svelte';
-	import { API_BASE, datasetApiBase, getDifficultyColor, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, lightbox } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
@@ -675,12 +675,14 @@
 														<p class="truncate text-xs font-medium text-white">{task.task_id}</p>
 														<p class="truncate text-xs text-white/40">{task.description}</p>
 													</div>
+													{#each task.tags.filter((t) => getTagCategory(t) === 'difficulty' || getTagCategory(t) === 'data-source') as tag}
 													<span
 														class="flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px]"
-														style="background: {getDifficultyColor(task.difficulty)}20; color: {getDifficultyColor(task.difficulty)}"
+														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
 													>
-														{task.difficulty}
+														{getTagLabel(tag)}
 													</span>
+												{/each}
 													{#if isTaskSelectedForChart(chartId, task.task_id)}
 														<Check class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-purple)]" />
 													{/if}

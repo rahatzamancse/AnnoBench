@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_emphasize_bands",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Emphasize the two most prominent industry streams in the streamgraph",
-  "prompt": "In this streamgraph of unemployment across industries, two industry bands are visually dominant (the widest streams). Add enclosure outlines or highlights around the two thickest bands to emphasize them, and label each with its industry name. The largest bands appear to be Construction and Manufacturing. Also add a brief text note explaining that these two sectors were the most affected by the economic downturn.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 3, "enclosure": 2},
-    "text_patterns": ["(?i)(construct|manufactur)", "(?i)(affected|impact|downturn|dominant)"],
-    "regions": [
-      {
-        "name": "dominant_bands",
-        "bounds": {"x": [0.1, 0.9], "y": [0.15, 0.85]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_emphasize_bands",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Emphasize the two most prominent industry streams in the streamgraph",
+    "prompt": "In this streamgraph of unemployment across industries, two industry bands are visually dominant (the widest streams). Add enclosure outlines or highlights around the two thickest bands to emphasize them, and label each with its industry name. The largest bands appear to be Construction and Manufacturing. Also add a brief text note explaining that these two sectors were the most affected by the economic downturn.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "(?i)(construct|manufactur)",
+            "(?i)(affected|impact|downturn|dominant)"
+        ],
+        "regions": [
+            {
+                "name": "dominant_bands",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.9
+                    ],
+                    "y": [
+                        0.15,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 35
 }

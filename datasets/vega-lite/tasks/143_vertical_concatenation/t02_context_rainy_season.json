@@ -1,26 +1,62 @@
 {
-  "task_id": "t02_context_rainy_season",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate Seattle's rainy season and temperature correlation in both charts",
-  "prompt": "Annotate both charts to tell a weather story about Seattle. In the top precipitation chart, add a shaded highlight region spanning October through March and label it 'Seattle Rainy Season'. In the bottom scatterplot of min vs max temperatures, add a reference line along the diagonal where temp_min equals temp_max, and add a text note near the cluster of cold-weather observations (lower-left) explaining these correspond to winter months with high precipitation.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "reference_line"],
-    "count": {"text": 2, "highlight": 1, "reference_line": 1},
-    "text_patterns": ["(?i)rain(y|fall)?\\s*season", "(?i)(winter|cold|precip)"],
-    "regions": [
-      {
-        "name": "rainy_season_highlight",
-        "bounds": {"x": [0.0, 0.85], "y": [0.0, 0.45]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "cold_cluster_annotation",
-        "bounds": {"x": [0.0, 0.45], "y": [0.55, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_context_rainy_season",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "highlight",
+        "indicator",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate Seattle's rainy season and temperature correlation in both charts",
+    "prompt": "Annotate both charts to tell a weather story about Seattle. In the top precipitation chart, add a shaded highlight region spanning October through March and label it 'Seattle Rainy Season'. In the bottom scatterplot of min vs max temperatures, add a reference line along the diagonal where temp_min equals temp_max, and add a text note near the cluster of cold-weather observations (lower-left) explaining these correspond to winter months with high precipitation.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "highlight": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "(?i)rain(y|fall)?\\s*season",
+            "(?i)(winter|cold|precip)"
+        ],
+        "regions": [
+            {
+                "name": "rainy_season_highlight",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.45
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "cold_cluster_annotation",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.45
+                    ],
+                    "y": [
+                        0.55,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

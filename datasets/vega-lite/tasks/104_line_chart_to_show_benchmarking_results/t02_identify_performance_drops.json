@@ -1,21 +1,50 @@
 {
-  "task_id": "t02_identify_performance_drops",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Identify and annotate performance spike/drop patterns in Square Crossfilter",
-  "prompt": "Add annotations highlighting the distinctive spike-and-drop pattern in Square Crossfilter's performance. The system periodically spikes to high fps values (sometimes exceeding Falcon) before dropping dramatically to below 1 fps, suggesting a cache-invalidation or recomputation pattern. Circle or enclose one prominent spike-drop cycle, add a text label explaining 'Cache rebuild cycle', and draw an arrow from the peak to the subsequent trough. Also add a reference line at 1 fps to mark the severe performance degradation threshold.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "enclosure", "reference_line"],
-    "count": {"text": 1, "arrow": 1, "enclosure": 1, "reference_line": 1},
-    "text_patterns": ["[Cc]ache|[Rr]ebuild|[Ss]pike|[Cc]ycle"],
-    "regions": [
-      {
-        "name": "spike_drop_cycle",
-        "bounds": {"x": [0.1, 0.4], "y": [0.0, 1.0]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_identify_performance_drops",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "enclosure",
+        "indicator",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify and annotate performance spike/drop patterns in Square Crossfilter",
+    "prompt": "Add annotations highlighting the distinctive spike-and-drop pattern in Square Crossfilter's performance. The system periodically spikes to high fps values (sometimes exceeding Falcon) before dropping dramatically to below 1 fps, suggesting a cache-invalidation or recomputation pattern. Circle or enclose one prominent spike-drop cycle, add a text label explaining 'Cache rebuild cycle', and draw an arrow from the peak to the subsequent trough. Also add a reference line at 1 fps to mark the severe performance degradation threshold.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "enclosure",
+            "reference_line"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1,
+            "enclosure": 1,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Cc]ache|[Rr]ebuild|[Ss]pike|[Cc]ycle"
+        ],
+        "regions": [
+            {
+                "name": "spike_drop_cycle",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.4
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 35
 }

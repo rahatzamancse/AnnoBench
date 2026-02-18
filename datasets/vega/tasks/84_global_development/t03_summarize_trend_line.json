@@ -1,21 +1,44 @@
 {
-  "task_id": "t03_summarize_trend_line",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a trend line showing the negative correlation between fertility and life expectancy",
-  "prompt": "The scatter plot shows a clear negative relationship: as fertility increases, life expectancy tends to decrease. Draw an approximate trend line from the upper-left (low fertility, high life expectancy) to the lower-right (high fertility, low life expectancy) and add a text label noting the strong negative correlation visible in 1980 data.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["(?i)(negative.*correlation|trend|inverse|relationship)"],
-    "regions": [
-      {
-        "name": "trend_line_area",
-        "bounds": {"x": [0.0, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t03_summarize_trend_line",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a trend line showing the negative correlation between fertility and life expectancy",
+    "prompt": "The scatter plot shows a clear negative relationship: as fertility increases, life expectancy tends to decrease. Draw an approximate trend line from the upper-left (low fertility, high life expectancy) to the lower-right (high fertility, low life expectancy) and add a text label noting the strong negative correlation visible in 1980 data.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "(?i)(negative.*correlation|trend|inverse|relationship)"
+        ],
+        "regions": [
+            {
+                "name": "trend_line_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 25
 }

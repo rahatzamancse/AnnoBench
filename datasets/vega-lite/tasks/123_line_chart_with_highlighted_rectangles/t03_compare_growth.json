@@ -1,31 +1,78 @@
 {
-  "task_id": "t03_compare_growth",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Compare population growth rates across the different political periods",
-  "prompt": "Falkensee's population trajectory tells the story of modern German history. Add comprehensive annotations comparing growth across eras: (1) Draw an arrow along the steep growth from 1875–1939 with a text label showing the growth rate during industrialization and Nazi-era expansion, (2) Add a text note in the GDR period (1948–1989) highlighting the population decline from ~29,000 to ~22,000 as residents moved or were restricted, (3) Mark the post-reunification boom after 1990 with an arrow and label showing the doubling from ~22,000 to ~42,000 as Falkensee became a Berlin suburb, and (4) Add a reference line at 30,000 to help compare the pre-war peak with the post-reunification recovery that surpassed it around 1998.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow", "reference_line"],
-    "count": {"text": 4, "arrow": 2, "reference_line": 1},
-    "text_patterns": ["[Gg]rowth|[Ii]ndustriali", "[Dd]ecline|[Gg][Dd][Rr]|22,?000|29,?000", "[Bb]oom|[Ss]uburb|[Rr]eunification", "30,?000|[Rr]eference"],
-    "regions": [
-      {
-        "name": "early_growth_arrow",
-        "bounds": {"x": [0.05, 0.4], "y": [0.2, 0.9]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "gdr_decline_note",
-        "bounds": {"x": [0.45, 0.75], "y": [0.15, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "post_reunification_arrow",
-        "bounds": {"x": [0.7, 0.95], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_compare_growth",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "indicator",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare population growth rates across the different political periods",
+    "prompt": "Falkensee's population trajectory tells the story of modern German history. Add comprehensive annotations comparing growth across eras: (1) Draw an arrow along the steep growth from 1875–1939 with a text label showing the growth rate during industrialization and Nazi-era expansion, (2) Add a text note in the GDR period (1948–1989) highlighting the population decline from ~29,000 to ~22,000 as residents moved or were restricted, (3) Mark the post-reunification boom after 1990 with an arrow and label showing the doubling from ~22,000 to ~42,000 as Falkensee became a Berlin suburb, and (4) Add a reference line at 30,000 to help compare the pre-war peak with the post-reunification recovery that surpassed it around 1998.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow",
+            "reference_line"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 2,
+            "reference_line": 1
+        },
+        "text_patterns": [
+            "[Gg]rowth|[Ii]ndustriali",
+            "[Dd]ecline|[Gg][Dd][Rr]|22,?000|29,?000",
+            "[Bb]oom|[Ss]uburb|[Rr]eunification",
+            "30,?000|[Rr]eference"
+        ],
+        "regions": [
+            {
+                "name": "early_growth_arrow",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.4
+                    ],
+                    "y": [
+                        0.2,
+                        0.9
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "gdr_decline_note",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.75
+                    ],
+                    "y": [
+                        0.15,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "post_reunification_arrow",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.95
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

@@ -1,26 +1,60 @@
 {
-  "task_id": "t01_identify_clusters",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Identify the wealthy/healthy vs. poor/unhealthy country clusters",
-  "prompt": "This Gapminder bubble plot shows health (life expectancy) vs. income (GDP per capita, log scale) for 187 countries, with bubble size representing population. Add annotations: (1) Draw an enclosure around the upper-right cluster of wealthy, healthy nations (income >20,000, health >75) and label it 'Developed nations: high income, high life expectancy'. (2) Draw an enclosure around the lower-left cluster of poorer nations (income <2,000, health <65) and label it 'Developing nations: lower income, lower life expectancy'. (3) Add a text note about the positive correlation: 'The Preston Curve: income and health are strongly correlated at lower income levels'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure"],
-    "count": {"text": 3, "enclosure": 2},
-    "text_patterns": ["(?i)(developed|wealthy|high income)", "(?i)(developing|lower|poor)", "(?i)(preston|correlat|income.*health)"],
-    "regions": [
-      {
-        "name": "developed_cluster",
-        "bounds": {"x": [0.5, 0.85], "y": [0.0, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "developing_cluster",
-        "bounds": {"x": [0.05, 0.35], "y": [0.5, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_identify_clusters",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "enclosure",
+        "5-ensemble",
+        "external-annotation"
+    ],
+    "description": "Identify the wealthy/healthy vs. poor/unhealthy country clusters",
+    "prompt": "This Gapminder bubble plot shows health (life expectancy) vs. income (GDP per capita, log scale) for 187 countries, with bubble size representing population. Add annotations: (1) Draw an enclosure around the upper-right cluster of wealthy, healthy nations (income >20,000, health >75) and label it 'Developed nations: high income, high life expectancy'. (2) Draw an enclosure around the lower-left cluster of poorer nations (income <2,000, health <65) and label it 'Developing nations: lower income, lower life expectancy'. (3) Add a text note about the positive correlation: 'The Preston Curve: income and health are strongly correlated at lower income levels'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure"
+        ],
+        "count": {
+            "text": 3,
+            "enclosure": 2
+        },
+        "text_patterns": [
+            "(?i)(developed|wealthy|high income)",
+            "(?i)(developing|lower|poor)",
+            "(?i)(preston|correlat|income.*health)"
+        ],
+        "regions": [
+            {
+                "name": "developed_cluster",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.85
+                    ],
+                    "y": [
+                        0.0,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "developing_cluster",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.35
+                    ],
+                    "y": [
+                        0.5,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

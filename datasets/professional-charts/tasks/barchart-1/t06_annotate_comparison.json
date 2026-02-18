@@ -1,14 +1,30 @@
 {
     "task_id": "t06_annotate_comparison",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "indicator",
+        "text",
+        "4-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add annotations comparing the first and last bars",
     "prompt": "Add annotations to compare the first and last bars in the chart. Draw a horizontal reference line at each bar's height and add text labels showing the difference between them.",
     "output_format": "vegalite",
     "expected_annotations": {
-        "types": ["reference_line", "text"],
-        "count": {"reference_line": 2, "text": 2},
-        "text_patterns": ["\\d+", "[Dd]ifference", "[Cc]hange"]
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 2,
+            "text": 2
+        },
+        "text_patterns": [
+            "\\d+",
+            "[Dd]ifference",
+            "[Cc]hange"
+        ]
     },
     "evaluation_method": "annotation_structural",
     "evaluation_params": {
@@ -18,11 +34,10 @@
         "weights": {
             "presence": 0.25,
             "accuracy": 0.35,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 40
 }
-

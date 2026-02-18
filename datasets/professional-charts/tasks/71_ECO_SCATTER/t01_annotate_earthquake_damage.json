@@ -1,13 +1,25 @@
 {
     "task_id": "t01_annotate_earthquake_damage",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "connector",
+        "4-ensemble",
+        "external-annotation"
+    ],
     "description": "Add district labels and damage indicator to the Kahramanmaras building damage scatter plot",
     "prompt": "Look at this scatter plot showing Kahramanmaras building damage (share of buildings probably damaged compared with expected, %) versus price per square metre (lira, '000). There is a red trend line sloping downward and several dots scattered around it, with two notable outliers far above the trend. Add the following annotations: (1) Label the highest outlier dot (approximately 30% at price ~5,000) as 'Hayrullah district', (2) Label the second highest outlier (approximately 20% at price ~5,000) as 'Ismet Pasa', (3) Add a label '↑ More damage' on the right side of the chart near the y-axis to indicate the direction of increasing damage. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "arrow"],
-        "count": {"text": 3, "arrow": 1},
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "arrow": 1
+        },
         "text_patterns": [
             "[Hh]ayrullah\\s*[Dd]istrict",
             "[Ii]smet\\s*[Pp]asa",
@@ -16,17 +28,44 @@
         "regions": [
             {
                 "name": "hayrullah_label",
-                "bounds": {"x": [0.10, 0.40], "y": [0.0, 0.20]},
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.4
+                    ],
+                    "y": [
+                        0.0,
+                        0.2
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "ismet_label",
-                "bounds": {"x": [0.10, 0.40], "y": [0.15, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.4
+                    ],
+                    "y": [
+                        0.15,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "damage_indicator",
-                "bounds": {"x": [0.70, 1.0], "y": [0.30, 0.60]},
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.3,
+                        0.6
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -38,11 +77,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_gap",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the growing gap between worldwide and US gross at high ratings",
-  "prompt": "This line chart shows the mean US Gross and Worldwide Gross for movies binned by IMDB Rating. The international box office has become increasingly important to Hollywood's bottom line, especially for highly-rated films that attract global audiences. Annotate the chart by: (1) Adding a double-headed arrow between the US Gross and Worldwide Gross lines at the 9.0 rating bin to show the large gap, and (2) Adding a text label near that arrow noting 'International revenue dominates for top-rated films' — the worldwide gross is more than double the US gross for the highest-rated movies.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(international|worldwide|global|gap|double|domin)"],
-    "regions": [
-      {
-        "name": "gap_at_high_rating",
-        "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.55]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_gap",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the growing gap between worldwide and US gross at high ratings",
+    "prompt": "This line chart shows the mean US Gross and Worldwide Gross for movies binned by IMDB Rating. The international box office has become increasingly important to Hollywood's bottom line, especially for highly-rated films that attract global audiences. Annotate the chart by: (1) Adding a double-headed arrow between the US Gross and Worldwide Gross lines at the 9.0 rating bin to show the large gap, and (2) Adding a text label near that arrow noting 'International revenue dominates for top-rated films' — the worldwide gross is more than double the US gross for the highest-rated movies.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(international|worldwide|global|gap|double|domin)"
+        ],
+        "regions": [
+            {
+                "name": "gap_at_high_rating",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

@@ -1,26 +1,56 @@
 {
-  "task_id": "t02_summarize_regression_interpretation",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add annotations interpreting the regression line",
-  "prompt": "The red linear regression line shows a positive relationship between Rotten Tomatoes ratings and IMDB ratings. It slopes upward from roughly (0, 3.5) to (100, 8.5). Add a text label near the line saying 'Linear trend: +1 RT point ≈ +0.05 IMDB rating'. Also annotate the dense cluster of points above the line in the upper-left (movies with high IMDB but low RT scores) as 'Crowd pleasers'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 2},
-    "text_patterns": ["[Ll]inear|[Tt]rend|RT", "[Cc]rowd|[Pp]leaser|[Aa]udience"],
-    "regions": [
-      {
-        "name": "trend_line_label",
-        "bounds": {"x": [0.3, 0.7], "y": [0.25, 0.5]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "crowd_pleasers_zone",
-        "bounds": {"x": [0.0, 0.35], "y": [0.0, 0.3]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_summarize_regression_interpretation",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add annotations interpreting the regression line",
+    "prompt": "The red linear regression line shows a positive relationship between Rotten Tomatoes ratings and IMDB ratings. It slopes upward from roughly (0, 3.5) to (100, 8.5). Add a text label near the line saying 'Linear trend: +1 RT point ≈ +0.05 IMDB rating'. Also annotate the dense cluster of points above the line in the upper-left (movies with high IMDB but low RT scores) as 'Crowd pleasers'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 2
+        },
+        "text_patterns": [
+            "[Ll]inear|[Tt]rend|RT",
+            "[Cc]rowd|[Pp]leaser|[Aa]udience"
+        ],
+        "regions": [
+            {
+                "name": "trend_line_label",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.7
+                    ],
+                    "y": [
+                        0.25,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "crowd_pleasers_zone",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.35
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

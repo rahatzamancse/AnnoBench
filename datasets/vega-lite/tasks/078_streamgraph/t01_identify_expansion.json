@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_expansion",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify the period of greatest total unemployment expansion in the streamgraph",
-  "prompt": "This streamgraph shows unemployment across industries from 2000 to 2010, centered vertically. The graph visibly expands (gets taller) around 2008-2010 as the Great Recession drove up unemployment across nearly all sectors. Add a text label 'Peak unemployment' with an arrow pointing to the widest part of the streamgraph around 2009-2010.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(peak|max|highest|greatest|widest)"],
-    "regions": [
-      {
-        "name": "peak_expansion",
-        "bounds": {"x": [0.75, 1.0], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 20
+    "task_id": "t01_identify_expansion",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify the period of greatest total unemployment expansion in the streamgraph",
+    "prompt": "This streamgraph shows unemployment across industries from 2000 to 2010, centered vertically. The graph visibly expands (gets taller) around 2008-2010 as the Great Recession drove up unemployment across nearly all sectors. Add a text label 'Peak unemployment' with an arrow pointing to the widest part of the streamgraph around 2009-2010.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(peak|max|highest|greatest|widest)"
+        ],
+        "regions": [
+            {
+                "name": "peak_expansion",
+                "bounds": {
+                    "x": [
+                        0.75,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 20
 }

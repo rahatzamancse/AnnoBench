@@ -19,7 +19,7 @@
 		Loader2,
 		Clock
 	} from 'lucide-svelte';
-	import { API_BASE, datasetApiBase, getDifficultyColor, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, groupTags, FILTERABLE_TAGS, lightbox } from '$lib/utils';
 	import { selectDataset, submitManualEvaluation, type TaskInfo, type TaskResult, type ManualEvaluationResponse } from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
@@ -215,8 +215,39 @@
 		}
 	}
 
-	const qaTasks = $derived(tasks.filter(t => t.task_type !== 'annotation'));
-	const annotationTasks = $derived(tasks.filter(t => t.task_type === 'annotation'));
+	let selectedTaskTags = $state<Set<string>>(new Set());
+
+	function toggleTaskTag(tag: string) {
+		const next = new Set(selectedTaskTags);
+		if (next.has(tag)) next.delete(tag);
+		else next.add(tag);
+		selectedTaskTags = next;
+	}
+
+	function clearTaskTags() {
+		selectedTaskTags = new Set();
+	}
+
+	const allTaskTags = $derived(() => {
+		const s = new Set<string>();
+		for (const t of tasks) {
+			for (const tag of t.tags ?? []) s.add(tag);
+		}
+		return s;
+	});
+
+	function taskMatchesTags(task: TaskInfo): boolean {
+		if (selectedTaskTags.size === 0) return true;
+		const taskTags = new Set(task.tags ?? []);
+		for (const tag of selectedTaskTags) {
+			if (!taskTags.has(tag)) return false;
+		}
+		return true;
+	}
+
+	const qaTasks = $derived(tasks.filter(t => t.task_type !== 'annotation' && taskMatchesTags(t)));
+	const annotationTasks = $derived(tasks.filter(t => t.task_type === 'annotation' && taskMatchesTags(t)));
+	const totalFiltered = $derived(qaTasks.length + annotationTasks.length);
 </script>
 
 <div class="space-y-6">
@@ -400,7 +431,12 @@
 			<div class="flex items-center justify-between">
 				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
 					<Target class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-					Tasks ({tasks.length})
+					Tasks
+					{#if selectedTaskTags.size > 0}
+						<span class="text-base font-normal text-white/40">({totalFiltered} of {tasks.length})</span>
+					{:else}
+						<span class="text-base font-normal text-white/40">({tasks.length})</span>
+					{/if}
 				</h2>
 				<div class="flex items-center gap-4 text-sm text-white/40">
 					<span class="flex items-center gap-1">
@@ -413,6 +449,41 @@
 					</span>
 				</div>
 			</div>
+
+			<!-- Tag Filters -->
+			{#if tasks.length > 0}
+				{@const available = allTaskTags()}
+				<div class="glass rounded-lg p-3 space-y-2">
+					<div class="flex items-center justify-between">
+						<span class="text-xs font-medium text-white/50 uppercase tracking-wider">Filter by Tags</span>
+						{#if selectedTaskTags.size > 0}
+							<button
+								onclick={clearTaskTags}
+								class="text-xs text-white/40 hover:text-white transition-colors"
+							>Clear ({selectedTaskTags.size})</button>
+						{/if}
+					</div>
+					{#each FILTERABLE_TAGS as group}
+						{@const hasAny = group.tags.some(t => available.has(t))}
+						{#if hasAny}
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="text-[11px] text-white/30 w-24 shrink-0">{getCategoryLabel(group.category)}</span>
+								{#each group.tags as tag}
+									{#if available.has(tag)}
+										<button
+											onclick={() => toggleTaskTag(tag)}
+											class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTaskTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
+											style="background: {getTagColor(tag)}{selectedTaskTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTaskTags.has(tag) ? 1 : 0.7}"
+										>
+											{getTagLabel(tag)}
+										</button>
+									{/if}
+								{/each}
+							</div>
+						{/if}
+					{/each}
+				</div>
+			{/if}
 
 			<!-- Q&A Tasks -->
 			{#if qaTasks.length > 0}
@@ -429,18 +500,22 @@
 									<div class="flex items-center gap-2">
 										<FileQuestionMark class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 										<span class="font-semibold text-white">{task.task_id}</span>
-									</div>
-									<div class="flex items-center gap-2">
-										<span
-											class="rounded-full px-2.5 py-1 text-xs font-medium"
-											style="background: {getDifficultyColor(task.difficulty)}20; color: {getDifficultyColor(task.difficulty)}"
-										>
-											{task.difficulty}
-										</span>
-										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/60">
+										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">
 											<Award class="h-3 w-3" />
 											{task.points} pts
 										</span>
+									</div>
+									<div class="flex flex-wrap items-center gap-1">
+										{#each groupTags(task.tags) as group}
+											{#each group.tags as tag}
+												<span
+													class="rounded-full px-2 py-0.5 text-[11px] font-medium"
+													style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}; border: 1px solid {getTagColor(tag)}30"
+												>
+													{getTagLabel(tag)}
+												</span>
+											{/each}
+										{/each}
 									</div>
 								</div>
 
@@ -510,18 +585,22 @@
 									<div class="flex items-center gap-2">
 										<Sparkles class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 										<span class="font-semibold text-white">{task.task_id}</span>
-									</div>
-									<div class="flex items-center gap-2">
-										<span
-											class="rounded-full px-2.5 py-1 text-xs font-medium"
-											style="background: {getDifficultyColor(task.difficulty)}20; color: {getDifficultyColor(task.difficulty)}"
-										>
-											{task.difficulty}
-										</span>
-										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/60">
+										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">
 											<Award class="h-3 w-3" />
 											{task.points} pts
 										</span>
+									</div>
+									<div class="flex flex-wrap items-center gap-1">
+										{#each groupTags(task.tags) as group}
+											{#each group.tags as tag}
+												<span
+													class="rounded-full px-2 py-0.5 text-[11px] font-medium"
+													style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}; border: 1px solid {getTagColor(tag)}30"
+												>
+													{getTagLabel(tag)}
+												</span>
+											{/each}
+										{/each}
 									</div>
 								</div>
 

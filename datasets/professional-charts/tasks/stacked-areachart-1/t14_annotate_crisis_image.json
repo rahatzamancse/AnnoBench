@@ -1,18 +1,45 @@
 {
     "task_id": "t14_annotate_crisis_image",
     "task_type": "annotation",
-    "difficulty": "medium",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "2-ensemble",
+        "external-annotation"
+    ],
     "description": "Add visual annotation highlighting the 2008 financial crisis on the chart image",
     "prompt": "Look at this stacked area chart showing unemployment across industries over time. Add visual annotations directly on the image to highlight the 2008-2009 financial crisis period when unemployment dramatically increased. Draw a rectangle or box around that period and add a text label explaining the crisis. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["enclosure", "text"],
-        "count": {"enclosure": 1, "text": 1},
-        "text_patterns": ["[Cc]risis", "2008", "2009", "[Rr]ecession", "[Ff]inancial"],
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Cc]risis",
+            "2008",
+            "2009",
+            "[Rr]ecession",
+            "[Ff]inancial"
+        ],
         "regions": [
             {
                 "name": "crisis_period",
-                "bounds": {"x": [0.4, 0.75], "y": [0.0, 1.0]},
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.75
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
                 "tolerance": 0.2
             }
         ]
@@ -24,13 +51,12 @@
         "partial_credit": true,
         "min_contour_area": 500,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 35
 }
-

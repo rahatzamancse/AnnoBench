@@ -1,31 +1,74 @@
 {
-  "task_id": "t02_context_dotcom",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Annotate the dot-com bubble crash and subsequent recovery across all four stocks",
-  "prompt": "This chart captures one of the most turbulent decades in tech stock history. Add annotations referencing key events: (1) Mark the 2000-2002 period across all panels with a vertical shaded highlight labeled 'Dot-com Crash' — AMZN dropped from ~$80 to ~$10, MSFT halved, and all stocks suffered, (2) Add a text label near the AMZN panel around 2008-2009 marking the financial crisis dip and noting Amazon's resilience compared to its dot-com era crash, (3) Add a text note in the MSFT panel observing the 'Lost Decade' — Microsoft's stock was essentially flat from 2000 to 2010, never recovering its dot-com peak, and (4) Add a text note in the IBM panel noting its relative stability as a mature enterprise company less affected by consumer tech bubbles.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 3, "highlight": 1},
-    "text_patterns": ["[Dd]ot.com|[Cc]rash|2000|2002", "[Ff]inancial\\s*[Cc]risis|AMZN|2008", "[Ll]ost\\s*[Dd]ecade|MSFT|[Ff]lat|[Nn]ever"],
-    "regions": [
-      {
-        "name": "dotcom_crash_region",
-        "bounds": {"x": [0.0, 0.3], "y": [0.0, 1.0]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "amzn_recovery",
-        "bounds": {"x": [0.6, 1.0], "y": [0.25, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "msft_flat",
-        "bounds": {"x": [0.3, 0.8], "y": [0.75, 1.0]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_context_dotcom",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "highlight",
+        "4-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate the dot-com bubble crash and subsequent recovery across all four stocks",
+    "prompt": "This chart captures one of the most turbulent decades in tech stock history. Add annotations referencing key events: (1) Mark the 2000-2002 period across all panels with a vertical shaded highlight labeled 'Dot-com Crash' — AMZN dropped from ~$80 to ~$10, MSFT halved, and all stocks suffered, (2) Add a text label near the AMZN panel around 2008-2009 marking the financial crisis dip and noting Amazon's resilience compared to its dot-com era crash, (3) Add a text note in the MSFT panel observing the 'Lost Decade' — Microsoft's stock was essentially flat from 2000 to 2010, never recovering its dot-com peak, and (4) Add a text note in the IBM panel noting its relative stability as a mature enterprise company less affected by consumer tech bubbles.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 3,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "[Dd]ot.com|[Cc]rash|2000|2002",
+            "[Ff]inancial\\s*[Cc]risis|AMZN|2008",
+            "[Ll]ost\\s*[Dd]ecade|MSFT|[Ff]lat|[Nn]ever"
+        ],
+        "regions": [
+            {
+                "name": "dotcom_crash_region",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "amzn_recovery",
+                "bounds": {
+                    "x": [
+                        0.6,
+                        1.0
+                    ],
+                    "y": [
+                        0.25,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "msft_flat",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.8
+                    ],
+                    "y": [
+                        0.75,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

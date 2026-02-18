@@ -1,21 +1,44 @@
 {
-  "task_id": "t01_identify_growth",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Identify which stock showed the most price growth",
-  "prompt": "This lasagna plot shows stock prices for AAPL, AMZN, IBM, and MSFT from 2000 to 2010. AAPL (Apple) shows a distinctly darker band toward the right side of the chart, indicating significant price growth in the late 2000s as the company launched the iPhone and iPod. Annotate AAPL's price growth by adding a text label 'AAPL: Strongest growth' with an arrow pointing to the darkest cells in the AAPL row.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 1, "arrow": 1},
-    "text_patterns": ["(?i)(AAPL|apple|strongest|growth|highest)"],
-    "regions": [
-      {
-        "name": "aapl_growth_region",
-        "bounds": {"x": [0.7, 1.0], "y": [0.0, 0.25]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_growth",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "connector",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Identify which stock showed the most price growth",
+    "prompt": "This lasagna plot shows stock prices for AAPL, AMZN, IBM, and MSFT from 2000 to 2010. AAPL (Apple) shows a distinctly darker band toward the right side of the chart, indicating significant price growth in the late 2000s as the company launched the iPhone and iPod. Annotate AAPL's price growth by adding a text label 'AAPL: Strongest growth' with an arrow pointing to the darkest cells in the AAPL row.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(AAPL|apple|strongest|growth|highest)"
+        ],
+        "regions": [
+            {
+                "name": "aapl_growth_region",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

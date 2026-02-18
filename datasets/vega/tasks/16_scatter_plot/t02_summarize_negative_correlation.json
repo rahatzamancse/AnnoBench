@@ -1,21 +1,45 @@
 {
-  "task_id": "t02_summarize_negative_correlation",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add a trend line and annotation showing the negative correlation",
-  "prompt": "The scatter plot shows a clear negative correlation between Horsepower and Miles per Gallon — as horsepower increases, fuel efficiency decreases. Draw an approximate downward-sloping trend line from the upper-left to lower-right of the point cloud, and add text: 'Negative correlation: higher HP → lower MPG'.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["reference_line", "text"],
-    "count": {"reference_line": 1, "text": 1},
-    "text_patterns": ["[Nn]egative|[Cc]orrelation", "HP|MPG|[Hh]orsepower"],
-    "regions": [
-      {
-        "name": "trend_line_area",
-        "bounds": {"x": [0.05, 0.9], "y": [0.05, 0.85]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 25
+    "task_id": "t02_summarize_negative_correlation",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "indicator",
+        "text",
+        "2-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Add a trend line and annotation showing the negative correlation",
+    "prompt": "The scatter plot shows a clear negative correlation between Horsepower and Miles per Gallon — as horsepower increases, fuel efficiency decreases. Draw an approximate downward-sloping trend line from the upper-left to lower-right of the point cloud, and add text: 'Negative correlation: higher HP → lower MPG'.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "reference_line",
+            "text"
+        ],
+        "count": {
+            "reference_line": 1,
+            "text": 1
+        },
+        "text_patterns": [
+            "[Nn]egative|[Cc]orrelation",
+            "HP|MPG|[Hh]orsepower"
+        ],
+        "regions": [
+            {
+                "name": "trend_line_area",
+                "bounds": {
+                    "x": [
+                        0.05,
+                        0.9
+                    ],
+                    "y": [
+                        0.05,
+                        0.85
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 25
 }

@@ -1,26 +1,59 @@
 {
-  "task_id": "t01_identify_highlight_circle_boundary",
-  "task_type": "annotation",
-  "difficulty": "easy",
-  "description": "Highlight the unit circle boundary that separates inside and outside points",
-  "prompt": "In the left panel 'In Points and Out Points', the quarter circle boundary separates blue points (inside the circle) from orange points (outside). The circle arc goes from (1,0) to (0,1). Highlight or trace the circle boundary line and label 'Inside' and 'Outside' in their respective regions.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight"],
-    "count": {"text": 2, "highlight": 1},
-    "text_patterns": ["(?i)(inside|in)", "(?i)(outside|out)"],
-    "regions": [
-      {
-        "name": "inside_region",
-        "bounds": {"x": [0.0, 0.3], "y": [0.15, 0.95]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "outside_region",
-        "bounds": {"x": [0.25, 0.48], "y": [0.05, 0.4]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 15
+    "task_id": "t01_identify_highlight_circle_boundary",
+    "task_type": "annotation",
+    "tags": [
+        "easy",
+        "text",
+        "highlight",
+        "3-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight the unit circle boundary that separates inside and outside points",
+    "prompt": "In the left panel 'In Points and Out Points', the quarter circle boundary separates blue points (inside the circle) from orange points (outside). The circle arc goes from (1,0) to (0,1). Highlight or trace the circle boundary line and label 'Inside' and 'Outside' in their respective regions.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight"
+        ],
+        "count": {
+            "text": 2,
+            "highlight": 1
+        },
+        "text_patterns": [
+            "(?i)(inside|in)",
+            "(?i)(outside|out)"
+        ],
+        "regions": [
+            {
+                "name": "inside_region",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.15,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "outside_region",
+                "bounds": {
+                    "x": [
+                        0.25,
+                        0.48
+                    ],
+                    "y": [
+                        0.05,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 15
 }

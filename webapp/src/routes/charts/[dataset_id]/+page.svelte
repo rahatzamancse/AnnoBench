@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark } from 'lucide-svelte';
 	import { chartsState, datasetsState, loadCharts, selectDataset } from '$lib/stores.svelte';
-	import { datasetApiBase } from '$lib/utils';
+	import { datasetApiBase, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, FILTERABLE_TAGS } from '$lib/utils';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
@@ -16,9 +16,40 @@
 
 	let searchQuery = $state('');
 	let selectedType = $state<string | null>(null);
-	let tasksCache = $state<Record<string, { qa: number; annotation: number }>>({});
+	let selectedTags = $state<Set<string>>(new Set());
 
-	// Load task counts when charts are available (and reload when dataset changes)
+	function toggleTag(tag: string) {
+		const next = new Set(selectedTags);
+		if (next.has(tag)) next.delete(tag);
+		else next.add(tag);
+		selectedTags = next;
+	}
+
+	function clearTags() {
+		selectedTags = new Set();
+	}
+
+	const availableTags = $derived(() => {
+		const all = new Set<string>();
+		for (const summary of Object.values(tasksCache)) {
+			for (const d of summary.difficulties) all.add(d);
+			for (const t of summary.annotationTypeTags) all.add(t);
+			if (summary.hasInternal) all.add('internal-annotation');
+			if (summary.hasExternal) all.add('external-annotation');
+		}
+		return all;
+	});
+	interface ChartTaskSummary {
+		qa: number;
+		annotation: number;
+		annotationTypeTags: string[];
+		hasExternal: boolean;
+		hasInternal: boolean;
+		difficulties: string[];
+	}
+
+	let tasksCache = $state<Record<string, ChartTaskSummary>>({});
+
 	$effect(() => {
 		if (chartsState.charts.length > 0 && chartApiBase) {
 			tasksCache = {};
@@ -32,10 +63,16 @@
 			try {
 				const response = await fetch(`${chartApiBase}/charts/${chart.chart_id}/tasks`);
 				if (response.ok) {
-					const tasks = await response.json();
+					const tasks: { task_type: string; tags?: string[] }[] = await response.json();
+					const allTags = tasks.flatMap((t) => t.tags ?? []);
+					const uniqueTags = new Set(allTags);
 					tasksCache[chart.chart_id] = {
-						qa: tasks.filter((t: { task_type: string }) => t.task_type !== 'annotation').length,
-						annotation: tasks.filter((t: { task_type: string }) => t.task_type === 'annotation').length
+						qa: tasks.filter((t) => t.task_type !== 'annotation').length,
+						annotation: tasks.filter((t) => t.task_type === 'annotation').length,
+						annotationTypeTags: [...uniqueTags].filter((t) => getTagCategory(t) === 'annotation-type'),
+						hasExternal: uniqueTags.has('external-annotation'),
+						hasInternal: uniqueTags.has('internal-annotation'),
+						difficulties: ['easy', 'medium', 'hard'].filter((d) => uniqueTags.has(d))
 					};
 				}
 			} catch (e) {
@@ -53,7 +90,20 @@
 				chart.chart_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
 				chart.description.toLowerCase().includes(searchQuery.toLowerCase());
 			const matchesType = selectedType === null || chart.chart_type === selectedType;
-			return matchesSearch && matchesType;
+			if (!matchesSearch || !matchesType) return false;
+			if (selectedTags.size === 0) return true;
+			const summary = tasksCache[chart.chart_id];
+			if (!summary) return false;
+			const chartTags = new Set<string>([
+				...summary.difficulties,
+				...summary.annotationTypeTags,
+				...(summary.hasInternal ? ['internal-annotation'] : []),
+				...(summary.hasExternal ? ['external-annotation'] : [])
+			]);
+			for (const tag of selectedTags) {
+				if (!chartTags.has(tag)) return false;
+			}
+			return true;
 		})
 	);
 
@@ -135,6 +185,41 @@
 		</div>
 	</div>
 
+	<!-- Tag Filters -->
+	{#if Object.keys(tasksCache).length > 0}
+		<div class="glass rounded-xl p-4 space-y-3">
+			<div class="flex items-center justify-between">
+				<span class="text-xs font-medium text-white/50 uppercase tracking-wider">Filter by Tags</span>
+				{#if selectedTags.size > 0}
+					<button
+						onclick={clearTags}
+						class="text-xs text-white/40 hover:text-white transition-colors"
+					>Clear ({selectedTags.size})</button>
+				{/if}
+			</div>
+			{#each FILTERABLE_TAGS as group}
+				{@const available = availableTags()}
+				{@const hasAny = group.tags.some(t => available.has(t))}
+				{#if hasAny}
+					<div class="flex flex-wrap items-center gap-2">
+						<span class="text-[11px] text-white/30 w-24 shrink-0">{getCategoryLabel(group.category)}</span>
+						{#each group.tags as tag}
+							{#if available.has(tag)}
+								<button
+									onclick={() => toggleTag(tag)}
+									class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
+									style="background: {getTagColor(tag)}{selectedTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
+								>
+									{getTagLabel(tag)}
+								</button>
+							{/if}
+						{/each}
+					</div>
+				{/if}
+			{/each}
+		</div>
+	{/if}
+
 	<!-- Charts Grid -->
 	{#if chartsState.loading}
 		<div class="charts-grid">
@@ -209,20 +294,47 @@
 							{/each}
 						</div>
 
-						<!-- Task Counts -->
+						<!-- Task Counts & Tags -->
 						{#if tasksCache[chart.chart_id]}
+							{@const summary = tasksCache[chart.chart_id]}
 							<div class="flex items-center gap-3 text-xs text-white/40">
-								{#if tasksCache[chart.chart_id].qa > 0}
+								{#if summary.qa > 0}
 									<span class="flex items-center gap-1">
 										<FileQuestionMark class="h-3.5 w-3.5 text-[var(--color-aurora-cyan)]" />
-										{tasksCache[chart.chart_id].qa} Q&A
+										{summary.qa} Q&A
 									</span>
 								{/if}
-								{#if tasksCache[chart.chart_id].annotation > 0}
+								{#if summary.annotation > 0}
 									<span class="flex items-center gap-1">
 										<Sparkles class="h-3.5 w-3.5 text-[var(--color-aurora-purple)]" />
-										{tasksCache[chart.chart_id].annotation} Annotation
+										{summary.annotation} Annotation
 									</span>
+								{/if}
+							</div>
+							<div class="mt-2 flex flex-wrap gap-1">
+								{#each summary.difficulties as d}
+									<span
+										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+										style="background: {getTagColor(d)}15; color: {getTagColor(d)}"
+									>{d}</span>
+								{/each}
+								{#each summary.annotationTypeTags as t}
+									<span
+										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+										style="background: {getTagColor(t)}15; color: {getTagColor(t)}"
+									>{t}</span>
+								{/each}
+								{#if summary.hasInternal}
+									<span
+										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+										style="background: {getTagColor('internal-annotation')}15; color: {getTagColor('internal-annotation')}"
+									>internal</span>
+								{/if}
+								{#if summary.hasExternal}
+									<span
+										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+										style="background: {getTagColor('external-annotation')}15; color: {getTagColor('external-annotation')}"
+									>external</span>
 								{/if}
 							</div>
 						{/if}

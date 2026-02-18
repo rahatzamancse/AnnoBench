@@ -1,26 +1,58 @@
 {
-  "task_id": "t02_compare_origins",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare fuel efficiency and power across car origins",
-  "prompt": "This scatter plot shows Horsepower vs Miles per Gallon for cars from three origins: Europe, Japan, and USA. During the 1970s oil crisis, fuel efficiency became a key competitive advantage for Japanese and European manufacturers over American cars. Annotate the chart to highlight this contrast: (1) Draw an enclosure around the cluster of Japanese cars (J marks, mostly in the upper-left with high MPG and low HP), (2) Draw another enclosure around the spread of American cars (U marks, dominating the lower-right with high HP and low MPG), and (3) Add a text annotation summarizing that Japanese cars tended to be more fuel-efficient while American cars prioritized power.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["enclosure", "text"],
-    "count": {"enclosure": 2, "text": 1},
-    "text_patterns": ["(?i)(japan|fuel.?efficient|europe|american|usa|power)"],
-    "regions": [
-      {
-        "name": "japanese_cluster",
-        "bounds": {"x": [0.1, 0.5], "y": [0.05, 0.55]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "american_spread",
-        "bounds": {"x": [0.3, 0.95], "y": [0.4, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 35
+    "task_id": "t02_compare_origins",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "enclosure",
+        "text",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Compare fuel efficiency and power across car origins",
+    "prompt": "This scatter plot shows Horsepower vs Miles per Gallon for cars from three origins: Europe, Japan, and USA. During the 1970s oil crisis, fuel efficiency became a key competitive advantage for Japanese and European manufacturers over American cars. Annotate the chart to highlight this contrast: (1) Draw an enclosure around the cluster of Japanese cars (J marks, mostly in the upper-left with high MPG and low HP), (2) Draw another enclosure around the spread of American cars (U marks, dominating the lower-right with high HP and low MPG), and (3) Add a text annotation summarizing that Japanese cars tended to be more fuel-efficient while American cars prioritized power.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "enclosure",
+            "text"
+        ],
+        "count": {
+            "enclosure": 2,
+            "text": 1
+        },
+        "text_patterns": [
+            "(?i)(japan|fuel.?efficient|europe|american|usa|power)"
+        ],
+        "regions": [
+            {
+                "name": "japanese_cluster",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.5
+                    ],
+                    "y": [
+                        0.05,
+                        0.55
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "american_spread",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.95
+                    ],
+                    "y": [
+                        0.4,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 35
 }

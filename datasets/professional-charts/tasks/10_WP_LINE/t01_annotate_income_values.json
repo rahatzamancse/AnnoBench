@@ -1,28 +1,68 @@
 {
     "task_id": "t01_annotate_income_values",
     "task_type": "annotation",
-    "difficulty": "medium",
+    "tags": [
+        "medium",
+        "text",
+        "3-ensemble",
+        "internal-annotation"
+    ],
     "description": "Add data point labels showing key income values on the median household income chart",
     "prompt": "Add visual annotations to mark three key income values on the chart: label $58,746 near the 2006 data point to show the pre-recession level, label $54,569 near the 2012 point to indicate the recovery low, and label $61,372 near the 2017 point to highlight the peak income level.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text"],
-        "count": {"text": 3},
-        "text_patterns": ["\\$?58,?746", "\\$?54,?569", "\\$?61,?372"],
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 3
+        },
+        "text_patterns": [
+            "\\$?58,?746",
+            "\\$?54,?569",
+            "\\$?61,?372"
+        ],
         "regions": [
             {
                 "name": "2006_label",
-                "bounds": {"x": [0.0, 0.2], "y": [0.1, 0.35]},
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.2
+                    ],
+                    "y": [
+                        0.1,
+                        0.35
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "2012_label",
-                "bounds": {"x": [0.4, 0.6], "y": [0.35, 0.55]},
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.6
+                    ],
+                    "y": [
+                        0.35,
+                        0.55
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "2017_label",
-                "bounds": {"x": [0.8, 1.0], "y": [0.0, 0.25]},
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -34,11 +74,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 40

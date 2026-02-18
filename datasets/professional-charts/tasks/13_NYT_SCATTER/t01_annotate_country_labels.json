@@ -1,13 +1,22 @@
 {
     "task_id": "t01_annotate_country_labels",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "5-ensemble",
+        "external-annotation"
+    ],
     "description": "Add country name labels to key data points on the gun ownership vs mass shooters scatter plot",
     "prompt": "Look at this scatter plot showing civilian gun ownership (in millions) vs number of mass shooters by country. Add text labels to identify the following key countries: (1) Label the outlier point at the top-right (around 280 million guns, 90 shooters) as 'United States', (2) Label the point at the top-left area (around 3 million guns, 24 shooters) as 'Philippines', (3) Label the point below Philippines as 'Russia', (4) Label the point with around 46 million guns as 'China', and (5) Label the point with around 60 million guns as 'India'. Position the labels near their respective data points for clarity. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text"],
-        "count": {"text": 5},
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 5
+        },
         "text_patterns": [
             "[Uu]nited\\s*[Ss]tates",
             "[Pp]hilippines",
@@ -18,13 +27,31 @@
         "regions": [
             {
                 "name": "united_states_label",
-                "bounds": {"x": [0.80, 1.0], "y": [0.0, 0.25]},
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.0,
+                        0.25
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "other_countries_cluster",
-                "bounds": {"x": [0.0, 0.30], "y": [0.60, 1.0]},
-                "tolerance": 0.20
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.6,
+                        1.0
+                    ]
+                },
+                "tolerance": 0.2
             }
         ]
     },
@@ -35,11 +62,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

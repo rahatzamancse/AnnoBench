@@ -1,26 +1,62 @@
 {
-  "task_id": "t03_context_variance_comparison",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Highlight differences in temperature variance between seasons",
-  "prompt": "Add annotations highlighting how the spread of raw temperature values (scatter points) differs between summer and winter seasons. Draw enclosures around the raw data points for one summer period and one winter period to show the variance visually. Add text notes explaining that winter temperatures show less day-to-day variance compared to summer in Seattle, where occasional heat waves can push temperatures well above the rolling mean. Include reference lines at the rolling mean for each annotated period.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "enclosure", "reference_line"],
-    "count": {"text": 2, "enclosure": 2, "reference_line": 2},
-    "text_patterns": ["[Vv]ariance|[Ss]pread|[Ss]catter", "[Ww]inter|[Ss]ummer|[Hh]eat"],
-    "regions": [
-      {
-        "name": "summer_scatter_region",
-        "bounds": {"x": [0.1, 0.3], "y": [0.0, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "winter_scatter_region",
-        "bounds": {"x": [0.0, 0.15], "y": [0.5, 0.95]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t03_context_variance_comparison",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "enclosure",
+        "indicator",
+        "6-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Highlight differences in temperature variance between seasons",
+    "prompt": "Add annotations highlighting how the spread of raw temperature values (scatter points) differs between summer and winter seasons. Draw enclosures around the raw data points for one summer period and one winter period to show the variance visually. Add text notes explaining that winter temperatures show less day-to-day variance compared to summer in Seattle, where occasional heat waves can push temperatures well above the rolling mean. Include reference lines at the rolling mean for each annotated period.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "enclosure",
+            "reference_line"
+        ],
+        "count": {
+            "text": 2,
+            "enclosure": 2,
+            "reference_line": 2
+        },
+        "text_patterns": [
+            "[Vv]ariance|[Ss]pread|[Ss]catter",
+            "[Ww]inter|[Ss]ummer|[Hh]eat"
+        ],
+        "regions": [
+            {
+                "name": "summer_scatter_region",
+                "bounds": {
+                    "x": [
+                        0.1,
+                        0.3
+                    ],
+                    "y": [
+                        0.0,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "winter_scatter_region",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.5,
+                        0.95
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 45
 }

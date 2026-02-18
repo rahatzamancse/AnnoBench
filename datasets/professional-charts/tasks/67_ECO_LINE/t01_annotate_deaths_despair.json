@@ -1,13 +1,28 @@
 {
     "task_id": "t01_annotate_deaths_despair",
     "task_type": "annotation",
-    "difficulty": "hard",
+    "tags": [
+        "hard",
+        "text",
+        "indicator",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
     "description": "Add opioid epidemic callouts and trend line to the deaths of despair chart",
     "prompt": "Look at this multi-line chart showing United States deaths of despair (suicide, drug or alcohol-related) per 100,000 people from 1979 to 2019, with a light blue line for 'Whites aged 45-64' (rising steeply from about 45 to 80) and a dark blue line for 'All' (rising from about 25 to 48). Add the following annotations: (1) Add a vertical reference line at approximately 1996 with the label 'OxyContin painkiller introduced', (2) Add a numbered callout '1. Deaths of despair were declining until the opioid epidemic hit' with an arrow pointing to the early 1980s dip in the All line, (3) Add a numbered callout '2. The downward trend ended earlier among middle-aged whites' with an arrow pointing to the mid-1990s where the Whites line starts rising, (4) Add a dashed line labeled 'Pre-1990s trend' extending from the 1979 starting point of the All line forward to show what the trajectory would have been without the opioid crisis. Return the annotated image.",
     "output_format": "raster",
     "expected_annotations": {
-        "types": ["text", "reference_line", "arrow"],
-        "count": {"text": 4, "reference_line": 1, "arrow": 2},
+        "types": [
+            "text",
+            "reference_line",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "reference_line": 1,
+            "arrow": 2
+        },
         "text_patterns": [
             "[Oo]xy[Cc]ontin\\s*[Pp]ainkiller",
             "[Dd]eaths\\s*of\\s*[Dd]espair\\s*were\\s*[Dd]eclining",
@@ -17,17 +32,44 @@
         "regions": [
             {
                 "name": "oxycontin_line",
-                "bounds": {"x": [0.35, 0.50], "y": [0.0, 0.30]},
+                "bounds": {
+                    "x": [
+                        0.35,
+                        0.5
+                    ],
+                    "y": [
+                        0.0,
+                        0.3
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "callout_1",
-                "bounds": {"x": [0.0, 0.30], "y": [0.40, 0.70]},
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.3
+                    ],
+                    "y": [
+                        0.4,
+                        0.7
+                    ]
+                },
                 "tolerance": 0.15
             },
             {
                 "name": "callout_2",
-                "bounds": {"x": [0.30, 0.60], "y": [0.40, 0.70]},
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.6
+                    ],
+                    "y": [
+                        0.4,
+                        0.7
+                    ]
+                },
                 "tolerance": 0.15
             }
         ]
@@ -39,11 +81,11 @@
         "partial_credit": true,
         "min_contour_area": 50,
         "weights": {
-            "presence": 0.30,
-            "accuracy": 0.30,
-            "relevance": 0.20,
-            "clarity": 0.10,
-            "preservation": 0.10
+            "presence": 0.3,
+            "accuracy": 0.3,
+            "relevance": 0.2,
+            "clarity": 0.1,
+            "preservation": 0.1
         }
     },
     "points": 50

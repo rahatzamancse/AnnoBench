@@ -1,31 +1,71 @@
 {
-  "task_id": "t02_context_historical",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Add historical context labels to the highlighted political eras",
-  "prompt": "Falkensee's population history mirrors Germany's turbulent 20th century. Add text labels inside or near each highlighted rectangle: (1) Label the orange rectangle 'Nazi Rule (1933–1945)' and note the rapid population growth as the regime expanded, (2) Label the blue rectangle 'GDR / East Germany (1948–1989)' and note the population stagnation and decline under the communist regime. Add a third label near 1990 marking 'German Reunification' as the inflection point where growth resumed.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text"],
-    "count": {"text": 3},
-    "text_patterns": ["[Nn]azi|1933|1945", "[Gg][Dd][Rr]|[Ee]ast\\s*[Gg]ermany|1948|1989", "[Rr]eunification|1990"],
-    "regions": [
-      {
-        "name": "nazi_era_label",
-        "bounds": {"x": [0.3, 0.45], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "gdr_era_label",
-        "bounds": {"x": [0.45, 0.75], "y": [0.1, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "reunification_label",
-        "bounds": {"x": [0.7, 0.85], "y": [0.2, 0.6]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t02_context_historical",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "3-ensemble",
+        "external-annotation"
+    ],
+    "description": "Add historical context labels to the highlighted political eras",
+    "prompt": "Falkensee's population history mirrors Germany's turbulent 20th century. Add text labels inside or near each highlighted rectangle: (1) Label the orange rectangle 'Nazi Rule (1933–1945)' and note the rapid population growth as the regime expanded, (2) Label the blue rectangle 'GDR / East Germany (1948–1989)' and note the population stagnation and decline under the communist regime. Add a third label near 1990 marking 'German Reunification' as the inflection point where growth resumed.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text"
+        ],
+        "count": {
+            "text": 3
+        },
+        "text_patterns": [
+            "[Nn]azi|1933|1945",
+            "[Gg][Dd][Rr]|[Ee]ast\\s*[Gg]ermany|1948|1989",
+            "[Rr]eunification|1990"
+        ],
+        "regions": [
+            {
+                "name": "nazi_era_label",
+                "bounds": {
+                    "x": [
+                        0.3,
+                        0.45
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "gdr_era_label",
+                "bounds": {
+                    "x": [
+                        0.45,
+                        0.75
+                    ],
+                    "y": [
+                        0.1,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "reunification_label",
+                "bounds": {
+                    "x": [
+                        0.7,
+                        0.85
+                    ],
+                    "y": [
+                        0.2,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

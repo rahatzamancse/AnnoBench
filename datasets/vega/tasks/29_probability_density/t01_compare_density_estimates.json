@@ -1,21 +1,45 @@
 {
-  "task_id": "t01_compare_density_estimates",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Compare the Normal Estimate and Kernel Density Estimate curves",
-  "prompt": "Add annotations comparing the two density estimates. Point out where the Kernel Density Estimate (blue shaded area) deviates most from the Normal Estimate (dark line). Mark the peak of each curve and note that both are centered near 0 but the KDE shows slight asymmetry.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 2, "arrow": 2},
-    "text_patterns": ["[Nn]ormal|[Kk]ernel|KDE", "[Pp]eak|[Aa]symmetr"],
-    "regions": [
-      {
-        "name": "peak_region",
-        "bounds": {"x": [0.4, 0.6], "y": [0.0, 0.4]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_compare_density_estimates",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "4-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Compare the Normal Estimate and Kernel Density Estimate curves",
+    "prompt": "Add annotations comparing the two density estimates. Point out where the Kernel Density Estimate (blue shaded area) deviates most from the Normal Estimate (dark line). Mark the peak of each curve and note that both are centered near 0 but the KDE shows slight asymmetry.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 2,
+            "arrow": 2
+        },
+        "text_patterns": [
+            "[Nn]ormal|[Kk]ernel|KDE",
+            "[Pp]eak|[Aa]symmetr"
+        ],
+        "regions": [
+            {
+                "name": "peak_region",
+                "bounds": {
+                    "x": [
+                        0.4,
+                        0.6
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

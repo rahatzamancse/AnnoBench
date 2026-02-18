@@ -1,31 +1,75 @@
 {
-  "task_id": "t01_context_capital_trivia",
-  "task_type": "annotation",
-  "difficulty": "medium",
-  "description": "Annotate notable facts about US state capitals that are not the largest city in their state",
-  "prompt": "On the US state capitals map, many state capitals are not the largest or most well-known city in their state. Add text annotations highlighting this pattern for at least three examples: (1) Label Sacramento with 'Not LA or SF — California chose a centrally located capital', (2) Label Albany with 'Not NYC — Albany chosen for its central NY location', (3) Label Springfield with a note that it was chosen over Chicago. Add arrows connecting each label to the corresponding dot. Include a summary note explaining that many state capitals were chosen for geographic centrality rather than population size.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "arrow"],
-    "count": {"text": 4, "arrow": 3},
-    "text_patterns": ["(?i)(sacramento|california)", "(?i)(albany|nyc|new\\s*york)", "(?i)(springfield|chicago)", "(?i)(central|geographic|population)"],
-    "regions": [
-      {
-        "name": "sacramento_area",
-        "bounds": {"x": [0.0, 0.15], "y": [0.25, 0.5]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "albany_area",
-        "bounds": {"x": [0.8, 1.0], "y": [0.1, 0.35]},
-        "tolerance": 0.15
-      },
-      {
-        "name": "springfield_area",
-        "bounds": {"x": [0.5, 0.65], "y": [0.3, 0.5]},
-        "tolerance": 0.15
-      }
-    ]
-  },
-  "points": 30
+    "task_id": "t01_context_capital_trivia",
+    "task_type": "annotation",
+    "tags": [
+        "medium",
+        "text",
+        "connector",
+        "7-ensemble",
+        "external-annotation"
+    ],
+    "description": "Annotate notable facts about US state capitals that are not the largest city in their state",
+    "prompt": "On the US state capitals map, many state capitals are not the largest or most well-known city in their state. Add text annotations highlighting this pattern for at least three examples: (1) Label Sacramento with 'Not LA or SF — California chose a centrally located capital', (2) Label Albany with 'Not NYC — Albany chosen for its central NY location', (3) Label Springfield with a note that it was chosen over Chicago. Add arrows connecting each label to the corresponding dot. Include a summary note explaining that many state capitals were chosen for geographic centrality rather than population size.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "arrow"
+        ],
+        "count": {
+            "text": 4,
+            "arrow": 3
+        },
+        "text_patterns": [
+            "(?i)(sacramento|california)",
+            "(?i)(albany|nyc|new\\s*york)",
+            "(?i)(springfield|chicago)",
+            "(?i)(central|geographic|population)"
+        ],
+        "regions": [
+            {
+                "name": "sacramento_area",
+                "bounds": {
+                    "x": [
+                        0.0,
+                        0.15
+                    ],
+                    "y": [
+                        0.25,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "albany_area",
+                "bounds": {
+                    "x": [
+                        0.8,
+                        1.0
+                    ],
+                    "y": [
+                        0.1,
+                        0.35
+                    ]
+                },
+                "tolerance": 0.15
+            },
+            {
+                "name": "springfield_area",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.65
+                    ],
+                    "y": [
+                        0.3,
+                        0.5
+                    ]
+                },
+                "tolerance": 0.15
+            }
+        ]
+    },
+    "points": 30
 }

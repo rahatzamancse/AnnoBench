@@ -1,26 +1,63 @@
 {
-  "task_id": "t02_summarize_patterns",
-  "task_type": "annotation",
-  "difficulty": "hard",
-  "description": "Summarize wind direction patterns and identify convergence zones",
-  "prompt": "This wind vector map encodes both wind direction (via wedge angle and color, with the rainbow scale representing 0-360 degrees) and speed (via wedge size). Add annotations to summarize the dominant wind patterns: (1) Label a region in the upper-right where winds blow predominantly from one direction with the approximate direction (e.g., 'Easterly winds'), (2) Identify and highlight an area where wind directions appear to converge or shift (visible as rapid color changes), labeling it 'Wind direction transition zone', (3) Add a text note near the calm/light wind region (smallest wedges) labeling it 'Light winds / calm zone', and (4) Add an arrow showing the general flow direction in the most coherent wind region.",
-  "output_format": "raster",
-  "expected_annotations": {
-    "types": ["text", "highlight", "arrow"],
-    "count": {"text": 3, "highlight": 1, "arrow": 1},
-    "text_patterns": ["(?i)(east|west|north|south|direction)", "(?i)(transition|converge|shift|change)", "(?i)(light|calm|weak|still)"],
-    "regions": [
-      {
-        "name": "coherent_wind_area",
-        "bounds": {"x": [0.5, 0.9], "y": [0.0, 0.4]},
-        "tolerance": 0.2
-      },
-      {
-        "name": "transition_zone",
-        "bounds": {"x": [0.2, 0.6], "y": [0.2, 0.6]},
-        "tolerance": 0.2
-      }
-    ]
-  },
-  "points": 45
+    "task_id": "t02_summarize_patterns",
+    "task_type": "annotation",
+    "tags": [
+        "hard",
+        "text",
+        "highlight",
+        "connector",
+        "5-ensemble",
+        "internal-annotation"
+    ],
+    "description": "Summarize wind direction patterns and identify convergence zones",
+    "prompt": "This wind vector map encodes both wind direction (via wedge angle and color, with the rainbow scale representing 0-360 degrees) and speed (via wedge size). Add annotations to summarize the dominant wind patterns: (1) Label a region in the upper-right where winds blow predominantly from one direction with the approximate direction (e.g., 'Easterly winds'), (2) Identify and highlight an area where wind directions appear to converge or shift (visible as rapid color changes), labeling it 'Wind direction transition zone', (3) Add a text note near the calm/light wind region (smallest wedges) labeling it 'Light winds / calm zone', and (4) Add an arrow showing the general flow direction in the most coherent wind region.",
+    "output_format": "raster",
+    "expected_annotations": {
+        "types": [
+            "text",
+            "highlight",
+            "arrow"
+        ],
+        "count": {
+            "text": 3,
+            "highlight": 1,
+            "arrow": 1
+        },
+        "text_patterns": [
+            "(?i)(east|west|north|south|direction)",
+            "(?i)(transition|converge|shift|change)",
+            "(?i)(light|calm|weak|still)"
+        ],
+        "regions": [
+            {
+                "name": "coherent_wind_area",
+                "bounds": {
+                    "x": [
+                        0.5,
+                        0.9
+                    ],
+                    "y": [
+                        0.0,
+                        0.4
+                    ]
+                },
+                "tolerance": 0.2
+            },
+            {
+                "name": "transition_zone",
+                "bounds": {
+                    "x": [
+                        0.2,
+                        0.6
+                    ],
+                    "y": [
+                        0.2,
+                        0.6
+                    ]
+                },
+                "tolerance": 0.2
+            }
+        ]
+    },
+    "points": 45
 }
