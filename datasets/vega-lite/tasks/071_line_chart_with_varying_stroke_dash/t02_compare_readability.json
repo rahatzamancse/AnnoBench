@@ -10,7 +10,12 @@
         "internal-annotation"
     ],
     "description": "Annotate the difficulty of distinguishing stocks in the dense lower region",
-    "prompt": "This chart uses stroke dash patterns to differentiate five tech stocks, all rendered in the same blue color. In the lower portion of the chart (below $200), AAPL, AMZN, IBM, and MSFT lines overlap significantly, making them hard to distinguish — a common readability challenge with dash-only encoding. Annotate the chart by: (1) Drawing an enclosure around the dense overlapping region in the lower portion (roughly $0-$200, 2000-2006) with a label 'Dense overlap — hard to distinguish stocks', (2) Adding a text label next to GOOG's clearly separated line noting 'Only GOOG is clearly distinguishable due to scale separation', and (3) Adding a reference line at $200 labeled 'Readability threshold — stocks above this are easily tracked'.",
+    "prompts": [
+        {
+            "text": "In the lower portion of the chart (below $200), AAPL, AMZN, IBM, and MSFT lines overlap significantly, making them hard to distinguish — a common readability challenge with dash-only encoding. Annotate the chart by: (1) Drawing an enclosure around the dense overlapping region in the lower portion (roughly $0-$200, 2000-2006) with a label 'Dense overlap — hard to distinguish stocks', (2) Adding a text label next to GOOG's clearly separated line noting 'Only GOOG is clearly distinguishable due to scale separation', and (3) Adding a reference line at $200 labeled 'Readability threshold — stocks above this are easily tracked'.",
+            "level": "detailed"
+        }
+    ],
     "output_format": "raster",
     "expected_annotations": {
         "types": [

@@ -64,7 +64,8 @@ class OllamaRunner(BaseRunner):
     def generate(self, prompt: str, image_path: Optional[str] = None,
                  text_inputs: Optional[List[Dict[str, Any]]] = None,
                  system_prompt: Optional[str] = None,
-                 output_format: Optional[str] = None) -> Dict[str, Any]:
+                 output_format: Optional[str] = None,
+                 chart_description: Optional[str] = None) -> Dict[str, Any]:
         """
         Generate response from Ollama model.
         
@@ -74,14 +75,14 @@ class OllamaRunner(BaseRunner):
             text_inputs: Optional list of text-based inputs (e.g., vegalite specs, d3 code)
             system_prompt: Optional system prompt
             output_format: Optional expected output format (e.g., "vegalite", "svg", "raster")
+            chart_description: Optional chart description to include in prompt context
             
         Returns:
             Dictionary containing response and metadata
         """
         start_time = time.time()
         
-        # Use the base class method for consistent formatting
-        augmented_prompt = self.format_prompt_with_instructions(prompt, text_inputs, output_format)
+        augmented_prompt = self.format_prompt_with_instructions(prompt, text_inputs, output_format, chart_description)
         
         # Prepare request based on whether we have an image
         if image_path and self.supports_vision:

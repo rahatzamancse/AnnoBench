@@ -9,7 +9,12 @@
         "internal-annotation"
     ],
     "description": "Identify the failed builds in the bump chart",
-    "prompt": "This bump chart shows the results of 16 software builds, with each build's outcome plotted as PASSED, FAILED, or SKIPPED. In continuous integration pipelines, tracking build failures is critical for maintaining code quality. Annotate the chart by: (1) Adding a highlight or enclosure around the consecutive FAILED builds (builds 3 and 4) with a text label 'Consecutive failures — potential regression', and (2) Adding text labels next to each FAILED point (builds 3, 4, 8, 14) marking them with a 'FAIL' indicator.",
+    "prompts": [
+        {
+            "text": "In continuous integration pipelines, tracking build failures is critical for maintaining code quality. Annotate the chart by: (1) Adding a highlight or enclosure around the consecutive FAILED builds (builds 3 and 4) with a text label 'Consecutive failures — potential regression', and (2) Adding text labels next to each FAILED point (builds 3, 4, 8, 14) marking them with a 'FAIL' indicator.",
+            "level": "detailed"
+        }
+    ],
     "output_format": "raster",
     "expected_annotations": {
         "types": [

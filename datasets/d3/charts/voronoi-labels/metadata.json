@@ -1,0 +1,24 @@
+{
+    "chart_id": "voronoi-labels",
+    "chart_type": "voronoi_diagram",
+    "description": "A Voronoi diagram of 200 randomly distributed points with index labels placed on cells that exceed a minimum area threshold",
+    "ignore_chart": false,
+    "chart_descriptions": [
+        {
+            "text": "A Voronoi diagram of 200 randomly distributed points with index labels placed on cells that exceed a minimum area threshold",
+            "level": "basic-description"
+        },
+        {
+            "text": "Approximately 200 points are generated from a bivariate normal distribution centered on the canvas (mean at width/2, height/2 with standard deviation 80 pixels). A Voronoi tessellation (via d3.Delaunay) partitions the 928x600 canvas into cells, drawn as gray (#ccc) polygon edges. Each point is rendered as a small black filled circle (radius 2). Orange lines connect each cell's centroid to its corresponding point, indicating the offset between the geometric center of the cell and the actual data point. Numeric index labels (0, 5, 12, 29, 31, etc.) are displayed only for cells whose area exceeds 2000 square pixels. Labels are oriented (top, right, bottom, or left) based on the angle from the point to the cell centroid.",
+            "level": "elemental-and-encoding"
+        },
+        {
+            "text": "The normal distribution creates a dense cluster of small Voronoi cells in the center of the canvas, with progressively larger cells toward the periphery. Labels appear predominantly on peripheral cells where the area threshold is met, while the dense central cluster remains unlabeled to avoid overlap. The orange centroid-to-point vectors are longer for peripheral cells (where the cell shape is more distorted and asymmetric) and nearly invisible for central cells (where the point is close to the cell centroid). The visible labels include indices such as 160, 99, 194, 103, 109, 29, 61, 133, 120, 12, and others, all located in the outer regions of the distribution.",
+            "level": "statistical-and-relational"
+        },
+        {
+            "text": "This visualization demonstrates a practical technique for labeling dense point clouds without visual clutter. By using Voronoi cell area as a proxy for local point density, labels are automatically suppressed in crowded regions and shown where there is sufficient space. The orange centroid-displacement vectors illustrate a key property of Voronoi diagrams: in denser regions, cells are more regular and centroids align closely with their generating points, while in sparse regions, cells become irregular and centroids can be significantly displaced. This labeling strategy is widely applicable to maps, network diagrams, and any visualization with varying point density where selective annotation is needed.",
+            "level": "perceptual-contextual-domain"
+        }
+    ]
+}

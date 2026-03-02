@@ -1,0 +1,24 @@
+{
+    "chart_id": "chord-dependency-diagram_2",
+    "chart_type": "chord_dependency_diagram",
+    "description": "A directed chord dependency diagram showing import relationships between modules of the Flare visualization toolkit",
+    "ignore_chart": false,
+    "chart_descriptions": [
+        {
+            "text": "A directed chord dependency diagram showing import relationships between modules of the Flare visualization toolkit",
+            "level": "basic-description"
+        },
+        {
+            "text": "This is a directed chord diagram rendered as a circle with module groups arranged around the outer ring. Each module (e.g., analytics.cluster, animate, data, query, vis.data, util, scale, physics) is represented by a colored arc segment on the outer ring, with the arc length proportional to the total number of imports involving that module. Directed ribbon arrows connect source to target modules inside the circle, colored by the target module's color. The ribbons use arrow-shaped ends to indicate directionality. Labels for each module appear outside the ring, rotated to follow the circular layout. A rainbow color scheme (d3.interpolateRainbow) assigns distinct colors to each module. The fill opacity of ribbons is 0.75 with multiply blend mode.",
+            "level": "elemental-and-encoding"
+        },
+        {
+            "text": "The largest modules by total dependency count are query, vis.data, animate, and util, which occupy the largest arc segments. The query module shows substantial self-referencing (a large chord looping back to itself). Heavy import flows connect vis.data to animate, query to scale, and analytics.graph to vis.data. Smaller modules like flex, vis.events, and util.palette have relatively few connections. The animate.interpolate module is a significant dependency target, receiving imports from many visualization modules. The overall pattern reveals a hub-and-spoke structure with a few core utility modules (query, util, animate) serving many peripheral modules.",
+            "level": "statistical-and-relational"
+        },
+        {
+            "text": "The Flare toolkit was an influential ActionScript visualization library that preceded D3.js. This dependency diagram reveals its modular architecture: core data-handling modules (query, data, util) form the foundation, while visualization modules (vis.*) depend heavily on them. The directed arrows help distinguish between providers and consumers — for example, animate.interpolate is primarily a provider (imported by many modules), while vis.operator.* modules are primarily consumers. This type of visualization is commonly used in software engineering to identify tightly coupled modules, circular dependencies, and architectural bottlenecks.",
+            "level": "perceptual-contextual-domain"
+        }
+    ]
+}

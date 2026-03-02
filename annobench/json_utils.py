@@ -43,11 +43,16 @@ def load_json_file(file_path: Path | str) -> Any:
     
     content = file_path.read_text(encoding="utf-8")
     
-    # Try parsers in order - json5 handles most formats
+    # Try stdlib json first (>1000x faster than json5), fall back for
+    # JSONC/JSON5/HJSON only when standard parsing fails.
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        pass
+    
     parsers = [
         ("json5", json5.loads),
         ("hjson", hjson.loads),
-        ("json", json.loads),
     ]
     
     errors = []

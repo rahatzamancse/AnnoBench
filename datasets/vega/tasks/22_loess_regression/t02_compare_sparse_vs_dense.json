@@ -9,7 +9,12 @@
         "internal-annotation"
     ],
     "description": "Compare data density in different regions relative to the loess fit",
-    "prompt": "The loess curve fits the data well where points are dense (RT 20-80, IMDB 4-8), but at the extremes where data is sparse, the fit may be less reliable. Enclose the dense central region where the curve tracks the data closely, and also mark the sparse lower-right area (high RT, low IMDB) where the curve struggles. Label the dense area 'High confidence fit' and the sparse area 'Low data density — uncertain fit'.",
+    "prompts": [
+        {
+            "text": "Enclose the dense central region (RT 20-80, IMDB 4-8) where the loess curve tracks the data closely, and also mark the sparse lower-right area (high RT, low IMDB) where the curve struggles. Label the dense area 'High confidence fit' and the sparse area 'Low data density — uncertain fit'.",
+            "level": "detailed"
+        }
+    ],
     "output_format": "raster",
     "expected_annotations": {
         "types": [

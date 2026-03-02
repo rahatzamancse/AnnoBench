@@ -6,16 +6,22 @@
 	let saved = $state(false);
 
 	const providers = [
-		{ value: 'openai', label: 'OpenAI', defaultModel: 'gpt-4o' },
+		{ value: 'openai', label: 'OpenAI', defaultModel: 'gpt-5.2' },
 		{ value: 'ollama', label: 'Ollama', defaultModel: 'llama3.2-vision' }
 	];
 
 	const openaiModels = [
+		{ value: 'gpt-5.2', label: 'GPT-5.2', vision: true },
+		{ value: 'gpt-5', label: 'GPT-5', vision: true },
+		{ value: 'gpt-5-mini', label: 'GPT-5 Mini', vision: true },
+		{ value: 'gpt-5-nano', label: 'GPT-5 Nano', vision: true },
+		{ value: 'o3', label: 'o3', vision: true },
+		{ value: 'o4-mini', label: 'o4-mini', vision: true },
+		{ value: 'gpt-4.1', label: 'GPT-4.1', vision: true },
+		{ value: 'gpt-4.1-mini', label: 'GPT-4.1 Mini', vision: true },
+		{ value: 'gpt-4.1-nano', label: 'GPT-4.1 Nano', vision: true },
 		{ value: 'gpt-4o', label: 'GPT-4o', vision: true },
-		{ value: 'gpt-4o-mini', label: 'GPT-4o Mini', vision: true },
-		{ value: 'gpt-4-turbo', label: 'GPT-4 Turbo', vision: true },
-		{ value: 'gpt-4', label: 'GPT-4', vision: false },
-		{ value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo', vision: false }
+		{ value: 'gpt-4o-mini', label: 'GPT-4o Mini', vision: true }
 	];
 
 	const ollamaModels = [
@@ -66,12 +72,12 @@
 
 	function resetToDefaults() {
 		llmConfigState.provider = 'openai';
-		llmConfigState.model_name = 'gpt-4o';
+		llmConfigState.model_name = 'gpt-5.2';
 		llmConfigState.api_key = '';
 		llmConfigState.base_url = '';
 		llmConfigState.supports_vision = true;
 		llmConfigState.supports_image_generation = true;  // Enabled for OpenAI
-		llmConfigState.image_generation_model = 'gpt-image-1';
+		llmConfigState.image_generation_model = 'gpt-image-1.5';
 		llmConfigState.temperature = 0.1;
 		llmConfigState.max_tokens = 2048;
 		llmConfigState.timeout = 600;

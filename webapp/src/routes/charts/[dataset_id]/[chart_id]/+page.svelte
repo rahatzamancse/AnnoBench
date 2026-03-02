@@ -7,6 +7,7 @@
 		FileBraces,
 		Sparkles,
 		FileQuestionMark,
+		ChevronLeft,
 		ChevronRight,
 		Target,
 		Award,
@@ -20,7 +21,16 @@
 		Clock
 	} from 'lucide-svelte';
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, groupTags, FILTERABLE_TAGS, lightbox } from '$lib/utils';
-	import { selectDataset, submitManualEvaluation, type TaskInfo, type TaskResult, type ManualEvaluationResponse } from '$lib/stores.svelte';
+	import {
+		chartsState,
+		loadCharts,
+		selectDataset,
+		submitManualEvaluation,
+		type TaskInfo,
+		type TaskResult,
+		type ManualEvaluationResponse,
+		type ChartDescriptionEntry
+	} from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
@@ -74,6 +84,13 @@
 	$effect(() => {
 		if (chartApiBase && chartId) {
 			loadChartData();
+		}
+	});
+
+	// Ensure chart list is available for previous/next navigation.
+	$effect(() => {
+		if (datasetId && chartsState.charts.length === 0 && !chartsState.loading) {
+			loadCharts();
 		}
 	});
 
@@ -248,17 +265,90 @@
 	const qaTasks = $derived(tasks.filter(t => t.task_type !== 'annotation' && taskMatchesTags(t)));
 	const annotationTasks = $derived(tasks.filter(t => t.task_type === 'annotation' && taskMatchesTags(t)));
 	const totalFiltered = $derived(qaTasks.length + annotationTasks.length);
+
+	const DESC_LEVEL_COLORS = [
+		'var(--color-aurora-cyan)',
+		'var(--color-aurora-green)',
+		'var(--color-aurora-amber)',
+		'var(--color-aurora-purple)'
+	];
+
+	function descLevelColor(_level: string, index: number): string {
+		return DESC_LEVEL_COLORS[index % DESC_LEVEL_COLORS.length] ?? 'rgb(255 255 255 / 0.5)';
+	}
+
+	const chartDescriptions = $derived(
+		(chartData?.metadata?.chart_descriptions ?? []) as ChartDescriptionEntry[]
+	);
+
+	const orderedChartIds = $derived(chartsState.charts.map((chart) => chart.chart_id));
+	const currentChartIndex = $derived(orderedChartIds.indexOf(chartId));
+	const previousChartId = $derived(
+		currentChartIndex > 0 ? orderedChartIds[currentChartIndex - 1] : null
+	);
+	const nextChartId = $derived(
+		currentChartIndex >= 0 && currentChartIndex < orderedChartIds.length - 1
+			? orderedChartIds[currentChartIndex + 1]
+			: null
+	);
 </script>
 
 <div class="space-y-6">
 	<!-- Breadcrumb -->
-	<div class="flex items-center gap-2 text-sm text-white/40">
-		<a href="/charts/{datasetId}" class="flex items-center gap-1 hover:text-white">
-			<ArrowLeft class="h-4 w-4" />
-			Charts
-		</a>
-		<ChevronRight class="h-4 w-4" />
-		<span class="text-white">{chartId}</span>
+	<div class="flex items-center justify-between gap-4 text-sm text-white/40 flex-wrap">
+		<div class="flex items-center gap-2">
+			<a href="/charts/{datasetId}" class="flex items-center gap-1 hover:text-white">
+				<ArrowLeft class="h-4 w-4" />
+				Charts
+			</a>
+			<ChevronRight class="h-4 w-4" />
+			<span class="text-white">{chartId}</span>
+		</div>
+		<div class="flex items-center gap-2">
+			{#if previousChartId}
+				<a
+					href="/charts/{datasetId}/{previousChartId}"
+					class="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+					aria-label="Previous chart"
+				>
+					<ChevronLeft class="h-4 w-4" />
+					Previous
+				</a>
+			{:else}
+				<span
+					class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/35 cursor-not-allowed"
+					aria-disabled="true"
+				>
+					<ChevronLeft class="h-4 w-4" />
+					Previous
+				</span>
+			{/if}
+
+			{#if currentChartIndex >= 0}
+				<span class="text-xs text-white/50">
+					{currentChartIndex + 1} / {orderedChartIds.length}
+				</span>
+			{/if}
+
+			{#if nextChartId}
+				<a
+					href="/charts/{datasetId}/{nextChartId}"
+					class="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+					aria-label="Next chart"
+				>
+					Next
+					<ChevronRight class="h-4 w-4" />
+				</a>
+			{:else}
+				<span
+					class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/35 cursor-not-allowed"
+					aria-disabled="true"
+				>
+					Next
+					<ChevronRight class="h-4 w-4" />
+				</span>
+			{/if}
+		</div>
 	</div>
 
 	{#if loading}
@@ -313,15 +403,38 @@
 						</span>
 					</div>
 				</div>
-				<a
-					href="/benchmark?dataset={datasetId}&chart={chartId}"
-					class="shrink-0 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105"
-				>
-					Run Benchmark
-					<ChevronRight class="h-4 w-4" />
-				</a>
+				<div class="shrink-0">
+					<a
+						href="/benchmark?dataset={datasetId}&chart={chartId}"
+						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+					>
+						Run Benchmark
+						<ChevronRight class="h-4 w-4" />
+					</a>
+				</div>
 			</div>
 		</div>
+
+		<!-- Chart Descriptions -->
+		{#if chartDescriptions.length > 0}
+			<div class="glass rounded-xl p-6 space-y-4">
+				<h2 class="text-lg font-semibold text-white">Chart Descriptions</h2>
+				<div class="grid gap-3">
+					{#each chartDescriptions as desc, i}
+						{@const color = descLevelColor(desc.level, i)}
+						<div class="rounded-lg border p-4" style="border-color: {color}20; background: {color}08">
+							<span
+								class="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider mb-2"
+								style="background: {color}18; color: {color}"
+							>
+								{desc.level}
+							</span>
+							<p class="text-sm leading-relaxed text-white/80">{desc.text}</p>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		<!-- Format Viewer (Full Width) -->
 		<div class="space-y-4">
@@ -522,10 +635,15 @@
 								<!-- Description -->
 								<p class="text-sm text-white/60">{task.description}</p>
 
-								<!-- Prompt -->
+								<!-- Prompts -->
 								<div class="rounded-lg bg-white/5 p-3">
-									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompt</p>
-									<p class="text-sm text-white/80">{task.prompt}</p>
+									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompts</p>
+									{#each task.prompts as promptEntry}
+										<div class="mb-2 last:mb-0">
+											<span class="inline-block rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/40 mb-1">{promptEntry.level}</span>
+											<p class="text-sm text-white/80">{promptEntry.text}</p>
+										</div>
+									{/each}
 								</div>
 
 								<!-- Expected Answers -->
@@ -607,10 +725,15 @@
 								<!-- Description -->
 								<p class="text-sm text-white/60">{task.description}</p>
 
-								<!-- Prompt -->
+								<!-- Prompts -->
 								<div class="rounded-lg bg-white/5 p-3">
-									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompt</p>
-									<p class="text-sm text-white/80">{task.prompt}</p>
+									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompts</p>
+									{#each task.prompts as promptEntry}
+										<div class="mb-2 last:mb-0">
+											<span class="inline-block rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/40 mb-1">{promptEntry.level}</span>
+											<p class="text-sm text-white/80">{promptEntry.text}</p>
+										</div>
+									{/each}
 								</div>
 
 								<!-- Expected Annotations -->

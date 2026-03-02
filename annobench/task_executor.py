@@ -70,6 +70,14 @@ class TaskExecutorConfig:
     # System prompt to use
     system_prompt: str | None = None
     
+    # Which prompt level to use from the prompts array
+    prompt_level: str = "detailed"
+    
+    # Which chart_description levels to include (None/empty = don't include)
+    # When multiple levels are selected, descriptions are concatenated sorted by
+    # the optional "order" field in each entry, then by original array index.
+    chart_description_levels: list[str] | None = None
+    
     # Callback for logging/progress updates
     on_warning: Callable[[str], None] | None = None
     on_error: Callable[[str], None] | None = None
@@ -84,6 +92,44 @@ class TaskExecutionResult:
     # Additional info for API/UI use
     processing_steps: list[dict[str, Any]] | None = None
     rendered_image_path: str | None = None
+
+
+def select_prompt_text(prompts: list[dict], level: str) -> str:
+    """Select the prompt text matching the requested level, falling back to first entry."""
+    for p in prompts:
+        if p.get("level") == level:
+            return p.get("text", "")
+    return prompts[0].get("text", "") if prompts else ""
+
+
+def build_chart_description(
+    chart_descriptions: list[dict],
+    levels: list[str],
+) -> str | None:
+    """Build a concatenated chart description from multiple levels.
+
+    Entries matching the requested *levels* are sorted by the optional
+    ``order`` field first, then by their original position in the array.
+    Their ``text`` values are joined with double-newlines.
+
+    Returns ``None`` when no matching entries are found.
+    """
+    if not levels or not chart_descriptions:
+        return None
+
+    level_set = set(levels)
+    matched: list[tuple[int, int, str]] = []
+    for idx, entry in enumerate(chart_descriptions):
+        if entry.get("level") in level_set:
+            order = entry.get("order")
+            sort_key = order if order is not None else idx
+            matched.append((sort_key, idx, entry.get("text", "")))
+
+    if not matched:
+        return None
+
+    matched.sort(key=lambda t: (t[0], t[1]))
+    return "\n\n".join(text for _, _, text in matched)
 
 
 class TaskExecutor:
@@ -290,6 +336,7 @@ class TaskExecutor:
         output_format: str | None,
         image_path: str | None,
         text_inputs: list[dict[str, str]],
+        chart_description: str | None = None,
     ) -> tuple[str, dict[str, Any]]:
         """
         Generate a response from the model.
@@ -301,6 +348,7 @@ class TaskExecutor:
             output_format: Output format for annotation tasks.
             image_path: Path to image if using vision.
             text_inputs: List of text inputs.
+            chart_description: Optional chart description to include in prompt.
         
         Returns:
             Tuple of (model_output, metadata).
@@ -311,6 +359,7 @@ class TaskExecutor:
             text_inputs=text_inputs,
             system_prompt=self.config.system_prompt,
             output_format=output_format,
+            chart_description=chart_description,
         )
         
         model_output = response["response"]
@@ -396,10 +445,22 @@ class TaskExecutor:
         """
         task_start_time = time.time()
         
-        prompt = task_config.get("prompt", "")
+        prompts_list = task_config.get("prompts", [])
+        prompt = select_prompt_text(prompts_list, self.config.prompt_level)
         task_type = task_config.get("task_type", "qa")
         task_id = task_config.get("task_id", "")
         output_format = task_config.get("output_format")
+        
+        # Load chart description if configured
+        chart_description: str | None = None
+        if self.config.chart_description_levels:
+            try:
+                chart_info = self.dataset.get_chart(chart_id)
+                chart_description = build_chart_description(
+                    chart_info.chart_descriptions, self.config.chart_description_levels
+                )
+            except Exception:
+                pass
         
         # Prepare inputs with output format validation
         try:
@@ -434,6 +495,7 @@ class TaskExecutor:
                 output_format=output_format,
                 image_path=image_path,
                 text_inputs=text_inputs,
+                chart_description=chart_description,
             )
             
             # Validate output format matches expected format
@@ -553,11 +615,14 @@ class TaskExecutor:
         if self.config.save_detailed:
             metadata["task_full"] = task_config
         
+        prompts_list = task_config.get("prompts", [])
+        prompt = select_prompt_text(prompts_list, self.config.prompt_level)
+        
         task_result = TaskResult(
             task_id=task_config.get("task_id", ""),
             task_type=task_type,
             chart_id=chart_id,
-            prompt=task_config.get("prompt", ""),
+            prompt=prompt,
             model_output="",
             expected_answers=task_config.get("expected_answers") if task_type != "annotation" else None,
             expected_annotations=task_config.get("expected_annotations") if task_type == "annotation" else None,
@@ -676,12 +741,15 @@ class TaskExecutor:
             metadata["task_full"] = task_config
         metadata["format_error"] = format_error
         
+        prompts_list = task_config.get("prompts", [])
+        prompt = select_prompt_text(prompts_list, self.config.prompt_level)
+        
         task_result = TaskResult(
             task_id=task_config.get("task_id", ""),
             task_type=task_type,
             chart_id=chart_id,
-            prompt=task_config.get("prompt", ""),
-            model_output=model_output,  # Include the actual output for inspection
+            prompt=prompt,
+            model_output=model_output,
             expected_answers=task_config.get("expected_answers") if task_type != "annotation" else None,
             expected_annotations=task_config.get("expected_annotations") if task_type == "annotation" else None,
             evaluation={

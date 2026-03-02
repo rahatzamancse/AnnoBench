@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import {
 		Play,
@@ -57,6 +57,31 @@
 	let selectedTasks = $state<Record<string, string[]>>({});
 	let expandedChartTasks = $state<Record<string, boolean>>({});
 	let inputTypes = $state<string[]>(['vegalite']);
+	let promptLevel = $state<string>('detailed');
+	let chartDescriptionLevels = $state<string[]>([]);
+
+	const chartDescriptionLevelOptions = $derived.by(() => {
+		const levels = new Set<string>();
+		for (const chart of chartsState.charts) {
+			for (const d of chart.chart_descriptions ?? []) {
+				if (d?.level) levels.add(d.level);
+			}
+		}
+		return [...levels].sort();
+	});
+
+	$effect(() => {
+		const validValues = new Set(chartDescriptionLevelOptions);
+		chartDescriptionLevels = untrack(() => chartDescriptionLevels).filter((l) => validValues.has(l));
+	});
+
+	function toggleChartDescriptionLevel(level: string) {
+		if (chartDescriptionLevels.includes(level)) {
+			chartDescriptionLevels = chartDescriptionLevels.filter((l) => l !== level);
+		} else {
+			chartDescriptionLevels = [...chartDescriptionLevels, level];
+		}
+	}
 	let showConfig = $state(false);
 	let showHistory = $state(false);
 	let deletingRunId = $state<string | null>(null);
@@ -228,7 +253,7 @@
 		estimatingCost = true;
 		showCostModal = true;
 		try {
-			const estimate = await estimateBenchmarkCost(chartIds, taskIds, inputTypes);
+			const estimate = await estimateBenchmarkCost(chartIds, taskIds, inputTypes, promptLevel, chartDescriptionLevels);
 			if (estimate) {
 				costEstimate = estimate;
 			} else {
@@ -247,7 +272,7 @@
 		costEstimate = null;
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
-		await runBenchmark(chartIds, taskIds, inputTypes);
+		await runBenchmark(chartIds, taskIds, inputTypes, promptLevel, chartDescriptionLevels);
 	}
 
 	function cancelBenchmarkRun() {
@@ -721,6 +746,45 @@
 					{/each}
 				</div>
 			</div>
+
+			<!-- Prompt Level -->
+			<div>
+				<h3 class="mb-3 text-sm font-medium text-white/60">Prompt Level</h3>
+				<div class="flex flex-wrap gap-2">
+					{#each ['simple', 'detailed'] as level}
+						<button
+							onclick={() => promptLevel = level}
+							class="rounded-lg border px-4 py-2 text-sm transition-all
+								{promptLevel === level
+								? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)]'
+								: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+						>
+							{level}
+						</button>
+					{/each}
+				</div>
+			</div>
+
+		<!-- Chart Description Levels (multi-select) -->
+		<div>
+			<h3 class="mb-3 text-sm font-medium text-white/60">Chart Description</h3>
+			<div class="flex flex-wrap gap-2">
+				{#each chartDescriptionLevelOptions as level}
+					<button
+						onclick={() => toggleChartDescriptionLevel(level)}
+						class="rounded-lg border px-4 py-2 text-sm transition-all
+							{chartDescriptionLevels.includes(level)
+							? 'border-[var(--color-aurora-green)]/50 bg-[var(--color-aurora-green)]/10 text-[var(--color-aurora-green)]'
+							: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+					>
+						{level}
+					</button>
+				{/each}
+			</div>
+			<p class="mt-2 text-xs text-white/30">
+				{chartDescriptionLevels.length === 0 ? 'No chart description will be included' : `${chartDescriptionLevels.length} level(s) selected — descriptions will be concatenated`}
+			</p>
+		</div>
 		</div>
 	{/if}
 

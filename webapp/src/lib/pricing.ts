@@ -12,10 +12,6 @@ export interface ModelPricing {
 	output_per_1m: number;
 	/**
 	 * Approximate token count when a 1024x1024 image is sent as vision input.
-	 * - gpt-4o / gpt-4.1: 765 tokens (4 tiles x 170 + 85 base)
-	 * - gpt-4o-mini: 25501 tokens (4 tiles x 5667 + 2833 base)
-	 * - gpt-4.1-mini: 1659 tokens (1024 patches x 1.62 multiplier)
-	 * - gpt-4.1-nano: 2519 tokens (1024 patches x 2.46 multiplier)
 	 * A value of 0 means the model does not support vision.
 	 */
 	image_input_tokens: number;
@@ -26,22 +22,27 @@ export interface ModelPricing {
  * Image inputs via vision are tokenized and billed at these text-token rates.
  */
 export const OPENAI_PRICING: Record<string, ModelPricing> = {
-	'gpt-4o': { input_per_1m: 2.5, output_per_1m: 10.0, image_input_tokens: 765 },
-	'gpt-4o-mini': { input_per_1m: 0.15, output_per_1m: 0.6, image_input_tokens: 25501 },
-	'gpt-4-turbo': { input_per_1m: 10.0, output_per_1m: 30.0, image_input_tokens: 765 },
+	'gpt-5.2': { input_per_1m: 1.75, output_per_1m: 14.0, image_input_tokens: 765 },
+	'gpt-5': { input_per_1m: 1.25, output_per_1m: 10.0, image_input_tokens: 765 },
+	'gpt-5-mini': { input_per_1m: 0.25, output_per_1m: 2.0, image_input_tokens: 765 },
+	'gpt-5-nano': { input_per_1m: 0.05, output_per_1m: 0.4, image_input_tokens: 765 },
+	'o3': { input_per_1m: 2.0, output_per_1m: 8.0, image_input_tokens: 765 },
+	'o4-mini': { input_per_1m: 1.1, output_per_1m: 4.4, image_input_tokens: 765 },
 	'gpt-4.1': { input_per_1m: 2.0, output_per_1m: 8.0, image_input_tokens: 765 },
 	'gpt-4.1-mini': { input_per_1m: 0.4, output_per_1m: 1.6, image_input_tokens: 1659 },
-	'gpt-4.1-nano': { input_per_1m: 0.1, output_per_1m: 0.4, image_input_tokens: 2519 }
+	'gpt-4.1-nano': { input_per_1m: 0.1, output_per_1m: 0.4, image_input_tokens: 2519 },
+	'gpt-4o': { input_per_1m: 2.5, output_per_1m: 10.0, image_input_tokens: 765 },
+	'gpt-4o-mini': { input_per_1m: 0.15, output_per_1m: 0.6, image_input_tokens: 25501 }
 };
 
 /**
- * Per-image pricing for OpenAI's standalone Images API (1024x1024, medium/standard quality).
- * Used when calling `images.generate()` or `images.edit()`.
+ * Per-image pricing for OpenAI's image generation (1024x1024, medium quality).
+ * Used when the image_generation tool is invoked via the Responses API.
  */
 export const OPENAI_IMAGE_GEN_PRICING: Record<string, number> = {
+	'gpt-image-1.5': 0.04, // medium quality 1024x1024
 	'gpt-image-1': 0.042, // medium quality 1024x1024
-	'dall-e-3': 0.04, // standard quality 1024x1024
-	'dall-e-2': 0.02 // standard quality 1024x1024
+	'gpt-image-1-mini': 0.012 // medium quality 1024x1024
 };
 
 /**

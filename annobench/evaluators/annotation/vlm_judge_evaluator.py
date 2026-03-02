@@ -101,7 +101,7 @@ Be objective and precise in your scoring."""
         # VLM configuration
         self.vlm_config = self.evaluation_params.get("vlm_config", {})
         self.vlm_provider = self.vlm_config.get("provider", "openai")
-        self.vlm_model = self.vlm_config.get("model", "gpt-4o")
+        self.vlm_model = self.vlm_config.get("model", "gpt-5.2")
         self.vlm_temperature = self.vlm_config.get("temperature", 0.1)
         self.vlm_max_tokens = self.vlm_config.get("max_tokens", 2048)
         
@@ -114,7 +114,9 @@ Be objective and precise in your scoring."""
         self.diff_processor = DiffProcessor(self.evaluation_params)
         
         # Task description
-        self.task_description = task_config.get("description", task_config.get("prompt", ""))
+        prompts = task_config.get("prompts", [])
+        fallback_prompt = prompts[0].get("text", "") if prompts else ""
+        self.task_description = task_config.get("description", fallback_prompt)
     
     def extract_annotations(self, model_output: Any, original_input: Any) -> List[Annotation]:
         """

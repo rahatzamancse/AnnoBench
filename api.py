@@ -37,7 +37,7 @@ from annobench.result_manager import (
     TaskResult as TaskResultData,
     RunNotFoundError,
 )
-from annobench.task_executor import TaskExecutor, TaskExecutorConfig
+from annobench.task_executor import TaskExecutor, TaskExecutorConfig, select_prompt_text, build_chart_description
 from annobench.evaluators.annotation.diff_processor import sanitize_for_json
 import annobench.runners.adapters.ollama  # noqa: F401
 import annobench.runners.adapters.openai  # noqa: F401
@@ -79,6 +79,12 @@ def _get_dataset_manager(dataset_id: str):
 # Pydantic Models
 # =============================================================================
 
+class ChartDescriptionEntry(BaseModel):
+    text: str
+    level: str
+    order: Optional[int] = None
+
+
 class ChartInfoResponse(BaseModel):
     chart_id: str
     chart_type: str
@@ -86,6 +92,12 @@ class ChartInfoResponse(BaseModel):
     chart_dir: str
     available_formats: List[str]
     metadata: Dict[str, Any]
+    chart_descriptions: List[ChartDescriptionEntry] = []
+
+
+class PromptEntry(BaseModel):
+    text: str
+    level: str
 
 
 class TaskInfoResponse(BaseModel):
@@ -93,7 +105,7 @@ class TaskInfoResponse(BaseModel):
     task_type: str
     tags: List[str] = []
     description: str
-    prompt: str
+    prompts: List[PromptEntry]
     evaluation_method: str
     points: int
     output_format: Optional[str] = None
@@ -108,7 +120,7 @@ class LLMConfig(BaseModel):
     base_url: Optional[str] = None
     supports_vision: bool = False
     supports_image_generation: bool = False
-    image_generation_model: str = "gpt-image-1"
+    image_generation_model: str = "gpt-image-1.5"
     temperature: float = 0.1
     max_tokens: int = 2048
     timeout: int = 600  # Default 10 minutes for slow models
@@ -120,6 +132,8 @@ class BenchmarkRequest(BaseModel):
     chart_ids: Optional[List[str]] = None
     task_ids: Optional[List[str]] = None
     input_types: List[str] = ["vegalite"]
+    prompt_level: str = "detailed"
+    chart_description_levels: Optional[List[str]] = None
 
 
 class ManualEvaluationSubmission(BaseModel):
@@ -249,6 +263,7 @@ async def get_charts(dataset_id: str):
             chart_dir=str(c.chart_dir),
             available_formats=c.available_formats,
             metadata=c.metadata,
+            chart_descriptions=[ChartDescriptionEntry(**d) for d in c.chart_descriptions],
         )
         for c in charts
     ]
@@ -317,7 +332,7 @@ async def get_chart_tasks(dataset_id: str, chart_id: str):
             task_type=t.task_type,
             tags=t.tags,
             description=t.description,
-            prompt=t.prompt,
+            prompts=[PromptEntry(**p) for p in t.prompts],
             evaluation_method=t.evaluation_method,
             points=t.points,
             output_format=t.output_format,
@@ -340,7 +355,7 @@ async def get_all_tasks(dataset_id: str):
             "task_type": task.task_type,
             "tags": task.tags,
             "description": task.description,
-            "prompt": task.prompt,
+            "prompts": task.prompts,
             "evaluation_method": task.evaluation_method,
             "points": task.points,
             "output_format": task.output_format,
@@ -412,21 +427,26 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
 
         has_raster_input = "raster" in chart_inputs
 
+        chart_desc_chars = 0
+        if request.chart_description_levels:
+            try:
+                chart_info = dm.get_chart(chart_id)
+                desc = build_chart_description(chart_info.chart_descriptions, request.chart_description_levels)
+                chart_desc_chars = len(desc) if desc else 0
+            except Exception:
+                pass
+
         for task in tasks:
-            # Task type counts
             task_type_counts[task.task_type] = task_type_counts.get(task.task_type, 0) + 1
 
-            # Image input: raster in chart inputs and vision is enabled
             if has_raster_input and request.llm_config.supports_vision:
                 tasks_with_image_input += 1
 
-            # Image output: output_format is raster
             if task.output_format == "raster":
                 tasks_with_image_output += 1
 
-            # Accumulate prompt character count:
-            #   prompt text + system instruction overhead (~300 chars) + text input content
-            total_prompt_chars += len(task.prompt) + 300 + text_input_chars
+            prompt_text = select_prompt_text(task.prompts, request.prompt_level) if task.prompts else ""
+            total_prompt_chars += len(prompt_text) + 300 + text_input_chars + chart_desc_chars
 
     # Rough token estimate: ~4 characters per token
     estimated_prompt_tokens = total_prompt_chars // 4
@@ -557,6 +577,8 @@ async def run_benchmark(request: BenchmarkRequest):
                 allow_partial_credit=True,
                 save_detailed=True,
                 system_prompt=None,
+                prompt_level=request.prompt_level,
+                chart_description_levels=request.chart_description_levels,
             )
             task_executor = TaskExecutor(dm, executor_config)
             
@@ -573,6 +595,7 @@ async def run_benchmark(request: BenchmarkRequest):
                     task_id = task.task_id
                     task_type = task.task_type
                     
+                    selected_prompt = select_prompt_text(task.prompts, request.prompt_level)
                     yield {
                         "event": "task_start",
                         "data": json.dumps({
@@ -580,7 +603,7 @@ async def run_benchmark(request: BenchmarkRequest):
                             "chart_id": chart_id,
                             "task_id": task_id,
                             "task_type": task_type,
-                            "prompt": task.prompt,
+                            "prompt": selected_prompt,
                             "progress": completed / total_tasks if total_tasks > 0 else 0,
                         }),
                     }
@@ -724,7 +747,7 @@ async def run_benchmark(request: BenchmarkRequest):
                         "chart_id": chart_id,
                         "task_id": task_id,
                         "task_type": task_type,
-                        "prompt": task.prompt,
+                        "prompt": selected_prompt,
                         "model_output": task_result.model_output,
                         "evaluation": evaluation,
                         "inputs_used": inputs_used,

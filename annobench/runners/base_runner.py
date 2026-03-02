@@ -107,7 +107,9 @@ class BaseRunner(ABC):
     @abstractmethod
     def generate(self, prompt: str, image_path: Optional[str] = None, 
                  text_inputs: Optional[List[Dict[str, Any]]] = None,
-                 system_prompt: Optional[str] = None) -> Dict[str, Any]:
+                 system_prompt: Optional[str] = None,
+                 output_format: Optional[str] = None,
+                 chart_description: Optional[str] = None) -> Dict[str, Any]:
         """
         Generate response from model.
         
@@ -117,6 +119,8 @@ class BaseRunner(ABC):
             text_inputs: Optional list of text-based inputs (e.g., vegalite specs, d3 code)
                          Each item should be a dict with 'type' and 'content' keys
             system_prompt: Optional system prompt
+            output_format: Expected output format
+            chart_description: Optional chart description to include in prompt context
             
         Returns:
             Dictionary containing:
@@ -178,6 +182,7 @@ class BaseRunner(ABC):
         prompt: str, 
         text_inputs: Optional[List[Dict[str, Any]]] = None,
         output_format: Optional[str] = None,
+        chart_description: Optional[str] = None,
     ) -> str:
         """
         Format prompt with structured output instructions.
@@ -187,6 +192,7 @@ class BaseRunner(ABC):
             prompt: The original prompt/question
             text_inputs: Optional list of text-based inputs (e.g., vegalite specs, d3 code)
             output_format: Expected output format (vegalite, vega, svg, d3, ggplot2, raster, or None for text)
+            chart_description: Optional chart description to include as context
             
         Returns:
             Formatted prompt with clear output structure requirements
@@ -222,6 +228,8 @@ class BaseRunner(ABC):
         
         formatted_prompt.extend(context_parts)
         formatted_prompt.append("")
+        if chart_description:
+            formatted_prompt.append(f"Chart Description: {chart_description}\n")
         formatted_prompt.append(f"Task: {prompt}\n")
         
         return "\n".join(formatted_prompt)

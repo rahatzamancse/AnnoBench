@@ -58,6 +58,7 @@ class ChartInfo:
     chart_dir: Path
     available_formats: list[str]
     metadata: dict[str, Any]
+    chart_descriptions: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -68,6 +69,7 @@ class ChartInfo:
             "chart_dir": str(self.chart_dir),
             "available_formats": self.available_formats,
             "metadata": self.metadata,
+            "chart_descriptions": self.chart_descriptions,
         }
 
 
@@ -77,7 +79,7 @@ class TaskInfo:
     task_id: str
     task_type: str
     description: str
-    prompt: str
+    prompts: list[dict[str, str]]
     evaluation_method: str
     points: int
     tags: list[str] = field(default_factory=list)
@@ -94,7 +96,7 @@ class TaskInfo:
             "task_type": self.task_type,
             "tags": self.tags,
             "description": self.description,
-            "prompt": self.prompt,
+            "prompts": self.prompts,
             "evaluation_method": self.evaluation_method,
             "points": self.points,
         }
@@ -218,6 +220,7 @@ class DatasetManager:
             chart_dir=chart_dir,
             available_formats=available_formats,
             metadata=metadata,
+            chart_descriptions=metadata.get("chart_descriptions", []),
         )
 
     def _get_available_formats(self, chart_dir: Path) -> list[str]:
@@ -342,9 +345,9 @@ class DatasetManager:
         if not task_id:
             raise TaskValidationError(f"Missing required field 'task_id' in {task_file}")
         
-        prompt = task_config.get("prompt")
-        if not prompt:
-            raise TaskValidationError(f"Missing required field 'prompt' in {task_file}")
+        prompts = task_config.get("prompts")
+        if not prompts or not isinstance(prompts, list):
+            raise TaskValidationError(f"Missing or invalid 'prompts' array in {task_file}")
         
         # Get task type with default
         task_type = task_config.get("task_type", "qa")
@@ -368,7 +371,7 @@ class DatasetManager:
             task_id=task_id,
             task_type=task_type,
             description=task_config.get("description", ""),
-            prompt=prompt,
+            prompts=prompts,
             evaluation_method=task_config.get("evaluation_method", default_eval),
             points=task_config.get("points", 100),
             tags=task_config.get("tags", []),
@@ -528,16 +531,24 @@ class DatasetInfo:
     description: str
     path: Path
     manager: DatasetManager
+    _chart_count: int | None = field(default=None, repr=False)
+    _task_count: int | None = field(default=None, repr=False)
+
+    def _ensure_counts(self) -> None:
+        if self._chart_count is None:
+            self._chart_count = len(self.manager.list_charts())
+            self._task_count = len(self.manager.get_all_tasks())
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
+        self._ensure_counts()
         return {
             "dataset_id": self.dataset_id,
             "name": self.name,
             "description": self.description,
             "path": str(self.path),
-            "chart_count": len(self.manager.list_charts()),
-            "task_count": len(self.manager.get_all_tasks()),
+            "chart_count": self._chart_count,
+            "task_count": self._task_count,
         }
 
 

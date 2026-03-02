@@ -10,6 +10,11 @@ export interface DatasetInfo {
 	task_count: number;
 }
 
+export interface ChartDescriptionEntry {
+	text: string;
+	level: string;
+}
+
 export interface ChartInfo {
 	chart_id: string;
 	chart_type: string;
@@ -17,6 +22,12 @@ export interface ChartInfo {
 	chart_dir: string;
 	available_formats: string[];
 	metadata: Record<string, unknown>;
+	chart_descriptions: ChartDescriptionEntry[];
+}
+
+export interface PromptEntry {
+	text: string;
+	level: string;
 }
 
 export interface TaskInfo {
@@ -24,7 +35,7 @@ export interface TaskInfo {
 	task_type: string;
 	tags: string[];
 	description: string;
-	prompt: string;
+	prompts: PromptEntry[];
 	evaluation_method: string;
 	points: number;
 	output_format?: string;
@@ -271,12 +282,12 @@ export const runsState = $state<{
 
 export const llmConfigState = $state<LLMConfig>({
 	provider: 'openai',
-	model_name: 'gpt-4o',
+	model_name: 'gpt-5.2',
 	api_key: '',
 	base_url: '',
 	supports_vision: true,
 	supports_image_generation: true,
-	image_generation_model: 'gpt-image-1',  // Default image generation model
+	image_generation_model: 'gpt-image-1.5',
 	temperature: 0.1,
 	max_tokens: 2048,
 	timeout: 600
@@ -292,7 +303,7 @@ export async function loadDatasets() {
 		const response = await fetch(`${API_BASE}/datasets`);
 		if (!response.ok) throw new Error('Failed to load datasets');
 		const data: DatasetInfo[] = await response.json();
-		datasetsState.datasets = data;
+		datasetsState.datasets = data.sort((a, b) => a.name.localeCompare(b.name));
 
 		// Auto-select first dataset if none selected and load its charts
 		if (!datasetsState.selectedDatasetId && data.length > 0) {
@@ -368,7 +379,7 @@ export async function loadTasksForCharts(chartIds: string[]) {
 	}
 }
 
-export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite']) {
+export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []) {
 	const datasetId = datasetsState.selectedDatasetId;
 	if (!datasetId) {
 		benchmarkState.status = 'error';
@@ -395,7 +406,9 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 				llm_config: llmConfigState,
 				chart_ids: chartIds,
 				task_ids: taskIds,
-				input_types: inputTypes
+				input_types: inputTypes,
+				prompt_level: promptLevel,
+				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 			})
 		});
 
@@ -703,7 +716,9 @@ export interface CostEstimate {
 export async function estimateBenchmarkCost(
 	chartIds?: string[],
 	taskIds?: string[],
-	inputTypes: string[] = ['vegalite']
+	inputTypes: string[] = ['vegalite'],
+	promptLevel: string = 'detailed',
+	chartDescriptionLevels: string[] = []
 ): Promise<CostEstimate | null> {
 	const datasetId = datasetsState.selectedDatasetId;
 	if (!datasetId) return null;
@@ -717,7 +732,9 @@ export async function estimateBenchmarkCost(
 				llm_config: llmConfigState,
 				chart_ids: chartIds,
 				task_ids: taskIds,
-				input_types: inputTypes
+				input_types: inputTypes,
+				prompt_level: promptLevel,
+				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 			})
 		});
 

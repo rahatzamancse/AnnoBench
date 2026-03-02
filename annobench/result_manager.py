@@ -275,6 +275,9 @@ class ResultManager:
         
         # Ensure results directory exists
         self.results_dir.mkdir(parents=True, exist_ok=True)
+        
+        self._summary_cache: dict[str, RunSummary] = {}
+        self._cache_run_ids: set[str] | None = None
 
     def _sanitize_model_name(self, model_name: str) -> str:
         """
@@ -335,6 +338,7 @@ class ResultManager:
         
         Creates a directory with the run ID containing:
         - results.json: The benchmark results with image paths
+        - summary.json: Lightweight metadata for fast listing
         - images/: Directory for images saved by evaluators
         
         Args:
@@ -346,15 +350,33 @@ class ResultManager:
         run_dir = self._get_run_dir(run.run_id)
         run_dir.mkdir(parents=True, exist_ok=True)
         
-        # Convert to dict and save
         run_data = run.to_dict()
         
-        # Save JSON file
         json_path = run_dir / "results.json"
         with open(json_path, 'w') as f:
             json.dump(run_data, f, indent=2)
         
+        self._write_summary_json(run_dir, run_data)
+        self._invalidate_cache()
+        
         return run_dir
+
+    def _write_summary_json(self, run_dir: Path, run_data: dict[str, Any]) -> None:
+        """Write a lightweight summary.json next to results.json for fast listing."""
+        summary_data = {
+            "run_id": run_data.get("run_id", ""),
+            "timestamp": run_data.get("timestamp", ""),
+            "duration_seconds": run_data.get("duration_seconds", 0.0),
+            "model_info": run_data.get("model_info", {}),
+            "summary": run_data.get("summary", {}),
+            "charts_count": len(run_data.get("chart_results", [])),
+        }
+        with open(run_dir / "summary.json", "w") as f:
+            json.dump(summary_data, f, indent=2)
+
+    def _invalidate_cache(self) -> None:
+        self._summary_cache.clear()
+        self._cache_run_ids = None
 
     def get_run(self, run_id: str) -> BenchmarkRun:
         """
@@ -406,6 +428,7 @@ class ResultManager:
         
         if run_dir.exists() and run_dir.is_dir():
             shutil.rmtree(run_dir)
+            self._invalidate_cache()
             return True
         return False
 
@@ -429,12 +452,63 @@ class ResultManager:
         
         return result_files
 
+    def _load_run_summary(self, run_dir: Path) -> RunSummary | None:
+        """Load a RunSummary from a run directory's summary.json."""
+        summary_path = run_dir / "summary.json"
+        if not summary_path.exists():
+            return None
+
+        try:
+            data = load_json_file(summary_path)
+            if "run_id" not in data:
+                return None
+            model_info = data.get("model_info", {})
+            summary_data = data.get("summary", {})
+            return RunSummary(
+                run_id=data["run_id"],
+                timestamp=data.get("timestamp", ""),
+                duration_seconds=data.get("duration_seconds", 0.0),
+                model_name=model_info.get("model_name", "unknown"),
+                model_type=model_info.get("model_type", "unknown"),
+                total_tasks=summary_data.get("total_tasks", 0),
+                total_correct=summary_data.get("total_correct", 0),
+                accuracy=summary_data.get("accuracy", 0.0),
+                score_percentage=summary_data.get("score_percentage", 0.0),
+                charts_count=data.get("charts_count", 0),
+                filename=run_dir.name,
+            )
+        except (JSONParseError, KeyError) as e:
+            warnings.warn(f"Error reading summary {summary_path}: {e}")
+            return None
+
+    def _refresh_cache(self) -> None:
+        """Refresh the in-memory summary cache by scanning the results directory."""
+        current_run_ids: set[str] = set()
+        if self.results_dir.exists():
+            for item in self.results_dir.iterdir():
+                if item.is_dir() and (item / "summary.json").exists():
+                    current_run_ids.add(item.name)
+
+        if self._cache_run_ids == current_run_ids:
+            return
+
+        stale = set(self._summary_cache) - current_run_ids
+        for rid in stale:
+            del self._summary_cache[rid]
+
+        new = current_run_ids - set(self._summary_cache)
+        for rid in new:
+            summary = self._load_run_summary(self.results_dir / rid)
+            if summary is not None:
+                self._summary_cache[rid] = summary
+
+        self._cache_run_ids = current_run_ids
+
     def list_runs(
         self,
         model_name: str | None = None,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
-        chart_types: list[str] | None = None,
         min_accuracy: float | None = None,
         limit: int | None = None,
     ) -> list[RunSummary]:
@@ -445,88 +519,33 @@ class ResultManager:
             model_name: Filter by model name (substring match).
             start_date: Only runs after this date.
             end_date: Only runs before this date.
-            chart_types: Only runs that included these chart types.
             min_accuracy: Only runs with at least this accuracy.
             limit: Maximum number of runs to return.
         
         Returns:
             List of RunSummary objects, sorted by timestamp descending.
         """
+        self._refresh_cache()
+        
         summaries = []
-        
-        for file_path in self._find_result_files():
-            try:
-                data = load_json_file(file_path)
-                
-                # Skip if this is not a valid run file - must have run_id (new format)
-                if "run_id" not in data:
-                    continue
-                
-                # Extract run info
-                run_id = data["run_id"]
-                timestamp_str = data.get("timestamp", "")
-                model_info = data.get("model_info", {})
-                summary_data = data.get("summary", {})
-                chart_results = data.get("chart_results", [])
-                
-                run_model_name = model_info.get("model_name", "unknown")
-                run_model_type = model_info.get("model_type", "unknown")
-                
-                # Apply filters
-                
-                # Model name filter (substring match, case-insensitive)
-                if model_name and model_name.lower() not in run_model_name.lower():
-                    continue
-                
-                # Date filters
-                if timestamp_str and (start_date or end_date):
-                    try:
-                        # Parse ISO format timestamp
-                        run_dt = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
-                        if start_date and run_dt < start_date:
-                            continue
-                        if end_date and run_dt > end_date:
-                            continue
-                    except ValueError:
-                        pass  # Skip date filtering if timestamp is invalid
-                
-                # Chart types filter
-                if chart_types:
-                    run_chart_types = set()
-                    for cr in chart_results:
-                        if "chart_type" in cr:
-                            run_chart_types.add(cr["chart_type"])
-                    if not any(ct in run_chart_types for ct in chart_types):
-                        continue
-                
-                # Accuracy filter
-                run_accuracy = summary_data.get("accuracy", 0.0)
-                if min_accuracy is not None and run_accuracy < min_accuracy:
-                    continue
-                
-                # Create summary - use run directory name as filename reference
-                summaries.append(RunSummary(
-                    run_id=run_id,
-                    timestamp=timestamp_str,
-                    duration_seconds=data.get("duration_seconds", 0.0),
-                    model_name=run_model_name,
-                    model_type=run_model_type,
-                    total_tasks=summary_data.get("total_tasks", 0),
-                    total_correct=summary_data.get("total_correct", 0),
-                    accuracy=run_accuracy,
-                    score_percentage=summary_data.get("score_percentage", 0.0),
-                    charts_count=len(chart_results),
-                    filename=file_path.parent.name,  # Use directory name
-                ))
-                
-            except (JSONParseError, KeyError) as e:
-                warnings.warn(f"Error reading result file {file_path}: {e}")
+        for s in self._summary_cache.values():
+            if model_name and model_name.lower() not in s.model_name.lower():
                 continue
+            if s.timestamp and (start_date or end_date):
+                try:
+                    run_dt = datetime.fromisoformat(s.timestamp.replace('Z', '+00:00'))
+                    if start_date and run_dt < start_date:
+                        continue
+                    if end_date and run_dt > end_date:
+                        continue
+                except ValueError:
+                    pass
+            if min_accuracy is not None and s.accuracy < min_accuracy:
+                continue
+            summaries.append(s)
         
-        # Sort by timestamp descending (most recent first)
         summaries.sort(key=lambda x: x.timestamp, reverse=True)
         
-        # Apply limit
         if limit is not None:
             summaries = summaries[:limit]
 
