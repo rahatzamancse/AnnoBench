@@ -11,40 +11,14 @@
     "description": "Highlight the month with the most rainy days in Seattle",
     "prompts": [
         {
-            "text": "Identify the month with the largest rain segment and annotate it with a text label showing the approximate count of rainy days and an arrow pointing to the rain portion of that bar. Seattle is famously rainy during its winter months (November–January), driven by Pacific moisture flowing inland.",
+            "text": "Identify the month with the largest rain segment and annotate it with a text label showing the approximate count of rainy days and an arrow pointing to the rain portion of that bar. Seattle is famously rainy during its winter months (November\u2013January), driven by Pacific moisture flowing inland.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "[Rr]ain",
-            "[Nn]ov|[Dd]ec|[Jj]an"
-        ],
-        "regions": [
-            {
-                "name": "rainiest_month_bar",
-                "bounds": {
-                    "x": [
-                        0.75,
-                        1.0
-                    ],
-                    "y": [
-                        0.2,
-                        0.7
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 15
 }

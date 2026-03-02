@@ -12,56 +12,15 @@
     "description": "Compare stock volatility across the five companies",
     "prompts": [
         {
-            "text": "Stock volatility is a key indicator of investment risk. Annotate the chart to highlight differences in volatility: (1) Draw an enclosure around GOOG's highly volatile trajectory (the wide swings between $200-$700), (2) Draw an enclosure around the relatively stable IBM and MSFT lines (both staying mostly between $20-$130), (3) Add a text label near GOOG's region reading 'High volatility — high reward', (4) Add a text label near the stable group reading 'Low volatility — stable returns', and (5) Add a reference line at approximately $200 separating the high-price volatile stocks from the stable lower-priced stocks.",
+            "text": "Stock volatility is a key indicator of investment risk. Annotate the chart to highlight differences in volatility: (1) Draw an enclosure around GOOG's highly volatile trajectory (the wide swings between $200-$700), (2) Draw an enclosure around the relatively stable IBM and MSFT lines (both staying mostly between $20-$130), (3) Add a text label near GOOG's region reading 'High volatility \u2014 high reward', (4) Add a text label near the stable group reading 'Low volatility \u2014 stable returns', and (5) Add a reference line at approximately $200 separating the high-price volatile stocks from the stable lower-priced stocks.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text",
-            "reference_line"
-        ],
-        "count": {
-            "enclosure": 2,
-            "text": 2,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "(?i)(high|volatile|volatility).*(reward|risk|growth)",
-            "(?i)(low|stable|steady).*(volatility|return|performance)"
-        ],
-        "regions": [
-            {
-                "name": "goog_volatile_region",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.95
-                    ],
-                    "y": [
-                        0.0,
-                        0.5
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "stable_stocks_region",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.95
-                    ],
-                    "y": [
-                        0.6,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text",
+        "reference_line"
+    ],
     "points": 45
 }

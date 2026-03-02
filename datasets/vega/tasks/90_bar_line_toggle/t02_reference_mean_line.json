@@ -11,40 +11,14 @@
     "description": "Add a horizontal mean reference line across the bar chart",
     "prompts": [
         {
-            "text": "The values shown are: 2, 21, 25, 69, 7, 51, 82, 27, 11, 22, 74, 2, 21, 7, 30, 3, 76, 82, 61, 49, 97, 100, 20, 95, 20. The approximate mean is around 42. Draw a horizontal reference line at the mean value across the chart and label it 'Mean ≈ 42'. Also mark the bars that fall below the mean with a different annotation or text noting how many bars (roughly 14 of 25) are below average.",
+            "text": "The values shown are: 2, 21, 25, 69, 7, 51, 82, 27, 11, 22, 74, 2, 21, 7, 30, 3, 76, 82, 61, 49, 97, 100, 20, 95, 20. The approximate mean is around 42. Draw a horizontal reference line at the mean value across the chart and label it 'Mean \u2248 42'. Also mark the bars that fall below the mean with a different annotation or text noting how many bars (roughly 14 of 25) are below average.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "reference_line",
-            "text"
-        ],
-        "count": {
-            "reference_line": 1,
-            "text": 2
-        },
-        "text_patterns": [
-            "(?i)(mean|average|≈.*4[0-9])",
-            "(?i)(below|under|14)"
-        ],
-        "regions": [
-            {
-                "name": "mean_line",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.4,
-                        0.65
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "reference_line",
+        "text"
+    ],
     "points": 25
 }

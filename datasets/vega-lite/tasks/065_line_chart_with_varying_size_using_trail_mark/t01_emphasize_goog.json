@@ -11,54 +11,14 @@
     "description": "Emphasize GOOG's dominant trail mark compared to other stocks",
     "prompts": [
         {
-            "text": "Google's thick, prominent trail visually dominates the chart, reflecting its massive price premium during the mid-2000s tech boom. Annotate the chart by: (1) Adding an arrow pointing to GOOG's thickest section (around 2007 at ~$700) with a text label 'GOOG peak — widest trail reflects highest price', and (2) Adding a text note near the thin lower lines stating 'Other stocks barely visible due to lower price scale'.",
+            "text": "Google's thick, prominent trail visually dominates the chart, reflecting its massive price premium during the mid-2000s tech boom. Annotate the chart by: (1) Adding an arrow pointing to GOOG's thickest section (around 2007 at ~$700) with a text label 'GOOG peak \u2014 widest trail reflects highest price', and (2) Adding a text note near the thin lower lines stating 'Other stocks barely visible due to lower price scale'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 2,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(goog|google).*(peak|thickest|widest|highest)",
-            "(?i)(other|barely|thin|lower|small)"
-        ],
-        "regions": [
-            {
-                "name": "goog_thick_trail",
-                "bounds": {
-                    "x": [
-                        0.5,
-                        0.7
-                    ],
-                    "y": [
-                        0.0,
-                        0.2
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "thin_lines",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.5
-                    ],
-                    "y": [
-                        0.75,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 20
 }

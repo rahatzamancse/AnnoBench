@@ -11,54 +11,14 @@
     "description": "Identify the largest and smallest values in the radial plot",
     "prompts": [
         {
-            "text": "The value 52 is the largest (widest and tallest wedge) and 6 is the smallest (narrowest and shortest). Add text annotations pointing to both: label the largest wedge '52 — Largest' with an arrow, and label the smallest wedge '6 — Smallest' with an arrow.",
+            "text": "The value 52 is the largest (widest and tallest wedge) and 6 is the smallest (narrowest and shortest). Add text annotations pointing to both: label the largest wedge '52 \u2014 Largest' with an arrow, and label the smallest wedge '6 \u2014 Smallest' with an arrow.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 2,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "(?i)(52|largest|biggest|max)",
-            "(?i)(6|smallest|tiniest|min)"
-        ],
-        "regions": [
-            {
-                "name": "largest_wedge",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.4
-                    ],
-                    "y": [
-                        0.0,
-                        0.6
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "smallest_wedge",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.55
-                    ],
-                    "y": [
-                        0.0,
-                        0.25
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 20
 }

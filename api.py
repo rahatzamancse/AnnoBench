@@ -38,7 +38,7 @@ from annobench.result_manager import (
     RunNotFoundError,
 )
 from annobench.task_executor import TaskExecutor, TaskExecutorConfig, select_prompt_text, build_chart_description
-from annobench.evaluators.annotation.diff_processor import sanitize_for_json
+from annobench.evaluators.annotation.diff_processor import DiffProcessor, sanitize_for_json
 import annobench.runners.adapters.ollama  # noqa: F401
 import annobench.runners.adapters.openai  # noqa: F401
 from annobench.renderers import RendererFactory, RendererError
@@ -109,7 +109,7 @@ class TaskInfoResponse(BaseModel):
     evaluation_method: str
     points: int
     output_format: Optional[str] = None
-    expected_annotations: Optional[Dict[str, Any]] = None
+    expected_annotations: Optional[Any] = None
     expected_answers: Optional[List[str]] = None
 
 
@@ -591,6 +591,13 @@ async def run_benchmark(request: BenchmarkRequest):
                 chart_info = charts_info[chart_id]
                 task_results: List[TaskResultData] = []
                 
+                # Build chart description once per chart
+                chart_description_text: Optional[str] = None
+                if request.chart_description_levels:
+                    chart_description_text = build_chart_description(
+                        chart_info.chart_descriptions, request.chart_description_levels
+                    )
+                
                 for task in tasks:
                     task_id = task.task_id
                     task_type = task.task_type
@@ -616,122 +623,64 @@ async def run_benchmark(request: BenchmarkRequest):
                     
                     evaluation = task_result.evaluation
                     has_error = "error" in evaluation
-                    processing_steps = exec_result.processing_steps or []
                     inputs_used = task_result.metadata.get("chart_inputs_used", {}).get("inputs_used", [])
-                    
-                    # Copy images from processing steps to run directory
-                    if processing_steps:
-                        images_task_dir = run_dir / "images" / chart_id / task_id
-                        images_task_dir.mkdir(parents=True, exist_ok=True)
-                        
-                        for step in processing_steps:
-                            if isinstance(step, dict):
-                                step_images = step.get("images", {})
-                                step_name = step.get("name", "unknown")
-                                step_data = step.get("data", {})
-                            else:
-                                step_images = getattr(step, "images", {})
-                                step_name = getattr(step, "name", "unknown")
-                                step_data = getattr(step, "data", {})
-                            
-                            if step_data:
-                                sanitized_data = _sanitize_data_dict(step_data)
-                                if isinstance(step, dict):
-                                    step["data"] = sanitized_data
-                                else:
-                                    step.data = sanitized_data
-                            
-                            if not step_images:
-                                continue
-                            
-                            new_images = {}
-                            for img_key, img_value in step_images.items():
-                                if not img_value:
-                                    continue
-                                
-                                relative_path = f"images/{chart_id}/{task_id}/{step_name}_{img_key}.png"
-                                
-                                if isinstance(img_value, str):
-                                    src_path = Path(img_value)
-                                    if src_path.exists():
-                                        try:
-                                            shutil.copy2(src_path, run_dir / relative_path)
-                                            new_images[img_key] = relative_path
-                                        except Exception as e:
-                                            print(f"Failed to copy image {img_value}: {e}")
-                                    elif img_value.startswith("images/"):
-                                        new_images[img_key] = img_value
-                            
-                            if isinstance(step, dict):
-                                step["images"] = new_images
-                            else:
-                                step.images = new_images
-                    
-                    # Handle generated image outputs (e.g., from OpenAI image generation)
+
+                    # Build annotation_images: save original, annotated, and diff
+                    annotation_images: Dict[str, str] = {}
                     if exec_result.rendered_image_path:
                         src_path = Path(exec_result.rendered_image_path)
                         if src_path.exists():
                             images_task_dir = run_dir / "images" / chart_id / task_id
                             images_task_dir.mkdir(parents=True, exist_ok=True)
-                            
-                            annotated_relative = f"images/{chart_id}/{task_id}/image_loading_annotated.png"
-                            shutil.copy2(src_path, run_dir / annotated_relative)
-                            
-                            # Copy original image for comparison
-                            original_relative = None
+
+                            annotated_rel = f"images/{chart_id}/{task_id}/annotated.png"
+                            shutil.copy2(src_path, run_dir / annotated_rel)
+                            annotation_images["annotated"] = annotated_rel
+
                             try:
                                 original_img_path = chart_info.chart_dir / "render.png"
                                 if original_img_path.exists():
-                                    original_relative = f"images/{chart_id}/{task_id}/image_loading_original.png"
-                                    shutil.copy2(original_img_path, run_dir / original_relative)
+                                    original_rel = f"images/{chart_id}/{task_id}/original.png"
+                                    shutil.copy2(original_img_path, run_dir / original_rel)
+                                    annotation_images["original"] = original_rel
+
+                                    # Compute diff image
+                                    try:
+                                        diff_proc = DiffProcessor({})
+                                        diff_result = diff_proc.pixel_diff(
+                                            str(original_img_path),
+                                            str(src_path),
+                                        )
+                                        if diff_result.diff_image is not None:
+                                            import cv2
+                                            diff_rel = f"images/{chart_id}/{task_id}/diff.png"
+                                            cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
+                                            annotation_images["diff"] = diff_rel
+                                    except Exception as e:
+                                        print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
                             except Exception as e:
                                 print(f"Failed to copy original image for {chart_id}/{task_id}: {e}")
-                            
-                            # Add or update image_loading processing step
-                            has_image_loading = any(
-                                (s.get("name") if isinstance(s, dict) else getattr(s, "name", None)) == "image_loading"
-                                for s in processing_steps
-                            )
-                            
-                            if not has_image_loading:
-                                image_step = {
-                                    "name": "image_loading",
-                                    "description": "Load original and generated output images",
-                                    "status": "success",
-                                    "data": {},
-                                    "images": {"annotated": annotated_relative},
-                                }
-                                if original_relative:
-                                    image_step["images"]["original"] = original_relative
-                                processing_steps = [image_step] + list(processing_steps)
-                            else:
-                                for step in processing_steps:
-                                    step_name = step.get("name") if isinstance(step, dict) else getattr(step, "name", None)
-                                    if step_name == "image_loading":
-                                        imgs = step["images"] if isinstance(step, dict) else step.images
-                                        imgs["annotated"] = annotated_relative
-                                        if original_relative:
-                                            imgs["original"] = original_relative
-                                        break
-                            
-                            task_result.metadata["saved_output_image"] = annotated_relative
-                    
+
+                            task_result.metadata["saved_output_image"] = annotated_rel
+
+                    if annotation_images:
+                        task_result.metadata["annotation_images"] = annotation_images
+
+                    if chart_description_text:
+                        task_result.metadata["chart_description"] = chart_description_text
+
                     _sanitize_metadata(task_result.metadata)
-                    
-                    if processing_steps:
-                        task_result.metadata["processing_steps"] = processing_steps
-                    
+
                     # Build result (unified for both success and error paths)
                     manual_evaluator = _create_manual_evaluator(task.raw_config)
                     manual_questions = manual_evaluator.get_questions()
-                    
+
                     if has_error:
                         error_msg = evaluation.get("error", "Unknown error")
                         effective_score, effective_max, score_source = 0, 0, "none"
                     else:
                         error_msg = None
                         effective_score, effective_max, score_source = task_result.get_effective_score()
-                        # Send output preview for successful tasks
                         yield {
                             "event": "task_output",
                             "data": json.dumps({
@@ -742,11 +691,12 @@ async def run_benchmark(request: BenchmarkRequest):
                             }),
                         }
                         await asyncio.sleep(0.1)
-                    
+
                     result = sanitize_for_json({
                         "chart_id": chart_id,
                         "task_id": task_id,
                         "task_type": task_type,
+                        "chart_description": chart_description_text,
                         "prompt": selected_prompt,
                         "model_output": task_result.model_output,
                         "evaluation": evaluation,
@@ -754,7 +704,7 @@ async def run_benchmark(request: BenchmarkRequest):
                         "status": "error" if has_error else "completed",
                         "error": error_msg,
                         "duration_seconds": task_result.duration_seconds,
-                        "processing_steps": processing_steps,
+                        "annotation_images": annotation_images or None,
                         "manual_evaluation": None if has_error else task_result.manual_evaluation,
                         "manual_evaluation_questions": manual_questions,
                         "effective_score": effective_score,
@@ -798,6 +748,7 @@ async def run_benchmark(request: BenchmarkRequest):
                     "input_types": request.input_types,
                     "chart_ids": request.chart_ids,
                     "task_ids": request.task_ids,
+                    "chart_description_levels": request.chart_description_levels,
                 },
                 charts_selected=list(tasks_by_chart.keys()),
                 tasks_selected=request.task_ids,
@@ -1030,6 +981,7 @@ def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) ->
             "chart_id": task.chart_id,
             "task_id": task.task_id,
             "task_type": task.task_type,
+            "chart_description": task.metadata.get("chart_description"),
             "prompt": task.prompt,
             "model_output": task.model_output,
             "evaluation": task.evaluation,
@@ -1037,7 +989,7 @@ def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) ->
             "status": "error" if task.evaluation.get("error") else "completed",
             "error": task.evaluation.get("error"),
             "duration_seconds": task.duration_seconds,
-            "processing_steps": task.metadata.get("processing_steps"),
+            "annotation_images": task.metadata.get("annotation_images"),
             "manual_evaluation": task.manual_evaluation,
             "manual_evaluation_questions": manual_evaluator.get_questions(),
             "effective_score": effective_score,

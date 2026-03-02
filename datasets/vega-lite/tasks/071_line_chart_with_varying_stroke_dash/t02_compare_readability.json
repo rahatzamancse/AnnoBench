@@ -12,57 +12,15 @@
     "description": "Annotate the difficulty of distinguishing stocks in the dense lower region",
     "prompts": [
         {
-            "text": "In the lower portion of the chart (below $200), AAPL, AMZN, IBM, and MSFT lines overlap significantly, making them hard to distinguish — a common readability challenge with dash-only encoding. Annotate the chart by: (1) Drawing an enclosure around the dense overlapping region in the lower portion (roughly $0-$200, 2000-2006) with a label 'Dense overlap — hard to distinguish stocks', (2) Adding a text label next to GOOG's clearly separated line noting 'Only GOOG is clearly distinguishable due to scale separation', and (3) Adding a reference line at $200 labeled 'Readability threshold — stocks above this are easily tracked'.",
+            "text": "In the lower portion of the chart (below $200), AAPL, AMZN, IBM, and MSFT lines overlap significantly, making them hard to distinguish \u2014 a common readability challenge with dash-only encoding. Annotate the chart by: (1) Drawing an enclosure around the dense overlapping region in the lower portion (roughly $0-$200, 2000-2006) with a label 'Dense overlap \u2014 hard to distinguish stocks', (2) Adding a text label next to GOOG's clearly separated line noting 'Only GOOG is clearly distinguishable due to scale separation', and (3) Adding a reference line at $200 labeled 'Readability threshold \u2014 stocks above this are easily tracked'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text",
-            "reference_line"
-        ],
-        "count": {
-            "enclosure": 1,
-            "text": 2,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "(?i)(dense|overlap|hard|distinguish)",
-            "(?i)(goog|clear|separate|distinguish)",
-            "(?i)(readab|threshold|200)"
-        ],
-        "regions": [
-            {
-                "name": "dense_overlap_region",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.5
-                    ],
-                    "y": [
-                        0.7,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "goog_separated",
-                "bounds": {
-                    "x": [
-                        0.4,
-                        0.7
-                    ],
-                    "y": [
-                        0.0,
-                        0.45
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text",
+        "reference_line"
+    ],
     "points": 30
 }

@@ -39,10 +39,7 @@ export interface TaskInfo {
 	evaluation_method: string;
 	points: number;
 	output_format?: string;
-	expected_annotations?: {
-		types: string[];
-		[key: string]: unknown;
-	};
+	expected_annotations?: string[];
 	expected_answers?: string[];
 }
 
@@ -59,13 +56,10 @@ export interface LLMConfig {
 	timeout: number;
 }
 
-export interface ProcessingStep {
-	name: string;
-	description: string;
-	status: 'success' | 'warning' | 'error';
-	data: Record<string, unknown>;
-	images: Record<string, string>; // File paths to images
-	duration_ms?: number;
+export interface AnnotationImages {
+	original?: string;
+	annotated?: string;
+	diff?: string;
 }
 
 // Manual Evaluation Types
@@ -157,13 +151,14 @@ export interface TaskResult {
 	chart_id: string;
 	task_id: string;
 	task_type: string;
+	chart_description?: string;
 	prompt: string;
 	model_output: string;
 	evaluation: Record<string, unknown>;
 	inputs_used: string[];
 	status: 'pending' | 'running' | 'completed' | 'error';
 	error?: string;
-	processing_steps?: ProcessingStep[];
+	annotation_images?: AnnotationImages;
 	duration_seconds?: number;
 	// Manual evaluation fields
 	manual_evaluation?: {

@@ -8,43 +8,17 @@
         "3-ensemble",
         "internal-annotation"
     ],
-    "description": "Add a reference boundary around the comfortable temperature zone (15-22°C)",
+    "description": "Add a reference boundary around the comfortable temperature zone (15-22\u00b0C)",
     "prompts": [
         {
-            "text": "Draw a contour or enclosure around the region of the heatmap where temperatures fall in the comfortable range of 15-22°C (roughly the green-yellow zone). Add text labels at the boundary noting '15°C' and '22°C' thresholds. This comfortable zone appears to span from about May to October during daytime hours.",
+            "text": "Draw a contour or enclosure around the region of the heatmap where temperatures fall in the comfortable range of 15-22\u00b0C (roughly the green-yellow zone). Add text labels at the boundary noting '15\u00b0C' and '22\u00b0C' thresholds. This comfortable zone appears to span from about May to October during daytime hours.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text"
-        ],
-        "count": {
-            "enclosure": 1,
-            "text": 2
-        },
-        "text_patterns": [
-            "15.*°?C",
-            "22.*°?C"
-        ],
-        "regions": [
-            {
-                "name": "comfort_zone",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.75
-                    ],
-                    "y": [
-                        0.1,
-                        0.55
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text"
+    ],
     "points": 30
 }

@@ -11,55 +11,14 @@
     "description": "Label the maximum and minimum bars in the chart",
     "prompts": [
         {
-            "text": "In this bar chart, identify the tallest bar (category D with value ~91) and the shortest bar (category G with value ~19). Add a text label above bar D: 'Maximum: D = 91'. Add a text label above bar G: 'Minimum: G = 19'. Draw a reference line at the mean value (approximately 57) across the chart and label it 'Mean ≈ 57'.",
+            "text": "In this bar chart, identify the tallest bar (category D with value ~91) and the shortest bar (category G with value ~19). Add a text label above bar D: 'Maximum: D = 91'. Add a text label above bar G: 'Minimum: G = 19'. Draw a reference line at the mean value (approximately 57) across the chart and label it 'Mean \u2248 57'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line"
-        ],
-        "count": {
-            "text": 3,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "(?i)(max|highest).*d.*91",
-            "(?i)(min|lowest|shortest).*g.*19",
-            "(?i)(mean|average).*5[5-9]"
-        ],
-        "regions": [
-            {
-                "name": "bar_d_top",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.5
-                    ],
-                    "y": [
-                        0.0,
-                        0.2
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "bar_g_top",
-                "bounds": {
-                    "x": [
-                        0.6,
-                        0.75
-                    ],
-                    "y": [
-                        0.65,
-                        0.85
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line"
+    ],
     "points": 15
 }

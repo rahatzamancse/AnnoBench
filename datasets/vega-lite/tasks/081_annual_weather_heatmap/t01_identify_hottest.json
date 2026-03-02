@@ -11,39 +11,14 @@
     "description": "Identify the hottest period in Seattle's annual temperature heatmap",
     "prompts": [
         {
-            "text": "Annotate the hottest region of the heatmap (the darkest cells around July-August) with a text label such as 'Peak summer heat ~36°C' and an arrow pointing to the warmest cells.",
+            "text": "Annotate the hottest region of the heatmap (the darkest cells around July-August) with a text label such as 'Peak summer heat ~36\u00b0C' and an arrow pointing to the warmest cells.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(peak|hottest|warmest|summer|~?3[4-6]|jul|aug)"
-        ],
-        "regions": [
-            {
-                "name": "summer_peak",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.4,
-                        0.6
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 15
 }

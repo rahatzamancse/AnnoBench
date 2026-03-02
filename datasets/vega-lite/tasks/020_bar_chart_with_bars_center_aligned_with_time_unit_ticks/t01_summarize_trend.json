@@ -11,70 +11,14 @@
     "description": "Summarize the U-shaped seasonal precipitation trend",
     "prompts": [
         {
-            "text": "The data forms a U-shaped pattern — high in winter, low in summer, high again in fall/winter. Add a curved arrow or annotation line tracing this U-shape across the bars. Label the two peaks (March and November) and the trough (July). Add a text annotation explaining that this pattern reflects the Pacific Northwest's Mediterranean climate classification — wet winters caused by the Aleutian Low and dry summers protected by the North Pacific High.",
+            "text": "The data forms a U-shaped pattern \u2014 high in winter, low in summer, high again in fall/winter. Add a curved arrow or annotation line tracing this U-shape across the bars. Label the two peaks (March and November) and the trough (July). Add a text annotation explaining that this pattern reflects the Pacific Northwest's Mediterranean climate classification \u2014 wet winters caused by the Aleutian Low and dry summers protected by the North Pacific High.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 4,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "[Mm]ar",
-            "[Nn]ov",
-            "[Jj]ul",
-            "U-shape|[Mm]editerranean|seasonal|Pacific"
-        ],
-        "regions": [
-            {
-                "name": "march_peak",
-                "bounds": {
-                    "x": [
-                        0.15,
-                        0.3
-                    ],
-                    "y": [
-                        0.0,
-                        0.2
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "july_trough",
-                "bounds": {
-                    "x": [
-                        0.48,
-                        0.58
-                    ],
-                    "y": [
-                        0.8,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "november_peak",
-                "bounds": {
-                    "x": [
-                        0.8,
-                        0.92
-                    ],
-                    "y": [
-                        0.0,
-                        0.15
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 35
 }

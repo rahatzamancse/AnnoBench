@@ -11,79 +11,19 @@
     "description": "Add vertical line annotations with text callouts for two key events during the Yemen war",
     "prompts": [
         {
+            "text": "Add two visual annotations to the given chart: (1) A vertical dashed line at October 2018 with a callout above reading 'Oct. 2, 2018' and \u201cJournalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul.' (2) A vertical dashed line at October 2021 with a callout above reading 'Oct. 7, 2021' and 'U.N. Human Rights Council ends war crimes probe in Yemen.' Place the callouts above the chart\u2019s data area.",
+            "level": "basic"
+        },
+        {
             "text": "Add visual annotations to highlight two significant events: (1) Add a vertical dashed line at October 2018 with a text callout above showing 'Oct. 2, 2018' as the header and 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' as the description, and (2) Add a vertical dashed line at October 2021 with a text callout above showing 'Oct. 7, 2021' as the header and 'U.N. Human Rights Council ends war crimes probe in Yemen' as the description. The text callouts should be positioned above the chart data area with the date in bold. Return the annotated image.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "reference_line",
-            "text"
-        ],
-        "count": {
-            "reference_line": 2,
-            "text": 2
-        },
-        "text_patterns": [
-            "Oct\\.?\\s*2,?\\s*2018",
-            "Oct\\.?\\s*7,?\\s*2021",
-            "[Jj]ournalist",
-            "[Kk]hashoggi",
-            "[Ss]audi",
-            "[Cc]onsulate",
-            "[Ii]stanbul",
-            "U\\.?N\\.?",
-            "[Hh]uman\\s*[Rr]ights",
-            "[Cc]ouncil",
-            "[Ww]ar\\s*[Cc]rimes",
-            "[Pp]robe",
-            "[Yy]emen"
-        ],
-        "regions": [
-            {
-                "name": "oct_2018_annotation",
-                "bounds": {
-                    "x": [
-                        0.4,
-                        0.55
-                    ],
-                    "y": [
-                        0.0,
-                        0.35
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "oct_2021_annotation",
-                "bounds": {
-                    "x": [
-                        0.8,
-                        0.95
-                    ],
-                    "y": [
-                        0.0,
-                        0.35
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
-    "evaluation_method": "annotation_cv",
-    "evaluation_params": {
-        "require_all_types": true,
-        "position_tolerance": 0.2,
-        "partial_credit": true,
-        "min_contour_area": 50,
-        "weights": {
-            "presence": 0.3,
-            "accuracy": 0.3,
-            "relevance": 0.2,
-            "clarity": 0.1,
-            "preservation": 0.1
-        }
-    },
+    "expected_annotations": [
+        "reference_line",
+        "text"
+    ],
+    "evaluation_method": "manual",
     "points": 50
 }

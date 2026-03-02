@@ -13,73 +13,16 @@
     "description": "Annotate the long-term relationship between wheat prices and wages to illustrate purchasing power",
     "prompts": [
         {
-            "text": "William Playfair's genius was showing how ordinary workers' purchasing power changed over 250 years. On this chart, add comprehensive annotations: (1) Add a text label in the early period (~1565-1650) noting that wages (blue area) were far below wheat prices, meaning workers spent most income on bread, (2) Add a text label around 1700 noting the relatively stable 'golden period' where wheat prices moderated and wages slowly crept up, (3) Mark the crisis around 1800-1815 with a highlight showing wheat prices soaring to 80+ shillings while wages lagged at ~15-30 shillings — the era that inspired the Corn Laws debate, (4) Add a reference line at approximately 40 shillings (the long-term wheat price average) to show how extreme the Napoleonic-era spike was, and (5) Add an arrow showing the overall upward trend in wages from ~5 shillings in 1565 to ~30 shillings by 1821.",
+            "text": "William Playfair's genius was showing how ordinary workers' purchasing power changed over 250 years. On this chart, add comprehensive annotations: (1) Add a text label in the early period (~1565-1650) noting that wages (blue area) were far below wheat prices, meaning workers spent most income on bread, (2) Add a text label around 1700 noting the relatively stable 'golden period' where wheat prices moderated and wages slowly crept up, (3) Mark the crisis around 1800-1815 with a highlight showing wheat prices soaring to 80+ shillings while wages lagged at ~15-30 shillings \u2014 the era that inspired the Corn Laws debate, (4) Add a reference line at approximately 40 shillings (the long-term wheat price average) to show how extreme the Napoleonic-era spike was, and (5) Add an arrow showing the overall upward trend in wages from ~5 shillings in 1565 to ~30 shillings by 1821.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "highlight",
-            "reference_line",
-            "arrow"
-        ],
-        "count": {
-            "text": 3,
-            "highlight": 1,
-            "reference_line": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "[Bb]read|[Pp]urchasing|[Ee]arly|1565",
-            "[Gg]olden|[Ss]table|1700",
-            "[Cc]risis|[Cc]orn\\s*[Ll]aws|[Nn]apoleon|1800"
-        ],
-        "regions": [
-            {
-                "name": "early_period",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.25
-                    ],
-                    "y": [
-                        0.3,
-                        0.8
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "stable_period",
-                "bounds": {
-                    "x": [
-                        0.4,
-                        0.6
-                    ],
-                    "y": [
-                        0.3,
-                        0.7
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "crisis_highlight",
-                "bounds": {
-                    "x": [
-                        0.8,
-                        1.0
-                    ],
-                    "y": [
-                        0.0,
-                        0.5
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "highlight",
+        "reference_line",
+        "arrow"
+    ],
     "points": 45
 }

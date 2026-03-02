@@ -11,39 +11,14 @@
     "description": "Highlight the densest block of co-occurrences in the matrix",
     "prompts": [
         {
-            "text": "Identify the densest block of co-occurrences in this matrix — a rectangular region where nearly every cell is colored, indicating a tightly knit group of characters who all appear together. There is a prominent dense block in the lower-right corner (brown/tan cells). Draw an enclosure around it and note which group of characters it represents.",
+            "text": "Identify the densest block of co-occurrences in this matrix \u2014 a rectangular region where nearly every cell is colored, indicating a tightly knit group of characters who all appear together. There is a prominent dense block in the lower-right corner (brown/tan cells). Draw an enclosure around it and note which group of characters it represents.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text"
-        ],
-        "count": {
-            "enclosure": 1,
-            "text": 1
-        },
-        "text_patterns": [
-            "dense|clique|tight|group|Enjolras|Friends.*ABC|revolution"
-        ],
-        "regions": [
-            {
-                "name": "dense_block",
-                "bounds": {
-                    "x": [
-                        0.7,
-                        1.0
-                    ],
-                    "y": [
-                        0.75,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text"
+    ],
     "points": 30
 }

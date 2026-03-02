@@ -11,54 +11,14 @@
     "description": "Identify the Morris site anomaly where most varieties increased yield",
     "prompts": [
         {
-            "text": "The Morris site is famous in data visualization history for containing a suspected data recording error — it's the only site where most varieties show increased yields (orange comets). Annotate the chart by: (1) Drawing an enclosure around the Morris column highlighting its predominantly orange coloring, (2) Adding a text label 'Morris: Anomalous increase — suspected data error', and (3) Adding a contrasting text label near another column (e.g., Grand Rapids) that shows the expected pattern of mostly blue (decreased) yields.",
+            "text": "The Morris site is famous in data visualization history for containing a suspected data recording error \u2014 it's the only site where most varieties show increased yields (orange comets). Annotate the chart by: (1) Drawing an enclosure around the Morris column highlighting its predominantly orange coloring, (2) Adding a text label 'Morris: Anomalous increase \u2014 suspected data error', and (3) Adding a contrasting text label near another column (e.g., Grand Rapids) that shows the expected pattern of mostly blue (decreased) yields.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text"
-        ],
-        "count": {
-            "enclosure": 1,
-            "text": 2
-        },
-        "text_patterns": [
-            "(?i)(morris).*(anomal|error|increase|unusual)",
-            "(?i)(expected|typical|decrease|normal)"
-        ],
-        "regions": [
-            {
-                "name": "morris_column",
-                "bounds": {
-                    "x": [
-                        0.5,
-                        0.65
-                    ],
-                    "y": [
-                        0.1,
-                        0.85
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "normal_column",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.45
-                    ],
-                    "y": [
-                        0.1,
-                        0.85
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text"
+    ],
     "points": 30
 }

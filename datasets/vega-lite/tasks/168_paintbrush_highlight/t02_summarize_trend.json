@@ -11,54 +11,14 @@
     "description": "Add a trend line showing the negative correlation between HP and MPG",
     "prompts": [
         {
-            "text": "Add a reference line showing the approximate negative trend from upper-left to lower-right, illustrating the inverse relationship between Horsepower and Miles_per_Gallon. Add a text annotation summarizing the trend, such as 'Negative correlation: higher HP → lower MPG'. Also add a text note near the dense cluster (70-120 HP, 15-35 MPG) indicating that most cars fall in this range.",
+            "text": "Add a reference line showing the approximate negative trend from upper-left to lower-right, illustrating the inverse relationship between Horsepower and Miles_per_Gallon. Add a text annotation summarizing the trend, such as 'Negative correlation: higher HP \u2192 lower MPG'. Also add a text note near the dense cluster (70-120 HP, 15-35 MPG) indicating that most cars fall in this range.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line"
-        ],
-        "count": {
-            "text": 2,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "[Nn]egative|[Ii]nverse|[Cc]orrelation|trade.off",
-            "[Mm]ost|[Mm]ajority|[Dd]ense|[Cc]luster"
-        ],
-        "regions": [
-            {
-                "name": "trend_line_area",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.0,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.2
-            },
-            {
-                "name": "dense_cluster_note",
-                "bounds": {
-                    "x": [
-                        0.15,
-                        0.6
-                    ],
-                    "y": [
-                        0.2,
-                        0.7
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line"
+    ],
     "points": 30
 }

@@ -11,54 +11,14 @@
     "description": "Compare data density in different regions relative to the loess fit",
     "prompts": [
         {
-            "text": "Enclose the dense central region (RT 20-80, IMDB 4-8) where the loess curve tracks the data closely, and also mark the sparse lower-right area (high RT, low IMDB) where the curve struggles. Label the dense area 'High confidence fit' and the sparse area 'Low data density — uncertain fit'.",
+            "text": "Enclose the dense central region (RT 20-80, IMDB 4-8) where the loess curve tracks the data closely, and also mark the sparse lower-right area (high RT, low IMDB) where the curve struggles. Label the dense area 'High confidence fit' and the sparse area 'Low data density \u2014 uncertain fit'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text"
-        ],
-        "count": {
-            "enclosure": 2,
-            "text": 2
-        },
-        "text_patterns": [
-            "[Hh]igh confidence|[Dd]ense",
-            "[Ll]ow.*densit|[Uu]ncertain|[Ss]parse"
-        ],
-        "regions": [
-            {
-                "name": "dense_central_region",
-                "bounds": {
-                    "x": [
-                        0.15,
-                        0.75
-                    ],
-                    "y": [
-                        0.15,
-                        0.65
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "sparse_lower_right",
-                "bounds": {
-                    "x": [
-                        0.55,
-                        1.0
-                    ],
-                    "y": [
-                        0.65,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text"
+    ],
     "points": 30
 }

@@ -11,53 +11,14 @@
     "description": "Highlight the most extreme outlier points",
     "prompts": [
         {
-            "text": "Identify the most extreme outlier points — those farthest from the center of the cloud, particularly in the upper-right and lower-left corners. Circle or highlight 2-3 of the most isolated outlier points.",
+            "text": "Identify the most extreme outlier points \u2014 those farthest from the center of the cloud, particularly in the upper-right and lower-left corners. Circle or highlight 2-3 of the most isolated outlier points.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "highlight",
-            "text"
-        ],
-        "count": {
-            "highlight": 2,
-            "text": 1
-        },
-        "text_patterns": [
-            "(?i)(outlier|extreme|isolated)"
-        ],
-        "regions": [
-            {
-                "name": "upper_outliers",
-                "bounds": {
-                    "x": [
-                        0.7,
-                        1.0
-                    ],
-                    "y": [
-                        0.0,
-                        0.2
-                    ]
-                },
-                "tolerance": 0.2
-            },
-            {
-                "name": "lower_outliers",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.3
-                    ],
-                    "y": [
-                        0.8,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.2
-            }
-        ]
-    },
+    "expected_annotations": [
+        "highlight",
+        "text"
+    ],
     "points": 15
 }

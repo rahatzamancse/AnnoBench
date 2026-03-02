@@ -737,17 +737,15 @@
 								</div>
 
 								<!-- Expected Annotations -->
-								{#if task.expected_annotations}
+								{#if task.expected_annotations && task.expected_annotations.length > 0}
 									<div>
 										<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Expected Annotations</p>
 										<div class="flex flex-wrap gap-2">
-											{#if task.expected_annotations.types}
-												{#each task.expected_annotations.types as type}
-													<span class="rounded-lg bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-sm text-[var(--color-aurora-purple)]">
-														{type}
-													</span>
-												{/each}
-											{/if}
+											{#each task.expected_annotations as type}
+												<span class="rounded-lg bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-sm text-[var(--color-aurora-purple)]">
+													{type}
+												</span>
+											{/each}
 										</div>
 									</div>
 								{/if}

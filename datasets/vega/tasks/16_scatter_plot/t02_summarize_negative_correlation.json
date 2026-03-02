@@ -11,40 +11,14 @@
     "description": "Add a trend line and annotation showing the negative correlation",
     "prompts": [
         {
-            "text": "Draw an approximate downward-sloping trend line from the upper-left to lower-right of the point cloud, and add text: 'Negative correlation: higher HP → lower MPG'.",
+            "text": "Draw an approximate downward-sloping trend line from the upper-left to lower-right of the point cloud, and add text: 'Negative correlation: higher HP \u2192 lower MPG'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "reference_line",
-            "text"
-        ],
-        "count": {
-            "reference_line": 1,
-            "text": 1
-        },
-        "text_patterns": [
-            "[Nn]egative|[Cc]orrelation",
-            "HP|MPG|[Hh]orsepower"
-        ],
-        "regions": [
-            {
-                "name": "trend_line_area",
-                "bounds": {
-                    "x": [
-                        0.05,
-                        0.9
-                    ],
-                    "y": [
-                        0.05,
-                        0.85
-                    ]
-                },
-                "tolerance": 0.2
-            }
-        ]
-    },
+    "expected_annotations": [
+        "reference_line",
+        "text"
+    ],
     "points": 25
 }

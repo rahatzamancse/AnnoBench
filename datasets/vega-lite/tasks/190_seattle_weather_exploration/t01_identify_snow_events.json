@@ -11,54 +11,14 @@
     "description": "Label the rare snow events in Seattle's weather data",
     "prompts": [
         {
-            "text": "Add a text annotation with an arrow pointing to the cluster of purple snow dots (appearing in January-February at low temperatures around 0-5°C), labeling it 'Rare Seattle snow: only ~20 days in 4 years'. Add another annotation near the bar chart's snow bar reinforcing how uncommon snow is compared to rain and sun.",
+            "text": "Add a text annotation with an arrow pointing to the cluster of purple snow dots (appearing in January-February at low temperatures around 0-5\u00b0C), labeling it 'Rare Seattle snow: only ~20 days in 4 years'. Add another annotation near the bar chart's snow bar reinforcing how uncommon snow is compared to rain and sun.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 2,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "[Ss]now|[Rr]are|20.*days",
-            "[Ss]now|[Uu]ncommon|[Ff]ewest"
-        ],
-        "regions": [
-            {
-                "name": "snow_cluster",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.15
-                    ],
-                    "y": [
-                        0.45,
-                        0.7
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "snow_bar",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.15
-                    ],
-                    "y": [
-                        0.82,
-                        0.92
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 20
 }

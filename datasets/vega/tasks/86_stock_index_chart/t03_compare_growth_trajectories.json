@@ -12,58 +12,15 @@
     "description": "Compare the growth trajectories of all five tech stocks with context",
     "prompts": [
         {
-            "text": "Compare the five tech stock trajectories: (1) AAPL (green) — explosive growth starting ~2005, reaching ~470% by end; (2) AMZN (orange) — steady growth to ~200%; (3) GOOG (light blue) — entered mid-chart and grew to ~175%; (4) IBM (dark blue/gray) — flat to modest gains ~30%; (5) MSFT (pink/red) — struggled for years after dot-com bust, roughly flat. Add text annotations near each stock's endpoint naming the stock and its approximate total return. Draw a horizontal reference line at 0% (break even) and label the region above as 'gains' and below as 'losses'. Note that the reference date is Jan 2005.",
+            "text": "Compare the five tech stock trajectories: (1) AAPL (green) \u2014 explosive growth starting ~2005, reaching ~470% by end; (2) AMZN (orange) \u2014 steady growth to ~200%; (3) GOOG (light blue) \u2014 entered mid-chart and grew to ~175%; (4) IBM (dark blue/gray) \u2014 flat to modest gains ~30%; (5) MSFT (pink/red) \u2014 struggled for years after dot-com bust, roughly flat. Add text annotations near each stock's endpoint naming the stock and its approximate total return. Draw a horizontal reference line at 0% (break even) and label the region above as 'gains' and below as 'losses'. Note that the reference date is Jan 2005.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line",
-            "arrow"
-        ],
-        "count": {
-            "text": 5,
-            "reference_line": 1,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "(?i)(AAPL|~?4[0-9]{2}%)",
-            "(?i)(AMZN|~?20{2}%)",
-            "(?i)(IBM|flat|modest)",
-            "(?i)(MSFT|struggled)"
-        ],
-        "regions": [
-            {
-                "name": "stock_endpoints",
-                "bounds": {
-                    "x": [
-                        0.85,
-                        1.0
-                    ],
-                    "y": [
-                        0.0,
-                        0.85
-                    ]
-                },
-                "tolerance": 0.1
-            },
-            {
-                "name": "zero_line",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.55,
-                        0.75
-                    ]
-                },
-                "tolerance": 0.1
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line",
+        "arrow"
+    ],
     "points": 45
 }

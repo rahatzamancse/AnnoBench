@@ -61,32 +61,25 @@ def _get_task_images(
     run_dir: Path,
     task_result: TaskResult,
 ) -> Dict[str, Optional[Path]]:
-    """Extract input/output image paths from a task result's processing steps.
+    """Extract input/output image paths from a task result's annotation_images.
 
     Returns dict with 'input' and 'output' keys mapping to resolved file paths
     (or None if not found). Only looks in the run directory.
     """
     images: Dict[str, Optional[Path]] = {"input": None, "output": None}
-    processing_steps = task_result.metadata.get("processing_steps", [])
+    annotation_images = task_result.metadata.get("annotation_images", {})
 
-    for step in processing_steps:
-        step_name = step.get("name") if isinstance(step, dict) else getattr(step, "name", None)
-        if step_name != "image_loading":
-            continue
-        step_images = step.get("images", {}) if isinstance(step, dict) else getattr(step, "images", {})
+    original_path = annotation_images.get("original")
+    if original_path:
+        full = run_dir / original_path
+        if full.exists():
+            images["input"] = full
 
-        original_path = step_images.get("original")
-        if original_path:
-            full = run_dir / original_path
-            if full.exists():
-                images["input"] = full
-
-        annotated_path = step_images.get("annotated")
-        if annotated_path:
-            full = run_dir / annotated_path
-            if full.exists():
-                images["output"] = full
-        break
+    annotated_path = annotation_images.get("annotated")
+    if annotated_path:
+        full = run_dir / annotated_path
+        if full.exists():
+            images["output"] = full
 
     return images
 

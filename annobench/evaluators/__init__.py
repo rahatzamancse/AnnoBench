@@ -23,10 +23,8 @@ from .manual_evaluator import (
     get_default_manual_evaluator_config,
 )
 
-# Import annotation evaluators to trigger registration
-from .annotation.structural_evaluator import StructuralAnnotationEvaluator
+# Import annotation evaluator to trigger registration
 from .annotation.vlm_judge_evaluator import VLMJudgeAnnotationEvaluator
-from .annotation.cv_evaluator import CVAnnotationEvaluator
 
 __all__ = [
     'BaseEvaluator',
@@ -48,8 +46,5 @@ __all__ = [
     'SingleChoiceConfig',
     'ChoiceOption',
     'get_default_manual_evaluator_config',
-    'StructuralAnnotationEvaluator',
     'VLMJudgeAnnotationEvaluator',
-    'CVAnnotationEvaluator',
 ]
-

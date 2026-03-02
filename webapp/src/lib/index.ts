@@ -14,5 +14,5 @@ export {
 	type LLMConfig,
 	type TaskResult,
 	type BenchmarkSummary,
-	type ProcessingStep
+	type AnnotationImages
 } from './stores.svelte';

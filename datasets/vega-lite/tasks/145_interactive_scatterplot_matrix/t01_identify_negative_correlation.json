@@ -11,40 +11,14 @@
     "description": "Annotate the negative correlation between Horsepower and Miles per Gallon",
     "prompts": [
         {
-            "text": "In the scatterplot matrix, locate the subplot showing Horsepower vs Miles_per_Gallon (bottom-right cell). Add a trend line indicating the strong negative correlation — as horsepower increases, fuel efficiency drops. Label the trend line 'Higher HP = Lower MPG'. Also add a text note near the cluster of high-MPG, low-HP points (European and Japanese cars) labeling them as 'Efficient imports'.",
+            "text": "In the scatterplot matrix, locate the subplot showing Horsepower vs Miles_per_Gallon (bottom-right cell). Add a trend line indicating the strong negative correlation \u2014 as horsepower increases, fuel efficiency drops. Label the trend line 'Higher HP = Lower MPG'. Also add a text note near the cluster of high-MPG, low-HP points (European and Japanese cars) labeling them as 'Efficient imports'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line"
-        ],
-        "count": {
-            "text": 2,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "(?i)h(orse)?p(ower)?.*mpg|lower.*mpg",
-            "(?i)(efficient|import)"
-        ],
-        "regions": [
-            {
-                "name": "hp_vs_mpg_subplot",
-                "bounds": {
-                    "x": [
-                        0.66,
-                        1.0
-                    ],
-                    "y": [
-                        0.66,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line"
+    ],
     "points": 30
 }

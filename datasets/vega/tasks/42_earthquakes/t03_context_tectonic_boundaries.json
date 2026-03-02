@@ -12,72 +12,15 @@
     "description": "Annotate the tectonic plate boundaries visible through earthquake patterns",
     "prompts": [
         {
-            "text": "Annotate the following: (1) Circle the Alaska/Aleutian cluster at the top and label 'North American-Pacific plate boundary — Aleutian subduction zone', (2) Circle the earthquake chain along the west coast of Central and South America and label 'Nazca-South American plate convergence', (3) Point to the cluster of quakes in the Caribbean region and label 'Caribbean plate boundary', (4) Note the largest magnitude dots visible and label one 'Largest quake this week'. The earthquake sizes encode magnitude via circle area.",
+            "text": "Annotate the following: (1) Circle the Alaska/Aleutian cluster at the top and label 'North American-Pacific plate boundary \u2014 Aleutian subduction zone', (2) Circle the earthquake chain along the west coast of Central and South America and label 'Nazca-South American plate convergence', (3) Point to the cluster of quakes in the Caribbean region and label 'Caribbean plate boundary', (4) Note the largest magnitude dots visible and label one 'Largest quake this week'. The earthquake sizes encode magnitude via circle area.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "enclosure": 3,
-            "text": 4,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "[Aa]leutian|[Nn]orth\\s*[Aa]merican",
-            "[Nn]azca|[Ss]outh\\s*[Aa]merican",
-            "[Cc]aribbean",
-            "[Ll]argest|[Mm]agnitude"
-        ],
-        "regions": [
-            {
-                "name": "aleutian_zone",
-                "bounds": {
-                    "x": [
-                        0.1,
-                        0.45
-                    ],
-                    "y": [
-                        0.0,
-                        0.25
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "south_america_subduction",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.5
-                    ],
-                    "y": [
-                        0.5,
-                        0.95
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "caribbean_boundary",
-                "bounds": {
-                    "x": [
-                        0.4,
-                        0.6
-                    ],
-                    "y": [
-                        0.3,
-                        0.5
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text",
+        "arrow"
+    ],
     "points": 50
 }

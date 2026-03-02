@@ -11,40 +11,14 @@
     "description": "Annotate the negative correlation visible between Horsepower and MPG",
     "prompts": [
         {
-            "text": "Notice the massive line crossings between the Horsepower and Miles_per_Gallon axes — lines that are high on Horsepower tend to be low on Miles_per_Gallon and vice versa. This indicates a strong negative correlation. Draw an 'X' pattern or two crossing arrows between these axes and add a text annotation explaining the negative correlation: 'Higher horsepower = Lower fuel efficiency'. Also note that the Acceleration axis shows a similar inverse pattern with Horsepower.",
+            "text": "Notice the massive line crossings between the Horsepower and Miles_per_Gallon axes \u2014 lines that are high on Horsepower tend to be low on Miles_per_Gallon and vice versa. This indicates a strong negative correlation. Draw an 'X' pattern or two crossing arrows between these axes and add a text annotation explaining the negative correlation: 'Higher horsepower = Lower fuel efficiency'. Also note that the Acceleration axis shows a similar inverse pattern with Horsepower.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 2,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "negative.*correlat|inverse|higher.*horsepower.*lower.*fuel|HP.*MPG",
-            "acceleration|inverse"
-        ],
-        "regions": [
-            {
-                "name": "hp_mpg_crossing",
-                "bounds": {
-                    "x": [
-                        0.35,
-                        0.8
-                    ],
-                    "y": [
-                        0.0,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 40
 }

@@ -11,55 +11,14 @@
     "description": "Annotate the equator and prime meridian on the world map",
     "prompts": [
         {
-            "text": "On this Mercator projection, add two reference lines: (1) A horizontal line across the middle of the map marking the Equator, labeled 'Equator (0° latitude)', and (2) A vertical line near the center-left marking the Prime Meridian, labeled 'Prime Meridian (0° longitude)'. Note in a brief text annotation that the Mercator projection distorts area near the poles, making Greenland appear larger than it actually is.",
+            "text": "On this Mercator projection, add two reference lines: (1) A horizontal line across the middle of the map marking the Equator, labeled 'Equator (0\u00b0 latitude)', and (2) A vertical line near the center-left marking the Prime Meridian, labeled 'Prime Meridian (0\u00b0 longitude)'. Note in a brief text annotation that the Mercator projection distorts area near the poles, making Greenland appear larger than it actually is.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "reference_line",
-            "text"
-        ],
-        "count": {
-            "reference_line": 2,
-            "text": 3
-        },
-        "text_patterns": [
-            "[Ee]quator|0.*latitude",
-            "[Pp]rime\\s*[Mm]eridian|0.*longitude",
-            "[Mm]ercator|[Dd]istort|[Gg]reenland"
-        ],
-        "regions": [
-            {
-                "name": "equator_line",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.45,
-                        0.55
-                    ]
-                },
-                "tolerance": 0.1
-            },
-            {
-                "name": "prime_meridian_line",
-                "bounds": {
-                    "x": [
-                        0.45,
-                        0.55
-                    ],
-                    "y": [
-                        0.0,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.1
-            }
-        ]
-    },
+    "expected_annotations": [
+        "reference_line",
+        "text"
+    ],
     "points": 30
 }

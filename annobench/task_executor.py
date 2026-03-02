@@ -90,7 +90,6 @@ class TaskExecutionResult:
     task_result: TaskResult
     
     # Additional info for API/UI use
-    processing_steps: list[dict[str, Any]] | None = None
     rendered_image_path: str | None = None
 
 
@@ -485,7 +484,6 @@ class TaskExecutor:
         model_output = ""
         metadata: dict[str, Any] = {}
         rendered_image_path = None
-        processing_steps = None
         
         try:
             model_output, metadata = self.generate_response(
@@ -556,12 +554,6 @@ class TaskExecutor:
                 rendered_image_path=rendered_image_path,
             )
             
-            # Extract processing steps for annotation tasks
-            if task_type == "annotation" and "processing_steps" in evaluation:
-                processing_steps = evaluation.pop("processing_steps", None)
-                if processing_steps:
-                    metadata["processing_steps"] = processing_steps
-                    
         except Exception as e:
             self._log_error(f"Error evaluating response: {e}")
             traceback.print_exc()
@@ -595,7 +587,6 @@ class TaskExecutor:
         
         return TaskExecutionResult(
             task_result=task_result,
-            processing_steps=processing_steps,
             rendered_image_path=rendered_image_path,
         )
     

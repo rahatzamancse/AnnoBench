@@ -12,58 +12,15 @@
     "description": "Add automotive context about the fuel efficiency tradeoff and acceleration patterns",
     "prompts": [
         {
-            "text": "Add rich annotations: (1) Draw a reference line at 20 MPG horizontally and label it 'EPA fuel economy threshold — cars below this were considered gas-guzzlers during the 1970s oil crisis'. (2) Note that the largest bubbles (slowest acceleration ~20 sec) appear among low-HP economy cars, while small bubbles (quick acceleration ~8 sec) appear among high-HP cars. (3) Highlight the outlier point near 46 MPG as 'Most fuel-efficient car in the dataset'. (4) Add a text note mentioning the 1973 oil crisis drove demand toward the high-MPG cluster.",
+            "text": "Add rich annotations: (1) Draw a reference line at 20 MPG horizontally and label it 'EPA fuel economy threshold \u2014 cars below this were considered gas-guzzlers during the 1970s oil crisis'. (2) Note that the largest bubbles (slowest acceleration ~20 sec) appear among low-HP economy cars, while small bubbles (quick acceleration ~8 sec) appear among high-HP cars. (3) Highlight the outlier point near 46 MPG as 'Most fuel-efficient car in the dataset'. (4) Add a text note mentioning the 1973 oil crisis drove demand toward the high-MPG cluster.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line",
-            "arrow"
-        ],
-        "count": {
-            "text": 4,
-            "reference_line": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(EPA|gas.?guzzler|oil crisis|threshold)",
-            "(?i)(slow|fast|acceleration)",
-            "(?i)(most.*efficient|46|highest MPG)",
-            "(?i)(1973|oil crisis|demand)"
-        ],
-        "regions": [
-            {
-                "name": "mpg_threshold",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.55,
-                        0.7
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "efficient_outlier",
-                "bounds": {
-                    "x": [
-                        0.1,
-                        0.3
-                    ],
-                    "y": [
-                        0.0,
-                        0.15
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line",
+        "arrow"
+    ],
     "points": 45
 }

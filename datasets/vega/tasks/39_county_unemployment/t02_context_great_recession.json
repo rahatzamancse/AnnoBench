@@ -11,55 +11,14 @@
     "description": "Add contextual annotation about the Great Recession's geographic impact",
     "prompts": [
         {
-            "text": "Add a text annotation at the top or bottom of the map stating 'U.S. County Unemployment, 2009 — Peak of the Great Recession'. Draw arrows pointing to Michigan (heavily impacted by auto industry collapse) and California's Central Valley (housing crisis epicenter), labeling each with their context.",
+            "text": "Add a text annotation at the top or bottom of the map stating 'U.S. County Unemployment, 2009 \u2014 Peak of the Great Recession'. Draw arrows pointing to Michigan (heavily impacted by auto industry collapse) and California's Central Valley (housing crisis epicenter), labeling each with their context.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 3,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "[Gg]reat\\s*[Rr]ecession|2009",
-            "[Mm]ichigan|[Aa]uto",
-            "[Cc]alifornia|[Hh]ousing"
-        ],
-        "regions": [
-            {
-                "name": "michigan_area",
-                "bounds": {
-                    "x": [
-                        0.55,
-                        0.7
-                    ],
-                    "y": [
-                        0.1,
-                        0.35
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "california_area",
-                "bounds": {
-                    "x": [
-                        0.02,
-                        0.15
-                    ],
-                    "y": [
-                        0.2,
-                        0.55
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 35
 }

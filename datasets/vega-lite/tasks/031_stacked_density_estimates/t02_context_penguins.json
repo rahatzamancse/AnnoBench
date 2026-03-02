@@ -12,72 +12,15 @@
     "description": "Add ecological context about penguin species body mass differences",
     "prompts": [
         {
-            "text": "Add rich contextual annotations: (1) Draw a vertical reference line at 5,000g and label it noting that Gentoo penguins are the largest of the three species, with males averaging about 5.1 kg. (2) Add a text note near the Adelie/Chinstrap overlap region (around 3,500–4,000g) explaining that these two smaller species occupy similar ecological niches on the Antarctic Peninsula. (3) Highlight the heavy-tail region above 5,500g and note that these are likely large male Gentoo individuals. (4) Add a brief summary at the top: 'Gentoo penguins are significantly heavier than Adelie and Chinstrap.'",
+            "text": "Add rich contextual annotations: (1) Draw a vertical reference line at 5,000g and label it noting that Gentoo penguins are the largest of the three species, with males averaging about 5.1 kg. (2) Add a text note near the Adelie/Chinstrap overlap region (around 3,500\u20134,000g) explaining that these two smaller species occupy similar ecological niches on the Antarctic Peninsula. (3) Highlight the heavy-tail region above 5,500g and note that these are likely large male Gentoo individuals. (4) Add a brief summary at the top: 'Gentoo penguins are significantly heavier than Adelie and Chinstrap.'",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line",
-            "highlight"
-        ],
-        "count": {
-            "text": 4,
-            "reference_line": 1,
-            "highlight": 1
-        },
-        "text_patterns": [
-            "(?i)gentoo.*largest",
-            "(?i)(ecological|niche|overlap)",
-            "(?i)(male|heavy|large)",
-            "(?i)(heavier|significantly)"
-        ],
-        "regions": [
-            {
-                "name": "gentoo_reference",
-                "bounds": {
-                    "x": [
-                        0.5,
-                        0.7
-                    ],
-                    "y": [
-                        0.0,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "overlap_note",
-                "bounds": {
-                    "x": [
-                        0.15,
-                        0.45
-                    ],
-                    "y": [
-                        0.0,
-                        0.6
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "heavy_tail",
-                "bounds": {
-                    "x": [
-                        0.65,
-                        0.9
-                    ],
-                    "y": [
-                        0.0,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line",
+        "highlight"
+    ],
     "points": 45
 }

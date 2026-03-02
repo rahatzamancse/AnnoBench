@@ -9,8 +9,7 @@
 		Check,
 		Image,
 		Code,
-		MessageSquare,
-		ArrowRight
+		MessageSquare
 	} from 'lucide-svelte';
 	import type {
 		ManualQuestion,
@@ -22,7 +21,6 @@
 		RegexConfig,
 		MultipleChoiceConfig,
 		SingleChoiceConfig,
-		ProcessingStep,
 		TaskResult
 	} from '$lib/stores.svelte';
 	import ChartRenderer from './ChartRenderer.svelte';
@@ -62,22 +60,14 @@
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 	const inputImageUrl = $derived(chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : '');
 	
-	// Get the annotated/output image URL
-	function getOutputImageUrl(): string | null {
-		if (!taskResult?.processing_steps) return null;
-		const imageLoadingStep = taskResult.processing_steps.find(step => step.name === 'image_loading');
-		if (!imageLoadingStep?.images?.annotated) return null;
-		const imagePath = imageLoadingStep.images.annotated;
-		if (imagePath.startsWith('/') && chartApiBase) {
-			return `${chartApiBase}/charts/${chartId}/file/${imagePath.split('/').pop()}`;
-		}
-		if (runId) {
-			return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${imagePath}`;
-		}
-		return null;
+	function getAnnotationImageUrl(key: 'original' | 'annotated' | 'diff'): string | null {
+		const path = taskResult?.annotation_images?.[key];
+		if (!path || !runId) return null;
+		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${path}`;
 	}
-	
-	const outputImageUrl = $derived(getOutputImageUrl());
+
+	const outputImageUrl = $derived(getAnnotationImageUrl('annotated'));
+	const diffImageUrl = $derived(getAnnotationImageUrl('diff'));
 	
 	// Determine output format for code rendering
 	function getOutputFormat(): string {
@@ -333,7 +323,7 @@
 			<!-- Visualization Section -->
 			{#if taskResult}
 				<div class="visualization-section">
-					<!-- Input and Output Side by Side -->
+					<!-- Input / Output / Diff Side by Side -->
 					<div class="viz-grid">
 						<!-- Input Visualization -->
 						<div class="viz-panel">
@@ -377,14 +367,9 @@
 							</div>
 						</div>
 
-						<!-- Arrow -->
-						<div class="viz-arrow">
-							<ArrowRight class="h-6 w-6" />
-						</div>
-
 						<!-- Output Visualization -->
 						<div class="viz-panel">
-							<div class="viz-header">
+							<div class="viz-header viz-header-output">
 								<Image class="h-4 w-4" />
 								<span>Output</span>
 							</div>
@@ -413,6 +398,26 @@
 								{/if}
 							</div>
 						</div>
+
+						<!-- Diff Visualization -->
+						{#if diffImageUrl}
+							<div class="viz-panel">
+								<div class="viz-header viz-header-diff">
+									<Image class="h-4 w-4" />
+									<span>Diff</span>
+								</div>
+								<div class="viz-content">
+									<div class="viz-image-container">
+										<img
+											src={diffImageUrl}
+											alt="Diff between input and output"
+											class="viz-image"
+											use:lightbox
+										/>
+									</div>
+								</div>
+							</div>
+						{/if}
 					</div>
 
 					<!-- Prompt -->
@@ -774,16 +779,9 @@
 
 	.viz-grid {
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 		gap: 1rem;
 		align-items: stretch;
-	}
-
-	.viz-arrow {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: rgba(255, 255, 255, 0.3);
 	}
 
 	.viz-panel {
@@ -809,6 +807,16 @@
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		flex-shrink: 0;
+	}
+
+	.viz-header-output {
+		color: var(--color-aurora-purple, #a855f7);
+		background: rgba(var(--color-aurora-purple-rgb, 168, 85, 247), 0.1);
+	}
+
+	.viz-header-diff {
+		color: var(--color-aurora-cyan, #22d3ee);
+		background: rgba(var(--color-aurora-cyan-rgb, 34, 211, 238), 0.1);
 	}
 
 	.viz-content {

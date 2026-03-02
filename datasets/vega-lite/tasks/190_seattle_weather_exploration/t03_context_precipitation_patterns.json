@@ -12,57 +12,15 @@
     "description": "Annotate the relationship between temperature, precipitation, and weather types",
     "prompts": [
         {
-            "text": "Add annotations for three key insights: (1) An enclosure around the largest circles in the winter months (Nov-Feb), noting 'Heavy precipitation events concentrate in winter rainy season'; (2) A text annotation in the summer area pointing out that even when it rains in summer, precipitation amounts are small (small circles); (3) A reference line at 15°C on the y-axis labeled 'Comfortable threshold: above 15°C mostly sunny days'. This reflects Seattle's Mediterranean-like dry summer and wet winter climate pattern.",
+            "text": "Add annotations for three key insights: (1) An enclosure around the largest circles in the winter months (Nov-Feb), noting 'Heavy precipitation events concentrate in winter rainy season'; (2) A text annotation in the summer area pointing out that even when it rains in summer, precipitation amounts are small (small circles); (3) A reference line at 15\u00b0C on the y-axis labeled 'Comfortable threshold: above 15\u00b0C mostly sunny days'. This reflects Seattle's Mediterranean-like dry summer and wet winter climate pattern.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "enclosure",
-            "reference_line"
-        ],
-        "count": {
-            "text": 3,
-            "enclosure": 1,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "[Hh]eavy.*precip|[Ww]inter.*rain|[Cc]oncentrat",
-            "[Ss]ummer.*small|[Ll]ight.*rain",
-            "[Cc]omfort|15.*C|[Ss]unny"
-        ],
-        "regions": [
-            {
-                "name": "heavy_winter_precip",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.2
-                    ],
-                    "y": [
-                        0.2,
-                        0.6
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "summer_light_rain",
-                "bounds": {
-                    "x": [
-                        0.4,
-                        0.65
-                    ],
-                    "y": [
-                        0.05,
-                        0.35
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "enclosure",
+        "reference_line"
+    ],
     "points": 45
 }

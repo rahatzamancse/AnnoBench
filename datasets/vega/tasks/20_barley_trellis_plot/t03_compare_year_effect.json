@@ -11,69 +11,14 @@
     "description": "Annotate the systematic year effect across all sites",
     "prompts": [
         {
-            "text": "Across most sites (except Morris), 1931 yields (blue circles) tend to be higher than 1932 yields (orange circles) for the same varieties. This suggests a year effect — possibly better growing conditions in 1931. Add enclosures around the Waseca and Crookston panels where this pattern is clearest, with text noting '1931 > 1932 in most panels'. Also note the Morris exception with a separate annotation: 'Morris: pattern reversed (suspected data error)'.",
+            "text": "Across most sites (except Morris), 1931 yields (blue circles) tend to be higher than 1932 yields (orange circles) for the same varieties. This suggests a year effect \u2014 possibly better growing conditions in 1931. Add enclosures around the Waseca and Crookston panels where this pattern is clearest, with text noting '1931 > 1932 in most panels'. Also note the Morris exception with a separate annotation: 'Morris: pattern reversed (suspected data error)'.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "enclosure",
-            "text"
-        ],
-        "count": {
-            "enclosure": 3,
-            "text": 3
-        },
-        "text_patterns": [
-            "1931.*>.*1932|[Yy]ear effect",
-            "[Mm]orris.*reverse|[Ee]xception",
-            "[Dd]ata error|[Ss]uspect"
-        ],
-        "regions": [
-            {
-                "name": "waseca_panel",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.85
-                    ],
-                    "y": [
-                        0.0,
-                        0.15
-                    ]
-                },
-                "tolerance": 0.1
-            },
-            {
-                "name": "crookston_panel",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.85
-                    ],
-                    "y": [
-                        0.15,
-                        0.3
-                    ]
-                },
-                "tolerance": 0.1
-            },
-            {
-                "name": "morris_panel_exception",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.85
-                    ],
-                    "y": [
-                        0.29,
-                        0.45
-                    ]
-                },
-                "tolerance": 0.1
-            }
-        ]
-    },
+    "expected_annotations": [
+        "enclosure",
+        "text"
+    ],
     "points": 45
 }

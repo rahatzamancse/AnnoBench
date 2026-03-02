@@ -11,40 +11,14 @@
     "description": "Identify the most frequent log-scale bin",
     "prompts": [
         {
-            "text": "Annotate this log-scaled histogram by highlighting the tallest bar (the bin around x=1–10, with a count of 4). Add a text label above the bar stating 'Mode: 4 values' and draw an arrow pointing to the bar.",
+            "text": "Annotate this log-scaled histogram by highlighting the tallest bar (the bin around x=1\u201310, with a count of 4). Add a text label above the bar stating 'Mode: 4 values' and draw an arrow pointing to the bar.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(mode|peak|most)",
-            "4"
-        ],
-        "regions": [
-            {
-                "name": "peak_bar",
-                "bounds": {
-                    "x": [
-                        0.35,
-                        0.6
-                    ],
-                    "y": [
-                        0.0,
-                        0.3
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 15
 }

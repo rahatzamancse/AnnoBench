@@ -4,24 +4,15 @@
 		X,
 		Loader2,
 		ChevronRight,
-		ChevronDown,
-		ChevronUp,
 		Sparkles,
 		FileQuestionMark,
 		Zap,
 		ClipboardCheck,
 		User,
-		Image,
-		Layers,
-		Clock,
-		Eye,
-		EyeOff,
-		AlertTriangle,
-		CheckCircle2,
-		XCircle
+		Image
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
-	import type { TaskResult, ProcessingStep } from '$lib/stores.svelte';
+	import type { TaskResult } from '$lib/stores.svelte';
 
 	interface Props {
 		result: TaskResult;
@@ -34,90 +25,13 @@
 	let { result, runId, chartApiBase = '', onOpenManualEval, showChartId = true }: Props = $props();
 
 	let expanded = $state(false);
-	let expandedSteps = $state<Set<string>>(new Set());
-	let expandedStepImages = $state<Set<string>>(new Set());
 
-	const rowKey = $derived(`${result.chart_id}-${result.task_id}-${runId}`);
-
-	function toggleStep(stepIndex: number) {
-		const key = `${rowKey}-${stepIndex}`;
-		expandedSteps = new Set(expandedSteps.has(key) ? [...expandedSteps].filter((k) => k !== key) : [...expandedSteps, key]);
+	function getImageUrl(relativePath: string): string {
+		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${relativePath}`;
 	}
 
-	function isStepExpanded(stepIndex: number): boolean {
-		return expandedSteps.has(`${rowKey}-${stepIndex}`);
-	}
-
-	function toggleStepImage(stepIndex: number, imageKey: string) {
-		const key = `${rowKey}-${stepIndex}-${imageKey}`;
-		expandedStepImages = new Set(
-			expandedStepImages.has(key) ? [...expandedStepImages].filter((k) => k !== key) : [...expandedStepImages, key]
-		);
-	}
-
-	function isStepImageExpanded(stepIndex: number, imageKey: string): boolean {
-		return expandedStepImages.has(`${rowKey}-${stepIndex}-${imageKey}`);
-	}
-
-	function getStepStatusIcon(status: string) {
-		switch (status) {
-			case 'success':
-				return CheckCircle2;
-			case 'warning':
-				return AlertTriangle;
-			case 'error':
-				return XCircle;
-			default:
-				return CheckCircle2;
-		}
-	}
-
-	function getStepStatusColor(status: string) {
-		switch (status) {
-			case 'success':
-				return 'var(--color-aurora-green)';
-			case 'warning':
-				return 'var(--color-aurora-amber)';
-			case 'error':
-				return 'var(--color-aurora-pink)';
-			default:
-				return 'var(--color-aurora-cyan)';
-		}
-	}
-
-	function formatDuration(ms: number | undefined): string {
-		if (!ms) return '';
-		if (ms < 1) return '<1ms';
-		if (ms < 1000) return `${ms.toFixed(0)}ms`;
-		return `${(ms / 1000).toFixed(2)}s`;
-	}
-
-	function formatDataValue(value: unknown): string {
-		if (value === null || value === undefined) return 'null';
-		if (typeof value === 'object') return JSON.stringify(value, null, 2);
-		return String(value);
-	}
-
-	function isImageAnnotationTask(r: TaskResult): boolean {
-		if (r.task_type === 'annotation' && r.task_id.endsWith('_image')) return true;
-		if (r.model_output === '[IMAGE_OUTPUT]') return true;
-		if (r.processing_steps?.some((step) => step.name === 'image_loading' && step.images?.annotated)) return true;
-		return false;
-	}
-
-	function getAnnotatedImageUrl(r: TaskResult): string | null {
-		if (!r.processing_steps) return null;
-		const imageLoadingStep = r.processing_steps.find((step) => step.name === 'image_loading');
-		if (!imageLoadingStep?.images?.annotated) return null;
-		const imagePath = imageLoadingStep.images.annotated;
-		if (imagePath.startsWith('/') && chartApiBase) {
-			return `${chartApiBase}/charts/${r.chart_id}/file/${imagePath.split('/').pop()}`;
-		}
-		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${imagePath}`;
-	}
-
-	function getStepImageUrl(imagePath: string): string {
-		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${imagePath}`;
+	function hasAnnotationImages(r: TaskResult): boolean {
+		return !!(r.annotation_images && (r.annotation_images.annotated || r.annotation_images.original));
 	}
 
 	function getInputFormat(r: TaskResult): string {
@@ -301,10 +215,17 @@
 				</div>
 			{/if}
 
+		{#if result.chart_description}
 			<div>
-				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
-				<p class="text-sm text-white/60">{result.prompt}</p>
+				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Chart Description</p>
+				<p class="whitespace-pre-wrap text-sm text-white/60">{result.chart_description}</p>
 			</div>
+		{/if}
+
+		<div>
+			<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
+			<p class="text-sm text-white/60">{result.prompt}</p>
+		</div>
 
 			<div>
 				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Inputs</p>
@@ -315,157 +236,59 @@
 				</div>
 			</div>
 
-			<div>
-				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
-				{#if isImageAnnotationTask(result)}
-					{@const annotatedImageUrl = getAnnotatedImageUrl(result)}
-					{#if annotatedImageUrl}
-						<div class="mb-4">
-							<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/5 p-4">
-								<div class="flex items-center gap-2 mb-3">
-									<Image class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-									<span class="text-sm font-medium text-[var(--color-aurora-purple)]">Generated Image Output</span>
-								</div>
-								<div class="rounded-lg overflow-hidden bg-black/20 p-2">
+			<!-- Annotation images: Input / Output / Diff side by side -->
+			{#if hasAnnotationImages(result)}
+				<div>
+					<div class="flex items-center gap-2 mb-2">
+						<Image class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+						<p class="text-xs font-medium uppercase tracking-wider text-white/30">Image Comparison</p>
+					</div>
+					<div class="grid gap-3 grid-cols-3">
+						{#if result.annotation_images?.original}
+							<div class="rounded-lg border border-white/10 overflow-hidden">
+								<div class="bg-white/5 px-3 py-1.5 text-xs font-medium text-white/50 uppercase tracking-wider">Input</div>
+								<div class="p-2 bg-black/20">
 									<img
-										src={annotatedImageUrl}
-										alt="Annotated chart output"
-										class="w-full h-auto max-h-96 object-contain rounded bg-white"
+										src={getImageUrl(result.annotation_images.original)}
+										alt="Original chart"
+										class="w-full h-auto rounded bg-white object-contain"
 										use:lightbox
 									/>
 								</div>
 							</div>
-						</div>
-						{#if result.model_output && result.model_output !== '[IMAGE_OUTPUT]'}
-							<details class="group">
-								<summary class="cursor-pointer text-xs text-white/40 hover:text-white/60 flex items-center gap-1">
-									<ChevronRight class="h-3 w-3 group-open:rotate-90 transition-transform" />
-									Show raw model output
-								</summary>
-								<pre class="mt-2 max-h-48 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-							</details>
 						{/if}
-					{:else if result.model_output === '[IMAGE_OUTPUT]'}
-						<div class="rounded-lg border border-[var(--color-aurora-amber)]/30 bg-[var(--color-aurora-amber)]/5 p-4">
-							<p class="text-sm text-[var(--color-aurora-amber)]">Image was generated but could not be loaded.</p>
-						</div>
-					{:else}
-						<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-					{/if}
-				{:else}
-					<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
-				{/if}
-			</div>
-
-			{#if result.processing_steps && result.processing_steps.length > 0}
-				<div>
-					<div class="mb-2 flex items-center gap-2">
-						<Layers class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-						<p class="text-xs font-medium uppercase tracking-wider text-white/30">
-							Processing Pipeline ({result.processing_steps.length} steps)
-						</p>
-					</div>
-					<div class="space-y-2">
-						{#each result.processing_steps as step, stepIndex}
-							{@const StepIcon = getStepStatusIcon(step.status)}
-							{@const stepColor = getStepStatusColor(step.status)}
-							{@const hasImages = step.images && Object.keys(step.images).length > 0}
-							{@const hasData = step.data && Object.keys(step.data).length > 0}
-							{@const isExpanded = isStepExpanded(stepIndex)}
-							<div class="rounded-lg border border-white/10 bg-white/5 overflow-hidden">
-								<button
-									onclick={() => toggleStep(stepIndex)}
-									class="flex w-full items-center gap-3 p-3 hover:bg-white/5 transition-colors"
-								>
-									<div
-										class="flex h-6 w-6 items-center justify-center rounded-full"
-										style="background: {stepColor}20"
-									>
-										<StepIcon class="h-3.5 w-3.5" style="color: {stepColor}" />
-									</div>
-									<div class="flex-1 text-left">
-										<div class="flex items-center gap-2">
-											<span class="text-sm font-medium text-white">{step.name.replace(/_/g, ' ')}</span>
-											{#if step.duration_ms}
-												<span class="flex items-center gap-1 text-xs text-white/30">
-													<Clock class="h-3 w-3" />
-													{formatDuration(step.duration_ms)}
-												</span>
-											{/if}
-											{#if hasImages}
-												<span class="flex items-center gap-1 text-xs text-[var(--color-aurora-cyan)]">
-													<Image class="h-3 w-3" />
-													{Object.keys(step.images).length}
-												</span>
-											{/if}
-										</div>
-										<p class="text-xs text-white/40 mt-0.5">{step.description}</p>
-									</div>
-									{#if isExpanded}
-										<ChevronUp class="h-4 w-4 text-white/40" />
-									{:else}
-										<ChevronDown class="h-4 w-4 text-white/40" />
-									{/if}
-								</button>
-								{#if isExpanded}
-									<div class="border-t border-white/10 p-3 space-y-3">
-										{#if hasData}
-											<div>
-												<p class="text-xs font-medium text-white/30 mb-2">Data</p>
-												<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-													{#each Object.entries(step.data) as [key, value]}
-														<div class="rounded bg-black/20 p-2">
-															<p class="text-xs text-white/40 font-mono">{key}</p>
-															{#if typeof value === 'object' && value !== null}
-																<pre class="text-xs text-white/60 mt-1 overflow-auto max-h-32"><code>{formatDataValue(value)}</code></pre>
-															{:else}
-																<p class="text-sm text-white/80 font-mono mt-0.5">{formatDataValue(value)}</p>
-															{/if}
-														</div>
-													{/each}
-												</div>
-											</div>
-										{/if}
-										{#if hasImages}
-											<div>
-												<p class="text-xs font-medium text-white/30 mb-2">Images</p>
-												<div class="grid gap-3 md:grid-cols-2">
-													{#each Object.entries(step.images) as [imageKey, imageData]}
-														{@const isImageExpanded = isStepImageExpanded(stepIndex, imageKey)}
-														{#if imageData}
-															<div class="rounded-lg border border-white/10 overflow-hidden">
-																<button
-																	onclick={() => toggleStepImage(stepIndex, imageKey)}
-																	class="flex w-full items-center justify-between p-2 bg-white/5 hover:bg-white/10 transition-colors"
-																>
-																	<span class="text-xs font-medium text-white/60">{imageKey.replace(/_/g, ' ')}</span>
-																	{#if isImageExpanded}
-																		<EyeOff class="h-3.5 w-3.5 text-white/40" />
-																	{:else}
-																		<Eye class="h-3.5 w-3.5 text-white/40" />
-																	{/if}
-																</button>
-																{#if isImageExpanded}
-																	<div class="p-2 bg-black/30">
-																		<img
-																			src={getStepImageUrl(imageData)}
-																			alt={imageKey}
-																			class="w-full h-auto rounded"
-																			use:lightbox
-																		/>
-																	</div>
-																{/if}
-															</div>
-														{/if}
-													{/each}
-												</div>
-											</div>
-										{/if}
-									</div>
-								{/if}
+						{#if result.annotation_images?.annotated}
+							<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 overflow-hidden">
+								<div class="bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-purple)] uppercase tracking-wider">Output</div>
+								<div class="p-2 bg-black/20">
+									<img
+										src={getImageUrl(result.annotation_images.annotated)}
+										alt="Annotated chart"
+										class="w-full h-auto rounded bg-white object-contain"
+										use:lightbox
+									/>
+								</div>
 							</div>
-						{/each}
+						{/if}
+						{#if result.annotation_images?.diff}
+							<div class="rounded-lg border border-[var(--color-aurora-cyan)]/30 overflow-hidden">
+								<div class="bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] uppercase tracking-wider">Diff</div>
+								<div class="p-2 bg-black/20">
+									<img
+										src={getImageUrl(result.annotation_images.diff)}
+										alt="Diff between original and annotated"
+										class="w-full h-auto rounded bg-white object-contain"
+										use:lightbox
+									/>
+								</div>
+							</div>
+						{/if}
 					</div>
+				</div>
+			{:else}
+				<div>
+					<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+					<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
 				</div>
 			{/if}
 

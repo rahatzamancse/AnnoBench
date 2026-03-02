@@ -12,57 +12,15 @@
     "description": "Add contextual annotations explaining the pyramid illusion",
     "prompts": [
         {
-            "text": "Add annotations to explain the design: (1) Add a text label on the sky portion reading 'Sky: 75% — the dominant blue background', (2) Draw an enclosure around the two pyramid segments (shady and sunny sides) and add a text label 'Pyramid: 25% combined — shady (10%) + sunny (15%)', (3) Add an arrow pointing to the boundary between the two pyramid sides, labeled 'Light/shadow divide' to highlight the lighting effect.",
+            "text": "Add annotations to explain the design: (1) Add a text label on the sky portion reading 'Sky: 75% \u2014 the dominant blue background', (2) Draw an enclosure around the two pyramid segments (shady and sunny sides) and add a text label 'Pyramid: 25% combined \u2014 shady (10%) + sunny (15%)', (3) Add an arrow pointing to the boundary between the two pyramid sides, labeled 'Light/shadow divide' to highlight the lighting effect.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "enclosure",
-            "arrow"
-        ],
-        "count": {
-            "text": 3,
-            "enclosure": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(sky|75%|blue|background)",
-            "(?i)(pyramid|25%|combined|shad)",
-            "(?i)(light|shadow|divide|boundary)"
-        ],
-        "regions": [
-            {
-                "name": "sky_portion",
-                "bounds": {
-                    "x": [
-                        0.1,
-                        0.8
-                    ],
-                    "y": [
-                        0.05,
-                        0.5
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "pyramid_portion",
-                "bounds": {
-                    "x": [
-                        0.1,
-                        0.65
-                    ],
-                    "y": [
-                        0.55,
-                        0.95
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "enclosure",
+        "arrow"
+    ],
     "points": 30
 }

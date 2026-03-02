@@ -12,56 +12,15 @@
     "description": "Add a reference line at the horizon fold threshold and explain the encoding",
     "prompts": [
         {
-            "text": "Add a horizontal reference line at y=50 to indicate the fold threshold. Also add a text annotation explaining the encoding: 'Values above 50 are folded and shown as darker overlay'. Mark the lowest valley (around x=20, y≈15) with a text label and arrow.",
+            "text": "Add a horizontal reference line at y=50 to indicate the fold threshold. Also add a text annotation explaining the encoding: 'Values above 50 are folded and shown as darker overlay'. Mark the lowest valley (around x=20, y\u224815) with a text label and arrow.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line",
-            "arrow"
-        ],
-        "count": {
-            "text": 2,
-            "reference_line": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(fold|threshold|50|overlay|darker)",
-            "(?i)(low|min|valley|~?1[5-7])"
-        ],
-        "regions": [
-            {
-                "name": "threshold_line",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        1.0
-                    ],
-                    "y": [
-                        0.0,
-                        0.5
-                    ]
-                },
-                "tolerance": 0.2
-            },
-            {
-                "name": "lowest_valley",
-                "bounds": {
-                    "x": [
-                        0.9,
-                        1.0
-                    ],
-                    "y": [
-                        0.4,
-                        0.9
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line",
+        "arrow"
+    ],
     "points": 30
 }

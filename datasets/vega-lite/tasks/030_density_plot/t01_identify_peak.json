@@ -11,40 +11,14 @@
     "description": "Identify the peak density in the IMDB rating distribution",
     "prompts": [
         {
-            "text": "Annotate the peak of the curve (around rating 6.5–7.0, where density reaches roughly 0.3) with a text label 'Peak density at ~6.8' and an arrow pointing to the apex of the curve.",
+            "text": "Annotate the peak of the curve (around rating 6.5\u20137.0, where density reaches roughly 0.3) with a text label 'Peak density at ~6.8' and an arrow pointing to the apex of the curve.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(peak|mode|maximum)",
-            "(?i)(6\\.[5-9]|7\\.0|0\\.3)"
-        ],
-        "regions": [
-            {
-                "name": "peak_area",
-                "bounds": {
-                    "x": [
-                        0.55,
-                        0.8
-                    ],
-                    "y": [
-                        0.0,
-                        0.35
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 15
 }

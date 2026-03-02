@@ -11,39 +11,14 @@
     "description": "Identify the point where GOOG diverges from other stocks",
     "prompts": [
         {
-            "text": "Google went public in August 2004 and quickly outpaced all other tech stocks. Annotate the chart by: (1) Adding an arrow pointing to the 2004 data point where GOOG first appears and begins its sharp ascent, and (2) Adding a text label noting 'GOOG IPO era — rapid divergence from peers' near this inflection point.",
+            "text": "Google went public in August 2004 and quickly outpaced all other tech stocks. Annotate the chart by: (1) Adding an arrow pointing to the 2004 data point where GOOG first appears and begins its sharp ascent, and (2) Adding a text label noting 'GOOG IPO era \u2014 rapid divergence from peers' near this inflection point.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 1,
-            "arrow": 1
-        },
-        "text_patterns": [
-            "(?i)(goog|google).*(ipo|diverg|separate|ascen)"
-        ],
-        "regions": [
-            {
-                "name": "goog_divergence_point",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.5
-                    ],
-                    "y": [
-                        0.4,
-                        0.7
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 15
 }

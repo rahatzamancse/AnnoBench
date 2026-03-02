@@ -11,54 +11,14 @@
     "description": "Shade the high-efficiency zone and label the low-efficiency zone with annotations",
     "prompts": [
         {
-            "text": "Add the following annotations: (1) Shade a light green region in the top-left quadrant (low Horsepower, high MPG) to represent 'High Efficiency' cars — roughly Horsepower below 100 and MPG above 30. (2) Shade a light red region in the bottom-right quadrant (high Horsepower, low MPG) to represent 'Low Efficiency' cars — roughly Horsepower above 150 and MPG below 20. (3) Add text labels 'High Efficiency' and 'Low Efficiency' in their respective shaded zones.",
+            "text": "Add the following annotations: (1) Shade a light green region in the top-left quadrant (low Horsepower, high MPG) to represent 'High Efficiency' cars \u2014 roughly Horsepower below 100 and MPG above 30. (2) Shade a light red region in the bottom-right quadrant (high Horsepower, low MPG) to represent 'Low Efficiency' cars \u2014 roughly Horsepower above 150 and MPG below 20. (3) Add text labels 'High Efficiency' and 'Low Efficiency' in their respective shaded zones.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "highlight",
-            "text"
-        ],
-        "count": {
-            "highlight": 2,
-            "text": 2
-        },
-        "text_patterns": [
-            "[Hh]igh\\s*[Ee]fficiency",
-            "[Ll]ow\\s*[Ee]fficiency"
-        ],
-        "regions": [
-            {
-                "name": "high_efficiency_zone",
-                "bounds": {
-                    "x": [
-                        0.05,
-                        0.45
-                    ],
-                    "y": [
-                        0.0,
-                        0.45
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "low_efficiency_zone",
-                "bounds": {
-                    "x": [
-                        0.55,
-                        1.0
-                    ],
-                    "y": [
-                        0.55,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "highlight",
+        "text"
+    ],
     "points": 45
 }

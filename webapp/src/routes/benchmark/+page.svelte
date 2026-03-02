@@ -40,7 +40,6 @@
 		selectDataset,
 		estimateBenchmarkCost,
 		type TaskResult,
-		type ProcessingStep,
 		type TaskInfo,
 		type RunSummary,
 		type ManualEvaluationResponse,

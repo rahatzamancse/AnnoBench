@@ -11,54 +11,14 @@
     "description": "Label the hottest and coldest days in Seattle's weather record",
     "prompts": [
         {
-            "text": "Identify and label the highest temperature maximum (peak of the orange line, around 35°C in summer) and the lowest temperature minimum (trough of the red line, around -7°C in winter). Add text annotations with arrows pointing to each extreme, noting these represent Seattle's temperature extremes during this period.",
+            "text": "Identify and label the highest temperature maximum (peak of the orange line, around 35\u00b0C in summer) and the lowest temperature minimum (trough of the red line, around -7\u00b0C in winter). Add text annotations with arrows pointing to each extreme, noting these represent Seattle's temperature extremes during this period.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "arrow"
-        ],
-        "count": {
-            "text": 2,
-            "arrow": 2
-        },
-        "text_patterns": [
-            "[Hh]ottest|[Hh]ighest|[Mm]ax.*35|[Pp]eak",
-            "[Cc]oldest|[Ll]owest|[Mm]in.*-7|[Ff]reezing"
-        ],
-        "regions": [
-            {
-                "name": "highest_temp",
-                "bounds": {
-                    "x": [
-                        0.3,
-                        0.8
-                    ],
-                    "y": [
-                        0.0,
-                        0.15
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "lowest_temp",
-                "bounds": {
-                    "x": [
-                        0.1,
-                        0.6
-                    ],
-                    "y": [
-                        0.85,
-                        1.0
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "arrow"
+    ],
     "points": 20
 }

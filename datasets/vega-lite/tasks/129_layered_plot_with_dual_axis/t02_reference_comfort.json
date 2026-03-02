@@ -11,55 +11,14 @@
     "description": "Add comfort zone reference and label the temperature range band",
     "prompts": [
         {
-            "text": "Seattle's temperate marine climate rarely sees extremes compared to continental cities. On this chart, add: (1) A horizontal reference line on the temperature axis at 15°C labeled 'Comfort Threshold' to show which months have comfortable average temperatures, (2) A text label on the green temperature band in July noting the temperature range spans roughly 13-26°C, and (3) A text label on the precipitation line near its minimum in July-August showing the approximate value (~0.5 inches), explaining why Seattle summers feel surprisingly pleasant despite the city's rainy reputation.",
+            "text": "Seattle's temperate marine climate rarely sees extremes compared to continental cities. On this chart, add: (1) A horizontal reference line on the temperature axis at 15\u00b0C labeled 'Comfort Threshold' to show which months have comfortable average temperatures, (2) A text label on the green temperature band in July noting the temperature range spans roughly 13-26\u00b0C, and (3) A text label on the precipitation line near its minimum in July-August showing the approximate value (~0.5 inches), explaining why Seattle summers feel surprisingly pleasant despite the city's rainy reputation.",
             "level": "detailed"
         }
     ],
     "output_format": "raster",
-    "expected_annotations": {
-        "types": [
-            "text",
-            "reference_line"
-        ],
-        "count": {
-            "text": 3,
-            "reference_line": 1
-        },
-        "text_patterns": [
-            "[Cc]omfort|15°?C?|[Tt]hreshold",
-            "[Rr]ange|13|26|[Tt]emp",
-            "0\\.5|[Mm]in|[Dd]ry|[Pp]leasant"
-        ],
-        "regions": [
-            {
-                "name": "comfort_line",
-                "bounds": {
-                    "x": [
-                        0.0,
-                        0.5
-                    ],
-                    "y": [
-                        0.4,
-                        0.6
-                    ]
-                },
-                "tolerance": 0.15
-            },
-            {
-                "name": "july_temp_range",
-                "bounds": {
-                    "x": [
-                        0.45,
-                        0.65
-                    ],
-                    "y": [
-                        0.0,
-                        0.35
-                    ]
-                },
-                "tolerance": 0.15
-            }
-        ]
-    },
+    "expected_annotations": [
+        "text",
+        "reference_line"
+    ],
     "points": 30
 }
