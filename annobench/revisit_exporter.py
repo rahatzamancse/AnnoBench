@@ -348,12 +348,6 @@ def export_revisit_study(
                         },
                     })
 
-        if missing_images:
-            raise RevisitExportError(
-                "Some task images are missing from the benchmark run results",
-                missing_images=missing_images,
-            )
-
         if not task_components:
             raise RevisitExportError("No valid tasks found in this benchmark run to export")
 

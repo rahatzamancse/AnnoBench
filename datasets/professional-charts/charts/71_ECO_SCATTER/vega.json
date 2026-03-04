@@ -1,0 +1,166 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Kahramanmaras scatter plot — share of buildings probably damaged compared with expected vs price per square metre",
+  "width": 700,
+  "height": 420,
+  "padding": { "top": 50, "right": 100, "bottom": 60, "left": 50 },
+  "background": "white",
+
+  "data": [
+    {
+      "name": "points",
+      "values": [
+        { "price": 3.2, "damage": -3 },
+        { "price": 3.5, "damage": -2 },
+        { "price": 3.5, "damage": -4 },
+        { "price": 3.8, "damage": -2.5 },
+        { "price": 4.0, "damage": -3 },
+        { "price": 4.0, "damage": -1.5 },
+        { "price": 4.2, "damage": -3.5 },
+        { "price": 4.5, "damage": 8 },
+        { "price": 4.5, "damage": -3 },
+        { "price": 4.8, "damage": 5 },
+        { "price": 5.0, "damage": -2 },
+        { "price": 5.2, "damage": 30 },
+        { "price": 5.0, "damage": 20 },
+        { "price": 5.5, "damage": 4 },
+        { "price": 5.5, "damage": 3 },
+        { "price": 5.5, "damage": -2 },
+        { "price": 6.0, "damage": 2 },
+        { "price": 6.5, "damage": -1 },
+        { "price": 7.0, "damage": 16 },
+        { "price": 7.0, "damage": -1 },
+        { "price": 7.2, "damage": 0 },
+        { "price": 7.5, "damage": 1 },
+        { "price": 7.5, "damage": -1 },
+        { "price": 7.5, "damage": 0 },
+        { "price": 8.0, "damage": -1 },
+        { "price": 8.0, "damage": 5 },
+        { "price": 8.2, "damage": 5 },
+        { "price": 8.5, "damage": -8 },
+        { "price": 8.5, "damage": 3 },
+        { "price": 8.5, "damage": 5 },
+        { "price": 9.0, "damage": -3 },
+        { "price": 9.0, "damage": 3 },
+        { "price": 9.0, "damage": -2 },
+        { "price": 9.5, "damage": -3 },
+        { "price": 9.5, "damage": -2 },
+        { "price": 10.0, "damage": -3 },
+        { "price": 10.0, "damage": 3 },
+        { "price": 10.5, "damage": -3 },
+        { "price": 11.0, "damage": -3 },
+        { "price": 11.5, "damage": -3.5 },
+        { "price": 12.0, "damage": -5 },
+        { "price": 12.0, "damage": -6 }
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [2, 13],
+      "range": "width",
+      "nice": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [-12, 32],
+      "range": "height",
+      "nice": false
+    }
+  ],
+
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "values": [4, 6, 8, 10, 12],
+      "title": "Price per square metre, lira, \u2018000",
+      "titleFontSize": 13,
+      "titleFontWeight": "bold",
+      "titleColor": "#333",
+      "titlePadding": 12,
+      "labelColor": "#888",
+      "labelFontSize": 12,
+      "tickColor": "#ddd",
+      "domainColor": "#ddd",
+      "grid": false,
+      "tickSize": 3,
+      "labelPadding": 6
+    },
+    {
+      "orient": "right",
+      "scale": "y",
+      "values": [-10, 0, 10, 20, 30],
+      "title": null,
+      "labelColor": "#888",
+      "labelFontSize": 12,
+      "tickSize": 0,
+      "domainOpacity": 0,
+      "grid": true,
+      "gridColor": "#e8e8e8",
+      "gridWidth": 0.8,
+      "labelPadding": 6
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "rule",
+      "encode": {
+        "enter": {
+          "x": { "value": 0 },
+          "x2": { "signal": "width" },
+          "y": { "scale": "y", "value": 0 },
+          "stroke": { "value": "#bbb" },
+          "strokeWidth": { "value": 1.2 }
+        }
+      }
+    },
+    {
+      "type": "symbol",
+      "from": { "data": "points" },
+      "encode": {
+        "enter": {
+          "x": { "scale": "x", "field": "price" },
+          "y": { "scale": "y", "field": "damage" },
+          "size": { "value": 70 },
+          "fill": { "value": "#e3645a" },
+          "fillOpacity": { "value": 0.55 },
+          "stroke": { "value": null }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "text": { "value": "Kahramanmaras, share of buildings probably damaged compared with expected*, %" },
+          "x": { "value": 0 },
+          "y": { "value": -30 },
+          "align": { "value": "left" },
+          "baseline": { "value": "top" },
+          "fontSize": { "value": 15 },
+          "fontWeight": { "value": "bold" },
+          "fill": { "value": "#222" }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "encode": {
+        "enter": {
+          "text": { "value": "*Based on average building footprint" },
+          "x": { "value": 0 },
+          "y": { "signal": "height + 45" },
+          "align": { "value": "left" },
+          "fontSize": { "value": 11 },
+          "fill": { "value": "#999" }
+        }
+      }
+    }
+  ]
+}
