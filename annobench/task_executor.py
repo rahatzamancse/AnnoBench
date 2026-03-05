@@ -364,18 +364,11 @@ class TaskExecutor:
         model_output = response["response"]
         metadata = response["metadata"]
         
-        # Track which inputs were used
         inputs_used = []
         if image_path:
             inputs_used.append("image")
         inputs_used.extend([t["type"] for t in text_inputs])
-        
-        metadata["chart_inputs_used"] = {
-            "image_path": image_path,
-            "text_input_types": [t["type"] for t in text_inputs],
-            "inputs_used": inputs_used,
-        }
-        metadata["task_type"] = task_type
+        metadata["inputs_used"] = inputs_used
         
         return model_output, metadata
     
@@ -564,19 +557,25 @@ class TaskExecutor:
                 "error": str(e),
             }
         
-        # Calculate duration
         task_duration = time.time() - task_start_time
         
-        # Include detailed task info if configured
-        if self.config.save_detailed:
-            metadata["task_full"] = task_config
+        full_prompt = metadata.pop("full_prompt", "")
         
-        # Build TaskResult
+        tags = task_config.get("tags", [])
+        if tags:
+            metadata["tags"] = tags
+        eval_params = task_config.get("evaluation_params", {})
+        if eval_params:
+            metadata["manual_evaluation_params"] = eval_params
+        points = task_config.get("points")
+        if points is not None:
+            metadata["points"] = points
+        
         task_result = TaskResult(
             task_id=task_id,
             task_type=task_type,
-            chart_id=chart_id,
             prompt=prompt,
+            full_prompt=full_prompt,
             model_output=model_output,
             expected_answers=task_config.get("expected_answers") if task_type != "annotation" else None,
             expected_annotations=task_config.get("expected_annotations") if task_type == "annotation" else None,
@@ -601,10 +600,10 @@ class TaskExecutor:
         task_duration = time.time() - start_time
         task_type = task_config.get("task_type", "qa")
         
-        # Build metadata, including task_full if save_detailed is enabled
         metadata: dict[str, Any] = {"error": error}
-        if self.config.save_detailed:
-            metadata["task_full"] = task_config
+        tags = task_config.get("tags", [])
+        if tags:
+            metadata["tags"] = tags
         
         prompts_list = task_config.get("prompts", [])
         prompt = select_prompt_text(prompts_list, self.config.prompt_level)
@@ -612,8 +611,8 @@ class TaskExecutor:
         task_result = TaskResult(
             task_id=task_config.get("task_id", ""),
             task_type=task_type,
-            chart_id=chart_id,
             prompt=prompt,
+            full_prompt="",
             model_output="",
             expected_answers=task_config.get("expected_answers") if task_type != "annotation" else None,
             expected_annotations=task_config.get("expected_annotations") if task_type == "annotation" else None,
@@ -726,20 +725,21 @@ class TaskExecutor:
         """Create a result when output format doesn't match expected format."""
         task_duration = time.time() - start_time
         task_type = task_config.get("task_type", "qa")
-        
-        # Build metadata
-        if self.config.save_detailed:
-            metadata["task_full"] = task_config
+
+        full_prompt = metadata.pop("full_prompt", "")
         metadata["format_error"] = format_error
-        
+        tags = task_config.get("tags", [])
+        if tags:
+            metadata["tags"] = tags
+
         prompts_list = task_config.get("prompts", [])
         prompt = select_prompt_text(prompts_list, self.config.prompt_level)
-        
+
         task_result = TaskResult(
             task_id=task_config.get("task_id", ""),
             task_type=task_type,
-            chart_id=chart_id,
             prompt=prompt,
+            full_prompt=full_prompt,
             model_output=model_output,
             expected_answers=task_config.get("expected_answers") if task_type != "annotation" else None,
             expected_annotations=task_config.get("expected_annotations") if task_type == "annotation" else None,
@@ -752,5 +752,5 @@ class TaskExecutor:
             duration_seconds=task_duration,
             metadata=metadata,
         )
-        
+
         return TaskExecutionResult(task_result=task_result)

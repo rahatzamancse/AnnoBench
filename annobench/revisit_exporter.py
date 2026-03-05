@@ -292,8 +292,8 @@ def export_revisit_study(
             add_template_file(src, f"{assets_prefix}/{src.name}")
 
         for chart_result in run.chart_results:
+            chart_id = chart_result.chart_id
             for task_result in chart_result.task_results:
-                chart_id = task_result.chart_id
                 task_id = task_result.task_id
                 task_type = task_result.task_type
                 component_key = f"{chart_id}_{task_id}"

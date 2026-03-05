@@ -148,9 +148,6 @@ class AnnoBench:
         
         print(f"\nFound {len(charts)} charts to test")
         
-        # Track charts selected
-        charts_selected = [c.chart_id for c in charts]
-        
         # Run benchmark and collect results
         chart_results: list[ChartResult] = []
         total_score = 0.0
@@ -200,7 +197,7 @@ class AnnoBench:
                     total_correct += 1
                 
                 # Show inputs used for this task
-                inputs_used = task_result.metadata.get("chart_inputs_used", {}).get("inputs_used", [])
+                inputs_used = task_result.metadata.get("inputs_used", [])
                 inputs_str = ", ".join(inputs_used) if inputs_used else "none"
                 print(f"    Result: {'✓' if correct else '✗'} | Score: {score:.1f}/{max_score} | Time: {task_result.duration_seconds:.1f}s | Inputs: {inputs_str}")
                 
@@ -213,12 +210,12 @@ class AnnoBench:
                     output_preview = task_result.model_output[:100] if task_result.model_output else ""
                     print(f"    Output: {output_preview}...")
             
-            # Create ChartResult
             chart_results.append(ChartResult(
                 chart_id=chart_id,
                 chart_type=chart.chart_type,
                 task_results=task_results,
-                chart_metadata=chart.to_dict(),
+                description=chart.description,
+                chart_descriptions=chart.chart_descriptions,
             ))
         
         # Record end time
@@ -230,12 +227,9 @@ class AnnoBench:
             "chart_types": chart_types,
         }
         
-        # Create BenchmarkRun using ResultManager
         benchmark_run = self.result_manager.create_run(
             model_info=runner.get_model_info(),
             benchmark_config=benchmark_config_result,
-            charts_selected=charts_selected,
-            tasks_selected=None,  # None means all tasks
             chart_results=chart_results,
             start_time=start_time,
             end_time=end_time,

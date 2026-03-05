@@ -32,7 +32,11 @@
 			customInputPer1M = mp.input_per_1m;
 			customOutputPer1M = mp.output_per_1m;
 		}
-		const imgPrice = getImageGenPricing(llmConfig.image_generation_model);
+		const imgPrice = getImageGenPricing(
+			llmConfig.image_generation_model,
+			llmConfig.image_generation_quality ?? 'high',
+			estimate.image_output_size_counts ?? '1024x1024'
+		);
 		if (imgPrice != null) {
 			customImageGenPrice = imgPrice;
 		}
@@ -281,7 +285,7 @@
 		<p class="mb-4 text-[10px] leading-relaxed text-white/25">
 			This is a rough estimate. Actual prompt tokens depend on the tokenizer; output tokens depend
 			on model response length (capped at max_tokens = {llmConfig.max_tokens}). Image generation
-			costs use medium/standard quality at 1024x1024.
+			costs are estimated from selected image model quality and predicted output sizes.
 		</p>
 
 		<!-- Footer -->

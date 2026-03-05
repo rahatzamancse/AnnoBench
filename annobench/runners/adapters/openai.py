@@ -5,7 +5,6 @@ Supports text, vision, and image generation via built-in tools.
 """
 
 import base64
-import time
 import os
 import tempfile
 from pathlib import Path
@@ -58,6 +57,7 @@ class OpenAIRunner(BaseRunner):
             self.supports_image_generation = config.get("supports_image_generation", True)
         
         self.image_generation_model = config.get("image_generation_model", "gpt-image-1.5")
+        self.image_generation_quality = config.get("image_generation_quality", "high")
         self.timeout = config.get("timeout", 300)
         
     def is_available(self) -> bool:
@@ -73,12 +73,10 @@ class OpenAIRunner(BaseRunner):
                  system_prompt: Optional[str] = None,
                  output_format: Optional[str] = None,
                  chart_description: Optional[str] = None) -> Dict[str, Any]:
-        start_time = time.time()
-        
         augmented_prompt = self.format_prompt_with_instructions(prompt, text_inputs, output_format, chart_description)
         
         if self.supports_image_generation and output_format == "raster":
-            return self._generate_image(augmented_prompt, image_path, start_time)
+            return self._generate_image(augmented_prompt, image_path)
         
         input_content = self._build_input(augmented_prompt, image_path)
         
@@ -96,22 +94,15 @@ class OpenAIRunner(BaseRunner):
         try:
             response = self.client.responses.create(**kwargs, timeout=self.timeout)
             
-            end_time = time.time()
-            
             response_text = response.output_text if hasattr(response, 'output_text') else ""
             
             usage = response.usage
             metadata = {
-                "model": self.model_name,
-                "time_taken": end_time - start_time,
+                "full_prompt": augmented_prompt,
                 "input_tokens": usage.input_tokens if usage else 0,
                 "output_tokens": usage.output_tokens if usage else 0,
                 "total_tokens": usage.total_tokens if usage else 0,
-                "prompt_tokens": usage.input_tokens if usage else 0,
-                "completion_tokens": usage.output_tokens if usage else 0,
                 "status": response.status,
-                "had_image": image_path is not None and self.supports_vision,
-                "text_inputs_provided": len(text_inputs) if text_inputs else 0
             }
             
             return {
@@ -121,17 +112,13 @@ class OpenAIRunner(BaseRunner):
             }
         
         except Exception as e:
-            end_time = time.time()
             print(f"Error calling OpenAI Responses API: {e}")
             return {
                 "response": f"Error: {str(e)}",
                 "raw_response": None,
                 "metadata": {
-                    "model": self.model_name,
-                    "time_taken": end_time - start_time,
+                    "full_prompt": augmented_prompt,
                     "error": str(e),
-                    "had_image": image_path is not None and self.supports_vision,
-                    "text_inputs_provided": len(text_inputs) if text_inputs else 0
                 }
             }
     
@@ -182,7 +169,6 @@ class OpenAIRunner(BaseRunner):
         self, 
         prompt: str, 
         source_image_path: Optional[str],
-        start_time: float
     ) -> Dict[str, Any]:
         """Generate or edit an image using the Responses API image_generation tool."""
         resized_path: Optional[str] = None
@@ -227,12 +213,11 @@ class OpenAIRunner(BaseRunner):
                     "type": "image_generation",
                     "model": self.image_generation_model,
                     "size": output_size,
+                    "quality": self.image_generation_quality,
                 }],
                 store=False,
                 timeout=self.timeout,
             )
-            
-            end_time = time.time()
             
             image_results = [
                 output.result
@@ -251,13 +236,12 @@ class OpenAIRunner(BaseRunner):
             
             usage = response.usage
             metadata = {
-                "model": self.model_name,
+                "full_prompt": prompt,
                 "image_generation_model": self.image_generation_model,
-                "time_taken": end_time - start_time,
+                "image_generation_quality": self.image_generation_quality,
                 "input_tokens": usage.input_tokens if usage else 0,
                 "output_tokens": usage.output_tokens if usage else 0,
                 "total_tokens": usage.total_tokens if usage else 0,
-                "had_image": source_image_path is not None,
                 "image_generation_used": True,
                 "output_image_path": output_path,
                 "output_size": output_size,
@@ -270,17 +254,14 @@ class OpenAIRunner(BaseRunner):
             }
                 
         except Exception as e:
-            end_time = time.time()
             print(f"Error generating image with OpenAI: {e}")
             
             return {
                 "response": f"Error generating image: {str(e)}",
                 "raw_response": None,
                 "metadata": {
-                    "model": self.model_name,
-                    "time_taken": end_time - start_time,
+                    "full_prompt": prompt,
                     "error": str(e),
-                    "had_image": source_image_path is not None,
                     "image_generation_attempted": True,
                     "image_generation_failed": True
                 }

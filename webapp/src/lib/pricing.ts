@@ -36,13 +36,33 @@ export const OPENAI_PRICING: Record<string, ModelPricing> = {
 };
 
 /**
- * Per-image pricing for OpenAI's image generation (1024x1024, medium quality).
- * Used when the image_generation tool is invoked via the Responses API.
+ * Per-image pricing for OpenAI image generation.
+ * Prices vary by model, quality, and output size.
  */
-export const OPENAI_IMAGE_GEN_PRICING: Record<string, number> = {
-	'gpt-image-1.5': 0.04, // medium quality 1024x1024
-	'gpt-image-1': 0.042, // medium quality 1024x1024
-	'gpt-image-1-mini': 0.012 // medium quality 1024x1024
+export const OPENAI_IMAGE_GEN_PRICING: Record<
+	string,
+	Record<'low' | 'medium' | 'high', Record<'1024x1024' | '1024x1536' | '1536x1024', number>>
+> = {
+	'gpt-image-1.5': {
+		low: { '1024x1024': 0.009, '1024x1536': 0.013, '1536x1024': 0.013 },
+		medium: { '1024x1024': 0.034, '1024x1536': 0.05, '1536x1024': 0.05 },
+		high: { '1024x1024': 0.133, '1024x1536': 0.2, '1536x1024': 0.2 }
+	},
+	'gpt-image-latest': {
+		low: { '1024x1024': 0.009, '1024x1536': 0.013, '1536x1024': 0.013 },
+		medium: { '1024x1024': 0.034, '1024x1536': 0.05, '1536x1024': 0.05 },
+		high: { '1024x1024': 0.133, '1024x1536': 0.2, '1536x1024': 0.2 }
+	},
+	'gpt-image-1': {
+		low: { '1024x1024': 0.011, '1024x1536': 0.016, '1536x1024': 0.016 },
+		medium: { '1024x1024': 0.042, '1024x1536': 0.063, '1536x1024': 0.063 },
+		high: { '1024x1024': 0.167, '1024x1536': 0.25, '1536x1024': 0.25 }
+	},
+	'gpt-image-1-mini': {
+		low: { '1024x1024': 0.005, '1024x1536': 0.006, '1536x1024': 0.006 },
+		medium: { '1024x1024': 0.011, '1024x1536': 0.015, '1536x1024': 0.015 },
+		high: { '1024x1024': 0.036, '1024x1536': 0.052, '1536x1024': 0.052 }
+	}
 };
 
 /**
@@ -62,13 +82,38 @@ export function getModelPricing(modelName: string): ModelPricing | null {
 }
 
 /**
- * Look up per-image generation pricing by image-generation model name.
+ * Look up per-image generation pricing by image-generation model/quality/size.
+ * If sizeCounts is provided, returns a weighted average per-image cost.
  */
-export function getImageGenPricing(imageModelName: string): number | null {
-	if (OPENAI_IMAGE_GEN_PRICING[imageModelName] !== undefined) {
-		return OPENAI_IMAGE_GEN_PRICING[imageModelName];
+export function getImageGenPricing(
+	imageModelName: string,
+	quality: 'low' | 'medium' | 'high' = 'high',
+	sizeOrCounts: '1024x1024' | '1024x1536' | '1536x1024' | Record<string, number> = '1024x1024'
+): number | null {
+	const modelPricing = OPENAI_IMAGE_GEN_PRICING[imageModelName];
+	if (!modelPricing) {
+		return null;
 	}
-	return null;
+	const qualityPricing = modelPricing[quality];
+
+	if (typeof sizeOrCounts === 'string') {
+		return qualityPricing[sizeOrCounts] ?? null;
+	}
+
+	const entries = Object.entries(sizeOrCounts).filter(([, count]) => count > 0);
+	if (entries.length === 0) {
+		return qualityPricing['1024x1024'];
+	}
+
+	let weightedTotal = 0;
+	let totalImages = 0;
+	for (const [size, count] of entries) {
+		const typedSize = size as '1024x1024' | '1024x1536' | '1536x1024';
+		const unitPrice = qualityPricing[typedSize] ?? qualityPricing['1024x1024'];
+		weightedTotal += unitPrice * count;
+		totalImages += count;
+	}
+	return totalImages > 0 ? weightedTotal / totalImages : qualityPricing['1024x1024'];
 }
 
 export interface CostBreakdown {

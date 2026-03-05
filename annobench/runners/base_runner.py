@@ -239,13 +239,17 @@ class BaseRunner(ABC):
         Get information about the model.
         
         Returns:
-            Dictionary with model information (sensitive data like api_key excluded)
+            Dictionary with model information (sensitive data like api_key excluded).
+            Top-level fields are not duplicated inside ``config``.
         """
-        # Filter out sensitive keys from config
         sensitive_keys = {"api_key", "api_secret", "token", "password", "secret"}
+        promoted_keys = {"model_name", "model_type", "supports_vision",
+                         "supports_image_generation", "supports_thinking"}
         safe_config = {
-            k: v for k, v in self.config.items() 
-            if k.lower() not in sensitive_keys and not k.lower().endswith("_key")
+            k: v for k, v in self.config.items()
+            if k.lower() not in sensitive_keys
+            and not k.lower().endswith("_key")
+            and k not in promoted_keys
         }
         
         return {

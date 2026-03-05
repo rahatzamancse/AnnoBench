@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
+from PIL import Image
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -121,6 +122,7 @@ class LLMConfig(BaseModel):
     supports_vision: bool = False
     supports_image_generation: bool = False
     image_generation_model: str = "gpt-image-1.5"
+    image_generation_quality: str = "high"  # low, medium, high
     temperature: float = 0.1
     max_tokens: int = 2048
     timeout: int = 600  # Default 10 minutes for slow models
@@ -161,6 +163,7 @@ class CostEstimateResponse(BaseModel):
     tasks_with_image_output: int
     estimated_prompt_tokens: int
     estimated_completion_tokens: int
+    image_output_size_counts: Dict[str, int]
     task_type_counts: Dict[str, int]
     input_type_counts: Dict[str, int]
 
@@ -204,12 +207,12 @@ def _sanitize_metadata(metadata: dict) -> dict:
     return metadata
 
 
-def _create_manual_evaluator(task_config: dict) -> ManualEvaluator:
-    """Create a ManualEvaluator from a task configuration dict."""
+def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None) -> ManualEvaluator:
+    """Create a ManualEvaluator from task metadata and evaluation dict."""
     return ManualEvaluator({
         "evaluation_method": "manual",
-        "evaluation_params": task_config.get("manual_evaluation_params", {}),
-        "points": task_config.get("points", 100),
+        "evaluation_params": metadata.get("manual_evaluation_params", {}),
+        "points": metadata.get("points", evaluation.get("max_score", 100) if evaluation else 100),
     })
 
 
@@ -219,6 +222,30 @@ def _get_run_or_404(run_id: str) -> BenchmarkRun:
         return result_manager.get_run(run_id)
     except RunNotFoundError:
         raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+
+
+def _estimate_image_output_size_from_raster_path(raster_path: Path) -> str:
+    """Estimate OpenAI output size bucket from source image aspect ratio."""
+    size_buckets = {
+        "1024x1024": (1024, 1024),
+        "1536x1024": (1536, 1024),
+        "1024x1536": (1024, 1536),
+    }
+    try:
+        with Image.open(raster_path) as img:
+            width, height = img.size
+        input_ratio = width / height if height else 1.0
+    except Exception:
+        return "1024x1024"
+
+    best_size = "1024x1024"
+    best_diff = float("inf")
+    for size_name, (sw, sh) in size_buckets.items():
+        diff = abs(input_ratio - (sw / sh))
+        if diff < best_diff:
+            best_diff = diff
+            best_size = size_name
+    return best_size
 
 
 def _find_task_in_run(run: BenchmarkRun, chart_id: str, task_id: str):
@@ -395,6 +422,7 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
     total_tasks = sum(len(tasks) for tasks in tasks_by_chart.values())
     tasks_with_image_input = 0
     tasks_with_image_output = 0
+    image_output_size_counts: Dict[str, int] = {}
     total_prompt_chars = 0
     task_type_counts: Dict[str, int] = {}
     input_type_counts: Dict[str, int] = {}
@@ -426,6 +454,13 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
                     pass
 
         has_raster_input = "raster" in chart_inputs
+        estimated_image_output_size = "1024x1024"
+        if has_raster_input:
+            try:
+                raster_path = Path(chart_inputs["raster"])
+                estimated_image_output_size = _estimate_image_output_size_from_raster_path(raster_path)
+            except Exception:
+                estimated_image_output_size = "1024x1024"
 
         chart_desc_chars = 0
         if request.chart_description_levels:
@@ -444,6 +479,9 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
 
             if task.output_format == "raster":
                 tasks_with_image_output += 1
+                image_output_size_counts[estimated_image_output_size] = (
+                    image_output_size_counts.get(estimated_image_output_size, 0) + 1
+                )
 
             prompt_text = select_prompt_text(task.prompts, request.prompt_level) if task.prompts else ""
             total_prompt_chars += len(prompt_text) + 300 + text_input_chars + chart_desc_chars
@@ -459,6 +497,7 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
         tasks_with_image_output=tasks_with_image_output,
         estimated_prompt_tokens=estimated_prompt_tokens,
         estimated_completion_tokens=estimated_completion_tokens,
+        image_output_size_counts=image_output_size_counts,
         task_type_counts=task_type_counts,
         input_type_counts=input_type_counts,
     )
@@ -484,6 +523,7 @@ async def run_benchmark(request: BenchmarkRequest):
                 "supports_vision": request.llm_config.supports_vision,
                 "supports_image_generation": request.llm_config.supports_image_generation,
                 "image_generation_model": request.llm_config.image_generation_model,
+                "image_generation_quality": request.llm_config.image_generation_quality,
                 "temperature": request.llm_config.temperature,
                 "max_tokens": request.llm_config.max_tokens,
                 "timeout": request.llm_config.timeout,
@@ -623,7 +663,7 @@ async def run_benchmark(request: BenchmarkRequest):
                     
                     evaluation = task_result.evaluation
                     has_error = "error" in evaluation
-                    inputs_used = task_result.metadata.get("chart_inputs_used", {}).get("inputs_used", [])
+                    inputs_used = task_result.metadata.get("inputs_used", [])
 
                     # Build annotation_images: save original, annotated, and diff
                     annotation_images: Dict[str, str] = {}
@@ -661,8 +701,6 @@ async def run_benchmark(request: BenchmarkRequest):
                             except Exception as e:
                                 print(f"Failed to copy original image for {chart_id}/{task_id}: {e}")
 
-                            task_result.metadata["saved_output_image"] = annotated_rel
-
                     if annotation_images:
                         task_result.metadata["annotation_images"] = annotation_images
 
@@ -671,8 +709,7 @@ async def run_benchmark(request: BenchmarkRequest):
 
                     _sanitize_metadata(task_result.metadata)
 
-                    # Build result (unified for both success and error paths)
-                    manual_evaluator = _create_manual_evaluator(task.raw_config)
+                    manual_evaluator = _create_manual_evaluator(task_result.metadata, evaluation)
                     manual_questions = manual_evaluator.get_questions()
 
                     if has_error:
@@ -736,7 +773,8 @@ async def run_benchmark(request: BenchmarkRequest):
                     chart_id=chart_id,
                     chart_type=chart_info.chart_type,
                     task_results=task_results,
-                    chart_metadata=chart_info.to_dict(),
+                    description=chart_info.description,
+                    chart_descriptions=chart_info.chart_descriptions,
                 ))
             
             end_time = datetime.now()
@@ -750,8 +788,6 @@ async def run_benchmark(request: BenchmarkRequest):
                     "task_ids": request.task_ids,
                     "chart_description_levels": request.chart_description_levels,
                 },
-                charts_selected=list(tasks_by_chart.keys()),
-                tasks_selected=request.task_ids,
                 chart_results=chart_results,
                 start_time=start_time,
                 end_time=end_time,
@@ -870,8 +906,7 @@ async def submit_manual_evaluation(
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
     
-    task_config = task_result.metadata.get("task_full", {})
-    manual_evaluator = _create_manual_evaluator(task_config)
+    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation)
     
     evaluation_result = manual_evaluator.evaluate_with_responses(
         responses=submission.responses,
@@ -910,8 +945,7 @@ async def get_manual_evaluation_questions(
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
     
-    task_config = task_result.metadata.get("task_full", {})
-    manual_evaluator = _create_manual_evaluator(task_config)
+    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation)
     
     return {
         "questions": manual_evaluator.get_questions(),
@@ -971,21 +1005,21 @@ async def post_revisit_study(run_id: str, request: RevisitStudyRequest):
 
 def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Build the list of task result dicts (API shape) from a single chart_result dict."""
+    chart_id = chart_result_data.get("chart_id", "")
     task_results = []
     for task_data in chart_result_data.get("task_results", []):
         task = TaskResultData.from_dict(task_data)
         effective_score, effective_max, score_source = task.get_effective_score()
-        task_config = task.metadata.get("task_full", {})
-        manual_evaluator = _create_manual_evaluator(task_config)
+        manual_evaluator = _create_manual_evaluator(task.metadata, task.evaluation)
         task_results.append({
-            "chart_id": task.chart_id,
+            "chart_id": chart_id,
             "task_id": task.task_id,
             "task_type": task.task_type,
             "chart_description": task.metadata.get("chart_description"),
             "prompt": task.prompt,
             "model_output": task.model_output,
             "evaluation": task.evaluation,
-            "inputs_used": task.metadata.get("chart_inputs_used", {}).get("inputs_used", []),
+            "inputs_used": task.metadata.get("inputs_used", []),
             "status": "error" if task.evaluation.get("error") else "completed",
             "error": task.evaluation.get("error"),
             "duration_seconds": task.duration_seconds,
@@ -1040,8 +1074,6 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
         "timestamp": run.timestamp,
         "duration_seconds": run.duration_seconds,
         "benchmark_config": run.benchmark_config,
-        "charts_selected": run.charts_selected,
-        "tasks_selected": run.tasks_selected,
     }
 
 

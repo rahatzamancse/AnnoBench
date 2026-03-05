@@ -3,7 +3,6 @@ Ollama adapter for AnnoBench.
 Supports both text-only and vision models running on Ollama.
 """
 
-import time
 from typing import Any, Dict, Optional, List
 import requests
 import base64
@@ -80,31 +79,21 @@ class OllamaRunner(BaseRunner):
         Returns:
             Dictionary containing response and metadata
         """
-        start_time = time.time()
-        
         augmented_prompt = self.format_prompt_with_instructions(prompt, text_inputs, output_format, chart_description)
         
-        # Prepare request based on whether we have an image
         if image_path and self.supports_vision:
             response_data = self._generate_with_image(augmented_prompt, image_path, system_prompt)
         else:
             response_data = self._generate_text_only(augmented_prompt, system_prompt)
         
-        end_time = time.time()
-        
-        # Extract response text
         response_text = response_data.get("response", "")
         
-        # Build metadata
         metadata = {
-            "model": self.model_name,
-            "time_taken": end_time - start_time,
+            "full_prompt": augmented_prompt,
             "total_duration": response_data.get("total_duration", 0),
             "load_duration": response_data.get("load_duration", 0),
             "prompt_eval_count": response_data.get("prompt_eval_count", 0),
             "eval_count": response_data.get("eval_count", 0),
-            "had_image": image_path is not None and self.supports_vision,
-            "text_inputs_provided": len(text_inputs) if text_inputs else 0
         }
         
         return {

@@ -78,6 +78,7 @@
 		llmConfigState.supports_vision = true;
 		llmConfigState.supports_image_generation = true;  // Enabled for OpenAI
 		llmConfigState.image_generation_model = 'gpt-image-1.5';
+		llmConfigState.image_generation_quality = 'high';
 		llmConfigState.temperature = 0.1;
 		llmConfigState.max_tokens = 2048;
 		llmConfigState.timeout = 600;

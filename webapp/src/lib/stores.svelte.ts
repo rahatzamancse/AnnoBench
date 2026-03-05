@@ -51,6 +51,7 @@ export interface LLMConfig {
 	supports_vision: boolean;
 	supports_image_generation: boolean;  // Whether model can generate images as output
 	image_generation_model: string;  // Model to use for image generation (e.g., "gpt-image-1")
+	image_generation_quality: 'low' | 'medium' | 'high';
 	temperature: number;
 	max_tokens: number;
 	timeout: number;
@@ -208,8 +209,6 @@ export interface BenchmarkRun {
 	duration_seconds: number;
 	model_info: Record<string, unknown>;
 	benchmark_config: Record<string, unknown>;
-	charts_selected: string[];
-	tasks_selected: string[] | null;
 	summary: BenchmarkSummary;
 	results: TaskResult[];
 }
@@ -283,6 +282,7 @@ export const llmConfigState = $state<LLMConfig>({
 	supports_vision: true,
 	supports_image_generation: true,
 	image_generation_model: 'gpt-image-1.5',
+	image_generation_quality: 'high',
 	temperature: 0.1,
 	max_tokens: 2048,
 	timeout: 600
@@ -704,6 +704,7 @@ export interface CostEstimate {
 	tasks_with_image_output: number;
 	estimated_prompt_tokens: number;
 	estimated_completion_tokens: number;
+	image_output_size_counts: Record<string, number>;
 	task_type_counts: Record<string, number>;
 	input_type_counts: Record<string, number>;
 }

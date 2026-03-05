@@ -33,23 +33,23 @@ class TaskResult:
     """Result of a single task execution."""
     task_id: str
     task_type: str
-    chart_id: str
     prompt: str
+    full_prompt: str
     model_output: str
     expected_answers: list[str] | None
     expected_annotations: dict[str, Any] | None
     evaluation: dict[str, Any]
     duration_seconds: float
     metadata: dict[str, Any] = field(default_factory=dict)
-    manual_evaluation: dict[str, Any] | None = None  # Manual evaluation result if provided
+    manual_evaluation: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
         return {
             "task_id": self.task_id,
             "task_type": self.task_type,
-            "chart_id": self.chart_id,
             "prompt": self.prompt,
+            "full_prompt": self.full_prompt,
             "model_output": self.model_output,
             "expected_answers": self.expected_answers,
             "expected_annotations": self.expected_annotations,
@@ -65,8 +65,8 @@ class TaskResult:
         return cls(
             task_id=data.get("task_id", ""),
             task_type=data.get("task_type", "qa"),
-            chart_id=data.get("chart_id", ""),
             prompt=data.get("prompt", ""),
+            full_prompt=data.get("full_prompt", ""),
             model_output=data.get("model_output", ""),
             expected_answers=data.get("expected_answers"),
             expected_annotations=data.get("expected_annotations"),
@@ -117,15 +117,17 @@ class ChartResult:
     chart_id: str
     chart_type: str
     task_results: list[TaskResult]
-    chart_metadata: dict[str, Any] = field(default_factory=dict)
+    description: str = ""
+    chart_descriptions: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
         return {
             "chart_id": self.chart_id,
             "chart_type": self.chart_type,
+            "description": self.description,
+            "chart_descriptions": self.chart_descriptions,
             "task_results": [t.to_dict() for t in self.task_results],
-            "chart_metadata": self.chart_metadata,
         }
 
     @classmethod
@@ -137,7 +139,8 @@ class ChartResult:
             task_results=[
                 TaskResult.from_dict(t) for t in data.get("task_results", [])
             ],
-            chart_metadata=data.get("chart_metadata", {}),
+            description=data.get("description", ""),
+            chart_descriptions=data.get("chart_descriptions", []),
         )
 
 
@@ -184,8 +187,6 @@ class BenchmarkRun:
     duration_seconds: float
     model_info: dict[str, Any]
     benchmark_config: dict[str, Any]
-    charts_selected: list[str]
-    tasks_selected: list[str] | None  # None means all tasks
     summary: BenchmarkSummary
     chart_results: list[ChartResult]
 
@@ -197,8 +198,6 @@ class BenchmarkRun:
             "duration_seconds": self.duration_seconds,
             "model_info": self.model_info,
             "benchmark_config": self.benchmark_config,
-            "charts_selected": self.charts_selected,
-            "tasks_selected": self.tasks_selected,
             "summary": self.summary.to_dict(),
             "chart_results": [c.to_dict() for c in self.chart_results],
         }
@@ -212,8 +211,6 @@ class BenchmarkRun:
             duration_seconds=data.get("duration_seconds", 0.0),
             model_info=data.get("model_info", {}),
             benchmark_config=data.get("benchmark_config", {}),
-            charts_selected=data.get("charts_selected", []),
-            tasks_selected=data.get("tasks_selected"),
             summary=BenchmarkSummary.from_dict(data.get("summary", {})),
             chart_results=[
                 ChartResult.from_dict(c) for c in data.get("chart_results", [])
@@ -615,8 +612,6 @@ class ResultManager:
         self,
         model_info: dict[str, Any],
         benchmark_config: dict[str, Any],
-        charts_selected: list[str],
-        tasks_selected: list[str] | None,
         chart_results: list[ChartResult],
         start_time: datetime,
         end_time: datetime,
@@ -625,14 +620,9 @@ class ResultManager:
         """
         Create a BenchmarkRun object with computed fields.
         
-        This is a helper method to create a properly structured BenchmarkRun
-        with auto-generated run_id and computed summary.
-        
         Args:
             model_info: Model information dictionary.
             benchmark_config: Benchmark configuration.
-            charts_selected: List of chart IDs that were run.
-            tasks_selected: List of task IDs if filtered, None for all.
             chart_results: List of ChartResult objects.
             start_time: When the benchmark started.
             end_time: When the benchmark ended.
@@ -646,7 +636,6 @@ class ResultManager:
             run_id = self._generate_run_id(model_name, start_time)
         duration = (end_time - start_time).total_seconds()
         
-        # Compute summary
         summary = self._compute_summary(chart_results)
         
         return BenchmarkRun(
@@ -655,8 +644,6 @@ class ResultManager:
             duration_seconds=duration,
             model_info=model_info,
             benchmark_config=benchmark_config,
-            charts_selected=charts_selected,
-            tasks_selected=tasks_selected,
             summary=summary,
             chart_results=chart_results,
         )
