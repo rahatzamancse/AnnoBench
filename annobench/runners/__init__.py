@@ -2,13 +2,8 @@
 AnnoBench Runners Package
 """
 
-from .base_runner import BaseRunner, RunnerFactory
-
-# Import adapters to register them
-from .adapters import ollama
+from .llm_runner import LLMRunner
 
 __all__ = [
-    'BaseRunner',
-    'RunnerFactory',
+    "LLMRunner",
 ]
-

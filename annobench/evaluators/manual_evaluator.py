@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional, Union
 import re
 
 from .base_evaluator import BaseEvaluator, EvaluatorFactory
+from ..scoring_rubrics import get_rubric
 
 
 class QuestionType(Enum):
@@ -388,44 +389,40 @@ class ManualEvaluator(BaseEvaluator):
     ```
     """
     
-    # Default question configuration
-    DEFAULT_QUESTIONS = [
-        ManualQuestion(
-            id="overall_score",
-            label="Rate the overall quality of the output (0-10)",
-            config=SliderConfig(
-                min_value=0.0,
-                max_value=10.0,
-                step=1.0,
-                default_value=5.0,
-                labels={
-                    0: "Poor",
-                    5: "Average",
-                    10: "Excellent",
-                },
-            ),
-            weight=1.0,
-            help_text="Consider accuracy, completeness, and presentation quality.",
-        ),
-    ]
-    
+    @staticmethod
+    def questions_from_rubric(task_type: str) -> List["ManualQuestion"]:
+        """Build ManualQuestion list from the centralized scoring rubric."""
+        rubric = get_rubric(task_type)
+        questions = []
+        for entry in rubric:
+            keyword = entry["keyword"]
+            total = entry["total_score"]
+            questions.append(ManualQuestion(
+                id=keyword.lower().replace(" ", "_"),
+                label=entry["question"],
+                config=SliderConfig(
+                    min_value=0.0,
+                    max_value=float(total),
+                    step=1.0,
+                    default_value=float(total) / 2,
+                    labels={0: "Poor", total / 2: "Average", total: "Excellent"},
+                ),
+                weight=1.0,
+                help_text=f"Score for: {keyword}",
+            ))
+        return questions
+
     def __init__(self, task_config: Dict[str, Any]):
-        """
-        Initialize the manual evaluator.
-        
-        Args:
-            task_config: Task configuration dictionary.
-        """
         super().__init__(task_config)
-        
-        # Parse questions from config or use defaults
+
         questions_config = self.evaluation_params.get("questions", [])
         if questions_config:
             self.questions = [
                 ManualQuestion.from_dict(q) for q in questions_config
             ]
         else:
-            self.questions = self.DEFAULT_QUESTIONS.copy()
+            task_type = task_config.get("task_type", "qa")
+            self.questions = self.questions_from_rubric(task_type)
     
     def get_questions(self) -> List[Dict[str, Any]]:
         """
@@ -699,18 +696,14 @@ class ManualEvaluator(BaseEvaluator):
 EvaluatorFactory.register_evaluator("manual", ManualEvaluator)
 
 
-def get_default_manual_evaluator_config() -> Dict[str, Any]:
-    """
-    Get the default manual evaluator configuration.
-    
-    This can be used to add manual evaluation to any task.
-    
-    Returns:
-        Dictionary with default manual evaluator config.
-    """
+def get_default_manual_evaluator_config(task_type: str = "qa") -> Dict[str, Any]:
+    """Get the default manual evaluator configuration for a given task type."""
     return {
         "evaluation_method": "manual",
         "evaluation_params": {
-            "questions": [q.to_dict() for q in ManualEvaluator.DEFAULT_QUESTIONS],
+            "questions": [
+                q.to_dict()
+                for q in ManualEvaluator.questions_from_rubric(task_type)
+            ],
         },
     }

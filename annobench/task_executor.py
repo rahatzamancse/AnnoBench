@@ -135,8 +135,8 @@ class TaskExecutor:
     """
     Executes benchmark tasks with an LLM runner.
     
-    This class encapsulates the common logic for running tasks that is shared
-    between the CLI (annobench.py) and API (api.py).
+    This class encapsulates the common logic for running benchmark tasks,
+    used by the API server (api.py) and the webapp frontend.
     """
     
     def __init__(

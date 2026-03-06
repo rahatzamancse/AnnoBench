@@ -1,0 +1,287 @@
+"""
+OpenAI model adapter.
+
+Uses the Responses API for text/vision and the image_generation tool for
+image output.  Contains only provider-specific API logic -- no domain
+knowledge about prompts, tasks, or evaluation.
+"""
+
+import base64
+import os
+import tempfile
+from pathlib import Path
+from typing import Any, override
+
+from openai import OpenAI
+from PIL import Image
+from PIL.Image import Resampling
+
+from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+
+SUPPORTED_OUTPUT_SIZES: dict[str, tuple[int, int]] = {
+    "1024x1024": (1024, 1024),
+    "1536x1024": (1536, 1024),
+    "1024x1536": (1024, 1536),
+}
+
+VISION_MODELS = [
+    "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano",
+    "gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano",
+    "gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-4-vision",
+    "o3", "o4-mini", "o3-mini",
+]
+
+
+class OpenAIModel(LLMModel):
+    """OpenAI provider adapter using the Responses API."""
+
+    def __init__(self, config: dict[str, Any], /) -> None:
+        api_key = config.get("api_key", os.environ.get("OPENAI_API_KEY"))
+        if not api_key:
+            raise ValueError(
+                "OpenAI API key must be provided in config or "
+                "OPENAI_API_KEY environment variable"
+            )
+
+        client_kwargs: dict[str, Any] = {"api_key": api_key}
+        if config.get("base_url"):
+            client_kwargs["base_url"] = config["base_url"]
+        if config.get("organization"):
+            client_kwargs["organization"] = config["organization"]
+
+        self.client = OpenAI(**client_kwargs)
+
+        self._name: str = config.get("model_name", "unknown")
+        self._supports_vision: bool = config.get("supports_vision", False) or any(
+            vm in self._name.lower() for vm in VISION_MODELS
+        )
+        self._supports_image_generation: bool = config.get(
+            "supports_image_generation", True
+        )
+
+        self._image_generation_model: str = config.get(
+            "image_generation_model", "gpt-image-1.5"
+        )
+        self._image_generation_quality: str = config.get(
+            "image_generation_quality", "high"
+        )
+        self._timeout: int = config.get("timeout", 300)
+
+    # -- properties ----------------------------------------------------------
+
+    @property
+    @override
+    def name(self) -> str:
+        return self._name
+
+    @property
+    @override
+    def supports_vision(self) -> bool:
+        return self._supports_vision
+
+    @property
+    @override
+    def supports_image_generation(self) -> bool:
+        return self._supports_image_generation
+
+    # -- public API ----------------------------------------------------------
+
+    @override
+    def is_available(self) -> bool:
+        try:
+            self.client.models.list()
+            return True
+        except Exception as e:
+            print(f"OpenAI API not available: {e}")
+            return False
+
+    @override
+    def generate_text(
+        self,
+        prompt: str,
+        /,
+        *,
+        images: list[str] | None = None,
+        system_prompt: str | None = None,
+        temperature: float = 0.1,
+        max_tokens: int = 1024,
+    ) -> ModelResponse:
+        input_content = self._build_input(prompt, images)
+
+        kwargs: dict[str, Any] = {
+            "model": self._name,
+            "input": input_content,
+            "temperature": temperature,
+            "max_output_tokens": max_tokens,
+            "store": False,
+        }
+        if system_prompt:
+            kwargs["instructions"] = system_prompt
+
+        response = self.client.responses.create(**kwargs, timeout=self._timeout)
+
+        text = response.output_text if hasattr(response, "output_text") else ""
+        usage = response.usage
+        token_usage = TokenUsage(
+            input_tokens=usage.input_tokens if usage else 0,
+            output_tokens=usage.output_tokens if usage else 0,
+            total_tokens=usage.total_tokens if usage else 0,
+        )
+        raw = response.model_dump() if hasattr(response, "model_dump") else None
+        return ModelResponse(text=text, raw=raw, usage=token_usage)
+
+    @override
+    def generate_image(
+        self,
+        prompt: str,
+        /,
+        *,
+        source_image: str | None = None,
+        size: str = "1024x1024",
+        quality: str = "high",
+    ) -> ImageResponse:
+        resized_path: str | None = None
+        try:
+            input_content: Any
+            output_size = size
+
+            if source_image:
+                img_path = Path(source_image)
+                if not img_path.exists():
+                    raise ValueError(f"Could not find source image: {source_image}")
+
+                output_size = self._get_closest_output_size(source_image)
+                resized_path = self._resize_to_output_aspect(source_image, output_size)
+
+                image_base64 = _encode_image_base64(resized_path)
+                image_format = _get_image_format(resized_path)
+
+                input_content = [{
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "input_image",
+                            "image_url": f"data:image/{image_format};base64,{image_base64}",
+                        },
+                        {
+                            "type": "input_text",
+                            "text": prompt,
+                        },
+                    ],
+                }]
+            else:
+                input_content = prompt
+
+            response = self.client.responses.create(
+                model=self._name,
+                input=input_content,
+                tools=[{
+                    "type": "image_generation",
+                    "model": self._image_generation_model,
+                    "size": output_size,
+                    "quality": quality,
+                }],
+                store=False,
+                timeout=self._timeout,
+            )
+
+            image_results = [
+                output.result
+                for output in response.output
+                if output.type == "image_generation_call"
+            ]
+            if not image_results:
+                raise ValueError("No image data in response")
+
+            img_bytes = base64.b64decode(image_results[0])
+
+            usage = response.usage
+            token_usage = TokenUsage(
+                input_tokens=usage.input_tokens if usage else 0,
+                output_tokens=usage.output_tokens if usage else 0,
+                total_tokens=usage.total_tokens if usage else 0,
+            )
+            return ImageResponse(image_data=img_bytes, usage=token_usage)
+
+        finally:
+            if resized_path and resized_path != source_image:
+                try:
+                    os.unlink(resized_path)
+                except OSError:
+                    pass
+
+    # -- private helpers -----------------------------------------------------
+
+    def _build_input(
+        self, prompt: str, images: list[str] | None,
+    ) -> str | list[dict[str, Any]]:
+        if not images or not self._supports_vision:
+            return prompt
+
+        content: list[dict[str, Any]] = [
+            {"type": "input_text", "text": prompt},
+        ]
+        for img_path in images:
+            image_base64 = _encode_image_base64(img_path)
+            image_format = _get_image_format(img_path)
+            content.append({
+                "type": "input_image",
+                "image_url": f"data:image/{image_format};base64,{image_base64}",
+            })
+
+        return [{"role": "user", "content": content}]
+
+    @staticmethod
+    def _get_closest_output_size(image_path: str) -> str:
+        with Image.open(image_path) as img:
+            w, h = img.size
+        input_ratio = w / h
+
+        best_size = "1024x1024"
+        best_diff = float("inf")
+        for size_str, (sw, sh) in SUPPORTED_OUTPUT_SIZES.items():
+            diff = abs(input_ratio - sw / sh)
+            if diff < best_diff:
+                best_diff = diff
+                best_size = size_str
+        return best_size
+
+    @staticmethod
+    def _resize_to_output_aspect(image_path: str, output_size: str) -> str:
+        tw, th = SUPPORTED_OUTPUT_SIZES[output_size]
+        target_ratio = tw / th
+
+        with Image.open(image_path) as img:
+            w, h = img.size
+            if abs(w / h - target_ratio) < 0.01:
+                return image_path
+
+            scale = min(tw / w, th / h)
+            new_w, new_h = int(w * scale), int(h * scale)
+
+            resized = img.convert("RGB").resize((new_w, new_h), Resampling.LANCZOS)
+            canvas = Image.new("RGB", (tw, th), (255, 255, 255))
+            canvas.paste(resized, ((tw - new_w) // 2, (th - new_h) // 2))
+
+        tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+        canvas.save(tmp, format="PNG")
+        tmp.close()
+        return tmp.name
+
+
+# -- module-level helpers ----------------------------------------------------
+
+def _encode_image_base64(image_path: str) -> str:
+    with open(image_path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
+
+
+def _get_image_format(image_path: str) -> str:
+    ext = image_path.lower().rsplit(".", 1)[-1] if "." in image_path else "png"
+    return {"jpg": "jpeg", "jpeg": "jpeg", "webp": "webp", "gif": "gif"}.get(ext, "png")
+
+
+# Auto-register with the factory when imported.
+from . import ModelFactory  # noqa: E402
+
+ModelFactory.register("openai", OpenAIModel)

@@ -1,0 +1,207 @@
+"""
+Google Gemini model adapter.
+
+Uses the Google Gen AI SDK for text/vision and image generation.
+Contains only provider-specific API logic -- no domain knowledge
+about prompts, tasks, or evaluation.
+"""
+
+import os
+from pathlib import Path
+from typing import Any, override
+
+from google import genai
+from google.genai import types
+
+from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+
+VISION_MODELS = [
+    "gemini-3",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-2.0-pro",
+    "gemini-1.5-pro",
+    "gemini-1.5-flash",
+]
+
+IMAGE_GENERATION_MODELS = [
+    "gemini-2.5-flash-image",
+    "gemini-3.1-flash-image",
+    "gemini-3-pro-image",
+]
+
+
+class GoogleModel(LLMModel):
+    """Google Gemini provider adapter using the Gen AI SDK."""
+
+    def __init__(self, config: dict[str, Any], /) -> None:
+        api_key = config.get(
+            "api_key",
+            os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"),
+        )
+        if not api_key:
+            raise ValueError(
+                "Google API key must be provided in config or "
+                "GEMINI_API_KEY / GOOGLE_API_KEY environment variable"
+            )
+
+        self.client = genai.Client(api_key=api_key)
+
+        self._name: str = config.get("model_name", "gemini-2.5-flash")
+        self._supports_vision: bool = config.get("supports_vision", False) or any(
+            vm in self._name.lower() for vm in VISION_MODELS
+        )
+        self._supports_image_generation: bool = config.get(
+            "supports_image_generation", False
+        ) or any(im in self._name.lower() for im in IMAGE_GENERATION_MODELS)
+        self._image_generation_model: str = config.get(
+            "image_generation_model", "gemini-2.5-flash-image"
+        )
+        self._timeout: int = config.get("timeout", 300)
+
+    # -- properties ----------------------------------------------------------
+
+    @property
+    @override
+    def name(self) -> str:
+        return self._name
+
+    @property
+    @override
+    def supports_vision(self) -> bool:
+        return self._supports_vision
+
+    @property
+    @override
+    def supports_image_generation(self) -> bool:
+        return self._supports_image_generation
+
+    # -- public API ----------------------------------------------------------
+
+    @override
+    def is_available(self) -> bool:
+        try:
+            self.client.models.get(model=self._name)
+            return True
+        except Exception as e:
+            print(f"Google API not available: {e}")
+            return False
+
+    @override
+    def generate_text(
+        self,
+        prompt: str,
+        /,
+        *,
+        images: list[str] | None = None,
+        system_prompt: str | None = None,
+        temperature: float = 0.1,
+        max_tokens: int = 1024,
+    ) -> ModelResponse:
+        contents = _build_contents(prompt, images if self._supports_vision else None)
+
+        gen_config = types.GenerateContentConfig(
+            temperature=temperature,
+            max_output_tokens=max_tokens,
+        )
+        if system_prompt:
+            gen_config.system_instruction = system_prompt
+
+        response = self.client.models.generate_content(
+            model=self._name,
+            contents=contents,
+            config=gen_config,
+        )
+
+        text = response.text or ""
+        usage = response.usage_metadata
+        token_usage = TokenUsage(
+            input_tokens=usage.prompt_token_count if usage else 0,
+            output_tokens=usage.candidates_token_count if usage else 0,
+            total_tokens=usage.total_token_count if usage else 0,
+        )
+        raw = response.model_dump() if hasattr(response, "model_dump") else None
+        return ModelResponse(text=text, raw=raw, usage=token_usage)
+
+    @override
+    def generate_image(
+        self,
+        prompt: str,
+        /,
+        *,
+        source_image: str | None = None,
+        size: str = "1024x1024",
+        quality: str = "high",
+    ) -> ImageResponse:
+        contents: list[Any] = []
+        if source_image:
+            img_path = Path(source_image)
+            if not img_path.exists():
+                raise ValueError(f"Could not find source image: {source_image}")
+            mime_type = _get_mime_type(source_image)
+            contents.append(
+                types.Part.from_bytes(data=img_path.read_bytes(), mime_type=mime_type)
+            )
+        contents.append(prompt)
+
+        gen_config = types.GenerateContentConfig(
+            response_modalities=["TEXT", "IMAGE"],
+        )
+
+        response = self.client.models.generate_content(
+            model=self._image_generation_model,
+            contents=contents,
+            config=gen_config,
+        )
+
+        for part in response.candidates[0].content.parts:
+            if part.inline_data:
+                img_bytes = part.inline_data.data
+                usage = response.usage_metadata
+                token_usage = TokenUsage(
+                    input_tokens=usage.prompt_token_count if usage else 0,
+                    output_tokens=usage.candidates_token_count if usage else 0,
+                    total_tokens=usage.total_token_count if usage else 0,
+                )
+                return ImageResponse(image_data=img_bytes, usage=token_usage)
+
+        raise ValueError("No image data in response")
+
+
+# -- module-level helpers ----------------------------------------------------
+
+
+def _build_contents(
+    prompt: str, images: list[str] | None,
+) -> str | list[Any]:
+    if not images:
+        return prompt
+
+    parts: list[Any] = []
+    for img_path in images:
+        path = Path(img_path)
+        if not path.exists():
+            continue
+        mime_type = _get_mime_type(img_path)
+        parts.append(
+            types.Part.from_bytes(data=path.read_bytes(), mime_type=mime_type)
+        )
+    parts.append(prompt)
+    return parts
+
+
+def _get_mime_type(image_path: str) -> str:
+    ext = image_path.lower().rsplit(".", 1)[-1] if "." in image_path else "png"
+    return {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "webp": "image/webp",
+        "gif": "image/gif",
+    }.get(ext, "image/png")
+
+
+# Auto-register with the factory when imported.
+from . import ModelFactory  # noqa: E402
+
+ModelFactory.register("google", GoogleModel)

@@ -24,8 +24,11 @@ from sse_starlette.sse import EventSourceResponse
 from annobench.evaluators import (
     EvaluatorFactory,
     ManualEvaluator,
+    VLMJudge,
 )
-from annobench.runners import RunnerFactory
+from annobench.scoring_rubrics import SCORING_RUBRICS
+from annobench.models import ModelFactory
+from annobench.runners import LLMRunner
 from annobench.dataset_manager import (
     ChartNotFoundError,
     DatasetNotFoundError,
@@ -39,9 +42,7 @@ from annobench.result_manager import (
     RunNotFoundError,
 )
 from annobench.task_executor import TaskExecutor, TaskExecutorConfig, select_prompt_text, build_chart_description
-from annobench.evaluators.annotation.diff_processor import DiffProcessor, sanitize_for_json
-import annobench.runners.adapters.ollama  # noqa: F401
-import annobench.runners.adapters.openai  # noqa: F401
+from annobench.evaluators.diff_processor import DiffProcessor, sanitize_for_json
 from annobench.renderers import RendererFactory, RendererError
 from annobench.revisit_exporter import export_revisit_study, RevisitExportError, RevisitStudyMetadata
 
@@ -155,6 +156,11 @@ class RevisitStudyRequest(BaseModel):
     contact_email: Optional[str] = None
 
 
+class VLMJudgeRequest(BaseModel):
+    """Request to run VLM judge on a benchmark run."""
+    vlm_config: LLMConfig
+
+
 class CostEstimateResponse(BaseModel):
     """Response from the cost estimation endpoint."""
     total_charts: int
@@ -207,12 +213,13 @@ def _sanitize_metadata(metadata: dict) -> dict:
     return metadata
 
 
-def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None) -> ManualEvaluator:
+def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None, task_type: str = "qa") -> ManualEvaluator:
     """Create a ManualEvaluator from task metadata and evaluation dict."""
     return ManualEvaluator({
         "evaluation_method": "manual",
         "evaluation_params": metadata.get("manual_evaluation_params", {}),
         "points": metadata.get("points", evaluation.get("max_score", 100) if evaluation else 100),
+        "task_type": task_type,
     })
 
 
@@ -529,7 +536,16 @@ async def run_benchmark(request: BenchmarkRequest):
                 "timeout": request.llm_config.timeout,
             }
             
-            api_key = request.llm_config.api_key or os.environ.get("OPENAI_API_KEY", "")
+            api_key = request.llm_config.api_key
+            if not api_key:
+                env_keys = {
+                    "openai": "OPENAI_API_KEY",
+                    "claude": "ANTHROPIC_API_KEY",
+                    "google": "GEMINI_API_KEY",
+                }
+                env_var = env_keys.get(request.llm_config.provider)
+                if env_var:
+                    api_key = os.environ.get(env_var, "")
             if api_key:
                 runner_config["api_key"] = api_key
             if request.llm_config.base_url:
@@ -546,7 +562,7 @@ async def run_benchmark(request: BenchmarkRequest):
             
             # Create runner
             try:
-                runner = RunnerFactory.create_runner(runner_config)
+                runner = LLMRunner.from_config(runner_config)
                 if not runner.is_available():
                     yield {
                         "event": "error",
@@ -709,7 +725,7 @@ async def run_benchmark(request: BenchmarkRequest):
 
                     _sanitize_metadata(task_result.metadata)
 
-                    manual_evaluator = _create_manual_evaluator(task_result.metadata, evaluation)
+                    manual_evaluator = _create_manual_evaluator(task_result.metadata, evaluation, task_type)
                     manual_questions = manual_evaluator.get_questions()
 
                     if has_error:
@@ -906,7 +922,7 @@ async def submit_manual_evaluation(
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
     
-    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation)
+    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation, task_result.task_type)
     
     evaluation_result = manual_evaluator.evaluate_with_responses(
         responses=submission.responses,
@@ -945,7 +961,7 @@ async def get_manual_evaluation_questions(
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
     
-    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation)
+    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation, task_result.task_type)
     
     return {
         "questions": manual_evaluator.get_questions(),
@@ -1003,6 +1019,213 @@ async def post_revisit_study(run_id: str, request: RevisitStudyRequest):
     )
 
 
+# =============================================================================
+# VLM Judge API
+# =============================================================================
+
+@router.post("/benchmark/runs/{run_id}/vlm-judge")
+async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
+    """Run VLM judge on all tasks in a benchmark run, streaming progress via SSE."""
+    run = _get_run_or_404(run_id)
+    run_dir = str(result_manager._get_run_dir(run_id))
+
+    async def generate_events():
+        try:
+            api_key = request.vlm_config.api_key
+            if not api_key:
+                env_keys = {
+                    "openai": "OPENAI_API_KEY",
+                    "claude": "ANTHROPIC_API_KEY",
+                    "google": "GEMINI_API_KEY",
+                }
+                env_var = env_keys.get(request.vlm_config.provider)
+                if env_var:
+                    api_key = os.environ.get(env_var) or None
+
+            vlm_config = {
+                "type": request.vlm_config.provider,
+                "model_name": request.vlm_config.model_name,
+                "api_key": api_key,
+                "base_url": request.vlm_config.base_url or None,
+                "temperature": request.vlm_config.temperature,
+                "max_tokens": request.vlm_config.max_tokens,
+            }
+            judge = VLMJudge(vlm_config)
+
+            all_tasks: list[tuple[str, Any]] = []
+            for chart_result in run.chart_results:
+                for task_result in chart_result.task_results:
+                    all_tasks.append((chart_result.chart_id, task_result))
+
+            total = len(all_tasks)
+            task_scores: list[dict] = []
+
+            yield {
+                "event": "vlm_judge_start",
+                "data": json.dumps({
+                    "status": "running",
+                    "total_tasks": total,
+                    "judge_model": vlm_config["model_name"],
+                }),
+            }
+            await asyncio.sleep(0.05)
+
+            for idx, (chart_id, task_result) in enumerate(all_tasks):
+                yield {
+                    "event": "vlm_judge_task_start",
+                    "data": json.dumps({
+                        "status": "judging",
+                        "chart_id": chart_id,
+                        "task_id": task_result.task_id,
+                        "progress": idx / total if total > 0 else 0,
+                    }),
+                }
+                await asyncio.sleep(0.05)
+
+                task_data = {
+                    "task_id": task_result.task_id,
+                    "chart_id": chart_id,
+                    "task_type": task_result.task_type,
+                    "prompt": task_result.prompt,
+                    "model_output": task_result.model_output,
+                    "expected_answers": task_result.expected_answers,
+                    "expected_annotations": task_result.expected_annotations,
+                    "annotation_images": task_result.metadata.get("annotation_images"),
+                }
+
+                try:
+                    result = judge.judge_task(task_data, run_dir)
+                except Exception as e:
+                    from annobench.scoring_rubrics import get_rubric, get_max_score_per_question
+                    rubric = get_rubric(task_result.task_type)
+                    max_s = get_max_score_per_question(task_result.task_type) * len(rubric)
+                    result = {
+                        "task_id": task_result.task_id,
+                        "chart_id": chart_id,
+                        "task_type": task_result.task_type,
+                        "scores": {},
+                        "weighted_score": 0.0,
+                        "max_score": max_s,
+                        "explanation": f"VLM judge error: {e}",
+                        "issues": [str(e)],
+                    }
+
+                task_scores.append(result)
+
+                yield {
+                    "event": "vlm_judge_task_complete",
+                    "data": json.dumps({
+                        "status": "judged",
+                        "chart_id": chart_id,
+                        "task_id": task_result.task_id,
+                        "result": result,
+                        "progress": (idx + 1) / total if total > 0 else 1,
+                    }),
+                }
+                await asyncio.sleep(0.05)
+
+            # Build summary
+            scores_by_type: dict[str, list[float]] = {}
+            for ts in task_scores:
+                tt = ts.get("task_type", "unknown")
+                scores_by_type.setdefault(tt, []).append(ts.get("weighted_score", 0.0))
+
+            avg_by_type = {
+                t: sum(s) / len(s) if s else 0.0
+                for t, s in scores_by_type.items()
+            }
+            all_weighted = [ts.get("weighted_score", 0.0) for ts in task_scores]
+
+            judge_results = {
+                "judge_model": {
+                    "provider": request.vlm_config.provider,
+                    "model_name": request.vlm_config.model_name,
+                    "timestamp": datetime.now().isoformat(),
+                },
+                "run_id": run_id,
+                "tasks": task_scores,
+                "summary": {
+                    "total_tasks": total,
+                    "average_score": sum(all_weighted) / len(all_weighted) if all_weighted else 0.0,
+                    "scores_by_type": avg_by_type,
+                },
+            }
+
+            # Save to disk
+            ts_str = datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+            model_slug = request.vlm_config.model_name.replace("/", "-")
+            filename = f"vlm_judge_{model_slug}_{ts_str}.json"
+            save_path = Path(run_dir) / filename
+            with open(save_path, "w") as f:
+                json.dump(judge_results, f, indent=2)
+
+            yield {
+                "event": "vlm_judge_complete",
+                "data": json.dumps({
+                    "status": "complete",
+                    **judge_results,
+                }),
+            }
+
+        except Exception as e:
+            traceback.print_exc()
+            yield {
+                "event": "vlm_judge_error",
+                "data": json.dumps({"status": "error", "message": str(e)}),
+            }
+
+    return EventSourceResponse(generate_events())
+
+
+@router.get("/benchmark/runs/{run_id}/vlm-judge")
+async def list_vlm_judge_results(run_id: str):
+    """List all VLM judge result files for a benchmark run."""
+    _get_run_or_404(run_id)
+    run_dir = result_manager._get_run_dir(run_id)
+
+    results = []
+    for path in sorted(run_dir.glob("vlm_judge_*.json"), reverse=True):
+        try:
+            data = json.loads(path.read_text())
+            results.append({
+                "filename": path.name,
+                "judge_model": data.get("judge_model", {}),
+                "summary": data.get("summary", {}),
+            })
+        except (json.JSONDecodeError, OSError):
+            continue
+
+    return {"results": results, "total": len(results)}
+
+
+@router.get("/benchmark/runs/{run_id}/vlm-judge/{filename}")
+async def get_vlm_judge_result(run_id: str, filename: str):
+    """Get a specific VLM judge result file."""
+    _get_run_or_404(run_id)
+    run_dir = result_manager._get_run_dir(run_id)
+    file_path = run_dir / filename
+
+    if not file_path.exists() or not filename.startswith("vlm_judge_"):
+        raise HTTPException(status_code=404, detail=f"VLM judge result not found: {filename}")
+
+    try:
+        file_path.resolve().relative_to(run_dir.resolve())
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    return json.loads(file_path.read_text())
+
+
+# =============================================================================
+# Scoring Rubrics API
+# =============================================================================
+
+@router.get("/scoring-rubrics")
+async def get_scoring_rubrics():
+    """Return the centralized scoring rubrics for all task types."""
+    return SCORING_RUBRICS
+
+
 def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Build the list of task result dicts (API shape) from a single chart_result dict."""
     chart_id = chart_result_data.get("chart_id", "")
@@ -1010,7 +1233,7 @@ def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) ->
     for task_data in chart_result_data.get("task_results", []):
         task = TaskResultData.from_dict(task_data)
         effective_score, effective_max, score_source = task.get_effective_score()
-        manual_evaluator = _create_manual_evaluator(task.metadata, task.evaluation)
+        manual_evaluator = _create_manual_evaluator(task.metadata, task.evaluation, task.task_type)
         task_results.append({
             "chart_id": chart_id,
             "task_id": task.task_id,
@@ -1090,7 +1313,7 @@ async def get_evaluators():
 @router.get("/runners")
 async def get_runners():
     """Get list of available runner types."""
-    return {"runners": RunnerFactory.list_available_runners()}
+    return {"runners": ModelFactory.list_available()}
 
 
 @router.get("/renderers")

@@ -7,6 +7,8 @@
 
 	const providers = [
 		{ value: 'openai', label: 'OpenAI', defaultModel: 'gpt-5.2' },
+		{ value: 'claude', label: 'Anthropic Claude', defaultModel: 'claude-sonnet-4-20250514' },
+		{ value: 'google', label: 'Google Gemini', defaultModel: 'gemini-2.5-flash' },
 		{ value: 'ollama', label: 'Ollama', defaultModel: 'llama3.2-vision' }
 	];
 
@@ -24,6 +26,23 @@
 		{ value: 'gpt-4o-mini', label: 'GPT-4o Mini', vision: true }
 	];
 
+	const claudeModels = [
+		{ value: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4', vision: true },
+		{ value: 'claude-opus-4-20250514', label: 'Claude Opus 4', vision: true },
+		{ value: 'claude-3.7-sonnet-20250219', label: 'Claude 3.7 Sonnet', vision: true },
+		{ value: 'claude-3.5-sonnet-20241022', label: 'Claude 3.5 Sonnet', vision: true },
+		{ value: 'claude-3-opus-20240229', label: 'Claude 3 Opus', vision: true },
+		{ value: 'claude-3-haiku-20240307', label: 'Claude 3 Haiku', vision: true }
+	];
+
+	const googleModels = [
+		{ value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', vision: true },
+		{ value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', vision: true },
+		{ value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash', vision: true },
+		{ value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', vision: true },
+		{ value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash', vision: true }
+	];
+
 	const ollamaModels = [
 		{ value: 'llama3.2-vision', label: 'Llama 3.2 Vision', vision: true },
 		{ value: 'llava', label: 'LLaVA', vision: true },
@@ -32,23 +51,53 @@
 		{ value: 'codellama', label: 'Code Llama', vision: false }
 	];
 
-	const currentModels = $derived(llmConfigState.provider === 'openai' ? openaiModels : ollamaModels);
+	const modelsByProvider: Record<string, typeof openaiModels> = {
+		openai: openaiModels,
+		claude: claudeModels,
+		google: googleModels,
+		ollama: ollamaModels
+	};
+
+	const imageGenModelsByProvider: Record<string, { value: string; label: string }[]> = {
+		openai: [
+			{ value: 'gpt-image-1.5', label: 'GPT Image 1.5 (Recommended)' },
+			{ value: 'gpt-image-1', label: 'GPT Image 1' },
+			{ value: 'dall-e-3', label: 'DALL-E 3' },
+			{ value: 'dall-e-2', label: 'DALL-E 2' }
+		],
+		google: [
+			{ value: 'gemini-2.5-flash-image', label: 'Gemini 2.5 Flash Image (Recommended)' },
+			{ value: 'gemini-3.1-flash-image-preview', label: 'Gemini 3.1 Flash Image' },
+			{ value: 'gemini-3-pro-image-preview', label: 'Gemini 3 Pro Image' }
+		]
+	};
+
+	const defaultImageGenModel: Record<string, string> = {
+		openai: 'gpt-image-1.5',
+		google: 'gemini-2.5-flash-image'
+	};
+
+	const currentModels = $derived(modelsByProvider[llmConfigState.provider] ?? openaiModels);
+	const currentImageGenModels = $derived(imageGenModelsByProvider[llmConfigState.provider] ?? []);
+	const providerHasImageGen = $derived(llmConfigState.provider === 'openai' || llmConfigState.provider === 'google');
 
 	function handleProviderChange(e: Event) {
 		const target = e.target as HTMLSelectElement;
-		llmConfigState.provider = target.value as 'openai' | 'ollama';
+		const prov = target.value as 'openai' | 'ollama' | 'claude' | 'google';
+		llmConfigState.provider = prov;
 
-		// Set default model for provider
-		const provider = providers.find((p) => p.value === target.value);
+		const provider = providers.find((p) => p.value === prov);
 		if (provider) {
 			llmConfigState.model_name = provider.defaultModel;
 		}
 
-		// Update vision support based on model
 		updateVisionSupport();
-		
-		// Enable image generation by default for OpenAI
-		llmConfigState.supports_image_generation = target.value === 'openai';
+
+		const hasImgGen = prov === 'openai' || prov === 'google';
+		llmConfigState.supports_image_generation = hasImgGen;
+		if (hasImgGen) {
+			llmConfigState.image_generation_model = defaultImageGenModel[prov];
+		}
 	}
 
 	function handleModelChange(e: Event) {
@@ -179,43 +228,57 @@
 				</label>
 			</div>
 
-			{#if llmConfigState.supports_image_generation}
-				<div class="space-y-4">
-					<div class="rounded-lg bg-purple-500/10 border border-purple-500/20 p-4 text-sm text-purple-300">
-						<p class="font-medium">Image Generation Enabled</p>
-						<p class="text-xs text-purple-300/60 mt-1">
-							Tasks with raster (image) output format will use the image generation model below to create annotated charts.
-						</p>
+		{#if llmConfigState.supports_image_generation}
+			<div class="space-y-4">
+				<div class="rounded-lg bg-purple-500/10 border border-purple-500/20 p-4 text-sm text-purple-300">
+					<p class="font-medium">Image Generation Enabled</p>
+					<p class="text-xs text-purple-300/60 mt-1">
+						Tasks with raster (image) output format will use the image generation model below to create annotated charts.
+					</p>
+				</div>
+
+				{#if providerHasImageGen}
+					<div>
+						<label for="image_gen_model" class="mb-2 block text-sm font-medium text-white/60">
+							Image Generation Model
+						</label>
+						<select
+							id="image_gen_model"
+							bind:value={llmConfigState.image_generation_model}
+							class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+						>
+							{#each currentImageGenModels as imgModel}
+								<option value={imgModel.value}>{imgModel.label}</option>
+							{/each}
+						</select>
 					</div>
 
-					{#if llmConfigState.provider === 'openai'}
-						<div>
-							<label for="image_gen_model" class="mb-2 block text-sm font-medium text-white/60">
-								Image Generation Model
-							</label>
-							<select
-								id="image_gen_model"
-								bind:value={llmConfigState.image_generation_model}
-								class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-							>
-								<option value="dall-e-3">DALL-E 3 (Recommended)</option>
-								<option value="dall-e-2">DALL-E 2 (Faster, lower quality)</option>
-								<option value="gpt-image-1">GPT Image 1 (Experimental)</option>
-							</select>
-							<p class="mt-2 text-xs text-white/30">
-								Model used to generate images. gpt-image-1 is recommended for best quality and stability.
-							</p>
-						</div>
-					{:else}
-						<div class="rounded-lg bg-amber-500/10 border border-amber-500/20 p-4 text-sm text-amber-300">
-							<p class="font-medium">Note: Ollama Image Generation</p>
-							<p class="text-xs text-amber-300/60 mt-1">
-								Most Ollama models do not support image generation. This feature is primarily designed for OpenAI models.
-							</p>
-						</div>
-					{/if}
-				</div>
-			{/if}
+					<div>
+						<label for="image_gen_quality" class="mb-2 block text-sm font-medium text-white/60">
+							Image Generation Quality
+						</label>
+						<select
+							id="image_gen_quality"
+							bind:value={llmConfigState.image_generation_quality}
+							class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+						>
+							<option value="low">Low (Faster)</option>
+							<option value="medium">Medium</option>
+							<option value="high">High (Best quality)</option>
+						</select>
+					</div>
+				{:else}
+					<div class="rounded-lg bg-amber-500/10 border border-amber-500/20 p-4 text-sm text-amber-300">
+						<p class="font-medium">Note: {llmConfigState.provider === 'claude' ? 'Claude' : 'Ollama'} Image Generation</p>
+						<p class="text-xs text-amber-300/60 mt-1">
+							{llmConfigState.provider === 'claude'
+								? 'Claude models do not support image generation natively.'
+								: 'Most Ollama models do not support image generation natively.'}
+						</p>
+					</div>
+				{/if}
+			</div>
+		{/if}
 		</div>
 	</div>
 
@@ -228,29 +291,46 @@
 
 		<div class="space-y-6">
 			<!-- API Key -->
-			{#if llmConfigState.provider === 'openai'}
-				<div>
-					<label for="api_key" class="mb-2 block text-sm font-medium text-white/60">API Key</label>
-					<div class="relative">
-						<input
-							id="api_key"
-							type={showApiKey ? 'text' : 'password'}
-							bind:value={llmConfigState.api_key}
-							placeholder="sk-..."
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 pr-12 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
-						/>
-						<button
-							type="button"
-							onclick={() => (showApiKey = !showApiKey)}
-							class="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
-						>
-							{#if showApiKey}
-								<EyeOff class="h-5 w-5" />
-							{:else}
-								<Eye class="h-5 w-5" />
-							{/if}
-						</button>
-					</div>
+		{#if llmConfigState.provider !== 'ollama'}
+			<div>
+				<label for="api_key" class="mb-2 block text-sm font-medium text-white/60">API Key</label>
+				<div class="relative">
+					<input
+						id="api_key"
+						type={showApiKey ? 'text' : 'password'}
+						bind:value={llmConfigState.api_key}
+						placeholder={llmConfigState.provider === 'claude' ? 'sk-ant-...' : llmConfigState.provider === 'google' ? 'AIza...' : 'sk-...'}
+						class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 pr-12 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					/>
+					<button
+						type="button"
+						onclick={() => (showApiKey = !showApiKey)}
+						class="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+					>
+						{#if showApiKey}
+							<EyeOff class="h-5 w-5" />
+						{:else}
+							<Eye class="h-5 w-5" />
+						{/if}
+					</button>
+				</div>
+				{#if llmConfigState.provider === 'claude'}
+					<p class="mt-2 text-xs text-white/30">
+						Get your API key from <a
+							href="https://console.anthropic.com/settings/keys"
+							target="_blank"
+							class="text-[var(--color-aurora-cyan)] hover:underline">Anthropic Console</a
+						>. Leave empty to use <code class="rounded bg-white/10 px-1">ANTHROPIC_API_KEY</code> environment variable.
+					</p>
+				{:else if llmConfigState.provider === 'google'}
+					<p class="mt-2 text-xs text-white/30">
+						Get your API key from <a
+							href="https://aistudio.google.com/apikey"
+							target="_blank"
+							class="text-[var(--color-aurora-cyan)] hover:underline">Google AI Studio</a
+						>. Leave empty to use <code class="rounded bg-white/10 px-1">GEMINI_API_KEY</code> environment variable.
+					</p>
+				{:else}
 					<p class="mt-2 text-xs text-white/30">
 						Get your API key from <a
 							href="https://platform.openai.com/api-keys"
@@ -258,8 +338,9 @@
 							class="text-[var(--color-aurora-cyan)] hover:underline">OpenAI Dashboard</a
 						>. Leave empty to use <code class="rounded bg-white/10 px-1">OPENAI_API_KEY</code> environment variable.
 					</p>
-				</div>
-			{/if}
+				{/if}
+			</div>
+		{/if}
 
 			<!-- Base URL -->
 			<div>
@@ -271,7 +352,7 @@
 					id="base_url"
 					type="url"
 					bind:value={llmConfigState.base_url}
-					placeholder={llmConfigState.provider === 'ollama' ? 'http://localhost:11434' : 'https://api.openai.com/v1'}
+					placeholder={llmConfigState.provider === 'ollama' ? 'http://localhost:11434' : llmConfigState.provider === 'claude' ? 'https://api.anthropic.com' : llmConfigState.provider === 'google' ? 'https://generativelanguage.googleapis.com' : 'https://api.openai.com/v1'}
 					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 				/>
 			</div>

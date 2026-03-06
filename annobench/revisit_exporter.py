@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from annobench.result_manager import BenchmarkRun, TaskResult
+from annobench.scoring_rubrics import get_rubric
 
 
 @dataclass
@@ -99,6 +100,9 @@ def _build_revisit_config(
     organizations = metadata.organizations or ["University of Utah"]
     contact_email = metadata.contact_email or "rahat.zaman@utah.edu"
 
+    annotation_rubric = get_rubric("annotation")
+    qa_rubric = get_rubric("qa")
+
     base_components = {
         "image-output-base": {
             "type": "website",
@@ -111,19 +115,12 @@ def _build_revisit_config(
                 {
                     "id": "ratings",
                     "prompt": "Rate the Annotation Quality based on each of the following categories.",
-                    # "secondaryText": 'Please click on the "Help" button on the top-right to see what each row means.',
                     "location": "sidebar",
                     "type": "matrix-radio",
                     "answerOptions": ["Very Poor", "Poor", "Fair", "Good", "Excellent"],
                     "excludeFromRandomization": True,
                     "withDivider": False,
-                    "questionOptions": [
-                        "Expected Annotations Present",
-                        "Annotations Accurately Placed",
-                        "Annotations Clearly Visible",
-                        "Original Chart Preserved",
-                        "Styling Consistent with Input",
-                    ],
+                    "questionOptions": [q["question"] for q in annotation_rubric],
                     "stylesheetPath": f"{study_name}/assets/ratings.css",
                 },
                 {
@@ -144,10 +141,10 @@ def _build_revisit_config(
                 {
                     "id": "score",
                     "type": "likert",
-                    "numItems": 10,
+                    "numItems": qa_rubric[0]["total_score"],
                     "leftLabel": "Very Poor",
                     "rightLabel": "Excellent",
-                    "prompt": "Rate the quality of the model's answer",
+                    "prompt": qa_rubric[0]["question"],
                     "location": "belowStimulus",
                     "required": True,
                 },

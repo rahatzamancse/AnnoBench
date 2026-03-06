@@ -12,7 +12,7 @@
 		Image
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
-	import type { TaskResult } from '$lib/stores.svelte';
+	import type { TaskResult, VLMJudgeTaskResult } from '$lib/stores.svelte';
 
 	interface Props {
 		result: TaskResult;
@@ -20,9 +20,10 @@
 		chartApiBase?: string;
 		onOpenManualEval?: (result: TaskResult) => void;
 		showChartId?: boolean;
+		vlmJudgeResult?: VLMJudgeTaskResult;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, showChartId = true }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, showChartId = true, vlmJudgeResult }: Props = $props();
 
 	let expanded = $state(false);
 
@@ -171,6 +172,14 @@
 					{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
 				</span>
 			{/if}
+		{#if vlmJudgeResult}
+			<span
+				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
+			>
+				<Zap class="h-3 w-3" />
+				VLM {(vlmJudgeResult.weighted_score * 100).toFixed(0)}%
+			</span>
+		{/if}
 			<ChevronRight class="h-5 w-5 text-white/40 transition-transform {expanded ? 'rotate-90' : ''}" />
 		</div>
 	</button>
@@ -318,6 +327,39 @@
 					{/if}
 				</div>
 			{/if}
+
+	{#if vlmJudgeResult}
+			{@const scoreEntries = Object.entries(vlmJudgeResult.scores)}
+			{@const colCount = Math.min(scoreEntries.length, 5)}
+			{@const perQuestionMax = scoreEntries.length > 0 ? vlmJudgeResult.max_score / scoreEntries.length : 10}
+			<div>
+				<div class="flex items-center gap-2 mb-2">
+					<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
+					<p class="text-xs font-medium uppercase tracking-wider text-white/30">VLM Judge</p>
+					<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-amber)]">
+						{(vlmJudgeResult.weighted_score * 100).toFixed(0)}%
+					</span>
+				</div>
+				<div class="grid gap-2" style="grid-template-columns: repeat({colCount}, minmax(0, 1fr))">
+					{#each scoreEntries as [name, score]}
+						<div class="rounded-lg bg-[var(--color-aurora-amber)]/5 border border-[var(--color-aurora-amber)]/10 p-2 text-center">
+							<p class="text-xs text-white/40">{name}</p>
+							<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{perQuestionMax}</p>
+						</div>
+					{/each}
+				</div>
+				{#if vlmJudgeResult.explanation}
+					<p class="mt-2 text-sm text-white/40">{vlmJudgeResult.explanation}</p>
+				{/if}
+				{#if vlmJudgeResult.issues.length > 0}
+					<div class="mt-2 space-y-1">
+						{#each vlmJudgeResult.issues as issue}
+							<p class="text-xs text-[var(--color-aurora-amber)]/70">- {issue}</p>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
 
 			{#if result.error}
 				<div class="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">

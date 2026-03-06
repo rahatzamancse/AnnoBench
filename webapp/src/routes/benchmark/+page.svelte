@@ -29,6 +29,7 @@
 		chartsState,
 		datasetsState,
 		runsState,
+		vlmJudgeState,
 		loadCharts,
 		loadTasksForCharts,
 		runBenchmark,
@@ -39,16 +40,24 @@
 		submitManualEvaluation,
 		selectDataset,
 		estimateBenchmarkCost,
+		runVlmJudge,
+		loadVlmJudgeResults,
+		loadVlmJudgeResultFile,
+		resetVlmJudge,
+		loadScoringRubrics,
 		type TaskResult,
 		type TaskInfo,
 		type RunSummary,
 		type ManualEvaluationResponse,
-		type CostEstimate
+		type CostEstimate,
+		type LLMConfig,
+		type VLMJudgeTaskResult
 	} from '$lib/stores.svelte';
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, lightbox } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
+	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
 
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
@@ -92,6 +101,26 @@
 	let showCostModal = $state(false);
 	let costEstimate = $state<CostEstimate | null>(null);
 	let estimatingCost = $state(false);
+	let showVlmJudgeModal = $state(false);
+
+	const hasAnnotationTasks = $derived(
+		benchmarkState.results.some((r) => r.task_type === 'annotation')
+	);
+
+	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
+
+	function vlmJudgeResultForTask(taskId: string, chartId: string): VLMJudgeTaskResult | undefined {
+		return vlmJudgeState.results?.tasks.find(
+			(t) => t.task_id === taskId && t.chart_id === chartId
+		);
+	}
+
+	async function handleVlmJudgeConfirm(config: LLMConfig) {
+		showVlmJudgeModal = false;
+		if (!benchmarkState.runId) return;
+		await runVlmJudge(benchmarkState.runId, config);
+		await loadVlmJudgeResults(benchmarkState.runId, false);
+	}
 	let revisitForm = $state({
 		studyName: 'annobench',
 		title: 'AnnoBench Chart Benchmark Evaluation',
@@ -121,6 +150,7 @@
 	}
 
 	onMount(async () => {
+		loadScoringRubrics();
 		await loadRunsList();
 
 		// Check for dataset from URL (e.g. ?dataset=vega-lite&chart=...)
@@ -283,10 +313,18 @@
 		loadingRunId = runId;
 		try {
 			await loadRun(runId);
+			resetVlmJudge();
+			await loadVlmJudgeResults(runId);
 			showHistory = false;
 		} finally {
 			loadingRunId = null;
 		}
+	}
+
+	async function handleVlmJudgeRunSelect(e: Event) {
+		const filename = (e.target as HTMLSelectElement).value;
+		if (!filename || !benchmarkState.runId) return;
+		await loadVlmJudgeResultFile(benchmarkState.runId, filename);
 	}
 
 	async function handleDeleteRun(runId: string) {
@@ -444,6 +482,18 @@
 					</button>
 				{/if}
 				{#if benchmarkState.results.length > 0 && benchmarkState.runId}
+					<button
+						onclick={() => { showVlmJudgeModal = true; }}
+						disabled={vlmJudgeState.status === 'running'}
+						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-amber)]/30 bg-[var(--color-aurora-amber)]/10 px-4 py-2 text-sm text-[var(--color-aurora-amber)] hover:bg-[var(--color-aurora-amber)]/20 disabled:opacity-50"
+					>
+						{#if vlmJudgeState.status === 'running'}
+							<Loader2 class="h-4 w-4 animate-spin" />
+						{:else}
+							<Zap class="h-4 w-4" />
+						{/if}
+						VLM Judge
+					</button>
 					<button
 						onclick={() => { showRevisitModal = true; }}
 						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-4 py-2 text-sm text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/20"
@@ -845,9 +895,43 @@
 		</div>
 	{/if}
 
+	<!-- VLM Judge Progress -->
+	{#if vlmJudgeState.status === 'running' || vlmJudgeState.status === 'error'}
+		<div class="glass rounded-xl p-6">
+			<div class="mb-4 flex items-center justify-between">
+				<div class="flex items-center gap-3">
+					{#if vlmJudgeState.status === 'running'}
+						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
+						<span class="font-medium text-white">
+							VLM Judge: {vlmJudgeState.currentTask?.chart_id} / {vlmJudgeState.currentTask?.task_id}
+						</span>
+					{:else if vlmJudgeState.status === 'error'}
+						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
+						<span class="font-medium text-white">VLM Judge Error</span>
+					{/if}
+				</div>
+				<span class="text-sm text-white/40">{vlmJudgeProgressPct}%</span>
+			</div>
+			<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+				<div
+					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
+					style="width: {vlmJudgeProgressPct}%"
+				></div>
+				{#if vlmJudgeState.status === 'running'}
+					<div class="absolute inset-0 animate-pulse bg-white/10"></div>
+				{/if}
+			</div>
+			{#if vlmJudgeState.error}
+				<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
+					{vlmJudgeState.error}
+				</div>
+			{/if}
+		</div>
+	{/if}
+
 	<!-- Summary Cards -->
 	{#if benchmarkState.summary}
-		<div class="grid gap-4 md:grid-cols-5">
+		<div class="grid gap-4 md:grid-cols-5 {vlmJudgeState.results ? 'lg:grid-cols-6' : ''}">
 			<div class="glass rounded-xl p-4">
 				<p class="text-sm text-white/40">Accuracy</p>
 				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-green)]">
@@ -887,7 +971,42 @@
 					awaiting evaluation
 				</p>
 			</div>
+		{#if vlmJudgeState.results}
+			<div class="glass rounded-xl p-4">
+				<p class="text-sm text-white/40">VLM Judge</p>
+				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
+					{(vlmJudgeState.results.summary.average_score * 100).toFixed(1)}%
+				</p>
+				<p class="text-xs text-white/30">
+					{vlmJudgeState.results.judge_model.model_name}
+				</p>
+			</div>
+		{/if}
 		</div>
+
+		{#if vlmJudgeState.savedResults.length > 0}
+			<div class="flex items-center gap-3">
+				<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
+				<span class="text-sm font-medium text-white/60">VLM Judge Run:</span>
+				<select
+					onchange={handleVlmJudgeRunSelect}
+					class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+				>
+				{#each vlmJudgeState.savedResults as entry}
+					<option
+						value={entry.filename}
+						selected={vlmJudgeState.results?.judge_model?.timestamp === entry.judge_model?.timestamp}
+					>
+						{entry.judge_model?.model_name ?? 'unknown'} &mdash; {formatTimestamp(entry.judge_model?.timestamp ?? '')}
+						({(entry.summary?.average_score != null ? (entry.summary.average_score * 100).toFixed(1) : '?')}%)
+					</option>
+				{/each}
+				</select>
+				<span class="text-xs text-white/30">
+					{vlmJudgeState.savedResults.length} run{vlmJudgeState.savedResults.length !== 1 ? 's' : ''}
+				</span>
+			</div>
+		{/if}
 	{/if}
 
 	<!-- Results List -->
@@ -904,6 +1023,7 @@
 						chartApiBase={chartApiBase}
 						showChartId={true}
 						onOpenManualEval={openManualEvalModal}
+						vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
 					/>
 				{/each}
 			</div>
@@ -1142,4 +1262,13 @@
 			</div>
 		</div>
 	{/if}
+{/if}
+
+<!-- VLM Judge Modal -->
+{#if showVlmJudgeModal}
+	<VLMJudgeModal
+		onConfirm={handleVlmJudgeConfirm}
+		onCancel={() => (showVlmJudgeModal = false)}
+		{hasAnnotationTasks}
+	/>
 {/if}

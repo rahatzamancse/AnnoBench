@@ -22,9 +22,7 @@ from .manual_evaluator import (
     ChoiceOption,
     get_default_manual_evaluator_config,
 )
-
-# Import annotation evaluator to trigger registration
-from .annotation.vlm_judge_evaluator import VLMJudgeAnnotationEvaluator
+from .vlm_judge_evaluator import VLMJudge, VLMJudgeEvaluator
 
 __all__ = [
     'BaseEvaluator',
@@ -46,5 +44,6 @@ __all__ = [
     'SingleChoiceConfig',
     'ChoiceOption',
     'get_default_manual_evaluator_config',
-    'VLMJudgeAnnotationEvaluator',
+    'VLMJudge',
+    'VLMJudgeEvaluator',
 ]

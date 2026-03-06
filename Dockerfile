@@ -97,7 +97,7 @@ RUN uv pip install --system . \
 RUN playwright install chromium
 
 # Copy remaining application code
-COPY api.py annobench.py ./
+COPY api.py ./
 COPY datasets/ ./datasets/
 
 # Copy built frontend from builder stage (including node_modules for runtime deps)

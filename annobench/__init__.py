@@ -7,7 +7,8 @@ This package provides tools for benchmarking LLM models on chart understanding t
 __version__ = "0.1.0"
 
 from .evaluators import EvaluatorFactory, BaseEvaluator
-from .runners import RunnerFactory, BaseRunner
+from .models import LLMModel, ModelFactory, ModelResponse, ImageResponse, TokenUsage
+from .runners import LLMRunner
 from .dataset_manager import (
     DatasetManager,
     ChartInfo,
@@ -35,28 +36,31 @@ from .task_executor import (
 )
 
 __all__ = [
-    'EvaluatorFactory',
-    'BaseEvaluator',
-    'RunnerFactory',
-    'BaseRunner',
-    'DatasetManager',
-    'ChartInfo',
-    'TaskInfo',
-    'INPUT_TYPE_FILES',
-    'DatasetError',
-    'ChartNotFoundError',
-    'TaskNotFoundError',
-    'TaskValidationError',
-    'ResultManager',
-    'BenchmarkRun',
-    'BenchmarkSummary',
-    'ChartResult',
-    'TaskResult',
-    'RunSummary',
-    'ResultError',
-    'RunNotFoundError',
-    'TaskExecutor',
-    'TaskExecutorConfig',
-    'TaskExecutionResult',
+    "EvaluatorFactory",
+    "BaseEvaluator",
+    "LLMModel",
+    "ModelFactory",
+    "ModelResponse",
+    "ImageResponse",
+    "TokenUsage",
+    "LLMRunner",
+    "DatasetManager",
+    "ChartInfo",
+    "TaskInfo",
+    "INPUT_TYPE_FILES",
+    "DatasetError",
+    "ChartNotFoundError",
+    "TaskNotFoundError",
+    "TaskValidationError",
+    "ResultManager",
+    "BenchmarkRun",
+    "BenchmarkSummary",
+    "ChartResult",
+    "TaskResult",
+    "RunSummary",
+    "ResultError",
+    "RunNotFoundError",
+    "TaskExecutor",
+    "TaskExecutorConfig",
+    "TaskExecutionResult",
 ]
-
