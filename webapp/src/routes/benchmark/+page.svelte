@@ -49,6 +49,7 @@
 		type TaskResult,
 		type TaskInfo,
 		type RunSummary,
+		type BenchmarkSummary,
 		type ManualEvaluationResponse,
 		type CostEstimate,
 		type LLMConfig,
@@ -152,6 +153,58 @@
 		} catch {
 			return timestamp;
 		}
+	}
+
+	function getAccuracyTooltip(summary: BenchmarkSummary): string {
+		const b = summary.score_source_breakdown;
+		const c = summary.correct_by_source;
+		if (!b || !c) {
+			return 'Correct / total tasks with scores.\nA task is correct if its score ≥ 60% of max.';
+		}
+		const lines: string[] = [
+			'Correct / total tasks with scores (task is correct if score ≥ 60% of max).',
+			'',
+			'Breakdown of scored tasks:'
+		];
+		if (b.manual) lines.push(`• Manual evaluation: ${c.manual} correct of ${b.manual}`);
+		if (b.automatic) lines.push(`• Automatic evaluation: ${c.automatic} correct of ${b.automatic}`);
+		if (b.vlm_judge) lines.push(`• VLM Judge (fallback): ${c.vlm_judge} correct of ${b.vlm_judge}`);
+		return lines.join('\n');
+	}
+
+	function getScoreTooltip(summary: BenchmarkSummary): string {
+		const b = summary.score_source_breakdown;
+		if (!b) {
+			return 'Sum of task scores / sum of max scores.\nOnly tasks with a score are included.';
+		}
+		const lines: string[] = [
+			'Sum of task scores / sum of max scores (only tasks with a score).',
+			'',
+			'Breakdown of scored tasks:'
+		];
+		if (b.manual) lines.push(`• Manual evaluation: ${b.manual} tasks`);
+		if (b.automatic) lines.push(`• Automatic evaluation: ${b.automatic} tasks`);
+		if (b.vlm_judge) lines.push(`• VLM Judge (fallback for pending manual): ${b.vlm_judge} tasks`);
+		return lines.join('\n');
+	}
+
+	function getQaTasksTooltip(): string {
+		return 'Total number of Q&A (text) tasks in this run.';
+	}
+
+	function getAnnotationTasksTooltip(): string {
+		return 'Total number of annotation (visual) tasks in this run.';
+	}
+
+	function getPendingManualTooltip(summary: BenchmarkSummary): string {
+		const n = summary.tasks_pending_manual ?? 0;
+		return `Tasks that require manual evaluation and have no score yet (no manual evaluation submitted${vlmJudgeState.results ? ' and no VLM Judge result used as fallback' : ''}).\n\n${n} task(s) pending.`;
+	}
+
+	function getVlmJudgeTooltip(): string {
+		const r = vlmJudgeState.results;
+		if (!r) return '';
+		return `Average score from the selected VLM Judge run (${r.judge_model.model_name}).\n\nThis is a separate evaluation; it is also used as the aggregated score for tasks that have no manual or automatic score (pending manual).`;
 	}
 
 	onMount(async () => {
@@ -999,54 +1052,102 @@
 	<!-- Summary Cards -->
 	{#if benchmarkState.summary}
 		<div class="grid gap-4 md:grid-cols-5 {vlmJudgeState.results ? 'lg:grid-cols-6' : ''}">
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-white/40">Accuracy</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-green)]">
-					{(benchmarkState.summary.accuracy * 100).toFixed(1)}%
-				</p>
-				<p class="text-xs text-white/30">
-					{benchmarkState.summary.correct}/{benchmarkState.summary.tasks_with_scores ?? benchmarkState.summary.completed} correct
-				</p>
+			<div class="group relative">
+				<div
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					role="tooltip"
+				>
+					{getAccuracyTooltip(benchmarkState.summary)}
+				</div>
+				<div class="glass rounded-xl p-4 cursor-help">
+					<p class="text-sm text-white/40">Accuracy</p>
+					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-green)]">
+						{(benchmarkState.summary.accuracy * 100).toFixed(1)}%
+					</p>
+					<p class="text-xs text-white/30">
+						{benchmarkState.summary.correct}/{benchmarkState.summary.tasks_with_scores ?? benchmarkState.summary.completed} correct
+					</p>
+				</div>
 			</div>
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-white/40">Score</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-cyan)]">
-					{benchmarkState.summary.score_percentage.toFixed(1)}%
-				</p>
-				<p class="text-xs text-white/30">
-					{benchmarkState.summary.total_score.toFixed(1)}/{benchmarkState.summary.max_score}
-				</p>
+			<div class="group relative">
+				<div
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					role="tooltip"
+				>
+					{getScoreTooltip(benchmarkState.summary)}
+				</div>
+				<div class="glass rounded-xl p-4 cursor-help">
+					<p class="text-sm text-white/40">Score</p>
+					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-cyan)]">
+						{benchmarkState.summary.score_percentage.toFixed(1)}%
+					</p>
+					<p class="text-xs text-white/30">
+						{benchmarkState.summary.total_score.toFixed(1)}/{benchmarkState.summary.max_score}
+					</p>
+				</div>
 			</div>
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-white/40">Q&A Tasks</p>
-				<p class="mt-1 text-2xl font-bold text-white">
-					{benchmarkState.summary.qa_tasks}
-				</p>
+			<div class="group relative">
+				<div
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					role="tooltip"
+				>
+					{getQaTasksTooltip()}
+				</div>
+				<div class="glass rounded-xl p-4 cursor-help">
+					<p class="text-sm text-white/40">Q&A Tasks</p>
+					<p class="mt-1 text-2xl font-bold text-white">
+						{benchmarkState.summary.qa_tasks}
+					</p>
+				</div>
 			</div>
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-white/40">Annotation Tasks</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
-					{benchmarkState.summary.annotation_tasks}
-				</p>
+			<div class="group relative">
+				<div
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					role="tooltip"
+				>
+					{getAnnotationTasksTooltip()}
+				</div>
+				<div class="glass rounded-xl p-4 cursor-help">
+					<p class="text-sm text-white/40">Annotation Tasks</p>
+					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
+						{benchmarkState.summary.annotation_tasks}
+					</p>
+				</div>
 			</div>
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-white/40">Pending Manual</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
-					{benchmarkState.summary.tasks_pending_manual ?? 0}
-				</p>
-				<p class="text-xs text-white/30">
-					awaiting evaluation
-				</p>
+			<div class="group relative">
+				<div
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					role="tooltip"
+				>
+					{getPendingManualTooltip(benchmarkState.summary)}
+				</div>
+				<div class="glass rounded-xl p-4 cursor-help">
+					<p class="text-sm text-white/40">Pending Manual</p>
+					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
+						{benchmarkState.summary.tasks_pending_manual ?? 0}
+					</p>
+					<p class="text-xs text-white/30">
+						awaiting evaluation
+					</p>
+				</div>
 			</div>
 		{#if vlmJudgeState.results}
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-white/40">VLM Judge</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
-					{(vlmJudgeState.results.summary.average_score * 100).toFixed(1)}%
-				</p>
-				<p class="text-xs text-white/30">
-					{vlmJudgeState.results.judge_model.model_name}
-				</p>
+			<div class="group relative">
+				<div
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					role="tooltip"
+				>
+					{getVlmJudgeTooltip()}
+				</div>
+				<div class="glass rounded-xl p-4 cursor-help">
+					<p class="text-sm text-white/40">VLM Judge</p>
+					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
+						{(vlmJudgeState.results.summary.average_score * 100).toFixed(1)}%
+					</p>
+					<p class="text-xs text-white/30">
+						{vlmJudgeState.results.judge_model.model_name}
+					</p>
+				</div>
 			</div>
 		{/if}
 		</div>

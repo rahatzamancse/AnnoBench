@@ -207,6 +207,12 @@ export interface TaskResult {
 	score_source?: 'manual' | 'automatic' | 'none';
 }
 
+export interface ScoreSourceBreakdown {
+	manual: number;
+	automatic: number;
+	vlm_judge: number;
+}
+
 export interface BenchmarkSummary {
 	total_tasks: number;
 	completed: number;
@@ -220,6 +226,10 @@ export interface BenchmarkSummary {
 	annotation_tasks: number;
 	tasks_with_scores?: number;
 	tasks_pending_manual?: number;
+	/** Number of tasks contributing to Accuracy/Score from each source (only set after recomputeSummary). */
+	score_source_breakdown?: ScoreSourceBreakdown;
+	/** Number of tasks counted as correct (score ≥ 60%) per source (only set after recomputeSummary). */
+	correct_by_source?: ScoreSourceBreakdown;
 }
 
 // Run summary for listing runs (lightweight)
@@ -657,7 +667,9 @@ export async function loadRun(runId: string) {
 		benchmarkState.durationSeconds = data.duration_seconds;
 		benchmarkState.progress = 1;
 		benchmarkState.error = null;
-		
+
+		recomputeSummary();
+
 		return data;
 	} catch (e) {
 		console.error('Failed to load run:', e);
@@ -981,6 +993,7 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 				tasks: data.tasks as VLMJudgeTaskResult[],
 				summary: data.summary as VLMJudgeSummary
 			};
+			recomputeSummary();
 			break;
 		case 'error':
 			vlmJudgeState.status = 'error';
@@ -1016,6 +1029,7 @@ export async function loadVlmJudgeResultFile(runId: string, filename: string) {
 		vlmJudgeState.results = data;
 		vlmJudgeState.status = 'complete';
 		vlmJudgeState.progress = 1;
+		recomputeSummary();
 	} catch (e) {
 		console.error('Failed to load VLM judge result file:', e);
 	}
@@ -1037,16 +1051,41 @@ function recomputeSummary() {
 	let correct = 0;
 	let tasksCounted = 0;
 	let tasksPendingManual = 0;
+	const breakdown: ScoreSourceBreakdown = { manual: 0, automatic: 0, vlm_judge: 0 };
+	const correctBySource: ScoreSourceBreakdown = { manual: 0, automatic: 0, vlm_judge: 0 };
 
 	for (const result of benchmarkState.results) {
 		const scoreSource = result.score_source || 'none';
-		
+
 		if (scoreSource === 'none') {
-			tasksPendingManual++;
+			const vlmJudgeResult = vlmJudgeState.results?.tasks.find(
+				(task) => task.task_id === result.task_id && task.chart_id === result.chart_id
+			);
+
+			if (!vlmJudgeResult) {
+				tasksPendingManual++;
+				continue;
+			}
+
+			const fallbackScore = vlmJudgeResult.weighted_score * vlmJudgeResult.max_score;
+
+			tasksCounted++;
+			breakdown.vlm_judge++;
+			totalScore += fallbackScore;
+			maxScore += vlmJudgeResult.max_score;
+
+			if (vlmJudgeResult.max_score > 0 && fallbackScore / vlmJudgeResult.max_score >= 0.6) {
+				correct++;
+				correctBySource.vlm_judge++;
+			}
+
 			continue;
 		}
 
 		tasksCounted++;
+		if (scoreSource === 'manual') breakdown.manual++;
+		else breakdown.automatic++;
+
 		const effectiveScore = result.effective_score ?? 0;
 		const effectiveMax = result.effective_max_score ?? 100;
 
@@ -1055,6 +1094,8 @@ function recomputeSummary() {
 
 		if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
 			correct++;
+			if (scoreSource === 'manual') correctBySource.manual++;
+			else correctBySource.automatic++;
 		}
 	}
 
@@ -1067,7 +1108,9 @@ function recomputeSummary() {
 			max_score: maxScore,
 			score_percentage: maxScore > 0 ? (totalScore / maxScore) * 100 : 0,
 			tasks_with_scores: tasksCounted,
-			tasks_pending_manual: tasksPendingManual
+			tasks_pending_manual: tasksPendingManual,
+			score_source_breakdown: breakdown,
+			correct_by_source: correctBySource
 		};
 	}
 }
