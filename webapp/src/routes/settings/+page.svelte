@@ -129,7 +129,7 @@
 		llmConfigState.image_generation_model = 'gpt-image-1.5';
 		llmConfigState.image_generation_quality = 'high';
 		llmConfigState.temperature = 0.1;
-		llmConfigState.max_tokens = 2048;
+		llmConfigState.max_tokens = 16384;
 		llmConfigState.timeout = 600;
 	}
 </script>
@@ -233,7 +233,7 @@
 				<div class="rounded-lg bg-purple-500/10 border border-purple-500/20 p-4 text-sm text-purple-300">
 					<p class="font-medium">Image Generation Enabled</p>
 					<p class="text-xs text-purple-300/60 mt-1">
-						Tasks with raster (image) output format will use the image generation model below to create annotated charts.
+						Visualization tasks with "raster" output type will use the image generation model below to create annotated charts.
 					</p>
 				</div>
 
@@ -407,6 +407,9 @@
 						class="w-full rounded-lg border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 					/>
 				</div>
+				<p class="mt-2 text-xs text-white/30">
+					Higher values reduce truncation for long code outputs, but they can increase latency and benchmark cost significantly.
+				</p>
 			</div>
 
 			<!-- Timeout -->

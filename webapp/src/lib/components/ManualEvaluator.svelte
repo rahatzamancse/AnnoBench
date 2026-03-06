@@ -71,6 +71,9 @@
 	
 	// Determine output format for code rendering
 	function getOutputFormat(): string {
+		if (typeof taskResult?.output_type === 'string' && taskResult.output_type.length > 0) {
+			return taskResult.output_type;
+		}
 		if (!taskResult?.inputs_used || taskResult.inputs_used.length === 0) return 'json';
 		const codeFormats = taskResult.inputs_used.filter(f => f !== 'image');
 		return codeFormats.length > 0 ? codeFormats[0] : 'json';

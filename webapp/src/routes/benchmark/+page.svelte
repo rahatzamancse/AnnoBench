@@ -58,6 +58,7 @@
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
 	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
+	import FullPromptModal from '$lib/components/FullPromptModal.svelte';
 
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
@@ -65,6 +66,7 @@
 	let selectedTasks = $state<Record<string, string[]>>({});
 	let expandedChartTasks = $state<Record<string, boolean>>({});
 	let inputTypes = $state<string[]>(['vegalite']);
+	let outputType = $state<string>('d3');
 	let promptLevel = $state<string>('detailed');
 	let chartDescriptionLevels = $state<string[]>([]);
 
@@ -95,6 +97,7 @@
 	let deletingRunId = $state<string | null>(null);
 	let loadingRunId = $state<string | null>(null);
 	let manualEvalModalTask = $state<TaskResult | null>(null);
+	let fullPromptModalTask = $state<TaskResult | null>(null);
 	let submittingManualEval = $state<string | null>(null);
 	let showRevisitModal = $state(false);
 	let downloadingStudy = $state(false);
@@ -131,6 +134,7 @@
 	});
 
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
+	const availableOutputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 
 	function formatSeconds(seconds: number | null | undefined): string {
 		if (seconds === null || seconds === undefined) return '-';
@@ -282,7 +286,7 @@
 		estimatingCost = true;
 		showCostModal = true;
 		try {
-			const estimate = await estimateBenchmarkCost(chartIds, taskIds, inputTypes, promptLevel, chartDescriptionLevels);
+			const estimate = await estimateBenchmarkCost(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
 			if (estimate) {
 				costEstimate = estimate;
 			} else {
@@ -301,7 +305,7 @@
 		costEstimate = null;
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
-		await runBenchmark(chartIds, taskIds, inputTypes, promptLevel, chartDescriptionLevels);
+		await runBenchmark(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
 	}
 
 	function cancelBenchmarkRun() {
@@ -344,6 +348,14 @@
 
 	function closeManualEvalModal() {
 		manualEvalModalTask = null;
+	}
+
+	function openFullPromptModal(result: TaskResult) {
+		fullPromptModalTask = result;
+	}
+
+	function closeFullPromptModal() {
+		fullPromptModalTask = null;
 	}
 
 	async function handleManualEvalSubmit(
@@ -796,6 +808,34 @@
 				</div>
 			</div>
 
+			<!-- Output Type -->
+			<div>
+				<h3 class="mb-3 text-sm font-medium text-white/60">Output Type</h3>
+				<p class="mb-2 text-xs text-white/30">
+					For visualization tasks only. Text (Q&A) tasks always produce plain text answers.
+				</p>
+				<div class="flex flex-wrap gap-2">
+					{#each availableOutputTypes as type}
+						<button
+							onclick={() => outputType = type}
+							class="rounded-lg border px-4 py-2 text-sm transition-all
+								{outputType === type
+								? 'border-[var(--color-aurora-green)]/50 bg-[var(--color-aurora-green)]/10 text-[var(--color-aurora-green)]'
+								: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+						>
+							{type}
+						</button>
+					{/each}
+				</div>
+				<p class="mt-2 text-xs text-white/30">
+					{#if outputType === 'raster'}
+						Model will generate an annotated image directly
+					{:else}
+						Model will return {outputType} code, which is rendered to an image
+					{/if}
+				</p>
+			</div>
+
 			<!-- Prompt Level -->
 			<div>
 				<h3 class="mb-3 text-sm font-medium text-white/60">Prompt Level</h3>
@@ -1023,6 +1063,7 @@
 						chartApiBase={chartApiBase}
 						showChartId={true}
 						onOpenManualEval={openManualEvalModal}
+						onOpenFullPrompt={openFullPromptModal}
 						vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
 					/>
 				{/each}
@@ -1074,6 +1115,10 @@
 		taskResult={modalTask}
 		runId={benchmarkState.runId}
 	/>
+{/if}
+
+{#if fullPromptModalTask}
+	<FullPromptModal task={fullPromptModalTask} onClose={closeFullPromptModal} />
 {/if}
 
 <!-- Revisit Study Export Modal -->

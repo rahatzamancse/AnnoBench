@@ -47,6 +47,10 @@ class VLMJudge:
     - Text tasks (Q&A, etc.): sends prompt + model output, scores on rubric dimensions
     """
 
+
+# EXPECTED ANNOTATIONS:
+# - Types: {expected_types}
+
     ANNOTATION_PROMPT_TEMPLATE = """You are evaluating chart annotations. You are given three images:
 1. IMAGE 1 - The ORIGINAL chart
 2. IMAGE 2 - The ANNOTATED chart
@@ -54,10 +58,7 @@ class VLMJudge:
 
 TASK DESCRIPTION: {task_description}
 
-EXPECTED ANNOTATIONS:
-- Types: {expected_types}
-
-Evaluate the annotations on the following scoring sheet:
+You must be a ruthless evaluator. You should provide very good score for the annotations that are very good and score very low for the annotations that are very bad. Evaluate the annotations on the following scoring sheet:
 {scoring_sheet}
 
 You MUST respond with ONLY a JSON object in this exact format (no markdown, no extra text):

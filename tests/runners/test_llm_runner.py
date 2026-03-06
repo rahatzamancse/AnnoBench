@@ -118,7 +118,7 @@ class TestLLMRunnerGenerate:
 
     def test_generate_routes_to_image(self):
         runner = LLMRunner(DummyModel(image_gen=True))
-        result = runner.generate("Annotate this chart", output_format="raster")
+        result = runner.generate("Annotate this chart", output_type="raster")
 
         assert result["response"] == "[IMAGE_OUTPUT]"
         assert result["metadata"]["image_generation_used"] is True
@@ -127,7 +127,7 @@ class TestLLMRunnerGenerate:
 
     def test_generate_text_when_no_image_gen(self):
         runner = LLMRunner(DummyModel(image_gen=False))
-        result = runner.generate("Annotate this chart", output_format="raster")
+        result = runner.generate("Annotate this chart", output_type="raster")
 
         assert result["response"] == "dummy response"
 
@@ -140,7 +140,7 @@ class TestLLMRunnerPromptFormatting:
 
     def test_code_output_instructions(self):
         prompt = LLMRunner.format_prompt_with_instructions(
-            "Add annotation", output_format="vegalite",
+            "Add annotation", output_type="vegalite",
         )
         assert "vegalite" in prompt.lower()
         assert "Task: Add annotation" in prompt
@@ -148,7 +148,7 @@ class TestLLMRunnerPromptFormatting:
     def test_text_inputs_formatting(self):
         text_inputs = [{"type": "vegalite", "content": '{"$schema":"..."}'}]
         prompt = LLMRunner.format_prompt_with_instructions(
-            "Modify", text_inputs=text_inputs, output_format="vegalite",
+            "Modify", text_inputs=text_inputs, output_type="vegalite",
         )
         assert "Vega-Lite Specification" in prompt
         assert '{"$schema":"..."}' in prompt

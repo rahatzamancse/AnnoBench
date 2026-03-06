@@ -86,6 +86,7 @@ export interface AnnotationImages {
 	original?: string;
 	annotated?: string;
 	diff?: string;
+	input_images?: Record<string, string>;
 }
 
 // Manual Evaluation Types
@@ -173,20 +174,29 @@ export interface ManualEvaluationResult {
 	notes?: string;
 }
 
+export interface InputCodeEntry {
+	type: string;
+	content: string;
+}
+
 export interface TaskResult {
 	chart_id: string;
 	task_id: string;
 	task_type: string;
 	chart_description?: string;
 	prompt: string;
+	full_prompt?: string;
 	model_output: string;
+	input_code?: InputCodeEntry[];
+	output_type?: string;
 	evaluation: Record<string, unknown>;
 	inputs_used: string[];
 	status: 'pending' | 'running' | 'completed' | 'error';
 	error?: string;
 	annotation_images?: AnnotationImages;
+	output_render_error?: string;
+	input_render_errors?: Record<string, string>;
 	duration_seconds?: number;
-	// Manual evaluation fields
 	manual_evaluation?: {
 		manual_evaluation_result?: ManualEvaluationResult;
 		[key: string]: unknown;
@@ -309,9 +319,65 @@ export const llmConfigState = $state<LLMConfig>({
 	image_generation_model: 'gpt-image-1.5',
 	image_generation_quality: 'high',
 	temperature: 0.1,
-	max_tokens: 2048,
+	max_tokens: 16384,
 	timeout: 600
 });
+
+const chartFormatsCache = new Map<string, Promise<Record<string, unknown> | null>>();
+
+async function loadChartFormats(datasetId: string, chartId: string): Promise<Record<string, unknown> | null> {
+	const cacheKey = `${datasetId}:${chartId}`;
+	if (!chartFormatsCache.has(cacheKey)) {
+		chartFormatsCache.set(
+			cacheKey,
+			(async () => {
+				const response = await fetch(`${datasetApiBase(datasetId)}/charts/${chartId}`);
+				if (!response.ok) return null;
+				const data = await response.json();
+				return (data.formats ?? {}) as Record<string, unknown>;
+			})()
+		);
+	}
+	return (await chartFormatsCache.get(cacheKey)) ?? null;
+}
+
+async function buildInputCodeEntriesForResult(
+	datasetId: string,
+	result: TaskResult
+): Promise<InputCodeEntry[] | undefined> {
+	if (result.input_code?.length) return result.input_code;
+
+	const codeTypes = (result.inputs_used ?? []).filter((inputType) => inputType !== 'image');
+	if (codeTypes.length === 0) return undefined;
+
+	const formats = await loadChartFormats(datasetId, result.chart_id);
+	if (!formats) return undefined;
+
+	const entries: InputCodeEntry[] = [];
+	for (const inputType of codeTypes) {
+		const format = formats[inputType] as { type?: string; content?: string } | undefined;
+		if (format?.type === 'text' && typeof format.content === 'string') {
+			entries.push({ type: inputType, content: format.content });
+		}
+	}
+
+	return entries.length > 0 ? entries : undefined;
+}
+
+async function hydrateResultsWithInputCode(
+	results: TaskResult[],
+	datasetId?: string
+): Promise<TaskResult[]> {
+	if (!datasetId) return results;
+
+	return await Promise.all(
+		results.map(async (result) => {
+			const inputCode = await buildInputCodeEntriesForResult(datasetId, result);
+			if (!inputCode || result.input_code?.length) return result;
+			return { ...result, input_code: inputCode };
+		})
+	);
+}
 
 // Actions
 
@@ -399,7 +465,7 @@ export async function loadTasksForCharts(chartIds: string[]) {
 	}
 }
 
-export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []) {
+export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], outputType: string = 'd3', promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []) {
 	const datasetId = datasetsState.selectedDatasetId;
 	if (!datasetId) {
 		benchmarkState.status = 'error';
@@ -427,6 +493,7 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 				chart_ids: chartIds,
 				task_ids: taskIds,
 				input_types: inputTypes,
+				output_type: outputType,
 				prompt_level: promptLevel,
 				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 			})
@@ -574,10 +641,15 @@ export async function loadRun(runId: string) {
 		if (!response.ok) throw new Error(`Failed to load run: ${runId}`);
 		
 		const data: BenchmarkRun = await response.json();
+		const datasetId =
+			typeof data.benchmark_config?.dataset_id === 'string'
+				? (data.benchmark_config.dataset_id as string)
+				: (datasetsState.selectedDatasetId ?? undefined);
+		const hydratedResults = await hydrateResultsWithInputCode(data.results, datasetId);
 		
 		// Update benchmark state with loaded run
 		benchmarkState.status = 'complete';
-		benchmarkState.results = data.results;
+		benchmarkState.results = hydratedResults;
 		benchmarkState.summary = data.summary;
 		benchmarkState.modelInfo = data.model_info;
 		benchmarkState.runId = data.run_id;
@@ -623,7 +695,11 @@ export async function loadLatestRun() {
 		const data = await response.json();
 		
 		if (data.run_id) {
-			benchmarkState.results = data.results || [];
+			const datasetId =
+				typeof data.benchmark_config?.dataset_id === 'string'
+					? (data.benchmark_config.dataset_id as string)
+					: (datasetsState.selectedDatasetId ?? undefined);
+			benchmarkState.results = await hydrateResultsWithInputCode(data.results || [], datasetId);
 			benchmarkState.summary = data.summary;
 			benchmarkState.modelInfo = data.model_info;
 			benchmarkState.runId = data.run_id;
@@ -738,6 +814,7 @@ export async function estimateBenchmarkCost(
 	chartIds?: string[],
 	taskIds?: string[],
 	inputTypes: string[] = ['vegalite'],
+	outputType: string = 'd3',
 	promptLevel: string = 'detailed',
 	chartDescriptionLevels: string[] = []
 ): Promise<CostEstimate | null> {
@@ -754,6 +831,7 @@ export async function estimateBenchmarkCost(
 				chart_ids: chartIds,
 				task_ids: taskIds,
 				input_types: inputTypes,
+				output_type: outputType,
 				prompt_level: promptLevel,
 				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 			})

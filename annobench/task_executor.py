@@ -10,6 +10,7 @@ This module provides the TaskExecutor class which handles:
 
 import asyncio
 import base64
+import re
 import tempfile
 import time
 import traceback
@@ -22,6 +23,27 @@ from .renderers import RendererFactory, RendererError
 from .result_manager import TaskResult
 
 T = TypeVar("T")
+
+_CODE_FENCE_RE = re.compile(
+    r"```(?:[\w-]+)?\s*\n?(.*?)```",
+    re.DOTALL,
+)
+
+
+def extract_code_from_response(text: str) -> str:
+    """Extract code from a model response that may contain markdown fences.
+
+    Prefers the largest fenced code block, with later blocks winning ties.
+    Falls back to the raw text if no fences are found.
+    """
+    matches = _CODE_FENCE_RE.findall(text)
+    if matches:
+        block, _ = max(
+            ((match.strip(), idx) for idx, match in enumerate(matches)),
+            key=lambda item: (len(item[0]), item[1]),
+        )
+        return block
+    return text.strip()
 
 
 def run_async(coro: Coroutine[Any, Any, T]) -> T:
@@ -61,6 +83,11 @@ class TaskExecutorConfig:
     # Input types to use (None means all available)
     input_types: list[str] | None = None
     
+    # Output type for visualization tasks (vegalite, vega, svg, d3, raster)
+    # Only applies when a task has output_format="visualization".
+    # Tasks with output_format="text" ignore this setting.
+    output_type: str = "d3"
+    
     # Evaluation settings
     allow_partial_credit: bool = True
     
@@ -89,8 +116,11 @@ class TaskExecutionResult:
     
     task_result: TaskResult
     
-    # Additional info for API/UI use
-    rendered_image_path: str | None = None
+    # Rendered image of the model's output (code rendered to PNG, or direct image)
+    rendered_output_image_path: str | None = None
+    
+    # Rendered images of input code, keyed by input type (e.g. {"vegalite": "/tmp/...", "svg": "/tmp/..."})
+    rendered_input_image_paths: dict[str, str] | None = None
 
 
 def select_prompt_text(prompts: list[dict], level: str) -> str:
@@ -168,7 +198,7 @@ class TaskExecutor:
         else:
             print(f"Error: {message}")
     
-    def _render_code_to_raster(self, input_type: str, content: str) -> str | None:
+    def _render_code_to_raster(self, input_type: str, content: str) -> tuple[str | None, str | None]:
         """
         Render code content to a raster image file.
         
@@ -177,47 +207,37 @@ class TaskExecutor:
             content: The code content to render.
         
         Returns:
-            Path to the rendered PNG file, or None if rendering fails.
+            Tuple of (path_to_png | None, error_message | None).
         """
-        # Get the renderer format for this input type
         renderer_format = INPUT_TYPE_TO_RENDERER.get(input_type)
         if not renderer_format:
-            self._log_warning(f"No renderer available for input type: {input_type}")
-            return None
+            return None, f"No renderer available for input type: {input_type}"
         
         try:
-            # Check if renderer is available
             if not RendererFactory.is_available(renderer_format):
-                self._log_warning(
+                return None, (
                     f"Renderer '{renderer_format}' is not available. "
                     f"Required dependencies may not be installed."
                 )
-                return None
             
             renderer = RendererFactory.get_renderer(renderer_format)
-            
-            # Render the code (async call, use helper that handles running loop)
             result = run_async(renderer.render(content))
             
             if not result.success or not result.image_data:
-                self._log_warning(f"Failed to render {input_type}: {result.error}")
-                return None
+                return None, f"Failed to render {input_type}: {result.error}"
             
-            # Save the PNG to a temp file
             with tempfile.NamedTemporaryFile(
                 suffix=".png", 
                 delete=False,
-                prefix=f"annobench_original_{input_type}_"
+                prefix=f"annobench_{input_type}_"
             ) as f:
                 f.write(result.image_data)
-                return f.name
+                return f.name, None
                 
         except RendererError as e:
-            self._log_warning(f"Renderer error for {input_type}: {e}")
-            return None
+            return None, f"Renderer error for {input_type}: {e}"
         except Exception as e:
-            self._log_warning(f"Error rendering {input_type} to raster: {e}")
-            return None
+            return None, f"Error rendering {input_type}: {e}"
     
     def prepare_inputs(
         self,
@@ -225,9 +245,9 @@ class TaskExecutor:
         task_type: str,
         runner_supports_vision: bool,
         runner_model_name: str,
-        output_format: str | None = None,
+        output_type: str | None = None,
         runner_supports_image_generation: bool = False,
-    ) -> tuple[str | None, list[dict[str, str]], str | None, dict[str, Any]]:
+    ) -> tuple[str | None, list[dict[str, str]], str | None, dict[str, str], dict[str, str], dict[str, Any]]:
         """
         Prepare inputs for a task.
         
@@ -236,30 +256,29 @@ class TaskExecutor:
             task_type: Type of task (qa, annotation, etc.).
             runner_supports_vision: Whether the runner supports vision.
             runner_model_name: Name of the model (for error messages).
-            output_format: Expected output format (for validation).
+            output_type: Effective output type (vegalite, vega, svg, d3, raster, or None for text tasks).
             runner_supports_image_generation: Whether the runner supports image generation.
         
         Returns:
-            Tuple of (image_path, text_inputs, original_content, chart_inputs).
+            Tuple of (image_path, text_inputs, original_content, rendered_input_images, input_render_errors, chart_inputs).
         
         Raises:
             ValueError: If task requires vision but model doesn't support it,
                        or if task requires image output but model can't generate images.
         """
-        # Validate output format requirements
-        if output_format == "raster":
+        # Validate output type requirements for raster output
+        if output_type == "raster":
             if not runner_supports_vision:
                 raise ValueError(
-                    f"Task requires raster (image) output but model '{runner_model_name}' "
-                    f"does not support vision. Only vision-capable models can run tasks "
-                    f"with raster input/output."
+                    f"Output type 'raster' requires vision support but model '{runner_model_name}' "
+                    f"does not support vision. Use a vision-capable model or select "
+                    f"a code-based output type (vegalite, vega, svg, d3)."
                 )
             if not runner_supports_image_generation:
                 raise ValueError(
-                    f"Task requires raster (image) output but model '{runner_model_name}' "
-                    f"does not support image generation. This task expects the model to "
-                    f"generate an annotated image as output. Enable 'supports_image_generation' "
-                    f"if your model can generate images, or use tasks with text-based output formats."
+                    f"Output type 'raster' requires image generation but model '{runner_model_name}' "
+                    f"does not support it. Enable 'supports_image_generation' "
+                    f"or select a code-based output type (vegalite, vega, svg, d3)."
                 )
         
         # Get available chart inputs
@@ -268,6 +287,7 @@ class TaskExecutor:
         image_path = None
         text_inputs: list[dict[str, str]] = []
         original_content = None
+        rendered_input_images: dict[str, str] = {}
         
         # Check if we have inputs available
         if not chart_inputs:
@@ -292,7 +312,6 @@ class TaskExecutor:
             if input_type in chart_inputs:
                 try:
                     content = self.dataset.get_chart_file_content(chart_id, input_type)
-                    # Text-based inputs should always be strings
                     if isinstance(content, bytes):
                         content = content.decode("utf-8")
                     text_inputs.append({
@@ -302,37 +321,35 @@ class TaskExecutor:
                 except Exception as e:
                     self._log_warning(f"Could not read {input_type} file: {e}")
         
-        # Handle original_content based on output_format
-        # original_content is only needed for raster output format (for image comparison)
-        if output_format != "raster":
-            # Non-raster output formats don't need original_content for comparison
-            original_content = None
-        elif "raster" in chart_inputs:
-            # If output is raster and we have raster input, use it directly
-            original_content = image_path
-        elif text_inputs:
-            # If output is raster but input is code, render the first code input to raster
-            first_input = text_inputs[0]
-            rendered_path = self._render_code_to_raster(
-                first_input["type"],
-                first_input["content"]
+        # Render each text input to a raster image for display
+        input_render_errors: dict[str, str] = {}
+        for text_input in text_inputs:
+            rendered_path, render_err = self._render_code_to_raster(
+                text_input["type"],
+                text_input["content"]
             )
             if rendered_path:
-                original_content = rendered_path
-            else:
-                self._log_warning(
-                    f"Could not render {first_input['type']} to raster for original_content. "
-                    f"Annotation evaluation may not work correctly."
-                )
+                rendered_input_images[text_input["type"]] = rendered_path
+            elif render_err:
+                input_render_errors[text_input["type"]] = render_err
+                self._log_warning(render_err)
         
-        return image_path, text_inputs, original_content, chart_inputs
+        # original_content picks the first available rendered input for evaluation diffing
+        if not output_type:
+            original_content = None
+        elif "raster" in chart_inputs:
+            original_content = image_path
+        elif rendered_input_images:
+            original_content = next(iter(rendered_input_images.values()))
+        
+        return image_path, text_inputs, original_content, rendered_input_images, input_render_errors, chart_inputs
     
     def generate_response(
         self,
         runner: Any,
         prompt: str,
         task_type: str,
-        output_format: str | None,
+        output_type: str | None,
         image_path: str | None,
         text_inputs: list[dict[str, str]],
         chart_description: str | None = None,
@@ -344,7 +361,7 @@ class TaskExecutor:
             runner: Model runner instance.
             prompt: Task prompt.
             task_type: Type of task.
-            output_format: Output format for annotation tasks.
+            output_type: Effective output type (vegalite, vega, svg, d3, raster, or None for text).
             image_path: Path to image if using vision.
             text_inputs: List of text inputs.
             chart_description: Optional chart description to include in prompt.
@@ -357,12 +374,13 @@ class TaskExecutor:
             image_path=image_path,
             text_inputs=text_inputs,
             system_prompt=self.config.system_prompt,
-            output_format=output_format,
+            output_type=output_type,
             chart_description=chart_description,
         )
         
         model_output = response["response"]
         metadata = response["metadata"]
+        metadata["output_type"] = output_type or "text"
         
         inputs_used = []
         if image_path:
@@ -378,7 +396,7 @@ class TaskExecutor:
         task_type: str,
         model_output: str,
         original_content: str | None,
-        output_format: str | None = None,
+        output_type: str | None = None,
         rendered_image_path: str | None = None,
     ) -> dict[str, Any]:
         """
@@ -389,8 +407,8 @@ class TaskExecutor:
             task_type: Type of task.
             model_output: The model's response.
             original_content: Original content for annotation comparison.
-            output_format: Output format for annotation tasks.
-            rendered_image_path: Path to rendered annotation image (for raster format).
+            output_type: Effective output type for visualization tasks.
+            rendered_image_path: Path to rendered annotation image.
         
         Returns:
             Evaluation result dictionary.
@@ -398,8 +416,7 @@ class TaskExecutor:
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         
         if task_type == "annotation":
-            # For raster format with rendered image, use the rendered image
-            if output_format == "raster" and rendered_image_path:
+            if rendered_image_path:
                 evaluation = evaluator.evaluate(rendered_image_path, original_content)
             else:
                 evaluation = evaluator.evaluate(model_output, original_content)
@@ -443,6 +460,13 @@ class TaskExecutor:
         task_id = task_config.get("task_id", "")
         output_format = task_config.get("output_format")
         
+        # Derive effective output type:
+        # - "visualization" tasks use the configured output_type (vegalite, vega, svg, d3, raster)
+        # - "text" tasks (or no output_format) produce plain text answers
+        effective_output_type: str | None = None
+        if output_format == "visualization":
+            effective_output_type = self.config.output_type
+        
         # Load chart description if configured
         chart_description: str | None = None
         if self.config.chart_description_levels:
@@ -454,18 +478,17 @@ class TaskExecutor:
             except Exception:
                 pass
         
-        # Prepare inputs with output format validation
+        # Prepare inputs with output type validation
         try:
-            image_path, text_inputs, original_content, chart_inputs = self.prepare_inputs(
+            image_path, text_inputs, original_content, rendered_input_images, input_render_errors, chart_inputs = self.prepare_inputs(
                 chart_id=chart_id,
                 task_type=task_type,
                 runner_supports_vision=runner.supports_vision,
                 runner_model_name=runner.model_name,
-                output_format=output_format,
+                output_type=effective_output_type,
                 runner_supports_image_generation=getattr(runner, 'supports_image_generation', False),
             )
         except ValueError as e:
-            # Model doesn't support required input/output type
             return self._create_error_result(
                 task_config=task_config,
                 chart_id=chart_id,
@@ -476,21 +499,21 @@ class TaskExecutor:
         # Generate response
         model_output = ""
         metadata: dict[str, Any] = {}
-        rendered_image_path = None
+        rendered_output_image = None
         
         try:
             model_output, metadata = self.generate_response(
                 runner=runner,
                 prompt=prompt,
                 task_type=task_type,
-                output_format=output_format,
+                output_type=effective_output_type,
                 image_path=image_path,
                 text_inputs=text_inputs,
                 chart_description=chart_description,
             )
             
-            # Validate output format matches expected format
-            format_error = self._validate_output_format(model_output, output_format, metadata)
+            # Validate output format matches expected type
+            format_error = self._validate_output_format(model_output, effective_output_type, metadata)
             if format_error:
                 return self._create_bad_format_result(
                     task_config=task_config,
@@ -501,15 +524,11 @@ class TaskExecutor:
                     metadata=metadata,
                 )
             
-            # For raster output format, the model should have returned an image
-            # Check if we have an image in the response metadata
-            # Note: original_content is already set correctly in prepare_inputs
-            if output_format == "raster":
-                # Check if model returned an image (would be in metadata from runner)
+            if effective_output_type == "raster":
+                # For raster output, the model should have returned an image
                 if "output_image_path" in metadata:
-                    rendered_image_path = metadata["output_image_path"]
+                    rendered_output_image = metadata["output_image_path"]
                 elif "output_image_base64" in metadata:
-                    # Save the base64 image to a temp file
                     img_data = base64.b64decode(metadata["output_image_base64"])
                     with tempfile.NamedTemporaryFile(
                         suffix=".png", 
@@ -517,18 +536,25 @@ class TaskExecutor:
                         prefix="annobench_model_output_"
                     ) as f:
                         f.write(img_data)
-                        rendered_image_path = f.name
+                        rendered_output_image = f.name
                 else:
-                    # Model didn't return an image when expected
                     return self._create_bad_format_result(
                         task_config=task_config,
                         chart_id=chart_id,
                         model_output=model_output,
-                        format_error="Task expects raster (image) output but model returned text. "
-                                    "The model must generate an annotated image, not text/JSON.",
+                        format_error="Output type is 'raster' but model returned text instead of an image. "
+                                    "Select a code-based output type or enable image generation.",
                         start_time=task_start_time,
                         metadata=metadata,
                     )
+            elif effective_output_type and effective_output_type in INPUT_TYPE_TO_RENDERER:
+                # Extract raw code from model response (strip markdown fences)
+                raw_code = extract_code_from_response(model_output)
+                rendered_path, render_err = self._render_code_to_raster(effective_output_type, raw_code)
+                if rendered_path:
+                    rendered_output_image = rendered_path
+                elif render_err:
+                    metadata["output_render_error"] = render_err
             
         except Exception as e:
             self._log_error(f"Error generating response: {e}")
@@ -543,8 +569,8 @@ class TaskExecutor:
                 task_type=task_type,
                 model_output=model_output,
                 original_content=original_content,
-                output_format=output_format,
-                rendered_image_path=rendered_image_path,
+                output_type=effective_output_type,
+                rendered_image_path=rendered_output_image,
             )
             
         except Exception as e:
@@ -570,6 +596,8 @@ class TaskExecutor:
         points = task_config.get("points")
         if points is not None:
             metadata["points"] = points
+        if input_render_errors:
+            metadata["input_render_errors"] = input_render_errors
         
         task_result = TaskResult(
             task_id=task_id,
@@ -586,7 +614,8 @@ class TaskExecutor:
         
         return TaskExecutionResult(
             task_result=task_result,
-            rendered_image_path=rendered_image_path,
+            rendered_output_image_path=rendered_output_image,
+            rendered_input_image_paths=rendered_input_images or None,
         )
     
     def _create_error_result(
@@ -631,55 +660,49 @@ class TaskExecutor:
     def _validate_output_format(
         self,
         model_output: str,
-        expected_format: str | None,
+        expected_type: str | None,
         metadata: dict[str, Any],
     ) -> str | None:
         """
-        Validate that the model output matches the expected format.
+        Validate that the model output matches the expected output type.
         
         Args:
             model_output: The model's response text.
-            expected_format: Expected output format (e.g., "vegalite", "svg", "raster").
+            expected_type: Expected output type (e.g., "vegalite", "svg", "raster", or None).
             metadata: Response metadata (may contain image data for raster output).
         
         Returns:
             Error message if format doesn't match, None if valid.
         """
-        if not expected_format:
+        if not expected_type:
             return None
         
-        # For raster output, check if model returned an image
-        # This is checked separately in run_task since we need to inspect metadata
-        if expected_format == "raster":
-            return None  # Handled in run_task
+        # Raster output validation is handled separately in run_task
+        if expected_type == "raster":
+            return None
         
-        # For text-based formats, validate the output contains appropriate content
-        if expected_format == "vegalite":
-            # Check if output contains JSON-like structure with vegalite markers
+        if expected_type == "vegalite":
             if not self._looks_like_vegalite(model_output):
                 return (
                     "Expected Vega-Lite specification output but got different format. "
                     "Output should be a valid JSON Vega-Lite spec."
                 )
         
-        elif expected_format == "vega":
-            # Check if output contains Vega spec markers
+        elif expected_type == "vega":
             if not self._looks_like_vega(model_output):
                 return (
                     "Expected Vega specification output but got different format. "
                     "Output should be a valid JSON Vega spec."
                 )
         
-        elif expected_format == "svg":
-            # Check if output contains SVG markup
+        elif expected_type == "svg":
             if not self._looks_like_svg(model_output):
                 return (
                     "Expected SVG output but got different format. "
                     "Output should be valid SVG markup."
                 )
         
-        elif expected_format == "d3":
-            # Check if output contains D3/JavaScript code
+        elif expected_type == "d3":
             if not self._looks_like_d3(model_output):
                 return (
                     "Expected D3.js code output but got different format. "

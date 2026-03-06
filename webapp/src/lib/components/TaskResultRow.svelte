@@ -4,12 +4,15 @@
 		X,
 		Loader2,
 		ChevronRight,
+		ChevronDown,
 		Sparkles,
 		FileQuestionMark,
 		Zap,
 		ClipboardCheck,
 		User,
-		Image
+		Image,
+		Code,
+		ScrollText
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
 	import type { TaskResult, VLMJudgeTaskResult } from '$lib/stores.svelte';
@@ -19,27 +22,45 @@
 		runId: string;
 		chartApiBase?: string;
 		onOpenManualEval?: (result: TaskResult) => void;
+		onOpenFullPrompt?: (result: TaskResult) => void;
 		showChartId?: boolean;
 		vlmJudgeResult?: VLMJudgeTaskResult;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, showChartId = true, vlmJudgeResult }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, showChartId = true, vlmJudgeResult }: Props = $props();
 
 	let expanded = $state(false);
+	let expandedInputCodes = $state<number[]>([]);
 
 	function getImageUrl(relativePath: string): string {
 		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${relativePath}`;
 	}
 
 	function hasAnnotationImages(r: TaskResult): boolean {
-		return !!(r.annotation_images && (r.annotation_images.annotated || r.annotation_images.original));
+		if (!r.annotation_images) return false;
+		return !!(r.annotation_images.annotated || r.annotation_images.original || (r.annotation_images.input_images && Object.keys(r.annotation_images.input_images).length > 0));
 	}
+
+	function hasInputCode(r: TaskResult): boolean {
+		return !!(r.input_code && r.input_code.length > 0);
+	}
+
+function hasInputContent(r: TaskResult): boolean {
+	const hasRasterInput = r.inputs_used?.includes('image') && r.annotation_images?.original;
+	const hasInputImages = r.annotation_images?.input_images && Object.keys(r.annotation_images.input_images).length > 0;
+	return !!(hasRasterInput || hasInputImages || hasInputCode(r));
+}
+
+function hasOutputVisual(r: TaskResult): boolean {
+	return !!(r.annotation_images?.annotated || r.output_render_error);
+}
 
 	function getInputFormat(r: TaskResult): string {
 		return r.inputs_used?.length ? r.inputs_used.join(', ') : 'unknown';
 	}
 
 	function getOutputFormat(r: TaskResult): string {
+		if (r.output_type) return r.output_type;
 		if (r.task_type === 'qa') return 'text';
 		if (r.task_id.endsWith('_image')) return 'image';
 		const codeFormats = r.inputs_used?.filter((f) => f !== 'image') ?? [];
@@ -231,73 +252,166 @@
 			</div>
 		{/if}
 
-		<div>
-			<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
-			<p class="text-sm text-white/60">{result.prompt}</p>
+		<div class="flex items-start justify-between gap-3">
+			<div class="min-w-0">
+				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
+				<p class="text-sm text-white/60">{result.prompt}</p>
+			</div>
+			{#if onOpenFullPrompt}
+				<button
+					type="button"
+					onclick={() => onOpenFullPrompt(result)}
+					class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+				>
+					<ScrollText class="h-3.5 w-3.5" />
+					Full Prompt
+				</button>
+			{/if}
 		</div>
 
-			<div>
-				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Inputs</p>
-				<div class="flex gap-2">
-					{#each result.inputs_used ?? [] as input}
-						<span class="rounded bg-white/10 px-2 py-0.5 text-xs text-white/60">{input}</span>
-					{/each}
-				</div>
-			</div>
+			<!-- Input / Output layout -->
+			{#if hasInputContent(result)}
+				<div class="grid gap-4 grid-cols-1 md:grid-cols-2">
+					<div class="space-y-3">
+						<div class="flex items-center gap-2 px-1">
+							<span class="text-xs font-medium uppercase tracking-wider text-white/50">Input</span>
+							<span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
+						</div>
 
-			<!-- Annotation images: Input / Output / Diff side by side -->
-			{#if hasAnnotationImages(result)}
-				<div>
-					<div class="flex items-center gap-2 mb-2">
-						<Image class="h-4 w-4 text-[var(--color-aurora-purple)]" />
-						<p class="text-xs font-medium uppercase tracking-wider text-white/30">Image Comparison</p>
-					</div>
-					<div class="grid gap-3 grid-cols-3">
-						{#if result.annotation_images?.original}
+						{#if result.inputs_used?.includes('image') && result.annotation_images?.original}
 							<div class="rounded-lg border border-white/10 overflow-hidden">
-								<div class="bg-white/5 px-3 py-1.5 text-xs font-medium text-white/50 uppercase tracking-wider">Input</div>
-								<div class="p-2 bg-black/20">
-									<img
-										src={getImageUrl(result.annotation_images.original)}
-										alt="Original chart"
-										class="w-full h-auto rounded bg-white object-contain"
-										use:lightbox
-									/>
+								<div class="bg-white/5 px-3 py-1.5">
+									<span class="text-[10px] font-medium uppercase tracking-wider text-white/40">raster</span>
+								</div>
+								<div class="p-3">
+									<div class="rounded bg-black/20 p-2">
+										<img
+											src={getImageUrl(result.annotation_images.original)}
+											alt="Raster input"
+											class="w-full h-auto rounded bg-white object-contain"
+											use:lightbox
+										/>
+									</div>
 								</div>
 							</div>
 						{/if}
-						{#if result.annotation_images?.annotated}
-							<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 overflow-hidden">
-								<div class="bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-purple)] uppercase tracking-wider">Output</div>
-								<div class="p-2 bg-black/20">
+
+						{#each result.input_code ?? [] as entry, idx}
+							{@const inputImage = result.annotation_images?.input_images?.[entry.type]}
+							{@const renderError = result.input_render_errors?.[entry.type]}
+							<div class="rounded-lg border border-white/10 overflow-hidden">
+								<div class="bg-white/5 px-3 py-1.5">
+									<span class="text-[10px] font-medium uppercase tracking-wider text-white/40">{entry.type}</span>
+								</div>
+								<div class="space-y-2 p-3">
+									{#if inputImage}
+										<div class="rounded bg-black/20 p-2">
+											<img
+												src={getImageUrl(inputImage)}
+												alt="{entry.type} rendered"
+												class="w-full h-auto rounded bg-white object-contain"
+												use:lightbox
+											/>
+										</div>
+									{:else if renderError}
+										<div class="rounded bg-red-500/10 border border-red-500/20 p-3">
+											<p class="text-xs font-medium text-red-400 mb-1">Render failed</p>
+											<p class="text-[11px] text-red-400/70 break-words">{renderError}</p>
+										</div>
+									{/if}
+									<button
+										onclick={() => expandedInputCodes = expandedInputCodes.includes(idx) ? expandedInputCodes.filter(i => i !== idx) : [...expandedInputCodes, idx]}
+										class="flex w-full items-center gap-1.5 text-xs text-white/40 hover:text-white/60"
+									>
+										<Code class="h-3 w-3" />
+										<span>{entry.type} code</span>
+										{#if expandedInputCodes.includes(idx)}
+											<ChevronDown class="h-3 w-3 ml-auto" />
+										{:else}
+											<ChevronRight class="h-3 w-3 ml-auto" />
+										{/if}
+									</button>
+									{#if expandedInputCodes.includes(idx)}
+										<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{entry.content}</code></pre>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</div>
+
+					<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 overflow-hidden">
+						<div class="flex items-center gap-2 bg-[var(--color-aurora-purple)]/10 px-3 py-2">
+							<span class="text-xs font-medium uppercase tracking-wider text-[var(--color-aurora-purple)]">Output</span>
+							<span class="rounded bg-[var(--color-aurora-purple)]/20 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
+						</div>
+						<div class="space-y-3 p-3">
+							{#if result.annotation_images?.annotated}
+								<div class="rounded bg-black/20 p-2">
 									<img
 										src={getImageUrl(result.annotation_images.annotated)}
-										alt="Annotated chart"
+										alt="Model output rendered"
 										class="w-full h-auto rounded bg-white object-contain"
 										use:lightbox
 									/>
 								</div>
+							{:else if result.output_render_error}
+								<div class="rounded bg-red-500/10 border border-red-500/20 p-3">
+									<p class="text-xs font-medium text-red-400 mb-1">Render failed</p>
+									<p class="text-[11px] text-red-400/70 break-words">{result.output_render_error}</p>
+								</div>
+							{/if}
+							{#if result.model_output}
+								<div>
+									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+									<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{result.model_output}</code></pre>
+								</div>
+							{/if}
+						</div>
+					</div>
+				</div>
+			{:else if hasOutputVisual(result) || result.model_output}
+				<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 overflow-hidden">
+					<div class="flex items-center gap-2 bg-[var(--color-aurora-purple)]/10 px-3 py-2">
+						<span class="text-xs font-medium uppercase tracking-wider text-[var(--color-aurora-purple)]">Output</span>
+						<span class="rounded bg-[var(--color-aurora-purple)]/20 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
+					</div>
+					<div class="space-y-3 p-3">
+						{#if result.annotation_images?.annotated}
+							<div class="rounded bg-black/20 p-2">
+								<img
+									src={getImageUrl(result.annotation_images.annotated)}
+									alt="Model output rendered"
+									class="w-full h-auto rounded bg-white object-contain"
+									use:lightbox
+								/>
+							</div>
+						{:else if result.output_render_error}
+							<div class="rounded bg-red-500/10 border border-red-500/20 p-3">
+								<p class="text-xs font-medium text-red-400 mb-1">Render failed</p>
+								<p class="text-[11px] text-red-400/70 break-words">{result.output_render_error}</p>
 							</div>
 						{/if}
-						{#if result.annotation_images?.diff}
-							<div class="rounded-lg border border-[var(--color-aurora-cyan)]/30 overflow-hidden">
-								<div class="bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] uppercase tracking-wider">Diff</div>
-								<div class="p-2 bg-black/20">
-									<img
-										src={getImageUrl(result.annotation_images.diff)}
-										alt="Diff between original and annotated"
-										class="w-full h-auto rounded bg-white object-contain"
-										use:lightbox
-									/>
-								</div>
+						{#if result.model_output}
+							<div>
+								<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+								<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{result.model_output}</code></pre>
 							</div>
 						{/if}
 					</div>
 				</div>
-			{:else}
-				<div>
-					<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
-					<pre class="max-h-64 overflow-auto rounded-lg bg-black/20 p-3 text-xs"><code class="text-white/60">{result.model_output}</code></pre>
+			{/if}
+
+			{#if result.annotation_images?.diff}
+				<div class="rounded-lg border border-[var(--color-aurora-cyan)]/30 overflow-hidden">
+					<div class="bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] uppercase tracking-wider">Diff</div>
+					<div class="p-2 bg-black/20">
+						<img
+							src={getImageUrl(result.annotation_images.diff)}
+							alt="Diff between input and output"
+							class="max-h-72 mx-auto h-auto rounded bg-white object-contain"
+							use:lightbox
+						/>
+					</div>
 				</div>
 			{/if}
 

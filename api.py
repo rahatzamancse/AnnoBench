@@ -8,6 +8,7 @@ import asyncio
 import json
 import os
 import shutil
+import tempfile
 import traceback
 from datetime import datetime
 from pathlib import Path
@@ -125,7 +126,7 @@ class LLMConfig(BaseModel):
     image_generation_model: str = "gpt-image-1.5"
     image_generation_quality: str = "high"  # low, medium, high
     temperature: float = 0.1
-    max_tokens: int = 2048
+    max_tokens: int = 16384
     timeout: int = 600  # Default 10 minutes for slow models
 
 
@@ -135,6 +136,7 @@ class BenchmarkRequest(BaseModel):
     chart_ids: Optional[List[str]] = None
     task_ids: Optional[List[str]] = None
     input_types: List[str] = ["vegalite"]
+    output_type: str = "d3"
     prompt_level: str = "detailed"
     chart_description_levels: Optional[List[str]] = None
 
@@ -253,6 +255,22 @@ def _estimate_image_output_size_from_raster_path(raster_path: Path) -> str:
             best_diff = diff
             best_size = size_name
     return best_size
+
+
+def _build_input_code_entries(dm: Any, chart_id: str, inputs_used: list[str]) -> list[dict[str, str]] | None:
+    """Load code inputs for a chart based on the recorded input types."""
+    input_code_entries: list[dict[str, str]] = []
+    for input_type in inputs_used:
+        if input_type == "image":
+            continue
+        try:
+            content = dm.get_chart_file_content(chart_id, input_type)
+            if isinstance(content, bytes):
+                content = content.decode("utf-8")
+            input_code_entries.append({"type": input_type, "content": content})
+        except Exception:
+            continue
+    return input_code_entries or None
 
 
 def _find_task_in_run(run: BenchmarkRun, chart_id: str, task_id: str):
@@ -484,7 +502,7 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
             if has_raster_input and request.llm_config.supports_vision:
                 tasks_with_image_input += 1
 
-            if task.output_format == "raster":
+            if task.output_format == "visualization" and request.output_type == "raster":
                 tasks_with_image_output += 1
                 image_output_size_counts[estimated_image_output_size] = (
                     image_output_size_counts.get(estimated_image_output_size, 0) + 1
@@ -630,6 +648,7 @@ async def run_benchmark(request: BenchmarkRequest):
             # Create TaskExecutor
             executor_config = TaskExecutorConfig(
                 input_types=request.input_types if request.input_types else None,
+                output_type=request.output_type,
                 allow_partial_credit=True,
                 save_detailed=True,
                 system_prompt=None,
@@ -680,42 +699,73 @@ async def run_benchmark(request: BenchmarkRequest):
                     evaluation = task_result.evaluation
                     has_error = "error" in evaluation
                     inputs_used = task_result.metadata.get("inputs_used", [])
+                    input_code_entries = _build_input_code_entries(dm, chart_id, inputs_used)
 
-                    # Build annotation_images: save original, annotated, and diff
+                    # Build annotation_images: save input (original), output (annotated), and diff
                     annotation_images: Dict[str, str] = {}
-                    if exec_result.rendered_image_path:
-                        src_path = Path(exec_result.rendered_image_path)
-                        if src_path.exists():
-                            images_task_dir = run_dir / "images" / chart_id / task_id
-                            images_task_dir.mkdir(parents=True, exist_ok=True)
+                    images_task_dir = run_dir / "images" / chart_id / task_id
 
+                    # Save rendered output image
+                    if exec_result.rendered_output_image_path:
+                        out_src = Path(exec_result.rendered_output_image_path)
+                        if out_src.exists():
+                            images_task_dir.mkdir(parents=True, exist_ok=True)
                             annotated_rel = f"images/{chart_id}/{task_id}/annotated.png"
-                            shutil.copy2(src_path, run_dir / annotated_rel)
+                            shutil.copy2(out_src, run_dir / annotated_rel)
                             annotation_images["annotated"] = annotated_rel
 
-                            try:
-                                original_img_path = chart_info.chart_dir / "render.png"
-                                if original_img_path.exists():
-                                    original_rel = f"images/{chart_id}/{task_id}/original.png"
-                                    shutil.copy2(original_img_path, run_dir / original_rel)
-                                    annotation_images["original"] = original_rel
+                    # Save raster input image when raster was selected
+                    original_saved_path: Optional[Path] = None
+                    if "image" in inputs_used:
+                        raster_path = chart_info.chart_dir / "render.png"
+                        if raster_path.exists():
+                            images_task_dir.mkdir(parents=True, exist_ok=True)
+                            original_rel = f"images/{chart_id}/{task_id}/original.png"
+                            shutil.copy2(raster_path, run_dir / original_rel)
+                            annotation_images["original"] = original_rel
+                            original_saved_path = raster_path
 
-                                    # Compute diff image
-                                    try:
-                                        diff_proc = DiffProcessor({})
-                                        diff_result = diff_proc.pixel_diff(
-                                            str(original_img_path),
-                                            str(src_path),
-                                        )
-                                        if diff_result.diff_image is not None:
-                                            import cv2
-                                            diff_rel = f"images/{chart_id}/{task_id}/diff.png"
-                                            cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
-                                            annotation_images["diff"] = diff_rel
-                                    except Exception as e:
-                                        print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
-                            except Exception as e:
-                                print(f"Failed to copy original image for {chart_id}/{task_id}: {e}")
+                    # Save rendered input images (one per input type)
+                    input_images: Dict[str, str] = {}
+                    if exec_result.rendered_input_image_paths:
+                        for input_type, img_path in exec_result.rendered_input_image_paths.items():
+                            inp_src = Path(img_path)
+                            if inp_src.exists():
+                                images_task_dir.mkdir(parents=True, exist_ok=True)
+                                rel = f"images/{chart_id}/{task_id}/input_{input_type}.png"
+                                shutil.copy2(inp_src, run_dir / rel)
+                                input_images[input_type] = rel
+                                if original_saved_path is None:
+                                    original_saved_path = inp_src
+                    if input_images:
+                        annotation_images["input_images"] = input_images
+
+                    # Compute diff when both images exist
+                    if annotation_images.get("annotated") and original_saved_path:
+                        try:
+                            diff_proc = DiffProcessor({})
+                            out_path_for_diff = run_dir / annotation_images["annotated"]
+                            diff_result = diff_proc.pixel_diff(
+                                str(original_saved_path),
+                                str(out_path_for_diff),
+                            )
+                            if diff_result.diff_image is not None:
+                                import cv2
+                                diff_rel = f"images/{chart_id}/{task_id}/diff.png"
+                                cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
+                                annotation_images["diff"] = diff_rel
+                        except Exception as e:
+                            print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
+
+                    tmp_paths_to_clean = [exec_result.rendered_output_image_path]
+                    if exec_result.rendered_input_image_paths:
+                        tmp_paths_to_clean.extend(exec_result.rendered_input_image_paths.values())
+                    for tmp_path in tmp_paths_to_clean:
+                        if tmp_path and tmp_path.startswith(tempfile.gettempdir()):
+                            try:
+                                Path(tmp_path).unlink(missing_ok=True)
+                            except Exception:
+                                pass
 
                     if annotation_images:
                         task_result.metadata["annotation_images"] = annotation_images
@@ -751,13 +801,18 @@ async def run_benchmark(request: BenchmarkRequest):
                         "task_type": task_type,
                         "chart_description": chart_description_text,
                         "prompt": selected_prompt,
+                        "full_prompt": task_result.full_prompt,
                         "model_output": task_result.model_output,
+                        "input_code": input_code_entries,
+                        "output_type": task_result.metadata.get("output_type"),
                         "evaluation": evaluation,
                         "inputs_used": inputs_used,
                         "status": "error" if has_error else "completed",
                         "error": error_msg,
                         "duration_seconds": task_result.duration_seconds,
                         "annotation_images": annotation_images or None,
+                        "output_render_error": task_result.metadata.get("output_render_error"),
+                        "input_render_errors": task_result.metadata.get("input_render_errors"),
                         "manual_evaluation": None if has_error else task_result.manual_evaluation,
                         "manual_evaluation_questions": manual_questions,
                         "effective_score": effective_score,
@@ -800,6 +855,7 @@ async def run_benchmark(request: BenchmarkRequest):
                 benchmark_config={
                     "dataset_id": request.dataset_id,
                     "input_types": request.input_types,
+                    "output_type": request.output_type,
                     "chart_ids": request.chart_ids,
                     "task_ids": request.task_ids,
                     "chart_description_levels": request.chart_description_levels,
@@ -1240,13 +1296,18 @@ def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) ->
             "task_type": task.task_type,
             "chart_description": task.metadata.get("chart_description"),
             "prompt": task.prompt,
+            "full_prompt": task.full_prompt,
             "model_output": task.model_output,
+            "input_code": task.metadata.get("input_code"),
+            "output_type": task.metadata.get("output_type"),
             "evaluation": task.evaluation,
             "inputs_used": task.metadata.get("inputs_used", []),
             "status": "error" if task.evaluation.get("error") else "completed",
             "error": task.evaluation.get("error"),
             "duration_seconds": task.duration_seconds,
             "annotation_images": task.metadata.get("annotation_images"),
+            "output_render_error": task.metadata.get("output_render_error"),
+            "input_render_errors": task.metadata.get("input_render_errors"),
             "manual_evaluation": task.manual_evaluation,
             "manual_evaluation_questions": manual_evaluator.get_questions(),
             "effective_score": effective_score,

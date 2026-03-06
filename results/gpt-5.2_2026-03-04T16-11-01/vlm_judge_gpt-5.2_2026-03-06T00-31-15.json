@@ -1,0 +1,1191 @@
+{
+  "judge_model": {
+    "provider": "openai",
+    "model_name": "gpt-5.2",
+    "timestamp": "2026-03-06T00:31:15.646163"
+  },
+  "run_id": "gpt-5.2_2026-03-04T16-11-01",
+  "tasks": [
+    {
+      "task_id": "t01_annotate_income_values",
+      "chart_id": "10_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "All three required text annotations ($58,746, $54,569, $61,372) are present with appropriate contextual labels and placed near the intended years. They are legible, non-overlapping, and the underlying chart remains intact with only minor added clutter from the callout boxes.",
+      "issues": [
+        "Callout pointers are slightly offset from the exact data markers (especially the 2006 label), though still clearly associated",
+        "Annotations add large callout boxes that slightly increase visual clutter compared to the minimal original style"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_covid_waves",
+      "chart_id": "11_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.84,
+      "max_score": 50,
+      "explanation": "All three shaded vertical highlight regions and corresponding labels are present and generally in the correct left/middle-right/far-right locations. The annotations are readable and the chart remains largely intact, but the Delta label is duplicated and label placement is not perfectly aligned with the instruction to position labels above the chart area.",
+      "issues": [
+        "Delta wave label appears twice (top and inside shaded region), not requested",
+        "Shaded regions are somewhat wide and may not precisely match the intended time windows (especially Omicron and Delta spans)",
+        "Labels are placed above/near top but 'Jan. 2021 peak' sits within the plot area rather than clearly above the chart area"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_key_events",
+      "chart_id": "12_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.9,
+      "max_score": 50,
+      "explanation": "Both required dashed reference lines and callout boxes with bold dates and correct descriptions are present and readable above the plot. The chart is largely preserved and styling matches, but there is an additional unrequested dashed line and the 2018 marker alignment is slightly off.",
+      "issues": [
+        "An extra vertical dashed reference line appears near the 2015 area that was not requested.",
+        "The Oct. 2, 2018 dashed line looks slightly offset from the exact October position (appears a bit earlier than the 'Oct. 2018' tick)."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_country_labels",
+      "chart_id": "13_NYT_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 2.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.76,
+      "max_score": 50,
+      "explanation": "All required country labels were added and are readable without major overlap, and the chart is otherwise preserved. However, four of the five labels (Philippines, Russia, China, India) are positioned on the wrong data points (incorrect x/y locations), making the annotation largely inaccurate.",
+      "issues": [
+        "All five labels are present but placed on incorrect points: Philippines/Russia/China/India are labeled on far-left high-y points rather than near their expected x-values (3M, ~10M, 46M, 60M guns).",
+        "United States label is near the outlier but appears slightly offset from the exact top-right point."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_quadrants",
+      "chart_id": "14_NYT_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 8.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.78,
+      "max_score": 50,
+      "explanation": "Most axis-direction labels and outlier country labels are present and readable, and the chart is largely preserved. However, the bottom vertical-axis label is missing, Argentina is mislabeled (not the topmost point), and Greece/United States labeling is somewhat ambiguous with duplicate Greece text.",
+      "issues": [
+        "Missing 'DECREASING FAST FOOD SALES' label near the bottom of the vertical axis",
+        "Argentina label is not on the highest fast food sales increase point (topmost outlier appears to be an upper-middle-income point around +110)",
+        "Greece is labeled twice and one label is not clearly tied to the intended bottom-left outlier; the other Greece label is near the center-left above zero",
+        "United States label is near center-bottom but not clearly anchored to a specific point"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_performance_zones",
+      "chart_id": "15_NYT_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.78,
+      "max_score": 50,
+      "explanation": "All requested annotation types are present (two dashed reference lines with labels and a pink highlight region), and they are generally clear and non-destructive. However, the key quantitative placements are off: the vertical average-salary line and the shaded region begin too far right, and the horizontal average-WAR line is slightly too high versus the specified ~3.5.",
+      "issues": [
+        "Vertical dashed reference line is placed around $20M instead of the requested ~$22M.",
+        "Shaded underperforming region starts around $25M instead of ~$22M, so the highlighted quadrant is shifted too far right.",
+        "Horizontal dashed reference line is closer to WAR ~3.9-4.0 than the requested ~3.5.",
+        "Bottom label for salary average is not clearly anchored at the bottom of the x-axis and appears inside the plot area."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_readability_labels",
+      "chart_id": "17_NYT_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 0.0,
+        "Placement": 0.0,
+        "Clarity": 0.0,
+        "Preservation": 0.0,
+        "Stylistically Consistent": 0.0
+      },
+      "weighted_score": 0.0,
+      "max_score": 50,
+      "explanation": "The output is an error message indicating the image request was rejected, so no annotated image was produced and none of the required elements can be evaluated as present or correctly placed.",
+      "issues": [
+        "Model failed to generate or return an annotated image",
+        "Request was blocked by safety/moderation system",
+        "No annotations, labels, reference lines, or arrow indicator were added"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_disease_comparison",
+      "chart_id": "19_NYT_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 8.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "Most disease labels are present and generally near the correct points (Bird flu, Ebola, MERS, SARS, Smallpox, Spanish flu, Seasonal flu, 2009 flu, Polio, Common cold, Chickenpox, Measles). However, the key 'New coronavirus' highlight is in the wrong coordinate region, and the axis-direction annotations are not implemented exactly as specified. Overall readability is good and the chart is mostly preserved, but with some stylistic inconsistencies and placement errors.",
+      "issues": [
+        "Axis direction indicators are partially incorrect: 'More deadly' is added at the bottom-left (in addition to the left-side vertical label), whereas the task asked for it on the left with an upward arrow; the left-side vertical 'Fatality rate deadly \u2192' is nonstandard/awkward.",
+        "The shaded highlight region for 'New coronavirus' is placed around ~4\u20135 infected and ~0.1\u20130.3% fatality, not around (2\u20134 infected, 2\u20133% fatality) as requested.",
+        "Some labels are not placed exactly as specified (e.g., Bird flu/Ebola appear swapped relative to the highest point; Chickenpox label uses a leader line and sits left of the point).",
+        "Minor overlap/visual clutter: duplicated title line ('diseases:' appears twice) and some labels are close to points/axes."
+      ]
+    },
+    {
+      "task_id": "t01_annotate",
+      "chart_id": "1_WP_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 10.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "Washingtonpost.com bar is correctly highlighted in a different color (blue), and both its label and value (75.0) are bolded. Annotations are clear and correctly placed with minimal disruption to the original chart style.",
+      "issues": [
+        "Bold styling on the Washingtonpost.com label makes it stand out but is slightly heavier than the chart\u2019s original typography",
+        "Overall chart appears rescaled/enlarged compared to the original, though content is preserved"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_disaster_costs",
+      "chart_id": "20_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 7.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.78,
+      "max_score": 50,
+      "explanation": "Most requested annotations are present and readable, with right-side callouts and connectors. However, the 2017 breakdown has a major content error (Irma duplicated; Harvey missing) and Katrina\u2019s label is not aligned with the 2005 bar, reducing accuracy.",
+      "issues": [
+        "2017 bar segment labels include a duplicated 'Hurricane Irma $50 billion' and appear to be missing the 'Hurricane Harvey $125 billion' label (replaced by Irma).",
+        "Katrina label is placed near ~2002-2003 rather than directly on the ~2005 bar.",
+        "Connectors are mostly straight lines/brackets rather than clear arrows as requested.",
+        "$300 billion reference is present but not clearly styled as a scale reference marker distinct from the axis/grid."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_justice_labels",
+      "chart_id": "21_NYT_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.72,
+      "max_score": 50,
+      "explanation": "Most required justice names and the 0-score reference line are added and readable, but ideological scale annotations are wrong/missing, several labels are not at the right endpoints as specified, and extra/duplicated labels plus axis changes reduce fidelity and stylistic consistency.",
+      "issues": [
+        "Ideological scale indicators are incorrect: only 'MORE CONSERVATIVE' is shown, and it is placed near the bottom with a downward arrow; 'MORE LIBERAL' is missing and arrow directions/positions do not match the request.",
+        "Justice labels are not consistently placed at the right end of each line (e.g., Kennedy appears twice and one is not at the right end; Ginsburg label is mid-chart; Breyer/Kagan not clearly at right endpoints).",
+        "Median justice reference line at 0 is present, but 'Median justice' label appears twice and one is floating mid-chart, adding clutter.",
+        "Some labels overlap/compete with lines (e.g., Gorsuch/Roberts area) and use heavier styling than the original chart text.",
+        "Chart framing/axes appear altered (y-axis tick range/labels differ from original), reducing preservation of the original chart."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_temperature_baseline",
+      "chart_id": "22_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "All three requested annotations are present: '20th century average' with a bracket on the zero line, 'Warmer' with an upward arrow near the top-left of the y-axis, and 'Cooler' with a downward arrow near the bottom-left. Placement is accurate and text is clear without obstructing data; original chart content is preserved and the annotation style matches the chart\u2019s muted typography and line weights.",
+      "issues": [
+        "Bracket/line for '20th century average' is a bit subtle and could be slightly more prominent for immediate association with the zero baseline."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_activision_deal",
+      "chart_id": "23_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 6.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "The callout text is present and clearly readable, with a connecting arrow to the 2023 YTD bar. However, the arrow targets the upper (blue) portion instead of the withdrawn deals segment. Chart content is largely preserved and the callout style is reasonably consistent.",
+      "issues": [
+        "Arrow points to the top of the 2023 YTD bar rather than specifically to the withdrawn (brown) portion as requested",
+        "Callout is generally correct but could be positioned closer/angled to more clearly associate with the withdrawn segment"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_budget_cuts",
+      "chart_id": "24_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "Both requested annotations are present and clearly legible, with styling generally consistent and minimal disruption to the chart. However, the projection divider line is misplaced (not at 2023), and the 'Proposed cuts' callout targets the wrong (dark) purple region instead of the lighter proposed-cuts area.",
+      "issues": [
+        "Vertical dashed line is not at 2023; it appears around 2021/2022 (left of the 2023 tick), so it does not correctly mark where projections begin.",
+        "'Proposed cuts' label points to the dark purple area rather than the lighter purple proposed-cuts portion requested."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_fertility_rates",
+      "chart_id": "25_NYT_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.84,
+      "max_score": 50,
+      "explanation": "All requested annotation types are present (country labels, one-child policy highlight, 2.1 reference line with label, projected marker, and India callout), but several are mispositioned relative to the specified time periods (notably the one-child policy window, projected start, and India callout). Visuals are mostly clear and consistent, though extra guide elements reduce preservation slightly.",
+      "issues": [
+        "China/India line labels are not placed near the middle of the chart as requested (they are placed left-of-middle).",
+        "One-child policy highlight covers early 1960s peak and includes a bracket-like element; it does not clearly target the late 1970s\u2013early 1980s steep decline.",
+        "Projected label is placed near the bottom around ~2040 rather than at the top where projections begin (~2020).",
+        "Added vertical guide line around ~2000 is not requested and may distract from the original chart.",
+        "Callout about India's stable population is placed around ~2045 rather than near India's line around ~2020."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_bank_failures",
+      "chart_id": "26_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.9,
+      "max_score": 50,
+      "explanation": "All requested labels and dollar amounts are present with arrows. Placement is largely accurate (2008 and 2023 segments correctly targeted), text is legible and non-overlapping, and the underlying chart remains intact with only added callouts. Minor stylistic and precision tweaks could improve alignment with the original design.",
+      "issues": [
+        "Arrow for 'Washington Mutual Bank' points to the top of the 2008 bar but could be more precisely aimed at the large 2008 segment boundary",
+        "The '24 other banks' callout uses a curved arrow that points generally to the 2008-2009 peak area; could be slightly more specific to the intended smaller-bank portion",
+        "Annotation font/weight and arrow style are close but not perfectly matched to the chart\u2019s original minimalist styling"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_tax_credit",
+      "chart_id": "27_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.72,
+      "max_score": 50,
+      "explanation": "All three requested annotations are added and readable, but the reference line/label placement doesn\u2019t match the spec well (line not clearly at $2,000 and label not at bottom), and arrow targeting/styling could be more precise and consistent with the original design.",
+      "issues": [
+        "Vertical reference line is present but appears slightly misaligned with the intended ~$2,000 current credit tick (line sits closer to ~$2,300\u2013$2,500 region).",
+        "Label 'Current 2022 credit' is not at the bottom; it is placed mid-lower area with a curved arrow.",
+        "'Expansion for older children' and 'Expansion for younger children' labels are present, but arrows are somewhat imprecise (older points generally to the pink area but not clearly the middle segment; younger points near the far-right but could be more exact).",
+        "Annotation styling (thick black line/arrows and large bold text) is somewhat heavier than the chart\u2019s original subtle style and gridlines."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_road_deaths",
+      "chart_id": "28_NYT_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 6.0,
+        "Placement": 4.0,
+        "Clarity": 7.0,
+        "Preservation": 6.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.58,
+      "max_score": 50,
+      "explanation": "Only Lithuania, France, and United States are labeled; Latvia and Japan are absent. Several labels are not positioned at the right ends as requested, and an extra/misplaced 'United States' label appears on a bottom line. Text is mostly legible and the chart is largely preserved, but placement accuracy is poor.",
+      "issues": [
+        "Missing required labels for Latvia and Japan.",
+        "United States label appears twice; one is incorrectly placed on a low line near the bottom right.",
+        "Lithuania label is not placed at the right end of the line; it is near the start/top area instead.",
+        "France label is not at the right end of its line; placed mid-left.",
+        "Some labels are not clearly tied to specific line endpoints, reducing interpretability."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_income_weeks",
+      "chart_id": "2_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 10.0,
+        "Clarity": 10.0,
+        "Preservation": 10.0,
+        "Stylistically Consistent": 10.0
+      },
+      "weighted_score": 1.0,
+      "max_score": 50,
+      "explanation": "All requested annotations are present: start marker/label at 1985 (30 weeks), end marker/label at 2018 (53 weeks), and a horizontal dashed 52-week reference line with left-side label. Elements are accurately placed, legible, non-overlapping, and match the chart\u2019s visual style without altering original content.",
+      "issues": []
+    },
+    {
+      "task_id": "t01_annotate_gas_supply",
+      "chart_id": "30_NYT_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.9,
+      "max_score": 50,
+      "explanation": "Both required annotations are present: a vertical dashed line labeled 'Feb. 24' with an invasion note, and a shaded July\u2013Aug region labeled 'Maintenance shutdowns'. Shading and text are clear and do not obscure the series significantly. Minor placement precision issues for the Feb. 24 marker/arrow, but overall consistent with the chart style and preserves the original content.",
+      "issues": [
+        "Feb. 24 dashed reference line appears slightly left of the late-February position (could be a bit closer to Feb. 24 on the x-axis).",
+        "The 'Russia invades Ukraine' arrow points generally rightward and not precisely to the dashed line/date marker."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_aid_recipients",
+      "chart_id": "32_NYT_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 8.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.7,
+      "max_score": 50,
+      "explanation": "Most required country labels are present and readable, and 'Ukraine' is bold, but there is an incorrect duplicate 'Iraq' label where 'Jordan' should be, and placement/alignment plus layout changes reduce fidelity to the original design.",
+      "issues": [
+        "Fourth panel mislabeled as 'Iraq' instead of 'Jordan' (duplicate 'Iraq' label present).",
+        "Panel labels are placed high near the top margin rather than clearly centered over each panel; spacing/alignment is inconsistent.",
+        "Overall chart appears rescaled/expanded with extra whitespace compared to original, indicating the original layout was not fully preserved.",
+        "Typography/weight differs: labels are larger than original styling; only 'Ukraine' is bold as requested but others look heavier than original panel headings."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_employer_size",
+      "chart_id": "33_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.88,
+      "max_score": 50,
+      "explanation": "All required labels and both callouts with arrows are present and readable, with good color matching and consistent styling. However, the \u2018lines cross in the early 1990s\u2019 callout is not accurately targeted to the actual crossover, and the right callout is only approximate. The chart is mostly preserved but the canvas/layout is altered with extra whitespace.",
+      "issues": [
+        "Callout about lines crossing is pointing to mid-1990s area rather than the actual crossover point (which occurs in the early 2000s on this chart).",
+        "Right-side callout arrow points generally to the orange line but not precisely to the first point where large employers exceed small employers.",
+        "Annotated version changes overall layout/scale with large added whitespace compared to original, though chart content remains intact."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_labor_participation",
+      "chart_id": "34_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 7.0,
+        "Preservation": 6.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.68,
+      "max_score": 50,
+      "explanation": "All three requested annotation types appear (right-side labeling attempt, summer highlight, and a callout with arrow), but the summer shading is mis-timed, the right-side labels are implemented as a duplicated legend rather than endpoint labels, and the callout/arrow placement is somewhat ambiguous and intrusive.",
+      "issues": [
+        "Right-side line labels are not added next to the line endpoints; instead the existing legend is duplicated and placed on the right.",
+        "Summer-months shaded region is placed too early (around spring) rather than approximately June\u2013August in the middle of the chart.",
+        "Callout arrow points to the early drop region but the text box overlaps the plotted area and the arrow targets near the women/no-children line area rather than clearly the mothers\u2019 steepest initial drop.",
+        "Added elements (duplicate legend, large callout) clutter the chart and reduce readability."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_executive_orders",
+      "chart_id": "36_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 7.0,
+        "Clarity": 7.0,
+        "Preservation": 6.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.72,
+      "max_score": 50,
+      "explanation": "All requested labels and both callouts are present, and most are placed near the correct series endpoints. However, the Jan. 20 callout does not clearly target day 1, the Bush labeling is duplicated, and the legend/title area is noticeably disturbed, hurting preservation and clarity.",
+      "issues": [
+        "Top-left legend/title area appears altered/overwritten (shows 'Joee Biden' and extra dots), reducing preservation of original chart elements",
+        "George W. Bush label appears duplicated (two 'George W. Bush' texts), creating ambiguity about which line is being labeled",
+        "'Other presidents' bracket/label is present but sits very close to the right edge and overlaps/competes with nearby endpoint markers/labels",
+        "Callout for 'Nine executive orders on Jan. 20' points to a later step on the Biden line (around mid-chart) rather than clearly to day 1 steep rise",
+        "Some labels are very close to lines/markers (e.g., Biden/Trump endpoints), slightly reducing readability"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_approval_ratings",
+      "chart_id": "37_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.86,
+      "max_score": 50,
+      "explanation": "All requested labels and the 'Other presidents' label are present and readable. Right-side labeling is generally correct, but Biden/Clinton placements and the shaded band do not accurately match the stated 54\u201357% range, and the callout is somewhat heavy though still broadly consistent with the chart style.",
+      "issues": [
+        "Biden label is placed near ~58% at the far right rather than around ~55% as requested",
+        "Clinton label appears around ~52% and is visually tied to the shaded band; could be confusing since Clinton was expected around ~55%",
+        "Shaded band for Biden spans a wider vertical range and sits lower (~50-53%) than the stated 54\u201357% range in the callout",
+        "Callout box is large and draws strong attention, slightly overpowering the chart area"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_unemployment_claims",
+      "chart_id": "3_WP_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 7.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.88,
+      "max_score": 50,
+      "explanation": "Callout with the exact label 'July 5 to July 11' and value '1,300,000' is present and clearly readable. Styling matches the chart well and does not obscure key elements. However, the arrow appears to target a June bar instead of a July bar, making placement slightly inaccurate.",
+      "issues": [
+        "Arrow points to a bar around June rather than clearly to a July bar as requested (though it is near the late-period bars)."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_inflation_changes",
+      "chart_id": "40_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 8.0,
+        "Placement": 5.0,
+        "Clarity": 6.0,
+        "Preservation": 4.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.58,
+      "max_score": 50,
+      "explanation": "Target 2% dashed reference line and label are present and correctly placed. May 2021 annotation is present but formatted differently. The two explanatory callouts are present, but arrows are mis-targeted (pandemic drop and March 2021 rise), and an extra duplicate callout was added, cluttering and obscuring the chart.",
+      "issues": [
+        "Extra/unexpected duplicate callout about the pandemic slump added at bottom-left (not requested).",
+        "Pandemic slump callout arrow points near early-2020 around ~2% rather than clearly at the March\u2013April 2020 low point near ~0%.",
+        "March 2021 callout arrow points to a mid-2021 flat segment around ~0.7\u20130.9 instead of the March 2021 rise above 2%.",
+        "Final May 2021 label exists but formatting differs from requested single label text ('MAY 2021 5.0% annual inflation') and is split across lines.",
+        "Added large callout boxes overlap/cover parts of the chart area, reducing readability and not preserving the original clean layout."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_price_categories",
+      "chart_id": "41_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 8.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "Category headers are added above each group, value labels are mostly present, and the 1\u20132% fluctuation callout and 5% reference line are included. Main problems are an extra edible bar/label and some ambiguity/inconsistency in percent formatting and the 1\u20132% band depiction; otherwise annotations are legible and largely consistent with the chart style.",
+      "issues": [
+        "Edible bar labels: second bar shows '1.0' but expected '1.0%'? (spec asked 1.0 without % but nonedible first includes %; inconsistency remains).",
+        "Edible group has four bars shown (1.8, 1.0, 1.0, 4.2) whereas expected three values (1.8, 1.0, 4.2); extra '1.0' label/bar appears.",
+        "1%-2% reference is shown as dashed line with '1%' and '2%' markers, but not clearly a band; could be interpreted as a single line rather than a 1\u20132% band.",
+        "5% reference line is present but placed above the title area; could be considered outside the plotting region."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_protest_weekend",
+      "chart_id": "42_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.88,
+      "max_score": 50,
+      "explanation": "The WEEKEND label and a shaded highlight/bracket are present and clearly visible. The emphasis generally targets May 30\u201331, but the bracket/shading extends a bit beyond the exact two-day window. Chart content remains readable and largely preserved, and the annotation style is reasonably consistent with the design.",
+      "issues": [
+        "Shaded region spans slightly beyond just May 30\u201331 (extends into adjacent days)",
+        "Bracket appears to cover a wider range than the exact weekend dates"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_holiday_markers",
+      "chart_id": "43_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 4.0,
+        "Clarity": 7.0,
+        "Preservation": 6.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.64,
+      "max_score": 50,
+      "explanation": "All requested holiday markers are present with dashed vertical lines and top labels, but there is an extra 'Labor 4' marker and several lines/labels are not accurately aligned to the specified time points. Labels are mostly legible, though crowded. The chart\u2019s framing/layout differs from the original, so preservation and stylistic consistency are only moderate.",
+      "issues": [
+        "Extra unintended annotation: an additional vertical dashed line labeled 'Labor 4' (not requested)",
+        "Some reference lines appear mispositioned relative to the requested dates (late May, early July, early September, mid-October)",
+        "Top labels are crowded and unevenly spaced; potential readability issues",
+        "Annotated version appears to have different layout/aspect than original (chart area/cropping changed), reducing preservation"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_recession_labels",
+      "chart_id": "44_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 7.0,
+        "Placement": 3.0,
+        "Clarity": 6.0,
+        "Preservation": 2.0,
+        "Stylistically Consistent": 4.0
+      },
+      "weighted_score": 0.44,
+      "max_score": 50,
+      "explanation": "Some requested texts are present, but arrows are missing and multiple labels are attached to the wrong rows/bars (notably Covid-19). The chart\u2019s left-side labels appear heavily corrupted, so the original graphic is not preserved, making placements unreliable.",
+      "issues": [
+        "No arrows were added for any label (expected text + arrow).",
+        "August 1929 label '43 months The Great Depression' is present and roughly to the right of the bar, but not clearly anchored with an arrow.",
+        "December 2007 label '18 months Financial crisis' appears, but it is not clearly attached to the December 2007 bar; nearby labels/rows look shifted.",
+        "March 2001 label '8 months 2001 recession' is present but alignment to the correct bar is uncertain due to altered/garbled y-axis labels.",
+        "February 2020 label is incorrect/misplaced: text '2 months Covid-19 recession' is placed next to a 'March 2001' row, while 'February 2020' remains unlabeled at the bottom.",
+        "Original chart not preserved: many y-axis start-date labels are corrupted/changed (e.g., 'December 19', 'December 335', 'November 1307', etc.), indicating major unintended edits.",
+        "Overall styling differs from original (font size/weight and placement), and added text overlaps/competes with chart elements."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_covid_recession",
+      "chart_id": "45_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 4.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.78,
+      "max_score": 50,
+      "explanation": "Callout text and arrow are present and clearly visible, but the arrow targets a band near 2010 instead of the far-right 2020 recession band. Chart is otherwise preserved and annotation style is reasonably consistent.",
+      "issues": [
+        "Arrow points to a recession band around 2010 rather than the most recent band near 2020 at the far right",
+        "Label capitalization differs from requested ('Covid-19 recession' vs 'Covid-19 recession' is fine, but case matches; main issue is targeting)"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_xi_term",
+      "chart_id": "47_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 7.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.86,
+      "max_score": 50,
+      "explanation": "Both requested annotations are present and clearly visible with minimal disruption to the chart. However, the 2012 reference line alignment is a bit off, and the Covid callout targets the wrong year/bar, reducing placement accuracy.",
+      "issues": [
+        "Vertical dashed reference line is slightly offset from the 2012 tick/bar (appears just to the right of 2012).",
+        "Covid callout arrow points to the 2021 rebound bar (~3\u20134%) rather than the lowest 2020 bar (~2%)."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_patent_comparison",
+      "chart_id": "48_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.88,
+      "max_score": 50,
+      "explanation": "Both requested annotations are present: a clear legend labeling China (red) and U.S. (blue) in the upper-left, and a vertical dashed line with the 'XI JINPING\u2019S TERM' label at the top. The additions are readable and do not significantly obscure the chart, though the reference line placement is slightly off from 2012 and styling is close but not perfectly matched to the original.",
+      "issues": [
+        "Vertical dashed reference line appears slightly to the right of 2012 (closer to ~2013) rather than exactly at 2012",
+        "Label 'XI JINPING\u2019S TERM' is centered above the line but could more explicitly align with the 2012 tick mark"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_xi_discipline",
+      "chart_id": "49_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.88,
+      "max_score": 50,
+      "explanation": "Vertical dashed reference line and top label 'XI JINPING\u2019S TERM' are present and clearly visible. The line is close to 2012 but seems slightly misaligned to the right. Original chart content is largely preserved with minimal obstruction and the dashed gray line matches the chart\u2019s visual language fairly well.",
+      "issues": [
+        "Reference line appears slightly right of where 2012 would be (closer to ~2013 on the x-axis).",
+        "Label text uses a large bold style that is a bit heavier than other chart text, though still reasonable."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_datapoints",
+      "chart_id": "4_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.9,
+      "max_score": 50,
+      "explanation": "All three requested annotations are present: filled dot with '8.7 million', filled dot with '9.7 million', and open circle with '8.8 million'. They are clear and readable and do not significantly obscure the chart. Styling (black dots, open circle, simple labels) fits the original design. Main concern is the 9.7M dot not being exactly at the pre-drop peak right before the steep decline.",
+      "issues": [
+        "Peak marker (9.7 million) appears placed on a mid-plateau point rather than the last pre-drop peak immediately before the sharp pandemic decline.",
+        "Baseline marker at start of 2019 is approximate (chart axis labeling is odd in the provided original), so exact temporal placement can\u2019t be fully verified."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_stock_performance",
+      "chart_id": "50_WSJ_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 7.0,
+        "Placement": 5.0,
+        "Clarity": 7.0,
+        "Preservation": 6.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.62,
+      "max_score": 50,
+      "explanation": "Several required annotations are partially added (company names and bull-market values), but key requirements are unmet: missing bear-market end-of-bar percentages, incorrect percent formatting, misplacement of company labels, and incorrect/duplicated S&P 500 reference labels. Original chart is mostly preserved but with noticeable annotation errors.",
+      "issues": [
+        "Company labels are not placed 'on their bars' as requested; they appear to the left of the yellow bars, and there is duplicate/incorrect text inside the Nvidia bar ('Nviula').",
+        "Bear-market percentage values at the end of each gray bar (-48%, -28%, -27%, -28%, -51%) are missing; only -48% and -28% appear as axis-like labels at the bottom.",
+        "Bull-market end-of-bar values are mostly present (+466%, +224, +175, +146, +129) but several are missing percent signs (should be +224%, +175%, +146%, +129%).",
+        "Reference labels at the bottom are incorrect/duplicated: 'S&P 500 bear market -22%' appears twice and one is mismatched with the bull-market side; 'S&P 500 bull market +114%' is present but placement is far right and not clearly a paired reference with the bear label.",
+        "Some added text overlaps or crowds existing elements (e.g., Meta Platforms area) and introduces inconsistencies with original typography."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_sector_performance",
+      "chart_id": "51_WSJ_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 7.0,
+        "Clarity": 7.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.74,
+      "max_score": 50,
+      "explanation": "Most required annotations are present: right-side sector labels, three key-date markers/labels, bear-market shading, and both energy callouts. However, some markers/labels are duplicated or not exactly formatted as requested, and the bear-market shading plus callouts add clutter and reduce clarity in places.",
+      "issues": [
+        "Sector labels are added on the right, but they are not placed strictly in the requested order (Energy top, then Technology, Healthcare, S&P 500, etc.) and appear aligned to end values rather than a clean right-side legend-style stack.",
+        "Vertical marker for Feb. 19, 2020 is present but the label is shortened and not exactly 'Feb. 19, 2020 S&P 500 prepandemic high'.",
+        "March 23, 2020 Pandemic low is labeled, but the marker is more of a label box near the low rather than a clear vertical reference line at the low point.",
+        "Jan. 3, 2022 Record close appears twice (duplicate labeling) and the vertical marker placement is slightly confusing with multiple dashed lines.",
+        "BEAR MARKET shaded region is present, but the shading is heavy and extends broadly, slightly reducing readability of lines beneath.",
+        "Callouts are present and point generally correctly, but leader lines are thin/awkward and one callout overlaps some chart area.",
+        "Overall added elements slightly clutter the chart compared with the original clean style."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_gdp_forecasts",
+      "chart_id": "54_ECO_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 7.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.74,
+      "max_score": 50,
+      "explanation": "All requested text elements are added and generally readable, and the chart content is mostly preserved. However, the legend placement does not match the requested upper-left location, the trend-line callout does not clearly indicate the grey curve, and the right-axis label is more of a title than an axis-side label.",
+      "issues": [
+        "Legend is present but not in the upper-left area; it is placed across the top center/left under the title.",
+        "'Trend line' label/arrow points to a dot/empty space rather than clearly to the curved grey trend line.",
+        "Right y-axis clarification ('Predicted overtake year') appears as a header at top-right rather than as an axis label aligned with the right axis."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_war_budgets",
+      "chart_id": "55_ECO_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.84,
+      "max_score": 50,
+      "explanation": "All requested values are added and the Russia/Ukraine row is highlighted and bolded. Text is legible and mostly well placed near bar ends. Minor inconsistency in percent formatting (4.2 missing '%') and slight stylistic/placement inconsistencies for the WWII annotations, but overall the chart remains intact.",
+      "issues": [
+        "Korean war value shown as '4.2' without a percent sign, while other small values include '%'",
+        "WWII labels use '\u2248' and are placed at far right rather than exactly at bar ends (still acceptable but slightly inconsistent)",
+        "Highlighting is done via a light row background and bold label; could be stronger/more explicit as a 'current conflict' emphasis"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_covid_deaths",
+      "chart_id": "56_ECO_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.9,
+      "max_score": 50,
+      "explanation": "Annotation is present: a translucent shaded band with the label 'Covid-19'. Label is clear and readable, and the chart remains intact. However, the highlighted period is too wide and begins well before 2020, reducing placement accuracy.",
+      "issues": [
+        "Shaded region starts slightly before 2020 (around 2011) rather than tightly covering 2020\u20132021 only."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_cable_news",
+      "chart_id": "57_ECO_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 8.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.86,
+      "max_score": 50,
+      "explanation": "All required labels and four callouts with arrows are present. Most are placed reasonably, with good readability and minimal impact on the chart. However, the 'Carlson interviews Trump' callout arrow does not clearly target a Fox spike, and duplicate network labels (Fox/Newsmax) reduce placement accuracy and visual cleanliness.",
+      "issues": [
+        "Network labels are present but Fox label appears twice and one Fox label is not near the early peak line segment as requested (red, top).",
+        "Newsmax label appears twice; one is centered and may be unnecessary/redundant.",
+        "Callout for 'Carlson interviews Trump' points near the CNN spike area rather than clearly to a Fox spike.",
+        "Some callouts/labels slightly overlap data lines and add mild clutter, especially near the right-side spike."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_audience_politics",
+      "chart_id": "58_ECO_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 7.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.78,
+      "max_score": 50,
+      "explanation": "All requested text elements and the callout are present and readable. Placement is mostly correct, though headers function more like global labels than Fox-specific headers, and the callout arrow target is a bit imprecise. Original chart is largely preserved with consistent styling, though the callout box introduces a slightly different UI style.",
+      "issues": [
+        "Column headers are not clearly positioned specifically 'above the Fox News bar' (they appear as general top labels across the chart).",
+        "Callout arrow points generally toward the Fox News bar but lands closer to the upper area/right side rather than clearly targeting the Fox News row.",
+        "MSNBC segment labels are present but sit slightly high within the bar and could be more centered.",
+        "Fox News segment labels (Lean/Weak/Strong) are present but only on the Republican/red side; no labels added for Democrat/Independent intensity (not requested, but makes the labeling feel incomplete)."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_eurovision_languages",
+      "chart_id": "59_ECO_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.74,
+      "max_score": 50,
+      "explanation": "Vertical reference lines and era labels are present and readable, and the restriction label is included. However, the era demarcations are placed at incorrect years and the eras are not shown as boxed/region areas as requested, reducing accuracy despite generally clean styling.",
+      "issues": [
+        "Era boundaries do not match requested years: first divider appears around 1967 (should be ~1965), second divider around 1982 (should be ~1976), third era label spans roughly 1982-1998 rather than 1977-1999",
+        "No boxed/region shading for eras; only vertical reference lines and text labels",
+        "Vertical line near late 1990s/1999 boundary is missing; instead a line is placed around 1998 separating pre/post-2000",
+        "Large annotation text overlaps the plotted area (though still readable)"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_key_dates",
+      "chart_id": "5_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "Both required callouts are present with circles and correct labels/values. The June 2010 point is correctly highlighted in the top-left and March 2020 deviation is circled near the right-side spike. Annotations are clear, readable, and do not significantly obscure the chart; styling matches the chart\u2019s clean design.",
+      "issues": [
+        "Minor text spacing inconsistency: 'Unemployment:4.4%' missing a space after the colon",
+        "Circles are slightly larger than necessary but still accurately target the points"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_grain_exports",
+      "chart_id": "61_ECO_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.76,
+      "max_score": 50,
+      "explanation": "Both requested annotations are present and readable, and the chart is largely preserved. However, the invasion marker line is mispositioned (too early), and the solidarity-corridors arrow targets the extreme right peak rather than the mid-to-late 2022 peak, reducing placement accuracy.",
+      "issues": [
+        "Vertical reference line for 'Russia invades Ukraine' is placed around 2021 rather than early 2022 surge period",
+        "Label 'Russia invades Ukraine' is attached via a horizontal leader line but does not clearly point to the early-2022 inflection",
+        "Callout arrow for 'Creation of \u201csolidarity corridors\u201d...' points to the far-right highest bars (late 2022/early 2023) rather than the mid-to-late 2022 peak period"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_douban_views",
+      "chart_id": "62_ECO_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 7.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "All requested annotations are present and readable, and the chart is largely preserved. However, the Mainland Chinese label is not near the 2021 peak, and the pandemic shading covers too wide a time range (starts too early). Minor placement issues for the other labels.",
+      "issues": [
+        "Anglo films label is placed near 2011 but slightly later/higher than the very start point around 55%",
+        "Mainland Chinese label is not placed at the 2021 peak; it sits earlier (around 2018\u20132019) while the peak is unlabeled",
+        "Pandemic shaded region spans roughly 2018\u20132021 instead of approximately 2020\u20132021",
+        "Other origin label is placed near 2020\u20132021 but sits a bit above the grey line and close to the x-axis labels"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_test_scores",
+      "chart_id": "63_ECO_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.88,
+      "max_score": 50,
+      "explanation": "Both requested annotations are present: a vertical line with the correct lockdown label and dashed line segments over the gap period. Text is legible and does not heavily overlap data. Minor placement accuracy issues: the reference line is not exactly on 2020, and the dashed treatment implies a 2020 datapoint rather than a clean 2019\u20132021 gap.",
+      "issues": [
+        "Vertical reference line is slightly left of the 2020 tick (closer to ~2019.5) rather than exactly at 2020",
+        "Dashed segments indicate the gap but are drawn from 2019 to 2020 and 2020 to 2021 (with a 2020 point), rather than a single dashed bridge from 2019 to 2021 to clearly show no 2020 test data"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_gas_usage",
+      "chart_id": "64_ECO_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 6.0,
+        "Clarity": 7.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 7.0
+      },
+      "weighted_score": 0.76,
+      "max_score": 50,
+      "explanation": "All requested labels are added, but the three outlier month labels are mis-assigned/ambiguous and one is truncated. The trend label is near the upper-left portion but overlaps the line. Overall chart content is preserved and text styling is mostly consistent.",
+      "issues": [
+        "Trend label is present but sits directly on/very close to the dashed line, reducing readability",
+        "Outlier month labels are not correctly assigned to the three pink dots: 'Dec 202' is truncated and appears tied to the middle/right dot; 'Feb 2023' is placed under the middle dot rather than the rightmost; 'Jan 2023' placement is ambiguous",
+        "Use of bracket/leader lines around the outliers adds visual clutter and is not clearly part of the original style"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_mask_studies",
+      "chart_id": "65_ECO_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 7.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.78,
+      "max_score": 50,
+      "explanation": "All requested callouts and the x-axis label are present and readable. Placement is mostly near the intended studies, but MacIntyre 2009 annotation is duplicated and one is positioned in the header area, slightly cluttering the chart. Overall styling matches the chart and the underlying plot remains largely intact.",
+      "issues": [
+        "MacIntyre 2009 callout appears duplicated (one at top and another near Canini 2010), which is confusing and not strictly as requested",
+        "Top MacIntyre callout overlaps/competes with the chart header area (mask guidance text)",
+        "Some callout leader lines/arrows point generally to the region rather than precisely to the named study row",
+        "X-axis label text differs slightly from requested wording ('compared with control' vs 'compared with control') but meaning is correct"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_fed_rate",
+      "chart_id": "66_ECO_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 8.0,
+        "Clarity": 9.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.86,
+      "max_score": 50,
+      "explanation": "All requested annotations are present: title label, both line labels with endpoint dots, and a shaded forecast region. Placement is mostly correct in the upper-right forecast area, but the dots/values don\u2019t match the specified ~5.25% and ~4.0% endpoints precisely. Text is clear and readable, and the original chart is largely preserved with only moderate impact from the shading.",
+      "issues": [
+        "Grey line label 'At: March 1st' dot appears slightly above the 5.25% endpoint (closer to ~5.4%) and the leader line is a bit long",
+        "Light-blue 'March 21st' label is placed near ~3.1% while the dot is around ~3.3%, not clearly at ~4.0% as specified",
+        "Forecast shaded region is a bit dark/large and slightly reduces contrast of underlying grid/lines"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_deaths_despair",
+      "chart_id": "67_ECO_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 8.0,
+        "Placement": 4.0,
+        "Clarity": 6.0,
+        "Preservation": 6.0,
+        "Stylistically Consistent": 5.0
+      },
+      "weighted_score": 0.58,
+      "max_score": 50,
+      "explanation": "Most required elements are present (reference line, callouts, arrows, dashed trend), but key placements are inaccurate: the OxyContin line is too late, callout 1 targets the wrong series/time, and callout 2 targets the wrong period. Annotations are readable but somewhat cluttered and only moderately consistent with the chart style.",
+      "issues": [
+        "Vertical reference line for 'OxyContin painkiller introduced' is placed closer to 1999/2000 than ~1996",
+        "Callout 1 appears twice; one arrow points to mid/late-1980s on the Whites line rather than the early-1980s dip in the All line",
+        "Callout 2 arrow points around early/mid-2000s on the Whites line, not the mid-1990s turning point where it starts rising",
+        "Dashed 'Pre-1990s trend' line is drawn but labeling is duplicated and one label uses a large gray box that distracts",
+        "Some annotation boxes/labels add visual clutter and are not fully consistent with the original minimalist style"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_state_labels",
+      "chart_id": "68_ECO_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 8.0,
+        "Placement": 6.0,
+        "Clarity": 6.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 6.0
+      },
+      "weighted_score": 0.68,
+      "max_score": 50,
+      "explanation": "Dashed red downward trend line is added, and many state labels are present, but key requested labels are incomplete and several labels are duplicated or ambiguously attached to points. Central area is cluttered, reducing clarity, though the underlying chart is largely preserved.",
+      "issues": [
+        "Missing labels for Louisiana and Oklahoma (requested key states not both present; Oklahoma not shown, Louisiana not clearly/consistently labeled).",
+        "Duplicate/incorrect labeling: Oregon appears labeled twice; Georgia, Tennessee, and North Dakota appear labeled multiple times, creating confusion.",
+        "Several labels are not placed next to the intended data point (some appear offset or associated with the wrong dot).",
+        "Noticeable label overlap/crowding in the central cluster (Kentucky/Louisiana/Connecticut/New York area), reducing readability.",
+        "Trend line is present and dashed red, but its placement/extent is somewhat arbitrary and intersects labels/points, hurting clarity.",
+        "Annotation font size/style is somewhat inconsistent with the original minimalist chart aesthetic (large black labels dominate)."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_uncertainty",
+      "chart_id": "6_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 7.0,
+        "Clarity": 8.0,
+        "Preservation": 8.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "Shaded uncertainty band and 'UNCERTAINTY' text are present and readable, and the main chart is largely preserved. However, the reference lines do not match the specified 40,000 and 170,000 levels (and 40,000 label is absent), reducing placement accuracy.",
+      "issues": [
+        "Lower bound line/label is incorrect: dotted line appears at ~50k and label '40,000' is missing",
+        "Upper bound dotted line is placed around 150k (not 170k), though it is labeled '170,000'",
+        "'91,000' label appears twice; one is near May but another is placed earlier with a small marker, which is not requested",
+        "Uncertainty band starts slightly before April and the lower edge does not clearly correspond to 40k"
+      ]
+    },
+    {
+      "task_id": "t01_annotate_earthquake_damage",
+      "chart_id": "71_ECO_SCATTER",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "All three requested annotations are present: both outlier dots are labeled correctly with leader lines, and the '\u2191 More damage' direction label appears on the right side. Text is legible and does not significantly overlap data; original chart content is preserved and styling matches well.",
+      "issues": [
+        "'\u2191 More damage' label is placed slightly inward from the y-axis/right edge rather than tight to the axis area.",
+        "Leader lines for the two outliers are subtle; could be a touch thicker for faster association."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_milestones",
+      "chart_id": "7_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "All four milestone dots and labels are present and correspond well to the intended points (start baseline, first peak ~40, peak backlog 73, and end 63). Annotations are clear, do not significantly obscure the chart, and match the chart\u2019s visual style.",
+      "issues": [
+        "Minor ambiguity on the '73 Sept. 19' marker: dot appears slightly left of the absolute highest spike (which occurs a bit later), though it matches the labeled date point.",
+        "Leader lines/labels are close to the curve in places but remain readable."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_inflation_drivers",
+      "chart_id": "8_WP_BAR",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 9.0,
+        "Placement": 8.0,
+        "Clarity": 8.0,
+        "Preservation": 7.0,
+        "Stylistically Consistent": 8.0
+      },
+      "weighted_score": 0.8,
+      "max_score": 50,
+      "explanation": "Spring arrows and the March\u2192April callout with highlighted 'added' are present and generally well placed. However, the decline annotation is incorrect: arrows target July and August instead of August and September, and the callout is not clearly anchored to Aug./Sept. Overall clear and mostly consistent, but with a key month-placement error.",
+      "issues": [
+        "Upward arrows are present for March\u2013June but appear to be only one per bar; instruction could be interpreted as multiple arrows per bar pointing specifically to the yellow segment.",
+        "Downward arrows are placed on July and August, not August and September as requested (September is missing; July is extra).",
+        "Second callout is near July/August area rather than clearly near Aug./Sept. as specified.",
+        "Annotations (large arrows/callouts) cover some chart area and slightly reduce readability of underlying bars/labels."
+      ]
+    },
+    {
+      "task_id": "t01_annotate_series_labels",
+      "chart_id": "9_WP_LINE",
+      "task_type": "annotation",
+      "scores": {
+        "Presence": 10.0,
+        "Placement": 9.0,
+        "Clarity": 9.0,
+        "Preservation": 9.0,
+        "Stylistically Consistent": 9.0
+      },
+      "weighted_score": 0.92,
+      "max_score": 50,
+      "explanation": "All three required text annotations are present with correct wording and matching series colors. They are positioned near the corresponding lines (green top-right, blue mid-right, purple lower-right) and remain readable without obstructing key chart elements. Original chart content is preserved and the annotation style is consistent with the chart\u2019s design.",
+      "issues": [
+        "Annotations are placed in open space rather than tightly adjacent to the exact line segments (especially the blue and purple series), though still clearly associated by color and proximity.",
+        "Purple annotation is relatively large and spans multiple lines; could be slightly more compact to reduce visual dominance."
+      ]
+    }
+  ],
+  "summary": {
+    "total_tasks": 58,
+    "average_score": 0.786551724137931,
+    "scores_by_type": {
+      "annotation": 0.786551724137931
+    }
+  }
+}

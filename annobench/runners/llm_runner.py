@@ -138,7 +138,7 @@ class LLMRunner:
         image_path: str | None = None,
         text_inputs: list[dict[str, Any]] | None = None,
         system_prompt: str | None = None,
-        output_format: str | None = None,
+        output_type: str | None = None,
         chart_description: str | None = None,
     ) -> dict[str, Any]:
         """Run a benchmark task through the underlying model.
@@ -147,11 +147,20 @@ class LLMRunner:
         assembly so that :class:`LLMModel` implementations stay generic.
         """
         augmented_prompt = self.format_prompt_with_instructions(
-            prompt, text_inputs, output_format, chart_description,
+            prompt, text_inputs, output_type, chart_description,
+        )
+        full_prompt = self.format_full_prompt(
+            user_prompt=augmented_prompt,
+            system_prompt=system_prompt,
+            image_paths=[image_path] if image_path else None,
         )
 
-        if self.supports_image_generation and output_format == "raster":
-            return self._route_image_generation(augmented_prompt, image_path)
+        if self.supports_image_generation and output_type == "raster":
+            return self._route_image_generation(
+                augmented_prompt,
+                image_path,
+                full_prompt=full_prompt,
+            )
 
         images: list[str] | None = [image_path] if image_path else None
         model_resp = self.model.generate_text(
@@ -162,7 +171,7 @@ class LLMRunner:
             max_tokens=self.max_tokens,
         )
 
-        metadata: dict[str, Any] = {"full_prompt": augmented_prompt}
+        metadata: dict[str, Any] = {"full_prompt": full_prompt}
         if model_resp.usage:
             metadata |= {
                 "input_tokens": model_resp.usage.input_tokens,
@@ -204,7 +213,7 @@ class LLMRunner:
     def format_prompt_with_instructions(
         prompt: str,
         text_inputs: list[dict[str, Any]] | None = None,
-        output_format: str | None = None,
+        output_type: str | None = None,
         chart_description: str | None = None,
     ) -> str:
         context_parts: list[str] = []
@@ -227,8 +236,8 @@ class LLMRunner:
                     context_parts.append(f"{input_type.upper()} Content:\n{content}\n")
 
         parts: list[str] = []
-        if output_format in CODE_IMAGE_OUTPUT_INSTRUCTIONS:
-            parts.append(CODE_IMAGE_OUTPUT_INSTRUCTIONS[output_format])
+        if output_type in CODE_IMAGE_OUTPUT_INSTRUCTIONS:
+            parts.append(CODE_IMAGE_OUTPUT_INSTRUCTIONS[output_type])
         else:
             parts.append(TEXT_OUTPUT_INSTRUCTIONS)
 
@@ -239,6 +248,23 @@ class LLMRunner:
         parts.append(f"Task: {prompt}\n")
 
         return "\n".join(parts)
+
+    @staticmethod
+    def format_full_prompt(
+        user_prompt: str,
+        system_prompt: str | None = None,
+        image_paths: list[str] | None = None,
+    ) -> str:
+        sections: list[str] = [user_prompt, ""]
+
+        if image_paths:
+            sections.append("---")
+            sections.append("")
+            sections.append("**Attached Images:**")
+            for image_path in image_paths:
+                sections.append(f"- `{Path(image_path).name}`")
+
+        return "\n".join(sections).strip()
 
     # -- utilities -----------------------------------------------------------
 
@@ -267,7 +293,11 @@ class LLMRunner:
     # -- private helpers -----------------------------------------------------
 
     def _route_image_generation(
-        self, prompt: str, image_path: str | None,
+        self,
+        prompt: str,
+        image_path: str | None,
+        *,
+        full_prompt: str,
     ) -> dict[str, Any]:
         try:
             img_resp = self.model.generate_image(
@@ -279,7 +309,7 @@ class LLMRunner:
                 output_path = f.name
 
             metadata: dict[str, Any] = {
-                "full_prompt": prompt,
+                "full_prompt": full_prompt,
                 "image_generation_used": True,
                 "output_image_path": output_path,
             }
@@ -302,7 +332,7 @@ class LLMRunner:
                 "response": f"Error generating image: {e}",
                 "raw_response": None,
                 "metadata": {
-                    "full_prompt": prompt,
+                    "full_prompt": full_prompt,
                     "error": str(e),
                     "image_generation_attempted": True,
                     "image_generation_failed": True,

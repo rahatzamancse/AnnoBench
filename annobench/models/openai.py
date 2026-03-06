@@ -170,7 +170,19 @@ class OpenAIModel(LLMModel):
                     ],
                 }]
             else:
-                input_content = prompt
+                input_content = [{
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "input_text",
+                            "text": (
+                                "Generate a NEW image from scratch based on "
+                                "the following instructions. Do NOT attempt "
+                                "to edit an existing image.\n\n" + prompt
+                            ),
+                        },
+                    ],
+                }]
 
             response = self.client.responses.create(
                 model=self._name,
