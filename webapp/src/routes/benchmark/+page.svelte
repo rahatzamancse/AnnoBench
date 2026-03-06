@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		Play,
@@ -157,7 +158,16 @@
 		loadScoringRubrics();
 		await loadRunsList();
 
-		// Check for dataset from URL (e.g. ?dataset=vega-lite&chart=...)
+		const runParam = page.url.searchParams.get('run');
+		if (runParam) {
+			try {
+				await handleLoadRun(runParam);
+			} catch {
+				syncRunUrl(null);
+			}
+			return;
+		}
+
 		const datasetParam = page.url.searchParams.get('dataset');
 		const chartParam = page.url.searchParams.get('chart');
 		const taskParam = page.url.searchParams.get('task');
@@ -169,10 +179,8 @@
 
 		if (chartParam) {
 			selectedCharts = [chartParam];
-			// Load tasks for the selected chart
 			await loadTasksForCharts([chartParam]);
 
-			// If a specific task is requested, pre-select it and expand the chart
 			if (taskParam) {
 				selectedTasks = {
 					[chartParam]: [taskParam]
@@ -180,7 +188,6 @@
 				expandedChartTasks = {
 					[chartParam]: true
 				};
-				// Show configuration panel so user can see the selection
 				showConfig = true;
 			}
 		}
@@ -306,6 +313,9 @@
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
 		await runBenchmark(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
+		if (benchmarkState.runId) {
+			syncRunUrl(benchmarkState.runId);
+		}
 	}
 
 	function cancelBenchmarkRun() {
@@ -320,6 +330,7 @@
 			resetVlmJudge();
 			await loadVlmJudgeResults(runId);
 			showHistory = false;
+			syncRunUrl(runId);
 		} finally {
 			loadingRunId = null;
 		}
@@ -333,10 +344,14 @@
 
 	async function handleDeleteRun(runId: string) {
 		if (!confirm(`Delete run "${runId}"? This cannot be undone.`)) return;
-		
+
+		const wasCurrentRun = benchmarkState.runId === runId;
 		deletingRunId = runId;
 		try {
 			await deleteRun(runId);
+			if (wasCurrentRun) {
+				syncRunUrl(null);
+			}
 		} finally {
 			deletingRunId = null;
 		}
@@ -434,6 +449,18 @@
 		}
 	}
 
+	function syncRunUrl(runId: string | null) {
+		const target = runId
+			? `/benchmark?run=${encodeURIComponent(runId)}`
+			: '/benchmark';
+		goto(target, { replaceState: true, noScroll: true, keepFocus: true });
+	}
+
+	function handleReset() {
+		resetBenchmark();
+		syncRunUrl(null);
+	}
+
 	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
 </script>
 
@@ -477,7 +504,7 @@
 
 			{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
 				<button
-					onclick={resetBenchmark}
+					onclick={handleReset}
 					class="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400 hover:bg-red-500/20"
 				>
 					<Square class="h-4 w-4" />
@@ -486,7 +513,7 @@
 			{:else}
 				{#if benchmarkState.results.length > 0}
 					<button
-						onclick={resetBenchmark}
+						onclick={handleReset}
 						class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
 					>
 						<RotateCcw class="h-4 w-4" />

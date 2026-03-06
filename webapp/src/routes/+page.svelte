@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock } from 'lucide-svelte';
-	import { chartsState, datasetsState, runsState, loadRunsList, loadRun } from '$lib/stores.svelte';
+	import { chartsState, datasetsState, runsState, loadRunsList } from '$lib/stores.svelte';
 	import { datasetApiBase } from '$lib/utils';
 
 	let totalTasks = $state(0);
@@ -160,8 +160,7 @@
 			<div class="space-y-3">
 				{#each runsState.runs.slice(0, 5) as run}
 					<a
-						href="/benchmark"
-						onclick={(e) => { e.preventDefault(); loadRun(run.run_id); window.location.href = '/benchmark'; }}
+						href="/benchmark?run={encodeURIComponent(run.run_id)}"
 						class="flex items-center justify-between rounded-lg bg-white/5 p-4 transition-colors hover:bg-white/10 cursor-pointer"
 					>
 						<div class="flex items-center gap-4">

@@ -833,7 +833,7 @@
 									<span>{formatSeconds(run.duration_seconds)}</span>
 									<span>{run.task_results.length} task(s)</span>
 									<a
-										href="/benchmark?dataset={datasetId}"
+										href="/benchmark?run={encodeURIComponent(run.run_id)}"
 										class="text-[var(--color-aurora-cyan)] hover:underline"
 									>
 										View run →
