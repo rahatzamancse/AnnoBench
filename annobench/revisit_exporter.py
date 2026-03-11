@@ -70,11 +70,25 @@ def _get_task_images(
     images: Dict[str, Optional[Path]] = {"input": None, "output": None}
     annotation_images = task_result.metadata.get("annotation_images", {})
 
+    # Prefer an explicitly provided original image if available
     original_path = annotation_images.get("original")
     if original_path:
         full = run_dir / original_path
         if full.exists():
             images["input"] = full
+
+    # Fallback: many runs only store input images under an "input_images" map
+    # (e.g., {"vegalite": "images/.../input_vegalite.png"}). Use the first
+    # available entry as the input image if no explicit original was found.
+    if images["input"] is None:
+        input_images = annotation_images.get("input_images") or {}
+        for rel_path in input_images.values():
+            if not rel_path:
+                continue
+            full = run_dir / rel_path
+            if full.exists():
+                images["input"] = full
+                break
 
     annotated_path = annotation_images.get("annotated")
     if annotated_path:

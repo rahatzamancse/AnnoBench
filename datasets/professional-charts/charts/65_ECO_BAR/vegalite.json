@@ -2,7 +2,7 @@
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
   "description": "Forest plot of mask guidance studies (no callout annotations).",
   "width": 1200,
-  "height": 640,
+  "height": 730,
   "background": "white",
   "padding": { "left": 30, "right": 30, "top": 20, "bottom": 40 },
   "data": {
@@ -54,7 +54,7 @@
         "x": { "value": 0 },
         "x2": { "value": 1200 },
         "y": { "value": 0 },
-        "y2": { "value": 640 },
+        "y2": { "value": 730 },
         "color": { "value": "white" }
       }
     },
@@ -81,7 +81,7 @@
       "encoding": {
         "x": { "value": 655 },
         "y": { "value": 55 },
-        "text": { "value": "Mask guidance reduces risk \u2190" }
+        "text": { "value": "Mask guidance reduces risk ←" }
       }
     },
     {
@@ -89,7 +89,7 @@
       "encoding": {
         "x": { "value": 850 },
         "y": { "value": 55 },
-        "text": { "value": "\u2192 Mask guidance increases risk" }
+        "text": { "value": "→ Mask guidance increases risk" }
       }
     },
 
@@ -107,7 +107,7 @@
     },
 
     {
-      "transform": [{ "filter": "datum.kind === 'gray'" }],
+      "data": { "values": [{}] },
       "mark": { "type": "rect" },
       "encoding": {
         "x": { "value": 20 },
@@ -118,7 +118,7 @@
       }
     },
     {
-      "transform": [{ "filter": "datum.kind === 'orange'" }],
+      "data": { "values": [{}] },
       "mark": { "type": "rect" },
       "encoding": {
         "x": { "value": 40 },
@@ -129,6 +129,7 @@
       }
     },
     {
+      "data": { "values": [{}] },
       "mark": { "type": "rect" },
       "encoding": {
         "x": { "value": 60 },
@@ -139,6 +140,7 @@
       }
     },
     {
+      "data": { "values": [{}] },
       "mark": { "type": "rect" },
       "encoding": {
         "x": { "value": 80 },
@@ -149,6 +151,7 @@
       }
     },
     {
+      "data": { "values": [{}] },
       "mark": { "type": "rect" },
       "encoding": {
         "x": { "value": 100 },
@@ -177,14 +180,27 @@
       "encoding": {
         "x": { "value": 10 },
         "x2": { "value": 1190 },
-        "y": { "field": "id", "type": "ordinal", "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 } }
+        "y": {
+          "field": "id",
+          "type": "ordinal",
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
+        }
       }
     },
 
     {
+      "data": { "values": [{}] },
       "mark": { "type": "rule", "stroke": "#111", "strokeWidth": 2 },
       "encoding": {
-        "x": { "datum": 1, "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false } },
+        "x": {
+          "datum": 1,
+          "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false }
+        },
         "y": { "value": 90 },
         "y2": { "value": 600 }
       }
@@ -206,14 +222,22 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         },
         "yOffset": { "value": -10 },
         "height": { "value": 20 },
         "color": {
           "field": "kind",
           "type": "nominal",
-          "scale": { "domain": ["gray", "orange", "red"], "range": ["#d9d8cf", "#f7c8ba", "#f7c8ba"] },
+          "scale": {
+            "domain": ["gray", "orange", "red"],
+            "range": ["#d9d8cf", "#f7c8ba", "#f7c8ba"]
+          },
           "legend": null
         }
       }
@@ -230,7 +254,12 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         },
         "shape": {
           "condition": { "test": "datum.kind === 'gray'", "value": "circle" },
@@ -253,20 +282,31 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         },
         "text": { "field": "study" }
       }
     },
 
     {
+      "transform": [{ "filter": "datum.studyRow && datum.sampleType === 'dot'" }],
       "mark": { "type": "text", "font": "sans-serif", "fontSize": 18, "fill": "#333", "baseline": "middle" },
       "encoding": {
         "x": { "value": 170 },
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         },
         "text": { "value": "•" }
       }
@@ -280,7 +320,12 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         }
       }
     },
@@ -292,7 +337,12 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         }
       }
     },
@@ -305,7 +355,12 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         },
         "text": { "field": "sampleText" }
       }
@@ -318,7 +373,12 @@
         "y": {
           "field": "id",
           "type": "ordinal",
-          "scale": { "domain": { "data": "rows", "field": "id" }, "range": [90, 600], "paddingInner": 0.25, "paddingOuter": 0.1 }
+          "scale": {
+            "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+            "range": [90, 600],
+            "paddingInner": 0.25,
+            "paddingOuter": 0.1
+          }
         },
         "text": { "field": "illness" }
       }
@@ -330,6 +390,7 @@
     },
 
     {
+      "data": { "values": [{}] },
       "mark": { "type": "rule", "stroke": "#cfcfcf", "strokeWidth": 1 },
       "encoding": { "x": { "value": 500 }, "x2": { "value": 1090 }, "y": { "value": 610 } }
     },
@@ -343,7 +404,11 @@
       },
       "mark": { "type": "rule", "stroke": "#555", "strokeWidth": 1 },
       "encoding": {
-        "x": { "field": "v", "type": "quantitative", "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false } },
+        "x": {
+          "field": "v",
+          "type": "quantitative",
+          "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false }
+        },
         "y": { "value": 610 },
         "y2": { "value": 604 }
       }
@@ -353,7 +418,11 @@
       "data": { "values": [{ "v": 0.1 }, { "v": 1 }, { "v": 10 }] },
       "mark": { "type": "rule", "stroke": "#555", "strokeWidth": 1 },
       "encoding": {
-        "x": { "field": "v", "type": "quantitative", "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false } },
+        "x": {
+          "field": "v",
+          "type": "quantitative",
+          "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false }
+        },
         "y": { "value": 610 },
         "y2": { "value": 598 }
       }
@@ -363,14 +432,27 @@
       "data": { "values": [{ "v": 0.1, "label": "0.1x" }, { "v": 1, "label": "1x" }, { "v": 10, "label": "10x" }] },
       "mark": { "type": "text", "font": "sans-serif", "fontSize": 14, "fill": "#555", "align": "center" },
       "encoding": {
-        "x": { "field": "v", "type": "quantitative", "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false } },
+        "x": {
+          "field": "v",
+          "type": "quantitative",
+          "scale": { "type": "log", "domain": [0.08, 15], "range": [500, 1090], "nice": false, "zero": false }
+        },
         "y": { "value": 632 },
         "text": { "field": "label" }
       }
     },
 
     {
-      "mark": { "type": "text", "font": "sans-serif", "fontSize": 14, "fontWeight": 600, "fill": "#333", "align": "center", "baseline": "top", "lineHeight": 18 },
+      "mark": {
+        "type": "text",
+        "font": "sans-serif",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "fill": "#333",
+        "align": "center",
+        "baseline": "top",
+        "lineHeight": 18
+      },
       "encoding": {
         "x": { "value": 795 },
         "y": { "value": 668 },
@@ -385,8 +467,7 @@
 
     {
       "mark": { "type": "text", "font": "sans-serif", "fontSize": 16, "fontWeight": 600, "fill": "#333" },
-      "encoding": { "x": { "value": 215 }, "y": { "value": 525 }, "text": { "value": "\u2193 Covid-19 studies" } }
+      "encoding": { "x": { "value": 215 }, "y": { "value": 525 }, "text": { "value": "↓ Covid-19 studies" } }
     }
   ]
 }
-

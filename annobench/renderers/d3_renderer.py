@@ -8,12 +8,29 @@ Requirements:
 - Chromium browser must be installed (playwright install chromium)
 """
 
-import tempfile
+import asyncio
 import os
+import tempfile
 from typing import List, Optional
+
+import requests
 
 from . import RendererFactory
 from .base_renderer import BaseRenderer, RendererResult
+
+D3_V7_URL = "https://d3js.org/d3.v7.min.js"
+_d3_library_cache: Optional[str] = None
+
+
+def _fetch_d3_library() -> str:
+    """Fetch D3 v7 library (cached per process). Inlining avoids file:// CDN load failures."""
+    global _d3_library_cache
+    if _d3_library_cache is not None:
+        return _d3_library_cache
+    resp = requests.get(D3_V7_URL, timeout=30)
+    resp.raise_for_status()
+    _d3_library_cache = resp.text
+    return _d3_library_cache
 
 
 @RendererFactory.register("d3")
@@ -84,8 +101,9 @@ class D3Renderer(BaseRenderer):
         try:
             from playwright.async_api import async_playwright
 
-            # Create HTML page with D3 code
-            html_content = self._create_html_page(code, width, height)
+            # Inline D3 so it works when loading from file:// (CDN is often blocked)
+            d3_source = await asyncio.to_thread(_fetch_d3_library)
+            html_content = self._create_html_page(code, width, height, d3_source=d3_source)
 
             # Create temp file for HTML
             with tempfile.NamedTemporaryFile(
@@ -164,11 +182,14 @@ class D3Renderer(BaseRenderer):
                 )
             return RendererResult.from_error(f"D3 rendering failed: {error_msg}")
 
-    def _create_html_page(self, code: str, width: int, height: int) -> str:
-        """Create an HTML page that renders the D3 code."""
-        # Escape any script closing tags in the code
+    def _create_html_page(self, code: str, width: int, height: int, d3_source: Optional[str] = None) -> str:
+        """Create an HTML page that renders the D3 code. If d3_source is provided, D3 is inlined (required for file://)."""
         escaped_code = code.replace("</script>", "<\\/script>")
-        
+        if d3_source:
+            escaped_d3 = d3_source.replace("</script>", "<\\/script>")
+            d3_tag = f"<script>{escaped_d3}</script>"
+        else:
+            d3_tag = '<script src="https://d3js.org/d3.v7.min.js"></script>'
         return f'''<!DOCTYPE html>
 <html>
 <head>
@@ -183,12 +204,11 @@ class D3Renderer(BaseRenderer):
             display: block;
         }}
     </style>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    {d3_tag}
 </head>
 <body>
     <script>
         try {{
-            // Execute the D3 code directly - let it use its own width/height/container
             {escaped_code}
         }} catch (e) {{
             console.error("D3 rendering error:", e);

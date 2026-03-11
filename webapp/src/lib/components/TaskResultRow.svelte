@@ -9,6 +9,7 @@
 		FileQuestionMark,
 		Zap,
 		ClipboardCheck,
+		Copy,
 		User,
 		Image,
 		Code,
@@ -31,6 +32,26 @@
 
 	let expanded = $state(false);
 	let expandedInputCodes = $state<number[]>([]);
+	let copiedOutput = $state(false);
+
+	async function copyModelOutput(text: string) {
+		try {
+			await navigator.clipboard.writeText(text);
+			copiedOutput = true;
+			setTimeout(() => (copiedOutput = false), 1500);
+		} catch {
+			const ta = document.createElement('textarea');
+			ta.value = text;
+			ta.style.position = 'fixed';
+			ta.style.opacity = '0';
+			document.body.appendChild(ta);
+			ta.select();
+			document.execCommand('copy');
+			document.body.removeChild(ta);
+			copiedOutput = true;
+			setTimeout(() => (copiedOutput = false), 1500);
+		}
+	}
 
 	function getImageUrl(relativePath: string): string {
 		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${relativePath}`;
@@ -362,7 +383,23 @@ function hasOutputVisual(r: TaskResult): boolean {
 							{/if}
 							{#if result.model_output}
 								<div>
-									<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+									<div class="mb-1 flex items-center justify-between gap-2">
+										<p class="text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+										<button
+											type="button"
+											onclick={() => copyModelOutput(result.model_output!)}
+											class="inline-flex items-center gap-1.5 rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+											title="Copy to clipboard"
+										>
+											{#if copiedOutput}
+												<ClipboardCheck class="h-3 w-3 text-[var(--color-aurora-green)]" />
+												<span class="text-[var(--color-aurora-green)]">Copied</span>
+											{:else}
+												<Copy class="h-3 w-3" />
+												<span>Copy</span>
+											{/if}
+										</button>
+									</div>
 									<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{result.model_output}</code></pre>
 								</div>
 							{/if}
@@ -393,7 +430,23 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{/if}
 						{#if result.model_output}
 							<div>
-								<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+								<div class="mb-1 flex items-center justify-between gap-2">
+									<p class="text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+									<button
+										type="button"
+										onclick={() => copyModelOutput(result.model_output!)}
+										class="inline-flex items-center gap-1.5 rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+										title="Copy to clipboard"
+									>
+										{#if copiedOutput}
+											<ClipboardCheck class="h-3 w-3 text-[var(--color-aurora-green)]" />
+											<span class="text-[var(--color-aurora-green)]">Copied</span>
+										{:else}
+											<Copy class="h-3 w-3" />
+											<span>Copy</span>
+										{/if}
+									</button>
+								</div>
 								<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{result.model_output}</code></pre>
 							</div>
 						{/if}

@@ -51,19 +51,23 @@
       { "date": "2022-06-17", "sector": "Communication services", "value": -2 }
     ]
   },
-  "transform": [{ "calculate": "toDate(datum.date)", "as": "dateObj" }],
+  "transform": [
+    { "calculate": "toDate(datum.date)", "as": "dateObj" }
+  ],
   "layer": [
     {
-      "mark": { "type": "rect", "color": "#efefef" },
       "data": {
         "values": [
-          { "start": "2020-02-19", "end": "2020-03-10" },
-          { "start": "2022-01-01", "end": "2022-07-01" }
+          { "start": "2020-02-19", "end": "2020-03-10", "y0": -80, "y1": 80 },
+          { "start": "2022-01-01", "end": "2022-07-01", "y0": -80, "y1": 80 }
         ]
       },
+      "mark": { "type": "rect", "color": "#efefef" },
       "encoding": {
-        "x": { "field": "start", "type": "temporal", "scale": { "domain": { "data": "values", "field": "start" } } },
-        "x2": { "field": "end" }
+        "x": { "field": "start", "type": "temporal" },
+        "x2": { "field": "end" },
+        "y": { "field": "y0", "type": "quantitative" },
+        "y2": { "field": "y1" }
       }
     },
     {
@@ -147,51 +151,50 @@
           }
         },
         "strokeDash": {
-          "condition": { "test": "datum.sector === 'S&P 500'", "value": [2, 4] },
+          "condition": {
+            "test": "datum.sector === 'S&P 500'",
+            "value": [2, 4]
+          },
           "value": [0, 0]
         }
       }
     },
     {
-      "mark": { "type": "point", "filled": true, "fill": "white", "size": 40, "strokeWidth": 1.5 },
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "fill": "white",
+        "size": 40,
+        "strokeWidth": 1.5
+      },
       "encoding": {
         "x": { "field": "dateObj", "type": "temporal" },
         "y": { "field": "value", "type": "quantitative" },
-        "color": { "field": "sector", "type": "nominal" }
-      }
-    },
-    {
-      "mark": {
-        "type": "text",
-        "align": "left",
-        "baseline": "alphabetic",
-        "font": "Arial",
-        "fontSize": 11,
-        "color": "#666"
-      },
-      "data": { "values": [{ "x": 0, "y": 0 }] },
-      "encoding": {
-        "x": { "datum": 0 },
-        "y": { "datum": 0 },
-        "text": {
-          "value": "Note: Materials, consumer staples, industrials, financials and real estate not shown."
+        "color": {
+          "field": "sector",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Energy",
+              "Technology",
+              "Healthcare",
+              "S&P 500",
+              "Consumer discretionary",
+              "Utilities",
+              "Communication services"
+            ],
+            "range": [
+              "#c2187a",
+              "#e58fb4",
+              "#c8a400",
+              "#000000",
+              "#b6b86a",
+              "#d8d6a7",
+              "#bcbcbc"
+            ]
+          },
+          "legend": null
         }
-      }
-    },
-    {
-      "mark": {
-        "type": "text",
-        "align": "left",
-        "baseline": "alphabetic",
-        "font": "Arial",
-        "fontSize": 11,
-        "color": "#666"
-      },
-      "data": { "values": [{ "x": 0, "y": 0 }] },
-      "encoding": {
-        "x": { "datum": 0 },
-        "y": { "datum": 0 },
-        "text": { "value": "Source: FactSet" }
       }
     }
   ],
@@ -201,4 +204,3 @@
     "legend": { "padding": 6 }
   }
 }
-
