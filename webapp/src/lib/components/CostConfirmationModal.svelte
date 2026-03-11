@@ -18,7 +18,7 @@
 
 	let { estimate, llmConfig, onConfirm, onCancel }: Props = $props();
 
-	// Editable pricing (initialized from OpenAI defaults when available)
+	// Editable pricing (initialized from provider defaults when available)
 	let customInputPer1M = $state(0);
 	let customOutputPer1M = $state(0);
 	let customImageGenPrice = $state(0);
@@ -191,12 +191,12 @@
 			{/if}
 		</div>
 
-		<!-- Pricing Section (always editable; defaults from OpenAI when available) -->
+		<!-- Pricing Section (always editable; defaults from provider when available) -->
 		<div class="mb-5 rounded-lg border border-white/10 bg-white/5 p-4">
 			<h4 class="mb-1 text-sm font-medium text-white/60">Pricing</h4>
 			{#if modelPricing}
 				<p class="mb-3 text-[10px] text-white/30">
-					Defaults from OpenAI Standard Tier. You can edit any value below.
+					Defaults from provider pricing. You can edit any value below.
 				</p>
 			{:else}
 				<p class="mb-3 text-[10px] text-white/30">

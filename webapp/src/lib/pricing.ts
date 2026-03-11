@@ -1,8 +1,7 @@
 /**
- * OpenAI pricing data (Standard tier, per 1M tokens).
- * Source: https://platform.openai.com/docs/pricing (verified Feb 2026)
- *
- * For non-OpenAI providers the user enters custom prices in the modal.
+ * Default pricing (per 1M tokens) for OpenAI, Anthropic Claude, and Google Gemini.
+ * Sources: platform.openai.com, docs.anthropic.com, ai.google.dev (Mar 2026).
+ * For unknown models the user enters custom prices in the modal.
  */
 
 export interface ModelPricing {
@@ -17,11 +16,9 @@ export interface ModelPricing {
 	image_input_tokens: number;
 }
 
-/**
- * Text-token pricing for known OpenAI chat models (Standard tier).
- * Image inputs via vision are tokenized and billed at these text-token rates.
- */
-export const OPENAI_PRICING: Record<string, ModelPricing> = {
+/** Text-token pricing for known models. Key = model id prefix for lookup. */
+const MODEL_PRICING: Record<string, ModelPricing> = {
+	// OpenAI (Standard tier)
 	'gpt-5.2': { input_per_1m: 1.75, output_per_1m: 14.0, image_input_tokens: 765 },
 	'gpt-5': { input_per_1m: 1.25, output_per_1m: 10.0, image_input_tokens: 765 },
 	'gpt-5-mini': { input_per_1m: 0.25, output_per_1m: 2.0, image_input_tokens: 765 },
@@ -32,7 +29,22 @@ export const OPENAI_PRICING: Record<string, ModelPricing> = {
 	'gpt-4.1-mini': { input_per_1m: 0.4, output_per_1m: 1.6, image_input_tokens: 1659 },
 	'gpt-4.1-nano': { input_per_1m: 0.1, output_per_1m: 0.4, image_input_tokens: 2519 },
 	'gpt-4o': { input_per_1m: 2.5, output_per_1m: 10.0, image_input_tokens: 765 },
-	'gpt-4o-mini': { input_per_1m: 0.15, output_per_1m: 0.6, image_input_tokens: 25501 }
+	'gpt-4o-mini': { input_per_1m: 0.15, output_per_1m: 0.6, image_input_tokens: 25501 },
+
+	// Anthropic Claude (base input/output, docs.anthropic.com)
+	'claude-opus-4': { input_per_1m: 15, output_per_1m: 75, image_input_tokens: 1000 },
+	'claude-sonnet-4': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
+	'claude-3.7-sonnet': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
+	'claude-3.5-sonnet': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
+	'claude-3-opus': { input_per_1m: 15, output_per_1m: 75, image_input_tokens: 1000 },
+	'claude-3-haiku': { input_per_1m: 0.25, output_per_1m: 1.25, image_input_tokens: 1000 },
+
+	// Google Gemini (standard tier, ai.google.dev)
+	'gemini-2.5-pro': { input_per_1m: 1.25, output_per_1m: 10, image_input_tokens: 258 },
+	'gemini-2.5-flash': { input_per_1m: 0.30, output_per_1m: 2.50, image_input_tokens: 258 },
+	'gemini-2.0-flash': { input_per_1m: 0.10, output_per_1m: 0.40, image_input_tokens: 258 },
+	'gemini-1.5-pro': { input_per_1m: 1.25, output_per_1m: 5, image_input_tokens: 258 },
+	'gemini-1.5-flash': { input_per_1m: 0.075, output_per_1m: 0.30, image_input_tokens: 258 }
 };
 
 /**
@@ -67,18 +79,16 @@ export const OPENAI_IMAGE_GEN_PRICING: Record<
 
 /**
  * Look up text-token pricing for a model name. Uses prefix matching so that
- * dated snapshots like "gpt-4o-2024-08-06" still resolve to "gpt-4o".
+ * dated snapshots like "gpt-4o-2024-08-06" or "claude-sonnet-4-20250514" resolve correctly.
  */
 export function getModelPricing(modelName: string): ModelPricing | null {
-	// Exact match first
-	if (OPENAI_PRICING[modelName]) return OPENAI_PRICING[modelName];
+	if (MODEL_PRICING[modelName]) return MODEL_PRICING[modelName];
 
-	// Prefix match (longest prefix wins)
-	const candidates = Object.keys(OPENAI_PRICING)
+	const candidates = Object.keys(MODEL_PRICING)
 		.filter((key) => modelName.startsWith(key))
 		.sort((a, b) => b.length - a.length);
 
-	return candidates.length > 0 ? OPENAI_PRICING[candidates[0]] : null;
+	return candidates.length > 0 ? MODEL_PRICING[candidates[0]] : null;
 }
 
 /**

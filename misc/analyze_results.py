@@ -1,88 +1,143 @@
 #!/usr/bin/env python3
-"""Analyze a revisit participant JSON export and print a summary."""
+"""Convert revisit study JSON(s) to CSV: rows=participants, columns=chart_id_task_id, cells=pass/fail."""
 
+import argparse
+import csv
 import json
+import re
 import sys
 from pathlib import Path
 
-
-def analyze(path: str) -> None:
-    data = json.loads(Path(path).read_text())
-    answers: dict = data.get("answers", {})
-
-    META_COMPONENTS = {"Introduction", "task-description", "conclusion", "end"}
-
-    trials = []
-    for key, entry in answers.items():
-        comp = entry.get("componentName", "")
-        if comp in META_COMPONENTS:
-            continue
-        verdict = entry.get("answer", {}).get("pass-fail")
-        feedback = (entry.get("answer", {}).get("feedback") or "").strip()
-        trials.append(
-            {
-                "name": comp,
-                "identifier": entry.get("identifier", key),
-                "verdict": verdict,
-                "feedback": feedback,
-                "timed_out": entry.get("timedOut", False),
-                "duration_s": _duration(entry),
-            }
-        )
-
-    passed = [t for t in trials if t["verdict"] == "pass"]
-    failed = [t for t in trials if t["verdict"] == "fail"]
-    unanswered = [t for t in trials if t["verdict"] is None]
-    with_comments = [t for t in trials if t["feedback"]]
-    timed_out = [t for t in trials if t["timed_out"]]
-
-    print(f"Participant : {data.get('participantId', 'N/A')}")
-    print(f"Completed   : {data.get('completed', 'N/A')}")
-    print()
-    print(f"Total trials: {len(trials)}")
-    print(f"  Passed    : {len(passed)}")
-    print(f"  Failed    : {len(failed)}")
-    print(f"  Unanswered: {len(unanswered)}")
-    print(f"  Timed out : {len(timed_out)}")
-    print(f"  With comments: {len(with_comments)}")
-    if trials:
-        rate = len(passed) / (len(passed) + len(failed)) * 100 if (passed or failed) else 0
-        print(f"  Pass rate : {rate:.1f}%")
-
-    if failed:
-        print(f"\n{'='*60}")
-        print("FAILED TRIALS")
-        print(f"{'='*60}")
-        for t in failed:
-            line = f"  - {t['name']}"
-            if t["feedback"]:
-                line += f'  [{t["feedback"]}]'
-            print(line)
-
-    if with_comments:
-        print(f"\n{'='*60}")
-        print("TRIALS WITH COMMENTS")
-        print(f"{'='*60}")
-        for t in with_comments:
-            print(f"  - {t['name']} ({t['verdict']}): {t['feedback']}")
-
-    if unanswered:
-        print(f"\n{'='*60}")
-        print("UNANSWERED TRIALS")
-        print(f"{'='*60}")
-        for t in unanswered:
-            print(f"  - {t['name']}")
+META_COMPONENTS = {"Introduction", "task-description", "conclusion", "end"}
 
 
-def _duration(entry: dict) -> float | None:
-    s, e = entry.get("startTime", 0), entry.get("endTime", -1)
-    if s and e > 0:
-        return round((e - s) / 1000, 1)
+def participants_from_data(data) -> list[dict]:
+    """Normalize input to a list of participant objects (each has participantId and answers)."""
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict) and "participantId" in data:
+        return [data]
+    if isinstance(data, dict):
+        for v in data.values():
+            if isinstance(v, list) and v and isinstance(v[0], dict) and "participantId" in v[0]:
+                return v
+    return []
+
+
+def chart_task_from_answer_key(key: str, component_name: str | None) -> str | None:
+    """Derive column id <chart_id>_<task_id> from answer key or componentName. Return None for meta."""
+    if component_name and component_name in META_COMPONENTS:
+        return None
+    if component_name and re.match(r"^[\w]+_t\d+_", component_name):
+        return component_name
+    stripped = re.sub(r"_\d+$", "", key) if isinstance(key, str) else ""
+    if stripped and re.match(r"^[\w]+_t\d+_", stripped):
+        return stripped
     return None
 
 
+def participant_to_row(participant: dict) -> tuple[str, dict[str, str]]:
+    """Build (participant_id, { chart_id_task_id: pass|fail }) from one participant object."""
+    pid = participant.get("participantId") or "unknown"
+    answers = participant.get("answers") or {}
+    by_column: dict[str, list[str]] = {}
+
+    for key, entry in answers.items():
+        if not isinstance(entry, dict):
+            continue
+        answer = entry.get("answer") or {}
+        pf = answer.get("pass-fail")
+        if pf is None and "pass-fail" not in answer:
+            continue
+        component_name = entry.get("componentName")
+        col = chart_task_from_answer_key(key, component_name)
+        if col is None:
+            continue
+        if col not in by_column:
+            by_column[col] = []
+        by_column[col].append("pass" if pf == "pass" else "fail")
+
+    row = {}
+    for col, verdicts in by_column.items():
+        row[col] = "pass" if all(v == "pass" for v in verdicts) else "fail"
+    return pid, row
+
+
+def parse_task_list(value: str) -> list[str]:
+    """Parse tab or comma separated task IDs; strip whitespace and drop empties."""
+    tasks = []
+    for part in re.split(r"[\t,]", value):
+        t = part.strip()
+        if t:
+            tasks.append(t)
+    return tasks
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Build CSV from revisit study JSON(s): columns=chart_id_task_id, rows=participants, cells=pass/fail."
+    )
+    parser.add_argument(
+        "json_files",
+        nargs="+",
+        type=Path,
+        help="One or more revisit study JSON files (array of participants or single participant).",
+    )
+    parser.add_argument("-o", "--output", type=Path, required=True, help="Output CSV path.")
+    parser.add_argument(
+        "-t",
+        "--tasks",
+        type=str,
+        default=None,
+        metavar="LIST_OR_FILE",
+        help="Tab or comma separated list of task IDs (chart_id_task_id) for column order. "
+        "If LIST_OR_FILE is a path to an existing file, task IDs are read from that file; otherwise the value is used as the list.",
+    )
+    args = parser.parse_args()
+
+    rows_data: list[tuple[str, dict[str, str]]] = []
+    all_columns: set[str] = set()
+
+    for path in args.json_files:
+        if not path.exists():
+            raise SystemExit(f"File not found: {path}")
+        data = json.loads(path.read_text())
+        participants = participants_from_data(data)
+        if not participants:
+            raise SystemExit(f"No participant data in {path} (expected array or object with participantId).")
+        for p in participants:
+            pid, row = participant_to_row(p)
+            rows_data.append((pid, row))
+            all_columns.update(row.keys())
+
+    if args.tasks is not None:
+        tasks_source = Path(args.tasks)
+        if tasks_source.exists():
+            task_list = parse_task_list(tasks_source.read_text())
+        else:
+            task_list = parse_task_list(args.tasks)
+        columns = task_list
+        in_data_not_in_list = sorted(all_columns - set(task_list))
+        in_list_not_in_data = [t for t in task_list if t not in all_columns]
+        if in_data_not_in_list:
+            print("Warning: The following columns appear in the data but are not in the task list; they are omitted from the CSV:", file=sys.stderr)
+            for c in in_data_not_in_list:
+                print(f"  - {c}", file=sys.stderr)
+        if in_list_not_in_data:
+            print("Warning: The following names were in the task list but do not appear in the data; their cells will be empty:", file=sys.stderr)
+            for c in in_list_not_in_data:
+                print(f"  - {c}", file=sys.stderr)
+    else:
+        columns = sorted(all_columns)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["participant"] + columns)
+        for pid, row in rows_data:
+            w.writerow([pid] + [row.get(c, "") for c in columns])
+
+    print(f"Wrote {len(rows_data)} rows, {len(columns)} columns -> {args.output}")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print(f"Usage: {sys.argv[0]} <participant.json>", file=sys.stderr)
-        sys.exit(1)
-    analyze(sys.argv[1])
+    main()
