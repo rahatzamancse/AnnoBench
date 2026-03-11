@@ -61,6 +61,7 @@
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
 	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
 	import FullPromptModal from '$lib/components/FullPromptModal.svelte';
+	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
@@ -101,8 +102,6 @@
 	let manualEvalModalTask = $state<TaskResult | null>(null);
 	let fullPromptModalTask = $state<TaskResult | null>(null);
 	let submittingManualEval = $state<string | null>(null);
-	let showRevisitModal = $state(false);
-	let downloadingStudy = $state(false);
 	let showCostModal = $state(false);
 	let costEstimate = $state<CostEstimate | null>(null);
 	let estimatingCost = $state(false);
@@ -126,15 +125,6 @@
 		await runVlmJudge(benchmarkState.runId, config);
 		await loadVlmJudgeResults(benchmarkState.runId, false);
 	}
-	let revisitForm = $state({
-		studyName: 'annobench',
-		title: 'AnnoBench Chart Benchmark Evaluation',
-		authors: '',
-		description: 'Human evaluation of LLM chart benchmark results',
-		organizations: 'University of Utah',
-		contactEmail: 'contact@example.com'
-	});
-
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 	const availableOutputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 
@@ -458,50 +448,6 @@
 		}
 	}
 
-	async function submitRevisitExport() {
-		if (!benchmarkState.runId || downloadingStudy) return;
-		downloadingStudy = true;
-		try {
-			const body: Record<string, unknown> = {
-				study_name: revisitForm.studyName.trim()
-			};
-			if (revisitForm.title.trim()) body.title = revisitForm.title.trim();
-			if (revisitForm.authors.trim()) body.authors = revisitForm.authors.split(',').map((a: string) => a.trim()).filter(Boolean);
-			if (revisitForm.description.trim()) body.description = revisitForm.description.trim();
-			if (revisitForm.organizations.trim()) body.organizations = revisitForm.organizations.split(',').map((o: string) => o.trim()).filter(Boolean);
-			if (revisitForm.contactEmail.trim()) body.contact_email = revisitForm.contactEmail.trim();
-
-			const response = await fetch(
-				`${API_BASE}/benchmark/runs/${encodeURIComponent(benchmarkState.runId)}/revisit-study`,
-				{
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(body)
-				}
-			);
-			if (!response.ok) {
-				const err = await response.json().catch(() => ({ detail: 'Download failed' }));
-				const msg = typeof err.detail === 'string' ? err.detail : err.detail?.message || 'Download failed';
-				alert(`Failed to export Revisit study: ${msg}`);
-				return;
-			}
-			const blob = await response.blob();
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement('a');
-			a.href = url;
-			a.download = `${revisitForm.studyName.trim()}.zip`;
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-			URL.revokeObjectURL(url);
-			showRevisitModal = false;
-		} catch (e) {
-			alert(`Failed to export Revisit study: ${e}`);
-		} finally {
-			downloadingStudy = false;
-		}
-	}
-
 	function syncRunUrl(runId: string | null) {
 		const target = runId
 			? `/benchmark?run=${encodeURIComponent(runId)}`
@@ -584,15 +530,8 @@
 						{:else}
 							<Zap class="h-4 w-4" />
 						{/if}
-						VLM Judge
-					</button>
-					<button
-						onclick={() => { showRevisitModal = true; }}
-						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-4 py-2 text-sm text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/20"
-					>
-						<Download class="h-4 w-4" />
-						Download Revisit Study
-					</button>
+					VLM Judge
+				</button>
 				{/if}
 				<button
 					onclick={startBenchmark}
@@ -667,6 +606,7 @@
 										<span>•</span>
 										<span>{formatSeconds(run.duration_seconds)}</span>
 									</div>
+									<RunConfigTags {run} />
 								</div>
 							</div>
 							<div class="flex items-center gap-2 flex-shrink-0">
@@ -1247,131 +1187,6 @@
 
 {#if fullPromptModalTask}
 	<FullPromptModal task={fullPromptModalTask} onClose={closeFullPromptModal} />
-{/if}
-
-<!-- Revisit Study Export Modal -->
-{#if showRevisitModal}
-	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="dialog">
-		<div class="glass w-full max-w-lg rounded-2xl border border-white/10 p-6 shadow-2xl mx-4">
-			<div class="flex items-center justify-between mb-6">
-				<div class="flex items-center gap-3">
-					<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20">
-						<Download class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-					</div>
-					<div>
-						<h3 class="text-lg font-semibold text-white">Export Revisit Study</h3>
-						<p class="text-xs text-white/40">Configure study metadata for the user study</p>
-					</div>
-				</div>
-				<button
-					onclick={() => (showRevisitModal = false)}
-					class="rounded-lg p-1.5 text-white/40 hover:bg-white/10 hover:text-white"
-				>
-					<X class="h-5 w-5" />
-				</button>
-			</div>
-
-			<form
-				onsubmit={(e) => { e.preventDefault(); submitRevisitExport(); }}
-				class="space-y-4"
-			>
-				<div>
-					<label for="rv-study-name" class="mb-1 block text-xs font-medium text-white/60">
-						Study Name <span class="text-[var(--color-aurora-pink)]">*</span>
-					</label>
-					<input
-						id="rv-study-name"
-						type="text"
-						required
-						bind:value={revisitForm.studyName}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-					/>
-					<p class="mt-1 text-[10px] text-white/30">Used as the directory name in the ZIP</p>
-				</div>
-
-				<div>
-					<label for="rv-title" class="mb-1 block text-xs font-medium text-white/60">Title <span class="text-[var(--color-aurora-pink)]">*</span></label>
-					<input
-						id="rv-title"
-						type="text"
-						required
-						bind:value={revisitForm.title}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-					/>
-				</div>
-
-				<div class="grid grid-cols-2 gap-4">
-					<div>
-						<label for="rv-authors" class="mb-1 block text-xs font-medium text-white/60">Authors <span class="text-[var(--color-aurora-pink)]">*</span></label>
-						<input
-							id="rv-authors"
-							type="text"
-							required
-							bind:value={revisitForm.authors}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-						/>
-						<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
-					</div>
-					<div>
-						<label for="rv-orgs" class="mb-1 block text-xs font-medium text-white/60">Organizations <span class="text-[var(--color-aurora-pink)]">*</span></label>
-						<input
-							id="rv-orgs"
-							type="text"
-							required
-							bind:value={revisitForm.organizations}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-						/>
-						<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
-					</div>
-				</div>
-
-				<div>
-					<label for="rv-desc" class="mb-1 block text-xs font-medium text-white/60">Description <span class="text-[var(--color-aurora-pink)]">*</span></label>
-					<textarea
-						id="rv-desc"
-						rows="2"
-						required
-						bind:value={revisitForm.description}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 resize-none"
-					></textarea>
-				</div>
-
-				<div>
-					<label for="rv-email" class="mb-1 block text-xs font-medium text-white/60">Contact Email <span class="text-[var(--color-aurora-pink)]">*</span></label>
-					<input
-						id="rv-email"
-						type="email"
-						required
-						bind:value={revisitForm.contactEmail}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
-					/>
-				</div>
-
-				<div class="flex items-center justify-end gap-3 pt-2">
-					<button
-						type="button"
-						onclick={() => (showRevisitModal = false)}
-						class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
-					>
-						Cancel
-					</button>
-					<button
-						type="submit"
-						disabled={!revisitForm.studyName.trim() || !revisitForm.title.trim() || !revisitForm.authors.trim() || !revisitForm.organizations.trim() || !revisitForm.description.trim() || !revisitForm.contactEmail.trim() || downloadingStudy}
-						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-purple)] to-[var(--color-aurora-cyan)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
-					>
-						{#if downloadingStudy}
-							<Loader2 class="h-4 w-4 animate-spin" />
-							Exporting...
-						{:else}
-							<Download class="h-4 w-4" />
-							Export & Download
-						{/if}
-					</button>
-				</div>
-			</form>
-		</div>
-	</div>
 {/if}
 
 <!-- Cost Confirmation Modal -->

@@ -1,43 +1,55 @@
 """
 Revisit Study Exporter
 
-Generates a Revisit (revisit.dev) user study ZIP from a benchmark run,
-containing parameterized HTML stimuli and a config.json with baseComponents.
+Generates a Revisit (revisit.dev) user study ZIP from one or more benchmark
+runs, containing parameterized HTML stimuli and a config.json with
+baseComponents.  Each run's assets are namespaced under a run-prefix directory
+so that tasks from different runs never collide.
 """
 
 import io
 import json
 import re
 import zipfile
+from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
 
 from annobench.result_manager import BenchmarkRun, TaskResult
 from annobench.scoring_rubrics import get_rubric
 
-
-@dataclass
-class RevisitStudyMetadata:
-    """User-provided metadata for a Revisit study export."""
-    study_name: str
-    title: Optional[str] = None
-    authors: Optional[List[str]] = None
-    description: Optional[str] = None
-    organizations: Optional[List[str]] = None
-    contact_email: Optional[str] = None
-
-# HTML and markdown templates live alongside this module
 _TEMPLATES_DIR = Path(__file__).parent / "revisit_templates"
-
 _MARKDOWN_TRIALS = ("intro.md", "task-description.md", "conclusion.md")
-
 _TEMPLATE_EXTENSIONS = (".md", ".html")
 
 
-def _template_env(study_name: str, metadata: RevisitStudyMetadata) -> Dict[str, str]:
-    """Build environment for {{var_name}} substitution in templates."""
+@dataclass
+class RevisitStudyMetadata:
+    study_name: str
+    title: str | None = None
+    authors: list[str] | None = None
+    description: str | None = None
+    organizations: list[str] | None = None
+    contact_email: str | None = None
+
+
+class RevisitExportError(Exception):
+    def __init__(self, message: str, missing_images: list[str] | None = None):
+        super().__init__(message)
+        self.missing_images = missing_images
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _sanitize_prefix(run_id: str) -> str:
+    """Turn a run_id into a filesystem-safe prefix (no slashes, colons, etc.)."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", run_id)
+
+
+def _template_env(study_name: str, metadata: RevisitStudyMetadata) -> dict[str, str]:
     return {
         "study_name": study_name,
         "title": metadata.title or "",
@@ -46,40 +58,26 @@ def _template_env(study_name: str, metadata: RevisitStudyMetadata) -> Dict[str, 
     }
 
 
-def _preprocess_template(content: str, env: Dict[str, str]) -> str:
-    """Replace {{var_name}} in content with env[var_name]. Unknown vars left unchanged."""
+def _preprocess_template(content: str, env: dict[str, str]) -> str:
     def repl(match: re.Match) -> str:
         key = match.group(1)
         return str(env[key]) if key in env else match.group(0)
     return re.sub(r"\{\{(\w+)\}\}", repl, content)
 
 
-# =============================================================================
-# Helper Functions
-# =============================================================================
-
 def _get_task_images(
     run_dir: Path,
     task_result: TaskResult,
-) -> Dict[str, Optional[Path]]:
-    """Extract input/output image paths from a task result's annotation_images.
-
-    Returns dict with 'input' and 'output' keys mapping to resolved file paths
-    (or None if not found). Only looks in the run directory.
-    """
-    images: Dict[str, Optional[Path]] = {"input": None, "output": None}
+) -> dict[str, Path | None]:
+    images: dict[str, Path | None] = {"input": None, "output": None}
     annotation_images = task_result.metadata.get("annotation_images", {})
 
-    # Prefer an explicitly provided original image if available
     original_path = annotation_images.get("original")
     if original_path:
         full = run_dir / original_path
         if full.exists():
             images["input"] = full
 
-    # Fallback: many runs only store input images under an "input_images" map
-    # (e.g., {"vegalite": "images/.../input_vegalite.png"}). Use the first
-    # available entry as the input image if no explicit original was found.
     if images["input"] is None:
         input_images = annotation_images.get("input_images") or {}
         for rel_path in input_images.values():
@@ -101,16 +99,12 @@ def _get_task_images(
 
 def _build_revisit_config(
     study_name: str,
-    run: BenchmarkRun,
-    task_components: List[Dict[str, Any]],
+    task_components: list[dict],
     metadata: RevisitStudyMetadata,
-) -> Dict[str, Any]:
-    """Build the Revisit config.json structure."""
-    model_name = run.model_info.get("model_name", "unknown")
-    run_date = run.timestamp[:10] if run.timestamp else datetime.now().strftime("%Y-%m-%d")
-    title = metadata.title or f"LLM Chart Benchmark Evaluation: {model_name}"
+) -> dict:
+    title = metadata.title or "LLM Chart Benchmark Evaluation"
     authors = metadata.authors or ["LLMChartBench"]
-    description = metadata.description or f"Human evaluation of LLM chart benchmark results for {model_name}"
+    description = metadata.description or "Human evaluation of LLM chart benchmark results"
     organizations = metadata.organizations or ["University of Utah"]
     contact_email = metadata.contact_email or "rahat.zaman@utah.edu"
 
@@ -173,7 +167,7 @@ def _build_revisit_config(
         },
     }
 
-    components: Dict[str, Any] = {
+    components: dict = {
         "Introduction": {
             "type": "markdown",
             "path": f"{study_name}/assets/intro.md",
@@ -193,24 +187,32 @@ def _build_revisit_config(
             "path": f"{study_name}/assets/conclusion.md",
             "response": [],
             "withSidebar": False,
-        }
+        },
     }
-    task_component_keys: List[str] = []
-
-
     for tc in task_components:
-        key = tc["key"]
-        components[key] = {
+        components[tc["key"]] = {
             "baseComponent": tc["base"],
             "parameters": tc["parameters"],
         }
-        task_component_keys.append(key)
 
-    # Sequence: Introduction -> instruction -> task-description -> [random tasks] -> conclusion
-    sequence_components: List[Any] = [
+    # Group component keys by task_key (chart_id/task_id) so the same task
+    # from different runs appears sequentially (within a group).  Groups are randomized and
+    # the runs within each group are randomized.
+    task_groups: OrderedDict[str, list[str]] = OrderedDict()
+    for tc in task_components:
+        task_groups.setdefault(tc["task_key"], []).append(tc["key"])
+
+    randomized_blocks: list = []
+    for keys in task_groups.values():
+        if len(keys) == 1:
+            randomized_blocks.append(keys[0])
+        else:
+            randomized_blocks.append({"order": "random", "components": keys})
+
+    sequence_components: list = [
         "Introduction",
         "task-description",
-        {"order": "random", "components": task_component_keys},
+        {"order": "random", "components": randomized_blocks},
         "conclusion",
     ]
 
@@ -220,7 +222,7 @@ def _build_revisit_config(
             "title": title,
             "version": "pilot",
             "authors": authors,
-            "date": run_date,
+            "date": datetime.now().strftime("%Y-%m-%d"),
             "description": description,
             "organizations": organizations,
         },
@@ -232,7 +234,7 @@ def _build_revisit_config(
             "studyEndMsg": "Thank you for completing the study. You can close this window now.",
             "withProgressBar": True,
             "autoDownloadStudy": True,
-            "withSidebar": True
+            "withSidebar": True,
         },
         "baseComponents": base_components,
         "components": components,
@@ -243,44 +245,38 @@ def _build_revisit_config(
     }
 
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # Public API
-# =============================================================================
-
-class RevisitExportError(Exception):
-    """Raised when the Revisit study export fails."""
-    def __init__(self, message: str, missing_images: Optional[List[str]] = None):
-        super().__init__(message)
-        self.missing_images = missing_images
-
+# ---------------------------------------------------------------------------
 
 def export_revisit_study(
-    run: BenchmarkRun,
-    run_dir: Path,
+    runs: list[tuple[BenchmarkRun, Path, list[str] | None]],
     metadata: RevisitStudyMetadata,
 ) -> bytes:
-    """Build a Revisit user-study ZIP from a completed benchmark run.
+    """Build a Revisit user-study ZIP from one or more benchmark runs.
 
     Args:
-        run: The benchmark run to export.
-        run_dir: Path to the run's directory (containing images/).
-        metadata: User-provided study metadata (name, title, authors, etc.).
+        runs: List of (run, run_dir, selected_task_keys) tuples.
+              *selected_task_keys* is a list of ``"chart_id/task_id"`` strings
+              that restrict which tasks are included, or ``None`` to include
+              every task in the run.
+        metadata: User-provided study metadata (name, title, authors …).
 
     Returns:
         The ZIP file contents as bytes.
 
     Raises:
-        RevisitExportError: If required images are missing or no tasks are exportable.
+        RevisitExportError: If no exportable tasks are found across all runs.
     """
     study_name = metadata.study_name
     assets_prefix = f"{study_name}/assets"
     env = _template_env(study_name, metadata)
 
     buf = io.BytesIO()
-    missing_images: List[str] = []
-    task_components: List[Dict[str, Any]] = []
+    missing_images: list[str] = []
+    task_components: list[dict] = []
 
-    def add_template_file(src: Path, arcname: str) -> None:
+    def _add_template_file(zf: zipfile.ZipFile, src: Path, arcname: str) -> None:
         if src.suffix in _TEMPLATE_EXTENSIONS:
             content = src.read_text(encoding="utf-8")
             zf.writestr(arcname, _preprocess_template(content, env))
@@ -288,82 +284,96 @@ def export_revisit_study(
             zf.write(src, arcname)
 
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        # Shared template assets (written once)
         zf.write(_TEMPLATES_DIR / "ratings.css", f"{assets_prefix}/ratings.css")
         zf.write(_TEMPLATES_DIR / "example.png", f"{assets_prefix}/example.png")
         zf.write(_TEMPLATES_DIR / "example-description.png", f"{assets_prefix}/example-description.png")
 
-        # Write markdown trials from revisit_templates into assets (with variable substitution)
         for name in _MARKDOWN_TRIALS:
             src = _TEMPLATES_DIR / name
             if src.exists():
-                add_template_file(src, f"{assets_prefix}/{name}")
+                _add_template_file(zf, src, f"{assets_prefix}/{name}")
 
-        # Write html trials from revisit_templates into assets (with variable substitution)
         for src in _TEMPLATES_DIR.glob("*.html"):
-            add_template_file(src, f"{assets_prefix}/{src.name}")
+            _add_template_file(zf, src, f"{assets_prefix}/{src.name}")
 
-        for chart_result in run.chart_results:
-            chart_id = chart_result.chart_id
-            for task_result in chart_result.task_results:
-                task_id = task_result.task_id
-                task_type = task_result.task_type
-                component_key = f"{chart_id}_{task_id}"
+        # Process each run
+        for run, run_dir, selected_task_keys in runs:
+            run_prefix = _sanitize_prefix(run.run_id)
+            selected_set: set[str] | None = (
+                set(selected_task_keys) if selected_task_keys is not None else None
+            )
 
-                images = _get_task_images(run_dir, task_result)
+            for chart_result in run.chart_results:
+                chart_id = chart_result.chart_id
+                for task_result in chart_result.task_results:
+                    task_id = task_result.task_id
+                    task_key = f"{chart_id}/{task_id}"
 
-                # Input image is required for all tasks
-                if images["input"] is None:
-                    missing_images.append(f"{chart_id}/{task_id}: input image (image_loading original)")
-                    continue
-
-                # Add input image to ZIP (per-task path to avoid collisions)
-                input_zip_path = f"{assets_prefix}/{chart_id}/{task_id}/input.png"
-                zf.write(images["input"], input_zip_path)
-
-                output_image = images["output"]
-
-                if output_image is not None:
-                    # Annotation task with image output
-                    output_zip_path = f"{assets_prefix}/{chart_id}/{task_id}/output.png"
-                    zf.write(output_image, output_zip_path)
-
-                    task_components.append({
-                        "key": component_key,
-                        "base": "image-output-base",
-                        "parameters": {
-                            "taskPrompt": task_result.prompt,
-                            "taskType": task_type,
-                            "chartId": chart_id,
-                            "taskId": task_id,
-                            "inputImage": f"{chart_id}/{task_id}/input.png",
-                            "outputImage": f"{chart_id}/{task_id}/output.png",
-                        },
-                    })
-                else:
-                    # QA task or annotation task with text/code output
-                    model_output = task_result.model_output or ""
-                    if model_output == "[IMAGE_OUTPUT]":
-                        missing_images.append(f"{chart_id}/{task_id}: output image (image_loading annotated)")
+                    if selected_set is not None and task_key not in selected_set:
                         continue
 
-                    task_components.append({
-                        "key": component_key,
-                        "base": "text-output-base",
-                        "parameters": {
-                            "taskPrompt": task_result.prompt,
-                            "taskType": task_type,
-                            "chartId": chart_id,
-                            "taskId": task_id,
-                            "inputImage": f"{chart_id}/{task_id}/input.png",
-                            "modelOutput": model_output,
-                        },
-                    })
+                    task_type = task_result.task_type
+                    component_key = f"{run_prefix}__{chart_id}_{task_id}"
+
+                    images = _get_task_images(run_dir, task_result)
+
+                    if images["input"] is None:
+                        missing_images.append(f"{run_prefix}/{task_key}: input image")
+                        continue
+
+                    rel_dir = f"{run_prefix}/{chart_id}/{task_id}"
+                    input_zip_path = f"{assets_prefix}/{rel_dir}/input.png"
+                    zf.write(images["input"], input_zip_path)
+
+                    output_image = images["output"]
+
+                    if output_image is not None:
+                        output_zip_path = f"{assets_prefix}/{rel_dir}/output.png"
+                        zf.write(output_image, output_zip_path)
+
+                        task_components.append({
+                            "key": component_key,
+                            "task_key": task_key,
+                            "base": "image-output-base",
+                            "parameters": {
+                                "taskPrompt": task_result.prompt,
+                                "taskType": task_type,
+                                "chartId": chart_id,
+                                "taskId": task_id,
+                                "runId": run.run_id,
+                                "inputImage": f"{rel_dir}/input.png",
+                                "outputImage": f"{rel_dir}/output.png",
+                            },
+                        })
+                    else:
+                        model_output = task_result.model_output or ""
+                        if model_output == "[IMAGE_OUTPUT]":
+                            missing_images.append(f"{run_prefix}/{task_key}: output image")
+                            continue
+
+                        task_components.append({
+                            "key": component_key,
+                            "task_key": task_key,
+                            "base": "text-output-base",
+                            "parameters": {
+                                "taskPrompt": task_result.prompt,
+                                "taskType": task_type,
+                                "chartId": chart_id,
+                                "taskId": task_id,
+                                "runId": run.run_id,
+                                "inputImage": f"{rel_dir}/input.png",
+                                "modelOutput": model_output,
+                            },
+                        })
 
         if not task_components:
-            raise RevisitExportError("No valid tasks found in this benchmark run to export")
+            raise RevisitExportError(
+                "No valid tasks found across the selected runs to export",
+                missing_images=missing_images or None,
+            )
 
-        # Build and write config.json
-        config = _build_revisit_config(study_name, run, task_components, metadata)
+        config = _build_revisit_config(study_name, task_components, metadata)
         zf.writestr(f"{study_name}/config.json", json.dumps(config, indent=2))
 
     buf.seek(0)

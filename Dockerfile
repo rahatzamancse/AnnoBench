@@ -93,8 +93,8 @@ COPY annobench/ ./annobench/
 RUN uv pip install --system . \
     && uv pip install --system uvicorn
 
-# Install Playwright browsers
-RUN playwright install chromium
+# Install Playwright browsers (Python CLI)
+RUN python -m playwright install chromium
 
 # Copy remaining application code
 COPY api.py ./

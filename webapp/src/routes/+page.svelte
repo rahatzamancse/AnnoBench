@@ -3,6 +3,7 @@
 	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock } from 'lucide-svelte';
 	import { chartsState, datasetsState, runsState, loadRunsList } from '$lib/stores.svelte';
 	import { datasetApiBase } from '$lib/utils';
+	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
 	let totalTasks = $state(0);
 	let annotationTasks = $state(0);
@@ -175,19 +176,20 @@
 									{(run.accuracy * 100).toFixed(0)}%
 								</span>
 							</div>
-							<div>
-								<p class="font-medium text-white">{run.model_name}</p>
-								<div class="flex items-center gap-3 text-sm text-white/40">
-									<span>{formatTimestamp(run.timestamp)}</span>
-									<span>•</span>
-									<span>{run.total_tasks} tasks</span>
-									<span>•</span>
-									<span class="flex items-center gap-1">
-										<Clock class="h-3 w-3" />
-										{formatSeconds(run.duration_seconds)}
-									</span>
-								</div>
+						<div>
+							<p class="font-medium text-white">{run.model_name}</p>
+							<div class="flex items-center gap-3 text-sm text-white/40">
+								<span>{formatTimestamp(run.timestamp)}</span>
+								<span>•</span>
+								<span>{run.total_tasks} tasks</span>
+								<span>•</span>
+								<span class="flex items-center gap-1">
+									<Clock class="h-3 w-3" />
+									{formatSeconds(run.duration_seconds)}
+								</span>
 							</div>
+							<RunConfigTags {run} />
+						</div>
 						</div>
 						<div class="flex items-center gap-4">
 							<div class="text-right">

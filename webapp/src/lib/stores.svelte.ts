@@ -245,6 +245,9 @@ export interface RunSummary {
 	score_percentage: number;
 	charts_count: number;
 	filename: string;
+	input_types?: string[] | null;
+	output_type?: string | null;
+	chart_description_levels?: string[] | null;
 }
 
 // Full benchmark run data

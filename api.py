@@ -148,8 +148,13 @@ class ManualEvaluationSubmission(BaseModel):
     notes: Optional[str] = None
 
 
+class RunSelection(BaseModel):
+    run_id: str
+    task_keys: Optional[List[str]] = None
+
+
 class RevisitStudyRequest(BaseModel):
-    """Request to export a Revisit user study."""
+    runs: List[RunSelection]
     study_name: str
     title: Optional[str] = None
     authors: Optional[List[str]] = None
@@ -1043,11 +1048,32 @@ async def get_benchmark_run_image(run_id: str, image_path: str):
     return FileResponse(full_path)
 
 
-@router.post("/benchmark/runs/{run_id}/revisit-study")
-async def post_revisit_study(run_id: str, request: RevisitStudyRequest):
-    """Export a benchmark run as a Revisit user study ZIP file."""
+@router.get("/benchmark/runs/{run_id}/tasks")
+async def get_run_tasks(run_id: str):
+    """Return a lightweight list of tasks in a benchmark run (for selection UI)."""
     run = _get_run_or_404(run_id)
-    run_dir = result_manager._get_run_dir(run_id)
+    tasks = []
+    for cr in run.chart_results:
+        for tr in cr.task_results:
+            tasks.append({
+                "chart_id": cr.chart_id,
+                "task_id": tr.task_id,
+                "task_type": tr.task_type,
+            })
+    return tasks
+
+
+@router.post("/benchmark/revisit-study")
+async def post_revisit_study(request: RevisitStudyRequest):
+    """Export one or more benchmark runs as a Revisit user study ZIP file."""
+    if not request.runs:
+        raise HTTPException(status_code=400, detail="No runs selected")
+
+    runs_data: list[tuple] = []
+    for sel in request.runs:
+        run = _get_run_or_404(sel.run_id)
+        run_dir = result_manager._get_run_dir(sel.run_id)
+        runs_data.append((run, run_dir, sel.task_keys))
 
     metadata = RevisitStudyMetadata(
         study_name=request.study_name,
@@ -1059,7 +1085,7 @@ async def post_revisit_study(run_id: str, request: RevisitStudyRequest):
     )
 
     try:
-        zip_bytes = export_revisit_study(run, run_dir, metadata)
+        zip_bytes = export_revisit_study(runs_data, metadata)
     except RevisitExportError as e:
         detail: Any = {"message": str(e)}
         if e.missing_images:

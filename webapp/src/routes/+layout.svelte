@@ -5,6 +5,7 @@
 		ChartColumn,
 		Database,
 		FileCode,
+		Package,
 		Play,
 		Settings,
 		Sparkles,
@@ -27,6 +28,7 @@
 		{ href: '/', label: 'Dashboard', icon: Sparkles },
 		{ href: chartsHref, label: 'Charts', icon: ChartColumn },
 		{ href: '/benchmark', label: 'Benchmark', icon: Play },
+		{ href: '/revisit-export', label: 'Revisit Export', icon: Package },
 		{ href: '/settings', label: 'Settings', icon: Settings }
 	]);
 

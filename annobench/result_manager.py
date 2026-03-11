@@ -243,6 +243,9 @@ class RunSummary:
     score_percentage: float
     charts_count: int
     filename: str
+    input_types: list[str] | None = None
+    output_type: str | None = None
+    chart_description_levels: list[str] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -367,6 +370,7 @@ class ResultManager:
             "model_info": run_data.get("model_info", {}),
             "summary": run_data.get("summary", {}),
             "charts_count": len(run_data.get("chart_results", [])),
+            "benchmark_config": run_data.get("benchmark_config", {}),
         }
         with open(run_dir / "summary.json", "w") as f:
             json.dump(summary_data, f, indent=2)
@@ -461,6 +465,7 @@ class ResultManager:
                 return None
             model_info = data.get("model_info", {})
             summary_data = data.get("summary", {})
+            config = data.get("benchmark_config") or {}
             return RunSummary(
                 run_id=data["run_id"],
                 timestamp=data.get("timestamp", ""),
@@ -473,6 +478,9 @@ class ResultManager:
                 score_percentage=summary_data.get("score_percentage", 0.0),
                 charts_count=data.get("charts_count", 0),
                 filename=run_dir.name,
+                input_types=config.get("input_types"),
+                output_type=config.get("output_type"),
+                chart_description_levels=config.get("chart_description_levels"),
             )
         except (JSONParseError, KeyError) as e:
             warnings.warn(f"Error reading summary {summary_path}: {e}")
