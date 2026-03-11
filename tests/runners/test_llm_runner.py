@@ -2,13 +2,16 @@
 Tests for LLMRunner.
 """
 
-import base64
-import tempfile
-from pathlib import Path
-
 import pytest
 
-from annobench.models.base import LLMModel, ModelResponse, TokenUsage, ImageResponse
+from annobench.models.base import (
+    BatchRequest,
+    BatchResultItem,
+    BatchStatus,
+    LLMModel,
+    ModelResponse,
+    TokenUsage,
+)
 from annobench.runners.llm_runner import LLMRunner
 
 
@@ -26,6 +29,8 @@ class DummyModel(LLMModel):
         self._vision = vision
         self._image_gen = image_gen
         self._available = available
+        self._submitted: list[list[BatchRequest]] = []
+        self._batch_counter = 0
 
     @property
     def name(self) -> str:
@@ -39,20 +44,30 @@ class DummyModel(LLMModel):
     def supports_image_generation(self) -> bool:
         return self._image_gen
 
-    def generate_text(self, prompt, /, **kwargs) -> ModelResponse:
-        return ModelResponse(
-            text="dummy response",
-            usage=TokenUsage(input_tokens=5, output_tokens=3, total_tokens=8),
-        )
-
-    def generate_image(self, prompt, /, **kwargs) -> ImageResponse:
-        return ImageResponse(
-            image_data=b"\x89PNG\r\n\x1a\n",
-            usage=TokenUsage(input_tokens=10, output_tokens=0, total_tokens=10),
-        )
-
     def is_available(self) -> bool:
         return self._available
+
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        self._submitted.append(requests)
+        self._batch_counter += 1
+        return f"batch-{self._batch_counter}"
+
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        return BatchStatus(batch_id=batch_id, status="completed", total=1, completed=1)
+
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        return [
+            BatchResultItem(
+                custom_id="test-1",
+                response=ModelResponse(
+                    text="dummy response",
+                    usage=TokenUsage(input_tokens=5, output_tokens=3, total_tokens=8),
+                ),
+            )
+        ]
+
+    def cancel_batch(self, batch_id: str) -> None:
+        pass
 
 
 class TestLLMRunnerInit:
@@ -105,31 +120,61 @@ class TestLLMRunnerDelegation:
         assert LLMRunner(DummyModel(available=False)).is_available() is False
 
 
-class TestLLMRunnerGenerate:
-    def test_generate_text(self):
+class TestLLMRunnerBatch:
+    def test_build_batch_request(self):
         runner = LLMRunner(DummyModel())
-        result = runner.generate("Hello")
+        req = runner.build_batch_request("task-1", "Hello")
 
-        assert result["response"] == "dummy response"
-        assert result["metadata"]["full_prompt"].endswith("Task: Hello\n")
-        assert result["metadata"]["input_tokens"] == 5
-        assert result["metadata"]["output_tokens"] == 3
-        assert result["metadata"]["total_tokens"] == 8
+        assert req.custom_id == "task-1"
+        assert "Task: Hello" in req.prompt
+        assert req.temperature == 0.1
+        assert req.max_tokens == 1024
 
-    def test_generate_routes_to_image(self):
-        runner = LLMRunner(DummyModel(image_gen=True))
-        result = runner.generate("Annotate this chart", output_type="raster")
+    def test_build_batch_request_with_output_type(self):
+        runner = LLMRunner(DummyModel())
+        req = runner.build_batch_request(
+            "task-1", "Annotate", output_type="vegalite",
+        )
 
-        assert result["response"] == "[IMAGE_OUTPUT]"
-        assert result["metadata"]["image_generation_used"] is True
-        assert "output_image_path" in result["metadata"]
-        Path(result["metadata"]["output_image_path"]).unlink()
+        assert "vegalite" in req.prompt.lower() or "Vega-Lite" in req.prompt
 
-    def test_generate_text_when_no_image_gen(self):
-        runner = LLMRunner(DummyModel(image_gen=False))
-        result = runner.generate("Annotate this chart", output_type="raster")
+    def test_build_batch_request_with_chart_description(self):
+        runner = LLMRunner(DummyModel())
+        req = runner.build_batch_request(
+            "task-1", "Annotate", chart_description="A bar chart of sales",
+        )
 
-        assert result["response"] == "dummy response"
+        assert "A bar chart of sales" in req.prompt
+
+    def test_submit_batch_delegates(self):
+        model = DummyModel()
+        runner = LLMRunner(model)
+        req = BatchRequest(custom_id="t1", prompt="Hello")
+        batch_id = runner.submit_batch([req])
+
+        assert batch_id == "batch-1"
+        assert len(model._submitted) == 1
+        assert model._submitted[0][0].custom_id == "t1"
+
+    def test_get_batch_status_delegates(self):
+        runner = LLMRunner(DummyModel())
+        status = runner.get_batch_status("batch-1")
+
+        assert status.status == "completed"
+        assert status.total == 1
+
+    def test_get_batch_results_delegates(self):
+        runner = LLMRunner(DummyModel())
+        results = runner.get_batch_results("batch-1")
+
+        assert len(results) == 1
+        assert results[0].custom_id == "test-1"
+        assert results[0].response is not None
+        assert results[0].response.text == "dummy response"
+
+    def test_cancel_batch_delegates(self):
+        runner = LLMRunner(DummyModel())
+        runner.cancel_batch("batch-1")
 
 
 class TestLLMRunnerPromptFormatting:
@@ -178,39 +223,6 @@ class TestLLMRunnerModelInfo:
         assert info["supports_vision"] is True
         assert "api_key" not in info["config"]
         assert info["config"]["temperature"] == 0.5
-
-
-class TestLLMRunnerUtilities:
-    def test_load_image(self):
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
-            tmp_path = tmp.name
-
-        try:
-            data = LLMRunner.load_image(tmp_path)
-            assert data is not None
-            assert len(data) > 0
-        finally:
-            Path(tmp_path).unlink()
-
-    def test_load_image_nonexistent(self):
-        assert LLMRunner.load_image("/nonexistent.png") is None
-
-    def test_encode_image_base64(self):
-        test_data = b"\x89PNG\r\n\x1a\n"
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(test_data)
-            tmp_path = tmp.name
-
-        try:
-            encoded = LLMRunner.encode_image_base64(tmp_path)
-            assert encoded is not None
-            assert base64.b64decode(encoded) == test_data
-        finally:
-            Path(tmp_path).unlink()
-
-    def test_encode_image_base64_nonexistent(self):
-        assert LLMRunner.encode_image_base64("/nonexistent.png") is None
 
 
 class TestLLMRunnerFromConfig:

@@ -84,8 +84,8 @@
 					<DollarSign class="h-5 w-5 text-[var(--color-aurora-amber)]" />
 				</div>
 				<div>
-					<h3 class="text-lg font-semibold text-white">Confirm Benchmark Run</h3>
-					<p class="text-xs text-white/40">Review estimated cost before running</p>
+					<h3 class="text-lg font-semibold text-white">Confirm Batch Run</h3>
+					<p class="text-xs text-white/40">Review estimated cost (batch API pricing — 50% off standard)</p>
 				</div>
 			</div>
 			<button
@@ -191,12 +191,12 @@
 			{/if}
 		</div>
 
-		<!-- Pricing Section (always editable; defaults from provider when available) -->
+		<!-- Pricing Section (batch API rates; editable) -->
 		<div class="mb-5 rounded-lg border border-white/10 bg-white/5 p-4">
-			<h4 class="mb-1 text-sm font-medium text-white/60">Pricing</h4>
+			<h4 class="mb-1 text-sm font-medium text-white/60">Batch API Pricing</h4>
 			{#if modelPricing}
 				<p class="mb-3 text-[10px] text-white/30">
-					Defaults from provider pricing. You can edit any value below.
+					Defaults reflect the 50% batch API discount. You can edit any value below.
 				</p>
 			{:else}
 				<p class="mb-3 text-[10px] text-white/30">
@@ -283,9 +283,10 @@
 
 		<!-- Disclaimer -->
 		<p class="mb-4 text-[10px] leading-relaxed text-white/25">
-			This is a rough estimate. Actual prompt tokens depend on the tokenizer; output tokens depend
-			on model response length (capped at max_tokens = {llmConfig.max_tokens}). Image generation
-			costs are estimated from selected image model quality and predicted output sizes.
+			This is a rough estimate using batch API pricing (50% of standard rates). Actual prompt tokens
+			depend on the tokenizer; output tokens depend on model response length (capped at
+			max_tokens = {llmConfig.max_tokens}). Image generation costs are per-image and may not
+			receive the batch discount.
 		</p>
 
 		<!-- Footer -->
@@ -301,7 +302,7 @@
 				class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105"
 			>
 				<Play class="h-4 w-4" />
-				Run Benchmark
+				Submit Batch
 			</button>
 		</div>
 	</div>

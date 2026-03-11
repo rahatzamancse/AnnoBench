@@ -1,8 +1,9 @@
 """
 Anthropic Claude model adapter.
 
-Uses the Messages API for text/vision.  Contains only provider-specific API
-logic -- no domain knowledge about prompts, tasks, or evaluation.
+Uses the Message Batches API for asynchronous processing.
+Contains only provider-specific API logic -- no domain knowledge about
+prompts, tasks, or evaluation.
 """
 
 import base64
@@ -11,8 +12,17 @@ from pathlib import Path
 from typing import Any, override
 
 from anthropic import Anthropic
+from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+from anthropic.types.messages.batch_create_params import Request
 
-from .base import LLMModel, ModelResponse, TokenUsage
+from .base import (
+    BatchRequest,
+    BatchResultItem,
+    BatchStatus,
+    LLMModel,
+    ModelResponse,
+    TokenUsage,
+)
 
 VISION_MODELS = [
     "claude-sonnet-4",
@@ -27,7 +37,7 @@ VISION_MODELS = [
 
 
 class ClaudeModel(LLMModel):
-    """Anthropic Claude provider adapter using the Messages API."""
+    """Anthropic Claude provider adapter using the Message Batches API."""
 
     def __init__(self, config: dict[str, Any], /) -> None:
         api_key = config.get("api_key", os.environ.get("ANTHROPIC_API_KEY"))
@@ -77,40 +87,104 @@ class ClaudeModel(LLMModel):
             return False
 
     @override
-    def generate_text(
-        self,
-        prompt: str,
-        /,
-        *,
-        images: list[str] | None = None,
-        system_prompt: str | None = None,
-        temperature: float = 0.1,
-        max_tokens: int = 1024,
-    ) -> ModelResponse:
-        content = _build_content(prompt, images if self._supports_vision else None)
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        batch_requests: list[Request] = []
+        for req in requests:
+            content = _build_content(
+                req.prompt,
+                req.images if self._supports_vision else None,
+            )
+            params = MessageCreateParamsNonStreaming(
+                model=self._name,
+                max_tokens=req.max_tokens,
+                messages=[{"role": "user", "content": content}],
+                temperature=req.temperature,
+            )
+            if req.system_prompt:
+                params["system"] = req.system_prompt
 
-        kwargs: dict[str, Any] = {
-            "model": self._name,
-            "max_tokens": max_tokens,
-            "messages": [{"role": "user", "content": content}],
-            "temperature": temperature,
+            batch_requests.append(Request(
+                custom_id=req.custom_id,
+                params=params,
+            ))
+
+        batch = self.client.messages.batches.create(requests=batch_requests)
+        return batch.id
+
+    @override
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        batch = self.client.messages.batches.retrieve(batch_id)
+
+        status_map = {
+            "in_progress": "processing",
+            "ended": "completed",
+            "canceling": "processing",
+            "canceled": "failed",
+            "expired": "expired",
         }
-        if system_prompt:
-            kwargs["system"] = system_prompt
+        mapped = status_map.get(batch.processing_status, "processing")
 
-        response = self.client.messages.create(**kwargs, timeout=self._timeout)
-
-        text = response.content[0].text if response.content else ""
-        usage = response.usage
-        token_usage = TokenUsage(
-            input_tokens=usage.input_tokens if usage else 0,
-            output_tokens=usage.output_tokens if usage else 0,
-            total_tokens=(
-                (usage.input_tokens + usage.output_tokens) if usage else 0
-            ),
+        counts = batch.request_counts
+        total = (
+            counts.processing + counts.succeeded + counts.errored
+            + counts.canceled + counts.expired
         )
-        raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+
+        if mapped == "completed" and counts.errored > 0 and counts.succeeded == 0:
+            mapped = "failed"
+
+        return BatchStatus(
+            batch_id=batch_id,
+            status=mapped,
+            total=total,
+            completed=counts.succeeded,
+            failed=counts.errored + counts.canceled + counts.expired,
+        )
+
+    @override
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        results: list[BatchResultItem] = []
+
+        for entry in self.client.messages.batches.results(batch_id):
+            custom_id = entry.custom_id
+            result = entry.result
+
+            if result.type == "succeeded":
+                message = result.message
+                text = message.content[0].text if message.content else ""
+                usage = message.usage
+                token_usage = TokenUsage(
+                    input_tokens=usage.input_tokens if usage else 0,
+                    output_tokens=usage.output_tokens if usage else 0,
+                    total_tokens=(
+                        (usage.input_tokens + usage.output_tokens) if usage else 0
+                    ),
+                )
+                results.append(BatchResultItem(
+                    custom_id=custom_id,
+                    response=ModelResponse(
+                        text=text,
+                        raw=message.model_dump() if hasattr(message, "model_dump") else None,
+                        usage=token_usage,
+                    ),
+                ))
+            elif result.type == "errored":
+                error = result.error
+                results.append(BatchResultItem(
+                    custom_id=custom_id,
+                    error=error.message if hasattr(error, "message") else str(error),
+                ))
+            else:
+                results.append(BatchResultItem(
+                    custom_id=custom_id,
+                    error=f"Request {result.type}",
+                ))
+
+        return results
+
+    @override
+    def cancel_batch(self, batch_id: str) -> None:
+        self.client.messages.batches.cancel(batch_id)
 
 
 # -- module-level helpers ----------------------------------------------------

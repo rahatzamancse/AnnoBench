@@ -6,7 +6,15 @@ Generic LLM model interface and provider implementations.
 
 from typing import Any, ClassVar
 
-from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+from .base import (
+    BatchRequest,
+    BatchResultItem,
+    BatchStatus,
+    ImageResponse,
+    LLMModel,
+    ModelResponse,
+    TokenUsage,
+)
 
 
 class ModelFactory:
@@ -41,6 +49,9 @@ from . import ollama as _ollama  # noqa: E402, F401
 from . import openai as _openai  # noqa: E402, F401
 
 __all__ = [
+    "BatchRequest",
+    "BatchResultItem",
+    "BatchStatus",
     "ImageResponse",
     "LLMModel",
     "ModelFactory",

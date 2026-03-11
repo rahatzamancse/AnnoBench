@@ -1,6 +1,7 @@
 """
 VLM Judge evaluator.
 Uses a Vision Language Model to judge task outputs for all task types.
+Supports batch processing via provider batch APIs.
 """
 
 import json
@@ -16,7 +17,7 @@ import numpy as np
 from .base_evaluator import BaseEvaluator, EvaluatorFactory
 from .diff_processor import DiffProcessor
 from ..scoring_rubrics import get_rubric, get_keywords, get_max_score_per_question
-from ..models import ModelFactory
+from ..models import BatchRequest, BatchResultItem, ModelFactory
 
 
 def _build_scoring_sheet(task_type: str) -> str:
@@ -40,16 +41,12 @@ def _build_json_format(task_type: str) -> str:
 
 
 class VLMJudge:
-    """Standalone VLM judge that scores benchmark task results.
+    """Standalone VLM judge that scores benchmark task results via batch API.
 
     Works for all task types:
     - Annotation tasks: sends original/annotated/diff images, scores on rubric dimensions
     - Text tasks (Q&A, etc.): sends prompt + model output, scores on rubric dimensions
     """
-
-
-# EXPECTED ANNOTATIONS:
-# - Types: {expected_types}
 
     ANNOTATION_PROMPT_TEMPLATE = """You are evaluating chart annotations. You are given three images:
 1. IMAGE 1 - The ORIGINAL chart
@@ -86,41 +83,111 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             config["type"] = config.pop("provider")
         self.model = ModelFactory.create(config)
 
-    def judge_task(
+    def build_batch_requests(
         self,
-        task_data: dict[str, Any],
+        all_task_data: list[dict[str, Any]],
         run_dir: str | None = None,
-    ) -> dict[str, Any]:
-        """Judge a single task from benchmark results.
+    ) -> list[BatchRequest]:
+        """Build batch requests for all tasks to judge."""
+        requests: list[BatchRequest] = []
 
-        Args:
-            task_data: Dict with keys task_id, chart_id, task_type, prompt,
-                       model_output, annotation_images, expected_answers, etc.
-            run_dir: Absolute path to the run directory (for resolving image paths).
-        """
-        task_type = task_data.get("task_type", "qa")
-        annotation_images = (
-            task_data.get("annotation_images")
-            or task_data.get("metadata", {}).get("annotation_images")
-            or {}
-        )
-        if task_type == "annotation" and annotation_images:
-            return self._judge_annotation_task(task_data, annotation_images, run_dir)
-        return self._judge_text_task(task_data)
+        for task_data in all_task_data:
+            task_type = task_data.get("task_type", "qa")
+            chart_id = task_data.get("chart_id", "")
+            task_id = task_data.get("task_id", "")
+            custom_id = f"{chart_id}/{task_id}"
 
-    # ------------------------------------------------------------------
-    # Annotation judging
-    # ------------------------------------------------------------------
+            annotation_images = (
+                task_data.get("annotation_images")
+                or task_data.get("metadata", {}).get("annotation_images")
+                or {}
+            )
 
-    def _judge_annotation_task(
+            if task_type == "annotation" and annotation_images:
+                req = self._build_annotation_request(
+                    custom_id, task_data, annotation_images, run_dir,
+                )
+            else:
+                req = self._build_text_request(custom_id, task_data)
+
+            if req:
+                requests.append(req)
+
+        return requests
+
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        return self.model.submit_batch(requests)
+
+    def get_batch_status(self, batch_id: str):
+        return self.model.get_batch_status(batch_id)
+
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        return self.model.get_batch_results(batch_id)
+
+    def process_batch_results(
         self,
-        task_data: dict,
-        annotation_images: dict,
+        all_task_data: list[dict[str, Any]],
+        batch_results: list[BatchResultItem],
+    ) -> list[dict[str, Any]]:
+        """Process batch results and build judge result dicts."""
+        task_map: dict[str, dict[str, Any]] = {}
+        for td in all_task_data:
+            key = f"{td.get('chart_id', '')}/{td.get('task_id', '')}"
+            task_map[key] = td
+
+        results: list[dict[str, Any]] = []
+        for item in batch_results:
+            task_data = task_map.get(item.custom_id, {})
+            task_type = task_data.get("task_type", "qa")
+
+            if item.error or not item.response:
+                keywords = get_keywords(task_type)
+                max_s = get_max_score_per_question(task_type) * len(keywords)
+                results.append(_make_result(
+                    task_data,
+                    task_type=task_type,
+                    scores={kw: 0 for kw in keywords},
+                    weighted_score=0.0,
+                    max_score=max_s,
+                    explanation=f"VLM judge error: {item.error}",
+                    issues=[item.error or "Unknown error"],
+                ))
+                continue
+
+            response = _parse_json_response(item.response.text)
+            keywords = get_keywords(task_type)
+            max_score = get_max_score_per_question(task_type)
+
+            scores: dict[str, float] = {}
+            for kw in keywords:
+                scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
+
+            total = sum(scores.values())
+            total_possible = max_score * len(keywords)
+            weighted = total / total_possible if total_possible > 0 else 0.0
+
+            results.append(_make_result(
+                task_data,
+                task_type=task_type,
+                scores=scores,
+                weighted_score=weighted,
+                max_score=total_possible,
+                explanation=response.get("explanation", ""),
+                issues=response.get("issues", []),
+            ))
+
+        return results
+
+    # -- private helpers for building requests --------------------------------
+
+    def _build_annotation_request(
+        self,
+        custom_id: str,
+        task_data: dict[str, Any],
+        annotation_images: dict[str, str],
         run_dir: str | None,
-    ) -> dict[str, Any]:
+    ) -> BatchRequest | None:
         task_type = "annotation"
-        keywords = get_keywords(task_type)
-        max_score = get_max_score_per_question(task_type)
 
         image_paths: list[str] = []
         for key in ("original", "annotated", "diff"):
@@ -131,15 +198,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
                     image_paths.append(abs_path)
 
         if len(image_paths) < 2:
-            return _make_result(
-                task_data,
-                task_type=task_type,
-                scores={kw: 0 for kw in keywords},
-                weighted_score=0.0,
-                max_score=max_score * len(keywords),
-                explanation="Could not load annotation images for VLM evaluation.",
-                issues=["Missing annotation images"],
-            )
+            return None
 
         raw_annotations = task_data.get("expected_annotations") or []
         if isinstance(raw_annotations, dict):
@@ -153,35 +212,18 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             json_format=_build_json_format(task_type),
         )
 
-        resp = self.model.generate_text(prompt, images=image_paths)
-        response = _parse_json_response(resp.text)
-
-        scores: dict[str, float] = {}
-        for kw in keywords:
-            scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
-
-        total = sum(scores.values())
-        total_possible = max_score * len(keywords)
-        weighted = total / total_possible if total_possible > 0 else 0.0
-
-        return _make_result(
-            task_data,
-            task_type=task_type,
-            scores=scores,
-            weighted_score=weighted,
-            max_score=total_possible,
-            explanation=response.get("explanation", ""),
-            issues=response.get("issues", []),
+        return BatchRequest(
+            custom_id=custom_id,
+            prompt=prompt,
+            images=image_paths,
         )
 
-    # ------------------------------------------------------------------
-    # Text-based judging (Q&A, etc.)
-    # ------------------------------------------------------------------
-
-    def _judge_text_task(self, task_data: dict) -> dict[str, Any]:
+    def _build_text_request(
+        self,
+        custom_id: str,
+        task_data: dict[str, Any],
+    ) -> BatchRequest:
         task_type = task_data.get("task_type", "qa")
-        keywords = get_keywords(task_type)
-        max_score = get_max_score_per_question(task_type)
 
         expected_answers = task_data.get("expected_answers")
         expected_section = ""
@@ -200,26 +242,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             json_format=_build_json_format(task_type),
         )
 
-        resp = self.model.generate_text(prompt)
-        response = _parse_json_response(resp.text)
-
-        scores: dict[str, float] = {}
-        for kw in keywords:
-            scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
-
-        total = sum(scores.values())
-        total_possible = max_score * len(keywords)
-        weighted = total / total_possible if total_possible > 0 else 0.0
-
-        return _make_result(
-            task_data,
-            task_type=task_type,
-            scores=scores,
-            weighted_score=weighted,
-            max_score=total_possible,
-            explanation=response.get("explanation", ""),
-            issues=response.get("issues", []),
-        )
+        return BatchRequest(custom_id=custom_id, prompt=prompt)
 
 
 # ======================================================================
@@ -251,8 +274,6 @@ class VLMJudgeEvaluator(BaseEvaluator):
         if task_type == "annotation":
             return self._evaluate_annotation(model_output, expected_answers)
         return self._evaluate_text(model_output, expected_answers)
-
-    # -- annotation path (image-based) ---------------------------------
 
     def _evaluate_annotation(
         self, model_output: Any, expected_answers: Any
@@ -294,8 +315,23 @@ class VLMJudgeEvaluator(BaseEvaluator):
             json_format=_build_json_format(task_type),
         )
 
-        resp = self._judge.model.generate_text(prompt, images=image_paths)
-        response = _parse_json_response(resp.text)
+        batch_req = BatchRequest(
+            custom_id="evaluator_single",
+            prompt=prompt,
+            images=image_paths,
+        )
+        batch_id = self._judge.model.submit_batch([batch_req])
+
+        import time
+        for _ in range(720):
+            status = self._judge.model.get_batch_status(batch_id)
+            if status.status in ("completed", "failed", "expired"):
+                break
+            time.sleep(5)
+
+        results = self._judge.model.get_batch_results(batch_id)
+        resp_text = results[0].response.text if results and results[0].response else ""
+        response = _parse_json_response(resp_text)
 
         if diff_path and os.path.exists(diff_path):
             os.unlink(diff_path)
@@ -327,8 +363,6 @@ class VLMJudgeEvaluator(BaseEvaluator):
             },
         }
 
-    # -- text path (Q&A, etc.) -----------------------------------------
-
     def _evaluate_text(
         self, model_output: str, expected_answers: Any
     ) -> dict[str, Any]:
@@ -355,8 +389,19 @@ class VLMJudgeEvaluator(BaseEvaluator):
             json_format=_build_json_format(task_type),
         )
 
-        resp = self._judge.model.generate_text(prompt)
-        response = _parse_json_response(resp.text)
+        batch_req = BatchRequest(custom_id="evaluator_single", prompt=prompt)
+        batch_id = self._judge.model.submit_batch([batch_req])
+
+        import time
+        for _ in range(720):
+            status = self._judge.model.get_batch_status(batch_id)
+            if status.status in ("completed", "failed", "expired"):
+                break
+            time.sleep(5)
+
+        results = self._judge.model.get_batch_results(batch_id)
+        resp_text = results[0].response.text if results and results[0].response else ""
+        response = _parse_json_response(resp_text)
 
         subscores: dict[str, float] = {}
         for kw in keywords:
@@ -417,7 +462,6 @@ def _make_result(
 
 
 def _resolve_image_path(content: Any) -> str | None:
-    """Resolve an image path from various content types."""
     if isinstance(content, str) and Path(content).exists():
         return content
     if isinstance(content, np.ndarray):

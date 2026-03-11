@@ -1,7 +1,7 @@
 """
 Google Gemini model adapter.
 
-Uses the Google Gen AI SDK for text/vision and image generation.
+Uses the Google Gen AI SDK Batch API for asynchronous processing.
 Contains only provider-specific API logic -- no domain knowledge
 about prompts, tasks, or evaluation.
 """
@@ -13,7 +13,15 @@ from typing import Any, override
 from google import genai
 from google.genai import types
 
-from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+from .base import (
+    BatchRequest,
+    BatchResultItem,
+    BatchStatus,
+    ImageResponse,
+    LLMModel,
+    ModelResponse,
+    TokenUsage,
+)
 
 VISION_MODELS = [
     "gemini-3",
@@ -33,7 +41,7 @@ IMAGE_GENERATION_MODELS = [
 
 
 class GoogleModel(LLMModel):
-    """Google Gemini provider adapter using the Gen AI SDK."""
+    """Google Gemini provider adapter using the Gen AI SDK Batch API."""
 
     def __init__(self, config: dict[str, Any], /) -> None:
         api_key = config.get(
@@ -89,84 +97,171 @@ class GoogleModel(LLMModel):
             return False
 
     @override
-    def generate_text(
-        self,
-        prompt: str,
-        /,
-        *,
-        images: list[str] | None = None,
-        system_prompt: str | None = None,
-        temperature: float = 0.1,
-        max_tokens: int = 1024,
-    ) -> ModelResponse:
-        contents = _build_contents(prompt, images if self._supports_vision else None)
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        inline_requests: list[dict[str, Any]] = []
+        for req in requests:
+            contents = _build_contents(
+                req.prompt,
+                req.images if self._supports_vision else None,
+            )
 
-        gen_config = types.GenerateContentConfig(
-            temperature=temperature,
-            max_output_tokens=max_tokens,
-        )
-        if system_prompt:
-            gen_config.system_instruction = system_prompt
+            config: dict[str, Any] = {
+                "response_modalities": ["TEXT"],
+            }
+            if req.temperature is not None:
+                config["temperature"] = req.temperature
+            if req.max_tokens is not None:
+                config["max_output_tokens"] = req.max_tokens
+            if req.system_prompt:
+                config["system_instruction"] = req.system_prompt
 
-        response = self.client.models.generate_content(
+            if isinstance(contents, str):
+                parts = [{"text": contents}]
+                inline_requests.append({
+                    "key": req.custom_id,
+                    "contents": [{"parts": parts, "role": "user"}],
+                    "config": config,
+                })
+            else:
+                parts_list = []
+                for item in contents:
+                    if isinstance(item, str):
+                        parts_list.append({"text": item})
+                    elif hasattr(item, "inline_data"):
+                        parts_list.append(item)
+                    else:
+                        parts_list.append(item)
+                inline_requests.append({
+                    "key": req.custom_id,
+                    "contents": [{"parts": parts_list, "role": "user"}],
+                    "config": config,
+                })
+
+        job = self.client.batches.create(
             model=self._name,
-            contents=contents,
-            config=gen_config,
+            src=inline_requests,
+            config={"display_name": f"annobench-{self._name}"},
         )
-
-        text = response.text or ""
-        usage = response.usage_metadata
-        token_usage = TokenUsage(
-            input_tokens=usage.prompt_token_count if usage else 0,
-            output_tokens=usage.candidates_token_count if usage else 0,
-            total_tokens=usage.total_token_count if usage else 0,
-        )
-        raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+        return job.name
 
     @override
-    def generate_image(
-        self,
-        prompt: str,
-        /,
-        *,
-        source_image: str | None = None,
-        size: str = "1024x1024",
-        quality: str = "high",
-    ) -> ImageResponse:
-        contents: list[Any] = []
-        if source_image:
-            img_path = Path(source_image)
-            if not img_path.exists():
-                raise ValueError(f"Could not find source image: {source_image}")
-            mime_type = _get_mime_type(source_image)
-            contents.append(
-                types.Part.from_bytes(data=img_path.read_bytes(), mime_type=mime_type)
-            )
-        contents.append(prompt)
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        job = self.client.batches.get(name=batch_id)
 
-        gen_config = types.GenerateContentConfig(
-            response_modalities=["TEXT", "IMAGE"],
+        status_map = {
+            "JOB_STATE_QUEUED": "submitted",
+            "JOB_STATE_PENDING": "submitted",
+            "JOB_STATE_RUNNING": "processing",
+            "JOB_STATE_SUCCEEDED": "completed",
+            "JOB_STATE_FAILED": "failed",
+            "JOB_STATE_CANCELLED": "failed",
+            "JOB_STATE_CANCELLING": "processing",
+            "JOB_STATE_PAUSED": "processing",
+        }
+        state_str = str(job.state) if job.state else "JOB_STATE_PENDING"
+        mapped = status_map.get(state_str, "processing")
+
+        return BatchStatus(
+            batch_id=batch_id,
+            status=mapped,
         )
 
-        response = self.client.models.generate_content(
-            model=self._image_generation_model,
-            contents=contents,
-            config=gen_config,
-        )
+    @override
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        job = self.client.batches.get(name=batch_id)
 
-        for part in response.candidates[0].content.parts:
-            if part.inline_data:
-                img_bytes = part.inline_data.data
-                usage = response.usage_metadata
+        results: list[BatchResultItem] = []
+        dest = job.dest
+        if not dest or not hasattr(dest, "inlined_responses"):
+            return results
+
+        inlined = dest.inlined_responses or []
+        for i, response in enumerate(inlined):
+            custom_id = str(i)
+            if hasattr(response, "key") and response.key:
+                custom_id = response.key
+
+            try:
+                resp_obj = response.response if hasattr(response, "response") else response
+
+                text = ""
+                image_data: bytes | None = None
+
+                if hasattr(resp_obj, "candidates") and resp_obj.candidates:
+                    for part in resp_obj.candidates[0].content.parts:
+                        if hasattr(part, "text") and part.text:
+                            text += part.text
+                        elif hasattr(part, "inline_data") and part.inline_data:
+                            image_data = part.inline_data.data
+                elif hasattr(resp_obj, "text"):
+                    text = resp_obj.text or ""
+
+                usage = getattr(resp_obj, "usage_metadata", None)
                 token_usage = TokenUsage(
                     input_tokens=usage.prompt_token_count if usage else 0,
                     output_tokens=usage.candidates_token_count if usage else 0,
                     total_tokens=usage.total_token_count if usage else 0,
                 )
-                return ImageResponse(image_data=img_bytes, usage=token_usage)
 
-        raise ValueError("No image data in response")
+                model_resp = ModelResponse(text=text, raw=None, usage=token_usage)
+                img_resp = ImageResponse(image_data=image_data, usage=token_usage) if image_data else None
+
+                results.append(BatchResultItem(
+                    custom_id=custom_id,
+                    response=model_resp,
+                    image_response=img_resp,
+                ))
+            except Exception as e:
+                results.append(BatchResultItem(
+                    custom_id=custom_id,
+                    error=str(e),
+                ))
+
+        return results
+
+    @override
+    def cancel_batch(self, batch_id: str) -> None:
+        self.client.batches.cancel(name=batch_id)
+
+    def submit_image_batch(self, requests: list[BatchRequest]) -> str:
+        """Submit a separate batch for image generation tasks using the image model."""
+        inline_requests: list[dict[str, Any]] = []
+        for req in requests:
+            contents = _build_contents(
+                req.prompt,
+                req.images if self._supports_vision else None,
+            )
+
+            config: dict[str, Any] = {
+                "response_modalities": ["TEXT", "IMAGE"],
+            }
+
+            if isinstance(contents, str):
+                parts = [{"text": contents}]
+                inline_requests.append({
+                    "key": req.custom_id,
+                    "contents": [{"parts": parts, "role": "user"}],
+                    "config": config,
+                })
+            else:
+                parts_list = []
+                for item in contents:
+                    if isinstance(item, str):
+                        parts_list.append({"text": item})
+                    else:
+                        parts_list.append(item)
+                inline_requests.append({
+                    "key": req.custom_id,
+                    "contents": [{"parts": parts_list, "role": "user"}],
+                    "config": config,
+                })
+
+        job = self.client.batches.create(
+            model=self._image_generation_model,
+            src=inline_requests,
+            config={"display_name": f"annobench-image-{self._image_generation_model}"},
+        )
+        return job.name
 
 
 # -- module-level helpers ----------------------------------------------------

@@ -1,13 +1,14 @@
 /**
- * Default pricing (per 1M tokens) for OpenAI, Anthropic Claude, and Google Gemini.
+ * Batch API pricing (per 1M tokens) for OpenAI, Anthropic Claude, and Google Gemini.
+ * All prices reflect the 50% batch API discount applied by each provider.
  * Sources: platform.openai.com, docs.anthropic.com, ai.google.dev (Mar 2026).
  * For unknown models the user enters custom prices in the modal.
  */
 
 export interface ModelPricing {
-	/** Cost per 1M input tokens (USD) */
+	/** Cost per 1M input tokens (USD) — batch API rate */
 	input_per_1m: number;
-	/** Cost per 1M output tokens (USD) */
+	/** Cost per 1M output tokens (USD) — batch API rate */
 	output_per_1m: number;
 	/**
 	 * Approximate token count when a 1024x1024 image is sent as vision input.
@@ -16,35 +17,35 @@ export interface ModelPricing {
 	image_input_tokens: number;
 }
 
-/** Text-token pricing for known models. Key = model id prefix for lookup. */
+/** Batch API token pricing for known models (50% of standard). Key = model id prefix. */
 const MODEL_PRICING: Record<string, ModelPricing> = {
-	// OpenAI (Standard tier)
-	'gpt-5.2': { input_per_1m: 1.75, output_per_1m: 14.0, image_input_tokens: 765 },
-	'gpt-5': { input_per_1m: 1.25, output_per_1m: 10.0, image_input_tokens: 765 },
-	'gpt-5-mini': { input_per_1m: 0.25, output_per_1m: 2.0, image_input_tokens: 765 },
-	'gpt-5-nano': { input_per_1m: 0.05, output_per_1m: 0.4, image_input_tokens: 765 },
-	'o3': { input_per_1m: 2.0, output_per_1m: 8.0, image_input_tokens: 765 },
-	'o4-mini': { input_per_1m: 1.1, output_per_1m: 4.4, image_input_tokens: 765 },
-	'gpt-4.1': { input_per_1m: 2.0, output_per_1m: 8.0, image_input_tokens: 765 },
-	'gpt-4.1-mini': { input_per_1m: 0.4, output_per_1m: 1.6, image_input_tokens: 1659 },
-	'gpt-4.1-nano': { input_per_1m: 0.1, output_per_1m: 0.4, image_input_tokens: 2519 },
-	'gpt-4o': { input_per_1m: 2.5, output_per_1m: 10.0, image_input_tokens: 765 },
-	'gpt-4o-mini': { input_per_1m: 0.15, output_per_1m: 0.6, image_input_tokens: 25501 },
+	// OpenAI (Batch API — 50% of standard)
+	'gpt-5.2': { input_per_1m: 0.875, output_per_1m: 7.0, image_input_tokens: 765 },
+	'gpt-5': { input_per_1m: 0.625, output_per_1m: 5.0, image_input_tokens: 765 },
+	'gpt-5-mini': { input_per_1m: 0.125, output_per_1m: 1.0, image_input_tokens: 765 },
+	'gpt-5-nano': { input_per_1m: 0.025, output_per_1m: 0.2, image_input_tokens: 765 },
+	'o3': { input_per_1m: 1.0, output_per_1m: 4.0, image_input_tokens: 765 },
+	'o4-mini': { input_per_1m: 0.55, output_per_1m: 2.2, image_input_tokens: 765 },
+	'gpt-4.1': { input_per_1m: 1.0, output_per_1m: 4.0, image_input_tokens: 765 },
+	'gpt-4.1-mini': { input_per_1m: 0.2, output_per_1m: 0.8, image_input_tokens: 1659 },
+	'gpt-4.1-nano': { input_per_1m: 0.05, output_per_1m: 0.2, image_input_tokens: 2519 },
+	'gpt-4o': { input_per_1m: 1.25, output_per_1m: 5.0, image_input_tokens: 765 },
+	'gpt-4o-mini': { input_per_1m: 0.075, output_per_1m: 0.3, image_input_tokens: 25501 },
 
-	// Anthropic Claude (base input/output, docs.anthropic.com)
-	'claude-opus-4': { input_per_1m: 15, output_per_1m: 75, image_input_tokens: 1000 },
-	'claude-sonnet-4': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
-	'claude-3.7-sonnet': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
-	'claude-3.5-sonnet': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
-	'claude-3-opus': { input_per_1m: 15, output_per_1m: 75, image_input_tokens: 1000 },
-	'claude-3-haiku': { input_per_1m: 0.25, output_per_1m: 1.25, image_input_tokens: 1000 },
+	// Anthropic Claude (Batch API — 50% of standard)
+	'claude-opus-4': { input_per_1m: 7.5, output_per_1m: 37.5, image_input_tokens: 1000 },
+	'claude-sonnet-4': { input_per_1m: 1.5, output_per_1m: 7.5, image_input_tokens: 1000 },
+	'claude-3.7-sonnet': { input_per_1m: 1.5, output_per_1m: 7.5, image_input_tokens: 1000 },
+	'claude-3.5-sonnet': { input_per_1m: 1.5, output_per_1m: 7.5, image_input_tokens: 1000 },
+	'claude-3-opus': { input_per_1m: 7.5, output_per_1m: 37.5, image_input_tokens: 1000 },
+	'claude-3-haiku': { input_per_1m: 0.125, output_per_1m: 0.625, image_input_tokens: 1000 },
 
-	// Google Gemini (standard tier, ai.google.dev)
-	'gemini-2.5-pro': { input_per_1m: 1.25, output_per_1m: 10, image_input_tokens: 258 },
-	'gemini-2.5-flash': { input_per_1m: 0.30, output_per_1m: 2.50, image_input_tokens: 258 },
-	'gemini-2.0-flash': { input_per_1m: 0.10, output_per_1m: 0.40, image_input_tokens: 258 },
-	'gemini-1.5-pro': { input_per_1m: 1.25, output_per_1m: 5, image_input_tokens: 258 },
-	'gemini-1.5-flash': { input_per_1m: 0.075, output_per_1m: 0.30, image_input_tokens: 258 }
+	// Google Gemini (Batch API — 50% of standard)
+	'gemini-2.5-pro': { input_per_1m: 0.625, output_per_1m: 5.0, image_input_tokens: 258 },
+	'gemini-2.5-flash': { input_per_1m: 0.15, output_per_1m: 1.25, image_input_tokens: 258 },
+	'gemini-2.0-flash': { input_per_1m: 0.05, output_per_1m: 0.20, image_input_tokens: 258 },
+	'gemini-1.5-pro': { input_per_1m: 0.625, output_per_1m: 2.5, image_input_tokens: 258 },
+	'gemini-1.5-flash': { input_per_1m: 0.0375, output_per_1m: 0.15, image_input_tokens: 258 }
 };
 
 /**

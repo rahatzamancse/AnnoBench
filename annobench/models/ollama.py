@@ -2,19 +2,31 @@
 Ollama model adapter.
 
 Supports text-only and vision models running on a local or remote Ollama
-instance.  Contains only provider-specific API logic -- no domain knowledge
-about prompts, tasks, or evaluation.
+instance.  Implements the batch interface by running requests sequentially
+in a background thread (Ollama has no native batch API).
 """
 
 import base64
+import threading
+import uuid
 from pathlib import Path
 from typing import Any, override
 
-import requests
+import requests as http_requests
 
-from .base import LLMModel, ModelResponse, TokenUsage
+from .base import (
+    BatchRequest,
+    BatchResultItem,
+    BatchStatus,
+    LLMModel,
+    ModelResponse,
+    TokenUsage,
+)
 
 VISION_KEYWORDS = ["vision", "llava", "bakllava", "multimodal"]
+
+_active_batches: dict[str, dict[str, Any]] = {}
+_batch_lock = threading.Lock()
 
 
 class OllamaModel(LLMModel):
@@ -51,38 +63,115 @@ class OllamaModel(LLMModel):
     @override
     def is_available(self) -> bool:
         try:
-            resp = requests.get(f"{self._base_url}/api/tags", timeout=5)
+            resp = http_requests.get(f"{self._base_url}/api/tags", timeout=5)
             return resp.status_code == 200
         except Exception as e:
             print(f"Ollama not available: {e}")
             return False
 
     @override
-    def generate_text(
-        self,
-        prompt: str,
-        /,
-        *,
-        images: list[str] | None = None,
-        system_prompt: str | None = None,
-        temperature: float = 0.1,
-        max_tokens: int = 1024,
-    ) -> ModelResponse:
-        if images and self._supports_vision:
-            return self._generate_with_images(
-                prompt, images,
-                system_prompt=system_prompt,
-                temperature=temperature,
-                max_tokens=max_tokens,
-            )
-        return self._generate_text_only(
-            prompt,
-            system_prompt=system_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        batch_id = str(uuid.uuid4())
+
+        state: dict[str, Any] = {
+            "status": "processing",
+            "total": len(requests),
+            "completed": 0,
+            "failed": 0,
+            "results": [],
+            "requests": requests,
+        }
+
+        with _batch_lock:
+            _active_batches[batch_id] = state
+
+        thread = threading.Thread(
+            target=self._process_batch,
+            args=(batch_id, requests),
+            daemon=True,
+        )
+        thread.start()
+        return batch_id
+
+    @override
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        with _batch_lock:
+            state = _active_batches.get(batch_id)
+        if not state:
+            return BatchStatus(batch_id=batch_id, status="failed")
+        return BatchStatus(
+            batch_id=batch_id,
+            status=state["status"],
+            total=state["total"],
+            completed=state["completed"],
+            failed=state["failed"],
         )
 
+    @override
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        with _batch_lock:
+            state = _active_batches.get(batch_id)
+        if not state:
+            return []
+        return list(state["results"])
+
+    @override
+    def cancel_batch(self, batch_id: str) -> None:
+        with _batch_lock:
+            state = _active_batches.get(batch_id)
+            if state:
+                state["status"] = "failed"
+
     # -- private helpers -----------------------------------------------------
+
+    def _process_batch(self, batch_id: str, requests: list[BatchRequest]) -> None:
+        for req in requests:
+            with _batch_lock:
+                state = _active_batches.get(batch_id)
+                if not state or state["status"] == "failed":
+                    return
+
+            try:
+                model_resp = self._generate(req)
+                result = BatchResultItem(
+                    custom_id=req.custom_id,
+                    response=model_resp,
+                )
+            except Exception as e:
+                result = BatchResultItem(
+                    custom_id=req.custom_id,
+                    error=str(e),
+                )
+
+            with _batch_lock:
+                state = _active_batches.get(batch_id)
+                if not state:
+                    return
+                state["results"].append(result)
+                if result.error:
+                    state["failed"] += 1
+                else:
+                    state["completed"] += 1
+
+        with _batch_lock:
+            state = _active_batches.get(batch_id)
+            if state and state["status"] != "failed":
+                state["status"] = "completed"
+
+    def _generate(self, req: BatchRequest) -> ModelResponse:
+        if req.images and self._supports_vision:
+            return self._generate_with_images(
+                req.prompt, req.images,
+                system_prompt=req.system_prompt,
+                temperature=req.temperature,
+                max_tokens=req.max_tokens,
+            )
+        return self._generate_text_only(
+            req.prompt,
+            system_prompt=req.system_prompt,
+            temperature=req.temperature,
+            max_tokens=req.max_tokens,
+        )
 
     def _generate_text_only(
         self,
@@ -104,15 +193,11 @@ class OllamaModel(LLMModel):
         if system_prompt:
             payload["system"] = system_prompt
 
-        try:
-            resp = requests.post(
-                self._api_endpoint, json=payload, timeout=self._timeout,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        except requests.exceptions.RequestException as e:
-            print(f"Error calling Ollama API: {e}")
-            return ModelResponse(text=f"Error: {e}")
+        resp = http_requests.post(
+            self._api_endpoint, json=payload, timeout=self._timeout,
+        )
+        resp.raise_for_status()
+        data = resp.json()
 
         return ModelResponse(
             text=data.get("response", ""),
@@ -137,7 +222,7 @@ class OllamaModel(LLMModel):
         for ip in image_paths:
             path = Path(ip)
             if not path.exists():
-                return ModelResponse(text=f"Error: Could not load image {ip}")
+                raise ValueError(f"Could not load image {ip}")
             encoded.append(base64.b64encode(path.read_bytes()).decode("utf-8"))
 
         messages: list[dict[str, Any]] = []
@@ -159,16 +244,12 @@ class OllamaModel(LLMModel):
             },
         }
 
-        try:
-            resp = requests.post(
-                self._chat_endpoint, json=payload,
-                timeout=self._timeout, stream=False,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        except requests.exceptions.RequestException as e:
-            print(f"Error calling Ollama API with image: {e}")
-            return ModelResponse(text=f"Error: {e}")
+        resp = http_requests.post(
+            self._chat_endpoint, json=payload,
+            timeout=self._timeout, stream=False,
+        )
+        resp.raise_for_status()
+        data = resp.json()
 
         text = ""
         if "message" in data and "content" in data["message"]:

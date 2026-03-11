@@ -3,14 +3,13 @@ LLM Runner -- domain-specific orchestrator for AnnoBench tasks.
 
 Owns an :class:`~annobench.models.LLMModel` instance and handles all
 prompt formatting, output-format routing, and metadata assembly.
+Delegates actual execution to the model's batch API.
 """
 
-import base64
-import tempfile
 from pathlib import Path
 from typing import Any, Self
 
-from annobench.models import LLMModel, ModelFactory
+from annobench.models import BatchRequest, BatchResultItem, BatchStatus, LLMModel, ModelFactory
 
 TEXT_OUTPUT_INSTRUCTIONS = """
 Provide your answer in this exact format:
@@ -109,11 +108,7 @@ class LLMRunner:
 
     @classmethod
     def from_config(cls, config: dict[str, Any], /) -> Self:
-        """Create an :class:`LLMRunner` from a flat configuration dict.
-
-        Instantiates the appropriate :class:`LLMModel` via the
-        :class:`ModelFactory` and wraps it.
-        """
+        """Create an :class:`LLMRunner` from a flat configuration dict."""
         model = ModelFactory.create(config)
         return cls(model, config=config)
 
@@ -132,58 +127,61 @@ class LLMRunner:
     def is_available(self) -> bool:
         return self.model.is_available()
 
-    def generate(
+    def build_batch_request(
         self,
+        custom_id: str,
         prompt: str,
         image_path: str | None = None,
         text_inputs: list[dict[str, Any]] | None = None,
         system_prompt: str | None = None,
         output_type: str | None = None,
         chart_description: str | None = None,
-    ) -> dict[str, Any]:
-        """Run a benchmark task through the underlying model.
-
-        Handles prompt formatting, text-vs-image routing, and metadata
-        assembly so that :class:`LLMModel` implementations stay generic.
-        """
+    ) -> BatchRequest:
+        """Build a :class:`BatchRequest` for a single benchmark task."""
         augmented_prompt = self.format_prompt_with_instructions(
             prompt, text_inputs, output_type, chart_description,
         )
-        full_prompt = self.format_full_prompt(
-            user_prompt=augmented_prompt,
-            system_prompt=system_prompt,
-            image_paths=[image_path] if image_path else None,
-        )
-
-        if self.supports_image_generation and output_type == "raster":
-            return self._route_image_generation(
-                augmented_prompt,
-                image_path,
-                full_prompt=full_prompt,
-            )
 
         images: list[str] | None = [image_path] if image_path else None
-        model_resp = self.model.generate_text(
-            augmented_prompt,
+
+        tools: list[dict[str, Any]] | None = None
+        if self.supports_image_generation and output_type == "raster":
+            from annobench.models.openai import OpenAIModel, SUPPORTED_OUTPUT_SIZES
+            if isinstance(self.model, OpenAIModel):
+                size = "1024x1024"
+                if image_path:
+                    size = OpenAIModel.get_closest_output_size(image_path)
+                    resized = OpenAIModel.resize_to_output_aspect(image_path, size)
+                    if resized != image_path:
+                        images = [resized]
+                tools = [{
+                    "type": "image_generation",
+                    "model": self.config.get("image_generation_model", "gpt-image-1.5"),
+                    "size": size,
+                    "quality": self.config.get("image_generation_quality", "high"),
+                }]
+
+        return BatchRequest(
+            custom_id=custom_id,
+            prompt=augmented_prompt,
             images=images,
             system_prompt=system_prompt,
             temperature=self.temperature,
             max_tokens=self.max_tokens,
+            tools=tools,
         )
 
-        metadata: dict[str, Any] = {"full_prompt": full_prompt}
-        if model_resp.usage:
-            metadata |= {
-                "input_tokens": model_resp.usage.input_tokens,
-                "output_tokens": model_resp.usage.output_tokens,
-                "total_tokens": model_resp.usage.total_tokens,
-            }
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        return self.model.submit_batch(requests)
 
-        return {
-            "response": model_resp.text,
-            "raw_response": model_resp.raw,
-            "metadata": metadata,
-        }
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        return self.model.get_batch_status(batch_id)
+
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        return self.model.get_batch_results(batch_id)
+
+    def cancel_batch(self, batch_id: str) -> None:
+        self.model.cancel_batch(batch_id)
 
     def get_model_info(self) -> dict[str, Any]:
         sensitive_keys = {"api_key", "api_secret", "token", "password", "secret"}
@@ -265,76 +263,3 @@ class LLMRunner:
                 sections.append(f"- `{Path(image_path).name}`")
 
         return "\n".join(sections).strip()
-
-    # -- utilities -----------------------------------------------------------
-
-    @staticmethod
-    def load_image(image_path: str) -> bytes | None:
-        try:
-            path = Path(image_path)
-            if not path.exists():
-                print(f"Warning: Image file not found: {image_path}")
-                return None
-            return path.read_bytes()
-        except Exception as e:
-            print(f"Error loading image {image_path}: {e}")
-            return None
-
-    @staticmethod
-    def encode_image_base64(image_path: str) -> str | None:
-        try:
-            path = Path(image_path)
-            if not path.exists():
-                return None
-            return base64.b64encode(path.read_bytes()).decode("utf-8")
-        except Exception:
-            return None
-
-    # -- private helpers -----------------------------------------------------
-
-    def _route_image_generation(
-        self,
-        prompt: str,
-        image_path: str | None,
-        *,
-        full_prompt: str,
-    ) -> dict[str, Any]:
-        try:
-            img_resp = self.model.generate_image(
-                prompt, source_image=image_path,
-            )
-
-            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-                f.write(img_resp.image_data)
-                output_path = f.name
-
-            metadata: dict[str, Any] = {
-                "full_prompt": full_prompt,
-                "image_generation_used": True,
-                "output_image_path": output_path,
-            }
-            if img_resp.usage:
-                metadata |= {
-                    "input_tokens": img_resp.usage.input_tokens,
-                    "output_tokens": img_resp.usage.output_tokens,
-                    "total_tokens": img_resp.usage.total_tokens,
-                }
-
-            return {
-                "response": "[IMAGE_OUTPUT]",
-                "raw_response": img_resp.raw,
-                "metadata": metadata,
-            }
-
-        except Exception as e:
-            print(f"Error generating image: {e}")
-            return {
-                "response": f"Error generating image: {e}",
-                "raw_response": None,
-                "metadata": {
-                    "full_prompt": full_prompt,
-                    "error": str(e),
-                    "image_generation_attempted": True,
-                    "image_generation_failed": True,
-                },
-            }

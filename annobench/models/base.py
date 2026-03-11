@@ -6,7 +6,7 @@ Adapters are pure API wrappers with no domain-specific logic.
 """
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 
@@ -29,6 +29,37 @@ class ImageResponse:
     image_data: bytes
     raw: Any = None
     usage: TokenUsage | None = None
+
+
+@dataclass
+class BatchRequest:
+    """A single request to include in a provider batch."""
+    custom_id: str
+    prompt: str
+    images: list[str] | None = None
+    system_prompt: str | None = None
+    temperature: float = 0.1
+    max_tokens: int = 1024
+    tools: list[dict[str, Any]] | None = None
+
+
+@dataclass
+class BatchStatus:
+    """Current status of a submitted batch."""
+    batch_id: str
+    status: str  # "submitted", "processing", "completed", "failed", "expired"
+    total: int = 0
+    completed: int = 0
+    failed: int = 0
+
+
+@dataclass
+class BatchResultItem:
+    """Result for a single request within a completed batch."""
+    custom_id: str
+    response: ModelResponse | None = None
+    image_response: ImageResponse | None = None
+    error: str | None = None
 
 
 class LLMModel(ABC):
@@ -56,52 +87,33 @@ class LLMModel(ABC):
         return False
 
     @abstractmethod
-    def generate_text(
-        self,
-        prompt: str,
-        /,
-        *,
-        images: list[str] | None = None,
-        system_prompt: str | None = None,
-        temperature: float = 0.1,
-        max_tokens: int = 1024,
-    ) -> ModelResponse:
-        """Generate a text completion.
+    def is_available(self) -> bool:
+        """Return ``True`` if the backing service is reachable."""
+        ...
 
-        Args:
-            prompt: The user prompt.
-            images: Optional list of image file paths (for vision models).
-            system_prompt: Optional system-level instruction.
-            temperature: Sampling temperature.
-            max_tokens: Maximum tokens to generate.
+    @abstractmethod
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        """Submit a batch of requests for asynchronous processing.
+
+        Returns a provider-specific batch identifier.
         """
         ...
 
-    def generate_image(
-        self,
-        prompt: str,
-        /,
-        *,
-        source_image: str | None = None,
-        size: str = "1024x1024",
-        quality: str = "high",
-    ) -> ImageResponse:
-        """Generate or edit an image.
-
-        The default implementation raises :class:`NotImplementedError`.
-        Override in models that support image generation.
-
-        Args:
-            prompt: The generation/editing instruction.
-            source_image: Optional path to a source image for editing.
-            size: Desired output size (e.g. ``"1024x1024"``).
-            quality: Quality level (e.g. ``"high"``).
-        """
-        raise NotImplementedError(
-            f"{type(self).__name__} does not support image generation"
-        )
+    @abstractmethod
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        """Poll the provider for the current status of a batch."""
+        ...
 
     @abstractmethod
-    def is_available(self) -> bool:
-        """Return ``True`` if the backing service is reachable."""
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        """Retrieve results for completed requests in a batch.
+
+        May be called before the batch is fully complete; returns only
+        the results available so far.
+        """
+        ...
+
+    @abstractmethod
+    def cancel_batch(self, batch_id: str) -> None:
+        """Cancel an in-progress batch."""
         ...

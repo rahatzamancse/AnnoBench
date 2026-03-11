@@ -2,11 +2,14 @@
 Tests for OpenAIModel.
 """
 
+import io
+import json
 import tempfile
 from pathlib import Path
 
 import pytest
 
+from annobench.models.base import BatchRequest
 from annobench.models.openai import OpenAIModel
 
 
@@ -88,106 +91,138 @@ class TestOpenAIModelAvailability:
         assert model.is_available() is False
 
 
-class TestOpenAIModelTextGeneration:
-    def _make_mock_response(self, mocker, text: str = "Test response"):
-        resp = mocker.Mock()
-        resp.output_text = text
-        resp.usage = mocker.Mock(input_tokens=10, output_tokens=5, total_tokens=15)
-        resp.status = "completed"
-        resp.model_dump.return_value = {"id": "resp-123"}
-        return resp
-
-    def test_generate_text_success(self, mocker):
+class TestOpenAIModelBatch:
+    def test_submit_batch(self, mocker):
         config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
-        mock_resp = self._make_mock_response(mocker)
-        mocker.patch.object(model.client.responses, "create", return_value=mock_resp)
+        mock_file = mocker.Mock()
+        mock_file.id = "file-abc123"
+        mocker.patch.object(model.client.files, "create", return_value=mock_file)
 
-        result = model.generate_text("Hello world")
+        mock_batch = mocker.Mock()
+        mock_batch.id = "batch-xyz789"
+        mocker.patch.object(model.client.batches, "create", return_value=mock_batch)
 
-        assert result.text == "Test response"
-        assert result.usage is not None
-        assert result.usage.input_tokens == 10
-        assert result.usage.total_tokens == 15
+        requests = [
+            BatchRequest(custom_id="req-1", prompt="Hello world"),
+            BatchRequest(custom_id="req-2", prompt="Test prompt"),
+        ]
+        batch_id = model.submit_batch(requests)
 
-    def test_generate_text_with_system_prompt(self, mocker):
+        assert batch_id == "batch-xyz789"
+        model.client.files.create.assert_called_once()
+        model.client.batches.create.assert_called_once()
+
+    def test_get_batch_status(self, mocker):
         config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
-        mock_resp = self._make_mock_response(mocker)
-        mock_create = mocker.patch.object(
-            model.client.responses, "create", return_value=mock_resp,
-        )
+        mock_batch = mocker.Mock()
+        mock_batch.status = "completed"
+        mock_batch.request_counts = mocker.Mock(total=5, completed=5, failed=0)
+        mocker.patch.object(model.client.batches, "retrieve", return_value=mock_batch)
 
-        model.generate_text(
-            "Hello", system_prompt="You are a chart expert",
-        )
+        status = model.get_batch_status("batch-xyz789")
 
-        call_kwargs = mock_create.call_args[1]
-        assert call_kwargs["instructions"] == "You are a chart expert"
+        assert status.status == "completed"
+        assert status.total == 5
+        assert status.completed == 5
+        assert status.failed == 0
 
-    def test_generate_text_with_temperature(self, mocker):
+    def test_get_batch_status_in_progress(self, mocker):
         config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
-        mock_resp = self._make_mock_response(mocker)
-        mock_create = mocker.patch.object(
-            model.client.responses, "create", return_value=mock_resp,
-        )
+        mock_batch = mocker.Mock()
+        mock_batch.status = "in_progress"
+        mock_batch.request_counts = mocker.Mock(total=10, completed=3, failed=1)
+        mocker.patch.object(model.client.batches, "retrieve", return_value=mock_batch)
 
-        model.generate_text("Test", temperature=0.7)
+        status = model.get_batch_status("batch-xyz789")
 
-        call_kwargs = mock_create.call_args[1]
-        assert call_kwargs["temperature"] == 0.7
+        assert status.status == "processing"
+        assert status.total == 10
+        assert status.completed == 3
+        assert status.failed == 1
 
-    def test_generate_text_with_image(self, mocker):
-        config = {"model_name": "gpt-4o", "api_key": "test-key", "supports_vision": True}
+    def test_get_batch_results_empty(self, mocker):
+        config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
-        mock_resp = self._make_mock_response(mocker, "This is a bar chart")
-        mock_create = mocker.patch.object(
-            model.client.responses, "create", return_value=mock_resp,
-        )
+        mock_batch = mocker.Mock()
+        mock_batch.output_file_id = None
+        mocker.patch.object(model.client.batches, "retrieve", return_value=mock_batch)
 
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
-            tmp_path = tmp.name
+        results = model.get_batch_results("batch-xyz789")
+        assert results == []
 
-        try:
-            result = model.generate_text("Describe this", images=[tmp_path])
-            assert result.text == "This is a bar chart"
-
-            call_kwargs = mock_create.call_args[1]
-            input_content = call_kwargs["input"]
-            assert isinstance(input_content, list)
-            assert input_content[0]["role"] == "user"
-        finally:
-            Path(tmp_path).unlink()
-
-    def test_generate_text_ignores_image_when_no_vision(self, mocker):
-        config = {
-            "model_name": "gpt-3.5-turbo",
-            "api_key": "test-key",
-            "supports_vision": False,
-        }
+    def test_get_batch_results_with_output(self, mocker):
+        config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
-        mock_resp = self._make_mock_response(mocker)
-        mock_create = mocker.patch.object(
-            model.client.responses, "create", return_value=mock_resp,
-        )
+        result_line = json.dumps({
+            "custom_id": "req-1",
+            "response": {
+                "body": {
+                    "output_text": "Test response",
+                    "output": [
+                        {
+                            "type": "message",
+                            "content": [{"type": "output_text", "text": "Test response"}],
+                        }
+                    ],
+                    "usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15},
+                },
+            },
+        })
 
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
-            tmp_path = tmp.name
+        mock_batch = mocker.Mock()
+        mock_batch.output_file_id = "file-out-123"
+        mocker.patch.object(model.client.batches, "retrieve", return_value=mock_batch)
 
-        try:
-            model.generate_text("Test", images=[tmp_path])
-            call_kwargs = mock_create.call_args[1]
-            assert isinstance(call_kwargs["input"], str)
-        finally:
-            Path(tmp_path).unlink()
+        mock_content = mocker.Mock()
+        mock_content.text = result_line
+        mocker.patch.object(model.client.files, "content", return_value=mock_content)
+
+        results = model.get_batch_results("batch-xyz789")
+
+        assert len(results) == 1
+        assert results[0].custom_id == "req-1"
+        assert results[0].response is not None
+        assert results[0].response.text == "Test response"
+        assert results[0].response.usage.input_tokens == 10
+
+    def test_get_batch_results_with_error(self, mocker):
+        config = {"model_name": "gpt-4o", "api_key": "test-key"}
+        model = OpenAIModel(config)
+
+        result_line = json.dumps({
+            "custom_id": "req-1",
+            "error": {"message": "Rate limit exceeded"},
+        })
+
+        mock_batch = mocker.Mock()
+        mock_batch.output_file_id = "file-out-123"
+        mocker.patch.object(model.client.batches, "retrieve", return_value=mock_batch)
+
+        mock_content = mocker.Mock()
+        mock_content.text = result_line
+        mocker.patch.object(model.client.files, "content", return_value=mock_content)
+
+        results = model.get_batch_results("batch-xyz789")
+
+        assert len(results) == 1
+        assert results[0].custom_id == "req-1"
+        assert results[0].error == "Rate limit exceeded"
+
+    def test_cancel_batch(self, mocker):
+        config = {"model_name": "gpt-4o", "api_key": "test-key"}
+        model = OpenAIModel(config)
+
+        mocker.patch.object(model.client.batches, "cancel")
+        model.cancel_batch("batch-xyz789")
+        model.client.batches.cancel.assert_called_once_with("batch-xyz789")
 
 
 class TestOpenAIModelImageGeneration:
@@ -195,39 +230,16 @@ class TestOpenAIModelImageGeneration:
         model = OpenAIModel({"model_name": "gpt-4o", "api_key": "k"})
         assert model.supports_image_generation is True
 
-    def test_generate_image_success(self, mocker):
-        config = {"model_name": "gpt-4o", "api_key": "test-key"}
-        model = OpenAIModel(config)
-
-        import base64
-        fake_image = base64.b64encode(b"\x89PNG\r\n\x1a\n").decode()
-
-        mock_output = mocker.Mock()
-        mock_output.type = "image_generation_call"
-        mock_output.result = fake_image
-
-        mock_resp = mocker.Mock()
-        mock_resp.output = [mock_output]
-        mock_resp.usage = mocker.Mock(input_tokens=10, output_tokens=0, total_tokens=10)
-
-        mocker.patch.object(model.client.responses, "create", return_value=mock_resp)
-
-        result = model.generate_image("Generate a chart")
-
-        assert result.image_data == b"\x89PNG\r\n\x1a\n"
-        assert result.usage is not None
-        assert result.usage.input_tokens == 10
-
 
 class TestOpenAIModelErrorHandling:
-    def test_generate_text_api_error(self, mocker):
+    def test_submit_batch_api_error(self, mocker):
         config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
         mocker.patch.object(
-            model.client.responses, "create",
+            model.client.files, "create",
             side_effect=Exception("Rate limit exceeded"),
         )
 
         with pytest.raises(Exception, match="Rate limit"):
-            model.generate_text("Test")
+            model.submit_batch([BatchRequest(custom_id="t1", prompt="Test")])

@@ -1,12 +1,14 @@
 """
 OpenAI model adapter.
 
-Uses the Responses API for text/vision and the image_generation tool for
-image output.  Contains only provider-specific API logic -- no domain
-knowledge about prompts, tasks, or evaluation.
+Uses the Batch API with /v1/responses endpoint for asynchronous processing.
+Contains only provider-specific API logic -- no domain knowledge about
+prompts, tasks, or evaluation.
 """
 
 import base64
+import io
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -16,7 +18,15 @@ from openai import OpenAI
 from PIL import Image
 from PIL.Image import Resampling
 
-from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+from .base import (
+    BatchRequest,
+    BatchResultItem,
+    BatchStatus,
+    ImageResponse,
+    LLMModel,
+    ModelResponse,
+    TokenUsage,
+)
 
 SUPPORTED_OUTPUT_SIZES: dict[str, tuple[int, int]] = {
     "1024x1024": (1024, 1024),
@@ -33,7 +43,7 @@ VISION_MODELS = [
 
 
 class OpenAIModel(LLMModel):
-    """OpenAI provider adapter using the Responses API."""
+    """OpenAI provider adapter using the Batch API."""
 
     def __init__(self, config: dict[str, Any], /) -> None:
         api_key = config.get("api_key", os.environ.get("OPENAI_API_KEY"))
@@ -96,133 +106,109 @@ class OpenAIModel(LLMModel):
             return False
 
     @override
-    def generate_text(
-        self,
-        prompt: str,
-        /,
-        *,
-        images: list[str] | None = None,
-        system_prompt: str | None = None,
-        temperature: float = 0.1,
-        max_tokens: int = 1024,
-    ) -> ModelResponse:
-        input_content = self._build_input(prompt, images)
+    def submit_batch(self, requests: list[BatchRequest]) -> str:
+        lines: list[str] = []
+        for req in requests:
+            body = self._build_request_body(req)
+            line = {
+                "custom_id": req.custom_id,
+                "method": "POST",
+                "url": "/v1/responses",
+                "body": body,
+            }
+            lines.append(json.dumps(line, separators=(",", ":")))
 
-        kwargs: dict[str, Any] = {
-            "model": self._name,
-            "input": input_content,
-            "temperature": temperature,
-            "max_output_tokens": max_tokens,
-            "store": False,
-        }
-        if system_prompt:
-            kwargs["instructions"] = system_prompt
+        jsonl_content = "\n".join(lines)
 
-        response = self.client.responses.create(**kwargs, timeout=self._timeout)
-
-        text = response.output_text if hasattr(response, "output_text") else ""
-        usage = response.usage
-        token_usage = TokenUsage(
-            input_tokens=usage.input_tokens if usage else 0,
-            output_tokens=usage.output_tokens if usage else 0,
-            total_tokens=usage.total_tokens if usage else 0,
+        file_obj = self.client.files.create(
+            file=io.BytesIO(jsonl_content.encode("utf-8")),
+            purpose="batch",
         )
-        raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+
+        batch = self.client.batches.create(
+            input_file_id=file_obj.id,
+            endpoint="/v1/responses",
+            completion_window="24h",
+            metadata={"model": self._name},
+        )
+        return batch.id
 
     @override
-    def generate_image(
-        self,
-        prompt: str,
-        /,
-        *,
-        source_image: str | None = None,
-        size: str = "1024x1024",
-        quality: str = "high",
-    ) -> ImageResponse:
-        resized_path: str | None = None
-        try:
-            input_content: Any
-            output_size = size
+    def get_batch_status(self, batch_id: str) -> BatchStatus:
+        batch = self.client.batches.retrieve(batch_id)
 
-            if source_image:
-                img_path = Path(source_image)
-                if not img_path.exists():
-                    raise ValueError(f"Could not find source image: {source_image}")
+        status_map = {
+            "validating": "submitted",
+            "in_progress": "processing",
+            "finalizing": "processing",
+            "completed": "completed",
+            "failed": "failed",
+            "expired": "expired",
+            "cancelling": "processing",
+            "cancelled": "failed",
+        }
+        mapped = status_map.get(batch.status, "processing")
 
-                output_size = self._get_closest_output_size(source_image)
-                resized_path = self._resize_to_output_aspect(source_image, output_size)
+        counts = batch.request_counts
+        return BatchStatus(
+            batch_id=batch_id,
+            status=mapped,
+            total=counts.total if counts else 0,
+            completed=counts.completed if counts else 0,
+            failed=counts.failed if counts else 0,
+        )
 
-                image_base64 = _encode_image_base64(resized_path)
-                image_format = _get_image_format(resized_path)
+    @override
+    def get_batch_results(self, batch_id: str) -> list[BatchResultItem]:
+        batch = self.client.batches.retrieve(batch_id)
+        if not batch.output_file_id:
+            return []
 
-                input_content = [{
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "input_image",
-                            "image_url": f"data:image/{image_format};base64,{image_base64}",
-                        },
-                        {
-                            "type": "input_text",
-                            "text": prompt,
-                        },
-                    ],
-                }]
-            else:
-                input_content = [{
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "input_text",
-                            "text": (
-                                "Generate a NEW image from scratch based on "
-                                "the following instructions. Do NOT attempt "
-                                "to edit an existing image.\n\n" + prompt
-                            ),
-                        },
-                    ],
-                }]
+        content = self.client.files.content(batch.output_file_id)
+        text = content.text
 
-            response = self.client.responses.create(
-                model=self._name,
-                input=input_content,
-                tools=[{
-                    "type": "image_generation",
-                    "model": self._image_generation_model,
-                    "size": output_size,
-                    "quality": quality,
-                }],
-                store=False,
-                timeout=self._timeout,
-            )
+        results: list[BatchResultItem] = []
+        for line in text.strip().split("\n"):
+            if not line.strip():
+                continue
+            entry = json.loads(line)
+            custom_id = entry["custom_id"]
+            error_obj = entry.get("error")
 
-            image_results = [
-                output.result
-                for output in response.output
-                if output.type == "image_generation_call"
-            ]
-            if not image_results:
-                raise ValueError("No image data in response")
+            if error_obj:
+                results.append(BatchResultItem(
+                    custom_id=custom_id,
+                    error=error_obj.get("message", str(error_obj)),
+                ))
+                continue
 
-            img_bytes = base64.b64decode(image_results[0])
+            resp_body = entry.get("response", {}).get("body", {})
+            results.append(self._parse_response_body(custom_id, resp_body))
 
-            usage = response.usage
-            token_usage = TokenUsage(
-                input_tokens=usage.input_tokens if usage else 0,
-                output_tokens=usage.output_tokens if usage else 0,
-                total_tokens=usage.total_tokens if usage else 0,
-            )
-            return ImageResponse(image_data=img_bytes, usage=token_usage)
+        return results
 
-        finally:
-            if resized_path and resized_path != source_image:
-                try:
-                    os.unlink(resized_path)
-                except OSError:
-                    pass
+    @override
+    def cancel_batch(self, batch_id: str) -> None:
+        self.client.batches.cancel(batch_id)
 
     # -- private helpers -----------------------------------------------------
+
+    def _build_request_body(self, req: BatchRequest) -> dict[str, Any]:
+        input_content = self._build_input(req.prompt, req.images)
+
+        body: dict[str, Any] = {
+            "model": self._name,
+            "input": input_content,
+            "temperature": req.temperature,
+            "max_output_tokens": req.max_tokens,
+            "store": False,
+        }
+        if req.system_prompt:
+            body["instructions"] = req.system_prompt
+        if req.tools:
+            body["tools"] = req.tools
+
+        return body
 
     def _build_input(
         self, prompt: str, images: list[str] | None,
@@ -243,8 +229,43 @@ class OpenAIModel(LLMModel):
 
         return [{"role": "user", "content": content}]
 
+    def _parse_response_body(
+        self, custom_id: str, resp_body: dict[str, Any],
+    ) -> BatchResultItem:
+        output = resp_body.get("output", [])
+        usage = resp_body.get("usage", {})
+        token_usage = TokenUsage(
+            input_tokens=usage.get("input_tokens", 0),
+            output_tokens=usage.get("output_tokens", 0),
+            total_tokens=usage.get("total_tokens", 0),
+        )
+
+        text_parts: list[str] = []
+        image_data: bytes | None = None
+
+        for item in output:
+            if item.get("type") == "message":
+                for content_item in item.get("content", []):
+                    if content_item.get("type") == "output_text":
+                        text_parts.append(content_item.get("text", ""))
+            elif item.get("type") == "image_generation_call":
+                result_b64 = item.get("result")
+                if result_b64:
+                    image_data = base64.b64decode(result_b64)
+
+        text = resp_body.get("output_text", "") or "\n".join(text_parts)
+
+        model_resp = ModelResponse(text=text, raw=resp_body, usage=token_usage)
+        img_resp = ImageResponse(image_data=image_data, usage=token_usage) if image_data else None
+
+        return BatchResultItem(
+            custom_id=custom_id,
+            response=model_resp,
+            image_response=img_resp,
+        )
+
     @staticmethod
-    def _get_closest_output_size(image_path: str) -> str:
+    def get_closest_output_size(image_path: str) -> str:
         with Image.open(image_path) as img:
             w, h = img.size
         input_ratio = w / h
@@ -259,7 +280,7 @@ class OpenAIModel(LLMModel):
         return best_size
 
     @staticmethod
-    def _resize_to_output_aspect(image_path: str, output_size: str) -> str:
+    def resize_to_output_aspect(image_path: str, output_size: str) -> str:
         tw, th = SUPPORTED_OUTPUT_SIZES[output_size]
         target_ratio = tw / th
 

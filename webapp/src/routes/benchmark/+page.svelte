@@ -112,7 +112,17 @@
 		benchmarkState.results.some((r) => r.task_type === 'annotation')
 	);
 
-	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
+	const vlmJudgeProgressPct = $derived(
+		vlmJudgeState.totalTasks > 0
+			? Math.round((vlmJudgeState.completedTasks / vlmJudgeState.totalTasks) * 100)
+			: 0
+	);
+
+	const benchmarkProgressPct = $derived(
+		benchmarkState.totalTasks > 0
+			? Math.round(((benchmarkState.completedTasks + benchmarkState.failedTasks) / benchmarkState.totalTasks) * 100)
+			: 0
+	);
 
 	function vlmJudgeResultForTask(taskId: string, chartId: string): VLMJudgeTaskResult | undefined {
 		return vlmJudgeState.results?.tasks.find(
@@ -514,7 +524,6 @@
 		syncRunUrl(null);
 	}
 
-	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
 </script>
 
 <div class="space-y-6">
@@ -965,12 +974,17 @@
 				<div class="flex items-center gap-3">
 					{#if benchmarkState.status === 'initializing'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-						<span class="font-medium text-white">Initializing...</span>
+						<span class="font-medium text-white">Submitting batch...</span>
 					{:else if benchmarkState.status === 'running'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-cyan)]" />
 						<span class="font-medium text-white">
-							Running: {benchmarkState.currentTask?.chart_id} / {benchmarkState.currentTask?.task_id}
+							Completed {benchmarkState.completedTasks + benchmarkState.failedTasks} / {benchmarkState.totalTasks} tasks
 						</span>
+						{#if benchmarkState.failedTasks > 0}
+							<span class="text-xs text-[var(--color-aurora-pink)]">
+								({benchmarkState.failedTasks} failed)
+							</span>
+						{/if}
 					{:else if benchmarkState.status === 'complete'}
 						<Check class="h-5 w-5 text-[var(--color-aurora-green)]" />
 						<span class="font-medium text-white">Benchmark Complete</span>
@@ -991,20 +1005,25 @@
 							{formatSeconds(benchmarkState.durationSeconds)}
 						</span>
 					{/if}
-					<span class="text-sm text-white/40">{progressPercentage}%</span>
+					{#if benchmarkState.status === 'running'}
+						<span class="text-sm text-white/40">{benchmarkProgressPct}%</span>
+					{/if}
 				</div>
 			</div>
 
 			<!-- Progress Bar -->
-			<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
-				<div
-					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] transition-all duration-300"
-					style="width: {progressPercentage}%"
-				></div>
-				{#if benchmarkState.status === 'running'}
+			{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
+				<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+					<div
+						class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] transition-all duration-300"
+						style="width: {benchmarkProgressPct}%"
+					></div>
 					<div class="absolute inset-0 animate-pulse bg-white/10"></div>
-				{/if}
-			</div>
+				</div>
+				<p class="mt-3 text-xs text-white/30">
+					Batch submitted. Results typically arrive within 1 hour for cloud providers.
+				</p>
+			{/if}
 
 			<!-- Error Message -->
 			{#if benchmarkState.error}
@@ -1023,24 +1042,25 @@
 					{#if vlmJudgeState.status === 'running'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
 						<span class="font-medium text-white">
-							VLM Judge: {vlmJudgeState.currentTask?.chart_id} / {vlmJudgeState.currentTask?.task_id}
+							VLM Judge: Processing {vlmJudgeState.totalTasks} tasks...
 						</span>
 					{:else if vlmJudgeState.status === 'error'}
 						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
 						<span class="font-medium text-white">VLM Judge Error</span>
 					{/if}
 				</div>
-				<span class="text-sm text-white/40">{vlmJudgeProgressPct}%</span>
-			</div>
-			<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
-				<div
-					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
-					style="width: {vlmJudgeProgressPct}%"
-				></div>
 				{#if vlmJudgeState.status === 'running'}
-					<div class="absolute inset-0 animate-pulse bg-white/10"></div>
+					<span class="text-sm text-white/40">Batch submitted</span>
 				{/if}
 			</div>
+			{#if vlmJudgeState.status === 'running'}
+				<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+					<div class="absolute inset-0 animate-pulse bg-white/10"></div>
+				</div>
+				<p class="mt-3 text-xs text-white/30">
+					VLM Judge batch submitted. Results typically arrive within 1 hour.
+				</p>
+			{/if}
 			{#if vlmJudgeState.error}
 				<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
 					{vlmJudgeState.error}
@@ -1180,21 +1200,26 @@
 	<!-- Results List -->
 	{#if benchmarkState.results.length > 0 && benchmarkState.runId}
 		<div class="glass rounded-xl">
-			<div class="border-b border-white/10 p-4">
-				<h2 class="font-semibold text-white">Results ({benchmarkState.results.length})</h2>
+			<div class="border-b border-white/10 p-4 flex items-center justify-between">
+				<h2 class="font-semibold text-white">Tasks ({benchmarkState.results.length})</h2>
+				{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
+					<span class="text-xs text-white/40">
+						{benchmarkState.completedTasks} completed, {benchmarkState.failedTasks} failed, {benchmarkState.totalTasks - benchmarkState.completedTasks - benchmarkState.failedTasks} pending
+					</span>
+				{/if}
 			</div>
 			<div class="divide-y divide-white/5">
-				{#each benchmarkState.results as result (result.task_id)}
-					<TaskResultRow
-						result={result}
-						runId={benchmarkState.runId}
-						chartApiBase={chartApiBase}
-						showChartId={true}
-						onOpenManualEval={openManualEvalModal}
-						onOpenFullPrompt={openFullPromptModal}
-						vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
-					/>
-				{/each}
+			{#each benchmarkState.results as result (`${result.chart_id}-${result.task_id}`)}
+				<TaskResultRow
+					result={result}
+					runId={benchmarkState.runId}
+					chartApiBase={chartApiBase}
+					showChartId={true}
+					onOpenManualEval={openManualEvalModal}
+					onOpenFullPrompt={openFullPromptModal}
+					vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
+				/>
+			{/each}
 			</div>
 		</div>
 	{/if}

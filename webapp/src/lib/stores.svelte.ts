@@ -21,7 +21,7 @@ export async function loadScoringRubrics() {
 			scoringRubricsState.rubrics = await res.json();
 		}
 	} catch {
-		// non-critical, frontend will fall back to displaying raw keys
+		// non-critical
 	}
 }
 
@@ -74,8 +74,8 @@ export interface LLMConfig {
 	api_key?: string;
 	base_url?: string;
 	supports_vision: boolean;
-	supports_image_generation: boolean;  // Whether model can generate images as output
-	image_generation_model: string;  // Model to use for image generation (e.g., "gpt-image-1")
+	supports_image_generation: boolean;
+	image_generation_model: string;
 	image_generation_quality: 'low' | 'medium' | 'high';
 	temperature: number;
 	max_tokens: number;
@@ -90,7 +90,13 @@ export interface AnnotationImages {
 }
 
 // Manual Evaluation Types
-export type ManualQuestionType = 'slider' | 'text' | 'number' | 'regex' | 'multiple_choice' | 'single_choice';
+export type ManualQuestionType =
+	| 'slider'
+	| 'text'
+	| 'number'
+	| 'regex'
+	| 'multiple_choice'
+	| 'single_choice';
 
 export interface ChoiceOption {
 	value: string;
@@ -149,7 +155,13 @@ export interface SingleChoiceConfig {
 	required: boolean;
 }
 
-export type QuestionConfig = SliderConfig | TextConfig | NumberConfig | RegexConfig | MultipleChoiceConfig | SingleChoiceConfig;
+export type QuestionConfig =
+	| SliderConfig
+	| TextConfig
+	| NumberConfig
+	| RegexConfig
+	| MultipleChoiceConfig
+	| SingleChoiceConfig;
 
 export interface ManualQuestion {
 	id: string;
@@ -226,13 +238,10 @@ export interface BenchmarkSummary {
 	annotation_tasks: number;
 	tasks_with_scores?: number;
 	tasks_pending_manual?: number;
-	/** Number of tasks contributing to Accuracy/Score from each source (only set after recomputeSummary). */
 	score_source_breakdown?: ScoreSourceBreakdown;
-	/** Number of tasks counted as correct (score ≥ 60%) per source (only set after recomputeSummary). */
 	correct_by_source?: ScoreSourceBreakdown;
 }
 
-// Run summary for listing runs (lightweight)
 export interface RunSummary {
 	run_id: string;
 	timestamp: string;
@@ -247,7 +256,6 @@ export interface RunSummary {
 	filename: string;
 }
 
-// Full benchmark run data
 export interface BenchmarkRun {
 	run_id: string;
 	timestamp: string;
@@ -287,8 +295,6 @@ export const chartsState = $state<{
 
 export const benchmarkState = $state<{
 	status: 'idle' | 'initializing' | 'running' | 'complete' | 'error';
-	progress: number;
-	currentTask: { chart_id: string; task_id: string } | null;
 	results: TaskResult[];
 	summary: BenchmarkSummary | null;
 	error: string | null;
@@ -296,17 +302,21 @@ export const benchmarkState = $state<{
 	runId: string | null;
 	timestamp: string | null;
 	durationSeconds: number | null;
+	totalTasks: number;
+	completedTasks: number;
+	failedTasks: number;
 }>({
 	status: 'idle',
-	progress: 0,
-	currentTask: null,
 	results: [],
 	summary: null,
 	error: null,
 	modelInfo: null,
 	runId: null,
 	timestamp: null,
-	durationSeconds: null
+	durationSeconds: null,
+	totalTasks: 0,
+	completedTasks: 0,
+	failedTasks: 0
 });
 
 export const runsState = $state<{
@@ -335,7 +345,10 @@ export const llmConfigState = $state<LLMConfig>({
 
 const chartFormatsCache = new Map<string, Promise<Record<string, unknown> | null>>();
 
-async function loadChartFormats(datasetId: string, chartId: string): Promise<Record<string, unknown> | null> {
+async function loadChartFormats(
+	datasetId: string,
+	chartId: string
+): Promise<Record<string, unknown> | null> {
 	const cacheKey = `${datasetId}:${chartId}`;
 	if (!chartFormatsCache.has(cacheKey)) {
 		chartFormatsCache.set(
@@ -389,6 +402,24 @@ async function hydrateResultsWithInputCode(
 	);
 }
 
+// Active poll timers
+let benchmarkPollTimer: ReturnType<typeof setInterval> | null = null;
+let vlmJudgePollTimer: ReturnType<typeof setInterval> | null = null;
+
+function clearBenchmarkPoll() {
+	if (benchmarkPollTimer) {
+		clearInterval(benchmarkPollTimer);
+		benchmarkPollTimer = null;
+	}
+}
+
+function clearVlmJudgePoll() {
+	if (vlmJudgePollTimer) {
+		clearInterval(vlmJudgePollTimer);
+		vlmJudgePollTimer = null;
+	}
+}
+
 // Actions
 
 export async function loadDatasets() {
@@ -401,7 +432,6 @@ export async function loadDatasets() {
 		const data: DatasetInfo[] = await response.json();
 		datasetsState.datasets = data.sort((a, b) => a.name.localeCompare(b.name));
 
-		// Auto-select first dataset if none selected and load its charts
 		if (!datasetsState.selectedDatasetId && data.length > 0) {
 			datasetsState.selectedDatasetId = data[0].dataset_id;
 			loadCharts();
@@ -416,12 +446,10 @@ export async function loadDatasets() {
 export function selectDataset(datasetId: string) {
 	if (datasetsState.selectedDatasetId === datasetId) return;
 	datasetsState.selectedDatasetId = datasetId;
-	// Clear charts and benchmark state when switching datasets
 	chartsState.charts = [];
 	chartsState.tasksByChart = {};
 	chartsState.error = null;
 	resetBenchmark();
-	// Reload charts for the new dataset
 	loadCharts();
 }
 
@@ -456,7 +484,9 @@ export async function loadTasksForCharts(chartIds: string[]) {
 				if (chartsState.tasksByChart[chartId]) {
 					return { chartId, tasks: chartsState.tasksByChart[chartId] };
 				}
-				const response = await fetch(`${datasetApiBase(datasetId)}/charts/${chartId}/tasks`);
+				const response = await fetch(
+					`${datasetApiBase(datasetId)}/charts/${chartId}/tasks`
+				);
 				if (!response.ok) throw new Error(`Failed to load tasks for ${chartId}`);
 				const tasks = await response.json();
 				return { chartId, tasks };
@@ -475,7 +505,14 @@ export async function loadTasksForCharts(chartIds: string[]) {
 	}
 }
 
-export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], outputType: string = 'd3', promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []) {
+export async function runBenchmark(
+	chartIds?: string[],
+	taskIds?: string[],
+	inputTypes: string[] = ['vegalite'],
+	outputType: string = 'd3',
+	promptLevel: string = 'detailed',
+	chartDescriptionLevels: string[] = []
+) {
 	const datasetId = datasetsState.selectedDatasetId;
 	if (!datasetId) {
 		benchmarkState.status = 'error';
@@ -484,14 +521,16 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 	}
 
 	benchmarkState.status = 'initializing';
-	benchmarkState.progress = 0;
 	benchmarkState.results = [];
 	benchmarkState.summary = null;
 	benchmarkState.error = null;
-	benchmarkState.currentTask = null;
 	benchmarkState.runId = null;
 	benchmarkState.timestamp = null;
 	benchmarkState.durationSeconds = null;
+	benchmarkState.totalTasks = 0;
+	benchmarkState.completedTasks = 0;
+	benchmarkState.failedTasks = 0;
+	clearBenchmarkPoll();
 
 	try {
 		const response = await fetch(`${API_BASE}/benchmark/run`, {
@@ -505,120 +544,109 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 				input_types: inputTypes,
 				output_type: outputType,
 				prompt_level: promptLevel,
-				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
+				chart_description_levels:
+					chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 			})
 		});
 
-		const reader = response.body?.getReader();
-		if (!reader) throw new Error('No response body');
-
-		const decoder = new TextDecoder();
-		let buffer = '';
-
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-
-			buffer += decoder.decode(value, { stream: true });
-			const lines = buffer.split('\n');
-			buffer = lines.pop() || '';
-
-			for (const line of lines) {
-				if (line.startsWith('data: ')) {
-					try {
-						const data = JSON.parse(line.slice(6));
-						handleBenchmarkEvent(data);
-					} catch {
-						// Ignore parse errors
-					}
-				} else if (line.startsWith('event: ')) {
-					// Event type is in separate line
-				}
-			}
+		if (!response.ok) {
+			const err = await response.json().catch(() => ({ detail: 'Unknown error' }));
+			throw new Error(err.detail || 'Failed to submit benchmark');
 		}
+
+		const data = await response.json();
+		benchmarkState.runId = data.run_id;
+		benchmarkState.modelInfo = data.model_info;
+		benchmarkState.totalTasks = data.total_tasks;
+		benchmarkState.status = 'running';
+
+		// Initialize all tasks as pending
+		benchmarkState.results = (data.tasks || []).map(
+			(t: { chart_id: string; task_id: string; status: string }) => ({
+				chart_id: t.chart_id,
+				task_id: t.task_id,
+				task_type: '',
+				prompt: '',
+				model_output: '',
+				evaluation: {},
+				inputs_used: [],
+				status: t.status || 'pending'
+			})
+		);
+
+		// Start polling
+		benchmarkPollTimer = setInterval(() => pollBenchmarkStatus(data.run_id, datasetId), 5000);
 	} catch (e) {
 		benchmarkState.status = 'error';
 		benchmarkState.error = e instanceof Error ? e.message : 'Unknown error';
 	}
 }
 
-function handleBenchmarkEvent(data: Record<string, unknown>) {
-	const status = data.status as string;
+async function pollBenchmarkStatus(runId: string, datasetId: string) {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/status`
+		);
+		if (!response.ok) return;
 
-	switch (status) {
-		case 'initializing':
-			benchmarkState.status = 'initializing';
-			break;
-		case 'ready':
-			benchmarkState.modelInfo = data.model_info as Record<string, unknown>;
-			break;
-		case 'discovered':
-			benchmarkState.status = 'running';
-			break;
-		case 'running':
-			benchmarkState.currentTask = {
-				chart_id: data.chart_id as string,
-				task_id: data.task_id as string
-			};
-			benchmarkState.progress = (data.progress as number) || 0;
-			break;
-	case 'completed':
-		if (data.result) {
-			benchmarkState.results = [...benchmarkState.results, data.result as TaskResult];
-		}
-		// Capture run_id early so image URLs can be built
-		if (data.run_id && !benchmarkState.runId) {
-			benchmarkState.runId = data.run_id as string;
-		}
-		benchmarkState.progress = (data.progress as number) || 0;
-		break;
-	case 'error':
-		if (data.chart_id) {
-			// Task error - use full result if available, otherwise create minimal stub
-			if (data.result) {
-				benchmarkState.results = [...benchmarkState.results, data.result as TaskResult];
-			} else {
-				benchmarkState.results = [
-					...benchmarkState.results,
-					{
-						chart_id: data.chart_id as string,
-						task_id: data.task_id as string,
-						task_type: 'unknown',
-						prompt: '',
-						model_output: '',
-						evaluation: {},
-						inputs_used: [],
-						status: 'error',
-						error: data.error as string
-					}
-				];
+		const data = await response.json();
+
+		benchmarkState.completedTasks = data.completed_tasks || 0;
+		benchmarkState.failedTasks = data.failed_tasks || 0;
+		benchmarkState.totalTasks = data.total_tasks || benchmarkState.totalTasks;
+
+		// Merge completed task results into results array
+		const completedResults = data.tasks || [];
+		if (completedResults.length > 0) {
+			const completedMap = new Map<string, TaskResult>();
+			for (const result of completedResults) {
+				const key = `${result.chart_id}/${result.task_id}`;
+				completedMap.set(key, result as TaskResult);
 			}
-			// Capture run_id early so image URLs can be built
-			if (data.run_id && !benchmarkState.runId) {
-				benchmarkState.runId = data.run_id as string;
-			}
-		} else {
-			// Global error
-			benchmarkState.status = 'error';
-			benchmarkState.error = data.message as string;
+
+			benchmarkState.results = benchmarkState.results.map((existing) => {
+				const key = `${existing.chart_id}/${existing.task_id}`;
+				const completed = completedMap.get(key);
+				if (completed && existing.status === 'pending') {
+					return completed;
+				}
+				return existing;
+			});
 		}
-		break;
-		case 'complete':
+
+		if (data.status === 'completed') {
+			clearBenchmarkPoll();
 			benchmarkState.status = 'complete';
-			benchmarkState.summary = data.summary as BenchmarkSummary;
-			benchmarkState.runId = data.run_id as string;
-			benchmarkState.durationSeconds = data.duration_seconds as number;
-			benchmarkState.progress = 1;
-			// Refresh runs list
+			benchmarkState.summary = data.summary;
+			benchmarkState.durationSeconds = data.duration_seconds;
+
+			// Hydrate results with input code
+			const hydratedResults = await hydrateResultsWithInputCode(
+				benchmarkState.results,
+				datasetId
+			);
+			benchmarkState.results = hydratedResults;
+
+			recomputeSummary();
 			loadRunsList();
-			break;
+		} else if (data.status === 'failed') {
+			clearBenchmarkPoll();
+			benchmarkState.status = 'error';
+			benchmarkState.error = data.error || 'Batch processing failed';
+		} else {
+			// Still processing -- update pending tasks to "running" status
+			benchmarkState.results = benchmarkState.results.map((r) =>
+				r.status === 'pending' ? { ...r, status: 'running' as const } : r
+			);
+		}
+	} catch (e) {
+		console.error('Error polling benchmark status:', e);
 	}
 }
 
 export function resetBenchmark() {
+	clearBenchmarkPoll();
 	benchmarkState.status = 'idle';
-	benchmarkState.progress = 0;
-	benchmarkState.currentTask = null;
 	benchmarkState.results = [];
 	benchmarkState.summary = null;
 	benchmarkState.error = null;
@@ -626,6 +654,9 @@ export function resetBenchmark() {
 	benchmarkState.runId = null;
 	benchmarkState.timestamp = null;
 	benchmarkState.durationSeconds = null;
+	benchmarkState.totalTasks = 0;
+	benchmarkState.completedTasks = 0;
+	benchmarkState.failedTasks = 0;
 }
 
 // Runs management
@@ -647,17 +678,18 @@ export async function loadRunsList() {
 
 export async function loadRun(runId: string) {
 	try {
-		const response = await fetch(`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}`);
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}`
+		);
 		if (!response.ok) throw new Error(`Failed to load run: ${runId}`);
-		
+
 		const data: BenchmarkRun = await response.json();
 		const datasetId =
 			typeof data.benchmark_config?.dataset_id === 'string'
 				? (data.benchmark_config.dataset_id as string)
 				: (datasetsState.selectedDatasetId ?? undefined);
 		const hydratedResults = await hydrateResultsWithInputCode(data.results, datasetId);
-		
-		// Update benchmark state with loaded run
+
 		benchmarkState.status = 'complete';
 		benchmarkState.results = hydratedResults;
 		benchmarkState.summary = data.summary;
@@ -665,7 +697,9 @@ export async function loadRun(runId: string) {
 		benchmarkState.runId = data.run_id;
 		benchmarkState.timestamp = data.timestamp;
 		benchmarkState.durationSeconds = data.duration_seconds;
-		benchmarkState.progress = 1;
+		benchmarkState.totalTasks = data.summary?.total_tasks ?? hydratedResults.length;
+		benchmarkState.completedTasks = data.summary?.completed ?? 0;
+		benchmarkState.failedTasks = data.summary?.errors ?? 0;
 		benchmarkState.error = null;
 
 		recomputeSummary();
@@ -679,19 +713,20 @@ export async function loadRun(runId: string) {
 
 export async function deleteRun(runId: string) {
 	try {
-		const response = await fetch(`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}`, {
-			method: 'DELETE'
-		});
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}`,
+			{
+				method: 'DELETE'
+			}
+		);
 		if (!response.ok) throw new Error(`Failed to delete run: ${runId}`);
-		
-		// Refresh runs list
+
 		await loadRunsList();
-		
-		// Clear current results if we deleted the loaded run
+
 		if (benchmarkState.runId === runId) {
 			resetBenchmark();
 		}
-		
+
 		return true;
 	} catch (e) {
 		console.error('Failed to delete run:', e);
@@ -703,25 +738,30 @@ export async function loadLatestRun() {
 	try {
 		const response = await fetch(`${API_BASE}/benchmark/runs/latest`);
 		if (!response.ok) return null;
-		
+
 		const data = await response.json();
-		
+
 		if (data.run_id) {
 			const datasetId =
 				typeof data.benchmark_config?.dataset_id === 'string'
 					? (data.benchmark_config.dataset_id as string)
 					: (datasetsState.selectedDatasetId ?? undefined);
-			benchmarkState.results = await hydrateResultsWithInputCode(data.results || [], datasetId);
+			benchmarkState.results = await hydrateResultsWithInputCode(
+				data.results || [],
+				datasetId
+			);
 			benchmarkState.summary = data.summary;
 			benchmarkState.modelInfo = data.model_info;
 			benchmarkState.runId = data.run_id;
 			benchmarkState.timestamp = data.timestamp;
 			benchmarkState.durationSeconds = data.duration_seconds;
 			benchmarkState.status = 'complete';
-			benchmarkState.progress = 1;
+			benchmarkState.totalTasks = data.summary?.total_tasks ?? 0;
+			benchmarkState.completedTasks = data.summary?.completed ?? 0;
+			benchmarkState.failedTasks = data.summary?.errors ?? 0;
 			return data;
 		}
-		
+
 		return null;
 	} catch (e) {
 		console.error('Failed to load latest run:', e);
@@ -753,28 +793,35 @@ export async function submitManualEvaluation(
 		);
 
 		if (!response.ok) {
-			const error = await response.json().catch(() => ({ message: 'Failed to submit evaluation' }));
-			return { success: false, error: error.detail?.message || error.message || 'Failed to submit evaluation' };
+			const error = await response
+				.json()
+				.catch(() => ({ message: 'Failed to submit evaluation' }));
+			return {
+				success: false,
+				error: error.detail?.message || error.message || 'Failed to submit evaluation'
+			};
 		}
 
 		const data = await response.json();
 
-		// Update local state with the new manual evaluation
 		if (benchmarkState.runId === runId) {
 			benchmarkState.results = benchmarkState.results.map((result) => {
 				if (result.chart_id === chartId && result.task_id === taskId) {
 					return {
 						...result,
 						manual_evaluation: data.manual_evaluation,
-						effective_score: data.manual_evaluation?.manual_evaluation_result?.score ?? result.effective_score,
-						effective_max_score: data.manual_evaluation?.manual_evaluation_result?.max_score ?? result.effective_max_score,
+						effective_score:
+							data.manual_evaluation?.manual_evaluation_result?.score ??
+							result.effective_score,
+						effective_max_score:
+							data.manual_evaluation?.manual_evaluation_result?.max_score ??
+							result.effective_max_score,
 						score_source: 'manual' as const
 					};
 				}
 				return result;
 			});
 
-			// Recompute summary
 			recomputeSummary();
 		}
 
@@ -789,7 +836,11 @@ export async function getManualEvaluationQuestions(
 	runId: string,
 	chartId: string,
 	taskId: string
-): Promise<{ questions: ManualQuestion[]; hasExisting: boolean; existingEvaluation?: Record<string, unknown> } | null> {
+): Promise<{
+	questions: ManualQuestion[];
+	hasExisting: boolean;
+	existingEvaluation?: Record<string, unknown>;
+} | null> {
 	try {
 		const response = await fetch(
 			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation/questions`
@@ -845,7 +896,8 @@ export async function estimateBenchmarkCost(
 				input_types: inputTypes,
 				output_type: outputType,
 				prompt_level: promptLevel,
-				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
+				chart_description_levels:
+					chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 			})
 		});
 
@@ -902,16 +954,16 @@ export interface VLMJudgeResultEntry {
 
 export const vlmJudgeState = $state<{
 	status: 'idle' | 'running' | 'complete' | 'error';
-	progress: number;
-	currentTask: { chart_id: string; task_id: string } | null;
+	totalTasks: number;
+	completedTasks: number;
 	results: VLMJudgeResults | null;
 	error: string | null;
 	lastConfig: LLMConfig | null;
 	savedResults: VLMJudgeResultEntry[];
 }>({
 	status: 'idle',
-	progress: 0,
-	currentTask: null,
+	totalTasks: 0,
+	completedTasks: 0,
 	results: null,
 	error: null,
 	lastConfig: null,
@@ -920,11 +972,12 @@ export const vlmJudgeState = $state<{
 
 export async function runVlmJudge(runId: string, config: LLMConfig) {
 	vlmJudgeState.status = 'running';
-	vlmJudgeState.progress = 0;
+	vlmJudgeState.totalTasks = 0;
+	vlmJudgeState.completedTasks = 0;
 	vlmJudgeState.results = null;
 	vlmJudgeState.error = null;
-	vlmJudgeState.currentTask = null;
 	vlmJudgeState.lastConfig = config;
+	clearVlmJudgePoll();
 
 	try {
 		const response = await fetch(
@@ -936,69 +989,54 @@ export async function runVlmJudge(runId: string, config: LLMConfig) {
 			}
 		);
 
-		const reader = response.body?.getReader();
-		if (!reader) throw new Error('No response body');
-
-		const decoder = new TextDecoder();
-		let buffer = '';
-
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-
-			buffer += decoder.decode(value, { stream: true });
-			const lines = buffer.split('\n');
-			buffer = lines.pop() || '';
-
-			for (const line of lines) {
-				if (line.startsWith('data: ')) {
-					try {
-						const data = JSON.parse(line.slice(6));
-						handleVlmJudgeEvent(data);
-					} catch {
-						// ignore parse errors
-					}
-				}
-			}
+		if (!response.ok) {
+			const err = await response.json().catch(() => ({ detail: 'Unknown error' }));
+			throw new Error(err.detail || 'Failed to submit VLM judge batch');
 		}
+
+		const data = await response.json();
+		vlmJudgeState.totalTasks = data.total_tasks;
+
+		vlmJudgePollTimer = setInterval(() => pollVlmJudgeStatus(runId), 5000);
 	} catch (e) {
 		vlmJudgeState.status = 'error';
 		vlmJudgeState.error = e instanceof Error ? e.message : 'Unknown error';
 	}
 }
 
-function handleVlmJudgeEvent(data: Record<string, unknown>) {
-	const status = data.status as string;
+async function pollVlmJudgeStatus(runId: string) {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/vlm-judge/status`
+		);
+		if (!response.ok) return;
 
-	switch (status) {
-		case 'running':
-			vlmJudgeState.status = 'running';
-			break;
-		case 'judging':
-			vlmJudgeState.currentTask = {
-				chart_id: data.chart_id as string,
-				task_id: data.task_id as string
-			};
-			vlmJudgeState.progress = (data.progress as number) || 0;
-			break;
-		case 'judged':
-			vlmJudgeState.progress = (data.progress as number) || 0;
-			break;
-		case 'complete':
+		const data = await response.json();
+		vlmJudgeState.completedTasks = data.completed_tasks || 0;
+
+		if (data.status === 'completed') {
+			clearVlmJudgePoll();
 			vlmJudgeState.status = 'complete';
-			vlmJudgeState.progress = 1;
-			vlmJudgeState.results = {
-				judge_model: data.judge_model as VLMJudgeResults['judge_model'],
-				run_id: data.run_id as string,
-				tasks: data.tasks as VLMJudgeTaskResult[],
-				summary: data.summary as VLMJudgeSummary
-			};
+			vlmJudgeState.completedTasks = data.completed_tasks || vlmJudgeState.totalTasks;
+
+			if (data.results && data.judge_model) {
+				vlmJudgeState.results = {
+					judge_model: data.judge_model,
+					run_id: runId,
+					tasks: data.results,
+					summary: data.summary
+				};
+			}
+
 			recomputeSummary();
-			break;
-		case 'error':
+			await loadVlmJudgeResults(runId, false);
+		} else if (data.status === 'failed') {
+			clearVlmJudgePoll();
 			vlmJudgeState.status = 'error';
-			vlmJudgeState.error = data.message as string;
-			break;
+			vlmJudgeState.error = data.error || 'VLM judge batch failed';
+		}
+	} catch (e) {
+		console.error('Error polling VLM judge status:', e);
 	}
 }
 
@@ -1011,7 +1049,11 @@ export async function loadVlmJudgeResults(runId: string, autoLoadLatest = true) 
 		const data = await response.json();
 		vlmJudgeState.savedResults = data.results || [];
 
-		if (autoLoadLatest && vlmJudgeState.savedResults.length > 0 && !vlmJudgeState.results) {
+		if (
+			autoLoadLatest &&
+			vlmJudgeState.savedResults.length > 0 &&
+			!vlmJudgeState.results
+		) {
 			await loadVlmJudgeResultFile(runId, vlmJudgeState.savedResults[0].filename);
 		}
 	} catch (e) {
@@ -1028,7 +1070,8 @@ export async function loadVlmJudgeResultFile(runId: string, filename: string) {
 		const data: VLMJudgeResults = await response.json();
 		vlmJudgeState.results = data;
 		vlmJudgeState.status = 'complete';
-		vlmJudgeState.progress = 1;
+		vlmJudgeState.completedTasks = data.tasks?.length ?? 0;
+		vlmJudgeState.totalTasks = data.summary?.total_tasks ?? vlmJudgeState.completedTasks;
 		recomputeSummary();
 	} catch (e) {
 		console.error('Failed to load VLM judge result file:', e);
@@ -1036,9 +1079,10 @@ export async function loadVlmJudgeResultFile(runId: string, filename: string) {
 }
 
 export function resetVlmJudge() {
+	clearVlmJudgePoll();
 	vlmJudgeState.status = 'idle';
-	vlmJudgeState.progress = 0;
-	vlmJudgeState.currentTask = null;
+	vlmJudgeState.totalTasks = 0;
+	vlmJudgeState.completedTasks = 0;
 	vlmJudgeState.results = null;
 	vlmJudgeState.error = null;
 }
@@ -1074,7 +1118,10 @@ function recomputeSummary() {
 			totalScore += fallbackScore;
 			maxScore += vlmJudgeResult.max_score;
 
-			if (vlmJudgeResult.max_score > 0 && fallbackScore / vlmJudgeResult.max_score >= 0.6) {
+			if (
+				vlmJudgeResult.max_score > 0 &&
+				fallbackScore / vlmJudgeResult.max_score >= 0.6
+			) {
 				correct++;
 				correctBySource.vlm_judge++;
 			}
