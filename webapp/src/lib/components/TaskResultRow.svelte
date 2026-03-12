@@ -13,7 +13,8 @@
 		User,
 		Image,
 		Code,
-		ScrollText
+		ScrollText,
+		RotateCcw
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
 	import type { TaskResult, VLMJudgeTaskResult } from '$lib/stores.svelte';
@@ -24,11 +25,13 @@
 		chartApiBase?: string;
 		onOpenManualEval?: (result: TaskResult) => void;
 		onOpenFullPrompt?: (result: TaskResult) => void;
+		onRerunTask?: (result: TaskResult) => void;
+		rerunLoading?: boolean;
 		showChartId?: boolean;
 		vlmJudgeResult?: VLMJudgeTaskResult;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, showChartId = true, vlmJudgeResult }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, onRerunTask, rerunLoading = false, showChartId = true, vlmJudgeResult }: Props = $props();
 
 	let expanded = $state(false);
 	let expandedInputCodes = $state<number[]>([]);
@@ -205,6 +208,15 @@ function hasOutputVisual(r: TaskResult): boolean {
 				{/if}
 				{getScoreSourceLabel(result.score_source)}
 			</span>
+			{#if result.output_render_error}
+				<span
+					class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-red-500/20 text-red-300"
+					title={result.output_render_error}
+				>
+					<X class="h-3 w-3" />
+					Render failed
+				</span>
+			{/if}
 			{#if result.score_source !== 'none' && result.effective_score !== undefined}
 				<span class="text-sm text-white/60">
 					{result.effective_score.toFixed(1)}/{result.effective_max_score}
@@ -278,16 +290,34 @@ function hasOutputVisual(r: TaskResult): boolean {
 				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
 				<p class="text-sm text-white/60">{result.prompt}</p>
 			</div>
-			{#if onOpenFullPrompt}
-				<button
-					type="button"
-					onclick={() => onOpenFullPrompt(result)}
-					class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-				>
-					<ScrollText class="h-3.5 w-3.5" />
-					Full Prompt
-				</button>
-			{/if}
+			<div class="flex shrink-0 items-center gap-2">
+				{#if onRerunTask}
+					<button
+						type="button"
+						onclick={() => onRerunTask(result)}
+						disabled={rerunLoading}
+						class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+					>
+						{#if rerunLoading}
+							<Loader2 class="h-3.5 w-3.5 animate-spin" />
+							<span>Rerunning…</span>
+						{:else}
+							<RotateCcw class="h-3.5 w-3.5" />
+							<span>Rerun</span>
+						{/if}
+					</button>
+				{/if}
+				{#if onOpenFullPrompt}
+					<button
+						type="button"
+						onclick={() => onOpenFullPrompt(result)}
+						class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+					>
+						<ScrollText class="h-3.5 w-3.5" />
+						Full Prompt
+					</button>
+				{/if}
+			</div>
 		</div>
 
 			<!-- Input / Output layout -->

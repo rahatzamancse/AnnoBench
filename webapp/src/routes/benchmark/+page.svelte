@@ -37,6 +37,7 @@
 		resetBenchmark,
 		loadRunsList,
 		loadRun,
+		rerunTask,
 		submitManualEvaluation,
 		selectDataset,
 		estimateBenchmarkCost,
@@ -110,6 +111,11 @@
 	let costEstimate = $state<CostEstimate | null>(null);
 	let estimatingCost = $state(false);
 	let showVlmJudgeModal = $state(false);
+	let rerunningTaskKey = $state<string | null>(null);
+	let rerunApiKeyModal = $state<TaskResult | null>(null);
+	let rerunApiKeyValue = $state('');
+	let rerunApiKeyError = $state('');
+	let rerunApiKeySubmitting = $state(false);
 
 	const hasAnnotationTasks = $derived(
 		benchmarkState.results.some((r) => r.task_type === 'annotation')
@@ -418,6 +424,50 @@
 
 	function closeFullPromptModal() {
 		fullPromptModalTask = null;
+	}
+
+	async function handleRerunTask(result: TaskResult) {
+		if (!benchmarkState.runId) return;
+		const key = `${result.chart_id}-${result.task_id}`;
+		rerunningTaskKey = key;
+		rerunApiKeyError = '';
+		try {
+			const out = await rerunTask(benchmarkState.runId, result.chart_id, result.task_id);
+			if (out.success) return;
+			if (out.needsApiKey) {
+				rerunApiKeyModal = result;
+				rerunApiKeyValue = '';
+			}
+		} finally {
+			rerunningTaskKey = null;
+		}
+	}
+
+	function closeRerunApiKeyModal() {
+		rerunApiKeyModal = null;
+		rerunApiKeyValue = '';
+		rerunApiKeyError = '';
+	}
+
+	async function submitRerunWithApiKey() {
+		if (!benchmarkState.runId || !rerunApiKeyModal) return;
+		rerunApiKeySubmitting = true;
+		rerunApiKeyError = '';
+		try {
+			const out = await rerunTask(
+				benchmarkState.runId,
+				rerunApiKeyModal.chart_id,
+				rerunApiKeyModal.task_id,
+				rerunApiKeyValue || undefined
+			);
+			if (out.success) {
+				closeRerunApiKeyModal();
+			} else {
+				rerunApiKeyError = out.error ?? 'Rerun failed';
+			}
+		} finally {
+			rerunApiKeySubmitting = false;
+		}
 	}
 
 	async function handleManualEvalSubmit(
@@ -1232,7 +1282,7 @@
 				<h2 class="font-semibold text-white">Results ({benchmarkState.results.length})</h2>
 			</div>
 			<div class="divide-y divide-white/5">
-				{#each benchmarkState.results as result (result.task_id)}
+				{#each benchmarkState.results as result (`${result.chart_id}-${result.task_id}`)}
 					<TaskResultRow
 						result={result}
 						runId={benchmarkState.runId}
@@ -1240,6 +1290,8 @@
 						showChartId={true}
 						onOpenManualEval={openManualEvalModal}
 						onOpenFullPrompt={openFullPromptModal}
+						onRerunTask={handleRerunTask}
+						rerunLoading={rerunningTaskKey === `${result.chart_id}-${result.task_id}`}
 						vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
 					/>
 				{/each}
@@ -1295,6 +1347,57 @@
 
 {#if fullPromptModalTask}
 	<FullPromptModal task={fullPromptModalTask} onClose={closeFullPromptModal} />
+{/if}
+
+<!-- Rerun API key modal -->
+{#if rerunApiKeyModal}
+	{@const modalTask = rerunApiKeyModal}
+	{@const modelName = benchmarkState.modelInfo?.model_name ?? 'unknown'}
+	{@const provider = benchmarkState.modelInfo?.config?.type ?? benchmarkState.modelInfo?.model_type ?? 'unknown'}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rerun-api-key-title">
+		<div class="w-full max-w-md rounded-xl border border-white/10 bg-gray-900 p-6 shadow-xl">
+			<h2 id="rerun-api-key-title" class="text-lg font-semibold text-white mb-2">API key required</h2>
+			<p class="text-sm text-white/50 mb-2">
+				Rerun for {modalTask.chart_id} / {modalTask.task_id} needs an API key for the model used in this run.
+			</p>
+			<p class="text-sm text-white/70 mb-4">
+				<strong>Model:</strong> {modelName} · <strong>Provider:</strong> {provider}
+			</p>
+			<p class="text-sm text-white/50 mb-4">
+				Enter the API key below or cancel.
+			</p>
+			<input
+				type="password"
+				autocomplete="off"
+				placeholder="API key"
+				bind:value={rerunApiKeyValue}
+				class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]/50 mb-3"
+			/>
+			{#if rerunApiKeyError}
+				<p class="text-sm text-red-400 mb-3">{rerunApiKeyError}</p>
+			{/if}
+			<div class="flex justify-end gap-2">
+				<button
+					type="button"
+					onclick={closeRerunApiKeyModal}
+					class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+				>
+					Cancel
+				</button>
+				<button
+					type="button"
+					onclick={submitRerunWithApiKey}
+					disabled={rerunApiKeySubmitting}
+					class="rounded-lg bg-[var(--color-aurora-cyan)]/20 px-4 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/30 disabled:opacity-50"
+				>
+					{#if rerunApiKeySubmitting}
+						<Loader2 class="inline h-4 w-4 animate-spin mr-1" />
+					{/if}
+					Rerun
+				</button>
+			</div>
+		</div>
+	</div>
 {/if}
 
 <!-- Cost Confirmation Modal -->

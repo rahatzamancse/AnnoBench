@@ -840,6 +840,56 @@ export async function submitManualEvaluation(
 	}
 }
 
+export async function rerunTask(
+	runId: string,
+	chartId: string,
+	taskId: string,
+	apiKey?: string
+): Promise<{ success: boolean; error?: string; needsApiKey?: boolean }> {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(apiKey != null && apiKey !== '' ? { api_key: apiKey } : {})
+			}
+		);
+
+		if (response.status === 401) {
+			const data = await response.json().catch(() => ({}));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : 'API key required for this model.',
+				needsApiKey: true
+			};
+		}
+
+		if (!response.ok) {
+			const data = await response.json().catch(() => ({ detail: 'Rerun failed' }));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : data.detail?.message ?? 'Rerun failed'
+			};
+		}
+
+		const data = await response.json();
+		if (benchmarkState.runId === runId) {
+			const datasetId =
+				typeof data.benchmark_config?.dataset_id === 'string'
+					? (data.benchmark_config.dataset_id as string)
+					: (datasetsState.selectedDatasetId ?? undefined);
+			benchmarkState.results = await hydrateResultsWithInputCode(data.results ?? [], datasetId);
+			benchmarkState.summary = data.summary ?? benchmarkState.summary;
+			recomputeSummary();
+		}
+		return { success: true };
+	} catch (e) {
+		console.error('Failed to rerun task:', e);
+		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
+	}
+}
+
 export async function getManualEvaluationQuestions(
 	runId: string,
 	chartId: string,
