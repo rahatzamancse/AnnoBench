@@ -248,6 +248,28 @@ export interface RunSummary {
 	input_types?: string[] | null;
 	output_type?: string | null;
 	chart_description_levels?: string[] | null;
+	prompt_level?: string | null;
+	status?: string;
+}
+
+// Active (running) benchmark run info
+export interface ActiveRunInfo {
+	run_id: string;
+	status: string;
+	progress: number;
+	current_task: { chart_id: string; task_id: string } | null;
+	total_tasks: number;
+	completed_count: number;
+	model_name: string;
+	model_info: Record<string, unknown> | null;
+	config: Record<string, unknown>;
+	start_time: string;
+	error: string | null;
+}
+
+export interface ActiveRunDetail extends ActiveRunInfo {
+	results: TaskResult[];
+	summary: BenchmarkSummary | null;
 }
 
 // Full benchmark run data
@@ -320,6 +342,14 @@ export const runsState = $state<{
 	runs: [],
 	loading: false,
 	error: null
+});
+
+export const activeRunsState = $state<{
+	runs: ActiveRunInfo[];
+	loading: boolean;
+}>({
+	runs: [],
+	loading: false
 });
 
 export const llmConfigState = $state<LLMConfig>({
@@ -478,12 +508,12 @@ export async function loadTasksForCharts(chartIds: string[]) {
 	}
 }
 
-export async function runBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], outputType: string = 'd3', promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []) {
+export async function startBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], outputType: string = 'd3', promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []): Promise<string | null> {
 	const datasetId = datasetsState.selectedDatasetId;
 	if (!datasetId) {
 		benchmarkState.status = 'error';
 		benchmarkState.error = 'No dataset selected';
-		return;
+		return null;
 	}
 
 	benchmarkState.status = 'initializing';
@@ -497,7 +527,7 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 	benchmarkState.durationSeconds = null;
 
 	try {
-		const response = await fetch(`${API_BASE}/benchmark/run`, {
+		const response = await fetch(`${API_BASE}/benchmark/start`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -512,109 +542,24 @@ export async function runBenchmark(chartIds?: string[], taskIds?: string[], inpu
 			})
 		});
 
-		const reader = response.body?.getReader();
-		if (!reader) throw new Error('No response body');
-
-		const decoder = new TextDecoder();
-		let buffer = '';
-
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-
-			buffer += decoder.decode(value, { stream: true });
-			const lines = buffer.split('\n');
-			buffer = lines.pop() || '';
-
-			for (const line of lines) {
-				if (line.startsWith('data: ')) {
-					try {
-						const data = JSON.parse(line.slice(6));
-						handleBenchmarkEvent(data);
-					} catch {
-						// Ignore parse errors
-					}
-				} else if (line.startsWith('event: ')) {
-					// Event type is in separate line
-				}
-			}
+		if (!response.ok) {
+			const err = await response.json().catch(() => ({ detail: 'Failed to start benchmark' }));
+			throw new Error(err.detail || 'Failed to start benchmark');
 		}
+
+		const data = await response.json();
+		const runId = data.run_id as string;
+
+		benchmarkState.status = 'running';
+		benchmarkState.runId = runId;
+		benchmarkState.timestamp = new Date().toISOString();
+
+		await loadActiveRuns();
+		return runId;
 	} catch (e) {
 		benchmarkState.status = 'error';
 		benchmarkState.error = e instanceof Error ? e.message : 'Unknown error';
-	}
-}
-
-function handleBenchmarkEvent(data: Record<string, unknown>) {
-	const status = data.status as string;
-
-	switch (status) {
-		case 'initializing':
-			benchmarkState.status = 'initializing';
-			break;
-		case 'ready':
-			benchmarkState.modelInfo = data.model_info as Record<string, unknown>;
-			break;
-		case 'discovered':
-			benchmarkState.status = 'running';
-			break;
-		case 'running':
-			benchmarkState.currentTask = {
-				chart_id: data.chart_id as string,
-				task_id: data.task_id as string
-			};
-			benchmarkState.progress = (data.progress as number) || 0;
-			break;
-	case 'completed':
-		if (data.result) {
-			benchmarkState.results = [...benchmarkState.results, data.result as TaskResult];
-		}
-		// Capture run_id early so image URLs can be built
-		if (data.run_id && !benchmarkState.runId) {
-			benchmarkState.runId = data.run_id as string;
-		}
-		benchmarkState.progress = (data.progress as number) || 0;
-		break;
-	case 'error':
-		if (data.chart_id) {
-			// Task error - use full result if available, otherwise create minimal stub
-			if (data.result) {
-				benchmarkState.results = [...benchmarkState.results, data.result as TaskResult];
-			} else {
-				benchmarkState.results = [
-					...benchmarkState.results,
-					{
-						chart_id: data.chart_id as string,
-						task_id: data.task_id as string,
-						task_type: 'unknown',
-						prompt: '',
-						model_output: '',
-						evaluation: {},
-						inputs_used: [],
-						status: 'error',
-						error: data.error as string
-					}
-				];
-			}
-			// Capture run_id early so image URLs can be built
-			if (data.run_id && !benchmarkState.runId) {
-				benchmarkState.runId = data.run_id as string;
-			}
-		} else {
-			// Global error
-			benchmarkState.status = 'error';
-			benchmarkState.error = data.message as string;
-		}
-		break;
-		case 'complete':
-			benchmarkState.status = 'complete';
-			benchmarkState.summary = data.summary as BenchmarkSummary;
-			benchmarkState.runId = data.run_id as string;
-			benchmarkState.durationSeconds = data.duration_seconds as number;
-			benchmarkState.progress = 1;
-			// Refresh runs list
-			loadRunsList();
-			break;
+		return null;
 	}
 }
 
@@ -629,6 +574,104 @@ export function resetBenchmark() {
 	benchmarkState.runId = null;
 	benchmarkState.timestamp = null;
 	benchmarkState.durationSeconds = null;
+}
+
+// Active runs management
+export async function loadActiveRuns() {
+	activeRunsState.loading = true;
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/active-runs`);
+		if (!response.ok) throw new Error('Failed to load active runs');
+		const data = await response.json();
+		activeRunsState.runs = data.runs || [];
+	} catch {
+		activeRunsState.runs = [];
+	} finally {
+		activeRunsState.loading = false;
+	}
+}
+
+export async function loadActiveRunDetail(runId: string) {
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/active-runs/${encodeURIComponent(runId)}`);
+		if (!response.ok) return null;
+		const data: ActiveRunDetail = await response.json();
+
+		if (benchmarkState.runId === runId) {
+			benchmarkState.progress = data.progress;
+			benchmarkState.currentTask = data.current_task;
+			benchmarkState.modelInfo = data.model_info;
+			benchmarkState.results = data.results || [];
+
+			if (data.status === 'completed') {
+				benchmarkState.status = 'complete';
+				benchmarkState.summary = data.summary;
+				benchmarkState.currentTask = null;
+				benchmarkState.progress = 1;
+				loadRunsList();
+			} else if (data.status === 'error') {
+				benchmarkState.status = 'error';
+				benchmarkState.error = data.error;
+				benchmarkState.currentTask = null;
+			} else if (data.status === 'stopped') {
+				benchmarkState.status = 'complete';
+				benchmarkState.summary = data.summary;
+				benchmarkState.currentTask = null;
+				loadRunsList();
+			} else {
+				benchmarkState.status = 'running';
+			}
+		}
+
+		return data;
+	} catch (e) {
+		console.error('Failed to load active run detail:', e);
+		return null;
+	}
+}
+
+export async function stopActiveRun(runId: string) {
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/active-runs/${encodeURIComponent(runId)}/stop`, {
+			method: 'POST'
+		});
+		if (!response.ok) throw new Error('Failed to stop run');
+		await loadActiveRuns();
+	} catch (e) {
+		console.error('Failed to stop run:', e);
+	}
+}
+
+let _pollingInterval: ReturnType<typeof setInterval> | null = null;
+
+export function startActiveRunsPolling(intervalMs = 2000) {
+	stopActiveRunsPolling();
+	_pollingInterval = setInterval(async () => {
+		await loadActiveRuns();
+
+		if (benchmarkState.runId && benchmarkState.status === 'running') {
+			const isActive = activeRunsState.runs.some(r => r.run_id === benchmarkState.runId);
+			if (isActive) {
+				await loadActiveRunDetail(benchmarkState.runId);
+			} else {
+				benchmarkState.status = 'complete';
+				benchmarkState.currentTask = null;
+				benchmarkState.progress = 1;
+				loadRunsList();
+			}
+		}
+
+		if (activeRunsState.runs.length === 0 && benchmarkState.status !== 'running') {
+			stopActiveRunsPolling();
+		}
+	}, intervalMs);
+}
+
+export function stopActiveRunsPolling() {
+	if (_pollingInterval) {
+		clearInterval(_pollingInterval);
+		_pollingInterval = null;
+	}
 }
 
 // Runs management
@@ -676,28 +719,6 @@ export async function loadRun(runId: string) {
 		return data;
 	} catch (e) {
 		console.error('Failed to load run:', e);
-		throw e;
-	}
-}
-
-export async function deleteRun(runId: string) {
-	try {
-		const response = await fetch(`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}`, {
-			method: 'DELETE'
-		});
-		if (!response.ok) throw new Error(`Failed to delete run: ${runId}`);
-		
-		// Refresh runs list
-		await loadRunsList();
-		
-		// Clear current results if we deleted the loaded run
-		if (benchmarkState.runId === runId) {
-			resetBenchmark();
-		}
-		
-		return true;
-	} catch (e) {
-		console.error('Failed to delete run:', e);
 		throw e;
 	}
 }

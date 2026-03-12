@@ -246,6 +246,8 @@ class RunSummary:
     input_types: list[str] | None = None
     output_type: str | None = None
     chart_description_levels: list[str] | None = None
+    prompt_level: str | None = None
+    status: str = "completed"
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -371,6 +373,7 @@ class ResultManager:
             "summary": run_data.get("summary", {}),
             "charts_count": len(run_data.get("chart_results", [])),
             "benchmark_config": run_data.get("benchmark_config", {}),
+            "status": run_data.get("status", "completed"),
         }
         with open(run_dir / "summary.json", "w") as f:
             json.dump(summary_data, f, indent=2)
@@ -414,24 +417,6 @@ class ResultManager:
         
         # Runs are sorted by timestamp descending, so first is latest
         return self.get_run(runs[0].run_id)
-
-    def delete_run(self, run_id: str) -> bool:
-        """
-        Delete a benchmark run and all its associated files.
-        
-        Args:
-            run_id: The run identifier.
-        
-        Returns:
-            True if deleted, False if not found.
-        """
-        run_dir = self._get_run_dir(run_id)
-        
-        if run_dir.exists() and run_dir.is_dir():
-            shutil.rmtree(run_dir)
-            self._invalidate_cache()
-            return True
-        return False
 
     def _find_result_files(self) -> list[Path]:
         """
@@ -481,6 +466,8 @@ class ResultManager:
                 input_types=config.get("input_types"),
                 output_type=config.get("output_type"),
                 chart_description_levels=config.get("chart_description_levels"),
+                prompt_level=config.get("prompt_level"),
+                status=data.get("status", "completed"),
             )
         except (JSONParseError, KeyError) as e:
             warnings.warn(f"Error reading summary {summary_path}: {e}")

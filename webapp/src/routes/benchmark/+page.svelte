@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, onDestroy, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -21,7 +21,6 @@
 		Eye,
 		EyeOff,
 		History,
-		Trash2,
 		Download
 	} from 'lucide-svelte';
 	import {
@@ -30,17 +29,22 @@
 		chartsState,
 		datasetsState,
 		runsState,
+		activeRunsState,
 		vlmJudgeState,
 		loadCharts,
 		loadTasksForCharts,
-		runBenchmark,
+		startBenchmark as storeStartBenchmark,
 		resetBenchmark,
 		loadRunsList,
 		loadRun,
-		deleteRun,
 		submitManualEvaluation,
 		selectDataset,
 		estimateBenchmarkCost,
+		loadActiveRuns,
+		loadActiveRunDetail,
+		stopActiveRun,
+		startActiveRunsPolling,
+		stopActiveRunsPolling,
 		runVlmJudge,
 		loadVlmJudgeResults,
 		loadVlmJudgeResultFile,
@@ -49,6 +53,7 @@
 		type TaskResult,
 		type TaskInfo,
 		type RunSummary,
+		type ActiveRunInfo,
 		type BenchmarkSummary,
 		type ManualEvaluationResponse,
 		type CostEstimate,
@@ -97,7 +102,6 @@
 	}
 	let showConfig = $state(false);
 	let showHistory = $state(false);
-	let deletingRunId = $state<string | null>(null);
 	let loadingRunId = $state<string | null>(null);
 	let manualEvalModalTask = $state<TaskResult | null>(null);
 	let fullPromptModalTask = $state<TaskResult | null>(null);
@@ -199,14 +203,26 @@
 
 	onMount(async () => {
 		loadScoringRubrics();
-		await loadRunsList();
+		await Promise.all([loadRunsList(), loadActiveRuns()]);
+
+		if (activeRunsState.runs.length > 0) {
+			startActiveRunsPolling();
+		}
 
 		const runParam = page.url.searchParams.get('run');
 		if (runParam) {
-			try {
-				await handleLoadRun(runParam);
-			} catch {
-				syncRunUrl(null);
+			const isActive = activeRunsState.runs.some(r => r.run_id === runParam);
+			if (isActive) {
+				benchmarkState.runId = runParam;
+				benchmarkState.status = 'running';
+				await loadActiveRunDetail(runParam);
+				startActiveRunsPolling();
+			} else {
+				try {
+					await handleLoadRun(runParam);
+				} catch {
+					syncRunUrl(null);
+				}
 			}
 			return;
 		}
@@ -234,6 +250,10 @@
 				showConfig = true;
 			}
 		}
+	});
+
+	onDestroy(() => {
+		stopActiveRunsPolling();
 	});
 
 	async function toggleChart(chartId: string) {
@@ -328,11 +348,10 @@
 		return (selectedTasks[chartId] || []).includes(taskId);
 	}
 
-	async function startBenchmark() {
+	async function openCostEstimation() {
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
 
-		// Show cost confirmation modal before running
 		estimatingCost = true;
 		showCostModal = true;
 		try {
@@ -340,7 +359,6 @@
 			if (estimate) {
 				costEstimate = estimate;
 			} else {
-				// If estimation fails, still allow running but without cost data
 				costEstimate = null;
 			}
 		} catch {
@@ -355,9 +373,10 @@
 		costEstimate = null;
 		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
 		const taskIds = getSelectedTaskIds();
-		await runBenchmark(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
-		if (benchmarkState.runId) {
-			syncRunUrl(benchmarkState.runId);
+		const runId = await storeStartBenchmark(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
+		if (runId) {
+			syncRunUrl(runId);
+			startActiveRunsPolling();
 		}
 	}
 
@@ -383,21 +402,6 @@
 		const filename = (e.target as HTMLSelectElement).value;
 		if (!filename || !benchmarkState.runId) return;
 		await loadVlmJudgeResultFile(benchmarkState.runId, filename);
-	}
-
-	async function handleDeleteRun(runId: string) {
-		if (!confirm(`Delete run "${runId}"? This cannot be undone.`)) return;
-
-		const wasCurrentRun = benchmarkState.runId === runId;
-		deletingRunId = runId;
-		try {
-			await deleteRun(runId);
-			if (wasCurrentRun) {
-				syncRunUrl(null);
-			}
-		} finally {
-			deletingRunId = null;
-		}
 	}
 
 	function openManualEvalModal(result: TaskResult) {
@@ -458,6 +462,9 @@
 	function handleReset() {
 		resetBenchmark();
 		syncRunUrl(null);
+		if (activeRunsState.runs.length === 0) {
+			stopActiveRunsPolling();
+		}
 	}
 
 	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
@@ -479,6 +486,11 @@
 			>
 				<History class="h-4 w-4" />
 				History
+				{#if activeRunsState.runs.length > 0}
+					<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-amber)]">
+						{activeRunsState.runs.length} running
+					</span>
+				{/if}
 				{#if runsState.runs.length > 0}
 					<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
 						{runsState.runs.length}
@@ -503,7 +515,11 @@
 
 			{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
 				<button
-					onclick={handleReset}
+					onclick={async () => {
+						if (benchmarkState.runId) {
+							await stopActiveRun(benchmarkState.runId);
+						}
+					}}
 					class="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400 hover:bg-red-500/20"
 				>
 					<Square class="h-4 w-4" />
@@ -534,7 +550,7 @@
 				</button>
 				{/if}
 				<button
-					onclick={startBenchmark}
+					onclick={openCostEstimation}
 					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2 text-sm font-medium text-white transition-all hover:scale-105"
 				>
 					<Play class="h-4 w-4" />
@@ -560,17 +576,120 @@
 				</button>
 			</div>
 
+			<!-- Active (Running) Runs -->
+			{#if activeRunsState.runs.length > 0}
+				<div class="mb-4">
+					<h4 class="text-sm font-medium text-[var(--color-aurora-amber)] mb-2 flex items-center gap-2">
+						<Loader2 class="h-3.5 w-3.5 animate-spin" />
+						Running ({activeRunsState.runs.length})
+					</h4>
+					<div class="space-y-2">
+						{#each activeRunsState.runs as run}
+							{@const isCurrentRun = benchmarkState.runId === run.run_id}
+							{@const pct = Math.round(run.progress * 100)}
+							<div
+								class="rounded-lg p-4 transition-all
+									{isCurrentRun ? 'bg-[var(--color-aurora-amber)]/10 border border-[var(--color-aurora-amber)]/30' : 'bg-white/5 hover:bg-white/10'}"
+							>
+								<div class="flex items-center justify-between mb-2">
+									<div class="flex items-center gap-3 min-w-0 flex-1">
+										<div class="flex h-10 w-10 items-center justify-center rounded-lg flex-shrink-0 bg-[var(--color-aurora-amber)]/20">
+											<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex items-center gap-2">
+												<p class="font-medium text-white truncate">{run.model_name}</p>
+												<span class="text-xs bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)] px-2 py-0.5 rounded-full capitalize">
+													{run.status}
+												</span>
+											</div>
+											<div class="flex items-center gap-3 text-xs text-white/40 mt-0.5">
+												<span>{run.completed_count}/{run.total_tasks} tasks</span>
+												{#if run.current_task}
+													<span>•</span>
+													<span>{run.current_task.chart_id}/{run.current_task.task_id}</span>
+												{/if}
+											</div>
+											<div class="mt-1 flex flex-wrap gap-1 text-[10px]">
+												{#if Array.isArray(run.config?.input_types)}
+													{#each run.config.input_types as inputType}
+														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">
+															in:{inputType}
+														</span>
+													{/each}
+												{/if}
+												{#if run.config?.output_type}
+													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">
+														out:{run.config.output_type}
+													</span>
+												{/if}
+												{#if run.config?.prompt_level}
+													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">
+														prompt:{run.config.prompt_level}
+													</span>
+												{/if}
+												{#if Array.isArray(run.config?.chart_description_levels)}
+													{#each run.config.chart_description_levels as level}
+														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25">
+															desc:{level}
+														</span>
+													{/each}
+												{/if}
+											</div>
+										</div>
+									</div>
+									<div class="flex items-center gap-2 flex-shrink-0">
+										<button
+											onclick={async () => {
+												benchmarkState.runId = run.run_id;
+												benchmarkState.status = 'running';
+												await loadActiveRunDetail(run.run_id);
+												syncRunUrl(run.run_id);
+												showHistory = false;
+												startActiveRunsPolling();
+											}}
+											class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+										>
+											<Eye class="h-3 w-3" />
+											View
+										</button>
+										<button
+											onclick={() => stopActiveRun(run.run_id)}
+											class="inline-flex items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/20"
+										>
+											<Square class="h-3 w-3" />
+											Stop
+										</button>
+									</div>
+								</div>
+								<div class="relative h-1.5 overflow-hidden rounded-full bg-white/10">
+									<div
+										class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
+										style="width: {pct}%"
+									></div>
+								</div>
+								<div class="text-right text-xs text-white/30 mt-1">{pct}%</div>
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/if}
+
+			<!-- Completed Runs -->
 			{#if runsState.loading}
 				<div class="flex items-center justify-center py-8">
 					<Loader2 class="h-6 w-6 animate-spin text-white/40" />
 				</div>
-			{:else if runsState.runs.length === 0}
+			{:else if runsState.runs.length === 0 && activeRunsState.runs.length === 0}
 				<div class="text-center py-8 text-white/40">
 					<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
 					<p>No benchmark runs yet</p>
 					<p class="text-sm mt-1">Run a benchmark to see it here</p>
 				</div>
-			{:else}
+			{:else if runsState.runs.length > 0}
+				{#if activeRunsState.runs.length > 0}
+					<h4 class="text-sm font-medium text-white/40 mb-2">Completed</h4>
+				{/if}
 				<div class="space-y-2 max-h-96 overflow-y-auto">
 					{#each runsState.runs as run}
 						{@const isCurrentRun = benchmarkState.runId === run.run_id}
@@ -621,17 +740,6 @@
 										<Download class="h-3 w-3" />
 									{/if}
 									Load
-								</button>
-								<button
-									onclick={() => handleDeleteRun(run.run_id)}
-									disabled={deletingRunId === run.run_id}
-									class="inline-flex items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/20 disabled:opacity-50"
-								>
-									{#if deletingRunId === run.run_id}
-										<Loader2 class="h-3 w-3 animate-spin" />
-									{:else}
-										<Trash2 class="h-3 w-3" />
-									{/if}
 								</button>
 							</div>
 						</div>

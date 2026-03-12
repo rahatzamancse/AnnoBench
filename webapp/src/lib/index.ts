@@ -6,13 +6,17 @@ export {
 	chartsState,
 	benchmarkState,
 	llmConfigState,
+	activeRunsState,
 	loadCharts,
-	runBenchmark,
+	startBenchmark,
 	resetBenchmark,
+	loadActiveRuns,
+	stopActiveRun,
 	type ChartInfo,
 	type TaskInfo,
 	type LLMConfig,
 	type TaskResult,
 	type BenchmarkSummary,
-	type AnnotationImages
+	type AnnotationImages,
+	type ActiveRunInfo
 } from './stores.svelte';

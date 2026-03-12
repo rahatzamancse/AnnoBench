@@ -11,6 +11,7 @@ Requirements:
 import asyncio
 import os
 import tempfile
+import threading
 from typing import List, Optional
 
 import requests
@@ -20,17 +21,19 @@ from .base_renderer import BaseRenderer, RendererResult
 
 D3_V7_URL = "https://d3js.org/d3.v7.min.js"
 _d3_library_cache: Optional[str] = None
+_d3_library_lock = threading.Lock()
 
 
 def _fetch_d3_library() -> str:
     """Fetch D3 v7 library (cached per process). Inlining avoids file:// CDN load failures."""
     global _d3_library_cache
-    if _d3_library_cache is not None:
+    with _d3_library_lock:
+        if _d3_library_cache is not None:
+            return _d3_library_cache
+        resp = requests.get(D3_V7_URL, timeout=30)
+        resp.raise_for_status()
+        _d3_library_cache = resp.text
         return _d3_library_cache
-    resp = requests.get(D3_V7_URL, timeout=30)
-    resp.raise_for_status()
-    _d3_library_cache = resp.text
-    return _d3_library_cache
 
 
 @RendererFactory.register("d3")

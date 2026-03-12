@@ -1,16 +1,28 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock } from 'lucide-svelte';
-	import { chartsState, datasetsState, runsState, loadRunsList } from '$lib/stores.svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock, Loader2, Square } from 'lucide-svelte';
+	import { chartsState, datasetsState, runsState, activeRunsState, loadRunsList, loadActiveRuns, stopActiveRun } from '$lib/stores.svelte';
 	import { datasetApiBase } from '$lib/utils';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
 	let totalTasks = $state(0);
 	let annotationTasks = $state(0);
 	let qaTasks = $state(0);
+	let pollingInterval: ReturnType<typeof setInterval> | null = null;
 
 	onMount(() => {
 		loadRunsList();
+		loadActiveRuns();
+		pollingInterval = setInterval(() => {
+			loadActiveRuns();
+		}, 5000);
+	});
+
+	onDestroy(() => {
+		if (pollingInterval) {
+			clearInterval(pollingInterval);
+			pollingInterval = null;
+		}
 	});
 
 	// Load/reload task counts when dataset changes
@@ -145,6 +157,99 @@
 			</div>
 		{/each}
 	</div>
+
+	<!-- Currently Running Benchmarks -->
+	{#if activeRunsState.runs.length > 0}
+		<div class="glass rounded-xl p-6">
+			<div class="flex items-center justify-between mb-4">
+				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+					<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
+					Currently Running
+				</h2>
+			</div>
+			<div class="space-y-3">
+				{#each activeRunsState.runs as run}
+					{@const pct = Math.round(run.progress * 100)}
+					<div class="rounded-lg bg-white/5 p-4 transition-colors hover:bg-white/10">
+						<div class="flex items-center justify-between mb-3">
+							<div class="flex items-center gap-4">
+								<div class="h-12 w-12 rounded-lg flex items-center justify-center bg-[var(--color-aurora-amber)]/20">
+									<Loader2 class="h-6 w-6 animate-spin text-[var(--color-aurora-amber)]" />
+								</div>
+								<div>
+									<div class="flex items-center gap-2">
+										<p class="font-medium text-white">{run.model_name}</p>
+										<span class="text-xs bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)] px-2 py-0.5 rounded-full capitalize">
+											{run.status}
+										</span>
+									</div>
+									<div class="flex items-center gap-3 text-sm text-white/40">
+										<span>{run.completed_count}/{run.total_tasks} tasks</span>
+										{#if run.current_task}
+											<span>•</span>
+											<span>{run.current_task.chart_id}/{run.current_task.task_id}</span>
+										{/if}
+									</div>
+								</div>
+							</div>
+							<div class="flex items-center gap-3">
+								<a
+									href="/benchmark?run={encodeURIComponent(run.run_id)}"
+									class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+								>
+									View
+									<ArrowRight class="h-3 w-3" />
+								</a>
+								<button
+									onclick={() => stopActiveRun(run.run_id)}
+									class="inline-flex items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/20"
+								>
+									<Square class="h-3 w-3" />
+									Stop
+								</button>
+							</div>
+						</div>
+						<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+							<div
+								class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
+								style="width: {pct}%"
+							></div>
+							<div class="absolute inset-0 animate-pulse bg-white/5"></div>
+						</div>
+						<div class="mt-1 flex items-center justify-between gap-2">
+							<div class="flex flex-wrap gap-1 text-[10px]">
+								{#if Array.isArray(run.config?.input_types)}
+									{#each run.config.input_types as inputType}
+										<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">
+											in:{inputType}
+										</span>
+									{/each}
+								{/if}
+								{#if run.config?.output_type}
+									<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">
+										out:{run.config.output_type}
+									</span>
+								{/if}
+								{#if run.config?.prompt_level}
+									<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">
+										prompt:{run.config.prompt_level}
+									</span>
+								{/if}
+								{#if Array.isArray(run.config?.chart_description_levels)}
+									{#each run.config.chart_description_levels as level}
+										<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25">
+											desc:{level}
+										</span>
+									{/each}
+								{/if}
+							</div>
+							<div class="text-right text-xs text-white/30">{pct}%</div>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{/if}
 
 	<!-- Recent Benchmark Runs -->
 	{#if runsState.runs.length > 0}

@@ -16,35 +16,6 @@ A comprehensive benchmark dataset for evaluating Large Language Models (LLMs) an
 - **Model Support**: Text-only, vision models, multimodal, thinking models
 - **Extensible Architecture**: Easy to add new charts, tasks, evaluators, and model adapters
 
-## Quick Start
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd AnnoBench
-
-uv sync
-```
-
-### Running a Benchmark
-
-```bash
-# Run with Ollama (vision model)
-python annobench.py --model llama3.2-vision --runner-type ollama
-
-# Run with OpenAI GPT-4 Vision
-export OPENAI_API_KEY=your-api-key
-python annobench.py --config config.yaml  # Configure with type: openai
-
-# Run with specific chart types
-python annobench.py --model llama3.2-vision --chart-types bar_chart scatter_plot
-
-# Save results to custom location
-python annobench.py --model llama3.2-vision --output results/my_results.json
-```
-
 ## Architecture
 
 ### Directory Structure
@@ -148,45 +119,4 @@ class MyRunner(BaseRunner):
         return True
 
 RunnerFactory.register_runner("my_service", MyRunner)
-```
-
-## Results Format
-
-Results are saved as JSON with the following structure:
-
-```json
-{
-  "model_info": {
-    "model_name": "llama3.2-vision",
-    "model_type": "vision",
-    "supports_vision": true
-  },
-  "timestamp": "2024-01-01T12:00:00",
-  "charts_tested": 10,
-  "chart_results": [
-    {
-      "chart_id": "barchart-1",
-      "chart_type": "bar_chart",
-      "task_results": [
-        {
-          "task_id": "t01_charttype_id",
-          "model_output": "bar chart",
-          "evaluation": {
-            "correct": true,
-            "score": 10,
-            "max_score": 10
-          }
-        }
-      ]
-    }
-  ],
-  "summary": {
-    "total_tasks": 40,
-    "total_correct": 35,
-    "accuracy": 0.875,
-    "total_score": 850,
-    "max_possible_score": 1000,
-    "score_percentage": 85.0
-  }
-}
 ```

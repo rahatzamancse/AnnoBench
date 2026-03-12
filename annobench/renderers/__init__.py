@@ -32,6 +32,7 @@ Example:
             ...
 """
 
+import threading
 from typing import Dict, List, Optional, Type
 from .base_renderer import BaseRenderer, RendererResult, RendererError
 
@@ -41,6 +42,7 @@ class RendererFactory:
 
     _renderers: Dict[str, Type[BaseRenderer]] = {}
     _instances: Dict[str, BaseRenderer] = {}
+    _lock = threading.Lock()
 
     @classmethod
     def register(cls, format_name: str):
@@ -60,11 +62,12 @@ class RendererFactory:
     @classmethod
     def get_renderer(cls, format_name: str) -> BaseRenderer:
         """Get or create a renderer instance for the given format."""
-        if format_name not in cls._instances:
-            if format_name not in cls._renderers:
-                raise RendererError(f"Unknown renderer format: {format_name}")
-            cls._instances[format_name] = cls._renderers[format_name]()
-        return cls._instances[format_name]
+        with cls._lock:
+            if format_name not in cls._instances:
+                if format_name not in cls._renderers:
+                    raise RendererError(f"Unknown renderer format: {format_name}")
+                cls._instances[format_name] = cls._renderers[format_name]()
+            return cls._instances[format_name]
 
     @classmethod
     def list_available(cls) -> List[Dict[str, any]]:
