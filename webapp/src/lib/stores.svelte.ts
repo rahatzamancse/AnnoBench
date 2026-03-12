@@ -366,6 +366,37 @@ export const llmConfigState = $state<LLMConfig>({
 	timeout: 600
 });
 
+export const modelAvailabilityState = $state<{
+	available: boolean | null;
+	error: string | null;
+	loading: boolean;
+}>({
+	available: null,
+	error: null,
+	loading: false
+});
+
+export async function checkModelAvailability() {
+	modelAvailabilityState.loading = true;
+	modelAvailabilityState.error = null;
+	modelAvailabilityState.available = null;
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/check-model`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(llmConfigState)
+		});
+		const data = await response.json();
+		modelAvailabilityState.available = data.available === true;
+		modelAvailabilityState.error = data.error ?? null;
+	} catch (e) {
+		modelAvailabilityState.available = false;
+		modelAvailabilityState.error = e instanceof Error ? e.message : 'Check failed';
+	} finally {
+		modelAvailabilityState.loading = false;
+	}
+}
+
 const chartFormatsCache = new Map<string, Promise<Record<string, unknown> | null>>();
 
 async function loadChartFormats(datasetId: string, chartId: string): Promise<Record<string, unknown> | null> {

@@ -9,11 +9,12 @@
 		Play,
 		Settings,
 		Sparkles,
-		ChevronRight
+		ChevronRight,
+		AlertTriangle
 	} from 'lucide-svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
 	import { goto } from '$app/navigation';
-	import { datasetsState, loadDatasets, selectDataset } from '$lib/stores.svelte';
+	import { datasetsState, loadDatasets, selectDataset, modelAvailabilityState, checkModelAvailability } from '$lib/stores.svelte';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
@@ -36,6 +37,7 @@
 
 	onMount(() => {
 		loadDatasets();
+		checkModelAvailability();
 	});
 </script>
 
@@ -90,6 +92,29 @@
 				</a>
 			{/each}
 		</nav>
+
+		<!-- Model availability warning -->
+		{#if modelAvailabilityState.loading}
+			<div class="border-t border-white/5 px-4 py-3">
+				<div class="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs text-white/50">
+					<span class="inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--color-aurora-cyan)]"></span>
+					Checking model…
+				</div>
+			</div>
+		{:else if modelAvailabilityState.available === false}
+			<div class="border-t border-white/5 px-4 py-3">
+				<div class="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+					<AlertTriangle class="h-4 w-4 shrink-0 text-amber-400" />
+					<div>
+						<p class="font-medium">Model not available</p>
+						{#if modelAvailabilityState.error}
+							<p class="mt-0.5 text-amber-200/80">{modelAvailabilityState.error}</p>
+						{/if}
+						<a href="/settings" class="mt-1 inline-block text-[var(--color-aurora-cyan)] hover:underline">Check Settings</a>
+					</div>
+				</div>
+			</div>
+		{/if}
 
 		<!-- Footer -->
 		<div class="border-t border-white/5 p-4">

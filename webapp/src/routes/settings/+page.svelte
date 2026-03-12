@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Eye, EyeOff, Save, RefreshCw, Server, Key, Thermometer, Hash, Zap, Clock, Image } from 'lucide-svelte';
-	import { llmConfigState } from '$lib/stores.svelte';
+	import { llmConfigState, checkModelAvailability } from '$lib/stores.svelte';
 
 	let showApiKey = $state(false);
 	let saved = $state(false);
@@ -117,6 +117,7 @@
 		// Settings are already reactive, just show feedback
 		saved = true;
 		setTimeout(() => (saved = false), 2000);
+		checkModelAvailability();
 	}
 
 	function resetToDefaults() {

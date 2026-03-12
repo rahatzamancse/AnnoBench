@@ -19,7 +19,8 @@ from PIL import Image
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
-from annobench.run_manager import RunManager
+from annobench.run_manager import RunManager, _resolve_api_key
+from annobench.runners import LLMRunner
 
 # Import AnnoBench components
 from annobench.evaluators import (
@@ -485,6 +486,40 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
 # =============================================================================
 # Benchmark Run (Background Thread)
 # =============================================================================
+
+class ModelCheckResponse(BaseModel):
+    available: bool
+    error: Optional[str] = None
+
+
+@router.post("/benchmark/check-model", response_model=ModelCheckResponse)
+async def check_model_availability(llm_config: LLMConfig):
+    """Check if the configured model is available with the given API key or env."""
+    cfg = llm_config.model_dump()
+    api_key = _resolve_api_key(cfg)
+    runner_config = {
+        "type": cfg["provider"],
+        "model_name": cfg["model_name"],
+        "supports_vision": cfg.get("supports_vision", False),
+        "supports_image_generation": cfg.get("supports_image_generation", False),
+        "image_generation_model": cfg.get("image_generation_model", "gpt-image-1.5"),
+        "image_generation_quality": cfg.get("image_generation_quality", "high"),
+        "temperature": cfg.get("temperature", 0.1),
+        "max_tokens": cfg.get("max_tokens", 16384),
+        "timeout": cfg.get("timeout", 600),
+    }
+    if api_key:
+        runner_config["api_key"] = api_key
+    if cfg.get("base_url"):
+        runner_config["base_url"] = cfg["base_url"]
+    try:
+        runner = LLMRunner.from_config(runner_config)
+        if runner.is_available():
+            return ModelCheckResponse(available=True)
+        return ModelCheckResponse(available=False, error="Model or service is not reachable")
+    except Exception as e:
+        return ModelCheckResponse(available=False, error=str(e))
+
 
 @router.post("/benchmark/start")
 async def start_benchmark(request: BenchmarkRequest):
