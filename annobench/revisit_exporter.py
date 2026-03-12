@@ -101,7 +101,9 @@ def _build_revisit_config(
     study_name: str,
     task_components: list[dict],
     metadata: RevisitStudyMetadata,
+    sequence_components_only: list[dict] | None = None,
 ) -> dict:
+    """Build Revisit config. If sequence_components_only is set, only those tasks appear in the sequence (same structure: intro, task-description, trials, conclusion)."""
     title = metadata.title or "LLM Chart Benchmark Evaluation"
     authors = metadata.authors or ["LLMChartBench"]
     description = metadata.description or "Human evaluation of LLM chart benchmark results"
@@ -195,11 +197,13 @@ def _build_revisit_config(
             "parameters": tc["parameters"],
         }
 
+    trials_for_sequence = sequence_components_only if sequence_components_only is not None else task_components
+
     # Group component keys by task_key (chart_id/task_id) so the same task
     # from different runs appears sequentially (within a group).  Groups are randomized and
     # the runs within each group are randomized.
     task_groups: OrderedDict[str, list[str]] = OrderedDict()
-    for tc in task_components:
+    for tc in trials_for_sequence:
         task_groups.setdefault(tc["task_key"], []).append(tc["key"])
 
     randomized_blocks: list = []
@@ -252,6 +256,7 @@ def _build_revisit_config(
 def export_revisit_study(
     runs: list[tuple[BenchmarkRun, Path, list[str] | None]],
     metadata: RevisitStudyMetadata,
+    chunk_size: int | None = None,
 ) -> bytes:
     """Build a Revisit user-study ZIP from one or more benchmark runs.
 
@@ -261,6 +266,9 @@ def export_revisit_study(
               that restrict which tasks are included, or ``None`` to include
               every task in the run.
         metadata: User-provided study metadata (name, title, authors …).
+        chunk_size: If set, split trials into studies of this many charts each;
+                    write config-1.json, config-2.json, … with the same assets.
+                    Sequence in each config is intro, task-description, n trials, conclusion.
 
     Returns:
         The ZIP file contents as bytes.
@@ -373,8 +381,21 @@ def export_revisit_study(
                 missing_images=missing_images or None,
             )
 
-        config = _build_revisit_config(study_name, task_components, metadata)
-        zf.writestr(f"{study_name}/config.json", json.dumps(config, indent=2))
+        if chunk_size is not None and chunk_size > 0:
+            num_chunks = (len(task_components) + chunk_size - 1) // chunk_size
+            for i in range(num_chunks):
+                start = i * chunk_size
+                chunk = task_components[start : start + chunk_size]
+                config = _build_revisit_config(
+                    study_name, task_components, metadata, sequence_components_only=chunk
+                )
+                zf.writestr(
+                    f"{study_name}/config-{i + 1}.json",
+                    json.dumps(config, indent=2),
+                )
+        else:
+            config = _build_revisit_config(study_name, task_components, metadata)
+            zf.writestr(f"{study_name}/config.json", json.dumps(config, indent=2))
 
     buf.seek(0)
     return buf.getvalue()

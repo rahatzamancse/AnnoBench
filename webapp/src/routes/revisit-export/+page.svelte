@@ -40,12 +40,31 @@
 	});
 
 	let timePerTrial = $state(10);
+	let chunkStudies = $state(false);
+	let chartsPerStudy = $state(20);
 
 	const selectedRunIds = $derived(Object.keys(selectedRuns));
 	const totalSelectedTasks = $derived(
 		Object.values(selectedRuns).reduce((sum, r) => sum + r.selectedKeys.size, 0)
 	);
 	const estimatedTotalSeconds = $derived(120 + totalSelectedTasks * timePerTrial);
+	const numChunkedStudies = $derived(
+		chunkStudies && chartsPerStudy > 0
+			? Math.ceil(totalSelectedTasks / chartsPerStudy)
+			: 0
+	);
+	const chartsPerChunkedStudy = $derived.by(() => {
+		if (!chunkStudies || chartsPerStudy <= 0 || totalSelectedTasks === 0) return [];
+		const n = numChunkedStudies;
+		const list: number[] = [];
+		let remaining = totalSelectedTasks;
+		for (let i = 0; i < n; i++) {
+			list.push(Math.min(chartsPerStudy, remaining));
+			remaining -= chartsPerStudy;
+		}
+		return list;
+	});
+
 	const canExport = $derived(
 		selectedRunIds.length > 0 &&
 			totalSelectedTasks > 0 &&
@@ -55,7 +74,8 @@
 			form.organizations.trim() !== '' &&
 			form.description.trim() !== '' &&
 			form.contactEmail.trim() !== '' &&
-			!downloading
+			!downloading &&
+			(!chunkStudies || chartsPerStudy > 0)
 	);
 
 	onMount(() => {
@@ -199,6 +219,10 @@
 					.map((o) => o.trim())
 					.filter(Boolean);
 			if (form.contactEmail.trim()) body.contact_email = form.contactEmail.trim();
+			if (chunkStudies) {
+				body.chunk_studies = true;
+				body.charts_per_study = chartsPerStudy;
+			}
 
 			const response = await fetch(`${API_BASE}/benchmark/revisit-study`, {
 				method: 'POST',
@@ -463,6 +487,43 @@
 						<p class="mt-0.5 text-[10px] text-white/30">
 							2 min (intro/instructions) + {totalSelectedTasks} &times; {timePerTrial}s
 						</p>
+					</div>
+
+					<div class="mt-3 border-t border-[var(--color-aurora-purple)]/15 pt-3">
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								bind:checked={chunkStudies}
+								class="accent-[var(--color-aurora-purple)]"
+							/>
+							<span class="text-xs text-white/70">Chunk studies</span>
+						</label>
+						{#if chunkStudies}
+							<div class="mt-2 flex items-center gap-2">
+								<label for="charts-per-study" class="text-xs text-white/50"
+									>Charts per study</label
+								>
+								<input
+									id="charts-per-study"
+									type="number"
+									min="1"
+									max="1000"
+									bind:value={chartsPerStudy}
+									class="w-16 rounded border border-white/10 bg-white/5 px-2 py-1 text-center text-xs text-white focus:border-[var(--color-aurora-purple)]/50 focus:outline-none"
+								/>
+							</div>
+							{#if numChunkedStudies > 0}
+								<p class="mt-2 text-xs text-white/60">
+									{numChunkedStudies} study config{numChunkedStudies !== 1 ? 's' : ''}:
+									config-1.json … config-{numChunkedStudies}.json
+								</p>
+								<ul class="mt-1 max-h-24 space-y-0.5 overflow-y-auto text-[10px] text-white/50">
+									{#each chartsPerChunkedStudy as count, i}
+										<li>Study {i + 1}: {count} chart{count !== 1 ? 's' : ''}</li>
+									{/each}
+								</ul>
+							{/if}
+						{/if}
 					</div>
 				</div>
 			{/if}

@@ -160,6 +160,8 @@ class RevisitStudyRequest(BaseModel):
     description: Optional[str] = None
     organizations: Optional[List[str]] = None
     contact_email: Optional[str] = None
+    chunk_studies: bool = False
+    charts_per_study: Optional[int] = None
 
 
 class VLMJudgeRequest(BaseModel):
@@ -766,8 +768,14 @@ async def post_revisit_study(request: RevisitStudyRequest):
         contact_email=request.contact_email,
     )
 
+    chunk_size = (
+        request.charts_per_study
+        if request.chunk_studies and request.charts_per_study is not None and request.charts_per_study > 0
+        else None
+    )
+
     try:
-        zip_bytes = export_revisit_study(runs_data, metadata)
+        zip_bytes = export_revisit_study(runs_data, metadata, chunk_size=chunk_size)
     except RevisitExportError as e:
         detail: Any = {"message": str(e)}
         if e.missing_images:
