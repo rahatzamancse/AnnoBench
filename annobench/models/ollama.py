@@ -32,7 +32,7 @@ class OllamaModel(LLMModel):
             kw in self._name.lower() for kw in VISION_KEYWORDS
         )
 
-        self._timeout: int = config.get("timeout", 600)
+        self._timeout: int = config.get("timeout", 1800)
 
     # -- properties ----------------------------------------------------------
 

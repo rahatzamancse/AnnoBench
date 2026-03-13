@@ -131,7 +131,7 @@
 		llmConfigState.image_generation_quality = 'high';
 		llmConfigState.temperature = 0.1;
 		llmConfigState.max_tokens = 16384;
-		llmConfigState.timeout = 600;
+		llmConfigState.timeout = 1800;
 	}
 </script>
 
@@ -431,7 +431,7 @@
 					/>
 				</div>
 				<p class="mt-2 text-xs text-[var(--text-muted)]">
-					Increase this for slow models (local LLMs). Default: 600s (10 min)
+					Increase this for slow models (local LLMs). Default: 1800s (30 min)
 				</p>
 			</div>
 		</div>

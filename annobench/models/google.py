@@ -58,7 +58,7 @@ class GoogleModel(LLMModel):
         self._image_generation_model: str = config.get(
             "image_generation_model", "gemini-2.5-flash-image"
         )
-        self._timeout: int = config.get("timeout", 300)
+        self._timeout: int = config.get("timeout", 1800)
 
     # -- properties ----------------------------------------------------------
 

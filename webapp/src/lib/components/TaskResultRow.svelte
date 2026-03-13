@@ -26,12 +26,13 @@
 		onOpenManualEval?: (result: TaskResult) => void;
 		onOpenFullPrompt?: (result: TaskResult) => void;
 		onRerunTask?: (result: TaskResult) => void;
-		rerunLoading?: boolean;
+		/** True when this task is rerunning (local or from server). Disables Rerun and shows "Rerunning…". */
+		isRerunning?: boolean;
 		showChartId?: boolean;
 		vlmJudgeResult?: VLMJudgeTaskResult;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, onRerunTask, rerunLoading = false, showChartId = true, vlmJudgeResult }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, onRerunTask, isRerunning = false, showChartId = true, vlmJudgeResult }: Props = $props();
 
 	let expanded = $state(false);
 	let expandedInputCodes = $state<number[]>([]);
@@ -217,6 +218,14 @@ function hasOutputVisual(r: TaskResult): boolean {
 					Render failed
 				</span>
 			{/if}
+			{#if isRerunning}
+				<span
+					class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
+				>
+					<Loader2 class="h-3 w-3 animate-spin" />
+					Rerunning…
+				</span>
+			{/if}
 			{#if result.score_source !== 'none' && result.effective_score !== undefined}
 				<span class="text-sm text-[var(--text-primary)]/60">
 					{result.effective_score.toFixed(1)}/{result.effective_max_score}
@@ -295,10 +304,10 @@ function hasOutputVisual(r: TaskResult): boolean {
 					<button
 						type="button"
 						onclick={() => onRerunTask(result)}
-						disabled={rerunLoading}
+						disabled={isRerunning}
 						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)]/60 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
 					>
-						{#if rerunLoading}
+						{#if isRerunning}
 							<Loader2 class="h-3.5 w-3.5 animate-spin" />
 							<span>Rerunning…</span>
 						{:else}

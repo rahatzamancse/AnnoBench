@@ -291,6 +291,12 @@ export interface ActiveRunDetail extends ActiveRunInfo {
 	summary: BenchmarkSummary | null;
 }
 
+// Task key for rerunning (from server)
+export interface TaskRerunningKey {
+	chart_id: string;
+	task_id: string;
+}
+
 // Full benchmark run data
 export interface BenchmarkRun {
 	run_id: string;
@@ -300,6 +306,7 @@ export interface BenchmarkRun {
 	benchmark_config: Record<string, unknown>;
 	summary: BenchmarkSummary;
 	results: TaskResult[];
+	tasks_rerunning?: TaskRerunningKey[];
 }
 
 // Global state using Svelte 5 runes
@@ -340,6 +347,8 @@ export const benchmarkState = $state<{
 	runId: string | null;
 	timestamp: string | null;
 	durationSeconds: number | null;
+	/** Task keys currently rerunning (from server). Used to show "Rerunning" and disable Rerun in any browser. */
+	tasksRerunning: TaskRerunningKey[];
 }>({
 	status: 'idle',
 	progress: 0,
@@ -350,7 +359,8 @@ export const benchmarkState = $state<{
 	modelInfo: null,
 	runId: null,
 	timestamp: null,
-	durationSeconds: null
+	durationSeconds: null,
+	tasksRerunning: []
 });
 
 export const runsState = $state<{
@@ -382,7 +392,7 @@ export const llmConfigState = $state<LLMConfig>({
 	image_generation_quality: 'high',
 	temperature: 0.1,
 	max_tokens: 16384,
-	timeout: 600
+	timeout: 1800
 });
 
 export const modelAvailabilityState = $state<{
@@ -624,6 +634,7 @@ export function resetBenchmark() {
 	benchmarkState.runId = null;
 	benchmarkState.timestamp = null;
 	benchmarkState.durationSeconds = null;
+	benchmarkState.tasksRerunning = [];
 }
 
 // Active runs management
@@ -763,6 +774,7 @@ export async function loadRun(runId: string) {
 		benchmarkState.durationSeconds = data.duration_seconds;
 		benchmarkState.progress = 1;
 		benchmarkState.error = null;
+		benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
 
 		recomputeSummary();
 
@@ -793,6 +805,7 @@ export async function loadLatestRun() {
 			benchmarkState.durationSeconds = data.duration_seconds;
 			benchmarkState.status = 'complete';
 			benchmarkState.progress = 1;
+			benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
 			return data;
 		}
 		
@@ -864,7 +877,7 @@ export async function rerunTask(
 	chartId: string,
 	taskId: string,
 	apiKey?: string
-): Promise<{ success: boolean; error?: string; needsApiKey?: boolean }> {
+): Promise<{ success: boolean; error?: string; needsApiKey?: boolean; accepted?: boolean; alreadyRerunning?: boolean }> {
 	try {
 		const response = await fetch(
 			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun`,
@@ -884,6 +897,10 @@ export async function rerunTask(
 			};
 		}
 
+		if (response.status === 409) {
+			return { success: true, alreadyRerunning: true };
+		}
+
 		if (!response.ok) {
 			const data = await response.json().catch(() => ({ detail: 'Rerun failed' }));
 			return {
@@ -893,16 +910,18 @@ export async function rerunTask(
 		}
 
 		const data = await response.json();
-		if (benchmarkState.runId === runId) {
+		// 202 = accepted, rerun runs in background; no run body. 200 = sync completion with full run (legacy).
+		if (response.status === 200 && data.results && benchmarkState.runId === runId) {
 			const datasetId =
 				typeof data.benchmark_config?.dataset_id === 'string'
 					? (data.benchmark_config.dataset_id as string)
 					: (datasetsState.selectedDatasetId ?? undefined);
 			benchmarkState.results = await hydrateResultsWithInputCode(data.results ?? [], datasetId);
 			benchmarkState.summary = data.summary ?? benchmarkState.summary;
+			benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
 			recomputeSummary();
 		}
-		return { success: true };
+		return { success: true, accepted: response.status === 202 };
 	} catch (e) {
 		console.error('Failed to rerun task:', e);
 		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };

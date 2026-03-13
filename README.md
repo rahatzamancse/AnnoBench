@@ -16,6 +16,11 @@ A comprehensive benchmark dataset for evaluating Large Language Models (LLMs) an
 - **Model Support**: Text-only, vision models, multimodal, thinking models
 - **Extensible Architecture**: Easy to add new charts, tasks, evaluators, and model adapters
 
+
+```bash
+docker run -d -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" --name annobench -p 6570:3000 -v <results_dir>:/app/results annobench
+```
+
 ## Architecture
 
 ### Directory Structure

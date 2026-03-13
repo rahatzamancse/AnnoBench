@@ -47,7 +47,7 @@ class ClaudeModel(LLMModel):
         self._supports_vision: bool = config.get("supports_vision", False) or any(
             vm in self._name.lower() for vm in VISION_MODELS
         )
-        self._timeout: int = config.get("timeout", 300)
+        self._timeout: int = config.get("timeout", 1800)
 
     # -- properties ----------------------------------------------------------
 

@@ -112,10 +112,10 @@
 	let estimatingCost = $state(false);
 	let showVlmJudgeModal = $state(false);
 	let rerunningTaskKey = $state<string | null>(null);
+	let rerunPollingId = $state<ReturnType<typeof setInterval> | null>(null);
 	let rerunApiKeyModal = $state<TaskResult | null>(null);
 	let rerunApiKeyValue = $state('');
 	let rerunApiKeyError = $state('');
-	let rerunApiKeySubmitting = $state(false);
 
 	const hasAnnotationTasks = $derived(
 		benchmarkState.results.some((r) => r.task_type === 'annotation')
@@ -260,6 +260,7 @@
 
 	onDestroy(() => {
 		stopActiveRunsPolling();
+		stopRerunPolling();
 	});
 
 	async function toggleChart(chartId: string) {
@@ -426,20 +427,56 @@
 		fullPromptModalTask = null;
 	}
 
+	function stopRerunPolling() {
+		if (rerunPollingId != null) {
+			clearInterval(rerunPollingId);
+			rerunPollingId = null;
+		}
+	}
+
+	function startRerunPolling(runId: string, chartId: string, taskId: string) {
+		stopRerunPolling();
+		rerunPollingId = setInterval(async () => {
+			if (benchmarkState.runId !== runId) {
+				stopRerunPolling();
+				rerunningTaskKey = null;
+				return;
+			}
+			await loadRun(runId);
+			const stillRerunning = (benchmarkState.tasksRerunning ?? []).some(
+				(t) => t.chart_id === chartId && t.task_id === taskId
+			);
+			if (!stillRerunning) {
+				stopRerunPolling();
+				rerunningTaskKey = null;
+			}
+		}, 2000);
+	}
+
 	async function handleRerunTask(result: TaskResult) {
 		if (!benchmarkState.runId) return;
+		const runId = benchmarkState.runId;
 		const key = `${result.chart_id}-${result.task_id}`;
 		rerunningTaskKey = key;
 		rerunApiKeyError = '';
+		let startedPolling = false;
 		try {
-			const out = await rerunTask(benchmarkState.runId, result.chart_id, result.task_id);
-			if (out.success) return;
+			const out = await rerunTask(runId, result.chart_id, result.task_id);
+			if (out.success) {
+				if (out.accepted) {
+					startRerunPolling(runId, result.chart_id, result.task_id);
+					startedPolling = true;
+				} else if (out.alreadyRerunning) {
+					await loadRun(runId);
+				}
+				return;
+			}
 			if (out.needsApiKey) {
 				rerunApiKeyModal = result;
 				rerunApiKeyValue = '';
 			}
 		} finally {
-			rerunningTaskKey = null;
+			if (!startedPolling) rerunningTaskKey = null;
 		}
 	}
 
@@ -451,22 +488,23 @@
 
 	async function submitRerunWithApiKey() {
 		if (!benchmarkState.runId || !rerunApiKeyModal) return;
-		rerunApiKeySubmitting = true;
-		rerunApiKeyError = '';
+		const runId = benchmarkState.runId;
+		const chartId = rerunApiKeyModal.chart_id;
+		const taskId = rerunApiKeyModal.task_id;
+		const apiKey = rerunApiKeyValue || undefined;
+		closeRerunApiKeyModal();
+		rerunningTaskKey = `${chartId}-${taskId}`;
+		let startedPolling = false;
 		try {
-			const out = await rerunTask(
-				benchmarkState.runId,
-				rerunApiKeyModal.chart_id,
-				rerunApiKeyModal.task_id,
-				rerunApiKeyValue || undefined
-			);
-			if (out.success) {
-				closeRerunApiKeyModal();
-			} else {
-				rerunApiKeyError = out.error ?? 'Rerun failed';
+			const out = await rerunTask(runId, chartId, taskId, apiKey);
+			if (out.success && out.accepted) {
+				startRerunPolling(runId, chartId, taskId);
+				startedPolling = true;
+			} else if (out.success && out.alreadyRerunning) {
+				await loadRun(runId);
 			}
 		} finally {
-			rerunApiKeySubmitting = false;
+			if (!startedPolling) rerunningTaskKey = null;
 		}
 	}
 
@@ -1291,7 +1329,12 @@
 						onOpenManualEval={openManualEvalModal}
 						onOpenFullPrompt={openFullPromptModal}
 						onRerunTask={handleRerunTask}
-						rerunLoading={rerunningTaskKey === `${result.chart_id}-${result.task_id}`}
+						isRerunning={
+							rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
+							(benchmarkState.tasksRerunning ?? []).some(
+								(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
+							)
+						}
 						vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
 					/>
 				{/each}
@@ -1353,7 +1396,7 @@
 {#if rerunApiKeyModal}
 	{@const modalTask = rerunApiKeyModal}
 	{@const modelName = benchmarkState.modelInfo?.model_name ?? 'unknown'}
-	{@const provider = benchmarkState.modelInfo?.config?.type ?? benchmarkState.modelInfo?.model_type ?? 'unknown'}
+	{@const provider = (benchmarkState.modelInfo?.config as Record<string, unknown> | undefined)?.type ?? benchmarkState.modelInfo?.model_type ?? 'unknown'}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rerun-api-key-title">
 		<div class="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-gray-900 p-6 shadow-xl">
 			<h2 id="rerun-api-key-title" class="text-lg font-semibold text-[var(--text-primary)] mb-2">API key required</h2>
@@ -1387,12 +1430,8 @@
 				<button
 					type="button"
 					onclick={submitRerunWithApiKey}
-					disabled={rerunApiKeySubmitting}
-					class="rounded-lg bg-[var(--color-aurora-cyan)]/20 px-4 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/30 disabled:opacity-50"
+					class="rounded-lg bg-[var(--color-aurora-cyan)]/20 px-4 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/30"
 				>
-					{#if rerunApiKeySubmitting}
-						<Loader2 class="inline h-4 w-4 animate-spin mr-1" />
-					{/if}
 					Rerun
 				</button>
 			</div>

@@ -100,7 +100,7 @@
 			image_generation_quality: 'high',
 			temperature,
 			max_tokens: 2048,
-			timeout: 600
+			timeout: 1800
 		};
 		onConfirm(config);
 	}

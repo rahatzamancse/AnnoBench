@@ -65,7 +65,7 @@ class OpenAIModel(LLMModel):
         self._image_generation_quality: str = config.get(
             "image_generation_quality", "high"
         )
-        self._timeout: int = config.get("timeout", 300)
+        self._timeout: int = config.get("timeout", 1800)
 
     # -- properties ----------------------------------------------------------
 

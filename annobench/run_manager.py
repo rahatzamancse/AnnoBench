@@ -26,6 +26,7 @@ from annobench.result_manager import (
 )
 from annobench.runners import LLMRunner
 from annobench.task_executor import (
+    TaskExecutionResult,
     TaskExecutor,
     TaskExecutorConfig,
     build_chart_description,
@@ -167,6 +168,95 @@ def _resolve_api_key(llm_config: dict[str, Any]) -> str | None:
     return api_key or None
 
 
+def process_task_result_after_run(
+    exec_result: TaskExecutionResult,
+    run_dir: Path,
+    chart_id: str,
+    task_id: str,
+    chart_dir: Path,
+    chart_descriptions: list[dict[str, Any]],
+    inputs_used: list[str],
+    chart_description_text: str | None,
+    old_task_result: TaskResultData | None,
+) -> TaskResultData:
+    """
+    Copy images for a task run into run_dir, attach annotation_images and chart_description
+    to task metadata, preserve manual_evaluation from old_task_result, and return the task result.
+    Shared by full benchmark runs and single-task reruns.
+    """
+    task_result = exec_result.task_result
+    if old_task_result is not None:
+        task_result.manual_evaluation = old_task_result.manual_evaluation
+
+    annotation_images: dict[str, Any] = {}
+    images_task_dir = run_dir / "images" / chart_id / task_id
+
+    if exec_result.rendered_output_image_path:
+        out_src = Path(exec_result.rendered_output_image_path)
+        if out_src.exists():
+            images_task_dir.mkdir(parents=True, exist_ok=True)
+            annotated_rel = f"images/{chart_id}/{task_id}/annotated.png"
+            shutil.copy2(out_src, run_dir / annotated_rel)
+            annotation_images["annotated"] = annotated_rel
+
+    original_saved_path: Path | None = None
+    if "image" in inputs_used:
+        raster_path = chart_dir / "render.png"
+        if raster_path.exists():
+            images_task_dir.mkdir(parents=True, exist_ok=True)
+            original_rel = f"images/{chart_id}/{task_id}/original.png"
+            shutil.copy2(raster_path, run_dir / original_rel)
+            annotation_images["original"] = original_rel
+            original_saved_path = raster_path
+
+    input_images: dict[str, str] = {}
+    if exec_result.rendered_input_image_paths:
+        for input_type_key, img_path in exec_result.rendered_input_image_paths.items():
+            inp_src = Path(img_path)
+            if inp_src.exists():
+                images_task_dir.mkdir(parents=True, exist_ok=True)
+                rel = f"images/{chart_id}/{task_id}/input_{input_type_key}.png"
+                shutil.copy2(inp_src, run_dir / rel)
+                input_images[input_type_key] = rel
+                if original_saved_path is None:
+                    original_saved_path = inp_src
+    if input_images:
+        annotation_images["input_images"] = input_images
+
+    if annotation_images.get("annotated") and original_saved_path is not None:
+        try:
+            diff_proc = DiffProcessor({})
+            out_path_for_diff = run_dir / annotation_images["annotated"]
+            diff_result = diff_proc.pixel_diff(
+                str(original_saved_path),
+                str(out_path_for_diff),
+            )
+            if diff_result.diff_image is not None:
+                import cv2
+                diff_rel = f"images/{chart_id}/{task_id}/diff.png"
+                cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
+                annotation_images["diff"] = diff_rel
+        except Exception as e:
+            print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
+
+    tmp_paths_to_clean = [exec_result.rendered_output_image_path]
+    if exec_result.rendered_input_image_paths:
+        tmp_paths_to_clean.extend(exec_result.rendered_input_image_paths.values())
+    for tmp_path in tmp_paths_to_clean:
+        if tmp_path and tmp_path.startswith(tempfile.gettempdir()):
+            try:
+                Path(tmp_path).unlink(missing_ok=True)
+            except Exception:
+                pass
+
+    if annotation_images:
+        task_result.metadata["annotation_images"] = annotation_images
+    if chart_description_text:
+        task_result.metadata["chart_description"] = chart_description_text
+    _sanitize_metadata(task_result.metadata)
+    return task_result
+
+
 def _run_benchmark_thread(
     active_run: _ActiveRun,
     dm: DatasetManager,
@@ -275,81 +365,24 @@ def _run_benchmark_thread(
                     active_run.progress = completed / total_tasks if total_tasks > 0 else 0
 
                 exec_result = task_executor.run_task(runner, task.raw_config, chart_id)
-                task_result = exec_result.task_result
+                inputs_used = exec_result.task_result.metadata.get("inputs_used", [])
+                task_result = process_task_result_after_run(
+                    exec_result,
+                    run_dir,
+                    chart_id,
+                    task_id,
+                    chart_info.chart_dir,
+                    chart_info.chart_descriptions,
+                    inputs_used,
+                    chart_description_text,
+                    None,
+                )
                 task_results.append(task_result)
 
                 evaluation = task_result.evaluation
                 has_error = "error" in evaluation
-                inputs_used = task_result.metadata.get("inputs_used", [])
                 input_code_entries = _build_input_code_entries(dm, chart_id, inputs_used)
-
-                annotation_images: dict[str, Any] = {}
-                images_task_dir = run_dir / "images" / chart_id / task_id
-
-                if exec_result.rendered_output_image_path:
-                    out_src = Path(exec_result.rendered_output_image_path)
-                    if out_src.exists():
-                        images_task_dir.mkdir(parents=True, exist_ok=True)
-                        annotated_rel = f"images/{chart_id}/{task_id}/annotated.png"
-                        shutil.copy2(out_src, run_dir / annotated_rel)
-                        annotation_images["annotated"] = annotated_rel
-
-                original_saved_path: Path | None = None
-                if "image" in inputs_used:
-                    raster_path = chart_info.chart_dir / "render.png"
-                    if raster_path.exists():
-                        images_task_dir.mkdir(parents=True, exist_ok=True)
-                        original_rel = f"images/{chart_id}/{task_id}/original.png"
-                        shutil.copy2(raster_path, run_dir / original_rel)
-                        annotation_images["original"] = original_rel
-                        original_saved_path = raster_path
-
-                input_images: dict[str, str] = {}
-                if exec_result.rendered_input_image_paths:
-                    for input_type_key, img_path in exec_result.rendered_input_image_paths.items():
-                        inp_src = Path(img_path)
-                        if inp_src.exists():
-                            images_task_dir.mkdir(parents=True, exist_ok=True)
-                            rel = f"images/{chart_id}/{task_id}/input_{input_type_key}.png"
-                            shutil.copy2(inp_src, run_dir / rel)
-                            input_images[input_type_key] = rel
-                            if original_saved_path is None:
-                                original_saved_path = inp_src
-                if input_images:
-                    annotation_images["input_images"] = input_images
-
-                if annotation_images.get("annotated") and original_saved_path:
-                    try:
-                        diff_proc = DiffProcessor({})
-                        out_path_for_diff = run_dir / annotation_images["annotated"]
-                        diff_result = diff_proc.pixel_diff(
-                            str(original_saved_path),
-                            str(out_path_for_diff),
-                        )
-                        if diff_result.diff_image is not None:
-                            import cv2
-                            diff_rel = f"images/{chart_id}/{task_id}/diff.png"
-                            cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
-                            annotation_images["diff"] = diff_rel
-                    except Exception as e:
-                        print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
-
-                tmp_paths_to_clean = [exec_result.rendered_output_image_path]
-                if exec_result.rendered_input_image_paths:
-                    tmp_paths_to_clean.extend(exec_result.rendered_input_image_paths.values())
-                for tmp_path in tmp_paths_to_clean:
-                    if tmp_path and tmp_path.startswith(tempfile.gettempdir()):
-                        try:
-                            Path(tmp_path).unlink(missing_ok=True)
-                        except Exception:
-                            pass
-
-                if annotation_images:
-                    task_result.metadata["annotation_images"] = annotation_images
-                if chart_description_text:
-                    task_result.metadata["chart_description"] = chart_description_text
-
-                _sanitize_metadata(task_result.metadata)
+                annotation_images = task_result.metadata.get("annotation_images") or {}
 
                 manual_evaluator = _create_manual_evaluator(task_result.metadata, evaluation, task_type)
                 manual_questions = manual_evaluator.get_questions()
@@ -478,7 +511,7 @@ class RunManager:
             "image_generation_quality": llm_config.get("image_generation_quality", "high"),
             "temperature": llm_config.get("temperature", 0.1),
             "max_tokens": llm_config.get("max_tokens", 16384),
-            "timeout": llm_config.get("timeout", 600),
+            "timeout": llm_config.get("timeout", 1800),
         }
         if api_key:
             runner_config["api_key"] = api_key

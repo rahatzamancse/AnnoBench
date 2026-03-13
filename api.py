@@ -9,21 +9,21 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 import traceback
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from PIL import Image
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
-from annobench.run_manager import RunManager, _resolve_api_key, _sanitize_metadata
+from annobench.run_manager import RunManager, _resolve_api_key, process_task_result_after_run
 from annobench.runners import LLMRunner
-from annobench.evaluators.diff_processor import DiffProcessor
 
 # Import AnnoBench components
 from annobench.evaluators import (
@@ -69,6 +69,11 @@ app.add_middleware(
 datasets: MultiDatasetManager = MultiDatasetManager()
 result_manager = ResultManager()
 run_manager = RunManager()
+
+# Pending single-task reruns: run_id -> set of (chart_id, task_id). Keyed by run_id only, so the same
+# (chart_id, task_id) can rerun simultaneously in different runs (e.g. different datasets or different runs).
+_pending_reruns: Dict[str, set] = {}
+_pending_reruns_lock = threading.Lock()
 
 # Create API router (nginx handles /api prefix stripping)
 router = APIRouter()
@@ -131,7 +136,7 @@ class LLMConfig(BaseModel):
     image_generation_quality: str = "high"  # low, medium, high
     temperature: float = 0.1
     max_tokens: int = 16384
-    timeout: int = 600  # Default 10 minutes for slow models
+    timeout: int = 1800  # Default 30 minutes for slow models
 
 
 class BenchmarkRequest(BaseModel):
@@ -276,7 +281,7 @@ def _runner_config_from_run(run: BenchmarkRun, api_key: Optional[str] = None) ->
         "supports_image_generation": mi.get("supports_image_generation", False),
         "temperature": config.get("temperature", 0.1),
         "max_tokens": config.get("max_tokens", 16384),
-        "timeout": config.get("timeout", 600),
+        "timeout": config.get("timeout", 1800),
         "image_generation_model": config.get("image_generation_model", "gpt-image-1.5"),
         "image_generation_quality": config.get("image_generation_quality", "high"),
     }
@@ -554,7 +559,7 @@ async def check_model_availability(llm_config: LLMConfig):
         "image_generation_quality": cfg.get("image_generation_quality", "high"),
         "temperature": cfg.get("temperature", 0.1),
         "max_tokens": cfg.get("max_tokens", 16384),
-        "timeout": cfg.get("timeout", 600),
+        "timeout": cfg.get("timeout", 1800),
     }
     if api_key:
         runner_config["api_key"] = api_key
@@ -793,14 +798,125 @@ async def get_run_tasks(run_id: str):
     return tasks
 
 
+def _execute_rerun_sync(
+    run_id: str,
+    chart_id: str,
+    task_id: str,
+    runner_config: dict,
+    benchmark_config: dict,
+    dataset_id: str,
+    chart_dir: str,
+    chart_descriptions: list,
+    task_raw_config: dict,
+) -> None:
+    """Run a single task rerun and save to disk. Runs in background; safe to call after client disconnect."""
+    try:
+        run = result_manager.get_run(run_id)
+    except RunNotFoundError:
+        with _pending_reruns_lock:
+            _pending_reruns.get(run_id, set()).discard((chart_id, task_id))
+        return
+    _, old_task_result = _find_task_in_run(run, chart_id, task_id)
+
+    try:
+        dm = datasets.get_manager(dataset_id)
+    except DatasetNotFoundError:
+        with _pending_reruns_lock:
+            _pending_reruns.get(run_id, set()).discard((chart_id, task_id))
+        return
+    try:
+        task_info = dm.get_task(chart_id, task_id)
+    except TaskNotFoundError:
+        with _pending_reruns_lock:
+            _pending_reruns.get(run_id, set()).discard((chart_id, task_id))
+        return
+    try:
+        chart_dir_path = Path(chart_dir)
+        chart_description_levels = benchmark_config.get("chart_description_levels")
+        input_types = benchmark_config.get("input_types") or ["vegalite"]
+        output_type = benchmark_config.get("output_type") or "d3"
+        prompt_level = benchmark_config.get("prompt_level") or "detailed"
+
+        runner = LLMRunner.from_config(runner_config)
+        executor_config = TaskExecutorConfig(
+            input_types=input_types if input_types else None,
+            output_type=output_type,
+            allow_partial_credit=True,
+            save_detailed=True,
+            system_prompt=None,
+            prompt_level=prompt_level,
+            chart_description_levels=chart_description_levels,
+        )
+        task_executor = TaskExecutor(dm, executor_config)
+        exec_result = task_executor.run_task(runner, task_raw_config, chart_id)
+
+        inputs_used = exec_result.task_result.metadata.get("inputs_used", [])
+        chart_description_text = None
+        if chart_description_levels and chart_descriptions:
+            try:
+                chart_description_text = build_chart_description(
+                    chart_descriptions,
+                    chart_description_levels,
+                )
+            except Exception:
+                pass
+        run_dir = result_manager._get_run_dir(run_id)
+        new_task_result = process_task_result_after_run(
+            exec_result,
+            run_dir,
+            chart_id,
+            task_id,
+            chart_dir_path,
+            chart_descriptions,
+            inputs_used,
+            chart_description_text,
+            old_task_result,
+        )
+
+        new_chart_results = []
+        for cr in run.chart_results:
+            if cr.chart_id == chart_id:
+                new_task_results = [
+                    new_task_result if tr.task_id == task_id else tr
+                    for tr in cr.task_results
+                ]
+                new_chart_results.append(
+                    ChartResult(
+                        chart_id=cr.chart_id,
+                        chart_type=cr.chart_type,
+                        task_results=new_task_results,
+                        description=cr.description,
+                        chart_descriptions=cr.chart_descriptions,
+                    )
+                )
+            else:
+                new_chart_results.append(cr)
+
+        new_summary = result_manager._compute_summary(new_chart_results)
+        new_run = BenchmarkRun(
+            run_id=run.run_id,
+            timestamp=run.timestamp,
+            duration_seconds=run.duration_seconds,
+            model_info=run.model_info,
+            benchmark_config=run.benchmark_config,
+            summary=new_summary,
+            chart_results=new_chart_results,
+        )
+        result_manager.save_run(new_run)
+    finally:
+        with _pending_reruns_lock:
+            _pending_reruns.get(run_id, set()).discard((chart_id, task_id))
+
+
 @router.post("/benchmark/runs/{run_id}/tasks/{chart_id}/{task_id}/rerun")
 async def rerun_single_task(
     run_id: str,
     chart_id: str,
     task_id: str,
+    background_tasks: BackgroundTasks,
     body: Optional[RerunTaskRequest] = None,
 ):
-    """Rerun a single task with the same model and config, then update the run on disk."""
+    """Rerun a single task in the background. Returns 202 immediately; run is updated on disk when done."""
     run = _get_run_or_404(run_id)
     chart_result, old_task_result = _find_task_in_run(run, chart_id, task_id)
 
@@ -843,143 +959,35 @@ async def rerun_single_task(
             )
         raise HTTPException(status_code=500, detail=str(e))
 
-    bench = run.benchmark_config
-    input_types = bench.get("input_types") or ["vegalite"]
-    output_type = bench.get("output_type") or "d3"
-    prompt_level = bench.get("prompt_level") or "detailed"
-    chart_description_levels = bench.get("chart_description_levels")
+    chart_dir_str = str(chart_info.chart_dir)
+    chart_descriptions = getattr(chart_info, "chart_descriptions", []) or []
 
-    executor_config = TaskExecutorConfig(
-        input_types=input_types if input_types else None,
-        output_type=output_type,
-        allow_partial_credit=True,
-        save_detailed=True,
-        system_prompt=None,
-        prompt_level=prompt_level,
-        chart_description_levels=chart_description_levels,
-    )
-    task_executor = TaskExecutor(dm, executor_config)
+    with _pending_reruns_lock:
+        pending = _pending_reruns.setdefault(run_id, set())
+        if (chart_id, task_id) in pending:
+            raise HTTPException(
+                status_code=409,
+                detail="A rerun for this task is already in progress.",
+            )
+        pending.add((chart_id, task_id))
 
-    exec_result = await asyncio.to_thread(
-        task_executor.run_task,
-        runner,
-        task_info.raw_config,
+    background_tasks.add_task(
+        _execute_rerun_sync,
+        run_id,
         chart_id,
+        task_id,
+        runner_config,
+        run.benchmark_config,
+        dataset_id,
+        chart_dir_str,
+        chart_descriptions,
+        task_info.raw_config,
     )
-
-    new_task_result = exec_result.task_result
-    new_task_result.manual_evaluation = old_task_result.manual_evaluation
-
-    inputs_used = new_task_result.metadata.get("inputs_used", [])
-    chart_description_text = None
-    if chart_description_levels:
-        try:
-            chart_description_text = build_chart_description(
-                chart_info.chart_descriptions,
-                chart_description_levels,
-            )
-        except Exception:
-            pass
-    if chart_description_text:
-        new_task_result.metadata["chart_description"] = chart_description_text
-
-    run_dir = result_manager._get_run_dir(run_id)
-    images_task_dir = run_dir / "images" / chart_id / task_id
-    annotation_images: Dict[str, Any] = {}
-
-    if exec_result.rendered_output_image_path:
-        out_src = Path(exec_result.rendered_output_image_path)
-        if out_src.exists():
-            images_task_dir.mkdir(parents=True, exist_ok=True)
-            annotated_rel = f"images/{chart_id}/{task_id}/annotated.png"
-            shutil.copy2(out_src, run_dir / annotated_rel)
-            annotation_images["annotated"] = annotated_rel
-
-    original_saved_path = None
-    if "image" in inputs_used:
-        raster_path = chart_info.chart_dir / "render.png"
-        if raster_path.exists():
-            images_task_dir.mkdir(parents=True, exist_ok=True)
-            original_rel = f"images/{chart_id}/{task_id}/original.png"
-            shutil.copy2(raster_path, run_dir / original_rel)
-            annotation_images["original"] = original_rel
-            original_saved_path = raster_path
-
-    input_images: Dict[str, str] = {}
-    if exec_result.rendered_input_image_paths:
-        for input_type_key, img_path in exec_result.rendered_input_image_paths.items():
-            inp_src = Path(img_path)
-            if inp_src.exists():
-                images_task_dir.mkdir(parents=True, exist_ok=True)
-                rel = f"images/{chart_id}/{task_id}/input_{input_type_key}.png"
-                shutil.copy2(inp_src, run_dir / rel)
-                input_images[input_type_key] = rel
-                if original_saved_path is None:
-                    original_saved_path = inp_src
-    if input_images:
-        annotation_images["input_images"] = input_images
-
-    if annotation_images.get("annotated") and original_saved_path is not None:
-        try:
-            diff_proc = DiffProcessor({})
-            out_path_for_diff = run_dir / annotation_images["annotated"]
-            diff_result = diff_proc.pixel_diff(
-                str(original_saved_path),
-                str(out_path_for_diff),
-            )
-            if diff_result.diff_image is not None:
-                import cv2
-                diff_rel = f"images/{chart_id}/{task_id}/diff.png"
-                cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
-                annotation_images["diff"] = diff_rel
-        except Exception:
-            pass
-
-    for tmp_path in [exec_result.rendered_output_image_path] + (
-        list(exec_result.rendered_input_image_paths.values()) if exec_result.rendered_input_image_paths else []
-    ):
-        if tmp_path and tmp_path.startswith(tempfile.gettempdir()):
-            try:
-                Path(tmp_path).unlink(missing_ok=True)
-            except Exception:
-                pass
-
-    if annotation_images:
-        new_task_result.metadata["annotation_images"] = annotation_images
-    _sanitize_metadata(new_task_result.metadata)
-
-    new_chart_results: List[ChartResult] = []
-    for cr in run.chart_results:
-        if cr.chart_id == chart_id:
-            new_task_results = [
-                new_task_result if tr.task_id == task_id else tr
-                for tr in cr.task_results
-            ]
-            new_chart_results.append(
-                ChartResult(
-                    chart_id=cr.chart_id,
-                    chart_type=cr.chart_type,
-                    task_results=new_task_results,
-                    description=cr.description,
-                    chart_descriptions=cr.chart_descriptions,
-                )
-            )
-        else:
-            new_chart_results.append(cr)
-
-    new_summary = result_manager._compute_summary(new_chart_results)
-    new_run = BenchmarkRun(
-        run_id=run.run_id,
-        timestamp=run.timestamp,
-        duration_seconds=run.duration_seconds,
-        model_info=run.model_info,
-        benchmark_config=run.benchmark_config,
-        summary=new_summary,
-        chart_results=new_chart_results,
+    return Response(
+        status_code=202,
+        content=json.dumps({"status": "accepted", "message": "Rerun started in background"}),
+        media_type="application/json",
     )
-    result_manager.save_run(new_run)
-
-    return _format_benchmark_run_response(new_run)
 
 
 @router.post("/benchmark/revisit-study")
@@ -1288,9 +1296,14 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
             if tr["effective_max_score"] > 0 and tr["effective_score"] / tr["effective_max_score"] >= 0.6:
                 total_correct += 1
     
+    with _pending_reruns_lock:
+        pending = list(_pending_reruns.get(run.run_id, set()))
+    tasks_rerunning = [{"chart_id": c, "task_id": t} for c, t in pending]
+
     return {
         "run_id": run.run_id,
         "results": task_results,
+        "tasks_rerunning": tasks_rerunning,
         "summary": {
             "total_tasks": run.summary.total_tasks,
             "completed": run.summary.total_tasks - run.summary.errors,
