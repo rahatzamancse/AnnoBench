@@ -111,7 +111,7 @@ COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/start.sh /start.sh
 RUN chmod +x /start.sh
 
-# Create results directory
+# Create results directory (when mounted, pass HOST_UID/HOST_GID so backend writes as host user)
 RUN mkdir -p /app/results
 
 # Remove default nginx site
