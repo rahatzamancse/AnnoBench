@@ -209,9 +209,9 @@
 	});
 </script>
 
-<div class="code-viewer relative rounded-lg overflow-hidden bg-[#1a1d23] {className}">
+<div class="code-viewer relative rounded-lg overflow-hidden bg-[var(--bg-elevated)] {className}">
 	<!-- Toolbar -->
-	<div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/10 bg-white/5">
+	<div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border-strong)] bg-[var(--bg-input)]">
 		<div class="flex items-center gap-2">
 			<span class="text-xs font-medium text-white/50 uppercase tracking-wider">
 				{language}
@@ -224,7 +224,7 @@
 				class="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors
 					{isFormatted 
 						? 'bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)]' 
-						: 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'}"
+						: 'bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 				title={isFormatted ? 'Show Original' : 'Format Code'}
 			>
 				{#if isFormatted}
@@ -239,7 +239,7 @@
 			<!-- Copy Button -->
 			<button
 				onclick={copyToClipboard}
-				class="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+				class="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 				title="Copy to Clipboard"
 			>
 				{#if copied}

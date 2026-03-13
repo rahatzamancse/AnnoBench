@@ -149,10 +149,10 @@
 	<!-- Header -->
 	<div class="flex items-center justify-between">
 		<div>
-			<h1 class="text-2xl font-bold text-white">Chart Explorer</h1>
-			<p class="text-white/40">Browse and explore dataset charts and their implementations</p>
+			<h1 class="text-2xl font-bold text-[var(--text-primary)]">Chart Explorer</h1>
+			<p class="text-[var(--text-primary)]/40">Browse and explore dataset charts and their implementations</p>
 		</div>
-		<div class="text-sm text-white/40">
+		<div class="text-sm text-[var(--text-primary)]/40">
 			{filteredCharts.length} of {chartsState.charts.length} charts
 		</div>
 	</div>
@@ -161,21 +161,21 @@
 	<div class="flex flex-wrap gap-4">
 		<!-- Search -->
 		<div class="relative flex-1 min-w-[300px]">
-			<Search class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+			<Search class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-primary)]/30" />
 			<input
 				type="text"
 				placeholder="Search charts..."
 				bind:value={searchQuery}
-				class="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+				class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-2.5 pl-10 pr-4 text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 			/>
 		</div>
 
 		<!-- Type Funnel -->
 		<div class="flex items-center gap-2">
-			<Funnel class="h-5 w-5 text-white/30" />
+			<Funnel class="h-5 w-5 text-[var(--text-primary)]/30" />
 			<select
 				bind:value={selectedType}
-				class="rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none"
+				class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
 			>
 				<option value={null}>All Types</option>
 				{#each chartTypes as type}
@@ -189,11 +189,11 @@
 	{#if Object.keys(tasksCache).length > 0}
 		<div class="glass rounded-xl p-4 space-y-3">
 			<div class="flex items-center justify-between">
-				<span class="text-xs font-medium text-white/50 uppercase tracking-wider">Filter by Tags</span>
+				<span class="text-xs font-medium text-[var(--text-primary)]/50 uppercase tracking-wider">Filter by Tags</span>
 				{#if selectedTags.size > 0}
 					<button
 						onclick={clearTags}
-						class="text-xs text-white/40 hover:text-white transition-colors"
+						class="text-xs text-[var(--text-primary)]/40 hover:text-[var(--text-primary)] transition-colors"
 					>Clear ({selectedTags.size})</button>
 				{/if}
 			</div>
@@ -202,7 +202,7 @@
 				{@const hasAny = group.tags.some(t => available.has(t))}
 				{#if hasAny}
 					<div class="flex flex-wrap items-center gap-2">
-						<span class="text-[11px] text-white/30 w-24 shrink-0">{getCategoryLabel(group.category)}</span>
+						<span class="text-[11px] text-[var(--text-primary)]/30 w-24 shrink-0">{getCategoryLabel(group.category)}</span>
 						{#each group.tags as tag}
 							{#if available.has(tag)}
 								<button
@@ -232,15 +232,15 @@
 			<p class="text-red-400">{chartsState.error}</p>
 			<button
 				onclick={() => loadCharts()}
-				class="mt-4 rounded-lg bg-white/10 px-4 py-2 text-white hover:bg-white/20"
+				class="mt-4 rounded-lg bg-white/10 px-4 py-2 text-[var(--text-primary)] hover:bg-white/20"
 			>
 				Retry
 			</button>
 		</div>
 	{:else if filteredCharts.length === 0}
 		<div class="glass rounded-xl p-8 text-center">
-			<ChartColumn class="mx-auto h-12 w-12 text-white/20" />
-			<p class="mt-4 text-white/40">No charts found matching your criteria</p>
+			<ChartColumn class="mx-auto h-12 w-12 text-[var(--text-primary)]/20" />
+			<p class="mt-4 text-[var(--text-primary)]/40">No charts found matching your criteria</p>
 		</div>
 	{:else}
 		<div class="charts-grid">
@@ -250,7 +250,7 @@
 					class="glass group relative overflow-hidden rounded-xl transition-all hover:scale-[1.02] hover:border-[var(--color-aurora-cyan)]/30"
 				>
 					<!-- Chart Preview -->
-					<div class="relative aspect-video overflow-hidden bg-[var(--color-midnight-700)]">
+					<div class="relative aspect-video overflow-hidden bg-[var(--bg-elevated)]">
 						<img
 							src="{chartApiBase}/charts/{chart.chart_id}/file/{useFallbackImage[chart.chart_id] ? 'render.png' : 'thumbnail.png'}"
 							alt={chart.chart_id}
@@ -260,13 +260,13 @@
 						/>
 						{#if imageLoadFailed[chart.chart_id]}
 							<div class="flex h-full items-center justify-center absolute inset-0">
-								<ChartColumn class="h-16 w-16 text-white/20" />
+								<ChartColumn class="h-16 w-16 text-[var(--text-primary)]/20" />
 							</div>
 						{/if}
 
 						<!-- Type Badge -->
 						<div class="absolute left-3 top-3">
-							<span class="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+							<span class="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-[var(--text-primary)] backdrop-blur-sm">
 								{formatChartType(chart.chart_type)}
 							</span>
 						</div>
@@ -274,10 +274,10 @@
 
 					<!-- Chart Info -->
 					<div class="p-4">
-						<h3 class="mb-1 font-semibold text-white group-hover:text-[var(--color-aurora-cyan)]">
+						<h3 class="mb-1 font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-aurora-cyan)]">
 							{chart.chart_id}
 						</h3>
-						<p class="mb-3 line-clamp-2 text-sm text-white/40">
+						<p class="mb-3 line-clamp-2 text-sm text-[var(--text-primary)]/40">
 							{chart.description || 'No description available'}
 						</p>
 
@@ -286,7 +286,7 @@
 							{#each chart.available_formats as format}
 								{@const Icon = getFormatIcon(format)}
 								<span
-									class="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-1 text-xs text-white/60"
+									class="inline-flex items-center gap-1 rounded-md bg-[var(--bg-input)] px-2 py-1 text-xs text-[var(--text-primary)]/60"
 								>
 									<Icon class="h-3 w-3" />
 									{format}
@@ -297,7 +297,7 @@
 						<!-- Task Counts & Tags -->
 						{#if tasksCache[chart.chart_id]}
 							{@const summary = tasksCache[chart.chart_id]}
-							<div class="flex items-center gap-3 text-xs text-white/40">
+							<div class="flex items-center gap-3 text-xs text-[var(--text-primary)]/40">
 								{#if summary.qa > 0}
 									<span class="flex items-center gap-1">
 										<FileQuestionMark class="h-3.5 w-3.5 text-[var(--color-aurora-cyan)]" />

@@ -168,7 +168,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 			</div>
 			<div>
 				<div class="flex items-center gap-2">
-					<span class="font-medium text-white">{result.task_id}</span>
+					<span class="font-medium text-[var(--text-primary)]">{result.task_id}</span>
 					{#if result.task_type === 'annotation'}
 						<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
 					{:else}
@@ -177,15 +177,15 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</div>
 				<div class="flex items-center gap-2 mt-0.5">
 					{#if showChartId}
-						<span class="text-sm text-white/40">{result.chart_id}</span>
-						<span class="text-white/20">•</span>
+						<span class="text-sm text-[var(--text-muted)]">{result.chart_id}</span>
+						<span class="text-[var(--text-primary)]/20">•</span>
 					{/if}
-					<span class="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
-						<span class="text-white/30">in:</span>
+					<span class="inline-flex items-center gap-1 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+						<span class="text-[var(--text-primary)]/30">in:</span>
 						<span class="text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
 					</span>
-					<span class="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">
-						<span class="text-white/30">out:</span>
+					<span class="inline-flex items-center gap-1 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+						<span class="text-[var(--text-primary)]/30">out:</span>
 						<span class="text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
 					</span>
 				</div>
@@ -193,7 +193,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 		</div>
 		<div class="flex items-center gap-4">
 			{#if result.duration_seconds}
-				<span class="text-xs text-white/40">{result.duration_seconds.toFixed(1)}s</span>
+				<span class="text-xs text-[var(--text-muted)]">{result.duration_seconds.toFixed(1)}s</span>
 			{/if}
 			<span
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
@@ -218,11 +218,11 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</span>
 			{/if}
 			{#if result.score_source !== 'none' && result.effective_score !== undefined}
-				<span class="text-sm text-white/60">
+				<span class="text-sm text-[var(--text-primary)]/60">
 					{result.effective_score.toFixed(1)}/{result.effective_max_score}
 				</span>
 			{:else if typeof result.evaluation?.score === 'number'}
-				<span class="text-sm text-white/40">
+				<span class="text-sm text-[var(--text-muted)]">
 					{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
 				</span>
 			{/if}
@@ -234,12 +234,12 @@ function hasOutputVisual(r: TaskResult): boolean {
 				VLM {(vlmJudgeResult.weighted_score * 100).toFixed(0)}%
 			</span>
 		{/if}
-			<ChevronRight class="h-5 w-5 text-white/40 transition-transform {expanded ? 'rotate-90' : ''}" />
+			<ChevronRight class="h-5 w-5 text-[var(--text-muted)] transition-transform {expanded ? 'rotate-90' : ''}" />
 		</div>
 	</button>
 
 	{#if expanded}
-		<div class="mt-4 space-y-4 border-t border-white/10 pt-4">
+		<div class="mt-4 space-y-4 border-t border-[var(--border-strong)] pt-4">
 			{#if onOpenManualEval}
 				<div class="manual-eval-section">
 					<button
@@ -252,8 +252,8 @@ function hasOutputVisual(r: TaskResult): boolean {
 								<ClipboardCheck class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 							</div>
 							<div>
-								<span class="text-sm font-medium text-white">Manual Evaluation</span>
-								<p class="text-xs text-white/40">
+								<span class="text-sm font-medium text-[var(--text-primary)]">Manual Evaluation</span>
+								<p class="text-xs text-[var(--text-muted)]">
 									{#if manualScore}
 										Score: {manualScore.score.toFixed(1)}/{manualScore.maxScore}
 									{:else}
@@ -272,7 +272,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 									Pending
 								</span>
 							{/if}
-							<ChevronRight class="h-5 w-5 text-white/40" />
+							<ChevronRight class="h-5 w-5 text-[var(--text-muted)]" />
 						</div>
 					</button>
 				</div>
@@ -280,15 +280,15 @@ function hasOutputVisual(r: TaskResult): boolean {
 
 		{#if result.chart_description}
 			<div>
-				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Chart Description</p>
-				<p class="whitespace-pre-wrap text-sm text-white/60">{result.chart_description}</p>
+				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">Chart Description</p>
+				<p class="whitespace-pre-wrap text-sm text-[var(--text-primary)]/60">{result.chart_description}</p>
 			</div>
 		{/if}
 
 		<div class="flex items-start justify-between gap-3">
 			<div class="min-w-0">
-				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-white/30">Prompt</p>
-				<p class="text-sm text-white/60">{result.prompt}</p>
+				<p class="mb-1 text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">Prompt</p>
+				<p class="text-sm text-[var(--text-primary)]/60">{result.prompt}</p>
 			</div>
 			<div class="flex shrink-0 items-center gap-2">
 				{#if onRerunTask}
@@ -296,7 +296,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 						type="button"
 						onclick={() => onRerunTask(result)}
 						disabled={rerunLoading}
-						class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)]/60 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
 					>
 						{#if rerunLoading}
 							<Loader2 class="h-3.5 w-3.5 animate-spin" />
@@ -311,7 +311,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 					<button
 						type="button"
 						onclick={() => onOpenFullPrompt(result)}
-						class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)]/60 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 					>
 						<ScrollText class="h-3.5 w-3.5" />
 						Full Prompt
@@ -325,14 +325,14 @@ function hasOutputVisual(r: TaskResult): boolean {
 				<div class="grid gap-4 grid-cols-1 md:grid-cols-2">
 					<div class="space-y-3">
 						<div class="flex items-center gap-2 px-1">
-							<span class="text-xs font-medium uppercase tracking-wider text-white/50">Input</span>
-							<span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
+							<span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Input</span>
+							<span class="rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
 						</div>
 
 						{#if result.inputs_used?.includes('image') && result.annotation_images?.original}
-							<div class="rounded-lg border border-white/10 overflow-hidden">
-								<div class="bg-white/5 px-3 py-1.5">
-									<span class="text-[10px] font-medium uppercase tracking-wider text-white/40">raster</span>
+							<div class="rounded-lg border border-[var(--border-strong)] overflow-hidden">
+								<div class="bg-[var(--bg-input)] px-3 py-1.5">
+									<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">raster</span>
 								</div>
 								<div class="p-3">
 									<div class="rounded bg-black/20 p-2">
@@ -350,9 +350,9 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{#each result.input_code ?? [] as entry, idx}
 							{@const inputImage = result.annotation_images?.input_images?.[entry.type]}
 							{@const renderError = result.input_render_errors?.[entry.type]}
-							<div class="rounded-lg border border-white/10 overflow-hidden">
-								<div class="bg-white/5 px-3 py-1.5">
-									<span class="text-[10px] font-medium uppercase tracking-wider text-white/40">{entry.type}</span>
+							<div class="rounded-lg border border-[var(--border-strong)] overflow-hidden">
+								<div class="bg-[var(--bg-input)] px-3 py-1.5">
+									<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{entry.type}</span>
 								</div>
 								<div class="space-y-2 p-3">
 									{#if inputImage}
@@ -372,7 +372,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 									{/if}
 									<button
 										onclick={() => expandedInputCodes = expandedInputCodes.includes(idx) ? expandedInputCodes.filter(i => i !== idx) : [...expandedInputCodes, idx]}
-										class="flex w-full items-center gap-1.5 text-xs text-white/40 hover:text-white/60"
+										class="flex w-full items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]/60"
 									>
 										<Code class="h-3 w-3" />
 										<span>{entry.type} code</span>
@@ -383,7 +383,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 										{/if}
 									</button>
 									{#if expandedInputCodes.includes(idx)}
-										<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{entry.content}</code></pre>
+										<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-[var(--text-muted)]">{entry.content}</code></pre>
 									{/if}
 								</div>
 							</div>
@@ -414,11 +414,11 @@ function hasOutputVisual(r: TaskResult): boolean {
 							{#if result.model_output}
 								<div>
 									<div class="mb-1 flex items-center justify-between gap-2">
-										<p class="text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+										<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">Model Output</p>
 										<button
 											type="button"
 											onclick={() => copyModelOutput(result.model_output!)}
-											class="inline-flex items-center gap-1.5 rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+											class="inline-flex items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-[10px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 											title="Copy to clipboard"
 										>
 											{#if copiedOutput}
@@ -430,7 +430,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 											{/if}
 										</button>
 									</div>
-									<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{result.model_output}</code></pre>
+									<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-[var(--text-muted)]">{result.model_output}</code></pre>
 								</div>
 							{/if}
 						</div>
@@ -461,11 +461,11 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{#if result.model_output}
 							<div>
 								<div class="mb-1 flex items-center justify-between gap-2">
-									<p class="text-xs font-medium uppercase tracking-wider text-white/30">Model Output</p>
+									<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">Model Output</p>
 									<button
 										type="button"
 										onclick={() => copyModelOutput(result.model_output!)}
-										class="inline-flex items-center gap-1.5 rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+										class="inline-flex items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-[10px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 										title="Copy to clipboard"
 									>
 										{#if copiedOutput}
@@ -477,7 +477,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 										{/if}
 									</button>
 								</div>
-								<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-white/50">{result.model_output}</code></pre>
+								<pre class="max-h-64 overflow-auto rounded bg-black/30 p-2 text-[11px]"><code class="text-[var(--text-muted)]">{result.model_output}</code></pre>
 							</div>
 						{/if}
 					</div>
@@ -502,25 +502,25 @@ function hasOutputVisual(r: TaskResult): boolean {
 				<div>
 					<div class="flex items-center gap-2 mb-2">
 						<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-						<p class="text-xs font-medium uppercase tracking-wider text-white/30">Automatic Evaluation</p>
+						<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">Automatic Evaluation</p>
 						{#if result.score_source === 'automatic'}
 							<span class="rounded-full bg-[var(--color-aurora-cyan)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-cyan)]">Active</span>
 						{:else if result.score_source === 'manual'}
-							<span class="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/40">Overridden</span>
+							<span class="rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-muted)]">Overridden</span>
 						{/if}
 					</div>
 					{#if result.evaluation.subscores}
 						<div class="grid gap-2 md:grid-cols-5">
 							{#each Object.entries(result.evaluation.subscores as Record<string, number>) as [name, score]}
-								<div class="rounded-lg bg-white/5 p-2 text-center">
-									<p class="text-xs text-white/40 capitalize">{name}</p>
-									<p class="text-sm font-medium text-white">{(Number(score) * 100).toFixed(0)}%</p>
+								<div class="rounded-lg bg-[var(--bg-input)] p-2 text-center">
+									<p class="text-xs text-[var(--text-muted)] capitalize">{name}</p>
+									<p class="text-sm font-medium text-[var(--text-primary)]">{(Number(score) * 100).toFixed(0)}%</p>
 								</div>
 							{/each}
 						</div>
 					{/if}
 					{#if result.evaluation.explanation}
-						<p class="mt-2 text-sm text-white/40">{result.evaluation.explanation}</p>
+						<p class="mt-2 text-sm text-[var(--text-muted)]">{result.evaluation.explanation}</p>
 					{/if}
 				</div>
 			{/if}
@@ -532,7 +532,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 			<div>
 				<div class="flex items-center gap-2 mb-2">
 					<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
-					<p class="text-xs font-medium uppercase tracking-wider text-white/30">VLM Judge</p>
+					<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">VLM Judge</p>
 					<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-amber)]">
 						{(vlmJudgeResult.weighted_score * 100).toFixed(0)}%
 					</span>
@@ -540,13 +540,13 @@ function hasOutputVisual(r: TaskResult): boolean {
 				<div class="grid gap-2" style="grid-template-columns: repeat({colCount}, minmax(0, 1fr))">
 					{#each scoreEntries as [name, score]}
 						<div class="rounded-lg bg-[var(--color-aurora-amber)]/5 border border-[var(--color-aurora-amber)]/10 p-2 text-center">
-							<p class="text-xs text-white/40">{name}</p>
+							<p class="text-xs text-[var(--text-muted)]">{name}</p>
 							<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{perQuestionMax}</p>
 						</div>
 					{/each}
 				</div>
 				{#if vlmJudgeResult.explanation}
-					<p class="mt-2 text-sm text-white/40">{vlmJudgeResult.explanation}</p>
+					<p class="mt-2 text-sm text-[var(--text-muted)]">{vlmJudgeResult.explanation}</p>
 				{/if}
 				{#if vlmJudgeResult.issues.length > 0}
 					<div class="mt-2 space-y-1">

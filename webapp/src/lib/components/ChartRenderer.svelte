@@ -34,17 +34,17 @@
 	}
 </script>
 
-<div class="chart-renderer relative rounded-lg overflow-hidden bg-[var(--color-midnight-700)] {className}">
+<div class="chart-renderer relative rounded-lg overflow-hidden bg-[var(--bg-elevated)] {className}">
 	{#if !chartApiBase}
 		<div class="flex items-center justify-center h-[300px]">
-			<div class="flex flex-col items-center gap-3 text-white/60 max-w-md text-center px-4">
+			<div class="flex flex-col items-center gap-3 text-[var(--text-muted)] max-w-md text-center px-4">
 				<AlertTriangle class="h-8 w-8 text-amber-400" />
 				<span class="text-sm">No dataset selected</span>
 			</div>
 		</div>
 	{:else if error}
 		<div class="flex items-center justify-center h-[300px]">
-			<div class="flex flex-col items-center gap-3 text-white/60 max-w-md text-center px-4">
+			<div class="flex flex-col items-center gap-3 text-[var(--text-muted)] max-w-md text-center px-4">
 				<AlertTriangle class="h-8 w-8 text-amber-400" />
 				<span class="text-sm">{error}</span>
 			</div>
@@ -52,13 +52,13 @@
 	{:else}
 		{#if loading}
 			<div class="absolute inset-0 flex items-center justify-center z-10">
-				<div class="flex flex-col items-center gap-3 text-white/60">
+				<div class="flex flex-col items-center gap-3 text-[var(--text-muted)]">
 					<Loader2 class="h-8 w-8 animate-spin" />
 					<span class="text-sm">Rendering {format} chart...</span>
 				</div>
 			</div>
 		{/if}
-		<div class="flex items-center justify-center p-4 bg-[var(--color-midnight-700)] rounded-lg min-h-[300px]">
+		<div class="flex items-center justify-center p-4 bg-[var(--bg-elevated)] rounded-lg min-h-[300px]">
 			<img
 				src={imageUrl}
 				alt="{format} Chart - {chartId}"

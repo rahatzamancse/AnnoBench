@@ -1,5 +1,24 @@
 import { API_BASE, datasetApiBase, naturalCompare } from './utils';
 
+export type Theme = 'light' | 'dark';
+
+const DEFAULT_THEME: Theme = 'dark';
+
+export const themeState = $state<{ value: Theme }>({
+	value: typeof document !== 'undefined' ? ((localStorage.getItem('theme') as Theme) || DEFAULT_THEME) : DEFAULT_THEME
+});
+
+export function setTheme(theme: Theme) {
+	themeState.value = theme;
+	localStorage.setItem('theme', theme);
+	document.documentElement.setAttribute('data-theme', theme);
+}
+
+export function toggleTheme() {
+	const next: Theme = themeState.value === 'dark' ? 'light' : 'dark';
+	setTheme(next);
+}
+
 // Scoring Rubrics
 export interface ScoringQuestion {
 	question: string;

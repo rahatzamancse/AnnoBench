@@ -14,5 +14,5 @@
 </script>
 
 <div class="flex items-center justify-center py-16">
-	<p class="text-white/40">Redirecting to charts...</p>
+	<p class="text-[var(--text-muted)]">Redirecting to charts...</p>
 </div>

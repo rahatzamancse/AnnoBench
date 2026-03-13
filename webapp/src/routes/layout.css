@@ -25,6 +25,50 @@
 	--glow-green: 0 0 20px rgba(16, 185, 129, 0.3);
 }
 
+/* Theme: semantic variables (dark default) */
+:root,
+[data-theme="dark"] {
+	--bg-page: #0a0a0f;
+	--bg-surface: #12121a;
+	--bg-elevated: #1a1a26;
+	--bg-input: rgba(255, 255, 255, 0.05);
+	--text-primary: #ffffff;
+	--text-secondary: rgba(255, 255, 255, 0.9);
+	--text-muted: rgba(255, 255, 255, 0.4);
+	--border-subtle: rgba(255, 255, 255, 0.05);
+	--border-strong: rgba(255, 255, 255, 0.1);
+	--glass-bg: rgba(18, 18, 26, 0.8);
+	--glass-border: rgba(255, 255, 255, 0.1);
+	--placeholder: rgba(255, 255, 255, 0.3);
+	--bg-hover: rgba(255, 255, 255, 0.05);
+	--scrollbar-track: #12121a;
+	--scrollbar-thumb: #32324a;
+	--shimmer-from: #1a1a26;
+	--shimmer-via: #252533;
+	--shimmer-to: #1a1a26;
+}
+
+[data-theme="light"] {
+	--bg-page: #f1f5f9;
+	--bg-surface: #ffffff;
+	--bg-elevated: #f8fafc;
+	--bg-input: #e2e8f0;
+	--text-primary: #0f172a;
+	--text-secondary: #1e293b;
+	--text-muted: #64748b;
+	--border-subtle: #e2e8f0;
+	--border-strong: #cbd5e1;
+	--glass-bg: rgba(255, 255, 255, 0.85);
+	--glass-border: rgba(0, 0, 0, 0.08);
+	--placeholder: #94a3b8;
+	--bg-hover: rgba(0, 0, 0, 0.05);
+	--scrollbar-track: #e2e8f0;
+	--scrollbar-thumb: #94a3b8;
+	--shimmer-from: #e2e8f0;
+	--shimmer-via: #f1f5f9;
+	--shimmer-to: #e2e8f0;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
 	width: 8px;
@@ -32,11 +76,11 @@
 }
 
 ::-webkit-scrollbar-track {
-	background: var(--color-midnight-800);
+	background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-	background: var(--color-midnight-500);
+	background: var(--scrollbar-thumb);
 	border-radius: 4px;
 }
 
@@ -46,9 +90,9 @@
 
 /* Glass morphism utility */
 .glass {
-	background: rgba(18, 18, 26, 0.8);
+	background: var(--glass-bg);
 	backdrop-filter: blur(12px);
-	border: 1px solid rgba(255, 255, 255, 0.1);
+	border: 1px solid var(--glass-border);
 }
 
 /* Gradient text */
@@ -89,9 +133,9 @@
 .animate-shimmer {
 	background: linear-gradient(
 		90deg,
-		var(--color-midnight-700) 25%,
-		var(--color-midnight-600) 50%,
-		var(--color-midnight-700) 75%
+		var(--shimmer-from) 25%,
+		var(--shimmer-via) 50%,
+		var(--shimmer-to) 75%
 	);
 	background-size: 200% 100%;
 	animation: shimmer 1.5s infinite;

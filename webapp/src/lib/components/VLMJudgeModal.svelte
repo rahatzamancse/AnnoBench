@@ -110,7 +110,7 @@
 	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
 	role="dialog"
 >
-	<div class="glass mx-4 w-full max-w-lg rounded-2xl border border-white/10 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+	<div class="glass mx-4 w-full max-w-lg rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
 		<!-- Header -->
 		<div class="mb-6 flex items-center justify-between">
 			<div class="flex items-center gap-3">
@@ -141,7 +141,7 @@
 					id="vlm-provider"
 					value={provider}
 					onchange={handleProviderChange}
-					class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				>
 					{#each providers as p}
 						<option value={p.value}>{p.label}</option>
@@ -156,7 +156,7 @@
 					id="vlm-model"
 					value={modelName}
 					onchange={handleModelChange}
-					class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				>
 					{#each currentModels as m}
 						<option value={m.value}>{m.label}{m.vision ? ' (Vision)' : ''}</option>
@@ -165,7 +165,7 @@
 			</div>
 
 			<!-- Vision indicator -->
-			<div class="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5">
+			<div class="flex items-center gap-3 rounded-lg bg-[var(--bg-input)] px-3 py-2.5">
 				<div class="flex h-7 w-7 items-center justify-center rounded-lg {supportsVision ? 'bg-green-500/20' : 'bg-red-500/20'}">
 					<Zap class="h-3.5 w-3.5 {supportsVision ? 'text-green-400' : 'text-red-400'}" />
 				</div>
@@ -200,7 +200,7 @@
 							type={showApiKey ? 'text' : 'password'}
 							bind:value={apiKey}
 							placeholder={provider === 'claude' ? 'sk-ant-...' : 'sk-...'}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 pr-10 text-sm text-white placeholder:text-white/30 focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 pr-10 text-sm text-white placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 						/>
 						<button
 							type="button"
@@ -230,7 +230,7 @@
 					type="url"
 					bind:value={baseUrl}
 					placeholder={provider === 'ollama' ? 'http://localhost:11434' : provider === 'claude' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1'}
-					class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				/>
 			</div>
 
@@ -264,7 +264,7 @@
 		<div class="mt-6 flex items-center justify-end gap-3">
 			<button
 				onclick={onCancel}
-				class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+				class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
 			>
 				Cancel
 			</button>

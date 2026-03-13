@@ -295,20 +295,20 @@
 
 <div class="space-y-6">
 	<!-- Breadcrumb -->
-	<div class="flex items-center justify-between gap-4 text-sm text-white/40 flex-wrap">
+	<div class="flex items-center justify-between gap-4 text-sm text-[var(--text-muted)] flex-wrap">
 		<div class="flex items-center gap-2">
-			<a href="/charts/{datasetId}" class="flex items-center gap-1 hover:text-white">
+			<a href="/charts/{datasetId}" class="flex items-center gap-1 hover:text-[var(--text-primary)]">
 				<ArrowLeft class="h-4 w-4" />
 				Charts
 			</a>
 			<ChevronRight class="h-4 w-4" />
-			<span class="text-white">{chartId}</span>
+			<span class="text-[var(--text-primary)]">{chartId}</span>
 		</div>
 		<div class="flex items-center gap-2">
 			{#if previousChartId}
 				<a
 					href="/charts/{datasetId}/{previousChartId}"
-					class="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+					class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)]/80 transition-colors hover:border-[var(--color-aurora-cyan)]/30 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 					aria-label="Previous chart"
 				>
 					<ChevronLeft class="h-4 w-4" />
@@ -316,7 +316,7 @@
 				</a>
 			{:else}
 				<span
-					class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/35 cursor-not-allowed"
+					class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)]/35 cursor-not-allowed"
 					aria-disabled="true"
 				>
 					<ChevronLeft class="h-4 w-4" />
@@ -325,7 +325,7 @@
 			{/if}
 
 			{#if currentChartIndex >= 0}
-				<span class="text-xs text-white/50">
+				<span class="text-xs text-[var(--text-primary)]/50">
 					{currentChartIndex + 1} / {orderedChartIds.length}
 				</span>
 			{/if}
@@ -333,7 +333,7 @@
 			{#if nextChartId}
 				<a
 					href="/charts/{datasetId}/{nextChartId}"
-					class="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+					class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)]/80 transition-colors hover:border-[var(--color-aurora-cyan)]/30 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 					aria-label="Next chart"
 				>
 					Next
@@ -341,7 +341,7 @@
 				</a>
 			{:else}
 				<span
-					class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/35 cursor-not-allowed"
+					class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)]/35 cursor-not-allowed"
 					aria-disabled="true"
 				>
 					Next
@@ -358,7 +358,7 @@
 			<p class="text-red-400">{error}</p>
 			<button
 				onclick={() => loadChartData()}
-				class="mt-4 rounded-lg bg-white/10 px-4 py-2 text-white hover:bg-white/20"
+				class="mt-4 rounded-lg bg-[var(--bg-hover)] px-4 py-2 text-[var(--text-primary)] hover:bg-white/20"
 			>
 				Retry
 			</button>
@@ -368,7 +368,7 @@
 		<div class="glass rounded-xl p-6 flex gap-6">
 			<!-- Thumbnail -->
 			<div class="hidden sm:block shrink-0">
-				<div class="w-48 h-32 rounded-lg overflow-hidden bg-[var(--color-midnight-700)]">
+				<div class="w-48 h-32 rounded-lg overflow-hidden bg-[var(--bg-elevated)]">
 					<img
 						src="{chartApiBase}/charts/{chartId}/file/thumbnail.png"
 						alt={chartId}
@@ -387,18 +387,18 @@
 			<!-- Info -->
 			<div class="flex-1 flex items-start justify-between gap-4">
 				<div>
-					<h1 class="text-2xl font-bold text-white">{chartData.chart_id}</h1>
-					<p class="mt-1 text-white/40">
+					<h1 class="text-2xl font-bold text-[var(--text-primary)]">{chartData.chart_id}</h1>
+					<p class="mt-1 text-[var(--text-muted)]">
 						{chartData.metadata.description || 'No description'}
 					</p>
 					<div class="mt-3 flex flex-wrap items-center gap-3">
 						<span class="rounded-full bg-[var(--color-aurora-cyan)]/20 px-3 py-1 text-sm text-[var(--color-aurora-cyan)]">
 							{String(chartData.metadata.chart_type || 'unknown').split('_').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
 						</span>
-						<span class="text-sm text-white/40">
+						<span class="text-sm text-[var(--text-muted)]">
 							{Object.keys(chartData.formats).length} formats available
 						</span>
-						<span class="text-sm text-white/40">
+						<span class="text-sm text-[var(--text-muted)]">
 							{tasks.length} tasks
 						</span>
 					</div>
@@ -406,7 +406,7 @@
 				<div class="shrink-0">
 					<a
 						href="/benchmark?dataset={datasetId}&chart={chartId}"
-						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
 					>
 						Run Benchmark
 						<ChevronRight class="h-4 w-4" />
@@ -418,7 +418,7 @@
 		<!-- Chart Descriptions -->
 		{#if chartDescriptions.length > 0}
 			<div class="glass rounded-xl p-6 space-y-4">
-				<h2 class="text-lg font-semibold text-white">Chart Descriptions</h2>
+				<h2 class="text-lg font-semibold text-[var(--text-primary)]">Chart Descriptions</h2>
 				<div class="grid gap-3">
 					{#each chartDescriptions as desc, i}
 						{@const color = descLevelColor(desc.level, i)}
@@ -429,7 +429,7 @@
 							>
 								{desc.level}
 							</span>
-							<p class="text-sm leading-relaxed text-white/80">{desc.text}</p>
+							<p class="text-sm leading-relaxed text-[var(--text-primary)]/80">{desc.text}</p>
 						</div>
 					{/each}
 				</div>
@@ -447,7 +447,7 @@
 						class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all
 							{selectedFormat === format
 							? 'bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)]'
-							: 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'}"
+							: 'bg-[var(--bg-input)] text-[var(--text-primary)]/60 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 					>
 						<Icon class="h-4 w-4" />
 						{format}
@@ -462,7 +462,7 @@
 			{#if formatData.type === 'image'}
 				<!-- Raster image - just show the image -->
 				<div class="glass overflow-hidden rounded-xl">
-					<div class="bg-[var(--color-midnight-700)] p-4">
+					<div class="bg-[var(--bg-elevated)] p-4">
 						<img
 							src="{chartApiBase}/charts/{chartId}/file/render.png"
 							alt={chartId}
@@ -481,7 +481,7 @@
 							class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-all
 								{showPreview
 								? 'bg-[var(--color-aurora-green)]/20 text-[var(--color-aurora-green)]'
-								: 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'}"
+								: 'bg-[var(--bg-input)] text-[var(--text-primary)]/60 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 						>
 							{#if showPreview}
 								<Eye class="h-4 w-4" />
@@ -496,8 +496,8 @@
 					<!-- Chart Preview -->
 					{#if showPreview}
 						<div class="glass overflow-hidden rounded-xl">
-							<div class="border-b border-white/10 bg-white/5 px-4 py-2">
-								<span class="text-xs font-medium uppercase tracking-wider text-white/50">
+							<div class="border-b border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2">
+								<span class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/50">
 									Rendered Preview
 								</span>
 							</div>
@@ -512,8 +512,8 @@
 
 					<!-- Code View -->
 					<div class="glass overflow-hidden rounded-xl">
-						<div class="border-b border-white/10 bg-white/5 px-4 py-2">
-							<span class="text-xs font-medium uppercase tracking-wider text-white/50">
+						<div class="border-b border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2">
+							<span class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/50">
 								Source Code
 							</span>
 						</div>
@@ -542,16 +542,16 @@
 		<!-- Tasks Section -->
 		<div class="space-y-6">
 			<div class="flex items-center justify-between">
-				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+				<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
 					<Target class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 					Tasks
 					{#if selectedTaskTags.size > 0}
-						<span class="text-base font-normal text-white/40">({totalFiltered} of {tasks.length})</span>
+						<span class="text-base font-normal text-[var(--text-muted)]">({totalFiltered} of {tasks.length})</span>
 					{:else}
-						<span class="text-base font-normal text-white/40">({tasks.length})</span>
+						<span class="text-base font-normal text-[var(--text-muted)]">({tasks.length})</span>
 					{/if}
 				</h2>
-				<div class="flex items-center gap-4 text-sm text-white/40">
+				<div class="flex items-center gap-4 text-sm text-[var(--text-muted)]">
 					<span class="flex items-center gap-1">
 						<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 						{qaTasks.length} Q&A
@@ -568,11 +568,11 @@
 				{@const available = allTaskTags()}
 				<div class="glass rounded-lg p-3 space-y-2">
 					<div class="flex items-center justify-between">
-						<span class="text-xs font-medium text-white/50 uppercase tracking-wider">Filter by Tags</span>
+						<span class="text-xs font-medium text-[var(--text-primary)]/50 uppercase tracking-wider">Filter by Tags</span>
 						{#if selectedTaskTags.size > 0}
 							<button
 								onclick={clearTaskTags}
-								class="text-xs text-white/40 hover:text-white transition-colors"
+								class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
 							>Clear ({selectedTaskTags.size})</button>
 						{/if}
 					</div>
@@ -580,7 +580,7 @@
 						{@const hasAny = group.tags.some(t => available.has(t))}
 						{#if hasAny}
 							<div class="flex flex-wrap items-center gap-2">
-								<span class="text-[11px] text-white/30 w-24 shrink-0">{getCategoryLabel(group.category)}</span>
+								<span class="text-[11px] text-[var(--text-muted)] w-24 shrink-0">{getCategoryLabel(group.category)}</span>
 								{#each group.tags as tag}
 									{#if available.has(tag)}
 										<button
@@ -601,7 +601,7 @@
 			<!-- Q&A Tasks -->
 			{#if qaTasks.length > 0}
 				<div class="space-y-3">
-					<h3 class="text-sm font-medium text-white/60 flex items-center gap-2">
+					<h3 class="text-sm font-medium text-[var(--text-primary)]/60 flex items-center gap-2">
 						<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 						Q&A Tasks
 					</h3>
@@ -612,8 +612,8 @@
 								<div class="flex items-start justify-between">
 									<div class="flex items-center gap-2">
 										<FileQuestionMark class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
-										<span class="font-semibold text-white">{task.task_id}</span>
-										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">
+										<span class="font-semibold text-[var(--text-primary)]">{task.task_id}</span>
+										<span class="flex items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-primary)]/50">
 											<Award class="h-3 w-3" />
 											{task.points} pts
 										</span>
@@ -633,15 +633,15 @@
 								</div>
 
 								<!-- Description -->
-								<p class="text-sm text-white/60">{task.description}</p>
+								<p class="text-sm text-[var(--text-primary)]/60">{task.description}</p>
 
 								<!-- Prompts -->
-								<div class="rounded-lg bg-white/5 p-3">
-									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompts</p>
+								<div class="rounded-lg bg-[var(--bg-input)] p-3">
+									<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Prompts</p>
 									{#each task.prompts as promptEntry}
 										<div class="mb-2 last:mb-0">
-											<span class="inline-block rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/40 mb-1">{promptEntry.level}</span>
-											<p class="text-sm text-white/80">{promptEntry.text}</p>
+											<span class="inline-block rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">{promptEntry.level}</span>
+											<p class="text-sm text-[var(--text-primary)]/80">{promptEntry.text}</p>
 										</div>
 									{/each}
 								</div>
@@ -649,7 +649,7 @@
 								<!-- Expected Answers -->
 								{#if task.expected_answers && task.expected_answers.length > 0}
 									<div>
-										<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Expected Answers</p>
+										<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Expected Answers</p>
 										<div class="flex flex-wrap gap-2">
 											{#each task.expected_answers as answer}
 												<span class="rounded-lg bg-[var(--color-aurora-green)]/10 px-3 py-1.5 text-sm text-[var(--color-aurora-green)] font-mono">
@@ -661,7 +661,7 @@
 								{/if}
 
 								<!-- Evaluation Method & Output Format -->
-								<div class="flex items-center justify-between text-xs text-white/40 pt-2 border-t border-white/10">
+								<div class="flex items-center justify-between text-xs text-[var(--text-muted)] pt-2 border-t border-[var(--border-strong)]">
 									<div class="flex items-center gap-2">
 										<Gauge class="h-3.5 w-3.5" />
 										<span>Evaluation: {task.evaluation_method}</span>
@@ -691,7 +691,7 @@
 			<!-- Annotation Tasks -->
 			{#if annotationTasks.length > 0}
 				<div class="space-y-3">
-					<h3 class="text-sm font-medium text-white/60 flex items-center gap-2">
+					<h3 class="text-sm font-medium text-[var(--text-primary)]/60 flex items-center gap-2">
 						<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
 						Annotation Tasks
 					</h3>
@@ -702,8 +702,8 @@
 								<div class="flex items-start justify-between">
 									<div class="flex items-center gap-2">
 										<Sparkles class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-										<span class="font-semibold text-white">{task.task_id}</span>
-										<span class="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">
+										<span class="font-semibold text-[var(--text-primary)]">{task.task_id}</span>
+										<span class="flex items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-primary)]/50">
 											<Award class="h-3 w-3" />
 											{task.points} pts
 										</span>
@@ -723,15 +723,15 @@
 								</div>
 
 								<!-- Description -->
-								<p class="text-sm text-white/60">{task.description}</p>
+								<p class="text-sm text-[var(--text-primary)]/60">{task.description}</p>
 
 								<!-- Prompts -->
-								<div class="rounded-lg bg-white/5 p-3">
-									<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Prompts</p>
+								<div class="rounded-lg bg-[var(--bg-input)] p-3">
+									<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Prompts</p>
 									{#each task.prompts as promptEntry}
 										<div class="mb-2 last:mb-0">
-											<span class="inline-block rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/40 mb-1">{promptEntry.level}</span>
-											<p class="text-sm text-white/80">{promptEntry.text}</p>
+											<span class="inline-block rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">{promptEntry.level}</span>
+											<p class="text-sm text-[var(--text-primary)]/80">{promptEntry.text}</p>
 										</div>
 									{/each}
 								</div>
@@ -739,7 +739,7 @@
 								<!-- Expected Annotations -->
 								{#if task.expected_annotations && task.expected_annotations.length > 0}
 									<div>
-										<p class="text-xs font-medium uppercase tracking-wider text-white/30 mb-2">Expected Annotations</p>
+										<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Expected Annotations</p>
 										<div class="flex flex-wrap gap-2">
 											{#each task.expected_annotations as type}
 												<span class="rounded-lg bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-sm text-[var(--color-aurora-purple)]">
@@ -751,7 +751,7 @@
 								{/if}
 
 								<!-- Evaluation Method & Output Format -->
-								<div class="flex items-center justify-between text-xs text-white/40 pt-2 border-t border-white/10">
+								<div class="flex items-center justify-between text-xs text-[var(--text-muted)] pt-2 border-t border-[var(--border-strong)]">
 									<div class="flex items-center gap-2">
 										<Gauge class="h-3.5 w-3.5" />
 										<span>Evaluation: {task.evaluation_method}</span>
@@ -782,36 +782,36 @@
 		<!-- Run history: results from past runs that included this chart -->
 		<div class="space-y-6">
 			<div class="flex items-center justify-between">
-				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+				<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
 					<History class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 					Run history
 				</h2>
 				<button
 					onclick={() => loadHistoryRuns()}
 					disabled={historyLoading}
-					class="text-xs text-white/40 hover:text-white disabled:opacity-50"
+					class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-50"
 				>
 					Refresh
 				</button>
 			</div>
-			<p class="text-sm text-white/40">Results from past runs that included this chart.</p>
+			<p class="text-sm text-[var(--text-muted)]">Results from past runs that included this chart.</p>
 
 			{#if historyLoading}
 				<div class="flex items-center justify-center py-8">
-					<Loader2 class="h-6 w-6 animate-spin text-white/40" />
+					<Loader2 class="h-6 w-6 animate-spin text-[var(--text-muted)]" />
 				</div>
 			{:else if historyError}
 				<div class="rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
 					{historyError}
 					<button
 						onclick={() => loadHistoryRuns()}
-						class="ml-3 rounded-lg bg-white/10 px-3 py-1 text-white hover:bg-white/20"
+						class="ml-3 rounded-lg bg-[var(--bg-hover)] px-3 py-1 text-[var(--text-primary)] hover:bg-white/20"
 					>
 						Retry
 					</button>
 				</div>
 			{:else if historyRuns.length === 0}
-				<div class="glass rounded-xl p-8 text-center text-white/40">
+				<div class="glass rounded-xl p-8 text-center text-[var(--text-muted)]">
 					<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
 					<p>No past run results for this chart</p>
 					<p class="text-sm mt-1">Run a benchmark that includes this chart to see results here</p>
@@ -820,12 +820,12 @@
 				<div class="space-y-6">
 					{#each historyRuns as run (run.run_id)}
 						<div class="glass rounded-xl overflow-hidden">
-							<div class="border-b border-white/10 p-4 flex items-center justify-between gap-4 flex-wrap">
+							<div class="border-b border-[var(--border-strong)] p-4 flex items-center justify-between gap-4 flex-wrap">
 								<div class="flex items-center gap-3">
-									<span class="font-mono text-sm text-white/60">{run.run_id}</span>
-									<span class="text-white font-medium">{run.model_info?.model_name ?? 'Unknown'}</span>
+									<span class="font-mono text-sm text-[var(--text-primary)]/60">{run.run_id}</span>
+									<span class="text-[var(--text-primary)] font-medium">{run.model_info?.model_name ?? 'Unknown'}</span>
 								</div>
-								<div class="flex items-center gap-4 text-sm text-white/40">
+								<div class="flex items-center gap-4 text-sm text-[var(--text-muted)]">
 									<span class="flex items-center gap-1">
 										<Clock class="h-4 w-4" />
 										{formatTimestamp(run.timestamp)}

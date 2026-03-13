@@ -260,11 +260,11 @@
 <div class="space-y-8">
 	<!-- Header -->
 	<div>
-		<h1 class="flex items-center gap-3 text-2xl font-bold text-white">
+		<h1 class="flex items-center gap-3 text-2xl font-bold text-[var(--text-primary)]">
 			<Package class="h-7 w-7 text-[var(--color-aurora-purple)]" />
 			Revisit Export
 		</h1>
-		<p class="mt-1 text-white/40">
+		<p class="mt-1 text-[var(--text-primary)]/40">
 			Select benchmark runs and tasks to export as a Revisit user study
 		</p>
 	</div>
@@ -273,15 +273,15 @@
 		<!-- Left: Run & Task Selection -->
 		<div class="space-y-4 lg:col-span-3">
 			<div class="glass rounded-xl p-6">
-				<h2 class="mb-4 text-lg font-semibold text-white">Benchmark Runs</h2>
+				<h2 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">Benchmark Runs</h2>
 
 				{#if runsState.loading}
-					<div class="flex items-center gap-2 py-8 text-white/40">
+					<div class="flex items-center gap-2 py-8 text-[var(--text-primary)]/40">
 						<Loader2 class="h-5 w-5 animate-spin" />
 						<span>Loading runs...</span>
 					</div>
 				{:else if runsState.runs.length === 0}
-					<p class="py-8 text-center text-white/40">
+					<p class="py-8 text-center text-[var(--text-primary)]/40">
 						No benchmark runs found. Run a benchmark first.
 					</p>
 				{:else}
@@ -292,7 +292,7 @@
 							<div
 								class="rounded-lg border transition-colors {isSelected
 									? 'border-[var(--color-aurora-purple)]/40 bg-[var(--color-aurora-purple)]/5'
-									: 'border-white/5 bg-white/[0.02] hover:bg-white/5'}"
+									: 'border-white/5 bg-white/[0.02] hover:bg-[var(--bg-input)]'}"
 							>
 								<!-- Run header -->
 								<button
@@ -306,7 +306,7 @@
 											: 'border-white/20'}"
 									>
 										{#if isSelected}
-											<svg class="h-3 w-3 text-white" viewBox="0 0 12 12" fill="none">
+											<svg class="h-3 w-3 text-[var(--text-primary)]" viewBox="0 0 12 12" fill="none">
 												<path
 													d="M2 6l3 3 5-5"
 													stroke="currentColor"
@@ -320,7 +320,7 @@
 
 									<div class="flex-1 min-w-0">
 										<div class="flex items-center gap-2">
-											<span class="font-medium text-white">{run.model_name}</span>
+											<span class="font-medium text-[var(--text-primary)]">{run.model_name}</span>
 											<span
 												class="rounded px-1.5 py-0.5 text-[10px] font-medium"
 												style="background: {run.accuracy >= 0.7
@@ -336,7 +336,7 @@
 												{(run.accuracy * 100).toFixed(0)}%
 											</span>
 										</div>
-										<div class="flex items-center gap-2 text-xs text-white/40">
+										<div class="flex items-center gap-2 text-xs text-[var(--text-primary)]/40">
 											<span>{formatTimestamp(run.timestamp)}</span>
 											<span>&middot;</span>
 											<span>{run.total_tasks} tasks</span>
@@ -360,7 +360,7 @@
 								{#if isSelected && sel}
 									<div class="border-t border-white/5 px-4 py-3">
 										{#if sel.loading}
-											<div class="flex items-center gap-2 py-2 text-sm text-white/40">
+											<div class="flex items-center gap-2 py-2 text-sm text-[var(--text-primary)]/40">
 												<Loader2 class="h-4 w-4 animate-spin" />
 												Loading tasks...
 											</div>
@@ -368,7 +368,7 @@
 											<div class="mb-2 flex items-center justify-between">
 												<button
 													type="button"
-													class="flex items-center gap-1 text-xs text-white/50 hover:text-white"
+													class="flex items-center gap-1 text-xs text-[var(--text-primary)]/50 hover:text-[var(--text-primary)]"
 													onclick={() => toggleExpanded(run.run_id)}
 												>
 													{#if sel.expanded}
@@ -388,7 +388,7 @@
 													</button>
 													<button
 														type="button"
-														class="text-xs text-white/40 hover:text-white hover:underline"
+														class="text-xs text-[var(--text-primary)]/40 hover:text-[var(--text-primary)] hover:underline"
 														onclick={() => deselectAllTasks(run.run_id)}
 													>
 														Deselect all
@@ -404,7 +404,7 @@
 														{@const key = taskKey(task.chart_id, task.task_id)}
 														{@const checked = sel.selectedKeys.has(key)}
 														<label
-															class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm transition-colors hover:bg-white/5"
+															class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm transition-colors hover:bg-[var(--bg-input)]"
 														>
 															<input
 																type="checkbox"
@@ -417,11 +417,11 @@
 																	)}
 																class="accent-[var(--color-aurora-purple)]"
 															/>
-															<span class="font-mono text-xs text-white/70">
+															<span class="font-mono text-xs text-[var(--text-primary)]/70">
 																{task.chart_id}
 															</span>
-															<span class="text-xs text-white/40">/</span>
-															<span class="text-xs text-white/60">{task.task_id}</span>
+															<span class="text-xs text-[var(--text-primary)]/40">/</span>
+															<span class="text-xs text-[var(--text-primary)]/60">{task.task_id}</span>
 															<span
 																class="ml-auto rounded px-1.5 py-0.5 text-[10px] {task.task_type ===
 																'annotation'
@@ -451,16 +451,16 @@
 				<div
 					class="rounded-xl border border-[var(--color-aurora-purple)]/20 bg-[var(--color-aurora-purple)]/5 p-4"
 				>
-					<div class="mb-3 text-sm font-medium text-white">Selection Summary</div>
-					<div class="space-y-1 text-xs text-white/60">
+					<div class="mb-3 text-sm font-medium text-[var(--text-primary)]">Selection Summary</div>
+					<div class="space-y-1 text-xs text-[var(--text-primary)]/60">
 						<p>
-							<span class="text-white">{selectedRunIds.length}</span> run{selectedRunIds.length !==
+							<span class="text-[var(--text-primary)]">{selectedRunIds.length}</span> run{selectedRunIds.length !==
 							1
 								? 's'
 								: ''} selected
 						</p>
 						<p>
-							<span class="text-white">{totalSelectedTasks}</span> total task{totalSelectedTasks !==
+							<span class="text-[var(--text-primary)]">{totalSelectedTasks}</span> total task{totalSelectedTasks !==
 							1
 								? 's'
 								: ''}
@@ -469,22 +469,22 @@
 
 					<div class="mt-3 border-t border-[var(--color-aurora-purple)]/15 pt-3">
 						<div class="flex items-center gap-2">
-							<label for="time-per-trial" class="text-xs text-white/50">Time per trial</label>
+							<label for="time-per-trial" class="text-xs text-[var(--text-primary)]/50">Time per trial</label>
 							<input
 								id="time-per-trial"
 								type="number"
 								min="1"
 								max="600"
 								bind:value={timePerTrial}
-								class="w-16 rounded border border-white/10 bg-white/5 px-2 py-1 text-center text-xs text-white focus:border-[var(--color-aurora-purple)]/50 focus:outline-none"
+								class="w-16 rounded border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-center text-xs text-[var(--text-primary)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none"
 							/>
-							<span class="text-xs text-white/40">sec</span>
+							<span class="text-xs text-[var(--text-primary)]/40">sec</span>
 						</div>
-						<p class="mt-2 text-xs text-white/60">
+						<p class="mt-2 text-xs text-[var(--text-primary)]/60">
 							Estimated study time:
-							<span class="font-medium text-white">{formatDuration(estimatedTotalSeconds)}</span>
+							<span class="font-medium text-[var(--text-primary)]">{formatDuration(estimatedTotalSeconds)}</span>
 						</p>
-						<p class="mt-0.5 text-[10px] text-white/30">
+						<p class="mt-0.5 text-[10px] text-[var(--text-muted)]">
 							2 min (intro/instructions) + {totalSelectedTasks} &times; {timePerTrial}s
 						</p>
 					</div>
@@ -496,11 +496,11 @@
 								bind:checked={chunkStudies}
 								class="accent-[var(--color-aurora-purple)]"
 							/>
-							<span class="text-xs text-white/70">Chunk studies</span>
+							<span class="text-xs text-[var(--text-primary)]/70">Chunk studies</span>
 						</label>
 						{#if chunkStudies}
 							<div class="mt-2 flex items-center gap-2">
-								<label for="charts-per-study" class="text-xs text-white/50"
+								<label for="charts-per-study" class="text-xs text-[var(--text-primary)]/50"
 									>Charts per study</label
 								>
 								<input
@@ -509,15 +509,15 @@
 									min="1"
 									max="1000"
 									bind:value={chartsPerStudy}
-									class="w-16 rounded border border-white/10 bg-white/5 px-2 py-1 text-center text-xs text-white focus:border-[var(--color-aurora-purple)]/50 focus:outline-none"
+									class="w-16 rounded border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-center text-xs text-[var(--text-primary)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none"
 								/>
 							</div>
 							{#if numChunkedStudies > 0}
-								<p class="mt-2 text-xs text-white/60">
+								<p class="mt-2 text-xs text-[var(--text-primary)]/60">
 									{numChunkedStudies} study config{numChunkedStudies !== 1 ? 's' : ''}:
 									config-1.json … config-{numChunkedStudies}.json
 								</p>
-								<ul class="mt-1 max-h-24 space-y-0.5 overflow-y-auto text-[10px] text-white/50">
+								<ul class="mt-1 max-h-24 space-y-0.5 overflow-y-auto text-[10px] text-[var(--text-primary)]/50">
 									{#each chartsPerChunkedStudy as count, i}
 										<li>Study {i + 1}: {count} chart{count !== 1 ? 's' : ''}</li>
 									{/each}
@@ -530,10 +530,10 @@
 
 			<!-- Metadata form -->
 			<div class="glass rounded-xl p-6">
-				<h2 class="mb-4 text-lg font-semibold text-white">Study Metadata</h2>
+				<h2 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">Study Metadata</h2>
 				<div class="space-y-4">
 					<div>
-						<label for="rv-study-name" class="mb-1 block text-xs font-medium text-white/60">
+						<label for="rv-study-name" class="mb-1 block text-xs font-medium text-[var(--text-primary)]/60">
 							Study Name <span class="text-[var(--color-aurora-pink)]">*</span>
 						</label>
 						<input
@@ -541,15 +541,15 @@
 							type="text"
 							required
 							bind:value={form.studyName}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
 						/>
-						<p class="mt-1 text-[10px] text-white/30">
+						<p class="mt-1 text-[10px] text-[var(--text-muted)]">
 							Used as the directory name in the ZIP
 						</p>
 					</div>
 
 					<div>
-						<label for="rv-title" class="mb-1 block text-xs font-medium text-white/60">
+						<label for="rv-title" class="mb-1 block text-xs font-medium text-[var(--text-primary)]/60">
 							Title <span class="text-[var(--color-aurora-pink)]">*</span>
 						</label>
 						<input
@@ -557,13 +557,13 @@
 							type="text"
 							required
 							bind:value={form.title}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
 						/>
 					</div>
 
 					<div class="grid grid-cols-2 gap-3">
 						<div>
-							<label for="rv-authors" class="mb-1 block text-xs font-medium text-white/60">
+							<label for="rv-authors" class="mb-1 block text-xs font-medium text-[var(--text-primary)]/60">
 								Authors <span class="text-[var(--color-aurora-pink)]">*</span>
 							</label>
 							<input
@@ -571,12 +571,12 @@
 								type="text"
 								required
 								bind:value={form.authors}
-								class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
 							/>
-							<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
+							<p class="mt-1 text-[10px] text-[var(--text-muted)]">Comma-separated</p>
 						</div>
 						<div>
-							<label for="rv-orgs" class="mb-1 block text-xs font-medium text-white/60">
+							<label for="rv-orgs" class="mb-1 block text-xs font-medium text-[var(--text-primary)]/60">
 								Organizations <span class="text-[var(--color-aurora-pink)]">*</span>
 							</label>
 							<input
@@ -584,14 +584,14 @@
 								type="text"
 								required
 								bind:value={form.organizations}
-								class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
 							/>
-							<p class="mt-1 text-[10px] text-white/30">Comma-separated</p>
+							<p class="mt-1 text-[10px] text-[var(--text-muted)]">Comma-separated</p>
 						</div>
 					</div>
 
 					<div>
-						<label for="rv-desc" class="mb-1 block text-xs font-medium text-white/60">
+						<label for="rv-desc" class="mb-1 block text-xs font-medium text-[var(--text-primary)]/60">
 							Description <span class="text-[var(--color-aurora-pink)]">*</span>
 						</label>
 						<textarea
@@ -599,12 +599,12 @@
 							rows="2"
 							required
 							bind:value={form.description}
-							class="w-full resize-none rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full resize-none rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
 						></textarea>
 					</div>
 
 					<div>
-						<label for="rv-email" class="mb-1 block text-xs font-medium text-white/60">
+						<label for="rv-email" class="mb-1 block text-xs font-medium text-[var(--text-primary)]/60">
 							Contact Email <span class="text-[var(--color-aurora-pink)]">*</span>
 						</label>
 						<input
@@ -612,7 +612,7 @@
 							type="email"
 							required
 							bind:value={form.contactEmail}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
 						/>
 					</div>
 				</div>
@@ -633,7 +633,7 @@
 				type="button"
 				disabled={!canExport}
 				onclick={handleExport}
-				class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-purple)] to-[var(--color-aurora-cyan)] px-6 py-3 text-sm font-medium text-white transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+				class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-purple)] to-[var(--color-aurora-cyan)] px-6 py-3 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
 			>
 				{#if downloading}
 					<Loader2 class="h-4 w-4 animate-spin" />

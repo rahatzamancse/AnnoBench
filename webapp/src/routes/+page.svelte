@@ -97,12 +97,12 @@
 
 <div class="space-y-8">
 	<!-- Hero Section -->
-	<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-midnight-700)] to-[var(--color-midnight-800)] p-8">
+	<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--bg-elevated)] to-[var(--bg-surface)] p-8">
 		<div class="relative z-10">
-			<h1 class="mb-2 text-4xl font-bold text-white">
+			<h1 class="mb-2 text-4xl font-bold text-[var(--text-primary)]">
 				Welcome to <span class="gradient-text">AnnoBench</span>
 			</h1>
-			<p class="mb-6 max-w-2xl text-lg text-white/60">
+			<p class="mb-6 max-w-2xl text-lg text-[var(--text-muted)]">
 				Evaluate LLM capabilities in understanding and annotating charts. Explore datasets, configure
 				models, and run comprehensive benchmarks with beautiful visualizations.
 			</p>
@@ -116,7 +116,7 @@
 				</a>
 				<a
 					href={chartsHref}
-					class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-6 py-3 font-medium text-white transition-all hover:bg-white/10"
+					class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-6 py-3 font-medium text-[var(--text-primary)] transition-all hover:bg-[var(--bg-hover)]"
 				>
 					Explore Charts
 					<ArrowRight class="h-5 w-5" />
@@ -138,8 +138,8 @@
 			>
 				<div class="flex items-start justify-between">
 					<div>
-						<p class="text-sm font-medium text-white/40">{stat.label}</p>
-						<p class="mt-2 text-3xl font-bold text-white">{stat.value}</p>
+						<p class="text-sm font-medium text-[var(--text-muted)]">{stat.label}</p>
+						<p class="mt-2 text-3xl font-bold text-[var(--text-primary)]">{stat.value}</p>
 					</div>
 					<div
 						class="flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
@@ -162,7 +162,7 @@
 	{#if activeRunsState.runs.length > 0}
 		<div class="glass rounded-xl p-6">
 			<div class="flex items-center justify-between mb-4">
-				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+				<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
 					<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
 					Currently Running
 				</h2>
@@ -170,7 +170,7 @@
 			<div class="space-y-3">
 				{#each activeRunsState.runs as run}
 					{@const pct = Math.round(run.progress * 100)}
-					<div class="rounded-lg bg-white/5 p-4 transition-colors hover:bg-white/10">
+					<div class="rounded-lg bg-[var(--bg-input)] p-4 transition-colors hover:bg-[var(--bg-hover)]">
 						<div class="flex items-center justify-between mb-3">
 							<div class="flex items-center gap-4">
 								<div class="h-12 w-12 rounded-lg flex items-center justify-center bg-[var(--color-aurora-amber)]/20">
@@ -178,12 +178,12 @@
 								</div>
 								<div>
 									<div class="flex items-center gap-2">
-										<p class="font-medium text-white">{run.model_name}</p>
+										<p class="font-medium text-[var(--text-primary)]">{run.model_name}</p>
 										<span class="text-xs bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)] px-2 py-0.5 rounded-full capitalize">
 											{run.status}
 										</span>
 									</div>
-									<div class="flex items-center gap-3 text-sm text-white/40">
+									<div class="flex items-center gap-3 text-sm text-[var(--text-muted)]">
 										<span>{run.completed_count}/{run.total_tasks} tasks</span>
 										{#if run.current_task}
 											<span>•</span>
@@ -195,7 +195,7 @@
 							<div class="flex items-center gap-3">
 								<a
 									href="/benchmark?run={encodeURIComponent(run.run_id)}"
-									class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+									class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 								>
 									View
 									<ArrowRight class="h-3 w-3" />
@@ -209,12 +209,12 @@
 								</button>
 							</div>
 						</div>
-						<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+						<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
 							<div
 								class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
 								style="width: {pct}%"
 							></div>
-							<div class="absolute inset-0 animate-pulse bg-white/5"></div>
+							<div class="absolute inset-0 animate-pulse bg-[var(--bg-input)]"></div>
 						</div>
 						<div class="mt-1 flex items-center justify-between gap-2">
 							<div class="flex flex-wrap gap-1 text-[10px]">
@@ -243,7 +243,7 @@
 									{/each}
 								{/if}
 							</div>
-							<div class="text-right text-xs text-white/30">{pct}%</div>
+							<div class="text-right text-xs text-[var(--text-muted)]">{pct}%</div>
 						</div>
 					</div>
 				{/each}
@@ -255,7 +255,7 @@
 	{#if runsState.runs.length > 0}
 		<div class="glass rounded-xl p-6">
 			<div class="flex items-center justify-between mb-4">
-				<h2 class="text-xl font-semibold text-white flex items-center gap-2">
+				<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
 					<History class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 					Recent Benchmark Runs
 				</h2>
@@ -267,7 +267,7 @@
 				{#each runsState.runs.slice(0, 5) as run}
 					<a
 						href="/benchmark?run={encodeURIComponent(run.run_id)}"
-						class="flex items-center justify-between rounded-lg bg-white/5 p-4 transition-colors hover:bg-white/10 cursor-pointer"
+						class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-4 transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
 					>
 						<div class="flex items-center gap-4">
 							<div
@@ -282,8 +282,8 @@
 								</span>
 							</div>
 						<div>
-							<p class="font-medium text-white">{run.model_name}</p>
-							<div class="flex items-center gap-3 text-sm text-white/40">
+							<p class="font-medium text-[var(--text-primary)]">{run.model_name}</p>
+							<div class="flex items-center gap-3 text-sm text-[var(--text-muted)]">
 								<span>{formatTimestamp(run.timestamp)}</span>
 								<span>•</span>
 								<span>{run.total_tasks} tasks</span>
@@ -298,14 +298,14 @@
 						</div>
 						<div class="flex items-center gap-4">
 							<div class="text-right">
-								<p class="text-sm text-white/60">
+								<p class="text-sm text-[var(--text-muted)]">
 									{run.total_correct}/{run.total_tasks} correct
 								</p>
-								<p class="text-xs text-white/40">
+								<p class="text-xs text-[var(--text-muted)]">
 									{run.score_percentage.toFixed(1)}% score
 								</p>
 							</div>
-							<ArrowRight class="h-5 w-5 text-white/30" />
+							<ArrowRight class="h-5 w-5 text-[var(--text-muted)]" />
 						</div>
 					</a>
 				{/each}

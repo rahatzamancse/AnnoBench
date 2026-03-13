@@ -524,15 +524,15 @@
 	<!-- Header -->
 	<div class="flex items-center justify-between">
 		<div>
-			<h1 class="text-2xl font-bold text-white">Benchmark Runner</h1>
-			<p class="text-white/40">Run and visualize annotation benchmark tasks</p>
+			<h1 class="text-2xl font-bold text-[var(--text-primary)]">Benchmark Runner</h1>
+			<p class="text-[var(--text-muted)]">Run and visualize annotation benchmark tasks</p>
 		</div>
 
 		<div class="flex items-center gap-3">
 			<!-- History Button -->
 			<button
 				onclick={() => (showHistory = !showHistory)}
-				class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+				class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 			>
 				<History class="h-4 w-4" />
 				History
@@ -551,7 +551,7 @@
 			{#if benchmarkState.status === 'idle' || benchmarkState.status === 'complete' || benchmarkState.status === 'error'}
 				<button
 					onclick={() => (showConfig = !showConfig)}
-					class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+					class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 				>
 					<Settings class="h-4 w-4" />
 					Configure
@@ -579,7 +579,7 @@
 				{#if benchmarkState.results.length > 0}
 					<button
 						onclick={handleReset}
-						class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+						class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 					>
 						<RotateCcw class="h-4 w-4" />
 						Reset
@@ -601,7 +601,7 @@
 				{/if}
 				<button
 					onclick={openCostEstimation}
-					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
 				>
 					<Play class="h-4 w-4" />
 					Run Benchmark
@@ -614,13 +614,13 @@
 	{#if showHistory}
 		<div class="glass rounded-xl p-6">
 			<div class="flex items-center justify-between mb-4">
-				<h3 class="text-lg font-semibold text-white flex items-center gap-2">
+				<h3 class="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
 					<History class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 					Benchmark History
 				</h3>
 				<button
 					onclick={() => loadRunsList()}
-					class="text-xs text-white/40 hover:text-white"
+					class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
 				>
 					Refresh
 				</button>
@@ -639,7 +639,7 @@
 							{@const pct = Math.round(run.progress * 100)}
 							<div
 								class="rounded-lg p-4 transition-all
-									{isCurrentRun ? 'bg-[var(--color-aurora-amber)]/10 border border-[var(--color-aurora-amber)]/30' : 'bg-white/5 hover:bg-white/10'}"
+									{isCurrentRun ? 'bg-[var(--color-aurora-amber)]/10 border border-[var(--color-aurora-amber)]/30' : 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
 							>
 								<div class="flex items-center justify-between mb-2">
 									<div class="flex items-center gap-3 min-w-0 flex-1">
@@ -648,12 +648,12 @@
 										</div>
 										<div class="min-w-0 flex-1">
 											<div class="flex items-center gap-2">
-												<p class="font-medium text-white truncate">{run.model_name}</p>
+												<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
 												<span class="text-xs bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)] px-2 py-0.5 rounded-full capitalize">
 													{run.status}
 												</span>
 											</div>
-											<div class="flex items-center gap-3 text-xs text-white/40 mt-0.5">
+											<div class="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-0.5">
 												<span>{run.completed_count}/{run.total_tasks} tasks</span>
 												{#if run.current_task}
 													<span>•</span>
@@ -698,7 +698,7 @@
 												showHistory = false;
 												startActiveRunsPolling();
 											}}
-											class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+											class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 										>
 											<Eye class="h-3 w-3" />
 											View
@@ -712,13 +712,13 @@
 										</button>
 									</div>
 								</div>
-								<div class="relative h-1.5 overflow-hidden rounded-full bg-white/10">
+								<div class="relative h-1.5 overflow-hidden rounded-full bg-[var(--bg-hover)]">
 									<div
 										class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
 										style="width: {pct}%"
 									></div>
 								</div>
-								<div class="text-right text-xs text-white/30 mt-1">{pct}%</div>
+								<div class="text-right text-xs text-[var(--text-muted)] mt-1">{pct}%</div>
 							</div>
 						{/each}
 					</div>
@@ -728,24 +728,24 @@
 			<!-- Completed Runs -->
 			{#if runsState.loading}
 				<div class="flex items-center justify-center py-8">
-					<Loader2 class="h-6 w-6 animate-spin text-white/40" />
+					<Loader2 class="h-6 w-6 animate-spin text-[var(--text-muted)]" />
 				</div>
 			{:else if runsState.runs.length === 0 && activeRunsState.runs.length === 0}
-				<div class="text-center py-8 text-white/40">
+				<div class="text-center py-8 text-[var(--text-muted)]">
 					<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
 					<p>No benchmark runs yet</p>
 					<p class="text-sm mt-1">Run a benchmark to see it here</p>
 				</div>
 			{:else if runsState.runs.length > 0}
 				{#if activeRunsState.runs.length > 0}
-					<h4 class="text-sm font-medium text-white/40 mb-2">Completed</h4>
+					<h4 class="text-sm font-medium text-[var(--text-muted)] mb-2">Completed</h4>
 				{/if}
 				<div class="space-y-2 max-h-96 overflow-y-auto">
 					{#each runsState.runs as run}
 						{@const isCurrentRun = benchmarkState.runId === run.run_id}
 						<div
 							class="flex items-center justify-between rounded-lg p-4 transition-all
-								{isCurrentRun ? 'bg-[var(--color-aurora-cyan)]/10 border border-[var(--color-aurora-cyan)]/30' : 'bg-white/5 hover:bg-white/10'}"
+								{isCurrentRun ? 'bg-[var(--color-aurora-cyan)]/10 border border-[var(--color-aurora-cyan)]/30' : 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
 						>
 							<div class="flex items-center gap-4 min-w-0 flex-1">
 								<div
@@ -761,14 +761,14 @@
 								</div>
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2">
-										<p class="font-medium text-white truncate">{run.model_name}</p>
+										<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
 										{#if isCurrentRun}
 											<span class="text-xs bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)] px-2 py-0.5 rounded-full">
 												Current
 											</span>
 										{/if}
 									</div>
-									<div class="flex items-center gap-3 text-xs text-white/40 mt-0.5">
+									<div class="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-0.5">
 										<span>{formatTimestamp(run.timestamp)}</span>
 										<span>•</span>
 										<span>{run.total_tasks} tasks</span>
@@ -782,7 +782,7 @@
 								<button
 									onclick={() => handleLoadRun(run.run_id)}
 									disabled={loadingRunId === run.run_id}
-									class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-50"
+									class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
 								>
 									{#if loadingRunId === run.run_id}
 										<Loader2 class="h-3 w-3 animate-spin" />
@@ -803,14 +803,14 @@
 	{#if showConfig}
 		<div class="glass rounded-xl p-6 space-y-6">
 			<!-- LLM Config Summary -->
-			<div class="flex items-center justify-between rounded-lg bg-white/5 p-4">
+			<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-4">
 				<div class="flex items-center gap-3">
 					<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
 						<Zap class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 					</div>
 					<div>
-						<p class="font-medium text-white">{llmConfigState.model_name}</p>
-						<p class="text-sm text-white/40">
+						<p class="font-medium text-[var(--text-primary)]">{llmConfigState.model_name}</p>
+						<p class="text-sm text-[var(--text-muted)]">
 							{llmConfigState.provider} • {llmConfigState.supports_vision ? 'Vision enabled' : 'Text only'}
 						</p>
 					</div>
@@ -823,13 +823,13 @@
 			<!-- Chart Selection -->
 			<div>
 				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-sm font-medium text-white/60">Select Charts</h3>
+					<h3 class="text-sm font-medium text-[var(--text-muted)]">Select Charts</h3>
 					<div class="flex gap-2">
 						<button onclick={selectAllCharts} class="text-xs text-[var(--color-aurora-cyan)] hover:underline">
 							Select All
 						</button>
-						<span class="text-white/20">•</span>
-						<button onclick={clearSelection} class="text-xs text-white/40 hover:text-white">
+						<span class="text-[var(--text-primary)]/20">•</span>
+						<button onclick={clearSelection} class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
 							Clear
 						</button>
 					</div>
@@ -839,18 +839,18 @@
 						{@const isSelected = selectedCharts.includes(chart.chart_id)}
 						<button
 							onclick={() => toggleChart(chart.chart_id)}
-							class="flex items-center gap-3 rounded-lg border p-3 text-left transition-all {isSelected ? 'border-cyan-500/50 bg-cyan-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}"
+							class="flex items-center gap-3 rounded-lg border p-3 text-left transition-all {isSelected ? 'border-cyan-500/50 bg-cyan-500/10' : 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
 						>
 							<div
-								class="flex h-8 w-8 items-center justify-center rounded-lg {isSelected ? 'bg-cyan-500/20' : 'bg-white/10'}"
+								class="flex h-8 w-8 items-center justify-center rounded-lg {isSelected ? 'bg-cyan-500/20' : 'bg-[var(--bg-hover)]'}"
 							>
 								<ChartColumn
-									class="h-4 w-4 {isSelected ? 'text-cyan-400' : 'text-white/40'}"
+									class="h-4 w-4 {isSelected ? 'text-cyan-400' : 'text-[var(--text-muted)]'}"
 								/>
 							</div>
 							<div class="min-w-0 flex-1">
-								<p class="truncate text-sm font-medium text-white">{chart.chart_id}</p>
-								<p class="truncate text-xs text-white/40">{chart.chart_type}</p>
+								<p class="truncate text-sm font-medium text-[var(--text-primary)]">{chart.chart_id}</p>
+								<p class="truncate text-xs text-[var(--text-muted)]">{chart.chart_type}</p>
 							</div>
 							{#if isSelected}
 								<Check class="h-4 w-4 text-cyan-400" />
@@ -858,7 +858,7 @@
 						</button>
 					{/each}
 				</div>
-				<p class="mt-2 text-xs text-white/30">
+				<p class="mt-2 text-xs text-[var(--text-muted)]">
 					{selectedCharts.length === 0 ? 'All charts will be tested' : `${selectedCharts.length} chart(s) selected`}
 				</p>
 			</div>
@@ -867,8 +867,8 @@
 			{#if selectedCharts.length > 0}
 				<div>
 					<div class="mb-3 flex items-center justify-between">
-						<h3 class="text-sm font-medium text-white/60">Select Tasks</h3>
-						<span class="text-xs text-white/30">
+						<h3 class="text-sm font-medium text-[var(--text-muted)]">Select Tasks</h3>
+						<span class="text-xs text-[var(--text-muted)]">
 							{#if getSelectedTaskIds()}
 								{getSelectedTaskIds()?.length} task(s) selected
 							{:else}
@@ -878,16 +878,16 @@
 					</div>
 					<div class="space-y-3">
 						{#each selectedCharts as chartId (chartId)}
-							<div class="rounded-lg border border-white/10 bg-white/5 overflow-hidden">
+							<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
 								<!-- Chart Header -->
 								<button
 									onclick={() => toggleChartTasksExpanded(chartId)}
-									class="flex w-full items-center justify-between p-3 hover:bg-white/5 transition-colors"
+									class="flex w-full items-center justify-between p-3 hover:bg-[var(--bg-input)] transition-colors"
 								>
 									<div class="flex items-center gap-3">
 										<ChartColumn class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-										<span class="text-sm font-medium text-white">{chartId}</span>
-										<span class="text-xs text-white/40">
+										<span class="text-sm font-medium text-[var(--text-primary)]">{chartId}</span>
+										<span class="text-xs text-[var(--text-muted)]">
 											{getChartTasks(chartId).length} tasks
 											{#if getSelectedChartTasks(chartId).length > 0}
 												• <span class="text-[var(--color-aurora-cyan)]">{getSelectedChartTasks(chartId).length} selected</span>
@@ -895,17 +895,17 @@
 										</span>
 									</div>
 									{#if chartsState.tasksLoading}
-										<Loader2 class="h-4 w-4 animate-spin text-white/40" />
+										<Loader2 class="h-4 w-4 animate-spin text-[var(--text-muted)]" />
 									{:else if isChartTasksExpanded(chartId)}
-										<ChevronDown class="h-4 w-4 text-white/40" />
+										<ChevronDown class="h-4 w-4 text-[var(--text-muted)]" />
 									{:else}
-										<ChevronRight class="h-4 w-4 text-white/40" />
+										<ChevronRight class="h-4 w-4 text-[var(--text-muted)]" />
 									{/if}
 								</button>
 
 								<!-- Task List (Expanded) -->
 								{#if isChartTasksExpanded(chartId) && getChartTasks(chartId).length > 0}
-									<div class="border-t border-white/10 p-3 space-y-2">
+									<div class="border-t border-[var(--border-strong)] p-3 space-y-2">
 										<div class="flex items-center justify-end gap-2 mb-2">
 											<button
 												onclick={() => selectAllTasksForChart(chartId)}
@@ -913,10 +913,10 @@
 											>
 												Select All
 											</button>
-											<span class="text-white/20">•</span>
+											<span class="text-[var(--text-primary)]/20">•</span>
 											<button
 												onclick={() => clearTasksForChart(chartId)}
-												class="text-xs text-white/40 hover:text-white"
+												class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
 											>
 												Clear
 											</button>
@@ -928,7 +928,7 @@
 													class="flex items-center gap-2 rounded-lg border p-2 text-left transition-all
 														{isTaskSelectedForChart(chartId, task.task_id)
 															? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10'
-															: 'border-white/10 bg-white/5 hover:bg-white/10'}"
+															: 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
 												>
 													{#if task.task_type === 'annotation'}
 														<Sparkles class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-purple)]" />
@@ -936,8 +936,8 @@
 														<FileQuestionMark class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
 													{/if}
 													<div class="min-w-0 flex-1">
-														<p class="truncate text-xs font-medium text-white">{task.task_id}</p>
-														<p class="truncate text-xs text-white/40">{task.description}</p>
+														<p class="truncate text-xs font-medium text-[var(--text-primary)]">{task.task_id}</p>
+														<p class="truncate text-xs text-[var(--text-muted)]">{task.description}</p>
 													</div>
 													{#each task.tags.filter((t) => getTagCategory(t) === 'difficulty' || getTagCategory(t) === 'data-source') as tag}
 													<span
@@ -955,14 +955,14 @@
 										</div>
 									</div>
 								{:else if isChartTasksExpanded(chartId) && !chartsState.tasksLoading}
-									<div class="border-t border-white/10 p-3 text-center text-sm text-white/40">
+									<div class="border-t border-[var(--border-strong)] p-3 text-center text-sm text-[var(--text-muted)]">
 										No tasks found
 									</div>
 								{/if}
 							</div>
 						{/each}
 					</div>
-					<p class="mt-2 text-xs text-white/30">
+					<p class="mt-2 text-xs text-[var(--text-muted)]">
 						Expand charts to select specific tasks, or leave empty to run all tasks
 					</p>
 				</div>
@@ -970,7 +970,7 @@
 
 			<!-- Input Types -->
 			<div>
-				<h3 class="mb-3 text-sm font-medium text-white/60">Input Types</h3>
+				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Input Types</h3>
 				<div class="flex flex-wrap gap-2">
 					{#each availableInputTypes as type}
 						<button
@@ -978,7 +978,7 @@
 							class="rounded-lg border px-4 py-2 text-sm transition-all
 								{inputTypes.includes(type)
 								? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10 text-[var(--color-aurora-purple)]'
-								: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+								: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 						>
 							{type}
 						</button>
@@ -988,8 +988,8 @@
 
 			<!-- Output Type -->
 			<div>
-				<h3 class="mb-3 text-sm font-medium text-white/60">Output Type</h3>
-				<p class="mb-2 text-xs text-white/30">
+				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Output Type</h3>
+				<p class="mb-2 text-xs text-[var(--text-muted)]">
 					For visualization tasks only. Text (Q&A) tasks always produce plain text answers.
 				</p>
 				<div class="flex flex-wrap gap-2">
@@ -999,13 +999,13 @@
 							class="rounded-lg border px-4 py-2 text-sm transition-all
 								{outputType === type
 								? 'border-[var(--color-aurora-green)]/50 bg-[var(--color-aurora-green)]/10 text-[var(--color-aurora-green)]'
-								: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+								: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 						>
 							{type}
 						</button>
 					{/each}
 				</div>
-				<p class="mt-2 text-xs text-white/30">
+				<p class="mt-2 text-xs text-[var(--text-muted)]">
 					{#if outputType === 'raster'}
 						Model will generate an annotated image directly
 					{:else}
@@ -1016,7 +1016,7 @@
 
 			<!-- Prompt Level -->
 			<div>
-				<h3 class="mb-3 text-sm font-medium text-white/60">Prompt Level</h3>
+				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Prompt Level</h3>
 				<div class="flex flex-wrap gap-2">
 					{#each ['simple', 'detailed'] as level}
 						<button
@@ -1024,7 +1024,7 @@
 							class="rounded-lg border px-4 py-2 text-sm transition-all
 								{promptLevel === level
 								? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)]'
-								: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+								: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 						>
 							{level}
 						</button>
@@ -1034,7 +1034,7 @@
 
 		<!-- Chart Description Levels (multi-select) -->
 		<div>
-			<h3 class="mb-3 text-sm font-medium text-white/60">Chart Description</h3>
+			<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Chart Description</h3>
 			<div class="flex flex-wrap gap-2">
 				{#each chartDescriptionLevelOptions as level}
 					<button
@@ -1042,13 +1042,13 @@
 						class="rounded-lg border px-4 py-2 text-sm transition-all
 							{chartDescriptionLevels.includes(level)
 							? 'border-[var(--color-aurora-green)]/50 bg-[var(--color-aurora-green)]/10 text-[var(--color-aurora-green)]'
-							: 'border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}"
+							: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
 					>
 						{level}
 					</button>
 				{/each}
 			</div>
-			<p class="mt-2 text-xs text-white/30">
+			<p class="mt-2 text-xs text-[var(--text-muted)]">
 				{chartDescriptionLevels.length === 0 ? 'No chart description will be included' : `${chartDescriptionLevels.length} level(s) selected — descriptions will be concatenated`}
 			</p>
 		</div>
@@ -1063,44 +1063,44 @@
 				<div class="flex items-center gap-3">
 					{#if benchmarkState.status === 'initializing'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-						<span class="font-medium text-white">Initializing...</span>
+						<span class="font-medium text-[var(--text-primary)]">Initializing...</span>
 					{:else if benchmarkState.status === 'running'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-cyan)]" />
-						<span class="font-medium text-white">
+						<span class="font-medium text-[var(--text-primary)]">
 							Running: {benchmarkState.currentTask?.chart_id} / {benchmarkState.currentTask?.task_id}
 						</span>
 					{:else if benchmarkState.status === 'complete'}
 						<Check class="h-5 w-5 text-[var(--color-aurora-green)]" />
-						<span class="font-medium text-white">Benchmark Complete</span>
+						<span class="font-medium text-[var(--text-primary)]">Benchmark Complete</span>
 						{#if benchmarkState.runId}
-							<span class="text-xs text-white/40 ml-2">
+							<span class="text-xs text-[var(--text-muted)] ml-2">
 								Run: {benchmarkState.runId}
 							</span>
 						{/if}
 					{:else if benchmarkState.status === 'error'}
 						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
-						<span class="font-medium text-white">Error</span>
+						<span class="font-medium text-[var(--text-primary)]">Error</span>
 					{/if}
 				</div>
 				<div class="flex items-center gap-4">
 					{#if benchmarkState.durationSeconds}
-						<span class="text-sm text-white/40 flex items-center gap-1">
+						<span class="text-sm text-[var(--text-muted)] flex items-center gap-1">
 							<Clock class="h-4 w-4" />
 							{formatSeconds(benchmarkState.durationSeconds)}
 						</span>
 					{/if}
-					<span class="text-sm text-white/40">{progressPercentage}%</span>
+					<span class="text-sm text-[var(--text-muted)]">{progressPercentage}%</span>
 				</div>
 			</div>
 
 			<!-- Progress Bar -->
-			<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+			<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
 				<div
 					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] transition-all duration-300"
 					style="width: {progressPercentage}%"
 				></div>
 				{#if benchmarkState.status === 'running'}
-					<div class="absolute inset-0 animate-pulse bg-white/10"></div>
+					<div class="absolute inset-0 animate-pulse bg-[var(--bg-hover)]"></div>
 				{/if}
 			</div>
 
@@ -1120,23 +1120,23 @@
 				<div class="flex items-center gap-3">
 					{#if vlmJudgeState.status === 'running'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-						<span class="font-medium text-white">
+						<span class="font-medium text-[var(--text-primary)]">
 							VLM Judge: {vlmJudgeState.currentTask?.chart_id} / {vlmJudgeState.currentTask?.task_id}
 						</span>
 					{:else if vlmJudgeState.status === 'error'}
 						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
-						<span class="font-medium text-white">VLM Judge Error</span>
+						<span class="font-medium text-[var(--text-primary)]">VLM Judge Error</span>
 					{/if}
 				</div>
-				<span class="text-sm text-white/40">{vlmJudgeProgressPct}%</span>
+				<span class="text-sm text-[var(--text-muted)]">{vlmJudgeProgressPct}%</span>
 			</div>
-			<div class="relative h-2 overflow-hidden rounded-full bg-white/10">
+			<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
 				<div
 					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
 					style="width: {vlmJudgeProgressPct}%"
 				></div>
 				{#if vlmJudgeState.status === 'running'}
-					<div class="absolute inset-0 animate-pulse bg-white/10"></div>
+					<div class="absolute inset-0 animate-pulse bg-[var(--bg-hover)]"></div>
 				{/if}
 			</div>
 			{#if vlmJudgeState.error}
@@ -1152,61 +1152,61 @@
 		<div class="grid gap-4 md:grid-cols-5 {vlmJudgeState.results ? 'lg:grid-cols-6' : ''}">
 			<div class="group relative">
 				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
 					role="tooltip"
 				>
 					{getAccuracyTooltip(benchmarkState.summary)}
 				</div>
 				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-white/40">Accuracy</p>
+					<p class="text-sm text-[var(--text-muted)]">Accuracy</p>
 					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-green)]">
 						{(benchmarkState.summary.accuracy * 100).toFixed(1)}%
 					</p>
-					<p class="text-xs text-white/30">
+					<p class="text-xs text-[var(--text-muted)]">
 						{benchmarkState.summary.correct}/{benchmarkState.summary.tasks_with_scores ?? benchmarkState.summary.completed} correct
 					</p>
 				</div>
 			</div>
 			<div class="group relative">
 				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
 					role="tooltip"
 				>
 					{getScoreTooltip(benchmarkState.summary)}
 				</div>
 				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-white/40">Score</p>
+					<p class="text-sm text-[var(--text-muted)]">Score</p>
 					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-cyan)]">
 						{benchmarkState.summary.score_percentage.toFixed(1)}%
 					</p>
-					<p class="text-xs text-white/30">
+					<p class="text-xs text-[var(--text-muted)]">
 						{benchmarkState.summary.total_score.toFixed(1)}/{benchmarkState.summary.max_score}
 					</p>
 				</div>
 			</div>
 			<div class="group relative">
 				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
 					role="tooltip"
 				>
 					{getQaTasksTooltip()}
 				</div>
 				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-white/40">Q&A Tasks</p>
-					<p class="mt-1 text-2xl font-bold text-white">
+					<p class="text-sm text-[var(--text-muted)]">Q&A Tasks</p>
+					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
 						{benchmarkState.summary.qa_tasks}
 					</p>
 				</div>
 			</div>
 			<div class="group relative">
 				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
 					role="tooltip"
 				>
 					{getAnnotationTasksTooltip()}
 				</div>
 				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-white/40">Annotation Tasks</p>
+					<p class="text-sm text-[var(--text-muted)]">Annotation Tasks</p>
 					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
 						{benchmarkState.summary.annotation_tasks}
 					</p>
@@ -1214,17 +1214,17 @@
 			</div>
 			<div class="group relative">
 				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
 					role="tooltip"
 				>
 					{getPendingManualTooltip(benchmarkState.summary)}
 				</div>
 				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-white/40">Pending Manual</p>
+					<p class="text-sm text-[var(--text-muted)]">Pending Manual</p>
 					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
 						{benchmarkState.summary.tasks_pending_manual ?? 0}
 					</p>
-					<p class="text-xs text-white/30">
+					<p class="text-xs text-[var(--text-muted)]">
 						awaiting evaluation
 					</p>
 				</div>
@@ -1232,17 +1232,17 @@
 		{#if vlmJudgeState.results}
 			<div class="group relative">
 				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-white/10 bg-gray-900 px-3 py-2 text-xs text-white/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
+					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
 					role="tooltip"
 				>
 					{getVlmJudgeTooltip()}
 				</div>
 				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-white/40">VLM Judge</p>
+					<p class="text-sm text-[var(--text-muted)]">VLM Judge</p>
 					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
 						{(vlmJudgeState.results.summary.average_score * 100).toFixed(1)}%
 					</p>
-					<p class="text-xs text-white/30">
+					<p class="text-xs text-[var(--text-muted)]">
 						{vlmJudgeState.results.judge_model.model_name}
 					</p>
 				</div>
@@ -1253,10 +1253,10 @@
 		{#if vlmJudgeState.savedResults.length > 0}
 			<div class="flex items-center gap-3">
 				<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
-				<span class="text-sm font-medium text-white/60">VLM Judge Run:</span>
+				<span class="text-sm font-medium text-[var(--text-muted)]">VLM Judge Run:</span>
 				<select
 					onchange={handleVlmJudgeRunSelect}
-					class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				>
 				{#each vlmJudgeState.savedResults as entry}
 					<option
@@ -1268,7 +1268,7 @@
 					</option>
 				{/each}
 				</select>
-				<span class="text-xs text-white/30">
+				<span class="text-xs text-[var(--text-muted)]">
 					{vlmJudgeState.savedResults.length} run{vlmJudgeState.savedResults.length !== 1 ? 's' : ''}
 				</span>
 			</div>
@@ -1278,8 +1278,8 @@
 	<!-- Results List -->
 	{#if benchmarkState.results.length > 0 && benchmarkState.runId}
 		<div class="glass rounded-xl">
-			<div class="border-b border-white/10 p-4">
-				<h2 class="font-semibold text-white">Results ({benchmarkState.results.length})</h2>
+			<div class="border-b border-[var(--border-strong)] p-4">
+				<h2 class="font-semibold text-[var(--text-primary)]">Results ({benchmarkState.results.length})</h2>
 			</div>
 			<div class="divide-y divide-white/5">
 				{#each benchmarkState.results as result (`${result.chart_id}-${result.task_id}`)}
@@ -1305,12 +1305,12 @@
 			<div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--color-aurora-cyan)]/20 to-[var(--color-aurora-purple)]/20">
 				<Play class="h-8 w-8 text-[var(--color-aurora-cyan)]" />
 			</div>
-			<h3 class="mb-2 text-lg font-semibold text-white">Ready to Run</h3>
-			<p class="mb-6 text-white/40">
+			<h3 class="mb-2 text-lg font-semibold text-[var(--text-primary)]">Ready to Run</h3>
+			<p class="mb-6 text-[var(--text-muted)]">
 				Configure your settings and click "Run Benchmark" to start evaluating LLM capabilities.
 			</p>
 			{#if runsState.runs.length > 0}
-				<p class="text-sm text-white/40 mb-4">
+				<p class="text-sm text-[var(--text-muted)] mb-4">
 					Or load a previous run from the <button onclick={() => showHistory = true} class="text-[var(--color-aurora-cyan)] hover:underline">History</button>.
 				</p>
 			{/if}
@@ -1355,15 +1355,15 @@
 	{@const modelName = benchmarkState.modelInfo?.model_name ?? 'unknown'}
 	{@const provider = benchmarkState.modelInfo?.config?.type ?? benchmarkState.modelInfo?.model_type ?? 'unknown'}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rerun-api-key-title">
-		<div class="w-full max-w-md rounded-xl border border-white/10 bg-gray-900 p-6 shadow-xl">
-			<h2 id="rerun-api-key-title" class="text-lg font-semibold text-white mb-2">API key required</h2>
-			<p class="text-sm text-white/50 mb-2">
+		<div class="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-gray-900 p-6 shadow-xl">
+			<h2 id="rerun-api-key-title" class="text-lg font-semibold text-[var(--text-primary)] mb-2">API key required</h2>
+			<p class="text-sm text-[var(--text-muted)] mb-2">
 				Rerun for {modalTask.chart_id} / {modalTask.task_id} needs an API key for the model used in this run.
 			</p>
-			<p class="text-sm text-white/70 mb-4">
+			<p class="text-sm text-[var(--text-primary)]/70 mb-4">
 				<strong>Model:</strong> {modelName} · <strong>Provider:</strong> {provider}
 			</p>
-			<p class="text-sm text-white/50 mb-4">
+			<p class="text-sm text-[var(--text-muted)] mb-4">
 				Enter the API key below or cancel.
 			</p>
 			<input
@@ -1371,7 +1371,7 @@
 				autocomplete="off"
 				placeholder="API key"
 				bind:value={rerunApiKeyValue}
-				class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]/50 mb-3"
+				class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-white/30 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]/50 mb-3"
 			/>
 			{#if rerunApiKeyError}
 				<p class="text-sm text-red-400 mb-3">{rerunApiKeyError}</p>
@@ -1380,7 +1380,7 @@
 				<button
 					type="button"
 					onclick={closeRerunApiKeyModal}
-					class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+					class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-primary)]/70 hover:bg-[var(--bg-hover)]"
 				>
 					Cancel
 				</button>
@@ -1408,13 +1408,13 @@
 			role="dialog"
 		>
 			<div
-				class="glass mx-4 flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-white/10 p-8 shadow-2xl"
+				class="glass mx-4 flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-[var(--border-strong)] p-8 shadow-2xl"
 			>
 				<Loader2 class="h-8 w-8 animate-spin text-[var(--color-aurora-cyan)]" />
-				<p class="text-sm text-white/60">Estimating benchmark cost...</p>
+				<p class="text-sm text-[var(--text-muted)]">Estimating benchmark cost...</p>
 				<button
 					onclick={cancelBenchmarkRun}
-					class="mt-2 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-xs text-white/40 hover:bg-white/10 hover:text-white"
+					class="mt-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 				>
 					Cancel
 				</button>
@@ -1434,25 +1434,25 @@
 			role="dialog"
 		>
 			<div
-				class="glass mx-4 w-full max-w-sm rounded-2xl border border-white/10 p-6 shadow-2xl"
+				class="glass mx-4 w-full max-w-sm rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl"
 			>
 				<div class="mb-4 flex items-center gap-3">
 					<CircleAlert class="h-5 w-5 text-[var(--color-aurora-amber)]" />
-					<p class="text-sm text-white">Could not estimate cost</p>
+					<p class="text-sm text-[var(--text-primary)]">Could not estimate cost</p>
 				</div>
-				<p class="mb-5 text-xs text-white/40">
+				<p class="mb-5 text-xs text-[var(--text-muted)]">
 					Cost estimation failed. You can still run the benchmark.
 				</p>
 				<div class="flex items-center justify-end gap-3">
 					<button
 						onclick={cancelBenchmarkRun}
-						class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+						class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 					>
 						Cancel
 					</button>
 					<button
 						onclick={confirmBenchmarkRun}
-						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
 					>
 						<Play class="h-4 w-4" />
 						Run Anyway

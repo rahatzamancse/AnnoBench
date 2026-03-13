@@ -138,13 +138,13 @@
 <div class="mx-auto max-w-3xl space-y-8">
 	<!-- Header -->
 	<div>
-		<h1 class="text-2xl font-bold text-white">Settings</h1>
-		<p class="text-white/40">Configure your LLM provider and model settings</p>
+		<h1 class="text-2xl font-bold text-[var(--text-primary)]">Settings</h1>
+		<p class="text-[var(--text-muted)]">Configure your LLM provider and model settings</p>
 	</div>
 
 	<!-- Provider Section -->
 	<div class="glass rounded-xl p-6">
-		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
 			<Server class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 			LLM Provider
 		</h2>
@@ -152,12 +152,12 @@
 		<div class="space-y-6">
 			<!-- Provider Select -->
 			<div>
-				<label for="provider" class="mb-2 block text-sm font-medium text-white/60">Provider</label>
+				<label for="provider" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">Provider</label>
 				<select
 					id="provider"
 					value={llmConfigState.provider}
 					onchange={handleProviderChange}
-					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 				>
 					{#each providers as provider}
 						<option value={provider.value}>{provider.label}</option>
@@ -167,12 +167,12 @@
 
 			<!-- Model Select -->
 			<div>
-				<label for="model" class="mb-2 block text-sm font-medium text-white/60">Model</label>
+				<label for="model" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">Model</label>
 				<select
 					id="model"
 					value={llmConfigState.model_name}
 					onchange={handleModelChange}
-					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 				>
 					{#each currentModels as model}
 						<option value={model.value}>
@@ -184,7 +184,7 @@
 			</div>
 
 			<!-- Vision Support Indicator -->
-			<div class="flex items-center gap-3 rounded-lg bg-white/5 px-4 py-3">
+			<div class="flex items-center gap-3 rounded-lg bg-[var(--bg-input)] px-4 py-3">
 				<div
 					class="flex h-8 w-8 items-center justify-center rounded-lg {llmConfigState.supports_vision ? 'bg-green-500/20' : 'bg-red-500/20'}"
 				>
@@ -193,8 +193,8 @@
 					/>
 				</div>
 				<div>
-					<p class="text-sm font-medium text-white">Vision Support</p>
-					<p class="text-xs text-white/40">
+					<p class="text-sm font-medium text-[var(--text-primary)]">Vision Support</p>
+					<p class="text-xs text-[var(--text-muted)]">
 						{llmConfigState.supports_vision
 							? 'This model supports image inputs'
 							: 'This model does not support images'}
@@ -203,18 +203,18 @@
 			</div>
 
 			<!-- Image Generation Support Toggle -->
-			<div class="flex items-center justify-between rounded-lg bg-white/5 px-4 py-3">
+			<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] px-4 py-3">
 				<div class="flex items-center gap-3">
 					<div
-						class="flex h-8 w-8 items-center justify-center rounded-lg {llmConfigState.supports_image_generation ? 'bg-purple-500/20' : 'bg-white/10'}"
+						class="flex h-8 w-8 items-center justify-center rounded-lg {llmConfigState.supports_image_generation ? 'bg-purple-500/20' : 'bg-[var(--bg-hover)]'}"
 					>
 						<Image
-							class="h-4 w-4 {llmConfigState.supports_image_generation ? 'text-purple-400' : 'text-white/40'}"
+							class="h-4 w-4 {llmConfigState.supports_image_generation ? 'text-purple-400' : 'text-[var(--text-muted)]'}"
 						/>
 					</div>
 					<div>
-						<p class="text-sm font-medium text-white">Image Generation</p>
-						<p class="text-xs text-white/40">
+						<p class="text-sm font-medium text-[var(--text-primary)]">Image Generation</p>
+						<p class="text-xs text-[var(--text-muted)]">
 							Enable if model can generate images as output (rare)
 						</p>
 					</div>
@@ -225,7 +225,7 @@
 						bind:checked={llmConfigState.supports_image_generation}
 						class="peer sr-only"
 					/>
-					<div class="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-purple-500/50 peer-checked:after:translate-x-full peer-checked:after:bg-purple-400 peer-focus:outline-none"></div>
+					<div class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-purple-500/50 peer-checked:after:translate-x-full peer-checked:after:bg-purple-400 peer-focus:outline-none"></div>
 				</label>
 			</div>
 
@@ -240,13 +240,13 @@
 
 				{#if providerHasImageGen}
 					<div>
-						<label for="image_gen_model" class="mb-2 block text-sm font-medium text-white/60">
+						<label for="image_gen_model" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">
 							Image Generation Model
 						</label>
 						<select
 							id="image_gen_model"
 							bind:value={llmConfigState.image_generation_model}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-[var(--text-primary)] focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
 						>
 							{#each currentImageGenModels as imgModel}
 								<option value={imgModel.value}>{imgModel.label}</option>
@@ -255,13 +255,13 @@
 					</div>
 
 					<div>
-						<label for="image_gen_quality" class="mb-2 block text-sm font-medium text-white/60">
+						<label for="image_gen_quality" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">
 							Image Generation Quality
 						</label>
 						<select
 							id="image_gen_quality"
 							bind:value={llmConfigState.image_generation_quality}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-[var(--text-primary)] focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
 						>
 							<option value="low">Low (Faster)</option>
 							<option value="medium">Medium</option>
@@ -285,7 +285,7 @@
 
 	<!-- Authentication Section -->
 	<div class="glass rounded-xl p-6">
-		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
 			<Key class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 			Authentication
 		</h2>
@@ -294,19 +294,19 @@
 			<!-- API Key -->
 		{#if llmConfigState.provider !== 'ollama'}
 			<div>
-				<label for="api_key" class="mb-2 block text-sm font-medium text-white/60">API Key</label>
+				<label for="api_key" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">API Key</label>
 				<div class="relative">
 					<input
 						id="api_key"
 						type={showApiKey ? 'text' : 'password'}
 						bind:value={llmConfigState.api_key}
 						placeholder={llmConfigState.provider === 'claude' ? 'sk-ant-...' : llmConfigState.provider === 'google' ? 'AIza...' : 'sk-...'}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 pr-12 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 pr-12 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 					/>
 					<button
 						type="button"
 						onclick={() => (showApiKey = !showApiKey)}
-						class="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+						class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
 					>
 						{#if showApiKey}
 							<EyeOff class="h-5 w-5" />
@@ -316,28 +316,28 @@
 					</button>
 				</div>
 				{#if llmConfigState.provider === 'claude'}
-					<p class="mt-2 text-xs text-white/30">
+					<p class="mt-2 text-xs text-[var(--text-muted)]">
 						Get your API key from <a
 							href="https://console.anthropic.com/settings/keys"
 							target="_blank"
 							class="text-[var(--color-aurora-cyan)] hover:underline">Anthropic Console</a
-						>. Leave empty to use <code class="rounded bg-white/10 px-1">ANTHROPIC_API_KEY</code> environment variable.
+						>. Leave empty to use <code class="rounded bg-[var(--bg-hover)] px-1">ANTHROPIC_API_KEY</code> environment variable.
 					</p>
 				{:else if llmConfigState.provider === 'google'}
-					<p class="mt-2 text-xs text-white/30">
+					<p class="mt-2 text-xs text-[var(--text-muted)]">
 						Get your API key from <a
 							href="https://aistudio.google.com/apikey"
 							target="_blank"
 							class="text-[var(--color-aurora-cyan)] hover:underline">Google AI Studio</a
-						>. Leave empty to use <code class="rounded bg-white/10 px-1">GEMINI_API_KEY</code> environment variable.
+						>. Leave empty to use <code class="rounded bg-[var(--bg-hover)] px-1">GEMINI_API_KEY</code> environment variable.
 					</p>
 				{:else}
-					<p class="mt-2 text-xs text-white/30">
+					<p class="mt-2 text-xs text-[var(--text-muted)]">
 						Get your API key from <a
 							href="https://platform.openai.com/api-keys"
 							target="_blank"
 							class="text-[var(--color-aurora-cyan)] hover:underline">OpenAI Dashboard</a
-						>. Leave empty to use <code class="rounded bg-white/10 px-1">OPENAI_API_KEY</code> environment variable.
+						>. Leave empty to use <code class="rounded bg-[var(--bg-hover)] px-1">OPENAI_API_KEY</code> environment variable.
 					</p>
 				{/if}
 			</div>
@@ -345,16 +345,16 @@
 
 			<!-- Base URL -->
 			<div>
-				<label for="base_url" class="mb-2 block text-sm font-medium text-white/60">
+				<label for="base_url" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">
 					Base URL
-					<span class="text-white/30">(optional)</span>
+					<span class="text-[var(--text-muted)]">(optional)</span>
 				</label>
 				<input
 					id="base_url"
 					type="url"
 					bind:value={llmConfigState.base_url}
 					placeholder={llmConfigState.provider === 'ollama' ? 'http://localhost:11434' : llmConfigState.provider === 'claude' ? 'https://api.anthropic.com' : llmConfigState.provider === 'google' ? 'https://generativelanguage.googleapis.com' : 'https://api.openai.com/v1'}
-					class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 				/>
 			</div>
 		</div>
@@ -362,7 +362,7 @@
 
 	<!-- Model Parameters Section -->
 	<div class="glass rounded-xl p-6">
-		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+		<h2 class="mb-6 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
 			<Thermometer class="h-5 w-5 text-[var(--color-aurora-green)]" />
 			Model Parameters
 		</h2>
@@ -371,7 +371,7 @@
 			<!-- Temperature -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<label for="temperature" class="text-sm font-medium text-white/60">Temperature</label>
+					<label for="temperature" class="text-sm font-medium text-[var(--text-muted)]">Temperature</label>
 					<span class="text-sm font-mono text-[var(--color-aurora-cyan)]">
 						{llmConfigState.temperature.toFixed(2)}
 					</span>
@@ -385,7 +385,7 @@
 					bind:value={llmConfigState.temperature}
 					class="w-full accent-[var(--color-aurora-cyan)]"
 				/>
-				<div class="mt-1 flex justify-between text-xs text-white/30">
+				<div class="mt-1 flex justify-between text-xs text-[var(--text-muted)]">
 					<span>Deterministic</span>
 					<span>Creative</span>
 				</div>
@@ -393,11 +393,11 @@
 
 			<!-- Max Tokens -->
 			<div>
-				<label for="max_tokens" class="mb-2 block text-sm font-medium text-white/60">
+				<label for="max_tokens" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">
 					Max Tokens
 				</label>
 				<div class="relative">
-					<Hash class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+					<Hash class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]" />
 					<input
 						id="max_tokens"
 						type="number"
@@ -405,21 +405,21 @@
 						max="128000"
 						step="100"
 						bind:value={llmConfigState.max_tokens}
-						class="w-full rounded-lg border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-3 pl-10 pr-4 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 					/>
 				</div>
-				<p class="mt-2 text-xs text-white/30">
+				<p class="mt-2 text-xs text-[var(--text-muted)]">
 					Higher values reduce truncation for long code outputs, but they can increase latency and benchmark cost significantly.
 				</p>
 			</div>
 
 			<!-- Timeout -->
 			<div>
-				<label for="timeout" class="mb-2 block text-sm font-medium text-white/60">
+				<label for="timeout" class="mb-2 block text-sm font-medium text-[var(--text-muted)]">
 					Request Timeout (seconds)
 				</label>
 				<div class="relative">
-					<Clock class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+					<Clock class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]" />
 					<input
 						id="timeout"
 						type="number"
@@ -427,10 +427,10 @@
 						max="3600"
 						step="60"
 						bind:value={llmConfigState.timeout}
-						class="w-full rounded-lg border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-white focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-3 pl-10 pr-4 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
 					/>
 				</div>
-				<p class="mt-2 text-xs text-white/30">
+				<p class="mt-2 text-xs text-[var(--text-muted)]">
 					Increase this for slow models (local LLMs). Default: 600s (10 min)
 				</p>
 			</div>
@@ -441,14 +441,14 @@
 	<div class="flex items-center justify-between">
 		<button
 			onclick={resetToDefaults}
-			class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+			class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 		>
 			<RefreshCw class="h-4 w-4" />
 			Reset to Defaults
 		</button>
 		<button
 			onclick={saveSettings}
-			class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2.5 text-sm font-medium text-white transition-all hover:scale-105"
+			class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
 		>
 			<Save class="h-4 w-4" />
 			{saved ? 'Saved!' : 'Save Settings'}
@@ -457,8 +457,8 @@
 
 	<!-- Current Config Display -->
 	<div class="glass rounded-xl p-6">
-		<h2 class="mb-4 text-sm font-medium text-white/40">Current Configuration</h2>
-		<pre class="overflow-auto rounded-lg bg-black/20 p-4 text-sm"><code class="text-white/60">{JSON.stringify(llmConfigState, null, 2)}</code></pre>
+		<h2 class="mb-4 text-sm font-medium text-[var(--text-muted)]">Current Configuration</h2>
+		<pre class="overflow-auto rounded-lg bg-black/20 p-4 text-sm"><code class="text-[var(--text-muted)]">{JSON.stringify(llmConfigState, null, 2)}</code></pre>
 	</div>
 </div>
 

@@ -74,7 +74,7 @@
 	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
 	role="dialog"
 >
-	<div class="glass mx-4 w-full max-w-xl rounded-2xl border border-white/10 p-6 shadow-2xl">
+	<div class="glass mx-4 w-full max-w-xl rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl">
 		<!-- Header -->
 		<div class="mb-6 flex items-center justify-between">
 			<div class="flex items-center gap-3">
@@ -84,13 +84,13 @@
 					<DollarSign class="h-5 w-5 text-[var(--color-aurora-amber)]" />
 				</div>
 				<div>
-					<h3 class="text-lg font-semibold text-white">Confirm Benchmark Run</h3>
-					<p class="text-xs text-white/40">Review estimated cost before running</p>
+					<h3 class="text-lg font-semibold text-[var(--text-primary)]">Confirm Benchmark Run</h3>
+					<p class="text-xs text-[var(--text-primary)]/40">Review estimated cost before running</p>
 				</div>
 			</div>
 			<button
 				onclick={onCancel}
-				class="rounded-lg p-1.5 text-white/40 hover:bg-white/10 hover:text-white"
+				class="rounded-lg p-1.5 text-[var(--text-primary)]/40 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 			>
 				<X class="h-5 w-5" />
 			</button>
@@ -98,16 +98,16 @@
 
 		<!-- Summary -->
 		<div class="mb-5 grid grid-cols-3 gap-3">
-			<div class="rounded-lg bg-white/5 p-3 text-center">
-				<p class="text-xs text-white/40">Charts</p>
-				<p class="mt-0.5 text-lg font-bold text-white">{estimate.total_charts}</p>
+			<div class="rounded-lg bg-[var(--bg-input)] p-3 text-center">
+				<p class="text-xs text-[var(--text-primary)]/40">Charts</p>
+				<p class="mt-0.5 text-lg font-bold text-[var(--text-primary)]">{estimate.total_charts}</p>
 			</div>
-			<div class="rounded-lg bg-white/5 p-3 text-center">
-				<p class="text-xs text-white/40">Tasks</p>
-				<p class="mt-0.5 text-lg font-bold text-white">{estimate.total_tasks}</p>
+			<div class="rounded-lg bg-[var(--bg-input)] p-3 text-center">
+				<p class="text-xs text-[var(--text-primary)]/40">Tasks</p>
+				<p class="mt-0.5 text-lg font-bold text-[var(--text-primary)]">{estimate.total_tasks}</p>
 			</div>
-			<div class="rounded-lg bg-white/5 p-3 text-center">
-				<p class="text-xs text-white/40">Model</p>
+			<div class="rounded-lg bg-[var(--bg-input)] p-3 text-center">
+				<p class="text-xs text-[var(--text-primary)]/40">Model</p>
 				<p class="mt-0.5 truncate text-sm font-bold text-[var(--color-aurora-cyan)]">
 					{llmConfig.model_name}
 				</p>
@@ -129,7 +129,7 @@
 				{/each}
 				{#each Object.entries(estimate.input_type_counts) as [type, count]}
 					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs text-white/50"
+						class="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-input)] px-2.5 py-1 text-xs text-[var(--text-primary)]/50"
 					>
 						{type}: {count} charts
 					</span>
@@ -138,29 +138,29 @@
 		{/if}
 
 		<!-- Detailed Breakdown -->
-		<div class="mb-5 space-y-2 rounded-lg border border-white/10 bg-white/5 p-4">
-			<h4 class="mb-3 text-sm font-medium text-white/60">Token & Image Breakdown</h4>
+		<div class="mb-5 space-y-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-4">
+			<h4 class="mb-3 text-sm font-medium text-[var(--text-primary)]/60">Token & Image Breakdown</h4>
 
 			<div class="flex items-center justify-between text-sm">
-				<span class="flex items-center gap-2 text-white/50">
+				<span class="flex items-center gap-2 text-[var(--text-primary)]/50">
 					<FileText class="h-3.5 w-3.5" />
 					Estimated prompt tokens
 				</span>
-				<span class="font-mono text-white">
+				<span class="font-mono text-[var(--text-primary)]">
 					~{formatTokens(estimate.estimated_prompt_tokens)}
 				</span>
 			</div>
 
 			{#if estimate.tasks_with_image_input > 0}
 				<div class="flex items-center justify-between text-sm">
-					<span class="flex items-center gap-2 text-white/50">
+					<span class="flex items-center gap-2 text-[var(--text-primary)]/50">
 						<Image class="h-3.5 w-3.5" />
 						Image inputs (vision)
 					</span>
-					<span class="font-mono text-white">
+					<span class="font-mono text-[var(--text-primary)]">
 						{estimate.tasks_with_image_input} images
 						{#if modelPricing}
-							<span class="text-white/30">
+							<span class="text-[var(--text-primary)]/30">
 								(~{formatTokens(modelPricing.image_input_tokens)} tok each)
 							</span>
 						{/if}
@@ -169,18 +169,18 @@
 			{/if}
 
 			<div class="flex items-center justify-between text-sm">
-				<span class="flex items-center gap-2 text-white/50">
+				<span class="flex items-center gap-2 text-[var(--text-primary)]/50">
 					<Cpu class="h-3.5 w-3.5" />
 					Estimated output tokens (max)
 				</span>
-				<span class="font-mono text-white">
+				<span class="font-mono text-[var(--text-primary)]">
 					~{formatTokens(estimate.estimated_completion_tokens)}
 				</span>
 			</div>
 
 			{#if estimate.tasks_with_image_output > 0}
 				<div class="flex items-center justify-between text-sm">
-					<span class="flex items-center gap-2 text-white/50">
+					<span class="flex items-center gap-2 text-[var(--text-primary)]/50">
 						<Image class="h-3.5 w-3.5 text-[var(--color-aurora-purple)]" />
 						Images to generate
 					</span>
@@ -192,21 +192,21 @@
 		</div>
 
 		<!-- Pricing Section (always editable; defaults from provider when available) -->
-		<div class="mb-5 rounded-lg border border-white/10 bg-white/5 p-4">
-			<h4 class="mb-1 text-sm font-medium text-white/60">Pricing</h4>
+		<div class="mb-5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-4">
+			<h4 class="mb-1 text-sm font-medium text-[var(--text-primary)]/60">Pricing</h4>
 			{#if modelPricing}
-				<p class="mb-3 text-[10px] text-white/30">
+				<p class="mb-3 text-[10px] text-[var(--text-primary)]/30">
 					Defaults from provider pricing. You can edit any value below.
 				</p>
 			{:else}
-				<p class="mb-3 text-[10px] text-white/30">
+				<p class="mb-3 text-[10px] text-[var(--text-primary)]/30">
 					Enter your provider’s price per 1M tokens and per image (if applicable).
 				</p>
 			{/if}
 
 			<div class="mb-4 grid grid-cols-2 gap-3">
 				<div>
-					<label for="cost-input-rate" class="mb-1 block text-xs text-white/50">
+					<label for="cost-input-rate" class="mb-1 block text-xs text-[var(--text-primary)]/50">
 						$/1M input tokens
 					</label>
 					<input
@@ -215,12 +215,12 @@
 						step="0.01"
 						min="0"
 						bind:value={customInputPer1M}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-white/20 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder-white/20 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none"
 						placeholder="0.00"
 					/>
 				</div>
 				<div>
-					<label for="cost-output-rate" class="mb-1 block text-xs text-white/50">
+					<label for="cost-output-rate" class="mb-1 block text-xs text-[var(--text-primary)]/50">
 						$/1M output tokens
 					</label>
 					<input
@@ -229,13 +229,13 @@
 						step="0.01"
 						min="0"
 						bind:value={customOutputPer1M}
-						class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-white/20 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder-white/20 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none"
 						placeholder="0.00"
 					/>
 				</div>
 				{#if estimate.tasks_with_image_output > 0}
 					<div class="col-span-2">
-						<label for="cost-image-rate" class="mb-1 block text-xs text-white/50">
+						<label for="cost-image-rate" class="mb-1 block text-xs text-[var(--text-primary)]/50">
 							$ per generated image
 						</label>
 						<input
@@ -244,7 +244,7 @@
 							step="0.001"
 							min="0"
 							bind:value={customImageGenPrice}
-							class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-white/20 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder-white/20 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none"
 							placeholder="0.00"
 						/>
 					</div>
@@ -252,23 +252,23 @@
 			</div>
 
 			<!-- Cost breakdown rows -->
-			<div class="space-y-2 border-t border-white/10 pt-3">
+			<div class="space-y-2 border-t border-[var(--border-strong)] pt-3">
 				<div class="flex items-center justify-between text-sm">
-					<span class="text-white/50">Text input cost</span>
-					<span class="font-mono text-white">{formatCost(costBreakdown.textInputCost)}</span>
+					<span class="text-[var(--text-primary)]/50">Text input cost</span>
+					<span class="font-mono text-[var(--text-primary)]">{formatCost(costBreakdown.textInputCost)}</span>
 				</div>
 				<div class="flex items-center justify-between text-sm">
-					<span class="text-white/50">Text output cost</span>
-					<span class="font-mono text-white">{formatCost(costBreakdown.textOutputCost)}</span>
+					<span class="text-[var(--text-primary)]/50">Text output cost</span>
+					<span class="font-mono text-[var(--text-primary)]">{formatCost(costBreakdown.textOutputCost)}</span>
 				</div>
 				{#if estimate.tasks_with_image_output > 0}
 					<div class="flex items-center justify-between text-sm">
-						<span class="text-white/50">Image generation cost</span>
-						<span class="font-mono text-white">{formatCost(costBreakdown.imageGenCost)}</span>
+						<span class="text-[var(--text-primary)]/50">Image generation cost</span>
+						<span class="font-mono text-[var(--text-primary)]">{formatCost(costBreakdown.imageGenCost)}</span>
 					</div>
 				{/if}
 				<div
-					class="flex items-center justify-between border-t border-white/10 pt-2 text-sm font-semibold"
+					class="flex items-center justify-between border-t border-[var(--border-strong)] pt-2 text-sm font-semibold"
 				>
 					<span class="flex items-center gap-1.5 text-[var(--color-aurora-amber)]">
 						<Zap class="h-4 w-4" />
@@ -282,7 +282,7 @@
 		</div>
 
 		<!-- Disclaimer -->
-		<p class="mb-4 text-[10px] leading-relaxed text-white/25">
+		<p class="mb-4 text-[10px] leading-relaxed text-[var(--text-primary)]/25">
 			This is a rough estimate. Actual prompt tokens depend on the tokenizer; output tokens depend
 			on model response length (capped at max_tokens = {llmConfig.max_tokens}). Image generation
 			costs are estimated from selected image model quality and predicted output sizes.
@@ -292,13 +292,13 @@
 		<div class="flex items-center justify-end gap-3">
 			<button
 				onclick={onCancel}
-				class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+				class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-primary)]/60 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 			>
 				Cancel
 			</button>
 			<button
 				onclick={onConfirm}
-				class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-white transition-all hover:scale-105"
+				class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
 			>
 				<Play class="h-4 w-4" />
 				Run Benchmark

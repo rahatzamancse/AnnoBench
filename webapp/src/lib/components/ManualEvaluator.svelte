@@ -660,7 +660,7 @@
 	}
 
 	.modal-content {
-		background: var(--color-midnight-800, #1a1a2e);
+		background: var(--bg-surface);
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 1rem;
 		width: 95vw;
