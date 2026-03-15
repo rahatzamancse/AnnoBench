@@ -102,9 +102,12 @@ def _build_revisit_config(
     task_components: list[dict],
     metadata: RevisitStudyMetadata,
     sequence_components_only: list[dict] | None = None,
+    part_index: int | None = None,
 ) -> dict:
     """Build Revisit config. If sequence_components_only is set, only those tasks appear in the sequence (same structure: intro, task-description, trials, conclusion)."""
     title = metadata.title or "LLM Chart Benchmark Evaluation"
+    if part_index is not None:
+        title = f"{title} (Part {part_index})"
     authors = metadata.authors or ["LLMChartBench"]
     description = metadata.description or "Human evaluation of LLM chart benchmark results"
     organizations = metadata.organizations or ["University of Utah"]
@@ -382,12 +385,32 @@ def export_revisit_study(
             )
 
         if chunk_size is not None and chunk_size > 0:
-            num_chunks = (len(task_components) + chunk_size - 1) // chunk_size
-            for i in range(num_chunks):
-                start = i * chunk_size
-                chunk = task_components[start : start + chunk_size]
+            task_groups: OrderedDict[str, list[dict]] = OrderedDict()
+            for tc in task_components:
+                task_groups.setdefault(tc["task_key"], []).append(tc)
+
+            chunks: list[list[dict]] = [[]]
+            for group_tasks in task_groups.values():
+                remaining = list(group_tasks)
+                while remaining:
+                    space_left = chunk_size - len(chunks[-1])
+                    if space_left <= 0:
+                        chunks.append([])
+                        continue
+                    take = remaining[:space_left]
+                    chunks[-1].extend(take)
+                    remaining = remaining[space_left:]
+                    if remaining:
+                        chunks.append([])
+
+            chunks = [c for c in chunks if c]
+            for i, chunk in enumerate(chunks):
                 config = _build_revisit_config(
-                    study_name, task_components, metadata, sequence_components_only=chunk
+                    study_name,
+                    task_components,
+                    metadata,
+                    sequence_components_only=chunk,
+                    part_index=i + 1,
                 )
                 zf.writestr(
                     f"{study_name}/config-{i + 1}.json",
