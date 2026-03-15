@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark } from 'lucide-svelte';
+	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark, BarChart3, Layers, ListChecks, Tag } from 'lucide-svelte';
 	import { chartsState, datasetsState, loadCharts, selectDataset } from '$lib/stores.svelte';
-	import { datasetApiBase, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, FILTERABLE_TAGS } from '$lib/utils';
+	import { datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, getTagDistributionGroups } from '$lib/utils';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
@@ -13,6 +13,64 @@
 			selectDataset(datasetId);
 		}
 	});
+
+	type DatasetStats = {
+		total_charts: number;
+		total_tasks: number;
+		format_counts: Record<string, number>;
+		tag_counts: Record<string, number>;
+		prompt_level_counts: Record<string, number>;
+		chart_type_counts: Record<string, number>;
+	} | null;
+	let datasetStats = $state<DatasetStats>(null);
+	let statsLoading = $state(false);
+
+	$effect(() => {
+		if (chartApiBase) {
+			loadDatasetStats();
+		}
+	});
+
+	async function loadDatasetStats() {
+		if (!chartApiBase) return;
+		statsLoading = true;
+		try {
+			const res = await fetch(`${chartApiBase}/stats`);
+			if (res.ok) {
+				datasetStats = await res.json();
+			}
+		} catch (e) {
+			console.error('Failed to load dataset stats', e);
+		} finally {
+			statsLoading = false;
+		}
+	}
+
+	const formatOrder = ['raster', 'svg', 'd3', 'vega', 'vegalite', 'ggplot2', 'other'] as const;
+	const formatLabels: Record<string, string> = { vegalite: 'Vega-Lite', ggplot2: 'ggplot2' };
+	const promptLevelOrder = ['basic', 'simple', 'detailed'] as const;
+	const totalTasks = $derived(datasetStats?.total_tasks ?? 0);
+	const totalCharts = $derived(datasetStats?.total_charts ?? 0);
+	const chartTypeDistributionEntries = $derived(
+		datasetStats?.chart_type_counts && totalCharts > 0
+			? Object.entries(datasetStats.chart_type_counts).sort((a, b) => b[1] - a[1])
+			: []
+	);
+	const tagDistributions = $derived(
+		datasetStats?.tag_counts && totalTasks > 0
+			? getTagDistributionGroups(datasetStats.tag_counts, totalTasks)
+			: { singleWord: [], prefixGroups: [] }
+	);
+	const maxFormatCount = $derived(
+		datasetStats?.format_counts
+			? Math.max(...Object.values(datasetStats.format_counts).filter((n) => n > 0), 1)
+			: 1
+	);
+	const maxPromptLevelCount = $derived(
+		datasetStats?.prompt_level_counts
+			? Math.max(...Object.values(datasetStats.prompt_level_counts), 1)
+			: 1
+	);
 
 	let searchQuery = $state('');
 	let selectedType = $state<string | null>(null);
@@ -29,23 +87,14 @@
 		selectedTags = new Set();
 	}
 
-	const availableTags = $derived(() => {
-		const all = new Set<string>();
-		for (const summary of Object.values(tasksCache)) {
-			for (const d of summary.difficulties) all.add(d);
-			for (const t of summary.annotationTypeTags) all.add(t);
-			if (summary.hasInternal) all.add('internal-annotation');
-			if (summary.hasExternal) all.add('external-annotation');
-		}
-		return all;
-	});
+	const availableTags = $derived(
+		datasetStats?.tag_counts ? Object.keys(datasetStats.tag_counts) : []
+	);
+	const tagGroupsForFilter = $derived(groupTagsByPrefix(availableTags));
 	interface ChartTaskSummary {
 		qa: number;
 		annotation: number;
-		annotationTypeTags: string[];
-		hasExternal: boolean;
-		hasInternal: boolean;
-		difficulties: string[];
+		tags: string[];
 	}
 
 	let tasksCache = $state<Record<string, ChartTaskSummary>>({});
@@ -65,14 +114,11 @@
 				if (response.ok) {
 					const tasks: { task_type: string; tags?: string[] }[] = await response.json();
 					const allTags = tasks.flatMap((t) => t.tags ?? []);
-					const uniqueTags = new Set(allTags);
+					const uniqueTags = [...new Set(allTags)];
 					tasksCache[chart.chart_id] = {
 						qa: tasks.filter((t) => t.task_type !== 'annotation').length,
 						annotation: tasks.filter((t) => t.task_type === 'annotation').length,
-						annotationTypeTags: [...uniqueTags].filter((t) => getTagCategory(t) === 'annotation-type'),
-						hasExternal: uniqueTags.has('external-annotation'),
-						hasInternal: uniqueTags.has('internal-annotation'),
-						difficulties: ['easy', 'medium', 'hard'].filter((d) => uniqueTags.has(d))
+						tags: uniqueTags
 					};
 				}
 			} catch (e) {
@@ -94,12 +140,7 @@
 			if (selectedTags.size === 0) return true;
 			const summary = tasksCache[chart.chart_id];
 			if (!summary) return false;
-			const chartTags = new Set<string>([
-				...summary.difficulties,
-				...summary.annotationTypeTags,
-				...(summary.hasInternal ? ['internal-annotation'] : []),
-				...(summary.hasExternal ? ['external-annotation'] : [])
-			]);
+			const chartTags = new Set(summary.tags);
 			for (const tag of selectedTags) {
 				if (!chartTags.has(tag)) return false;
 			}
@@ -157,6 +198,194 @@
 		</div>
 	</div>
 
+	<!-- Dataset statistical summary -->
+	{#if statsLoading}
+		<div class="glass rounded-xl p-6 animate-shimmer h-48"></div>
+	{:else if datasetStats}
+		<div class="glass rounded-xl p-6 space-y-6">
+			<h2 class="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
+				<BarChart3 class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+				Dataset statistics
+			</h2>
+
+			<!-- KPIs -->
+			<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+				<div class="rounded-lg bg-[var(--bg-input)] p-4">
+					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
+						<ChartColumn class="h-4 w-4" />
+						Charts
+					</div>
+					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{datasetStats.total_charts}</p>
+				</div>
+				<div class="rounded-lg bg-[var(--bg-input)] p-4">
+					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
+						<ListChecks class="h-4 w-4" />
+						Tasks
+					</div>
+					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{datasetStats.total_tasks}</p>
+				</div>
+				<div class="rounded-lg bg-[var(--bg-input)] p-4">
+					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
+						<Layers class="h-4 w-4" />
+						Input formats
+					</div>
+					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+						{Object.entries(datasetStats.format_counts).filter(([, n]) => n > 0).length}
+					</p>
+				</div>
+				<div class="rounded-lg bg-[var(--bg-input)] p-4">
+					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
+						<Tag class="h-4 w-4" />
+						Tag types
+					</div>
+					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{Object.keys(datasetStats.tag_counts).length}</p>
+				</div>
+			</div>
+
+			<div class="grid md:grid-cols-2 gap-6">
+				<!-- Input format distribution -->
+				<div class="space-y-3">
+					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Input format counts (charts)</h3>
+					<div class="space-y-2">
+						{#each formatOrder as format}
+							{@const count = datasetStats.format_counts[format] ?? 0}
+							{#if count > 0}
+								<div class="flex items-center gap-3">
+									<span class="w-20 text-xs text-[var(--text-muted)] capitalize">{formatLabels[format] ?? format}</span>
+									<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+									<div
+										class="h-full rounded-full bg-[var(--color-aurora-cyan)]/70 transition-all"
+										style="width: {maxFormatCount ? (100 * count / maxFormatCount) : 0}%"
+									></div>
+									</div>
+									<span class="text-sm font-medium text-[var(--text-primary)] w-8">{count}</span>
+								</div>
+							{/if}
+						{/each}
+					</div>
+				</div>
+
+				<!-- Prompt level distribution -->
+				<div class="space-y-3">
+					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Tasks by prompt level</h3>
+					<div class="space-y-2">
+						{#each promptLevelOrder as level}
+							{@const count = datasetStats.prompt_level_counts[level] ?? 0}
+							{#if count > 0}
+								<div class="flex items-center gap-3">
+									<span class="w-20 text-xs text-[var(--text-muted)] capitalize">{level}</span>
+									<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+									<div
+										class="h-full rounded-full transition-all"
+										style="width: {maxPromptLevelCount ? (100 * count / maxPromptLevelCount) : 0}%; background: {level === 'basic' ? 'var(--color-aurora-green)' : level === 'simple' ? 'var(--color-aurora-amber)' : 'var(--color-aurora-purple)'}"
+									></div>
+									</div>
+									<span class="text-sm font-medium text-[var(--text-primary)] w-8">{count}</span>
+								</div>
+							{/if}
+						{/each}
+					</div>
+				</div>
+			</div>
+
+			<!-- Tag distribution: one section per group (single-word = one bar per tag; prefix groups = one stacked bar per group) -->
+			{#if tagDistributions.singleWord.length > 0 || tagDistributions.prefixGroups.length > 0}
+				<div class="space-y-5">
+					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Tag distribution (tasks)</h3>
+
+					<!-- Single-word tags: one progress bar per tag (count / total tasks) -->
+					{#if tagDistributions.singleWord.length > 0}
+						<div class="space-y-2">
+							<p class="text-xs text-[var(--text-muted)]">Other</p>
+							<div class="space-y-2">
+								{#each tagDistributions.singleWord as { tag, count }}
+									{@const pct = totalTasks ? (100 * count) / totalTasks : 0}
+									<div class="flex items-center gap-3">
+										<span
+											class="w-24 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+											style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
+										>{tag}</span>
+										<div class="flex-1 h-4 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+											<div
+												class="h-full rounded-full transition-all min-w-0"
+												style="width: {pct}%; background: {getTagColor(tag)}"
+											></div>
+										</div>
+										<span class="text-xs text-[var(--text-muted)] w-10">{count} / {totalTasks}</span>
+									</div>
+								{/each}
+							</div>
+						</div>
+					{/if}
+
+					<!-- Prefix groups: one stacked bar per group (each segment = count / total tasks) -->
+					{#each tagDistributions.prefixGroups as { groupLabel, entries }}
+						<div class="space-y-2">
+							<p class="text-xs text-[var(--text-muted)]">{groupLabel}</p>
+							<div class="flex items-center gap-2">
+								<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden flex">
+									{#each entries as { tag, count }}
+										{@const pct = totalTasks ? (100 * count) / totalTasks : 0}
+										<div
+											class="h-full transition-all shrink-0"
+											style="width: max({pct}%, 2px); background: {getTagColor(tag)}"
+											title="{getTagLabel(tag)}: {count} / {totalTasks}"
+										></div>
+									{/each}
+								</div>
+								<span class="text-xs text-[var(--text-muted)] shrink-0">{totalTasks} tasks</span>
+							</div>
+							<div class="flex flex-wrap gap-x-3 gap-y-1">
+								{#each entries as { tag, count }}
+									<span
+										class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+										style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
+										title="{count} tasks"
+									>
+										<span class="w-2 h-2 rounded-full shrink-0" style="background: {getTagColor(tag)}"></span>
+										{getTagLabel(tag)} ({count})
+									</span>
+								{/each}
+							</div>
+						</div>
+					{/each}
+				</div>
+			{/if}
+
+			<!-- Chart types distribution (stacked bar, same style as tag distribution) -->
+			{#if chartTypeDistributionEntries.length > 0}
+				<div class="space-y-3">
+					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Chart types</h3>
+					<div class="flex items-center gap-2">
+						<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden flex">
+							{#each chartTypeDistributionEntries as [chartType, count]}
+								{@const pct = totalCharts ? (100 * count) / totalCharts : 0}
+								<div
+									class="h-full transition-all shrink-0"
+									style="width: max({pct}%, 2px); background: {getTagColor(chartType)}"
+									title="{formatChartType(chartType)}: {count} / {totalCharts}"
+								></div>
+							{/each}
+						</div>
+						<span class="text-xs text-[var(--text-muted)] shrink-0">{totalCharts} charts</span>
+					</div>
+					<div class="flex flex-wrap gap-x-3 gap-y-1">
+						{#each chartTypeDistributionEntries as [chartType, count]}
+							<span
+								class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+								style="background: {getTagColor(chartType)}18; color: {getTagColor(chartType)}"
+								title="{count} charts"
+							>
+								<span class="w-2 h-2 rounded-full shrink-0" style="background: {getTagColor(chartType)}"></span>
+								{formatChartType(chartType)} ({count})
+							</span>
+						{/each}
+					</div>
+				</div>
+			{/if}
+		</div>
+	{/if}
+
 	<!-- Funnels -->
 	<div class="flex flex-wrap gap-4">
 		<!-- Search -->
@@ -185,8 +414,8 @@
 		</div>
 	</div>
 
-	<!-- Tag Filters -->
-	{#if Object.keys(tasksCache).length > 0}
+	<!-- Tag Filters (from backend tag_counts, grouped by prefix) -->
+	{#if availableTags.length > 0}
 		<div class="glass rounded-xl p-4 space-y-3">
 			<div class="flex items-center justify-between">
 				<span class="text-xs font-medium text-[var(--text-primary)]/50 uppercase tracking-wider">Filter by Tags</span>
@@ -197,25 +426,19 @@
 					>Clear ({selectedTags.size})</button>
 				{/if}
 			</div>
-			{#each FILTERABLE_TAGS as group}
-				{@const available = availableTags()}
-				{@const hasAny = group.tags.some(t => available.has(t))}
-				{#if hasAny}
-					<div class="flex flex-wrap items-center gap-2">
-						<span class="text-[11px] text-[var(--text-primary)]/30 w-24 shrink-0">{getCategoryLabel(group.category)}</span>
-						{#each group.tags as tag}
-							{#if available.has(tag)}
-								<button
-									onclick={() => toggleTag(tag)}
-									class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
-									style="background: {getTagColor(tag)}{selectedTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
-								>
-									{getTagLabel(tag)}
-								</button>
-							{/if}
-						{/each}
-					</div>
-				{/if}
+			{#each tagGroupsForFilter as { group, groupLabel, tags }}
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-[11px] text-[var(--text-primary)]/30 w-24 shrink-0">{groupLabel}</span>
+					{#each tags as tag}
+						<button
+							onclick={() => toggleTag(tag)}
+							class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
+							style="background: {getTagColor(tag)}{selectedTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
+						>
+							{getTagLabel(tag)}
+						</button>
+					{/each}
+				</div>
 			{/each}
 		</div>
 	{/if}
@@ -312,30 +535,12 @@
 								{/if}
 							</div>
 							<div class="mt-2 flex flex-wrap gap-1">
-								{#each summary.difficulties as d}
+								{#each summary.tags as tag}
 									<span
 										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-										style="background: {getTagColor(d)}15; color: {getTagColor(d)}"
-									>{d}</span>
+										style="background: {getTagColor(tag)}15; color: {getTagColor(tag)}"
+									>{getTagLabel(tag)}</span>
 								{/each}
-								{#each summary.annotationTypeTags as t}
-									<span
-										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-										style="background: {getTagColor(t)}15; color: {getTagColor(t)}"
-									>{t}</span>
-								{/each}
-								{#if summary.hasInternal}
-									<span
-										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-										style="background: {getTagColor('internal-annotation')}15; color: {getTagColor('internal-annotation')}"
-									>internal</span>
-								{/if}
-								{#if summary.hasExternal}
-									<span
-										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-										style="background: {getTagColor('external-annotation')}15; color: {getTagColor('external-annotation')}"
-									>external</span>
-								{/if}
 							</div>
 						{/if}
 					</div>

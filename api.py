@@ -426,6 +426,61 @@ async def get_all_tasks(dataset_id: str):
     ]
 
 
+@router.get("/datasets/{dataset_id}/stats")
+async def get_dataset_stats(dataset_id: str):
+    """Return statistical summary for a dataset: charts, tasks, formats, tags, prompt levels."""
+    dm = _get_dataset_manager(dataset_id)
+    charts = dm.list_charts()
+    all_tasks = dm.get_all_tasks()
+
+    total_charts = len(charts)
+    total_tasks = len(all_tasks)
+
+    known_formats = {"raster", "svg", "d3", "vega", "vegalite", "ggplot2"}
+    format_counts: Dict[str, int] = {f: 0 for f in known_formats}
+    format_counts["other"] = 0
+    for c in charts:
+        for f in c.available_formats:
+            if f in known_formats:
+                format_counts[f] += 1
+            else:
+                format_counts["other"] += 1
+
+    tag_counts: Dict[str, int] = {}
+    prompt_level_counts: Dict[str, int] = {"basic": 0, "simple": 0, "detailed": 0}
+    chart_type_counts: Dict[str, int] = {}
+
+    for _chart_id, task in all_tasks:
+        for tag in task.tags or []:
+            tag_counts[tag] = tag_counts.get(tag, 0) + 1
+        levels_in_task = set()
+        for p in task.prompts or []:
+            level = (p.get("level") or "detailed").lower()
+            if level in ("basic", "simple", "detailed"):
+                levels_in_task.add(level)
+            elif "basic" in level:
+                levels_in_task.add("basic")
+            elif "simple" in level:
+                levels_in_task.add("simple")
+            else:
+                levels_in_task.add("detailed")
+        for lev in levels_in_task:
+            prompt_level_counts[lev] += 1
+
+    for c in charts:
+        ct = c.chart_type or "unknown"
+        chart_type_counts[ct] = chart_type_counts.get(ct, 0) + 1
+
+    return {
+        "total_charts": total_charts,
+        "total_tasks": total_tasks,
+        "format_counts": format_counts,
+        "tag_counts": tag_counts,
+        "prompt_level_counts": prompt_level_counts,
+        "chart_type_counts": chart_type_counts,
+    }
+
+
 # =============================================================================
 # Benchmark Cost Estimation
 # =============================================================================

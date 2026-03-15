@@ -63,7 +63,7 @@
 		type LLMConfig,
 		type VLMJudgeTaskResult
 	} from '$lib/stores.svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
@@ -1007,7 +1007,7 @@
 														<p class="truncate text-xs font-medium text-[var(--text-primary)]">{task.task_id}</p>
 														<p class="truncate text-xs text-[var(--text-muted)]">{task.description}</p>
 													</div>
-													{#each task.tags.filter((t) => getTagCategory(t) === 'difficulty' || getTagCategory(t) === 'data-source') as tag}
+													{#each task.tags as tag}
 													<span
 														class="flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px]"
 														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"

@@ -20,7 +20,7 @@
 		Loader2,
 		Clock
 	} from 'lucide-svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, groupTags, FILTERABLE_TAGS, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, groupTags, groupTagsByPrefix, lightbox } from '$lib/utils';
 	import {
 		chartsState,
 		datasetsState,
@@ -247,13 +247,14 @@
 		selectedTaskTags = new Set();
 	}
 
-	const allTaskTags = $derived(() => {
+	const allTaskTags = $derived.by(() => {
 		const s = new Set<string>();
 		for (const t of tasks) {
 			for (const tag of t.tags ?? []) s.add(tag);
 		}
-		return s;
+		return [...s];
 	});
+	const taskTagGroups = $derived(groupTagsByPrefix(allTaskTags));
 
 	function taskMatchesTags(task: TaskInfo): boolean {
 		if (selectedTaskTags.size === 0) return true;
@@ -565,9 +566,8 @@
 				</div>
 			</div>
 
-			<!-- Tag Filters -->
-			{#if tasks.length > 0}
-				{@const available = allTaskTags()}
+			<!-- Tag Filters (from task tags, grouped by prefix) -->
+			{#if taskTagGroups.length > 0}
 				<div class="glass rounded-lg p-3 space-y-2">
 					<div class="flex items-center justify-between">
 						<span class="text-xs font-medium text-[var(--text-primary)]/50 uppercase tracking-wider">Filter by Tags</span>
@@ -578,24 +578,19 @@
 							>Clear ({selectedTaskTags.size})</button>
 						{/if}
 					</div>
-					{#each FILTERABLE_TAGS as group}
-						{@const hasAny = group.tags.some(t => available.has(t))}
-						{#if hasAny}
-							<div class="flex flex-wrap items-center gap-2">
-								<span class="text-[11px] text-[var(--text-muted)] w-24 shrink-0">{getCategoryLabel(group.category)}</span>
-								{#each group.tags as tag}
-									{#if available.has(tag)}
-										<button
-											onclick={() => toggleTaskTag(tag)}
-											class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTaskTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
-											style="background: {getTagColor(tag)}{selectedTaskTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTaskTags.has(tag) ? 1 : 0.7}"
-										>
-											{getTagLabel(tag)}
-										</button>
-									{/if}
-								{/each}
-							</div>
-						{/if}
+					{#each taskTagGroups as { groupLabel, tags }}
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="text-[11px] text-[var(--text-muted)] w-24 shrink-0">{groupLabel}</span>
+							{#each tags as tag}
+								<button
+									onclick={() => toggleTaskTag(tag)}
+									class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTaskTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
+									style="background: {getTagColor(tag)}{selectedTaskTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTaskTags.has(tag) ? 1 : 0.7}"
+								>
+									{getTagLabel(tag)}
+								</button>
+							{/each}
+						</div>
 					{/each}
 				</div>
 			{/if}
