@@ -187,7 +187,27 @@ class OllamaModel(LLMModel):
         )
 
 
-# Auto-register with the factory when imported.
-from . import ModelFactory  # noqa: E402
+# Auto-register with the factory and provider registry when imported.
+from . import ModelFactory, ProviderRegistry  # noqa: E402
 
 ModelFactory.register("ollama", OllamaModel)
+ProviderRegistry.register(
+    "ollama",
+    {
+        "label": "Ollama",
+        "default_model": "llama3.2-vision",
+        "api_key_env": None,
+        "api_key_placeholder": None,
+        "base_url_placeholder": "http://localhost:11434",
+        "api_key_docs_url": None,
+        "models": [
+            {"value": "llama3.2-vision", "label": "Llama 3.2 Vision", "vision": True},
+            {"value": "llava", "label": "LLaVA", "vision": True},
+            {"value": "llama3.2", "label": "Llama 3.2", "vision": False},
+            {"value": "mistral", "label": "Mistral", "vision": False},
+            {"value": "codellama", "label": "Code Llama", "vision": False},
+        ],
+        "image_generation_models": None,
+        "default_image_generation_model": None,
+    },
+)

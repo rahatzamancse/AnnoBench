@@ -23,6 +23,7 @@
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, getTagCategory, getCategoryLabel, groupTags, FILTERABLE_TAGS, lightbox } from '$lib/utils';
 	import {
 		chartsState,
+		datasetsState,
 		loadCharts,
 		selectDataset,
 		submitManualEvaluation,
@@ -56,6 +57,7 @@
 		model_info: { model_name?: string; [key: string]: unknown };
 		timestamp: string;
 		duration_seconds: number;
+		dataset_id?: string | null;
 		task_results: TaskResult[];
 	};
 	let historyRuns = $state<HistoryRun[]>([]);
@@ -823,7 +825,14 @@
 							<div class="border-b border-[var(--border-strong)] p-4 flex items-center justify-between gap-4 flex-wrap">
 								<div class="flex items-center gap-3">
 									<span class="font-mono text-sm text-[var(--text-primary)]/60">{run.run_id}</span>
-									<span class="text-[var(--text-primary)] font-medium">{run.model_info?.model_name ?? 'Unknown'}</span>
+									<span class="text-[var(--text-primary)] font-medium">
+										{run.model_info?.model_name ?? 'Unknown'}
+										{#if run.dataset_id}
+											<span class="font-normal text-[var(--text-muted)]">
+												· {datasetsState.datasets.find((d) => d.dataset_id === run.dataset_id)?.name ?? run.dataset_id}
+											</span>
+										{/if}
+									</span>
 								</div>
 								<div class="flex items-center gap-4 text-sm text-[var(--text-muted)]">
 									<span class="flex items-center gap-1">

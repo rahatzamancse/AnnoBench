@@ -88,7 +88,7 @@ export interface TaskInfo {
 }
 
 export interface LLMConfig {
-	provider: 'openai' | 'ollama' | 'claude' | 'google';
+	provider: string;
 	model_name: string;
 	api_key?: string;
 	base_url?: string;
@@ -99,6 +99,58 @@ export interface LLMConfig {
 	temperature: number;
 	max_tokens: number;
 	timeout: number;
+}
+
+// Provider metadata from backend (GET /providers)
+export interface ProviderModel {
+	value: string;
+	label: string;
+	vision: boolean;
+}
+
+export interface ProviderImageGenModel {
+	value: string;
+	label: string;
+}
+
+export interface ProviderMeta {
+	id: string;
+	label: string;
+	default_model: string;
+	api_key_env: string | null;
+	api_key_placeholder: string | null;
+	base_url_placeholder: string | null;
+	api_key_docs_url: string | null;
+	models: ProviderModel[];
+	image_generation_models: ProviderImageGenModel[] | null;
+	default_image_generation_model: string | null;
+}
+
+export const providersState = $state<{
+	providers: ProviderMeta[];
+	loading: boolean;
+	error: string | null;
+}>({
+	providers: [],
+	loading: false,
+	error: null
+});
+
+export async function loadProviders(force = false): Promise<void> {
+	if (providersState.providers.length > 0 && !force) return;
+	providersState.loading = true;
+	providersState.error = null;
+	try {
+		const res = await fetch(`${API_BASE}/providers`);
+		if (!res.ok) throw new Error(`Providers: ${res.status}`);
+		const data = await res.json();
+		providersState.providers = (data.providers ?? []) as ProviderMeta[];
+	} catch (e) {
+		providersState.error = e instanceof Error ? e.message : 'Failed to load providers';
+		providersState.providers = [];
+	} finally {
+		providersState.loading = false;
+	}
 }
 
 export interface AnnotationImages {
@@ -264,6 +316,8 @@ export interface RunSummary {
 	score_percentage: number;
 	charts_count: number;
 	filename: string;
+	vlm_judges?: { provider?: string | null; model_name?: string | null; average_score?: number | null; filename?: string }[] | null;
+	dataset_id?: string | null;
 	input_types?: string[] | null;
 	output_type?: string | null;
 	chart_description_levels?: string[] | null;

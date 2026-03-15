@@ -150,7 +150,28 @@ def _get_media_type(image_path: str) -> str:
     }.get(ext, "image/png")
 
 
-# Auto-register with the factory when imported.
-from . import ModelFactory  # noqa: E402
+# Auto-register with the factory and provider registry when imported.
+from . import ModelFactory, ProviderRegistry  # noqa: E402
 
 ModelFactory.register("claude", ClaudeModel)
+ProviderRegistry.register(
+    "claude",
+    {
+        "label": "Anthropic Claude",
+        "default_model": "claude-sonnet-4-20250514",
+        "api_key_env": "ANTHROPIC_API_KEY",
+        "api_key_placeholder": "sk-ant-...",
+        "base_url_placeholder": "https://api.anthropic.com",
+        "api_key_docs_url": "https://console.anthropic.com/settings/keys",
+        "models": [
+            {"value": "claude-sonnet-4-20250514", "label": "Claude Sonnet 4", "vision": True},
+            {"value": "claude-opus-4-20250514", "label": "Claude Opus 4", "vision": True},
+            {"value": "claude-3.7-sonnet-20250219", "label": "Claude 3.7 Sonnet", "vision": True},
+            {"value": "claude-3.5-sonnet-20241022", "label": "Claude 3.5 Sonnet", "vision": True},
+            {"value": "claude-3-opus-20240229", "label": "Claude 3 Opus", "vision": True},
+            {"value": "claude-3-haiku-20240307", "label": "Claude 3 Haiku", "vision": True},
+        ],
+        "image_generation_models": None,
+        "default_image_generation_model": None,
+    },
+)

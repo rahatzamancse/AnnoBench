@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import {
 		X,
 		Play,
@@ -10,7 +11,7 @@
 		CircleAlert
 	} from 'lucide-svelte';
 	import type { LLMConfig } from '$lib/stores.svelte';
-	import { vlmJudgeState } from '$lib/stores.svelte';
+	import { vlmJudgeState, providersState, loadProviders } from '$lib/stores.svelte';
 
 	interface Props {
 		onConfirm: (config: LLMConfig) => void;
@@ -20,68 +21,51 @@
 
 	let { onConfirm, onCancel, hasAnnotationTasks }: Props = $props();
 
-	const providers = [
-		{ value: 'openai', label: 'OpenAI', defaultModel: 'gpt-5.2' },
-		{ value: 'claude', label: 'Anthropic Claude', defaultModel: 'claude-sonnet-4-20250514' },
-		{ value: 'ollama', label: 'Ollama', defaultModel: 'llama3.2-vision' }
-	];
-
-	const openaiModels = [
-		{ value: 'gpt-5.2', label: 'GPT-5.2', vision: true },
-		{ value: 'gpt-5', label: 'GPT-5', vision: true },
-		{ value: 'gpt-5-mini', label: 'GPT-5 Mini', vision: true },
-		{ value: 'gpt-5-nano', label: 'GPT-5 Nano', vision: true },
-		{ value: 'o3', label: 'o3', vision: true },
-		{ value: 'o4-mini', label: 'o4-mini', vision: true },
-		{ value: 'gpt-4.1', label: 'GPT-4.1', vision: true },
-		{ value: 'gpt-4.1-mini', label: 'GPT-4.1 Mini', vision: true },
-		{ value: 'gpt-4.1-nano', label: 'GPT-4.1 Nano', vision: true },
-		{ value: 'gpt-4o', label: 'GPT-4o', vision: true },
-		{ value: 'gpt-4o-mini', label: 'GPT-4o Mini', vision: true }
-	];
-
-	const claudeModels = [
-		{ value: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4', vision: true },
-		{ value: 'claude-opus-4-20250514', label: 'Claude Opus 4', vision: true },
-		{ value: 'claude-3.7-sonnet-20250219', label: 'Claude 3.7 Sonnet', vision: true },
-		{ value: 'claude-3.5-sonnet-20241022', label: 'Claude 3.5 Sonnet', vision: true },
-		{ value: 'claude-3-opus-20240229', label: 'Claude 3 Opus', vision: true },
-		{ value: 'claude-3-haiku-20240307', label: 'Claude 3 Haiku', vision: true }
-	];
-
-	const ollamaModels = [
-		{ value: 'llama3.2-vision', label: 'Llama 3.2 Vision', vision: true },
-		{ value: 'llava', label: 'LLaVA', vision: true },
-		{ value: 'llama3.2', label: 'Llama 3.2', vision: false },
-		{ value: 'mistral', label: 'Mistral', vision: false },
-		{ value: 'codellama', label: 'Code Llama', vision: false }
-	];
-
-	const modelsByProvider: Record<string, typeof openaiModels> = {
-		openai: openaiModels,
-		claude: claudeModels,
-		ollama: ollamaModels
-	};
+	onMount(() => {
+		loadProviders();
+	});
 
 	const last = vlmJudgeState.lastConfig;
+	const defaultProvider = providersState.providers[0];
 
-	let provider = $state<'openai' | 'ollama' | 'claude'>((last?.provider as 'openai' | 'ollama' | 'claude') ?? 'openai');
-	let modelName = $state(last?.model_name ?? 'gpt-5.2');
+	let provider = $state(
+		last?.provider && providersState.providers.some((p) => p.id === last.provider)
+			? last.provider
+			: defaultProvider?.id ?? ''
+	);
+	let modelName = $state(last?.model_name ?? defaultProvider?.default_model ?? '');
+
+	$effect(() => {
+		const list = providersState.providers;
+		if (list.length === 0) return;
+		const inList = list.some((p) => p.id === provider);
+		if (!provider || !inList) {
+			const first = list[0];
+			provider = first.id;
+			modelName = first.default_model;
+		}
+	});
 	let apiKey = $state(last?.api_key ?? '');
 	let baseUrl = $state(last?.base_url ?? '');
 	let temperature = $state(last?.temperature ?? 0.1);
 	let showApiKey = $state(false);
 
-	const currentModels = $derived(modelsByProvider[provider] ?? openaiModels);
+	const currentProviderMeta = $derived(
+		providersState.providers.find((p) => p.id === provider)
+	);
+	const currentModels = $derived(currentProviderMeta?.models ?? []);
 	const selectedModel = $derived(currentModels.find((m) => m.value === modelName));
 	const supportsVision = $derived(selectedModel?.vision ?? false);
 	const showVisionWarning = $derived(hasAnnotationTasks && !supportsVision);
+	const needsApiKey = $derived((currentProviderMeta?.api_key_env?.length ?? 0) > 0);
 
 	function handleProviderChange(e: Event) {
 		const target = e.target as HTMLSelectElement;
-		provider = target.value as 'openai' | 'ollama' | 'claude';
-		const p = providers.find((pr) => pr.value === target.value);
-		if (p) modelName = p.defaultModel;
+		const meta = providersState.providers.find((p) => p.id === target.value);
+		if (meta) {
+			provider = meta.id;
+			modelName = meta.default_model;
+		}
 	}
 
 	function handleModelChange(e: Event) {
@@ -131,6 +115,11 @@
 		</div>
 
 		<div class="space-y-5">
+			{#if providersState.loading}
+				<p class="text-sm text-white/50">Loading providers…</p>
+			{:else if providersState.error}
+				<p class="text-sm text-red-400">{providersState.error}</p>
+			{:else}
 			<!-- Provider -->
 			<div>
 				<label for="vlm-provider" class="mb-1.5 flex items-center gap-2 text-sm font-medium text-white/60">
@@ -143,8 +132,8 @@
 					onchange={handleProviderChange}
 					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				>
-					{#each providers as p}
-						<option value={p.value}>{p.label}</option>
+					{#each providersState.providers as p}
+						<option value={p.id}>{p.label}</option>
 					{/each}
 				</select>
 			</div>
@@ -190,8 +179,8 @@
 				</div>
 			{/if}
 
-			<!-- API Key (OpenAI / Claude) -->
-			{#if provider === 'openai' || provider === 'claude'}
+			<!-- API Key -->
+			{#if needsApiKey}
 				<div>
 					<label for="vlm-api-key" class="mb-1.5 block text-sm font-medium text-white/60">API Key</label>
 					<div class="relative">
@@ -199,7 +188,7 @@
 							id="vlm-api-key"
 							type={showApiKey ? 'text' : 'password'}
 							bind:value={apiKey}
-							placeholder={provider === 'claude' ? 'sk-ant-...' : 'sk-...'}
+							placeholder={currentProviderMeta?.api_key_placeholder ?? 'sk-...'}
 							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 pr-10 text-sm text-white placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 						/>
 						<button
@@ -215,7 +204,7 @@
 						</button>
 					</div>
 					<p class="mt-1 text-[10px] text-white/30">
-						Leave empty to use <code class="rounded bg-white/10 px-1">{provider === 'claude' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY'}</code> from environment
+						Leave empty to use <code class="rounded bg-white/10 px-1">{currentProviderMeta?.api_key_env ?? 'API_KEY'}</code> from environment
 					</p>
 				</div>
 			{/if}
@@ -229,7 +218,7 @@
 					id="vlm-base-url"
 					type="url"
 					bind:value={baseUrl}
-					placeholder={provider === 'ollama' ? 'http://localhost:11434' : provider === 'claude' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1'}
+					placeholder={currentProviderMeta?.base_url_placeholder ?? ''}
 					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				/>
 			</div>
@@ -258,6 +247,7 @@
 				</div>
 			</div>
 
+			{/if}
 		</div>
 
 		<!-- Footer -->

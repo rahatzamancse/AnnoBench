@@ -125,3 +125,50 @@ class MyRunner(BaseRunner):
 
 RunnerFactory.register_runner("my_service", MyRunner)
 ```
+
+### Adding a New Model Provider
+
+Model providers live in `annobench/models/`. Each provider is used for running benchmarks and as a VLM judge. Once registered, it appears automatically in the webapp (Settings and VLM Judge modal).
+
+1. **Create a new module** in `annobench/models/`, e.g. `myprovider.py`.
+
+2. **Implement the adapter** by subclassing `LLMModel` from `annobench.models.base`:
+   - `name` (property): model identifier
+   - `supports_vision` (property): whether the model accepts image inputs
+   - `generate_text(prompt, *, images=..., system_prompt=..., temperature=..., max_tokens=...)` → `ModelResponse`
+   - `is_available()` → `bool`
+   - Optionally override `supports_image_generation` and `generate_image` for image-generation providers.
+
+3. **Register with the factory and provider registry** at the bottom of the file:
+
+```python
+from . import ModelFactory, ProviderRegistry  # noqa: E402
+
+ModelFactory.register("myprovider", MyProviderModel)
+
+ProviderRegistry.register(
+    "myprovider",
+    {
+        "label": "My Provider",                    # Display name in UI
+        "default_model": "my-model-v1",
+        "api_key_env": "MYPROVIDER_API_KEY",       # Env var for API key (or None)
+        "api_key_placeholder": "sk-...",
+        "base_url_placeholder": "https://api.myprovider.com",
+        "api_key_docs_url": "https://myprovider.com/keys",  # or None
+        "models": [
+            {"value": "my-model-v1", "label": "My Model v1", "vision": False},
+            {"value": "my-vision", "label": "My Vision", "vision": True},
+        ],
+        "image_generation_models": None,            # or [{"value": "...", "label": "..."}]
+        "default_image_generation_model": None,
+    },
+)
+```
+
+4. **Import the module** in `annobench/models/__init__.py` so it loads on startup:
+
+```python
+from . import myprovider as _myprovider  # noqa: E402, F401
+```
+
+After restarting the API, the new provider appears in Settings and in the VLM Judge modal. No frontend changes are required. See `annobench/models/dummy.py` for a minimal example.

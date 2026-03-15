@@ -270,19 +270,39 @@
 						class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-4 transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
 					>
 						<div class="flex items-center gap-4">
-							<div
-								class="h-12 w-12 rounded-lg flex items-center justify-center"
-								style="background: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}20"
-							>
-								<span
-									class="text-lg font-bold"
-									style="color: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}"
-								>
-									{(run.accuracy * 100).toFixed(0)}%
-								</span>
+							<div class="flex flex-row items-end gap-3 flex-shrink-0">
+								<div class="flex flex-col items-center gap-0.5">
+									<div
+										class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
+										style="background: var(--color-aurora-cyan)20; color: var(--color-aurora-cyan)"
+									>
+										{run.score_percentage.toFixed(0)}%
+									</div>
+									<span class="text-[10px] text-[var(--text-muted)]">Run</span>
+								</div>
+								{#if run.vlm_judges && run.vlm_judges.length > 0}
+									{#each run.vlm_judges as judge}
+										<div class="flex flex-col items-center gap-0.5">
+											<div
+												class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
+												style="background: var(--color-aurora-purple)20; color: var(--color-aurora-purple)"
+											>
+												{Math.round(((judge.average_score ?? 0) * 100))}%
+											</div>
+											<span class="text-[10px] text-[var(--text-muted)] truncate max-w-20" title={judge.model_name ?? 'Unknown'}>{judge.model_name ?? 'Unknown'}</span>
+										</div>
+									{/each}
+								{/if}
 							</div>
 						<div>
-							<p class="font-medium text-[var(--text-primary)]">{run.model_name}</p>
+							<p class="font-medium text-[var(--text-primary)]">
+								{run.model_name}
+								{#if run.dataset_id}
+									<span class="font-normal text-[var(--text-muted)]">
+										· {datasetsState.datasets.find((d) => d.dataset_id === run.dataset_id)?.name ?? run.dataset_id}
+									</span>
+								{/if}
+							</p>
 							<div class="flex items-center gap-3 text-sm text-[var(--text-muted)]">
 								<span>{formatTimestamp(run.timestamp)}</span>
 								<span>•</span>

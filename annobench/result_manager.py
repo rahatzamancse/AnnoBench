@@ -243,6 +243,8 @@ class RunSummary:
     score_percentage: float
     charts_count: int
     filename: str
+    dataset_id: str | None = None
+    vlm_judges: list[dict[str, Any]] | None = None
     input_types: list[str] | None = None
     output_type: str | None = None
     chart_description_levels: list[str] | None = None
@@ -378,6 +380,40 @@ class ResultManager:
         with open(run_dir / "summary.json", "w") as f:
             json.dump(summary_data, f, indent=2)
 
+    def append_vlm_judge_to_summary(
+        self,
+        run_id: str,
+        judge_model: dict[str, Any],
+        summary: dict[str, Any],
+        filename: str,
+    ) -> None:
+        """
+        Append a VLM judge result to the run's summary.json so list_runs shows it.
+        Call this after saving a vlm_judge_*.json file.
+        """
+        run_dir = self._get_run_dir(run_id)
+        summary_path = run_dir / "summary.json"
+        if not summary_path.exists():
+            return
+        try:
+            data = load_json_file(summary_path)
+        except (JSONParseError, OSError):
+            return
+        entry = {
+            "provider": judge_model.get("provider"),
+            "model_name": judge_model.get("model_name"),
+            "average_score": summary.get("average_score"),
+            "filename": filename,
+        }
+        vlm_judges = data.get("vlm_judges")
+        if not isinstance(vlm_judges, list):
+            vlm_judges = []
+        vlm_judges.append(entry)
+        data["vlm_judges"] = vlm_judges
+        with open(summary_path, "w") as f:
+            json.dump(data, f, indent=2)
+        self._invalidate_cache()
+
     def _invalidate_cache(self) -> None:
         self._summary_cache.clear()
         self._cache_run_ids = None
@@ -451,6 +487,7 @@ class ResultManager:
             model_info = data.get("model_info", {})
             summary_data = data.get("summary", {})
             config = data.get("benchmark_config") or {}
+            vlm_judges = data.get("vlm_judges") if isinstance(data.get("vlm_judges"), list) else None
             return RunSummary(
                 run_id=data["run_id"],
                 timestamp=data.get("timestamp", ""),
@@ -463,6 +500,8 @@ class ResultManager:
                 score_percentage=summary_data.get("score_percentage", 0.0),
                 charts_count=data.get("charts_count", 0),
                 filename=run_dir.name,
+                dataset_id=config.get("dataset_id"),
+                vlm_judges=vlm_judges or None,
                 input_types=config.get("input_types"),
                 output_type=config.get("output_type"),
                 chart_description_levels=config.get("chart_description_levels"),
@@ -587,11 +626,24 @@ class ResultManager:
                 if matching_cr is None:
                     continue
 
+                vlm_judges: list[dict[str, Any]] = []
+                summary_path = file_path.parent / "summary.json"
+                if summary_path.exists():
+                    try:
+                        summary_data = load_json_file(summary_path)
+                        raw = summary_data.get("vlm_judges")
+                        if isinstance(raw, list):
+                            vlm_judges = raw
+                    except (JSONParseError, OSError):
+                        pass
+
                 runs.append({
                     "run_id": data["run_id"],
                     "model_info": data.get("model_info", {}),
                     "timestamp": data.get("timestamp", ""),
                     "duration_seconds": data.get("duration_seconds", 0.0),
+                    "dataset_id": run_dataset_id,
+                    "vlm_judges": vlm_judges,
                     "chart_result": matching_cr,
                 })
             except (JSONParseError, KeyError) as e:

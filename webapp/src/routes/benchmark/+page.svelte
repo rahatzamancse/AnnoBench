@@ -51,6 +51,8 @@
 		loadVlmJudgeResultFile,
 		resetVlmJudge,
 		loadScoringRubrics,
+		loadProviders,
+		providersState,
 		type TaskResult,
 		type TaskInfo,
 		type RunSummary,
@@ -208,6 +210,7 @@
 	}
 
 	onMount(async () => {
+		loadProviders();
 		loadScoringRubrics();
 		await Promise.all([loadRunsList(), loadActiveRuns()]);
 
@@ -685,8 +688,15 @@
 											<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
 										</div>
 										<div class="min-w-0 flex-1">
-											<div class="flex items-center gap-2">
-												<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
+											<div class="flex items-center gap-2 flex-wrap">
+												<p class="font-medium text-[var(--text-primary)] truncate">
+													{run.model_name}
+													{#if run.config?.dataset_id}
+														<span class="font-normal text-[var(--text-muted)]">
+															· {datasetsState.datasets.find((d) => d.dataset_id === run.config?.dataset_id)?.name ?? run.config?.dataset_id}
+														</span>
+													{/if}
+												</p>
 												<span class="text-xs bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)] px-2 py-0.5 rounded-full capitalize">
 													{run.status}
 												</span>
@@ -786,20 +796,40 @@
 								{isCurrentRun ? 'bg-[var(--color-aurora-cyan)]/10 border border-[var(--color-aurora-cyan)]/30' : 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
 						>
 							<div class="flex items-center gap-4 min-w-0 flex-1">
-								<div
-									class="flex h-10 w-10 items-center justify-center rounded-lg flex-shrink-0"
-									style="background: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}20"
-								>
-									<span
-										class="text-sm font-bold"
-										style="color: {run.accuracy >= 0.7 ? 'var(--color-aurora-green)' : run.accuracy >= 0.4 ? 'var(--color-aurora-amber)' : 'var(--color-aurora-pink)'}"
-									>
-										{(run.accuracy * 100).toFixed(0)}%
-									</span>
+								<div class="flex flex-row items-end gap-3 flex-shrink-0">
+									<div class="flex flex-col items-center gap-0.5">
+										<div
+											class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
+											style="background: var(--color-aurora-cyan)20; color: var(--color-aurora-cyan)"
+										>
+											{run.score_percentage.toFixed(0)}%
+										</div>
+										<span class="text-[10px] text-[var(--text-muted)]">Run</span>
+									</div>
+									{#if run.vlm_judges && run.vlm_judges.length > 0}
+										{#each run.vlm_judges as judge}
+											<div class="flex flex-col items-center gap-0.5">
+												<div
+													class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
+													style="background: var(--color-aurora-purple)20; color: var(--color-aurora-purple)"
+												>
+													{Math.round(((judge.average_score ?? 0) * 100))}%
+												</div>
+												<span class="text-[10px] text-[var(--text-muted)] truncate max-w-20" title={judge.model_name ?? 'Unknown'}>{judge.model_name ?? 'Unknown'}</span>
+											</div>
+										{/each}
+									{/if}
 								</div>
 								<div class="min-w-0 flex-1">
-									<div class="flex items-center gap-2">
-										<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
+									<div class="flex items-center gap-2 flex-wrap">
+										<p class="font-medium text-[var(--text-primary)] truncate">
+											{run.model_name}
+											{#if run.dataset_id}
+												<span class="font-normal text-[var(--text-muted)]">
+													· {datasetsState.datasets.find((d) => d.dataset_id === run.dataset_id)?.name ?? run.dataset_id}
+												</span>
+											{/if}
+										</p>
 										{#if isCurrentRun}
 											<span class="text-xs bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)] px-2 py-0.5 rounded-full">
 												Current
@@ -1357,10 +1387,11 @@
 					Or load a previous run from the <button onclick={() => showHistory = true} class="text-[var(--color-aurora-cyan)] hover:underline">History</button>.
 				</p>
 			{/if}
-			{#if !llmConfigState.api_key && llmConfigState.provider === 'openai'}
+			{#if !llmConfigState.api_key && providersState.providers.find((p) => p.id === llmConfigState.provider)?.api_key_env}
+				{@const envVar = providersState.providers.find((p) => p.id === llmConfigState.provider)?.api_key_env}
 				<div class="inline-flex items-center gap-2 rounded-lg bg-[var(--color-aurora-cyan)]/10 px-4 py-2 text-sm text-[var(--color-aurora-cyan)]">
 					<CircleAlert class="h-4 w-4" />
-					Using OPENAI_API_KEY from environment, or <a href="/settings" class="underline">set one in Settings</a>
+					Using {envVar} from environment, or <a href="/settings" class="underline">set one in Settings</a>
 				</div>
 			{/if}
 		</div>

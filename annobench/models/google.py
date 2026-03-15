@@ -201,7 +201,31 @@ def _get_mime_type(image_path: str) -> str:
     }.get(ext, "image/png")
 
 
-# Auto-register with the factory when imported.
-from . import ModelFactory  # noqa: E402
+# Auto-register with the factory and provider registry when imported.
+from . import ModelFactory, ProviderRegistry  # noqa: E402
 
 ModelFactory.register("google", GoogleModel)
+ProviderRegistry.register(
+    "google",
+    {
+        "label": "Google Gemini",
+        "default_model": "gemini-2.5-flash",
+        "api_key_env": "GEMINI_API_KEY",
+        "api_key_placeholder": "AIza...",
+        "base_url_placeholder": "https://generativelanguage.googleapis.com",
+        "api_key_docs_url": "https://aistudio.google.com/apikey",
+        "models": [
+            {"value": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "vision": True},
+            {"value": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "vision": True},
+            {"value": "gemini-2.0-flash", "label": "Gemini 2.0 Flash", "vision": True},
+            {"value": "gemini-1.5-pro", "label": "Gemini 1.5 Pro", "vision": True},
+            {"value": "gemini-1.5-flash", "label": "Gemini 1.5 Flash", "vision": True},
+        ],
+        "image_generation_models": [
+            {"value": "gemini-2.5-flash-image", "label": "Gemini 2.5 Flash Image (Recommended)"},
+            {"value": "gemini-3.1-flash-image-preview", "label": "Gemini 3.1 Flash Image"},
+            {"value": "gemini-3-pro-image-preview", "label": "Gemini 3 Pro Image"},
+        ],
+        "default_image_generation_model": "gemini-2.5-flash-image",
+    },
+)

@@ -32,7 +32,7 @@ from annobench.evaluators import (
     VLMJudge,
 )
 from annobench.scoring_rubrics import SCORING_RUBRICS
-from annobench.models import ModelFactory
+from annobench.models import ModelFactory, ProviderRegistry
 from annobench.dataset_manager import (
     ChartNotFoundError,
     DatasetNotFoundError,
@@ -687,6 +687,7 @@ async def get_runs_by_chart(
             "model_info": r["model_info"],
             "timestamp": r["timestamp"],
             "duration_seconds": r["duration_seconds"],
+            "dataset_id": r.get("dataset_id"),
             "task_results": task_results,
         })
     return {"runs": runs}
@@ -1048,14 +1049,10 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
         try:
             api_key = request.vlm_config.api_key
             if not api_key:
-                env_keys = {
-                    "openai": "OPENAI_API_KEY",
-                    "claude": "ANTHROPIC_API_KEY",
-                    "google": "GEMINI_API_KEY",
-                }
-                env_var = env_keys.get(request.vlm_config.provider)
-                if env_var:
-                    api_key = os.environ.get(env_var) or None
+                for p in ProviderRegistry.list_providers():
+                    if p["id"] == request.vlm_config.provider and p.get("api_key_env"):
+                        api_key = os.environ.get(p["api_key_env"]) or None
+                        break
 
             vlm_config = {
                 "type": request.vlm_config.provider,
@@ -1173,6 +1170,13 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
             save_path = Path(run_dir) / filename
             with open(save_path, "w") as f:
                 json.dump(judge_results, f, indent=2)
+
+            result_manager.append_vlm_judge_to_summary(
+                run_id,
+                judge_results["judge_model"],
+                judge_results["summary"],
+                filename,
+            )
 
             yield {
                 "event": "vlm_judge_complete",
@@ -1339,6 +1343,12 @@ async def get_evaluators():
 async def get_runners():
     """Get list of available runner types."""
     return {"runners": ModelFactory.list_available()}
+
+
+@router.get("/providers")
+async def get_providers():
+    """Get list of LLM providers with metadata (label, models, defaults) for settings and VLM judge."""
+    return {"providers": ProviderRegistry.list_providers()}
 
 
 @router.get("/renderers")

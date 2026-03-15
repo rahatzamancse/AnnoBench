@@ -293,7 +293,38 @@ def _get_image_format(image_path: str) -> str:
     return {"jpg": "jpeg", "jpeg": "jpeg", "webp": "webp", "gif": "gif"}.get(ext, "png")
 
 
-# Auto-register with the factory when imported.
-from . import ModelFactory  # noqa: E402
+# Auto-register with the factory and provider registry when imported.
+from . import ModelFactory, ProviderRegistry  # noqa: E402
 
 ModelFactory.register("openai", OpenAIModel)
+ProviderRegistry.register(
+    "openai",
+    {
+        "label": "OpenAI",
+        "default_model": "gpt-5.2",
+        "api_key_env": "OPENAI_API_KEY",
+        "api_key_placeholder": "sk-...",
+        "base_url_placeholder": "https://api.openai.com/v1",
+        "api_key_docs_url": "https://platform.openai.com/api-keys",
+        "models": [
+            {"value": "gpt-5.2", "label": "GPT-5.2", "vision": True},
+            {"value": "gpt-5", "label": "GPT-5", "vision": True},
+            {"value": "gpt-5-mini", "label": "GPT-5 Mini", "vision": True},
+            {"value": "gpt-5-nano", "label": "GPT-5 Nano", "vision": True},
+            {"value": "o3", "label": "o3", "vision": True},
+            {"value": "o4-mini", "label": "o4-mini", "vision": True},
+            {"value": "gpt-4.1", "label": "GPT-4.1", "vision": True},
+            {"value": "gpt-4.1-mini", "label": "GPT-4.1 Mini", "vision": True},
+            {"value": "gpt-4.1-nano", "label": "GPT-4.1 Nano", "vision": True},
+            {"value": "gpt-4o", "label": "GPT-4o", "vision": True},
+            {"value": "gpt-4o-mini", "label": "GPT-4o Mini", "vision": True},
+        ],
+        "image_generation_models": [
+            {"value": "gpt-image-1.5", "label": "GPT Image 1.5 (Recommended)"},
+            {"value": "gpt-image-1", "label": "GPT Image 1"},
+            {"value": "dall-e-3", "label": "DALL-E 3"},
+            {"value": "dall-e-2", "label": "DALL-E 2"},
+        ],
+        "default_image_generation_model": "gpt-image-1.5",
+    },
+)
