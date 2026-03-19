@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "07_area_chart",
+  "task_id": "t02_summarize_trend_line",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_summarize_trend_line",
+        "task_type": "annotation",
+        "prompt": "Add a downward-sloping trend line across the chart to illustrate the overall decline from left to right, and label it 'Declining trend'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"monotone\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"u\": 1,  \"v\": 28}, {\"u\": 2,  \"v\": 55},\n        {\"u\": 3,  \"v\": 43}, {\"u\": 4,  \"v\": 91},\n        {\"u\": 5,  \"v\": 81}, {\"u\": 6,  \"v\": 53},\n        {\"u\": 7,  \"v\": 19}, {\"u\": 8,  \"v\": 87},\n        {\"u\": 9,  \"v\": 52}, {\"u\": 10, \"v\": 48},\n        {\"u\": 11, \"v\": 24}, {\"u\": 12, \"v\": 49},\n        {\"u\": 13, \"v\": 87}, {\"u\": 14, \"v\": 66},\n        {\"u\": 15, \"v\": 17}, {\"u\": 16, \"v\": 27},\n        {\"u\": 17, \"v\": 68}, {\"u\": 18, \"v\": 16},\n        {\"u\": 19, \"v\": 49}, {\"u\": 20, \"v\": 15}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false,\n      \"domain\": {\"data\": \"table\", \"field\": \"u\"}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"v\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"tickCount\": 20},\n    {\"orient\": \"left\", \"scale\": \"yscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"v\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"interpolate\": {\"signal\": \"interpolate\"},\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add a downward-sloping trend line across the chart to illustrate the overall decline from left to right, and label it 'Declining trend'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic area chart example with a trend line.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"monotone\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"u\": 1,  \"v\": 28}, {\"u\": 2,  \"v\": 55},\n        {\"u\": 3,  \"v\": 43}, {\"u\": 4,  \"v\": 91},\n        {\"u\": 5,  \"v\": 81}, {\"u\": 6,  \"v\": 53},\n        {\"u\": 7,  \"v\": 19}, {\"u\": 8,  \"v\": 87},\n        {\"u\": 9,  \"v\": 52}, {\"u\": 10, \"v\": 48},\n        {\"u\": 11, \"v\": 24}, {\"u\": 12, \"v\": 49},\n        {\"u\": 13, \"v\": 87}, {\"u\": 14, \"v\": 66},\n        {\"u\": 15, \"v\": 17}, {\"u\": 16, \"v\": 27},\n        {\"u\": 17, \"v\": 68}, {\"u\": 18, \"v\": 16},\n        {\"u\": 19, \"v\": 49}, {\"u\": 20, \"v\": 15}\n      ]\n    },\n    {\n      \"name\": \"trendline_data\",\n      \"values\": [\n        {\"u\": 1, \"v\": 70},\n        {\"u\": 20, \"v\": 30}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false,\n      \"domain\": {\"data\": \"table\", \"field\": \"u\"}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"v\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"tickCount\": 20},\n    {\"orient\": \"left\", \"scale\": \"yscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"v\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"interpolate\": {\"signal\": \"interpolate\"},\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"trendline_data\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"v\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 10.5},\n          \"y\": {\"scale\": \"yscale\", \"value\": 50},\n          \"text\": {\"value\": \"Declining trend\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"red\"},\n          \"angle\": {\"value\": -15}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "reference_line",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 16.435843229293823,
+        "metadata": {
+          "input_tokens": 961,
+          "output_tokens": 1167,
+          "total_tokens": 5170,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-indicator",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "annotated": "78c70e296291/annotated.png",
+            "diff": "78c70e296291/diff.png",
+            "input_images": {
+              "vega": "78c70e296291/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "78c70e296291/annotated.png",
+        "diff": "78c70e296291/diff.png",
+        "input_images": {
+          "vega": "78c70e296291/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_summarize_trend_line",
+        "task_type": "annotation",
+        "prompt": "Add a downward-sloping trend line across the chart to illustrate the overall decline from left to right, and label it 'Declining trend'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"monotone\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"u\": 1,  \"v\": 28}, {\"u\": 2,  \"v\": 55},\n        {\"u\": 3,  \"v\": 43}, {\"u\": 4,  \"v\": 91},\n        {\"u\": 5,  \"v\": 81}, {\"u\": 6,  \"v\": 53},\n        {\"u\": 7,  \"v\": 19}, {\"u\": 8,  \"v\": 87},\n        {\"u\": 9,  \"v\": 52}, {\"u\": 10, \"v\": 48},\n        {\"u\": 11, \"v\": 24}, {\"u\": 12, \"v\": 49},\n        {\"u\": 13, \"v\": 87}, {\"u\": 14, \"v\": 66},\n        {\"u\": 15, \"v\": 17}, {\"u\": 16, \"v\": 27},\n        {\"u\": 17, \"v\": 68}, {\"u\": 18, \"v\": 16},\n        {\"u\": 19, \"v\": 49}, {\"u\": 20, \"v\": 15}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false,\n      \"domain\": {\"data\": \"table\", \"field\": \"u\"}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"v\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"tickCount\": 20},\n    {\"orient\": \"left\", \"scale\": \"yscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"v\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"interpolate\": {\"signal\": \"interpolate\"},\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add a downward-sloping trend line across the chart to illustrate the overall decline from left to right, and label it 'Declining trend'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic area chart example with a downward-sloping trend line and label.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"monotone\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"u\": 1, \"v\": 28 },\n        { \"u\": 2, \"v\": 55 },\n        { \"u\": 3, \"v\": 43 },\n        { \"u\": 4, \"v\": 91 },\n        { \"u\": 5, \"v\": 81 },\n        { \"u\": 6, \"v\": 53 },\n        { \"u\": 7, \"v\": 19 },\n        { \"u\": 8, \"v\": 87 },\n        { \"u\": 9, \"v\": 52 },\n        { \"u\": 10, \"v\": 48 },\n        { \"u\": 11, \"v\": 24 },\n        { \"u\": 12, \"v\": 49 },\n        { \"u\": 13, \"v\": 87 },\n        { \"u\": 14, \"v\": 66 },\n        { \"u\": 15, \"v\": 17 },\n        { \"u\": 16, \"v\": 27 },\n        { \"u\": 17, \"v\": 68 },\n        { \"u\": 18, \"v\": 16 },\n        { \"u\": 19, \"v\": 49 },\n        { \"u\": 20, \"v\": 15 }\n      ]\n    },\n    {\n      \"name\": \"trend\",\n      \"values\": [\n        { \"u\": 1, \"v\": 90 },\n        { \"u\": 20, \"v\": 20 }\n      ]\n    },\n    {\n      \"name\": \"trendLabel\",\n      \"values\": [\n        { \"u\": 20, \"v\": 20, \"label\": \"Declining trend\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false,\n      \"domain\": { \"data\": \"table\", \"field\": \"u\" }\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"table\", \"field\": \"v\" }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"tickCount\": 20 },\n    { \"orient\": \"left\", \"scale\": \"yscale\" }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"u\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"v\" },\n          \"y2\": { \"scale\": \"yscale\", \"value\": 0 },\n          \"fill\": { \"value\": \"steelblue\" }\n        },\n        \"update\": {\n          \"interpolate\": { \"signal\": \"interpolate\" },\n          \"fillOpacity\": { \"value\": 1 }\n        },\n        \"hover\": {\n          \"fillOpacity\": { \"value\": 0.5 }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": { \"data\": \"trend\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"u\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"v\" },\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeDash\": { \"value\": [6, 4] }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"trendLabel\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"u\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"v\" },\n          \"dx\": { \"value\": -6 },\n          \"dy\": { \"value\": -6 },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"text\": { \"field\": \"label\" },\n          \"fill\": { \"value\": \"#d62728\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "reference_line",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 10.462078094482422,
+        "metadata": {
+          "input_tokens": 839,
+          "output_tokens": 1173,
+          "total_tokens": 2012,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-indicator",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "annotated": "a036d2211999/annotated.png",
+            "diff": "a036d2211999/diff.png",
+            "input_images": {
+              "vega": "a036d2211999/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "a036d2211999/annotated.png",
+        "diff": "a036d2211999/diff.png",
+        "input_images": {
+          "vega": "a036d2211999/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "88_zoomable_circle_packing",
+  "task_id": "t02_emphasize_depth_levels",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_emphasize_depth_levels",
+        "task_type": "annotation",
+        "prompt": "Add text labels pointing to examples at each visible depth level (at least 3 levels), noting the hierarchical structure. Use arrows to point from labels to representative circles at each level.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a zoomable circle packing layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"duration\",\n      \"init\": \"750\",\n      \"description\": \"The duration for the zoom transitions. Fade-in transitions will be the same duration, but will be delayed per the amount set here.\",\n      \"on\": [\n        {\n          \"events\": {\"type\": \"click\", \"marknames\": [\"circles\", \"background\"]},\n          \"update\": \"(event.metaKey || event.ctrlKey ? 4 : 1) *750\"\n        }\n      ]\n    },\n    {\n      \"name\": \"k\",\n      \"value\": 1,\n      \"description\": \"The scale used for zooming based on the focused node\",\n      \"on\": [\n        {\n          \"events\": [{\"signal\": \"focus\"}],\n          \"update\": \"focus ? width/(focus.r*2) : 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"root\",\n      \"update\": \"{'id': data('tree')[0]['id'], 'x': data('tree')[0]['x'], 'y': data('tree')[0]['y'], 'r': data('tree')[0]['r'], 'k': 1, 'children': data('tree')[0]['children']}\",\n      \"description\": \"The root node in the hierarchy\"\n    },\n    {\n      \"name\": \"focus\",\n      \"init\": \"root\",\n      \"description\": \"The zoomed-in node in the hierarchy\",\n      \"on\": [\n        {\n          \"events\": {\"type\": \"click\", \"markname\": \"background\"},\n          \"update\": \"{id: root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1,'children': root['children']}\"\n        },\n        {\n          \"events\": {\"type\": \"click\", \"markname\": \"circles\"},\n          \"update\": \"(focus['x'] === datum['x'] && focus['y'] === datum['y'] && focus['r'] === datum['r'] && focus['r'] !== root['r']) ? {'id': root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1, 'children': root['children']} : {'id': datum['id'], 'x': datum['x'], 'y': datum['y'], 'r': datum['r'], 'k': k, 'children': datum['children']}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"update\": \"data('focus0') && length(data('focus0'))>0 ? data('focus0')[0] : focus\",\n      \"description\": \"The prior zoomed-in node in the hierarchy\"\n    },\n    {\n      \"name\": \"timer\",\n      \"description\": \"The timer to be used for transitions such as zoom, fade, etc.\",\n      \"on\": [{\"events\": \"timer\", \"update\": \"now()\"}]\n    },\n    {\n      \"name\": \"interpolateTime\",\n      \"description\": \"the start and end times in miliseconds for animation interpolations\",\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"]\n          },\n          \"update\": \"{'start': timer, 'end': timer+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"t\",\n      \"description\": \"The normalized time for easing\",\n      \"update\": \"interpolateTime ? clamp((timer-interpolateTime.start)/(interpolateTime.end-interpolateTime.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEase\",\n      \"description\": \"The easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1\"\n    },\n    {\n      \"name\": \"interpolateTimeDelayed\",\n      \"description\": \"The delayed time for easing\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"interpolateTime\"},\n          \"update\": \"{'start': interpolateTime['end'], 'end': interpolateTime['end']+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tDelayed\",\n      \"description\": \"The delayed normalized time for easing\",\n      \"update\": \"interpolateTimeDelayed ? clamp((timer-interpolateTimeDelayed.start)/(interpolateTimeDelayed.end-interpolateTimeDelayed.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEaseDelayed\",\n      \"description\": \"The delayed easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"tDelayed < 0.5 ? 4 * tDelayed * tDelayed * tDelayed : (tDelayed - 1) * (2 * tDelayed - 2) * (2 * tDelayed - 2) + 1\"\n    },\n    {\n      \"name\": \"showDetails\",\n      \"description\": \"A boolean to indicate whether to show a node's details\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\n              \"!event.altKey && !event.shiftKey\",\n              \"event.button === 0\"\n            ],\n            \"markname\": \"circles\"\n          },\n          \"update\": \"focus['children'] > 0 ? false : datum['id'] === root['id'] || focus0['id'] !== root['id'] && focus['id'] === root['id'] ? false : true\"\n        },\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\"event.altKey || event.shiftKey\", \"event.button === 0\"]\n          },\n          \"update\": \"focus0['id'] === focus['id'] ? !showDetails : true\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['parent']) ? datum['parent'] : null\",\n          \"as\": \"parent\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['size']) ? datum['size'] : null\",\n          \"as\": \"size\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tree\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\"type\": \"stratify\", \"key\": \"id\", \"parentKey\": \"parent\"},\n        {\n          \"type\": \"pack\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"width\"}, {\"signal\": \"height\"}]\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"on\": [{\"trigger\": \"focus\", \"insert\": \"focus\"}],\n      \"transform\": [\n        {\"type\": \"formula\", \"expr\": \"now()\", \"as\": \"now\"},\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"row\"],\n          \"sort\": {\"field\": \"now\", \"order\": \"descending\"}\n        },\n        {\"type\": \"filter\", \"expr\": \"datum['row'] ? datum['row'] == 2 : true \"},\n        {\"type\": \"project\", \"fields\": [\"id\", \"x\", \"y\", \"r\", \"children\"]},\n        {\"type\": \"formula\", \"expr\": \"width/(datum['r']*2)\", \"as\": \"k\"}\n      ]\n    },\n    {\n      \"name\": \"details_data\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['id'] === focus['id'] && showDetails\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"['hierarchy depth: ' + datum['depth'], 'children count: ' + datum['children'],isValid( datum['size']) ? 'size: ' + datum['size'] + ' bytes' : '']\",\n          \"as\": \"details\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"magma\"}\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"background\",\n      \"description\": \"An ivisible rect that covers the entire canvas and sits behind everything\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"-padding['left']\"},\n          \"y\": {\"signal\": \"-padding['top']\"},\n          \"width\": {\"signal\": \"width+padding['left']+padding['right']\"},\n          \"height\": {\"signal\": \"height+padding['top']+padding['bottom']\"},\n          \"fillOpacity\": {\"value\": 0}\n        }\n      }\n    },\n    {\n      \"name\": \"circles\",\n      \"description\": \"the zoomable packed circles\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"cursor\": {\"value\": \"pointer\"},\n          \"tooltip\": {\"field\": \"name\"}\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"lerp([root['x']+ (datum['x'] - focus0['x']) * focus0['k'], root['x'] + (datum['x'] - focus['x']) * k], tEase)\"\n          },\n          \"y\": {\n            \"signal\": \"lerp([ root['y'] + (datum['y'] - focus0['y']) * focus0['k'],  root['y'] + (datum['y'] - focus['y']) * k], tEase)\"\n          },\n          \"size\": {\n            \"signal\": \"pow(2*(datum['r'] * lerp([focus0['k'], k],tEase)),2)\"\n          },\n          \"fill\": {\n            \"signal\": \"showDetails && focus['id'] === datum['id'] ? '#fff' : scale('color',datum['depth'])\"\n          },\n          \"zindex\": {\n            \"signal\": \"!showDetails ? 1 : (focus['id'] === root['id'] && isValid(datum['parent'])) ? -99 : indexof(pluck(treeAncestors('tree', datum['id']), 'id'), focus['id']) > 0 ? -99 : 1\"\n          },\n          \"stroke\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\n            \"signal\": \"focus['id'] === datum['id'] && showDetails ? 20 : 0.5\"\n          },\n          \"strokeOpacity\": {\n            \"signal\": \"!showDetails ? 0.5 : focus['id'] === root['id'] ? min(tEase, 0.35) : min(tEaseDelayed, 0.35)\"\n          }\n        },\n        \"hover\": {\n          \"color\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"name\": \"details_title\",\n      \"details\": \"the name of the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"details_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"signal\": \"datum['name']\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"fontSize\": {\"signal\": \"0.055*width\"},\n          \"align\": {\"value\": \"center\"},\n          \"x\": {\"signal\": \"width/2\"},\n          \"y\": {\"signal\": \"height/4\"},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"details\",\n      \"description\": \"additional information about the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"details_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"signal\": \"datum['details']\"},\n          \"fontSize\": {\"signal\": \"0.045*width\"},\n          \"align\": {\"value\": \"center\"},\n          \"x\": {\"signal\": \"width/2\"},\n          \"y\": {\"signal\": \"height/3\"},\n          \"fill\": {\"value\": \"gray\"},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"helper_text\",\n      \"interactive\": false,\n      \"description\": \"interactivity instructions located at the bottom of left\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fontSize\": {\"value\": 14},\n          \"text\": {\n            \"signal\": \"['interactivity instructions:', '\u2022 click on a node to zoom-in','\u2022 for nodes with children, shift + click to see details for that node', '\u2022 to slow down animations, \u2318 + click (Mac) / \u229e + click (Windows)']\"\n          },\n          \"y\": {\"signal\": \"height+5\"}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"ceil(k) === 1 ? isValid(t) ? tEaseDelayed : 1 : 0\"\n          }\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add text labels pointing to examples at each visible depth level (at least 3 levels), noting the hierarchical structure. Use arrows to point from labels to representative circles at each level.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a zoomable circle packing layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"duration\",\n      \"init\": \"750\",\n      \"description\": \"The duration for the zoom transitions. Fade-in transitions will be the same duration, but will be delayed per the amount set here.\",\n      \"on\": [\n        {\n          \"events\": {\"type\": \"click\", \"marknames\": [\"circles\", \"background\"]},\n          \"update\": \"(event.metaKey || event.ctrlKey ? 4 : 1) *750\"\n        }\n      ]\n    },\n    {\n      \"name\": \"k\",\n      \"value\": 1,\n      \"description\": \"The scale used for zooming based on the focused node\",\n      \"on\": [\n        {\n          \"events\": [{\"signal\": \"focus\"}],\n          \"update\": \"focus ? width/(focus.r*2) : 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"root\",\n      \"update\": \"{'id': data('tree')[0]['id'], 'x': data('tree')[0]['x'], 'y': data('tree')[0]['y'], 'r': data('tree')[0]['r'], 'k': 1, 'children': data('tree')[0]['children']}\",\n      \"description\": \"The root node in the hierarchy\"\n    },\n    {\n      \"name\": \"focus\",\n      \"init\": \"root\",\n      \"description\": \"The zoomed-in node in the hierarchy\",\n      \"on\": [\n        {\n          \"events\": {\"type\": \"click\", \"markname\": \"background\"},\n          \"update\": \"{id: root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1,'children': root['children']}\"\n        },\n        {\n          \"events\": {\"type\": \"click\", \"markname\": \"circles\"},\n          \"update\": \"(focus['x'] === datum['x'] && focus['y'] === datum['y'] && focus['r'] === datum['r'] && focus['r'] !== root['r']) ? {'id': root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1, 'children': root['children']} : {'id': datum['id'], 'x': datum['x'], 'y': datum['y'], 'r': datum['r'], 'k': k, 'children': datum['children']}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"update\": \"data('focus0') && length(data('focus0'))>0 ? data('focus0')[0] : focus\",\n      \"description\": \"The prior zoomed-in node in the hierarchy\"\n    },\n    {\n      \"name\": \"timer\",\n      \"description\": \"The timer to be used for transitions such as zoom, fade, etc.\",\n      \"on\": [{\"events\": \"timer\", \"update\": \"now()\"}]\n    },\n    {\n      \"name\": \"interpolateTime\",\n      \"description\": \"the start and end times in miliseconds for animation interpolations\",\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"]\n          },\n          \"update\": \"{'start': timer, 'end': timer+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"t\",\n      \"description\": \"The normalized time for easing\",\n      \"update\": \"interpolateTime ? clamp((timer-interpolateTime.start)/(interpolateTime.end-interpolateTime.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEase\",\n      \"description\": \"The easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1\"\n    },\n    {\n      \"name\": \"interpolateTimeDelayed\",\n      \"description\": \"The delayed time for easing\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"interpolateTime\"},\n          \"update\": \"{'start': interpolateTime['end'], 'end': interpolateTime['end']+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tDelayed\",\n      \"description\": \"The delayed normalized time for easing\",\n      \"update\": \"interpolateTimeDelayed ? clamp((timer-interpolateTimeDelayed.start)/(interpolateTimeDelayed.end-interpolateTimeDelayed.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEaseDelayed\",\n      \"description\": \"The delayed easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"tDelayed < 0.5 ? 4 * tDelayed * tDelayed * tDelayed : (tDelayed - 1) * (2 * tDelayed - 2) * (2 * tDelayed - 2) + 1\"\n    },\n    {\n      \"name\": \"showDetails\",\n      \"description\": \"A boolean to indicate whether to show a node's details\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\n              \"!event.altKey && !event.shiftKey\",\n              \"event.button === 0\"\n            ],\n            \"markname\": \"circles\"\n          },\n          \"update\": \"focus['children'] > 0 ? false : datum['id'] === root['id'] || focus0['id'] !== root['id'] && focus['id'] === root['id'] ? false : true\"\n        },\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\"event.altKey || event.shiftKey\", \"event.button === 0\"]\n          },\n          \"update\": \"focus0['id'] === focus['id'] ? !showDetails : true\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['parent']) ? datum['parent'] : null\",\n          \"as\": \"parent\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['size']) ? datum['size'] : null\",\n          \"as\": \"size\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tree\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\"type\": \"stratify\", \"key\": \"id\", \"parentKey\": \"parent\"},\n        {\n          \"type\": \"pack\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"width\"}, {\"signal\": \"height\"}]\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"on\": [{\"trigger\": \"focus\", \"insert\": \"focus\"}],\n      \"transform\": [\n        {\"type\": \"formula\", \"expr\": \"now()\", \"as\": \"now\"},\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"row\"],\n          \"sort\": {\"field\": \"now\", \"order\": \"descending\"}\n        },\n        {\"type\": \"filter\", \"expr\": \"datum['row'] ? datum['row'] == 2 : true \"},\n        {\"type\": \"project\", \"fields\": [\"id\", \"x\", \"y\", \"r\", \"children\"]},\n        {\"type\": \"formula\", \"expr\": \"width/(datum['r']*2)\", \"as\": \"k\"}\n      ]\n    },\n    {\n      \"name\": \"details_data\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['id'] === focus['id'] && showDetails\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"['hierarchy depth: ' + datum['depth'], 'children count: ' + datum['children'],isValid( datum['size']) ? 'size: ' + datum['size'] + ' bytes' : '']\",\n          \"as\": \"details\"\n        }\n      ]\n    },\n    {\n      \"name\": \"annotations_data\",\n      \"values\": [\n        {\"id\": \"flare\", \"label\": \"Root Node (Depth 0)\", \"labelX\": 50, \"labelY\": 50},\n        {\"id\": \"flare.analytics\", \"label\": \"First Level Children (Depth 1)\", \"labelX\": 50, \"labelY\": 100},\n        {\"id\": \"flare.analytics.cluster\", \"label\": \"Second Level Children (Depth 2)\", \"labelX\": 50, \"labelY\": 150}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"tree\",\n          \"key\": \"id\",\n          \"fields\": [\"id\", \"x\", \"y\", \"r\"],\n          \"as\": [\"target_node\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.target_node != null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"lerp([root['x']+ (datum.target_node.x - focus0['x']) * focus0['k'], root['x'] + (datum.target_node.x - focus['x']) * k], tEase)\",\n          \"as\": \"target_x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"lerp([ root['y'] + (datum.target_node.y - focus0['y']) * focus0['k'],  root['y'] + (datum.target_node.y - focus['y']) * k], tEase)\",\n          \"as\": \"target_y\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.target_node.r * lerp([focus0['k'], k],tEase)\",\n          \"as\": \"target_r_scaled\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.target_x - datum.labelX\",\n          \"as\": \"dx\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.target_y - datum.labelY\",\n          \"as\": \"dy\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"sqrt(pow(datum.dx, 2) + pow(datum.dy, 2))\",\n          \"as\": \"dist\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.dist > 0 ? datum.dx / datum.dist : 0\",\n          \"as\": \"norm_dx\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.dist > 0 ? datum.dy / datum.dist : 0\",\n          \"as\": \"norm_dy\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.target_x - datum.norm_dx * datum.target_r_scaled\",\n          \"as\": \"arrow_end_x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.target_y - datum.norm_dy * datum.target_r_scaled\",\n          \"as\": \"arrow_end_y\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"magma\"}\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"background\",\n      \"description\": \"An ivisible rect that covers the entire canvas and sits behind everything\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"-padding['left']\"},\n          \"y\": {\"signal\": \"-padding['top']\"},\n          \"width\": {\"signal\": \"width+padding['left']+padding['right']\"},\n          \"height\": {\"signal\": \"height+padding['top']+padding['bottom']\"},\n          \"fillOpacity\": {\"value\": 0}\n        }\n      }\n    },\n    {\n      \"name\": \"circles\",\n      \"description\": \"the zoomable packed circles\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"cursor\": {\"value\": \"pointer\"},\n          \"tooltip\": {\"field\": \"name\"}\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"lerp([root['x']+ (datum['x'] - focus0['x']) * focus0['k'], root['x'] + (datum['x'] - focus['x']) * k], tEase)\"\n          },\n          \"y\": {\n            \"signal\": \"lerp([ root['y'] + (datum['y'] - focus0['y']) * focus0['k'],  root['y'] + (datum['y'] - focus['y']) * k], tEase)\"\n          },\n          \"size\": {\n            \"signal\": \"pow(2*(datum['r'] * lerp([focus0['k'], k],tEase)),2)\"\n          },\n          \"fill\": {\n            \"signal\": \"showDetails && focus['id'] === datum['id'] ? '#fff' : scale('color',datum['depth'])\"\n          },\n          \"zindex\": {\n            \"signal\": \"!showDetails ? 1 : (focus['id'] === root['id'] && isValid(datum['parent'])) ? -99 : indexof(pluck(treeAncestors('tree', datum['id']), 'id'), focus['id']) > 0 ? -99 : 1\"\n          },\n          \"stroke\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\n            \"signal\": \"focus['id'] === datum['id'] && showDetails ? 20 : 0.5\"\n          },\n          \"strokeOpacity\": {\n            \"signal\": \"!showDetails ? 0.5 : focus['id'] === root['id'] ? min(tEase, 0.35) : min(tEaseDelayed, 0.35)\"\n          }\n        },\n        \"hover\": {\n          \"color\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"name\": \"details_title\",\n      \"details\": \"the name of the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"details_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"signal\": \"datum['name']\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"fontSize\": {\"signal\": \"0.055*width\"},\n          \"align\": {\"value\": \"center\"},\n          \"x\": {\"signal\": \"width/2\"},\n          \"y\": {\"signal\": \"height/4\"},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"details\",\n      \"description\": \"additional information about the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"details_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"signal\": \"datum['details']\"},\n          \"fontSize\": {\"signal\": \"0.045*width\"},\n          \"align\": {\"value\": \"center\"},\n          \"x\": {\"signal\": \"width/2\"},\n          \"y\": {\"signal\": \"height/3\"},\n          \"fill\": {\"value\": \"gray\"},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"hierarchy_labels\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"annotations_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"label\"},\n          \"x\": {\"field\": \"labelX\"},\n          \"y\": {\"field\": \"labelY\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 14},\n          \"fill\": {\"value\": \"black\"}\n        },\n        \"update\": {\n          \"opacity\": {\"signal\": \"ceil(k) === 1 ? isValid(t) ? tEaseDelayed : 1 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"hierarchy_arrows\",\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"annotations_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [5, 5]},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"labelX\"},\n          \"y\": {\"field\": \"labelY\"},\n          \"x2\": {\"field\": \"arrow_end_x\"},\n          \"y2\": {\"field\": \"arrow_end_y\"},\n          \"opacity\": {\"signal\": \"ceil(k) === 1 ? isValid(t) ? tEaseDelayed : 1 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"helper_text\",\n      \"interactive\": false,\n      \"description\": \"interactivity instructions located at the bottom of left\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fontSize\": {\"value\": 14},\n          \"text\": {\n            \"signal\": \"['interactivity instructions:', '\u2022 click on a node to zoom-in','\u2022 for nodes with children, shift + click to see details for that node', '\u2022 to slow down animations, \u2318 + click (Mac) / \u229e + click (Windows)']\"\n          },\n          \"y\": {\"signal\": \"height+5\"}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"ceil(k) === 1 ? isValid(t) ? tEaseDelayed : 1 : 0\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 39.196136713027954,
+        "metadata": {
+          "input_tokens": 3658,
+          "output_tokens": 4718,
+          "total_tokens": 14668,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "e1076d87cda9/annotated.png",
+            "diff": "e1076d87cda9/diff.png",
+            "input_images": {
+              "vega": "e1076d87cda9/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e1076d87cda9/annotated.png",
+        "diff": "e1076d87cda9/diff.png",
+        "input_images": {
+          "vega": "e1076d87cda9/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_emphasize_depth_levels",
+        "task_type": "annotation",
+        "prompt": "Add text labels pointing to examples at each visible depth level (at least 3 levels), noting the hierarchical structure. Use arrows to point from labels to representative circles at each level.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a zoomable circle packing layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"duration\",\n      \"init\": \"750\",\n      \"description\": \"The duration for the zoom transitions. Fade-in transitions will be the same duration, but will be delayed per the amount set here.\",\n      \"on\": [\n        {\n          \"events\": {\"type\": \"click\", \"marknames\": [\"circles\", \"background\"]},\n          \"update\": \"(event.metaKey || event.ctrlKey ? 4 : 1) *750\"\n        }\n      ]\n    },\n    {\n      \"name\": \"k\",\n      \"value\": 1,\n      \"description\": \"The scale used for zooming based on the focused node\",\n      \"on\": [\n        {\n          \"events\": [{\"signal\": \"focus\"}],\n          \"update\": \"focus ? width/(focus.r*2) : 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"root\",\n      \"update\": \"{'id': data('tree')[0]['id'], 'x': data('tree')[0]['x'], 'y': data('tree')[0]['y'], 'r': data('tree')[0]['r'], 'k': 1, 'children': data('tree')[0]['children']}\",\n      \"description\": \"The root node in the hierarchy\"\n    },\n    {\n      \"name\": \"focus\",\n      \"init\": \"root\",\n      \"description\": \"The zoomed-in node in the hierarchy\",\n      \"on\": [\n        {\n          \"events\": {\"type\": \"click\", \"markname\": \"background\"},\n          \"update\": \"{id: root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1,'children': root['children']}\"\n        },\n        {\n          \"events\": {\"type\": \"click\", \"markname\": \"circles\"},\n          \"update\": \"(focus['x'] === datum['x'] && focus['y'] === datum['y'] && focus['r'] === datum['r'] && focus['r'] !== root['r']) ? {'id': root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1, 'children': root['children']} : {'id': datum['id'], 'x': datum['x'], 'y': datum['y'], 'r': datum['r'], 'k': k, 'children': datum['children']}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"update\": \"data('focus0') && length(data('focus0'))>0 ? data('focus0')[0] : focus\",\n      \"description\": \"The prior zoomed-in node in the hierarchy\"\n    },\n    {\n      \"name\": \"timer\",\n      \"description\": \"The timer to be used for transitions such as zoom, fade, etc.\",\n      \"on\": [{\"events\": \"timer\", \"update\": \"now()\"}]\n    },\n    {\n      \"name\": \"interpolateTime\",\n      \"description\": \"the start and end times in miliseconds for animation interpolations\",\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"]\n          },\n          \"update\": \"{'start': timer, 'end': timer+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"t\",\n      \"description\": \"The normalized time for easing\",\n      \"update\": \"interpolateTime ? clamp((timer-interpolateTime.start)/(interpolateTime.end-interpolateTime.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEase\",\n      \"description\": \"The easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1\"\n    },\n    {\n      \"name\": \"interpolateTimeDelayed\",\n      \"description\": \"The delayed time for easing\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"interpolateTime\"},\n          \"update\": \"{'start': interpolateTime['end'], 'end': interpolateTime['end']+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tDelayed\",\n      \"description\": \"The delayed normalized time for easing\",\n      \"update\": \"interpolateTimeDelayed ? clamp((timer-interpolateTimeDelayed.start)/(interpolateTimeDelayed.end-interpolateTimeDelayed.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEaseDelayed\",\n      \"description\": \"The delayed easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"tDelayed < 0.5 ? 4 * tDelayed * tDelayed * tDelayed : (tDelayed - 1) * (2 * tDelayed - 2) * (2 * tDelayed - 2) + 1\"\n    },\n    {\n      \"name\": \"showDetails\",\n      \"description\": \"A boolean to indicate whether to show a node's details\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\n              \"!event.altKey && !event.shiftKey\",\n              \"event.button === 0\"\n            ],\n            \"markname\": \"circles\"\n          },\n          \"update\": \"focus['children'] > 0 ? false : datum['id'] === root['id'] || focus0['id'] !== root['id'] && focus['id'] === root['id'] ? false : true\"\n        },\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\"event.altKey || event.shiftKey\", \"event.button === 0\"]\n          },\n          \"update\": \"focus0['id'] === focus['id'] ? !showDetails : true\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['parent']) ? datum['parent'] : null\",\n          \"as\": \"parent\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['size']) ? datum['size'] : null\",\n          \"as\": \"size\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tree\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\"type\": \"stratify\", \"key\": \"id\", \"parentKey\": \"parent\"},\n        {\n          \"type\": \"pack\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"width\"}, {\"signal\": \"height\"}]\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"on\": [{\"trigger\": \"focus\", \"insert\": \"focus\"}],\n      \"transform\": [\n        {\"type\": \"formula\", \"expr\": \"now()\", \"as\": \"now\"},\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"row\"],\n          \"sort\": {\"field\": \"now\", \"order\": \"descending\"}\n        },\n        {\"type\": \"filter\", \"expr\": \"datum['row'] ? datum['row'] == 2 : true \"},\n        {\"type\": \"project\", \"fields\": [\"id\", \"x\", \"y\", \"r\", \"children\"]},\n        {\"type\": \"formula\", \"expr\": \"width/(datum['r']*2)\", \"as\": \"k\"}\n      ]\n    },\n    {\n      \"name\": \"details_data\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['id'] === focus['id'] && showDetails\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"['hierarchy depth: ' + datum['depth'], 'children count: ' + datum['children'],isValid( datum['size']) ? 'size: ' + datum['size'] + ' bytes' : '']\",\n          \"as\": \"details\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"magma\"}\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"background\",\n      \"description\": \"An ivisible rect that covers the entire canvas and sits behind everything\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"-padding['left']\"},\n          \"y\": {\"signal\": \"-padding['top']\"},\n          \"width\": {\"signal\": \"width+padding['left']+padding['right']\"},\n          \"height\": {\"signal\": \"height+padding['top']+padding['bottom']\"},\n          \"fillOpacity\": {\"value\": 0}\n        }\n      }\n    },\n    {\n      \"name\": \"circles\",\n      \"description\": \"the zoomable packed circles\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"cursor\": {\"value\": \"pointer\"},\n          \"tooltip\": {\"field\": \"name\"}\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"lerp([root['x']+ (datum['x'] - focus0['x']) * focus0['k'], root['x'] + (datum['x'] - focus['x']) * k], tEase)\"\n          },\n          \"y\": {\n            \"signal\": \"lerp([ root['y'] + (datum['y'] - focus0['y']) * focus0['k'],  root['y'] + (datum['y'] - focus['y']) * k], tEase)\"\n          },\n          \"size\": {\n            \"signal\": \"pow(2*(datum['r'] * lerp([focus0['k'], k],tEase)),2)\"\n          },\n          \"fill\": {\n            \"signal\": \"showDetails && focus['id'] === datum['id'] ? '#fff' : scale('color',datum['depth'])\"\n          },\n          \"zindex\": {\n            \"signal\": \"!showDetails ? 1 : (focus['id'] === root['id'] && isValid(datum['parent'])) ? -99 : indexof(pluck(treeAncestors('tree', datum['id']), 'id'), focus['id']) > 0 ? -99 : 1\"\n          },\n          \"stroke\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\n            \"signal\": \"focus['id'] === datum['id'] && showDetails ? 20 : 0.5\"\n          },\n          \"strokeOpacity\": {\n            \"signal\": \"!showDetails ? 0.5 : focus['id'] === root['id'] ? min(tEase, 0.35) : min(tEaseDelayed, 0.35)\"\n          }\n        },\n        \"hover\": {\n          \"color\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"name\": \"details_title\",\n      \"details\": \"the name of the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"details_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"signal\": \"datum['name']\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"fontSize\": {\"signal\": \"0.055*width\"},\n          \"align\": {\"value\": \"center\"},\n          \"x\": {\"signal\": \"width/2\"},\n          \"y\": {\"signal\": \"height/4\"},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"details\",\n      \"description\": \"additional information about the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"details_data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"signal\": \"datum['details']\"},\n          \"fontSize\": {\"signal\": \"0.045*width\"},\n          \"align\": {\"value\": \"center\"},\n          \"x\": {\"signal\": \"width/2\"},\n          \"y\": {\"signal\": \"height/3\"},\n          \"fill\": {\"value\": \"gray\"},\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"helper_text\",\n      \"interactive\": false,\n      \"description\": \"interactivity instructions located at the bottom of left\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fontSize\": {\"value\": 14},\n          \"text\": {\n            \"signal\": \"['interactivity instructions:', '\u2022 click on a node to zoom-in','\u2022 for nodes with children, shift + click to see details for that node', '\u2022 to slow down animations, \u2318 + click (Mac) / \u229e + click (Windows)']\"\n          },\n          \"y\": {\"signal\": \"height+5\"}\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"ceil(k) === 1 ? isValid(t) ? tEaseDelayed : 1 : 0\"\n          }\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add text labels pointing to examples at each visible depth level (at least 3 levels), noting the hierarchical structure. Use arrows to point from labels to representative circles at each level.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a zoomable circle packing layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"duration\",\n      \"init\": \"750\",\n      \"description\": \"The duration for the zoom transitions. Fade-in transitions will be the same duration, but will be delayed per the amount set here.\",\n      \"on\": [\n        {\n          \"events\": { \"type\": \"click\", \"marknames\": [\"circles\", \"background\"] },\n          \"update\": \"(event.metaKey || event.ctrlKey ? 4 : 1) *750\"\n        }\n      ]\n    },\n    {\n      \"name\": \"k\",\n      \"value\": 1,\n      \"description\": \"The scale used for zooming based on the focused node\",\n      \"on\": [\n        {\n          \"events\": [{ \"signal\": \"focus\" }],\n          \"update\": \"focus ? width/(focus.r*2) : 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"root\",\n      \"update\": \"{'id': data('tree')[0]['id'], 'x': data('tree')[0]['x'], 'y': data('tree')[0]['y'], 'r': data('tree')[0]['r'], 'k': 1, 'children': data('tree')[0]['children']}\",\n      \"description\": \"The root node in the hierarchy\"\n    },\n    {\n      \"name\": \"focus\",\n      \"init\": \"root\",\n      \"description\": \"The zoomed-in node in the hierarchy\",\n      \"on\": [\n        {\n          \"events\": { \"type\": \"click\", \"markname\": \"background\" },\n          \"update\": \"{id: root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1,'children': root['children']}\"\n        },\n        {\n          \"events\": { \"type\": \"click\", \"markname\": \"circles\" },\n          \"update\": \"(focus['x'] === datum['x'] && focus['y'] === datum['y'] && focus['r'] === datum['r'] && focus['r'] !== root['r']) ? {'id': root['id'], 'x': root['x'], 'y': root['y'], 'r': root['r'], 'k': 1, 'children': root['children']} : {'id': datum['id'], 'x': datum['x'], 'y': datum['y'], 'r': datum['r'], 'k': k, 'children': datum['children']}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"update\": \"data('focus0') && length(data('focus0'))>0 ? data('focus0')[0] : focus\",\n      \"description\": \"The prior zoomed-in node in the hierarchy\"\n    },\n    {\n      \"name\": \"timer\",\n      \"description\": \"The timer to be used for transitions such as zoom, fade, etc.\",\n      \"on\": [{ \"events\": \"timer\", \"update\": \"now()\" }]\n    },\n    {\n      \"name\": \"interpolateTime\",\n      \"description\": \"the start and end times in miliseconds for animation interpolations\",\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"]\n          },\n          \"update\": \"{'start': timer, 'end': timer+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"t\",\n      \"description\": \"The normalized time for easing\",\n      \"update\": \"interpolateTime ? clamp((timer-interpolateTime.start)/(interpolateTime.end-interpolateTime.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEase\",\n      \"description\": \"The easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1\"\n    },\n    {\n      \"name\": \"interpolateTimeDelayed\",\n      \"description\": \"The delayed time for easing\",\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"interpolateTime\" },\n          \"update\": \"{'start': interpolateTime['end'], 'end': interpolateTime['end']+duration}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tDelayed\",\n      \"description\": \"The delayed normalized time for easing\",\n      \"update\": \"interpolateTimeDelayed ? clamp((timer-interpolateTimeDelayed.start)/(interpolateTimeDelayed.end-interpolateTimeDelayed.start), 0, 1): null\"\n    },\n    {\n      \"name\": \"tEaseDelayed\",\n      \"description\": \"The delayed easing calculation. Currently set as easeInOutCubic\",\n      \"update\": \"tDelayed < 0.5 ? 4 * tDelayed * tDelayed * tDelayed : (tDelayed - 1) * (2 * tDelayed - 2) * (2 * tDelayed - 2) + 1\"\n    },\n    {\n      \"name\": \"showDetails\",\n      \"description\": \"A boolean to indicate whether to show a node's details\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\"!event.altKey && !event.shiftKey\", \"event.button === 0\"],\n            \"markname\": \"circles\"\n          },\n          \"update\": \"focus['children'] > 0 ? false : datum['id'] === root['id'] || focus0['id'] !== root['id'] && focus['id'] === root['id'] ? false : true\"\n        },\n        {\n          \"events\": {\n            \"type\": \"click\",\n            \"marknames\": [\"circles\", \"background\"],\n            \"filter\": [\"event.altKey || event.shiftKey\", \"event.button === 0\"]\n          },\n          \"update\": \"focus0['id'] === focus['id'] ? !showDetails : true\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['parent']) ? datum['parent'] : null\",\n          \"as\": \"parent\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum['size']) ? datum['size'] : null\",\n          \"as\": \"size\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tree\",\n      \"source\": \"source\",\n      \"transform\": [\n        { \"type\": \"stratify\", \"key\": \"id\", \"parentKey\": \"parent\" },\n        {\n          \"type\": \"pack\",\n          \"field\": \"size\",\n          \"sort\": { \"field\": \"value\" },\n          \"size\": [{ \"signal\": \"width\" }, { \"signal\": \"height\" }]\n        }\n      ]\n    },\n    {\n      \"name\": \"focus0\",\n      \"on\": [{ \"trigger\": \"focus\", \"insert\": \"focus\" }],\n      \"transform\": [\n        { \"type\": \"formula\", \"expr\": \"now()\", \"as\": \"now\" },\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"row\"],\n          \"sort\": { \"field\": \"now\", \"order\": \"descending\" }\n        },\n        { \"type\": \"filter\", \"expr\": \"datum['row'] ? datum['row'] == 2 : true \" },\n        { \"type\": \"project\", \"fields\": [\"id\", \"x\", \"y\", \"r\", \"children\"] },\n        { \"type\": \"formula\", \"expr\": \"width/(datum['r']*2)\", \"as\": \"k\" }\n      ]\n    },\n    {\n      \"name\": \"details_data\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['id'] === focus['id'] && showDetails\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"['hierarchy depth: ' + datum['depth'], 'children count: ' + datum['children'],isValid( datum['size']) ? 'size: ' + datum['size'] + ' bytes' : '']\",\n          \"as\": \"details\"\n        }\n      ]\n    },\n    {\n      \"name\": \"label_targets\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['depth'] >= 0 && datum['depth'] <= 2\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"depth\"],\n          \"fields\": [\"r\", \"x\", \"y\", \"id\", \"name\"],\n          \"ops\": [\"max\", \"argmax\", \"argmax\", \"argmax\", \"argmax\"],\n          \"as\": [\"maxr\", \"xObj\", \"yObj\", \"idObj\", \"nameObj\"]\n        },\n        { \"type\": \"formula\", \"expr\": \"datum['xObj']['x']\", \"as\": \"x\" },\n        { \"type\": \"formula\", \"expr\": \"datum['yObj']['y']\", \"as\": \"y\" },\n        { \"type\": \"formula\", \"expr\": \"datum['xObj']['r']\", \"as\": \"r\" },\n        { \"type\": \"formula\", \"expr\": \"datum['idObj']['id']\", \"as\": \"id\" },\n        { \"type\": \"formula\", \"expr\": \"datum['nameObj']['name']\", \"as\": \"name\" },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum['depth'] === 0 ? 'Depth 0 (root): top of hierarchy' : datum['depth'] === 1 ? 'Depth 1: major groups under root' : 'Depth 2: leaf-level examples (children of groups)'\",\n          \"as\": \"label\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum['depth'] === 0 ? 0.12 : datum['depth'] === 1 ? 0.28 : 0.44\",\n          \"as\": \"labelYFrac\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"tree\", \"field\": \"depth\" },\n      \"range\": { \"scheme\": \"magma\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"background\",\n      \"description\": \"An ivisible rect that covers the entire canvas and sits behind everything\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"-padding['left']\" },\n          \"y\": { \"signal\": \"-padding['top']\" },\n          \"width\": { \"signal\": \"width+padding['left']+padding['right']\" },\n          \"height\": { \"signal\": \"height+padding['top']+padding['bottom']\" },\n          \"fillOpacity\": { \"value\": 0 }\n        }\n      }\n    },\n    {\n      \"name\": \"circles\",\n      \"description\": \"the zoomable packed circles\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"tree\" },\n      \"encode\": {\n        \"enter\": {\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"depth\" },\n          \"cursor\": { \"value\": \"pointer\" },\n          \"tooltip\": { \"field\": \"name\" }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"lerp([root['x']+ (datum['x'] - focus0['x']) * focus0['k'], root['x'] + (datum['x'] - focus['x']) * k], tEase)\"\n          },\n          \"y\": {\n            \"signal\": \"lerp([ root['y'] + (datum['y'] - focus0['y']) * focus0['k'],  root['y'] + (datum['y'] - focus['y']) * k], tEase)\"\n          },\n          \"size\": {\n            \"signal\": \"pow(2*(datum['r'] * lerp([focus0['k'], k],tEase)),2)\"\n          },\n          \"fill\": {\n            \"signal\": \"showDetails && focus['id'] === datum['id'] ? '#fff' : scale('color',datum['depth'])\"\n          },\n          \"zindex\": {\n            \"signal\": \"!showDetails ? 1 : (focus['id'] === root['id'] && isValid(datum['parent'])) ? -99 : indexof(pluck(treeAncestors('tree', datum['id']), 'id'), focus['id']) > 0 ? -99 : 1\"\n          },\n          \"stroke\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": {\n            \"signal\": \"focus['id'] === datum['id'] && showDetails ? 20 : 0.5\"\n          },\n          \"strokeOpacity\": {\n            \"signal\": \"!showDetails ? 0.5 : focus['id'] === root['id'] ? min(tEase, 0.35) : min(tEaseDelayed, 0.35)\"\n          }\n        },\n        \"hover\": {\n          \"color\": {\n            \"signal\": \"showDetails ? scale('color', datum['depth']) : luminance(scale('color', datum['depth'])) > 0.5 ?  'black' : 'white'\"\n          },\n          \"strokeWidth\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"name\": \"depth_label_arrows\",\n      \"description\": \"Arrows from explanatory labels to representative circles at each visible depth level.\",\n      \"type\": \"path\",\n      \"from\": { \"data\": \"label_targets\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"pathArrow({x: width*0.06, y: height*datum['labelYFrac']}, {x: lerp([root['x'] + (datum['x'] - focus0['x']) * focus0['k'], root['x'] + (datum['x'] - focus['x']) * k], tEase), y: lerp([root['y'] + (datum['y'] - focus0['y']) * focus0['k'], root['y'] + (datum['y'] - focus['y']) * k], tEase)}, 6, 10)\"\n          },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"fill\": { \"value\": \"#333\" },\n          \"opacity\": { \"signal\": \"showDetails ? 0 : (ceil(k) === 1 ? (isValid(t) ? tEaseDelayed : 1) : 0)\" },\n          \"zindex\": { \"value\": 50 }\n        }\n      }\n    },\n    {\n      \"name\": \"depth_labels\",\n      \"description\": \"Text labels describing the hierarchy depth levels.\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"label_targets\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"width*0.06\" },\n          \"y\": { \"signal\": \"height*datum['labelYFrac']\" },\n          \"text\": { \"signal\": \"datum['label']\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"opacity\": { \"signal\": \"showDetails ? 0 : (ceil(k) === 1 ? (isValid(t) ? tEaseDelayed : 1) : 0)\" },\n          \"zindex\": { \"value\": 51 }\n        }\n      }\n    },\n    {\n      \"name\": \"details_title\",\n      \"details\": \"the name of the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"details_data\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": { \"signal\": \"datum['name']\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"depth\" },\n          \"fontSize\": { \"signal\": \"0.055*width\" },\n          \"align\": { \"value\": \"center\" },\n          \"x\": { \"signal\": \"width/2\" },\n          \"y\": { \"signal\": \"height/4\" },\n          \"opacity\": { \"value\": 0 }\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"details\",\n      \"description\": \"additional information about the node (appears on zoom)\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"details_data\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"text\": { \"signal\": \"datum['details']\" },\n          \"fontSize\": { \"signal\": \"0.045*width\" },\n          \"align\": { \"value\": \"center\" },\n          \"x\": { \"signal\": \"width/2\" },\n          \"y\": { \"signal\": \"height/3\" },\n          \"fill\": { \"value\": \"gray\" },\n          \"opacity\": { \"value\": 0 }\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"!showDetails ? 0 : focus['id'] === root['id'] ? tEase : tEaseDelayed\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"helper_text\",\n      \"interactive\": false,\n      \"description\": \"interactivity instructions located at the bottom of left\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fontSize\": { \"value\": 14 },\n          \"text\": {\n            \"signal\": \"['interactivity instructions:', '\u2022 click on a node to zoom-in','\u2022 for nodes with children, shift + click to see details for that node', '\u2022 to slow down animations, \u2318 + click (Mac) / \u229e + click (Windows)']\"\n          },\n          \"y\": { \"signal\": \"height+5\" }\n        },\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"ceil(k) === 1 ? isValid(t) ? tEaseDelayed : 1 : 0\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 43.9112868309021,
+        "metadata": {
+          "input_tokens": 3310,
+          "output_tokens": 4227,
+          "total_tokens": 7537,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: pathArrow\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "28c8cd72e0bf/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "28c8cd72e0bf/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

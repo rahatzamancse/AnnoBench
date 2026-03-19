@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "03_grouped_bar_chart",
+  "task_id": "t02_compare_categories",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_categories",
+        "task_type": "annotation",
+        "prompt": "Compare categories B and C across all four positions. Category B has generally higher values (0.7, 0.2, 1.1, 0.8) compared to category C (0.6, 0.1, 0.2, 0.7). Add annotations highlighting this difference \u2014 for example, bracket each group and show their totals or averages.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic grouped bar chart example.\",\n  \"width\": 300,\n  \"height\": 240,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\":\"A\", \"position\":0, \"value\":0.1},\n        {\"category\":\"A\", \"position\":1, \"value\":0.6},\n        {\"category\":\"A\", \"position\":2, \"value\":0.9},\n        {\"category\":\"A\", \"position\":3, \"value\":0.4},\n        {\"category\":\"B\", \"position\":0, \"value\":0.7},\n        {\"category\":\"B\", \"position\":1, \"value\":0.2},\n        {\"category\":\"B\", \"position\":2, \"value\":1.1},\n        {\"category\":\"B\", \"position\":3, \"value\":0.8},\n        {\"category\":\"C\", \"position\":0, \"value\":0.6},\n        {\"category\":\"C\", \"position\":1, \"value\":0.1},\n        {\"category\":\"C\", \"position\":2, \"value\":0.2},\n        {\"category\":\"C\", \"position\":3, \"value\":0.7}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"height\",\n      \"padding\": 0.2\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"table\", \"field\": \"value\"},\n      \"range\": \"width\",\n      \"round\": true,\n      \"zero\": true,\n      \"nice\": true\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"position\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"yscale\", \"tickSize\": 0, \"labelPadding\": 4, \"zindex\": 1},\n    {\"orient\": \"bottom\", \"scale\": \"xscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"facet\": {\n          \"data\": \"table\",\n          \"name\": \"facet\",\n          \"groupby\": \"category\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"category\"}\n        }\n      },\n\n      \"signals\": [\n        {\"name\": \"height\", \"update\": \"bandwidth('yscale')\"}\n      ],\n\n      \"scales\": [\n        {\n          \"name\": \"pos\",\n          \"type\": \"band\",\n          \"range\": \"height\",\n          \"domain\": {\"data\": \"facet\", \"field\": \"position\"}\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"name\": \"bars\",\n          \"from\": {\"data\": \"facet\"},\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"y\": {\"scale\": \"pos\", \"field\": \"position\"},\n              \"height\": {\"scale\": \"pos\", \"band\": 1},\n              \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n              \"x2\": {\"scale\": \"xscale\", \"value\": 0},\n              \"fill\": {\"scale\": \"color\", \"field\": \"position\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"bars\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"field\": \"x2\", \"offset\": -5},\n              \"y\": {\"field\": \"y\", \"offset\": {\"field\": \"height\", \"mult\": 0.5}},\n              \"fill\": [\n                {\"test\": \"contrast('white', datum.fill) > contrast('black', datum.fill)\", \"value\": \"white\"},\n                {\"value\": \"black\"}\n              ],\n              \"align\": {\"value\": \"right\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"text\": {\"field\": \"datum.value\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Compare categories B and C across all four positions. Category B has generally higher values (0.7, 0.2, 1.1, 0.8) compared to category C (0.6, 0.1, 0.2, 0.7). Add annotations highlighting this difference \u2014 for example, bracket each group and show their totals or averages.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic grouped bar chart example with annotations highlighting category totals for B and C.\",\n  \"width\": 300,\n  \"height\": 240,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\":\"A\", \"position\":0, \"value\":0.1},\n        {\"category\":\"A\", \"position\":1, \"value\":0.6},\n        {\"category\":\"A\", \"position\":2, \"value\":0.9},\n        {\"category\":\"A\", \"position\":3, \"value\":0.4},\n        {\"category\":\"B\", \"position\":0, \"value\":0.7},\n        {\"category\":\"B\", \"position\":1, \"value\":0.2},\n        {\"category\":\"B\", \"position\":2, \"value\":1.1},\n        {\"category\":\"B\", \"position\":3, \"value\":0.8},\n        {\"category\":\"C\", \"position\":0, \"value\":0.6},\n        {\"category\":\"C\", \"position\":1, \"value\":0.1},\n        {\"category\":\"C\", \"position\":2, \"value\":0.2},\n        {\"category\":\"C\", \"position\":3, \"value\":0.7}\n      ]\n    },\n    {\n      \"name\": \"category_totals\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.category === 'B' || datum.category === 'C'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"category\"],\n          \"fields\": [\"value\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"total_value\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"height\",\n      \"padding\": 0.2\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"table\", \"field\": \"value\"},\n      \"range\": \"width\",\n      \"round\": true,\n      \"zero\": true,\n      \"nice\": true\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"position\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"yscale\", \"tickSize\": 0, \"labelPadding\": 4, \"zindex\": 1},\n    {\"orient\": \"bottom\", \"scale\": \"xscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"facet\": {\n          \"data\": \"table\",\n          \"name\": \"facet\",\n          \"groupby\": \"category\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"category\"}\n        }\n      },\n\n      \"signals\": [\n        {\"name\": \"height\", \"update\": \"bandwidth('yscale')\"}\n      ],\n\n      \"scales\": [\n        {\n          \"name\": \"pos\",\n          \"type\": \"band\",\n          \"range\": \"height\",\n          \"domain\": {\"data\": \"facet\", \"field\": \"position\"}\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"name\": \"bars\",\n          \"from\": {\"data\": \"facet\"},\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"y\": {\"scale\": \"pos\", \"field\": \"position\"},\n              \"height\": {\"scale\": \"pos\", \"band\": 1},\n              \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n              \"x2\": {\"scale\": \"xscale\", \"value\": 0},\n              \"fill\": {\"scale\": \"color\", \"field\": \"position\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"bars\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"field\": \"x2\", \"offset\": -5},\n              \"y\": {\"field\": \"y\", \"offset\": {\"field\": \"height\", \"mult\": 0.5}},\n              \"fill\": [\n                {\"test\": \"contrast('white', datum.fill) > contrast('black', datum.fill)\", \"value\": \"white\"},\n                {\"value\": \"black\"}\n              ],\n              \"align\": {\"value\": \"right\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"text\": {\"field\": \"datum.value\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"category_totals\"},\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"category\"},\n          \"height\": {\"signal\": \"bandwidth('yscale')\"}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"width + 10\"},\n              \"x2\": {\"signal\": \"width + 15\"},\n              \"y\": {\"value\": 0},\n              \"y2\": {\"field\": \"height\"},\n              \"fill\": {\"value\": \"gray\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"width + 20\"},\n              \"y\": {\"signal\": \"height / 2\"},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"text\": {\"signal\": \"'Total: ' + format(datum.total_value, '.1f')\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 11}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "enclosure"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 25.0909640789032,
+        "metadata": {
+          "input_tokens": 1229,
+          "output_tokens": 1515,
+          "total_tokens": 7648,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-enclosure",
+            "annotation_ensemble-4",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "a769420a44e0/annotated.png",
+            "diff": "a769420a44e0/diff.png",
+            "input_images": {
+              "vega": "a769420a44e0/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "a769420a44e0/annotated.png",
+        "diff": "a769420a44e0/diff.png",
+        "input_images": {
+          "vega": "a769420a44e0/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_categories",
+        "task_type": "annotation",
+        "prompt": "Compare categories B and C across all four positions. Category B has generally higher values (0.7, 0.2, 1.1, 0.8) compared to category C (0.6, 0.1, 0.2, 0.7). Add annotations highlighting this difference \u2014 for example, bracket each group and show their totals or averages.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic grouped bar chart example.\",\n  \"width\": 300,\n  \"height\": 240,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\":\"A\", \"position\":0, \"value\":0.1},\n        {\"category\":\"A\", \"position\":1, \"value\":0.6},\n        {\"category\":\"A\", \"position\":2, \"value\":0.9},\n        {\"category\":\"A\", \"position\":3, \"value\":0.4},\n        {\"category\":\"B\", \"position\":0, \"value\":0.7},\n        {\"category\":\"B\", \"position\":1, \"value\":0.2},\n        {\"category\":\"B\", \"position\":2, \"value\":1.1},\n        {\"category\":\"B\", \"position\":3, \"value\":0.8},\n        {\"category\":\"C\", \"position\":0, \"value\":0.6},\n        {\"category\":\"C\", \"position\":1, \"value\":0.1},\n        {\"category\":\"C\", \"position\":2, \"value\":0.2},\n        {\"category\":\"C\", \"position\":3, \"value\":0.7}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"height\",\n      \"padding\": 0.2\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"table\", \"field\": \"value\"},\n      \"range\": \"width\",\n      \"round\": true,\n      \"zero\": true,\n      \"nice\": true\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"position\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"yscale\", \"tickSize\": 0, \"labelPadding\": 4, \"zindex\": 1},\n    {\"orient\": \"bottom\", \"scale\": \"xscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"facet\": {\n          \"data\": \"table\",\n          \"name\": \"facet\",\n          \"groupby\": \"category\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"category\"}\n        }\n      },\n\n      \"signals\": [\n        {\"name\": \"height\", \"update\": \"bandwidth('yscale')\"}\n      ],\n\n      \"scales\": [\n        {\n          \"name\": \"pos\",\n          \"type\": \"band\",\n          \"range\": \"height\",\n          \"domain\": {\"data\": \"facet\", \"field\": \"position\"}\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"name\": \"bars\",\n          \"from\": {\"data\": \"facet\"},\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"y\": {\"scale\": \"pos\", \"field\": \"position\"},\n              \"height\": {\"scale\": \"pos\", \"band\": 1},\n              \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n              \"x2\": {\"scale\": \"xscale\", \"value\": 0},\n              \"fill\": {\"scale\": \"color\", \"field\": \"position\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"bars\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"field\": \"x2\", \"offset\": -5},\n              \"y\": {\"field\": \"y\", \"offset\": {\"field\": \"height\", \"mult\": 0.5}},\n              \"fill\": [\n                {\"test\": \"contrast('white', datum.fill) > contrast('black', datum.fill)\", \"value\": \"white\"},\n                {\"value\": \"black\"}\n              ],\n              \"align\": {\"value\": \"right\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"text\": {\"field\": \"datum.value\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Compare categories B and C across all four positions. Category B has generally higher values (0.7, 0.2, 1.1, 0.8) compared to category C (0.6, 0.1, 0.2, 0.7). Add annotations highlighting this difference \u2014 for example, bracket each group and show their totals or averages.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Grouped bar chart with annotations comparing categories B and C across positions (totals and averages).\",\n  \"width\": 300,\n  \"height\": 240,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"category\": \"A\", \"position\": 0, \"value\": 0.1 },\n        { \"category\": \"A\", \"position\": 1, \"value\": 0.6 },\n        { \"category\": \"A\", \"position\": 2, \"value\": 0.9 },\n        { \"category\": \"A\", \"position\": 3, \"value\": 0.4 },\n        { \"category\": \"B\", \"position\": 0, \"value\": 0.7 },\n        { \"category\": \"B\", \"position\": 1, \"value\": 0.2 },\n        { \"category\": \"B\", \"position\": 2, \"value\": 1.1 },\n        { \"category\": \"B\", \"position\": 3, \"value\": 0.8 },\n        { \"category\": \"C\", \"position\": 0, \"value\": 0.6 },\n        { \"category\": \"C\", \"position\": 1, \"value\": 0.1 },\n        { \"category\": \"C\", \"position\": 2, \"value\": 0.2 },\n        { \"category\": \"C\", \"position\": 3, \"value\": 0.7 }\n      ]\n    },\n    {\n      \"name\": \"bc_summary\",\n      \"source\": \"table\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.category === 'B' || datum.category === 'C'\" },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"category\"],\n          \"fields\": [\"value\", \"value\"],\n          \"ops\": [\"sum\", \"mean\"],\n          \"as\": [\"total\", \"avg\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"table\", \"field\": \"category\" },\n      \"range\": \"height\",\n      \"padding\": 0.2\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"table\", \"field\": \"value\" },\n      \"range\": \"width\",\n      \"round\": true,\n      \"zero\": true,\n      \"nice\": true\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"table\", \"field\": \"position\" },\n      \"range\": { \"scheme\": \"category20\" }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"left\", \"scale\": \"yscale\", \"tickSize\": 0, \"labelPadding\": 4, \"zindex\": 1 },\n    { \"orient\": \"bottom\", \"scale\": \"xscale\" }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"table\",\n          \"name\": \"facet\",\n          \"groupby\": \"category\"\n        }\n      },\n      \"encode\": {\n        \"enter\": {\n          \"y\": { \"scale\": \"yscale\", \"field\": \"category\" }\n        }\n      },\n      \"signals\": [\n        { \"name\": \"height\", \"update\": \"bandwidth('yscale')\" }\n      ],\n      \"scales\": [\n        {\n          \"name\": \"pos\",\n          \"type\": \"band\",\n          \"range\": \"height\",\n          \"domain\": { \"data\": \"facet\", \"field\": \"position\" }\n        }\n      ],\n      \"marks\": [\n        {\n          \"name\": \"bars\",\n          \"from\": { \"data\": \"facet\" },\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"y\": { \"scale\": \"pos\", \"field\": \"position\" },\n              \"height\": { \"scale\": \"pos\", \"band\": 1 },\n              \"x\": { \"scale\": \"xscale\", \"field\": \"value\" },\n              \"x2\": { \"scale\": \"xscale\", \"value\": 0 },\n              \"fill\": { \"scale\": \"color\", \"field\": \"position\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": { \"data\": \"bars\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"field\": \"x2\", \"offset\": -5 },\n              \"y\": { \"field\": \"y\", \"offset\": { \"field\": \"height\", \"mult\": 0.5 } },\n              \"fill\": [\n                {\n                  \"test\": \"contrast('white', datum.fill) > contrast('black', datum.fill)\",\n                  \"value\": \"white\"\n                },\n                { \"value\": \"black\" }\n              ],\n              \"align\": { \"value\": \"right\" },\n              \"baseline\": { \"value\": \"middle\" },\n              \"text\": { \"field\": \"datum.value\" }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"bc_brackets\",\n      \"type\": \"group\",\n      \"from\": { \"data\": \"bc_summary\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 0 },\n          \"width\": { \"signal\": \"width\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"category\" },\n          \"height\": { \"signal\": \"bandwidth('yscale')\" }\n        }\n      },\n      \"marks\": [\n        {\n          \"name\": \"bracket_rule\",\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": -10 },\n              \"x2\": { \"value\": -10 },\n              \"y\": { \"value\": 0 },\n              \"y2\": { \"field\": { \"group\": \"height\" } },\n              \"stroke\": { \"value\": \"#444\" },\n              \"strokeWidth\": { \"value\": 1.5 }\n            }\n          }\n        },\n        {\n          \"name\": \"bracket_top\",\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": -10 },\n              \"x2\": { \"value\": -2 },\n              \"y\": { \"value\": 0 },\n              \"stroke\": { \"value\": \"#444\" },\n              \"strokeWidth\": { \"value\": 1.5 }\n            }\n          }\n        },\n        {\n          \"name\": \"bracket_bottom\",\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": -10 },\n              \"x2\": { \"value\": -2 },\n              \"y\": { \"field\": { \"group\": \"height\" } },\n              \"stroke\": { \"value\": \"#444\" },\n              \"strokeWidth\": { \"value\": 1.5 }\n            }\n          }\n        },\n        {\n          \"name\": \"bc_summary_text\",\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": -14 },\n              \"y\": { \"signal\": \"bandwidth('yscale')/2\" },\n              \"align\": { \"value\": \"right\" },\n              \"baseline\": { \"value\": \"middle\" },\n              \"fill\": { \"value\": \"#222\" },\n              \"fontSize\": { \"value\": 11 },\n              \"fontWeight\": { \"value\": \"bold\" },\n              \"text\": {\n                \"signal\": \"datum.category + ': total=' + format(datum.total, '.2f') + ', avg=' + format(datum.avg, '.2f')\"\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"bc_callout\",\n      \"type\": \"group\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 0 },\n          \"y\": { \"value\": 0 },\n          \"width\": { \"signal\": \"width\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"signal\": \"width\" },\n              \"y\": { \"value\": -2 },\n              \"align\": { \"value\": \"right\" },\n              \"baseline\": { \"value\": \"bottom\" },\n              \"fill\": { \"value\": \"#444\" },\n              \"fontSize\": { \"value\": 11 },\n              \"text\": { \"value\": \"B is generally higher than C across positions (see totals/averages at left).\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "enclosure"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 21.531160831451416,
+        "metadata": {
+          "input_tokens": 1109,
+          "output_tokens": 1966,
+          "total_tokens": 3075,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-enclosure",
+            "annotation_ensemble-4",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "84a095eae394/annotated.png",
+            "diff": "84a095eae394/diff.png",
+            "input_images": {
+              "vega": "84a095eae394/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "84a095eae394/annotated.png",
+        "diff": "84a095eae394/diff.png",
+        "input_images": {
+          "vega": "84a095eae394/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

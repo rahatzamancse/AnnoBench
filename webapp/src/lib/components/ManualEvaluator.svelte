@@ -62,8 +62,12 @@
 	
 	function getAnnotationImageUrl(key: 'original' | 'annotated' | 'diff'): string | null {
 		const path = taskResult?.annotation_images?.[key];
-		if (!path || !runId) return null;
-		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${path}`;
+		if (!path) return null;
+		const dsId = taskResult?.dataset_id ?? datasetsState.selectedDatasetId ?? '';
+		const cId = taskResult?.chart_id ?? chartId;
+		const tId = taskResult?.task_id ?? '';
+		if (!dsId || !cId || !tId) return null;
+		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(cId)}/${encodeURIComponent(tId)}/images/${path}`;
 	}
 
 	const outputImageUrl = $derived(getAnnotationImageUrl('annotated'));

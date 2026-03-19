@@ -35,7 +35,7 @@
 		title: 'AnnoBench Chart Benchmark Evaluation',
 		authors: '',
 		description: 'Human evaluation of LLM chart benchmark results',
-		organizations: 'University of Utah',
+		organizations: '',
 		contactEmail: 'contact@example.com'
 	});
 

@@ -1,0 +1,381 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "84_global_development",
+  "task_id": "t04_context_label_demographic_transition",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t04_context_label_demographic_transition",
+        "task_type": "annotation",
+        "prompt": "Annotate three zones: (1) Upper-left: 'Post-transition' countries (Europe, East Asia) with low fertility and high life expectancy, (2) Middle: 'In-transition' countries (Americas, Middle East) with declining fertility and improving life expectancy, (3) Lower-right: 'Pre-transition' countries (Sub-Saharan Africa, South Asia) with high fertility and lower life expectancy. Add shaded regions or enclosures for each zone with descriptive labels, and add a note about the year being 1980 \u2014 a pivotal moment as many developing nations were beginning their transitions.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive scatter plot of global health statistics by country and year.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"gapminder\",\n      \"url\": \"data/gapminder.json\"\n    },\n    {\n      \"name\": \"clusters\",\n      \"values\": [\n        {\"id\": 0, \"name\": \"South Asia\"},\n        {\"id\": 1, \"name\": \"Europe & Central Asia\"},\n        {\"id\": 2, \"name\": \"Sub-Saharan Africa\"},\n        {\"id\": 3, \"name\": \"America\"},\n        {\"id\": 4, \"name\": \"East Asia & Pacific\"},\n        {\"id\": 5, \"name\": \"Middle East & North Africa\"}\n      ]\n    },\n    {\n      \"name\": \"country_timeline\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"timeline && datum.country == timeline.country\"},\n        {\"type\": \"collect\", \"sort\": {\"field\": \"year\"}}\n      ]\n    },\n    {\n      \"name\": \"thisYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear\"}\n      ]\n    },\n    {\n      \"name\": \"prevYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear - stepYear\"}\n      ]\n    },\n    {\n      \"name\": \"nextYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear + stepYear\"}\n      ]\n    },\n    {\n      \"name\": \"countries\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"country\"]}\n      ]\n    },\n    {\n      \"name\": \"interpolate\",\n      \"source\": \"countries\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"thisYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"this\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"prevYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"prev\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"nextYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"next\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_fertility\",\n          \"expr\": \"interYear > currentYear ? datum.next.fertility : (datum.prev.fertility||datum.this.fertility)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_life_expect\",\n          \"expr\": \"interYear > currentYear ? datum.next.life_expect : (datum.prev.life_expect||datum.this.life_expect)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_fertility\",\n          \"expr\": \"interYear==2000 ? datum.this.fertility : datum.this.fertility + (datum.target_fertility-datum.this.fertility) * abs(interYear-datum.this.year)/5\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_life_expect\",\n          \"expr\": \"interYear==2000 ? datum.this.life_expect : datum.this.life_expect + (datum.target_life_expect-datum.this.life_expect) * abs(interYear-datum.this.year)/5\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trackCountries\",\n      \"on\": [\n        {\"trigger\": \"active\", \"toggle\": \"{country: active.country}\"}\n      ]\n    }\n  ],\n\n  \"signals\": [\n    { \"name\": \"minYear\", \"value\": 1955 },\n    { \"name\": \"maxYear\", \"value\": 2005 },\n    { \"name\": \"stepYear\", \"value\": 5 },\n    {\n      \"name\": \"active\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"@point:pointerdown, @point:touchstart\", \"update\": \"datum\"},\n        {\"events\": \"window:pointerup, window:touchend\", \"update\": \"{}\"}\n      ]\n    },\n    { \"name\": \"isActive\", \"update\": \"active.country\" },\n    {\n      \"name\": \"timeline\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"@point:pointerover\", \"update\": \"isActive ? active : datum\"},\n        {\"events\": \"@point:pointerout\", \"update\": \"active\"},\n        {\"events\": {\"signal\": \"active\"}, \"update\": \"active\"}\n      ]\n    },\n    {\n      \"name\": \"tX\",\n      \"on\": [{\n        \"events\": \"pointermove!, touchmove!\",\n        \"update\": \"isActive ? scale('x', active.this.fertility) : tX\"\n      }]\n    },\n    {\n      \"name\": \"tY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.this.life_expect) : tY\"\n      }]\n    },\n    {\n      \"name\": \"pX\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('x', active.prev.fertility) : pX\"\n      }]\n    },\n    {\n      \"name\": \"pY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.prev.life_expect) : pY\"\n      }]\n    },\n    {\n      \"name\": \"nX\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('x', active.next.fertility) : nX\"\n      }]\n    },\n    {\n      \"name\": \"nY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.next.life_expect) : nY\"\n      }]\n    },\n    {\n      \"name\": \"thisDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-tX, y()-tY) : thisDist\"\n      }]\n    },\n    {\n      \"name\": \"prevDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-pX, y()-pY): prevDist\"\n      }]\n    },\n    {\n      \"name\": \"nextDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-nX, y()-nY) : nextDist\"\n      }]\n    },\n    {\n      \"name\": \"prevScore\",\n      \"value\": 0,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? ((pX-tX) * (x()-tX) + (pY-tY) * (y()-tY))/prevDist || -999999 : prevScore\"\n      }]\n    },\n    {\n      \"name\": \"nextScore\",\n      \"value\": 0,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? ((nX-tX) * (x()-tX) + (nY-tY) * (y()-tY))/nextDist || -999999 : nextScore\"\n      }]\n    },\n    {\n      \"name\": \"interYear\",\n      \"value\": 1980,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? (min(maxYear, currentYear+5, max(minYear, currentYear-5, prevScore > nextScore ? (currentYear - 2.5*prevScore/hypot(pX-tX, pY-tY)) : (currentYear + 2.5*nextScore/hypot(nX-tX, nY-tY))))) : interYear\"\n      }]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"value\": 1980,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? (min(maxYear, max(minYear, prevScore > nextScore ? (thisDist < prevDist ? currentYear : currentYear-5) : (thisDist < nextDist ? currentYear : currentYear+5)))) : currentYear\"\n      }]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\", \"nice\": true,\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"fertility\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\", \"nice\": true, \"zero\": false,\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"life_expect\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"cluster\"},\n      \"range\": \"category\"\n    },\n    {\n      \"name\": \"label\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"clusters\", \"field\": \"id\"},\n      \"range\": {\"data\": \"clusters\", \"field\": \"name\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"title\": \"Fertility\",\n      \"orient\": \"bottom\", \"scale\": \"x\",\n      \"grid\": true, \"tickCount\": 5\n    },\n    {\n      \"title\": \"Life Expectancy\",\n      \"orient\": \"left\", \"scale\": \"y\",\n      \"grid\": true, \"tickCount\": 5\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Region\",\n      \"orient\": \"right\",\n      \"encode\": {\n        \"symbols\": {\n          \"enter\": {\n            \"fillOpacity\": {\"value\": 0.5}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"scale\": \"label\", \"field\": \"value\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"signal\": \"currentYear\"},\n          \"x\": {\"value\": 300},\n          \"y\": {\"value\": 300},\n          \"fill\": {\"value\": \"grey\"},\n          \"fillOpacity\": {\"value\": 0.25},\n          \"fontSize\": {\"value\": 100}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"country_timeline\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"fertility\", \"offset\": 5},\n          \"y\": {\"scale\": \"y\", \"field\": \"life_expect\"},\n          \"fill\": {\"value\": \"#555\"},\n          \"fillOpacity\": {\"value\": 0.6},\n          \"text\": {\"field\": \"year\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"country_timeline\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"life_expect\"},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"strokeWidth\": {\"value\": 5},\n          \"strokeOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"name\": \"point\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"interpolate\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"this.cluster\"},\n          \"size\": {\"value\": 150}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"inter_fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"inter_life_expect\"},\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 1\n            },\n            {\"value\": 0.5}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"interpolate\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#333\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"field\": \"country\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"inter_fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"inter_life_expect\", \"offset\": -7},\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 0.8\n            },\n            {\"value\": 0}\n          ]\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate three zones: (1) Upper-left: 'Post-transition' countries (Europe, East Asia) with low fertility and high life expectancy, (2) Middle: 'In-transition' countries (Americas, Middle East) with declining fertility and improving life expectancy, (3) Lower-right: 'Pre-transition' countries (Sub-Saharan Africa, South Asia) with high fertility and lower life expectancy. Add shaded regions or enclosures for each zone with descriptive labels, and add a note about the year being 1980 \u2014 a pivotal moment as many developing nations were beginning their transitions.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive scatter plot of global health statistics by country and year.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"gapminder\",\n      \"url\": \"data/gapminder.json\"\n    },\n    {\n      \"name\": \"clusters\",\n      \"values\": [\n        {\"id\": 0, \"name\": \"South Asia\"},\n        {\"id\": 1, \"name\": \"Europe & Central Asia\"},\n        {\"id\": 2, \"name\": \"Sub-Saharan Africa\"},\n        {\"id\": 3, \"name\": \"America\"},\n        {\"id\": 4, \"name\": \"East Asia & Pacific\"},\n        {\"id\": 5, \"name\": \"Middle East & North Africa\"}\n      ]\n    },\n    {\n      \"name\": \"country_timeline\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"timeline && datum.country == timeline.country\"},\n        {\"type\": \"collect\", \"sort\": {\"field\": \"year\"}}\n      ]\n    },\n    {\n      \"name\": \"thisYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear\"}\n      ]\n    },\n    {\n      \"name\": \"prevYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear - stepYear\"}\n      ]\n    },\n    {\n      \"name\": \"nextYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear + stepYear\"}\n      ]\n    },\n    {\n      \"name\": \"countries\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"country\"]}\n      ]\n    },\n    {\n      \"name\": \"interpolate\",\n      \"source\": \"countries\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"thisYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"this\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"prevYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"prev\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"nextYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"next\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_fertility\",\n          \"expr\": \"interYear > currentYear ? datum.next.fertility : (datum.prev.fertility||datum.this.fertility)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_life_expect\",\n          \"expr\": \"interYear > currentYear ? datum.next.life_expect : (datum.prev.life_expect||datum.this.life_expect)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_fertility\",\n          \"expr\": \"interYear==2000 ? datum.this.fertility : datum.this.fertility + (datum.target_fertility-datum.this.fertility) * abs(interYear-datum.this.year)/5\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_life_expect\",\n          \"expr\": \"interYear==2000 ? datum.this.life_expect : datum.this.life_expect + (datum.target_life_expect-datum.this.life_expect) * abs(interYear-datum.this.year)/5\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trackCountries\",\n      \"on\": [\n        {\"trigger\": \"active\", \"toggle\": \"{country: active.country}\"}\n      ]\n    }\n  ],\n\n  \"signals\": [\n    { \"name\": \"minYear\", \"value\": 1955 },\n    { \"name\": \"maxYear\", \"value\": 2005 },\n    { \"name\": \"stepYear\", \"value\": 5 },\n    {\n      \"name\": \"active\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"@point:pointerdown, @point:touchstart\", \"update\": \"datum\"},\n        {\"events\": \"window:pointerup, window:touchend\", \"update\": \"{}\"}\n      ]\n    },\n    { \"name\": \"isActive\", \"update\": \"active.country\" },\n    {\n      \"name\": \"timeline\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"@point:pointerover\", \"update\": \"isActive ? active : datum\"},\n        {\"events\": \"@point:pointerout\", \"update\": \"active\"},\n        {\"events\": {\"signal\": \"active\"}, \"update\": \"active\"}\n      ]\n    },\n    {\n      \"name\": \"tX\",\n      \"on\": [{\n        \"events\": \"pointermove!, touchmove!\",\n        \"update\": \"isActive ? scale('x', active.this.fertility) : tX\"\n      }]\n    },\n    {\n      \"name\": \"tY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.this.life_expect) : tY\"\n      }]\n    },\n    {\n      \"name\": \"pX\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('x', active.prev.fertility) : pX\"\n      }]\n    },\n    {\n      \"name\": \"pY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.prev.life_expect) : pY\"\n      }]\n    },\n    {\n      \"name\": \"nX\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('x', active.next.fertility) : nX\"\n      }]\n    },\n    {\n      \"name\": \"nY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.next.life_expect) : nY\"\n      }]\n    },\n    {\n      \"name\": \"thisDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-tX, y()-tY) : thisDist\"\n      }]\n    },\n    {\n      \"name\": \"prevDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-pX, y()-pY): prevDist\"\n      }]\n    },\n    {\n      \"name\": \"nextDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-nX, y()-nY) : nextDist\"\n      }]\n    },\n    {\n      \"name\": \"prevScore\",\n      \"value\": 0,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? ((pX-tX) * (x()-tX) + (pY-tY) * (y()-tY))/prevDist || -999999 : prevScore\"\n      }]\n    },\n    {\n      \"name\": \"nextScore\",\n      \"value\": 0,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? ((nX-tX) * (x()-tX) + (nY-tY) * (y()-tY))/nextDist || -999999 : nextScore\"\n      }]\n    },\n    {\n      \"name\": \"interYear\",\n      \"value\": 1980,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? (min(maxYear, currentYear+5, max(minYear, currentYear-5, prevScore > nextScore ? (currentYear - 2.5*prevScore/hypot(pX-tX, pY-tY)) : (currentYear + 2.5*nextScore/hypot(nX-tX, nY-tY))))) : interYear\"\n      }]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"value\": 1980,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? (min(maxYear, max(minYear, prevScore > nextScore ? (thisDist < prevDist ? currentYear : currentYear-5) : (thisDist < nextDist ? currentYear : currentYear+5)))) : currentYear\"\n      }]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\", \"nice\": true,\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"fertility\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\", \"nice\": true, \"zero\": false,\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"life_expect\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"cluster\"},\n      \"range\": \"category\"\n    },\n    {\n      \"name\": \"label\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"clusters\", \"field\": \"id\"},\n      \"range\": {\"data\": \"clusters\", \"field\": \"name\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"title\": \"Fertility\",\n      \"orient\": \"bottom\", \"scale\": \"x\",\n      \"grid\": true, \"tickCount\": 5\n    },\n    {\n      \"title\": \"Life Expectancy\",\n      \"orient\": \"left\", \"scale\": \"y\",\n      \"grid\": true, \"tickCount\": 5\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Region\",\n      \"orient\": \"right\",\n      \"encode\": {\n        \"symbols\": {\n          \"enter\": {\n            \"fillOpacity\": {\"value\": 0.5}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"scale\": \"label\", \"field\": \"value\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"post_transition_zone\",\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"value\": 0.5},\n              \"x2\": {\"scale\": \"x\", \"value\": 3.0},\n              \"y\": {\"scale\": \"y\", \"value\": 85},\n              \"y2\": {\"scale\": \"y\", \"value\": 65},\n              \"fill\": {\"value\": \"#e0f2f7\"},\n              \"fillOpacity\": {\"value\": 0.2},\n              \"stroke\": {\"value\": \"#a7d9ed\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [5, 5]}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"value\": 0.7},\n              \"y\": {\"scale\": \"y\", \"value\": 83},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"top\"},\n              \"fill\": {\"value\": \"#333\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"},\n              \"text\": {\"value\": [\"Post-transition\", \"(Europe, East Asia)\"]}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"in_transition_zone\",\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"value\": 3.0},\n              \"x2\": {\"scale\": \"x\", \"value\": 6.0},\n              \"y\": {\"scale\": \"y\", \"value\": 70},\n              \"y2\": {\"scale\": \"y\", \"value\": 50},\n              \"fill\": {\"value\": \"#fff3e0\"},\n              \"fillOpacity\": {\"value\": 0.2},\n              \"stroke\": {\"value\": \"#ffd59a\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [5, 5]}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"value\": 4.5},\n              \"y\": {\"scale\": \"y\", \"value\": 60},\n              \"align\": {\"value\": \"center\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"#333\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"},\n              \"text\": {\"value\": [\"In-transition\", \"(Americas, Middle East)\"]}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"pre_transition_zone\",\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"value\": 6.0},\n              \"x2\": {\"scale\": \"x\", \"value\": 9.0},\n              \"y\": {\"scale\": \"y\", \"value\": 50},\n              \"y2\": {\"scale\": \"y\", \"value\": 30},\n              \"fill\": {\"value\": \"#fce4ec\"},\n              \"fillOpacity\": {\"value\": 0.2},\n              \"stroke\": {\"value\": \"#f8bbd0\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [5, 5]}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"value\": 8.8},\n              \"y\": {\"scale\": \"y\", \"value\": 32},\n              \"align\": {\"value\": \"right\"},\n              \"baseline\": {\"value\": \"top\"},\n              \"fill\": {\"value\": \"#333\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"},\n              \"text\": {\"value\": [\"Pre-transition\", \"(Sub-Saharan Africa, South Asia)\"]}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"signal\": \"currentYear\"},\n          \"x\": {\"value\": 300},\n          \"y\": {\"value\": 300},\n          \"fill\": {\"value\": \"grey\"},\n          \"fillOpacity\": {\"value\": 0.25},\n          \"fontSize\": {\"value\": 100}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"year_note\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 10},\n          \"y\": {\"value\": 20},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"#555\"},\n          \"fontSize\": {\"value\": 12},\n          \"text\": {\"value\": \"Note: Year 1980 is a pivotal moment as many developing nations were beginning their transitions.\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"country_timeline\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"fertility\", \"offset\": 5},\n          \"y\": {\"scale\": \"y\", \"field\": \"life_expect\"},\n          \"fill\": {\"value\": \"#555\"},\n          \"fillOpacity\": {\"value\": 0.6},\n          \"text\": {\"field\": \"year\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"country_timeline\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"life_expect\"},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"strokeWidth\": {\"value\": 5},\n          \"strokeOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"name\": \"point\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"interpolate\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"this.cluster\"},\n          \"size\": {\"value\": 150}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"inter_fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"inter_life_expect\"},\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 1\n            },\n            {\"value\": 0.5}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"interpolate\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#333\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"field\": \"country\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"inter_fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"inter_life_expect\", \"offset\": -7},\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 0.8\n            },\n            {\"value\": 0}\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "enclosure",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 45,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 42.59137535095215,
+        "metadata": {
+          "input_tokens": 3702,
+          "output_tokens": 4731,
+          "total_tokens": 15852,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-text",
+            "annotation_type-enclosure",
+            "annotation_type-connector",
+            "annotation_ensemble-7",
+            "annotation_source-external"
+          ],
+          "points": 45,
+          "annotation_images": {
+            "annotated": "5e535c667af7/annotated.png",
+            "diff": "5e535c667af7/diff.png",
+            "input_images": {
+              "vega": "5e535c667af7/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "5e535c667af7/annotated.png",
+        "diff": "5e535c667af7/diff.png",
+        "input_images": {
+          "vega": "5e535c667af7/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t04_context_label_demographic_transition",
+        "task_type": "annotation",
+        "prompt": "Annotate three zones: (1) Upper-left: 'Post-transition' countries (Europe, East Asia) with low fertility and high life expectancy, (2) Middle: 'In-transition' countries (Americas, Middle East) with declining fertility and improving life expectancy, (3) Lower-right: 'Pre-transition' countries (Sub-Saharan Africa, South Asia) with high fertility and lower life expectancy. Add shaded regions or enclosures for each zone with descriptive labels, and add a note about the year being 1980 \u2014 a pivotal moment as many developing nations were beginning their transitions.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive scatter plot of global health statistics by country and year.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"gapminder\",\n      \"url\": \"data/gapminder.json\"\n    },\n    {\n      \"name\": \"clusters\",\n      \"values\": [\n        {\"id\": 0, \"name\": \"South Asia\"},\n        {\"id\": 1, \"name\": \"Europe & Central Asia\"},\n        {\"id\": 2, \"name\": \"Sub-Saharan Africa\"},\n        {\"id\": 3, \"name\": \"America\"},\n        {\"id\": 4, \"name\": \"East Asia & Pacific\"},\n        {\"id\": 5, \"name\": \"Middle East & North Africa\"}\n      ]\n    },\n    {\n      \"name\": \"country_timeline\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"timeline && datum.country == timeline.country\"},\n        {\"type\": \"collect\", \"sort\": {\"field\": \"year\"}}\n      ]\n    },\n    {\n      \"name\": \"thisYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear\"}\n      ]\n    },\n    {\n      \"name\": \"prevYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear - stepYear\"}\n      ]\n    },\n    {\n      \"name\": \"nextYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == currentYear + stepYear\"}\n      ]\n    },\n    {\n      \"name\": \"countries\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"country\"]}\n      ]\n    },\n    {\n      \"name\": \"interpolate\",\n      \"source\": \"countries\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"thisYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"this\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"prevYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"prev\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"nextYear\", \"key\": \"country\",\n          \"fields\": [\"country\"], \"as\": [\"next\"],\n          \"default\": {}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_fertility\",\n          \"expr\": \"interYear > currentYear ? datum.next.fertility : (datum.prev.fertility||datum.this.fertility)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_life_expect\",\n          \"expr\": \"interYear > currentYear ? datum.next.life_expect : (datum.prev.life_expect||datum.this.life_expect)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_fertility\",\n          \"expr\": \"interYear==2000 ? datum.this.fertility : datum.this.fertility + (datum.target_fertility-datum.this.fertility) * abs(interYear-datum.this.year)/5\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_life_expect\",\n          \"expr\": \"interYear==2000 ? datum.this.life_expect : datum.this.life_expect + (datum.target_life_expect-datum.this.life_expect) * abs(interYear-datum.this.year)/5\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trackCountries\",\n      \"on\": [\n        {\"trigger\": \"active\", \"toggle\": \"{country: active.country}\"}\n      ]\n    }\n  ],\n\n  \"signals\": [\n    { \"name\": \"minYear\", \"value\": 1955 },\n    { \"name\": \"maxYear\", \"value\": 2005 },\n    { \"name\": \"stepYear\", \"value\": 5 },\n    {\n      \"name\": \"active\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"@point:pointerdown, @point:touchstart\", \"update\": \"datum\"},\n        {\"events\": \"window:pointerup, window:touchend\", \"update\": \"{}\"}\n      ]\n    },\n    { \"name\": \"isActive\", \"update\": \"active.country\" },\n    {\n      \"name\": \"timeline\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"@point:pointerover\", \"update\": \"isActive ? active : datum\"},\n        {\"events\": \"@point:pointerout\", \"update\": \"active\"},\n        {\"events\": {\"signal\": \"active\"}, \"update\": \"active\"}\n      ]\n    },\n    {\n      \"name\": \"tX\",\n      \"on\": [{\n        \"events\": \"pointermove!, touchmove!\",\n        \"update\": \"isActive ? scale('x', active.this.fertility) : tX\"\n      }]\n    },\n    {\n      \"name\": \"tY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.this.life_expect) : tY\"\n      }]\n    },\n    {\n      \"name\": \"pX\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('x', active.prev.fertility) : pX\"\n      }]\n    },\n    {\n      \"name\": \"pY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.prev.life_expect) : pY\"\n      }]\n    },\n    {\n      \"name\": \"nX\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('x', active.next.fertility) : nX\"\n      }]\n    },\n    {\n      \"name\": \"nY\",\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? scale('y', active.next.life_expect) : nY\"\n      }]\n    },\n    {\n      \"name\": \"thisDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-tX, y()-tY) : thisDist\"\n      }]\n    },\n    {\n      \"name\": \"prevDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-pX, y()-pY): prevDist\"\n      }]\n    },\n    {\n      \"name\": \"nextDist\",\n      \"value\": 0,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? hypot(x()-nX, y()-nY) : nextDist\"\n      }]\n    },\n    {\n      \"name\": \"prevScore\",\n      \"value\": 0,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? ((pX-tX) * (x()-tX) + (pY-tY) * (y()-tY))/prevDist || -999999 : prevScore\"\n      }]\n    },\n    {\n      \"name\": \"nextScore\",\n      \"value\": 0,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? ((nX-tX) * (x()-tX) + (nY-tY) * (y()-tY))/nextDist || -999999 : nextScore\"\n      }]\n    },\n    {\n      \"name\": \"interYear\",\n      \"value\": 1980,\n      \"on\": [{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? (min(maxYear, currentYear+5, max(minYear, currentYear-5, prevScore > nextScore ? (currentYear - 2.5*prevScore/hypot(pX-tX, pY-tY)) : (currentYear + 2.5*nextScore/hypot(nX-tX, nY-tY))))) : interYear\"\n      }]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"value\": 1980,\n      \"on\":[{\n        \"events\": \"pointermove, touchmove\",\n        \"update\": \"isActive ? (min(maxYear, max(minYear, prevScore > nextScore ? (thisDist < prevDist ? currentYear : currentYear-5) : (thisDist < nextDist ? currentYear : currentYear+5)))) : currentYear\"\n      }]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\", \"nice\": true,\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"fertility\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\", \"nice\": true, \"zero\": false,\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"life_expect\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"gapminder\", \"field\": \"cluster\"},\n      \"range\": \"category\"\n    },\n    {\n      \"name\": \"label\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"clusters\", \"field\": \"id\"},\n      \"range\": {\"data\": \"clusters\", \"field\": \"name\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"title\": \"Fertility\",\n      \"orient\": \"bottom\", \"scale\": \"x\",\n      \"grid\": true, \"tickCount\": 5\n    },\n    {\n      \"title\": \"Life Expectancy\",\n      \"orient\": \"left\", \"scale\": \"y\",\n      \"grid\": true, \"tickCount\": 5\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Region\",\n      \"orient\": \"right\",\n      \"encode\": {\n        \"symbols\": {\n          \"enter\": {\n            \"fillOpacity\": {\"value\": 0.5}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"scale\": \"label\", \"field\": \"value\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"signal\": \"currentYear\"},\n          \"x\": {\"value\": 300},\n          \"y\": {\"value\": 300},\n          \"fill\": {\"value\": \"grey\"},\n          \"fillOpacity\": {\"value\": 0.25},\n          \"fontSize\": {\"value\": 100}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"country_timeline\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"fertility\", \"offset\": 5},\n          \"y\": {\"scale\": \"y\", \"field\": \"life_expect\"},\n          \"fill\": {\"value\": \"#555\"},\n          \"fillOpacity\": {\"value\": 0.6},\n          \"text\": {\"field\": \"year\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"country_timeline\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"life_expect\"},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"strokeWidth\": {\"value\": 5},\n          \"strokeOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"name\": \"point\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"interpolate\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"this.cluster\"},\n          \"size\": {\"value\": 150}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"inter_fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"inter_life_expect\"},\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 1\n            },\n            {\"value\": 0.5}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"interpolate\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#333\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"field\": \"country\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"inter_fertility\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"inter_life_expect\", \"offset\": -7},\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 0.8\n            },\n            {\"value\": 0}\n          ]\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate three zones: (1) Upper-left: 'Post-transition' countries (Europe, East Asia) with low fertility and high life expectancy, (2) Middle: 'In-transition' countries (Americas, Middle East) with declining fertility and improving life expectancy, (3) Lower-right: 'Pre-transition' countries (Sub-Saharan Africa, South Asia) with high fertility and lower life expectancy. Add shaded regions or enclosures for each zone with descriptive labels, and add a note about the year being 1980 \u2014 a pivotal moment as many developing nations were beginning their transitions.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive scatter plot of global health statistics by country and year, annotated with demographic transition zones.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"gapminder\",\n      \"url\": \"data/gapminder.json\"\n    },\n    {\n      \"name\": \"clusters\",\n      \"values\": [\n        { \"id\": 0, \"name\": \"South Asia\" },\n        { \"id\": 1, \"name\": \"Europe & Central Asia\" },\n        { \"id\": 2, \"name\": \"Sub-Saharan Africa\" },\n        { \"id\": 3, \"name\": \"America\" },\n        { \"id\": 4, \"name\": \"East Asia & Pacific\" },\n        { \"id\": 5, \"name\": \"Middle East & North Africa\" }\n      ]\n    },\n    {\n      \"name\": \"country_timeline\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"timeline && datum.country == timeline.country\" },\n        { \"type\": \"collect\", \"sort\": { \"field\": \"year\" } }\n      ]\n    },\n    {\n      \"name\": \"thisYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.year == currentYear\" }\n      ]\n    },\n    {\n      \"name\": \"prevYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.year == currentYear - stepYear\" }\n      ]\n    },\n    {\n      \"name\": \"nextYear\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.year == currentYear + stepYear\" }\n      ]\n    },\n    {\n      \"name\": \"countries\",\n      \"source\": \"gapminder\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [ \"country\" ] }\n      ]\n    },\n    {\n      \"name\": \"interpolate\",\n      \"source\": \"countries\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"thisYear\",\n          \"key\": \"country\",\n          \"fields\": [ \"country\" ],\n          \"as\": [ \"this\" ],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"prevYear\",\n          \"key\": \"country\",\n          \"fields\": [ \"country\" ],\n          \"as\": [ \"prev\" ],\n          \"default\": {}\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"nextYear\",\n          \"key\": \"country\",\n          \"fields\": [ \"country\" ],\n          \"as\": [ \"next\" ],\n          \"default\": {}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_fertility\",\n          \"expr\": \"interYear > currentYear ? datum.next.fertility : (datum.prev.fertility||datum.this.fertility)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"target_life_expect\",\n          \"expr\": \"interYear > currentYear ? datum.next.life_expect : (datum.prev.life_expect||datum.this.life_expect)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_fertility\",\n          \"expr\": \"interYear==2000 ? datum.this.fertility : datum.this.fertility + (datum.target_fertility-datum.this.fertility) * abs(interYear-datum.this.year)/5\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"inter_life_expect\",\n          \"expr\": \"interYear==2000 ? datum.this.life_expect : datum.this.life_expect + (datum.target_life_expect-datum.this.life_expect) * abs(interYear-datum.this.year)/5\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trackCountries\",\n      \"on\": [\n        { \"trigger\": \"active\", \"toggle\": \"{country: active.country}\" }\n      ]\n    }\n  ],\n  \"signals\": [\n    { \"name\": \"minYear\", \"value\": 1955 },\n    { \"name\": \"maxYear\", \"value\": 2005 },\n    { \"name\": \"stepYear\", \"value\": 5 },\n    {\n      \"name\": \"active\",\n      \"value\": {},\n      \"on\": [\n        { \"events\": \"@point:pointerdown, @point:touchstart\", \"update\": \"datum\" },\n        { \"events\": \"window:pointerup, window:touchend\", \"update\": \"{}\" }\n      ]\n    },\n    { \"name\": \"isActive\", \"update\": \"active.country\" },\n    {\n      \"name\": \"timeline\",\n      \"value\": {},\n      \"on\": [\n        { \"events\": \"@point:pointerover\", \"update\": \"isActive ? active : datum\" },\n        { \"events\": \"@point:pointerout\", \"update\": \"active\" },\n        { \"events\": { \"signal\": \"active\" }, \"update\": \"active\" }\n      ]\n    },\n    {\n      \"name\": \"tX\",\n      \"on\": [\n        {\n          \"events\": \"pointermove!, touchmove!\",\n          \"update\": \"isActive ? scale('x', active.this.fertility) : tX\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tY\",\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? scale('y', active.this.life_expect) : tY\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pX\",\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? scale('x', active.prev.fertility) : pX\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pY\",\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? scale('y', active.prev.life_expect) : pY\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nX\",\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? scale('x', active.next.fertility) : nX\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nY\",\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? scale('y', active.next.life_expect) : nY\"\n        }\n      ]\n    },\n    {\n      \"name\": \"thisDist\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? hypot(x()-tX, y()-tY) : thisDist\"\n        }\n      ]\n    },\n    {\n      \"name\": \"prevDist\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? hypot(x()-pX, y()-pY): prevDist\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nextDist\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? hypot(x()-nX, y()-nY) : nextDist\"\n        }\n      ]\n    },\n    {\n      \"name\": \"prevScore\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? ((pX-tX) * (x()-tX) + (pY-tY) * (y()-tY))/prevDist || -999999 : prevScore\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nextScore\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? ((nX-tX) * (x()-tX) + (nY-tY) * (y()-tY))/nextDist || -999999 : nextScore\"\n        }\n      ]\n    },\n    {\n      \"name\": \"interYear\",\n      \"value\": 1980,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? (min(maxYear, currentYear+5, max(minYear, currentYear-5, prevScore > nextScore ? (currentYear - 2.5*prevScore/hypot(pX-tX, pY-tY)) : (currentYear + 2.5*nextScore/hypot(nX-tX, nY-tY))))) : interYear\"\n        }\n      ]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"value\": 1980,\n      \"on\": [\n        {\n          \"events\": \"pointermove, touchmove\",\n          \"update\": \"isActive ? (min(maxYear, max(minYear, prevScore > nextScore ? (thisDist < prevDist ? currentYear : currentYear-5) : (thisDist < nextDist ? currentYear : currentYear+5)))) : currentYear\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"nice\": true,\n      \"domain\": { \"data\": \"gapminder\", \"field\": \"fertility\" },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"nice\": true,\n      \"zero\": false,\n      \"domain\": { \"data\": \"gapminder\", \"field\": \"life_expect\" },\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"gapminder\", \"field\": \"cluster\" },\n      \"range\": \"category\"\n    },\n    {\n      \"name\": \"label\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"clusters\", \"field\": \"id\" },\n      \"range\": { \"data\": \"clusters\", \"field\": \"name\" }\n    }\n  ],\n  \"axes\": [\n    {\n      \"title\": \"Fertility\",\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"tickCount\": 5\n    },\n    {\n      \"title\": \"Life Expectancy\",\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"tickCount\": 5\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Region\",\n      \"orient\": \"right\",\n      \"encode\": {\n        \"symbols\": {\n          \"enter\": {\n            \"fillOpacity\": { \"value\": 0.5 }\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": { \"scale\": \"label\", \"field\": \"value\" }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"zone_post_transition\",\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 1.0 },\n          \"x2\": { \"scale\": \"x\", \"value\": 2.6 },\n          \"y\": { \"scale\": \"y\", \"value\": 85 },\n          \"y2\": { \"scale\": \"y\", \"value\": 70 },\n          \"fill\": { \"value\": \"#4C78A8\" },\n          \"fillOpacity\": { \"value\": 0.10 },\n          \"stroke\": { \"value\": \"#4C78A8\" },\n          \"strokeOpacity\": { \"value\": 0.35 },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"name\": \"zone_in_transition\",\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 2.6 },\n          \"x2\": { \"scale\": \"x\", \"value\": 4.2 },\n          \"y\": { \"scale\": \"y\", \"value\": 75 },\n          \"y2\": { \"scale\": \"y\", \"value\": 55 },\n          \"fill\": { \"value\": \"#F58518\" },\n          \"fillOpacity\": { \"value\": 0.10 },\n          \"stroke\": { \"value\": \"#F58518\" },\n          \"strokeOpacity\": { \"value\": 0.35 },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"name\": \"zone_pre_transition\",\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 4.2 },\n          \"x2\": { \"scale\": \"x\", \"value\": 8.5 },\n          \"y\": { \"scale\": \"y\", \"value\": 60 },\n          \"y2\": { \"scale\": \"y\", \"value\": 35 },\n          \"fill\": { \"value\": \"#54A24B\" },\n          \"fillOpacity\": { \"value\": 0.10 },\n          \"stroke\": { \"value\": \"#54A24B\" },\n          \"strokeOpacity\": { \"value\": 0.35 },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 1.15 },\n          \"y\": { \"scale\": \"y\", \"value\": 83 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"text\": { \"value\": \"Post-transition (Europe, East Asia)\\nLow fertility, high life expectancy\" },\n          \"fill\": { \"value\": \"#2F4B7C\" },\n          \"fillOpacity\": { \"value\": 0.9 },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 2.75 },\n          \"y\": { \"scale\": \"y\", \"value\": 73.5 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"text\": { \"value\": \"In-transition (Americas, Middle East)\\nDeclining fertility, improving life expectancy\" },\n          \"fill\": { \"value\": \"#8C4B00\" },\n          \"fillOpacity\": { \"value\": 0.9 },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 4.35 },\n          \"y\": { \"scale\": \"y\", \"value\": 58.5 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"text\": { \"value\": \"Pre-transition (Sub-Saharan Africa, South Asia)\\nHigh fertility, lower life expectancy\" },\n          \"fill\": { \"value\": \"#1F6F2A\" },\n          \"fillOpacity\": { \"value\": 0.9 },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"value\": 10 },\n          \"y\": { \"value\": 10 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"text\": {\n            \"signal\": \"currentYear == 1980 ? 'Note: 1980 is a pivotal moment\u2014many developing nations were beginning their demographic transitions.' : ''\"\n          },\n          \"fill\": { \"value\": \"#444\" },\n          \"fillOpacity\": { \"value\": 0.95 },\n          \"fontSize\": { \"value\": 12 },\n          \"lineHeight\": { \"value\": 16 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"signal\": \"currentYear\" },\n          \"x\": { \"value\": 300 },\n          \"y\": { \"value\": 300 },\n          \"fill\": { \"value\": \"grey\" },\n          \"fillOpacity\": { \"value\": 0.25 },\n          \"fontSize\": { \"value\": 100 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"country_timeline\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"fertility\", \"offset\": 5 },\n          \"y\": { \"scale\": \"y\", \"field\": \"life_expect\" },\n          \"fill\": { \"value\": \"#555\" },\n          \"fillOpacity\": { \"value\": 0.6 },\n          \"text\": { \"field\": \"year\" }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": { \"data\": \"country_timeline\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"fertility\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"life_expect\" },\n          \"stroke\": { \"value\": \"#bbb\" },\n          \"strokeWidth\": { \"value\": 5 },\n          \"strokeOpacity\": { \"value\": 0.5 }\n        }\n      }\n    },\n    {\n      \"name\": \"point\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"interpolate\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"scale\": \"color\", \"field\": \"this.cluster\" },\n          \"size\": { \"value\": 150 }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"inter_fertility\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"inter_life_expect\" },\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 1\n            },\n            { \"value\": 0.5 }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"interpolate\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": \"#333\" },\n          \"fontSize\": { \"value\": 14 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"text\": { \"field\": \"country\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"inter_fertility\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"inter_life_expect\", \"offset\": -7 },\n          \"fillOpacity\": [\n            {\n              \"test\": \"datum.country==timeline.country || indata('trackCountries', 'country', datum.country)\",\n              \"value\": 0.8\n            },\n            { \"value\": 0 }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "enclosure",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 45,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 39.87786340713501,
+        "metadata": {
+          "input_tokens": 3219,
+          "output_tokens": 4476,
+          "total_tokens": 7695,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-text",
+            "annotation_type-enclosure",
+            "annotation_type-connector",
+            "annotation_ensemble-7",
+            "annotation_source-external"
+          ],
+          "points": 45,
+          "annotation_images": {
+            "annotated": "06b9e1275d33/annotated.png",
+            "diff": "06b9e1275d33/diff.png",
+            "input_images": {
+              "vega": "06b9e1275d33/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "06b9e1275d33/annotated.png",
+        "diff": "06b9e1275d33/diff.png",
+        "input_images": {
+          "vega": "06b9e1275d33/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

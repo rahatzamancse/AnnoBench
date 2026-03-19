@@ -1,0 +1,371 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "62_word_cloud",
+  "task_id": "t02_emphasize_thematic_cluster",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_emphasize_thematic_cluster",
+        "task_type": "annotation",
+        "prompt": "Several large words in this Vega research word cloud relate to interactive visualization: 'INTERACTION', 'INTERACTIVE', 'SELECTIONS', 'EVENT', 'REACTIVE'. Draw enclosures or highlights around these words and add a text note labeling them as part of the 'Interactive Visualization' research theme, which is a core focus of the Vega project.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A word cloud visualization depicting Vega research paper abstracts.\",\n  \"width\": 800,\n  \"height\": 400,\n  \"padding\": 0,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        \"Declarative visualization grammars can accelerate development, facilitate retargeting across platforms, and allow language-level optimizations. However, existing declarative visualization languages are primarily concerned with visual encoding, and rely on imperative event handlers for interactive behaviors. In response, we introduce a model of declarative interaction design for data visualizations. Adopting methods from reactive programming, we model low-level events as composable data streams from which we form higher-level semantic signals. Signals feed predicates and scale inversions, which allow us to generalize interactive selections at the level of item geometry (pixels) into interactive queries over the data domain. Production rules then use these queries to manipulate the visualization\u2019s appearance. To facilitate reuse and sharing, these constructs can be encapsulated as named interactors: standalone, purely declarative specifications of interaction techniques. We assess our model\u2019s feasibility and expressivity by instantiating it with extensions to the Vega visualization grammar. Through a diverse range of examples, we demonstrate coverage over an established taxonomy of visualization interaction techniques.\",\n        \"We present Reactive Vega, a system architecture that provides the first robust and comprehensive treatment of declarative visual and interaction design for data visualization. Starting from a single declarative specification, Reactive Vega constructs a dataflow graph in which input data, scene graph elements, and interaction events are all treated as first-class streaming data sources. To support expressive interactive visualizations that may involve time-varying scalar, relational, or hierarchical data, Reactive Vega\u2019s dataflow graph can dynamically re-write itself at runtime by extending or pruning branches in a data-driven fashion. We discuss both compile- and run-time optimizations applied within Reactive Vega, and share the results of benchmark studies that indicate superior interactive performance to both D3 and the original, non-reactive Vega system.\",\n        \"We present Vega-Lite, a high-level grammar that enables rapid specification of interactive data visualizations. Vega-Lite combines a traditional grammar of graphics, providing visual encoding rules and a composition algebra for layered and multi-view displays, with a novel grammar of interaction. Users specify interactive semantics by composing selections. In Vega-Lite, a selection is an abstraction that defines input event processing, points of interest, and a predicate function for inclusion testing. Selections parameterize visual encodings by serving as input data, defining scale extents, or by driving conditional logic. The Vega-Lite compiler automatically synthesizes requisite data flow and event handling logic, which users can override for further customization. In contrast to existing reactive specifications, Vega-Lite selections decompose an interaction design into concise, enumerable semantic units. We evaluate Vega-Lite through a range of examples, demonstrating succinct specification of both customized interaction methods and common techniques such as panning, zooming, and linked selection.\"\n      ],\n      \"transform\": [\n        {\n          \"type\": \"countpattern\",\n          \"field\": \"data\",\n          \"case\": \"upper\",\n          \"pattern\": \"[\\\\w']{3,}\",\n          \"stopwords\": \"(i|me|my|myself|we|us|our|ours|ourselves|you|your|yours|yourself|yourselves|he|him|his|himself|she|her|hers|herself|it|its|itself|they|them|their|theirs|themselves|what|which|who|whom|whose|this|that|these|those|am|is|are|was|were|be|been|being|have|has|had|having|do|does|did|doing|will|would|should|can|could|ought|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'd|you'd|he'd|she'd|we'd|they'd|i'll|you'll|he'll|she'll|we'll|they'll|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|doesn't|don't|didn't|won't|wouldn't|shan't|shouldn't|can't|cannot|couldn't|mustn't|let's|that's|who's|what's|here's|there's|when's|where's|why's|how's|a|an|the|and|but|if|or|because|as|until|while|of|at|by|for|with|about|against|between|into|through|during|before|after|above|below|to|from|up|upon|down|in|out|on|off|over|under|again|further|then|once|here|there|when|where|why|how|all|any|both|each|few|more|most|other|some|such|no|nor|not|only|own|same|so|than|too|very|say|says|said|shall)\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"angle\",\n          \"expr\": \"[-45, 0, 45][~~(random() * 3)]\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"weight\",\n          \"expr\": \"if(datum.text=='VEGA', 600, 300)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"text\"},\n      \"range\": [\"#d5a928\", \"#652c90\", \"#939597\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"text\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"alphabetic\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"text\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"wordcloud\",\n          \"size\": [800, 400],\n          \"text\": {\"field\": \"text\"},\n          \"rotate\": {\"field\": \"datum.angle\"},\n          \"font\": \"Helvetica Neue, Arial\",\n          \"fontSize\": {\"field\": \"datum.count\"},\n          \"fontWeight\": {\"field\": \"datum.weight\"},\n          \"fontSizeRange\": [12, 56],\n          \"padding\": 2\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Several large words in this Vega research word cloud relate to interactive visualization: 'INTERACTION', 'INTERACTIVE', 'SELECTIONS', 'EVENT', 'REACTIVE'. Draw enclosures or highlights around these words and add a text note labeling them as part of the 'Interactive Visualization' research theme, which is a core focus of the Vega project.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A word cloud visualization depicting Vega research paper abstracts.\",\n  \"width\": 800,\n  \"height\": 400,\n  \"padding\": 0,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        \"Declarative visualization grammars can accelerate development, facilitate retargeting across platforms, and allow language-level optimizations. However, existing declarative visualization languages are primarily concerned with visual encoding, and rely on imperative event handlers for interactive behaviors. In response, we introduce a model of declarative interaction design for data visualizations. Adopting methods from reactive programming, we model low-level events as composable data streams from which we form higher-level semantic signals. Signals feed predicates and scale inversions, which allow us to generalize interactive selections at the level of item geometry (pixels) into interactive queries over the data domain. Production rules then use these queries to manipulate the visualization\u2019s appearance. To facilitate reuse and sharing, these constructs can be encapsulated as named interactors: standalone, purely declarative specifications of interaction techniques. We assess our model\u2019s feasibility and expressivity by instantiating it with extensions to the Vega visualization grammar. Through a diverse range of examples, we demonstrate coverage over an established taxonomy of visualization interaction techniques.\",\n        \"We present Reactive Vega, a system architecture that provides the first robust and comprehensive treatment of declarative visual and interaction design for data visualization. Starting from a single declarative specification, Reactive Vega constructs a dataflow graph in which input data, scene graph elements, and interaction events are all treated as first-class streaming data sources. To support expressive interactive visualizations that may involve time-varying scalar, relational, or hierarchical data, Reactive Vega\u2019s dataflow graph can dynamically re-write itself at runtime by extending or pruning branches in a data-driven fashion. We discuss both compile- and run-time optimizations applied within Reactive Vega, and share the results of benchmark studies that indicate superior interactive performance to both D3 and the original, non-reactive Vega system.\",\n        \"We present Vega-Lite, a high-level grammar that enables rapid specification of interactive data visualizations. Vega-Lite combines a traditional grammar of graphics, providing visual encoding rules and a composition algebra for layered and multi-view displays, with a novel grammar of interaction. Users specify interactive semantics by composing selections. In Vega-Lite, a selection is an abstraction that defines input event processing, points of interest, and a predicate function for inclusion testing. Selections parameterize visual encodings by serving as input data, defining scale extents, or by driving conditional logic. The Vega-Lite compiler automatically synthesizes requisite data flow and event handling logic, which users can override for further customization. In contrast to existing reactive specifications, Vega-Lite selections decompose an interaction design into concise, enumerable semantic units. We evaluate Vega-Lite through a range of examples, demonstrating succinct specification of both customized interaction methods and common techniques such as panning, zooming, and linked selection.\"\n      ],\n      \"transform\": [\n        {\n          \"type\": \"countpattern\",\n          \"field\": \"data\",\n          \"case\": \"upper\",\n          \"pattern\": \"[\\\\w']{3,}\",\n          \"stopwords\": \"(i|me|my|myself|we|us|our|ours|ourselves|you|your|yours|yourself|yourselves|he|him|his|himself|she|her|hers|herself|it|its|itself|they|them|their|theirs|themselves|what|which|who|whom|whose|this|that|these|those|am|is|are|was|were|be|been|being|have|has|had|having|do|does|did|doing|will|would|should|can|could|ought|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'd|you'd|he'd|she'd|we'd|they'd|i'll|you'll|he'll|she'll|we'll|they'll|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|doesn't|don't|didn't|won't|wouldn't|shan't|shouldn't|can't|cannot|couldn't|mustn't|let's|that's|who's|what's|here's|there's|when's|where's|why's|how's|a|an|the|and|but|if|or|because|as|until|while|of|at|by|for|with|about|against|between|into|through|during|before|after|above|below|to|from|up|upon|down|in|out|on|off|over|under|again|further|then|once|here|there|when|where|why|how|all|any|both|each|few|more|most|other|some|such|no|nor|not|only|own|same|so|than|too|very|say|says|said|shall)\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"angle\",\n          \"expr\": \"[-45, 0, 45][~~(random() * 3)]\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"weight\",\n          \"expr\": \"if(datum.text=='VEGA', 600, 300)\"\n        },\n        {\n          \"type\": \"wordcloud\",\n          \"size\": [800, 400],\n          \"text\": {\"field\": \"text\"},\n          \"rotate\": {\"field\": \"angle\"},\n          \"font\": \"Helvetica Neue, Arial\",\n          \"fontSize\": {\"field\": \"count\"},\n          \"fontWeight\": {\"field\": \"weight\"},\n          \"fontSizeRange\": [12, 56],\n          \"padding\": 2\n          // The wordcloud transform automatically adds x, y, x2, y2, font, fontSize, fontWeight, angle, align, baseline fields.\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"text\"},\n      \"range\": [\"#d5a928\", \"#652c90\", \"#939597\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"table\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.text == 'INTERACTION' || datum.text == 'INTERACTIVE' || datum.text == 'SELECTIONS' || datum.text == 'EVENT' || datum.text == 'REACTIVE'\"\n        }\n      ],\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"x2\": {\"field\": \"x2\"},\n          \"y2\": {\"field\": \"y2\"},\n          \"stroke\": {\"value\": \"#FF0000\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"fill\": {\"value\": \"#FF0000\"},\n          \"fillOpacity\": {\"value\": 0.1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"text\"},\n          \"align\": {\"field\": \"align\"},\n          \"baseline\": {\"field\": \"baseline\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"text\"},\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"angle\": {\"field\": \"angle\"},\n          \"font\": {\"field\": \"font\"},\n          \"fontSize\": {\"field\": \"fontSize\"},\n          \"fontWeight\": {\"field\": \"fontWeight\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Interactive Visualization Research\"},\n          \"x\": {\"value\": 790},\n          \"y\": {\"value\": 10},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"#FF0000\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 32.05899143218994,
+        "metadata": {
+          "input_tokens": 1782,
+          "output_tokens": 2071,
+          "total_tokens": 10020,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-4",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "3098e95446ff/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "3098e95446ff/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_emphasize_thematic_cluster",
+        "task_type": "annotation",
+        "prompt": "Several large words in this Vega research word cloud relate to interactive visualization: 'INTERACTION', 'INTERACTIVE', 'SELECTIONS', 'EVENT', 'REACTIVE'. Draw enclosures or highlights around these words and add a text note labeling them as part of the 'Interactive Visualization' research theme, which is a core focus of the Vega project.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A word cloud visualization depicting Vega research paper abstracts.\",\n  \"width\": 800,\n  \"height\": 400,\n  \"padding\": 0,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        \"Declarative visualization grammars can accelerate development, facilitate retargeting across platforms, and allow language-level optimizations. However, existing declarative visualization languages are primarily concerned with visual encoding, and rely on imperative event handlers for interactive behaviors. In response, we introduce a model of declarative interaction design for data visualizations. Adopting methods from reactive programming, we model low-level events as composable data streams from which we form higher-level semantic signals. Signals feed predicates and scale inversions, which allow us to generalize interactive selections at the level of item geometry (pixels) into interactive queries over the data domain. Production rules then use these queries to manipulate the visualization\u2019s appearance. To facilitate reuse and sharing, these constructs can be encapsulated as named interactors: standalone, purely declarative specifications of interaction techniques. We assess our model\u2019s feasibility and expressivity by instantiating it with extensions to the Vega visualization grammar. Through a diverse range of examples, we demonstrate coverage over an established taxonomy of visualization interaction techniques.\",\n        \"We present Reactive Vega, a system architecture that provides the first robust and comprehensive treatment of declarative visual and interaction design for data visualization. Starting from a single declarative specification, Reactive Vega constructs a dataflow graph in which input data, scene graph elements, and interaction events are all treated as first-class streaming data sources. To support expressive interactive visualizations that may involve time-varying scalar, relational, or hierarchical data, Reactive Vega\u2019s dataflow graph can dynamically re-write itself at runtime by extending or pruning branches in a data-driven fashion. We discuss both compile- and run-time optimizations applied within Reactive Vega, and share the results of benchmark studies that indicate superior interactive performance to both D3 and the original, non-reactive Vega system.\",\n        \"We present Vega-Lite, a high-level grammar that enables rapid specification of interactive data visualizations. Vega-Lite combines a traditional grammar of graphics, providing visual encoding rules and a composition algebra for layered and multi-view displays, with a novel grammar of interaction. Users specify interactive semantics by composing selections. In Vega-Lite, a selection is an abstraction that defines input event processing, points of interest, and a predicate function for inclusion testing. Selections parameterize visual encodings by serving as input data, defining scale extents, or by driving conditional logic. The Vega-Lite compiler automatically synthesizes requisite data flow and event handling logic, which users can override for further customization. In contrast to existing reactive specifications, Vega-Lite selections decompose an interaction design into concise, enumerable semantic units. We evaluate Vega-Lite through a range of examples, demonstrating succinct specification of both customized interaction methods and common techniques such as panning, zooming, and linked selection.\"\n      ],\n      \"transform\": [\n        {\n          \"type\": \"countpattern\",\n          \"field\": \"data\",\n          \"case\": \"upper\",\n          \"pattern\": \"[\\\\w']{3,}\",\n          \"stopwords\": \"(i|me|my|myself|we|us|our|ours|ourselves|you|your|yours|yourself|yourselves|he|him|his|himself|she|her|hers|herself|it|its|itself|they|them|their|theirs|themselves|what|which|who|whom|whose|this|that|these|those|am|is|are|was|were|be|been|being|have|has|had|having|do|does|did|doing|will|would|should|can|could|ought|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'd|you'd|he'd|she'd|we'd|they'd|i'll|you'll|he'll|she'll|we'll|they'll|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|doesn't|don't|didn't|won't|wouldn't|shan't|shouldn't|can't|cannot|couldn't|mustn't|let's|that's|who's|what's|here's|there's|when's|where's|why's|how's|a|an|the|and|but|if|or|because|as|until|while|of|at|by|for|with|about|against|between|into|through|during|before|after|above|below|to|from|up|upon|down|in|out|on|off|over|under|again|further|then|once|here|there|when|where|why|how|all|any|both|each|few|more|most|other|some|such|no|nor|not|only|own|same|so|than|too|very|say|says|said|shall)\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"angle\",\n          \"expr\": \"[-45, 0, 45][~~(random() * 3)]\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"weight\",\n          \"expr\": \"if(datum.text=='VEGA', 600, 300)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"text\"},\n      \"range\": [\"#d5a928\", \"#652c90\", \"#939597\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"text\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"alphabetic\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"text\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"wordcloud\",\n          \"size\": [800, 400],\n          \"text\": {\"field\": \"text\"},\n          \"rotate\": {\"field\": \"datum.angle\"},\n          \"font\": \"Helvetica Neue, Arial\",\n          \"fontSize\": {\"field\": \"datum.count\"},\n          \"fontWeight\": {\"field\": \"datum.weight\"},\n          \"fontSizeRange\": [12, 56],\n          \"padding\": 2\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Several large words in this Vega research word cloud relate to interactive visualization: 'INTERACTION', 'INTERACTIVE', 'SELECTIONS', 'EVENT', 'REACTIVE'. Draw enclosures or highlights around these words and add a text note labeling them as part of the 'Interactive Visualization' research theme, which is a core focus of the Vega project.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A word cloud visualization depicting Vega research paper abstracts, with highlighted interactive visualization theme terms.\",\n  \"width\": 800,\n  \"height\": 400,\n  \"padding\": 0,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        \"Declarative visualization grammars can accelerate development, facilitate retargeting across platforms, and allow language-level optimizations. However, existing declarative visualization languages are primarily concerned with visual encoding, and rely on imperative event handlers for interactive behaviors. In response, we introduce a model of declarative interaction design for data visualizations. Adopting methods from reactive programming, we model low-level events as composable data streams from which we form higher-level semantic signals. Signals feed predicates and scale inversions, which allow us to generalize interactive selections at the level of item geometry (pixels) into interactive queries over the data domain. Production rules then use these queries to manipulate the visualization\u2019s appearance. To facilitate reuse and sharing, these constructs can be encapsulated as named interactors: standalone, purely declarative specifications of interaction techniques. We assess our model\u2019s feasibility and expressivity by instantiating it with extensions to the Vega visualization grammar. Through a diverse range of examples, we demonstrate coverage over an established taxonomy of visualization interaction techniques.\",\n        \"We present Reactive Vega, a system architecture that provides the first robust and comprehensive treatment of declarative visual and interaction design for data visualization. Starting from a single declarative specification, Reactive Vega constructs a dataflow graph in which input data, scene graph elements, and interaction events are all treated as first-class streaming data sources. To support expressive interactive visualizations that may involve time-varying scalar, relational, or hierarchical data, Reactive Vega\u2019s dataflow graph can dynamically re-write itself at runtime by extending or pruning branches in a data-driven fashion. We discuss both compile- and run-time optimizations applied within Reactive Vega, and share the results of benchmark studies that indicate superior interactive performance to both D3 and the original, non-reactive Vega system.\",\n        \"We present Vega-Lite, a high-level grammar that enables rapid specification of interactive data visualizations. Vega-Lite combines a traditional grammar of graphics, providing visual encoding rules and a composition algebra for layered and multi-view displays, with a novel grammar of interaction. Users specify interactive semantics by composing selections. In Vega-Lite, a selection is an abstraction that defines input event processing, points of interest, and a predicate function for inclusion testing. Selections parameterize visual encodings by serving as input data, defining scale extents, or by driving conditional logic. The Vega-Lite compiler automatically synthesizes requisite data flow and event handling logic, which users can override for further customization. In contrast to existing reactive specifications, Vega-Lite selections decompose an interaction design into concise, enumerable semantic units. We evaluate Vega-Lite through a range of examples, demonstrating succinct specification of both customized interaction methods and common techniques such as panning, zooming, and linked selection.\"\n      ],\n      \"transform\": [\n        {\n          \"type\": \"countpattern\",\n          \"field\": \"data\",\n          \"case\": \"upper\",\n          \"pattern\": \"[\\\\w']{3,}\",\n          \"stopwords\": \"(i|me|my|myself|we|us|our|ours|ourselves|you|your|yours|yourself|yourselves|he|him|his|himself|she|her|hers|herself|it|its|itself|they|them|their|theirs|themselves|what|which|who|whom|whose|this|that|these|those|am|is|are|was|were|be|been|being|have|has|had|having|do|does|did|doing|will|would|should|can|could|ought|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'd|you'd|he'd|she'd|we'd|they'd|i'll|you'll|he'll|she'll|we'll|they'll|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|doesn't|don't|didn't|won't|wouldn't|shan't|shouldn't|can't|cannot|couldn't|mustn't|let's|that's|who's|what's|here's|there's|when's|where's|why's|how's|a|an|the|and|but|if|or|because|as|until|while|of|at|by|for|with|about|against|between|into|through|during|before|after|above|below|to|from|up|upon|down|in|out|on|off|over|under|again|further|then|once|here|there|when|where|why|how|all|any|both|each|few|more|most|other|some|such|no|nor|not|only|own|same|so|than|too|very|say|says|said|shall)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"angle\",\n          \"expr\": \"[-45, 0, 45][~~(random() * 3)]\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"weight\",\n          \"expr\": \"if(datum.text=='VEGA', 600, 300)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"isInteractiveTheme\",\n          \"expr\": \"indexof(['INTERACTION','INTERACTIVE','SELECTIONS','EVENT','REACTIVE'], datum.text) >= 0\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"table\", \"field\": \"text\" },\n      \"range\": [\"#d5a928\", \"#652c90\", \"#939597\"]\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"words\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"text\": { \"field\": \"text\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"alphabetic\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"text\" }\n        },\n        \"update\": {\n          \"fillOpacity\": { \"value\": 1 }\n        },\n        \"hover\": {\n          \"fillOpacity\": { \"value\": 0.5 }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"wordcloud\",\n          \"size\": [800, 400],\n          \"text\": { \"field\": \"text\" },\n          \"rotate\": { \"field\": \"datum.angle\" },\n          \"font\": \"Helvetica Neue, Arial\",\n          \"fontSize\": { \"field\": \"datum.count\" },\n          \"fontWeight\": { \"field\": \"datum.weight\" },\n          \"fontSizeRange\": [12, 56],\n          \"padding\": 2\n        }\n      ]\n    },\n    {\n      \"name\": \"interactive_enclosures\",\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"words\" },\n      \"encode\": {\n        \"enter\": {\n          \"cornerRadius\": { \"value\": 6 }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"datum.bounds.x1 - 6\" },\n          \"y\": { \"signal\": \"datum.bounds.y1 - 4\" },\n          \"x2\": { \"signal\": \"datum.bounds.x2 + 6\" },\n          \"y2\": { \"signal\": \"datum.bounds.y2 + 4\" },\n          \"fill\": [\n            { \"test\": \"datum.datum.isInteractiveTheme\", \"value\": \"#2a9d8f\" },\n            { \"value\": \"transparent\" }\n          ],\n          \"fillOpacity\": [\n            { \"test\": \"datum.datum.isInteractiveTheme\", \"value\": 0.12 },\n            { \"value\": 0 }\n          ],\n          \"stroke\": [\n            { \"test\": \"datum.datum.isInteractiveTheme\", \"value\": \"#2a9d8f\" },\n            { \"value\": \"transparent\" }\n          ],\n          \"strokeWidth\": [\n            { \"test\": \"datum.datum.isInteractiveTheme\", \"value\": 2 },\n            { \"value\": 0 }\n          ]\n        }\n      }\n    },\n    {\n      \"name\": \"interactive_note\",\n      \"type\": \"group\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 12 },\n          \"y\": { \"value\": 12 }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 0 },\n              \"y\": { \"value\": 0 },\n              \"width\": { \"value\": 360 },\n              \"height\": { \"value\": 44 },\n              \"cornerRadius\": { \"value\": 8 },\n              \"fill\": { \"value\": \"white\" },\n              \"fillOpacity\": { \"value\": 0.85 },\n              \"stroke\": { \"value\": \"#2a9d8f\" },\n              \"strokeWidth\": { \"value\": 1.5 }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 12 },\n              \"y\": { \"value\": 18 },\n              \"text\": { \"value\": \"Interactive Visualization theme\" },\n              \"font\": { \"value\": \"Helvetica Neue, Arial\" },\n              \"fontSize\": { \"value\": 14 },\n              \"fontWeight\": { \"value\": 700 },\n              \"fill\": { \"value\": \"#2a9d8f\" },\n              \"baseline\": { \"value\": \"top\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 12 },\n              \"y\": { \"value\": 30 },\n              \"text\": { \"value\": \"Highlighted terms are a core focus of the Vega project.\" },\n              \"font\": { \"value\": \"Helvetica Neue, Arial\" },\n              \"fontSize\": { \"value\": 12 },\n              \"fill\": { \"value\": \"#333\" },\n              \"baseline\": { \"value\": \"top\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 20.86826205253601,
+        "metadata": {
+          "input_tokens": 1625,
+          "output_tokens": 2318,
+          "total_tokens": 3943,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at mr._render (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52128)\n    at mr.n._call (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35479)\n    at mr.render (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35495)\n    at mr.renderAsync (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35559)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-4",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "47b239e865ba/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "47b239e865ba/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

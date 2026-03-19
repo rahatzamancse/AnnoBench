@@ -254,6 +254,7 @@ export interface TaskResult {
 	chart_id: string;
 	task_id: string;
 	task_type: string;
+	dataset_id?: string;
 	chart_description?: string;
 	prompt: string;
 	full_prompt?: string;
@@ -276,6 +277,17 @@ export interface TaskResult {
 	effective_score?: number;
 	effective_max_score?: number;
 	score_source?: 'manual' | 'automatic' | 'none';
+	reused_from_run_id?: string | null;
+	vlm_evaluations?: StoredVLMEvaluation[];
+}
+
+export interface StoredVLMEvaluation {
+	judge_model: { provider?: string; model_name: string; timestamp?: string };
+	scores: Record<string, number>;
+	weighted_score: number;
+	max_score: number;
+	explanation: string;
+	issues: string[];
 }
 
 export interface ScoreSourceBreakdown {
@@ -317,7 +329,7 @@ export interface RunSummary {
 	charts_count: number;
 	filename: string;
 	vlm_judges?: { provider?: string | null; model_name?: string | null; average_score?: number | null; filename?: string }[] | null;
-	dataset_id?: string | null;
+	dataset_ids?: string[] | null;
 	input_types?: string[] | null;
 	output_type?: string | null;
 	chart_description_levels?: string[] | null;
@@ -398,10 +410,10 @@ export const benchmarkState = $state<{
 	summary: BenchmarkSummary | null;
 	error: string | null;
 	modelInfo: Record<string, unknown> | null;
+	benchmarkConfig: Record<string, unknown> | null;
 	runId: string | null;
 	timestamp: string | null;
 	durationSeconds: number | null;
-	/** Task keys currently rerunning (from server). Used to show "Rerunning" and disable Rerun in any browser. */
 	tasksRerunning: TaskRerunningKey[];
 }>({
 	status: 'idle',
@@ -411,6 +423,7 @@ export const benchmarkState = $state<{
 	summary: null,
 	error: null,
 	modelInfo: null,
+	benchmarkConfig: null,
 	runId: null,
 	timestamp: null,
 	durationSeconds: null,
@@ -522,14 +535,13 @@ async function buildInputCodeEntriesForResult(
 }
 
 async function hydrateResultsWithInputCode(
-	results: TaskResult[],
-	datasetId?: string
+	results: TaskResult[]
 ): Promise<TaskResult[]> {
-	if (!datasetId) return results;
-
 	return await Promise.all(
 		results.map(async (result) => {
-			const inputCode = await buildInputCodeEntriesForResult(datasetId, result);
+			const dsId = result.dataset_id;
+			if (!dsId) return result;
+			const inputCode = await buildInputCodeEntriesForResult(dsId, result);
 			if (!inputCode || result.input_code?.length) return result;
 			return { ...result, input_code: inputCode };
 		})
@@ -622,11 +634,17 @@ export async function loadTasksForCharts(chartIds: string[]) {
 	}
 }
 
-export async function startBenchmark(chartIds?: string[], taskIds?: string[], inputTypes: string[] = ['vegalite'], outputType: string = 'd3', promptLevel: string = 'detailed', chartDescriptionLevels: string[] = []): Promise<string | null> {
-	const datasetId = datasetsState.selectedDatasetId;
-	if (!datasetId) {
+export async function startBenchmark(
+	datasetIds: string[],
+	taskIdsByDataset?: Record<string, [string, string][]>,
+	inputTypes: string[] = ['vegalite'],
+	outputType: string = 'd3',
+	promptLevel: string = 'detailed',
+	chartDescriptionLevels: string[] = []
+): Promise<string | null> {
+	if (datasetIds.length === 0) {
 		benchmarkState.status = 'error';
-		benchmarkState.error = 'No dataset selected';
+		benchmarkState.error = 'No datasets selected';
 		return null;
 	}
 
@@ -645,10 +663,9 @@ export async function startBenchmark(chartIds?: string[], taskIds?: string[], in
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
-				dataset_id: datasetId,
+				dataset_ids: datasetIds,
 				llm_config: llmConfigState,
-				chart_ids: chartIds,
-				task_ids: taskIds,
+				task_ids_by_dataset: taskIdsByDataset ?? null,
 				input_types: inputTypes,
 				output_type: outputType,
 				prompt_level: promptLevel,
@@ -667,6 +684,13 @@ export async function startBenchmark(chartIds?: string[], taskIds?: string[], in
 		benchmarkState.status = 'running';
 		benchmarkState.runId = runId;
 		benchmarkState.timestamp = new Date().toISOString();
+		benchmarkState.benchmarkConfig = {
+			dataset_ids: datasetIds,
+			input_types: inputTypes,
+			output_type: outputType,
+			prompt_level: promptLevel,
+			chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
+		};
 
 		await loadActiveRuns();
 		return runId;
@@ -685,6 +709,7 @@ export function resetBenchmark() {
 	benchmarkState.summary = null;
 	benchmarkState.error = null;
 	benchmarkState.modelInfo = null;
+	benchmarkState.benchmarkConfig = null;
 	benchmarkState.runId = null;
 	benchmarkState.timestamp = null;
 	benchmarkState.durationSeconds = null;
@@ -716,6 +741,7 @@ export async function loadActiveRunDetail(runId: string) {
 			benchmarkState.progress = data.progress;
 			benchmarkState.currentTask = data.current_task;
 			benchmarkState.modelInfo = data.model_info;
+			benchmarkState.benchmarkConfig = data.config ?? null;
 			benchmarkState.results = data.results || [];
 
 			if (data.status === 'completed') {
@@ -812,17 +838,13 @@ export async function loadRun(runId: string) {
 		if (!response.ok) throw new Error(`Failed to load run: ${runId}`);
 		
 		const data: BenchmarkRun = await response.json();
-		const datasetId =
-			typeof data.benchmark_config?.dataset_id === 'string'
-				? (data.benchmark_config.dataset_id as string)
-				: (datasetsState.selectedDatasetId ?? undefined);
-		const hydratedResults = await hydrateResultsWithInputCode(data.results, datasetId);
+		const hydratedResults = await hydrateResultsWithInputCode(data.results);
 		
-		// Update benchmark state with loaded run
 		benchmarkState.status = 'complete';
 		benchmarkState.results = hydratedResults;
 		benchmarkState.summary = data.summary;
 		benchmarkState.modelInfo = data.model_info;
+		benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
 		benchmarkState.runId = data.run_id;
 		benchmarkState.timestamp = data.timestamp;
 		benchmarkState.durationSeconds = data.duration_seconds;
@@ -847,13 +869,10 @@ export async function loadLatestRun() {
 		const data = await response.json();
 		
 		if (data.run_id) {
-			const datasetId =
-				typeof data.benchmark_config?.dataset_id === 'string'
-					? (data.benchmark_config.dataset_id as string)
-					: (datasetsState.selectedDatasetId ?? undefined);
-			benchmarkState.results = await hydrateResultsWithInputCode(data.results || [], datasetId);
+			benchmarkState.results = await hydrateResultsWithInputCode(data.results || []);
 			benchmarkState.summary = data.summary;
 			benchmarkState.modelInfo = data.model_info;
+			benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
 			benchmarkState.runId = data.run_id;
 			benchmarkState.timestamp = data.timestamp;
 			benchmarkState.durationSeconds = data.duration_seconds;
@@ -966,11 +985,7 @@ export async function rerunTask(
 		const data = await response.json();
 		// 202 = accepted, rerun runs in background; no run body. 200 = sync completion with full run (legacy).
 		if (response.status === 200 && data.results && benchmarkState.runId === runId) {
-			const datasetId =
-				typeof data.benchmark_config?.dataset_id === 'string'
-					? (data.benchmark_config.dataset_id as string)
-					: (datasetsState.selectedDatasetId ?? undefined);
-			benchmarkState.results = await hydrateResultsWithInputCode(data.results ?? [], datasetId);
+			benchmarkState.results = await hydrateResultsWithInputCode(data.results ?? []);
 			benchmarkState.summary = data.summary ?? benchmarkState.summary;
 			benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
 			recomputeSummary();
@@ -1020,25 +1035,23 @@ export interface CostEstimate {
 }
 
 export async function estimateBenchmarkCost(
-	chartIds?: string[],
-	taskIds?: string[],
+	datasetIds: string[],
+	taskIdsByDataset?: Record<string, [string, string][]>,
 	inputTypes: string[] = ['vegalite'],
 	outputType: string = 'd3',
 	promptLevel: string = 'detailed',
 	chartDescriptionLevels: string[] = []
 ): Promise<CostEstimate | null> {
-	const datasetId = datasetsState.selectedDatasetId;
-	if (!datasetId) return null;
+	if (datasetIds.length === 0) return null;
 
 	try {
 		const response = await fetch(`${API_BASE}/benchmark/estimate-cost`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
-				dataset_id: datasetId,
+				dataset_ids: datasetIds,
 				llm_config: llmConfigState,
-				chart_ids: chartIds,
-				task_ids: taskIds,
+				task_ids_by_dataset: taskIdsByDataset ?? null,
 				input_types: inputTypes,
 				output_type: outputType,
 				prompt_level: promptLevel,
@@ -1056,6 +1069,47 @@ export async function estimateBenchmarkCost(
 	} catch (e) {
 		console.error('Cost estimation error:', e);
 		return null;
+	}
+}
+
+// =========================================================================
+// Task Preview (multi-dataset)
+// =========================================================================
+
+export interface PreviewTaskItem {
+	dataset_id: string;
+	chart_id: string;
+	task_id: string;
+	task_type: string;
+	description: string;
+	chart_type: string;
+	tags: string[];
+}
+
+export async function loadTasksPreview(
+	datasetIds: string[],
+	inputTypes: string[] = ['vegalite'],
+	promptLevel: string = 'detailed',
+	chartDescriptionLevels: string[] = []
+): Promise<PreviewTaskItem[]> {
+	if (datasetIds.length === 0) return [];
+
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/preview-tasks`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				dataset_ids: datasetIds,
+				input_types: inputTypes,
+				prompt_level: promptLevel,
+				chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
+			})
+		});
+
+		if (!response.ok) return [];
+		return (await response.json()) as PreviewTaskItem[];
+	} catch {
+		return [];
 	}
 }
 
@@ -1258,20 +1312,22 @@ function recomputeSummary() {
 			const vlmJudgeResult = vlmJudgeState.results?.tasks.find(
 				(task) => task.task_id === result.task_id && task.chart_id === result.chart_id
 			);
+			const stored = result.vlm_evaluations;
+			const fallbackEval = vlmJudgeResult ?? (stored?.length ? stored[stored.length - 1] : null);
 
-			if (!vlmJudgeResult) {
+			if (!fallbackEval) {
 				tasksPendingManual++;
 				continue;
 			}
 
-			const fallbackScore = vlmJudgeResult.weighted_score * vlmJudgeResult.max_score;
+			const fallbackScore = fallbackEval.weighted_score * fallbackEval.max_score;
 
 			tasksCounted++;
 			breakdown.vlm_judge++;
 			totalScore += fallbackScore;
-			maxScore += vlmJudgeResult.max_score;
+			maxScore += fallbackEval.max_score;
 
-			if (vlmJudgeResult.max_score > 0 && fallbackScore / vlmJudgeResult.max_score >= 0.6) {
+			if (fallbackEval.max_score > 0 && fallbackScore / fallbackEval.max_score >= 0.6) {
 				correct++;
 				correctBySource.vlm_judge++;
 			}

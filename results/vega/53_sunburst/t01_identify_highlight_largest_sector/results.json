@@ -1,0 +1,374 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "53_sunburst",
+  "task_id": "t01_identify_highlight_largest_sector",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_largest_sector",
+        "task_type": "annotation",
+        "prompt": "Annotate the most dominant sector visible in this sunburst diagram.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"2 * PI\"}, {\"signal\": \"width / 2\"}],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"tableau20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"tooltip\": {\"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"a0\"},\n          \"endAngle\": {\"field\": \"a1\"},\n          \"innerRadius\": {\"field\": \"r0\"},\n          \"outerRadius\": {\"field\": \"r1\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the most dominant sector visible in this sunburst diagram.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"2 * PI\"}, {\"signal\": \"width / 2\"}],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"dominantSector\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.depth === 1\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\"field\": \"value\", \"order\": \"desc\"}\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"rank\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank === 1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"tableau20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"tooltip\": {\"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"a0\"},\n          \"endAngle\": {\"field\": \"a1\"},\n          \"innerRadius\": {\"field\": \"r0\"},\n          \"outerRadius\": {\"field\": \"r1\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"dominantSector\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"signal\": \"width / 2 + ((datum.r0 + datum.r1) / 2) * cos((datum.a0 + datum.a1) / 2)\"\n          },\n          \"y\": {\n            \"signal\": \"height / 2 + ((datum.r0 + datum.r1) / 2) * sin((datum.a0 + datum.a1) / 2)\"\n          },\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"black\"},\n          \"text\": {\"signal\": \"'Most Dominant: ' + datum.name\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 3},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 15.987305879592896,
+        "metadata": {
+          "input_tokens": 665,
+          "output_tokens": 985,
+          "total_tokens": 4927,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "annotated": "3fcb82535939/annotated.png",
+            "diff": "3fcb82535939/diff.png",
+            "input_images": {
+              "vega": "3fcb82535939/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "3fcb82535939/annotated.png",
+        "diff": "3fcb82535939/diff.png",
+        "input_images": {
+          "vega": "3fcb82535939/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_largest_sector",
+        "task_type": "annotation",
+        "prompt": "Annotate the most dominant sector visible in this sunburst diagram.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"2 * PI\"}, {\"signal\": \"width / 2\"}],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"tableau20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"tooltip\": {\"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"a0\"},\n          \"endAngle\": {\"field\": \"a1\"},\n          \"innerRadius\": {\"field\": \"r0\"},\n          \"outerRadius\": {\"field\": \"r1\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the most dominant sector visible in this sunburst diagram.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data. Annotates the most dominant (largest angular span) visible sector.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": { \"field\": \"value\" },\n          \"size\": [{ \"signal\": \"2 * PI\" }, { \"signal\": \"width / 2\" }],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"dominant\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"angleSpan\",\n          \"expr\": \"datum.a1 - datum.a0\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": { \"field\": \"angleSpan\", \"order\": \"descending\" }\n        },\n        { \"type\": \"limit\", \"count\": 1 },\n        {\n          \"type\": \"formula\",\n          \"as\": \"midAngle\",\n          \"expr\": \"(datum.a0 + datum.a1) / 2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"midRadius\",\n          \"expr\": \"(datum.r0 + datum.r1) / 2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelRadius\",\n          \"expr\": \"datum.r1 + 18\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"cx\",\n          \"expr\": \"width / 2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"cy\",\n          \"expr\": \"height / 2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"xArc\",\n          \"expr\": \"width/2 + cos(datum.midAngle - PI/2) * datum.midRadius\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"yArc\",\n          \"expr\": \"height/2 + sin(datum.midAngle - PI/2) * datum.midRadius\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"xLabel\",\n          \"expr\": \"width/2 + cos(datum.midAngle - PI/2) * datum.labelRadius\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"yLabel\",\n          \"expr\": \"height/2 + sin(datum.midAngle - PI/2) * datum.labelRadius\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelAlign\",\n          \"expr\": \"cos(datum.midAngle - PI/2) >= 0 ? 'left' : 'right'\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelDx\",\n          \"expr\": \"cos(datum.midAngle - PI/2) >= 0 ? 6 : -6\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"tree\", \"field\": \"depth\" },\n      \"range\": { \"scheme\": \"tableau20\" }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": { \"data\": \"tree\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"width / 2\" },\n          \"y\": { \"signal\": \"height / 2\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"depth\" },\n          \"tooltip\": {\n            \"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"\n          }\n        },\n        \"update\": {\n          \"startAngle\": { \"field\": \"a0\" },\n          \"endAngle\": { \"field\": \"a1\" },\n          \"innerRadius\": { \"field\": \"r0\" },\n          \"outerRadius\": { \"field\": \"r1\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 0.5 },\n          \"zindex\": { \"value\": 0 }\n        },\n        \"hover\": {\n          \"stroke\": { \"value\": \"red\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"zindex\": { \"value\": 1 }\n        }\n      }\n    },\n\n    {\n      \"name\": \"dominantCalloutLine\",\n      \"type\": \"rule\",\n      \"from\": { \"data\": \"dominant\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"xArc\" },\n          \"y\": { \"field\": \"yArc\" },\n          \"x2\": { \"field\": \"xLabel\" },\n          \"y2\": { \"field\": \"yLabel\" },\n          \"stroke\": { \"value\": \"#111\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": { \"value\": 0.9 },\n          \"zindex\": { \"value\": 5 }\n        }\n      }\n    },\n    {\n      \"name\": \"dominantCalloutDot\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"dominant\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"xArc\" },\n          \"y\": { \"field\": \"yArc\" },\n          \"size\": { \"value\": 80 },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"zindex\": { \"value\": 6 }\n        }\n      }\n    },\n    {\n      \"name\": \"dominantLabelBg\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"dominant\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"xLabel\" },\n          \"y\": { \"field\": \"yLabel\" },\n          \"dx\": { \"field\": \"labelDx\" },\n          \"align\": { \"field\": \"labelAlign\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"text\": { \"signal\": \"'Most dominant: ' + datum.name\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"white\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 6 },\n          \"opacity\": { \"value\": 1 },\n          \"zindex\": { \"value\": 7 }\n        }\n      }\n    },\n    {\n      \"name\": \"dominantLabel\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"dominant\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"xLabel\" },\n          \"y\": { \"field\": \"yLabel\" },\n          \"dx\": { \"field\": \"labelDx\" },\n          \"align\": { \"field\": \"labelAlign\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"text\": { \"signal\": \"'Most dominant: ' + datum.name\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"zindex\": { \"value\": 8 }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 15.805007457733154,
+        "metadata": {
+          "input_tokens": 587,
+          "output_tokens": 1772,
+          "total_tokens": 2359,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized transform type: \"limit\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17314)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401\n    at Array.forEach (<anonymous>)\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28381)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)",
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "input_images": {
+              "vega": "c3055e2eb7db/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "c3055e2eb7db/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

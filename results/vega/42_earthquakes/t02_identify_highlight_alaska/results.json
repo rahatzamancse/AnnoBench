@@ -1,0 +1,373 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "42_earthquakes",
+  "task_id": "t02_identify_highlight_alaska",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_highlight_alaska",
+        "task_type": "annotation",
+        "prompt": "Highlight the dense cluster of red earthquake dots in the Alaska/Aleutian Islands region in the upper portion of the globe. This area shows a very high concentration of seismic activity.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the dense cluster of red earthquake dots in the Alaska/Aleutian Islands region in the upper portion of the globe. This area shows a very high concentration of seismic activity.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    },\n    {\n      \"name\": \"highlightRegion\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"geometry\": {\n            \"type\": \"Polygon\",\n            \"coordinates\": [\n              [\n                [170, 50],  \n                [-160, 50], \n                [-140, 55], \n                [-130, 60], \n                [-140, 65], \n                [-170, 65], \n                [170, 60],  \n                [170, 50]   \n              ]\n            ]\n          }\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"highlightRegion\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"orange\"},\n          \"opacity\": {\"value\": 0.3},\n          \"stroke\": {\"value\": \"darkorange\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 10,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 18.467697143554688,
+        "metadata": {
+          "input_tokens": 995,
+          "output_tokens": 1176,
+          "total_tokens": 5772,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-highlight",
+            "annotation_ensemble-1",
+            "annotation_source-internal"
+          ],
+          "points": 10,
+          "annotation_images": {
+            "annotated": "e7b96103bbdd/annotated.png",
+            "diff": "e7b96103bbdd/diff.png",
+            "input_images": {
+              "vega": "e7b96103bbdd/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e7b96103bbdd/annotated.png",
+        "diff": "e7b96103bbdd/diff.png",
+        "input_images": {
+          "vega": "e7b96103bbdd/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_highlight_alaska",
+        "task_type": "annotation",
+        "prompt": "Highlight the dense cluster of red earthquake dots in the Alaska/Aleutian Islands region in the upper portion of the globe. This area shows a very high concentration of seismic activity.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the dense cluster of red earthquake dots in the Alaska/Aleutian Islands region in the upper portion of the globe. This area shows a very high concentration of seismic activity.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes, with the Alaska/Aleutian Islands cluster highlighted.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\",\n      \"value\": 6,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 12\n      }\n    },\n    {\n      \"name\": \"rotate0\",\n      \"value\": 90,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -180,\n        \"max\": 180\n      }\n    },\n    {\n      \"name\": \"rotate1\",\n      \"value\": -5,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -180,\n        \"max\": 180\n      }\n    },\n    {\n      \"name\": \"alaskaLonMin\",\n      \"value\": 160\n    },\n    {\n      \"name\": \"alaskaLonMax\",\n      \"value\": 220\n    },\n    {\n      \"name\": \"alaskaLatMin\",\n      \"value\": 48\n    },\n    {\n      \"name\": \"alaskaLatMax\",\n      \"value\": 66\n    },\n    {\n      \"name\": \"alaskaHaloRadius\",\n      \"value\": 18,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 40\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\n          \"type\": \"Sphere\"\n        }\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"lon360\",\n          \"expr\": \"datum.geometry && datum.geometry.coordinates ? (datum.geometry.coordinates[0] < 0 ? datum.geometry.coordinates[0] + 360 : datum.geometry.coordinates[0]) : null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"lat\",\n          \"expr\": \"datum.geometry && datum.geometry.coordinates ? datum.geometry.coordinates[1] : null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"isAlaskaCluster\",\n          \"expr\": \"datum.lon360 != null && datum.lat != null && datum.lon360 >= alaskaLonMin && datum.lon360 <= alaskaLonMax && datum.lat >= alaskaLatMin && datum.lat <= alaskaLatMax\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\n        \"signal\": \"[width/2, height/2]\"\n      },\n      \"rotate\": [\n        {\n          \"signal\": \"rotate0\"\n        },\n        {\n          \"signal\": \"rotate1\"\n        },\n        0\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [\n        0,\n        100\n      ],\n      \"range\": [\n        0,\n        {\n          \"signal\": \"quakeSize\"\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"sphere\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"value\": \"aliceblue\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"world\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"value\": \"mintcream\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.35\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"earthquakeHalo\",\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"earthquakes\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"datum.isAlaskaCluster ? 0.35 : 0\"\n          },\n          \"fill\": {\n            \"value\": \"gold\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"datum.isAlaskaCluster ? (scale('size', exp(datum.properties.mag)) + alaskaHaloRadius) : 0\"\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"earthquakes\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\n            \"signal\": \"datum.isAlaskaCluster ? 0.65 : 0.25\"\n          },\n          \"fill\": {\n            \"signal\": \"datum.isAlaskaCluster ? '#ff2d2d' : 'red'\"\n          },\n          \"stroke\": {\n            \"signal\": \"datum.isAlaskaCluster ? 'gold' : null\"\n          },\n          \"strokeWidth\": {\n            \"signal\": \"datum.isAlaskaCluster ? 1.25 : 0\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('size', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 10,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 14.16150975227356,
+        "metadata": {
+          "input_tokens": 854,
+          "output_tokens": 1407,
+          "total_tokens": 2261,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-highlight",
+            "annotation_ensemble-1",
+            "annotation_source-internal"
+          ],
+          "points": 10,
+          "annotation_images": {
+            "annotated": "036b959cb9ab/annotated.png",
+            "diff": "036b959cb9ab/diff.png",
+            "input_images": {
+              "vega": "036b959cb9ab/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "036b959cb9ab/annotated.png",
+        "diff": "036b959cb9ab/diff.png",
+        "input_images": {
+          "vega": "036b959cb9ab/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

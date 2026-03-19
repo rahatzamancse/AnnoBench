@@ -1,0 +1,381 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "17_scatter_plot_null_values",
+  "task_id": "t03_compare_disagreement_zones",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_compare_disagreement_zones",
+        "task_type": "annotation",
+        "prompt": "Some movies have high IMDB ratings but low Rotten Tomatoes scores (upper-left region), meaning audiences liked them more than critics. Others have high RT scores but low IMDB ratings (lower-right), meaning critics liked them but audiences did not. Mark both disagreement zones with enclosures. Label the upper-left zone 'Audience favorites, critics panned' and the lower-right zone 'Critics favorites, audience panned'. Add arrows from each label to its zone.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot of film statistics, with null values visualized along the axes.\",\n  \"width\": 450,\n  \"height\": 450,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"fit\", \"resize\": true},\n\n  \"signals\": [\n    { \"name\": \"yField\", \"value\": \"IMDB Rating\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"IMDB Rating\", \"Rotten Tomatoes Rating\", \"US Gross\", \"Worldwide Gross\"]} },\n    { \"name\": \"xField\", \"value\": \"Rotten Tomatoes Rating\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"IMDB Rating\", \"Rotten Tomatoes Rating\", \"US Gross\", \"Worldwide Gross\"]} },\n    { \"name\": \"nullSize\", \"value\": 8 },\n    { \"name\": \"nullGap\", \"update\": \"nullSize + 10\" }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.Title + ' (' + (year(datum['Release Date']) || '?') + ')'\",\n          \"as\":   \"tooltip\"\n        }\n      ]\n    },\n    {\n      \"name\": \"valid\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullXY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] == null\"\n        },\n        { \"type\": \"aggregate\" }\n      ]\n    },\n    {\n      \"name\": \"nullY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] == null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullX\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] != null\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": [{\"signal\": \"height - nullGap\"}, 0],\n      \"nice\": true,\n      \"domain\": {\"data\": \"valid\", \"field\": {\"signal\": \"yField\"}}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": [{\"signal\": \"nullGap\"}, {\"signal\": \"width\"}],\n      \"nice\": true,\n      \"domain\": {\"data\": \"valid\", \"field\": {\"signal\": \"xField\"}}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"xscale\", \"offset\": 5, \"format\": \"s\",\n      \"title\": {\"signal\": \"xField\"}\n    },\n    {\n      \"orient\": \"left\", \"scale\": \"yscale\", \"offset\": 5, \"format\": \"s\",\n      \"title\": {\"signal\": \"yField\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"valid\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": {\"signal\": \"xField\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"yField\"}},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"nullY\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": {\"signal\": \"xField\"}},\n          \"y\": {\"signal\": \"height - nullSize/2\"},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"fillOpacity\": {\"value\": 0.2}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"nullX\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"nullSize/2\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"yField\"}},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"fillOpacity\": {\"value\": 0.2},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"nullXY\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"nullSize\", \"offset\": -4},\n          \"y\": {\"signal\": \"height\", \"offset\": 13},\n          \"text\": {\"signal\": \"datum.count + ' null'\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"#999\"},\n          \"fontSize\": {\"value\": 9}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Some movies have high IMDB ratings but low Rotten Tomatoes scores (upper-left region), meaning audiences liked them more than critics. Others have high RT scores but low IMDB ratings (lower-right), meaning critics liked them but audiences did not. Mark both disagreement zones with enclosures. Label the upper-left zone 'Audience favorites, critics panned' and the lower-right zone 'Critics favorites, audience panned'. Add arrows from each label to its zone.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot of film statistics, with null values visualized along the axes. Disagreement zones are highlighted.\",\n  \"width\": 450,\n  \"height\": 450,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"fit\", \"resize\": true},\n\n  \"signals\": [\n    { \"name\": \"yField\", \"value\": \"IMDB Rating\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"IMDB Rating\", \"Rotten Tomatoes Rating\", \"US Gross\", \"Worldwide Gross\"]} },\n    { \"name\": \"xField\", \"value\": \"Rotten Tomatoes Rating\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"IMDB Rating\", \"Rotten Tomatoes Rating\", \"US Gross\", \"Worldwide Gross\"]} },\n    { \"name\": \"nullSize\", \"value\": 8 },\n    { \"name\": \"nullGap\", \"update\": \"nullSize + 10\" }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.Title + ' (' + (year(datum['Release Date']) || '?') + ')'\",\n          \"as\":   \"tooltip\"\n        }\n      ]\n    },\n    {\n      \"name\": \"valid\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullXY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] == null\"\n        },\n        { \"type\": \"aggregate\" }\n      ]\n    },\n    {\n      \"name\": \"nullY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] == null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullX\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] != null\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": [{\"signal\": \"height - nullGap\"}, 0],\n      \"nice\": true,\n      \"domain\": {\"data\": \"valid\", \"field\": {\"signal\": \"yField\"}}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": [{\"signal\": \"nullGap\"}, {\"signal\": \"width\"}],\n      \"nice\": true,\n      \"domain\": {\"data\": \"valid\", \"field\": {\"signal\": \"xField\"}}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"xscale\", \"offset\": 5, \"format\": \"s\",\n      \"title\": {\"signal\": \"xField\"}\n    },\n    {\n      \"orient\": \"left\", \"scale\": \"yscale\", \"offset\": 5, \"format\": \"s\",\n      \"title\": {\"signal\": \"yField\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"audience_favorites_zone\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 0},\n          \"x2\": {\"scale\": \"xscale\", \"value\": 40},\n          \"y\": {\"scale\": \"yscale\", \"value\": 7.5},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 10},\n          \"fill\": {\"value\": \"lightgreen\"},\n          \"fillOpacity\": {\"value\": 0.1},\n          \"stroke\": {\"value\": \"green\"},\n          \"strokeOpacity\": {\"value\": 0.3},\n          \"strokeWidth\": {\"value\": 1},\n          \"zindex\": {\"value\": -1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"audience_favorites_label\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 20},\n          \"y\": {\"scale\": \"yscale\", \"value\": 9},\n          \"text\": {\"value\": \"Audience favorites, critics panned\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"green\"},\n          \"fontSize\": {\"value\": 10},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"audience_favorites_arrow\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 20},\n          \"y\": {\"scale\": \"yscale\", \"value\": 8.5},\n          \"x2\": {\"scale\": \"xscale\", \"value\": 20},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 7.8},\n          \"stroke\": {\"value\": \"green\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"opacity\": {\"value\": 0.7},\n          \"zindex\": {\"value\": 2}\n        }\n      },\n      \"style\": \"arrow\"\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"critics_favorites_zone\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 60},\n          \"x2\": {\"scale\": \"xscale\", \"value\": 100},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0.5},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 4.5},\n          \"fill\": {\"value\": \"lightcoral\"},\n          \"fillOpacity\": {\"value\": 0.1},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeOpacity\": {\"value\": 0.3},\n          \"strokeWidth\": {\"value\": 1},\n          \"zindex\": {\"value\": -1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"critics_favorites_label\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 80},\n          \"y\": {\"scale\": \"yscale\", \"value\": 2},\n          \"text\": {\"value\": \"Critics favorites, audience panned\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontSize\": {\"value\": 10},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"critics_favorites_arrow\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 80},\n          \"y\": {\"scale\": \"yscale\", \"value\": 2.5},\n          \"x2\": {\"scale\": \"xscale\", \"value\": 80},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 4.2},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"opacity\": {\"value\": 0.7},\n          \"zindex\": {\"value\": 2}\n        }\n      },\n      \"style\": \"arrow\"\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"valid\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": {\"signal\": \"xField\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"yField\"}},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"nullY\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": {\"signal\": \"xField\"}},\n          \"y\": {\"signal\": \"height - nullSize/2\"},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"fillOpacity\": {\"value\": 0.2}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"nullX\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"nullSize/2\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"yField\"}},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"fillOpacity\": {\"value\": 0.2},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"nullXY\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"nullSize\", \"offset\": -4},\n          \"y\": {\"signal\": \"height\", \"offset\": 13},\n          \"text\": {\"signal\": \"datum.count + ' null'\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"#999\"},\n          \"fontSize\": {\"value\": 9}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 45,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 41.64298701286316,
+        "metadata": {
+          "input_tokens": 1766,
+          "output_tokens": 2716,
+          "total_tokens": 12455,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 45,
+          "annotation_images": {
+            "annotated": "e5ba2474a9e2/annotated.png",
+            "diff": "e5ba2474a9e2/diff.png",
+            "input_images": {
+              "vega": "e5ba2474a9e2/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e5ba2474a9e2/annotated.png",
+        "diff": "e5ba2474a9e2/diff.png",
+        "input_images": {
+          "vega": "e5ba2474a9e2/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_compare_disagreement_zones",
+        "task_type": "annotation",
+        "prompt": "Some movies have high IMDB ratings but low Rotten Tomatoes scores (upper-left region), meaning audiences liked them more than critics. Others have high RT scores but low IMDB ratings (lower-right), meaning critics liked them but audiences did not. Mark both disagreement zones with enclosures. Label the upper-left zone 'Audience favorites, critics panned' and the lower-right zone 'Critics favorites, audience panned'. Add arrows from each label to its zone.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot of film statistics, with null values visualized along the axes.\",\n  \"width\": 450,\n  \"height\": 450,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"fit\", \"resize\": true},\n\n  \"signals\": [\n    { \"name\": \"yField\", \"value\": \"IMDB Rating\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"IMDB Rating\", \"Rotten Tomatoes Rating\", \"US Gross\", \"Worldwide Gross\"]} },\n    { \"name\": \"xField\", \"value\": \"Rotten Tomatoes Rating\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"IMDB Rating\", \"Rotten Tomatoes Rating\", \"US Gross\", \"Worldwide Gross\"]} },\n    { \"name\": \"nullSize\", \"value\": 8 },\n    { \"name\": \"nullGap\", \"update\": \"nullSize + 10\" }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.Title + ' (' + (year(datum['Release Date']) || '?') + ')'\",\n          \"as\":   \"tooltip\"\n        }\n      ]\n    },\n    {\n      \"name\": \"valid\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullXY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] == null\"\n        },\n        { \"type\": \"aggregate\" }\n      ]\n    },\n    {\n      \"name\": \"nullY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] == null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullX\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] != null\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": [{\"signal\": \"height - nullGap\"}, 0],\n      \"nice\": true,\n      \"domain\": {\"data\": \"valid\", \"field\": {\"signal\": \"yField\"}}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": [{\"signal\": \"nullGap\"}, {\"signal\": \"width\"}],\n      \"nice\": true,\n      \"domain\": {\"data\": \"valid\", \"field\": {\"signal\": \"xField\"}}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"xscale\", \"offset\": 5, \"format\": \"s\",\n      \"title\": {\"signal\": \"xField\"}\n    },\n    {\n      \"orient\": \"left\", \"scale\": \"yscale\", \"offset\": 5, \"format\": \"s\",\n      \"title\": {\"signal\": \"yField\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"valid\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": {\"signal\": \"xField\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"yField\"}},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"nullY\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": {\"signal\": \"xField\"}},\n          \"y\": {\"signal\": \"height - nullSize/2\"},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"fillOpacity\": {\"value\": 0.2}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"nullX\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 50},\n          \"tooltip\": {\"field\": \"tooltip\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"nullSize/2\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"yField\"}},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"fillOpacity\": {\"value\": 0.2},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"nullXY\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"nullSize\", \"offset\": -4},\n          \"y\": {\"signal\": \"height\", \"offset\": 13},\n          \"text\": {\"signal\": \"datum.count + ' null'\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"#999\"},\n          \"fontSize\": {\"value\": 9}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Some movies have high IMDB ratings but low Rotten Tomatoes scores (upper-left region), meaning audiences liked them more than critics. Others have high RT scores but low IMDB ratings (lower-right), meaning critics liked them but audiences did not. Mark both disagreement zones with enclosures. Label the upper-left zone 'Audience favorites, critics panned' and the lower-right zone 'Critics favorites, audience panned'. Add arrows from each label to its zone.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot of film statistics, with null values visualized along the axes. Disagreement zones are highlighted with enclosures and labeled with arrows.\",\n  \"width\": 450,\n  \"height\": 450,\n  \"padding\": 5,\n  \"autosize\": { \"type\": \"fit\", \"resize\": true },\n  \"signals\": [\n    {\n      \"name\": \"yField\",\n      \"value\": \"IMDB Rating\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"IMDB Rating\",\n          \"Rotten Tomatoes Rating\",\n          \"US Gross\",\n          \"Worldwide Gross\"\n        ]\n      }\n    },\n    {\n      \"name\": \"xField\",\n      \"value\": \"Rotten Tomatoes Rating\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"IMDB Rating\",\n          \"Rotten Tomatoes Rating\",\n          \"US Gross\",\n          \"Worldwide Gross\"\n        ]\n      }\n    },\n    { \"name\": \"nullSize\", \"value\": 8 },\n    { \"name\": \"nullGap\", \"update\": \"nullSize + 10\" },\n\n    {\n      \"name\": \"showDisagreementZones\",\n      \"value\": true,\n      \"bind\": { \"input\": \"checkbox\" }\n    },\n\n    {\n      \"name\": \"audienceFavCriticsPanned\",\n      \"update\": \"xField === 'Rotten Tomatoes Rating' && yField === 'IMDB Rating'\"\n    },\n\n    {\n      \"name\": \"zoneXLow\",\n      \"value\": 40\n    },\n    {\n      \"name\": \"zoneXHigh\",\n      \"value\": 60\n    },\n    {\n      \"name\": \"zoneYLow\",\n      \"value\": 5.5\n    },\n    {\n      \"name\": \"zoneYHigh\",\n      \"value\": 7.5\n    },\n\n    {\n      \"name\": \"ul_x1\",\n      \"update\": \"scale('xscale', zoneXLow)\"\n    },\n    {\n      \"name\": \"ul_x2\",\n      \"update\": \"scale('xscale', 0)\"\n    },\n    {\n      \"name\": \"ul_y1\",\n      \"update\": \"scale('yscale', zoneYHigh)\"\n    },\n    {\n      \"name\": \"ul_y2\",\n      \"update\": \"scale('yscale', 10)\"\n    },\n\n    {\n      \"name\": \"lr_x1\",\n      \"update\": \"scale('xscale', zoneXHigh)\"\n    },\n    {\n      \"name\": \"lr_x2\",\n      \"update\": \"scale('xscale', 100)\"\n    },\n    {\n      \"name\": \"lr_y1\",\n      \"update\": \"scale('yscale', zoneYLow)\"\n    },\n    {\n      \"name\": \"lr_y2\",\n      \"update\": \"scale('yscale', 0)\"\n    },\n\n    {\n      \"name\": \"ul_label_x\",\n      \"update\": \"scale('xscale', 18)\"\n    },\n    {\n      \"name\": \"ul_label_y\",\n      \"update\": \"scale('yscale', 9.6)\"\n    },\n    {\n      \"name\": \"lr_label_x\",\n      \"update\": \"scale('xscale', 82)\"\n    },\n    {\n      \"name\": \"lr_label_y\",\n      \"update\": \"scale('yscale', 1.2)\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.Title + ' (' + (year(datum['Release Date']) || '?') + ')'\",\n          \"as\": \"tooltip\"\n        }\n      ]\n    },\n    {\n      \"name\": \"valid\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullXY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] == null\"\n        },\n        { \"type\": \"aggregate\" }\n      ]\n    },\n    {\n      \"name\": \"nullY\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] != null && datum[yField] == null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nullX\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[xField] == null && datum[yField] != null\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": [ { \"signal\": \"height - nullGap\" }, 0 ],\n      \"nice\": true,\n      \"domain\": { \"data\": \"valid\", \"field\": { \"signal\": \"yField\" } }\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": [ { \"signal\": \"nullGap\" }, { \"signal\": \"width\" } ],\n      \"nice\": true,\n      \"domain\": { \"data\": \"valid\", \"field\": { \"signal\": \"xField\" } }\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"xscale\",\n      \"offset\": 5,\n      \"format\": \"s\",\n      \"title\": { \"signal\": \"xField\" }\n    },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"yscale\",\n      \"offset\": 5,\n      \"format\": \"s\",\n      \"title\": { \"signal\": \"yField\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"min(ul_x1, ul_x2)\" },\n          \"x2\": { \"signal\": \"max(ul_x1, ul_x2)\" },\n          \"y\": { \"signal\": \"min(ul_y1, ul_y2)\" },\n          \"y2\": { \"signal\": \"max(ul_y1, ul_y2)\" },\n          \"fill\": { \"value\": \"#f4a261\" },\n          \"fillOpacity\": { \"value\": 0.08 },\n          \"stroke\": { \"value\": \"#e76f51\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"cornerRadius\": { \"value\": 6 },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": -1 }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"min(lr_x1, lr_x2)\" },\n          \"x2\": { \"signal\": \"max(lr_x1, lr_x2)\" },\n          \"y\": { \"signal\": \"min(lr_y1, lr_y2)\" },\n          \"y2\": { \"signal\": \"max(lr_y1, lr_y2)\" },\n          \"fill\": { \"value\": \"#2a9d8f\" },\n          \"fillOpacity\": { \"value\": 0.08 },\n          \"stroke\": { \"value\": \"#1f7a6f\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"cornerRadius\": { \"value\": 6 },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": -1 }\n        }\n      }\n    },\n\n    {\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? ('M' + ul_label_x + ',' + ul_label_y + ' L' + (min(ul_x1, ul_x2) + 10) + ',' + (min(ul_y1, ul_y2) + 10)) : ''\"\n          },\n          \"stroke\": { \"value\": \"#e76f51\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"min(ul_x1, ul_x2) + 10\" },\n          \"y\": { \"signal\": \"min(ul_y1, ul_y2) + 10\" },\n          \"shape\": { \"value\": \"triangle-right\" },\n          \"angle\": { \"signal\": \"atan2((min(ul_y1, ul_y2) + 10) - ul_label_y, (min(ul_x1, ul_x2) + 10) - ul_label_x) * 180 / PI\" },\n          \"size\": { \"value\": 80 },\n          \"fill\": { \"value\": \"#e76f51\" },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": 3 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"ul_label_x\" },\n          \"y\": { \"signal\": \"ul_label_y\" },\n          \"text\": { \"value\": \"Audience favorites, critics panned\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fill\": { \"value\": \"#e76f51\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": 4 }\n        }\n      }\n    },\n\n    {\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? ('M' + lr_label_x + ',' + lr_label_y + ' L' + (max(lr_x1, lr_x2) - 10) + ',' + (max(lr_y1, lr_y2) - 10)) : ''\"\n          },\n          \"stroke\": { \"value\": \"#1f7a6f\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"max(lr_x1, lr_x2) - 10\" },\n          \"y\": { \"signal\": \"max(lr_y1, lr_y2) - 10\" },\n          \"shape\": { \"value\": \"triangle-right\" },\n          \"angle\": { \"signal\": \"atan2((max(lr_y1, lr_y2) - 10) - lr_label_y, (max(lr_x1, lr_x2) - 10) - lr_label_x) * 180 / PI\" },\n          \"size\": { \"value\": 80 },\n          \"fill\": { \"value\": \"#1f7a6f\" },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": 3 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"lr_label_x\" },\n          \"y\": { \"signal\": \"lr_label_y\" },\n          \"text\": { \"value\": \"Critics favorites, audience panned\" },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fill\": { \"value\": \"#1f7a6f\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"opacity\": {\n            \"signal\": \"showDisagreementZones && audienceFavCriticsPanned ? 1 : 0\"\n          },\n          \"zindex\": { \"value\": 4 }\n        }\n      }\n    },\n\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"valid\" },\n      \"encode\": {\n        \"enter\": {\n          \"size\": { \"value\": 50 },\n          \"tooltip\": { \"field\": \"tooltip\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": { \"signal\": \"xField\" } },\n          \"y\": { \"scale\": \"yscale\", \"field\": { \"signal\": \"yField\" } },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"fillOpacity\": { \"value\": 0.5 },\n          \"zindex\": { \"value\": 0 }\n        },\n        \"hover\": {\n          \"fill\": { \"value\": \"firebrick\" },\n          \"fillOpacity\": { \"value\": 1 },\n          \"zindex\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"nullY\" },\n      \"encode\": {\n        \"enter\": {\n          \"size\": { \"value\": 50 },\n          \"tooltip\": { \"field\": \"tooltip\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": { \"signal\": \"xField\" } },\n          \"y\": { \"signal\": \"height - nullSize/2\" },\n          \"fill\": { \"value\": \"#aaa\" },\n          \"fillOpacity\": { \"value\": 0.2 }\n        },\n        \"hover\": {\n          \"fill\": { \"value\": \"firebrick\" },\n          \"fillOpacity\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"nullX\" },\n      \"encode\": {\n        \"enter\": {\n          \"size\": { \"value\": 50 },\n          \"tooltip\": { \"field\": \"tooltip\" }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"nullSize/2\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": { \"signal\": \"yField\" } },\n          \"fill\": { \"value\": \"#aaa\" },\n          \"fillOpacity\": { \"value\": 0.2 },\n          \"zindex\": { \"value\": 0 }\n        },\n        \"hover\": {\n          \"fill\": { \"value\": \"firebrick\" },\n          \"fillOpacity\": { \"value\": 1 },\n          \"zindex\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": { \"data\": \"nullXY\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"nullSize\", \"offset\": -4 },\n          \"y\": { \"signal\": \"height\", \"offset\": 13 },\n          \"text\": { \"signal\": \"datum.count + ' null'\" },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fill\": { \"value\": \"#999\" },\n          \"fontSize\": { \"value\": 9 }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 45,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 34.171783208847046,
+        "metadata": {
+          "input_tokens": 1563,
+          "output_tokens": 3664,
+          "total_tokens": 5227,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 45,
+          "annotation_images": {
+            "annotated": "700fbdeec1f0/annotated.png",
+            "diff": "700fbdeec1f0/diff.png",
+            "input_images": {
+              "vega": "700fbdeec1f0/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "700fbdeec1f0/annotated.png",
+        "diff": "700fbdeec1f0/diff.png",
+        "input_images": {
+          "vega": "700fbdeec1f0/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "08_stacked_area_chart",
+  "task_id": "t02_compare_proportions",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_proportions",
+        "task_type": "annotation",
+        "prompt": "At x=8, series 0 (blue) dominates with 68 out of 84 total (81%), while at x=1, series 1 (orange) dominates with 91 out of 134 total (68%). Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 55, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 91, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 53, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 87, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 49, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 15, \"c\":1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"monotone\"},\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n            },\n            \"update\": {\n              \"fillOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: At x=8, series 0 (blue) dominates with 68 out of 84 total (81%), while at x=1, series 1 (orange) dominates with 91 out of 134 total (68%). Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example with annotations.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 55, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 91, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 53, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 87, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 49, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 15, \"c\":1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"annotations\",\n      \"values\": [\n        {\n          \"x\": 8,\n          \"y_mid\": 34,  \n          \"text\": \"Series 0: 81%\",\n          \"arrow_dx\": -40, \n          \"arrow_dy\": -40, \n          \"text_align\": \"right\",\n          \"text_baseline\": \"bottom\"\n        },\n        {\n          \"x\": 1,\n          \"y_mid\": 88.5, \n          \"text\": \"Series 1: 68%\",\n          \"arrow_dx\": 40, \n          \"arrow_dy\": -40, \n          \"text_align\": \"left\",\n          \"text_baseline\": \"bottom\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"monotone\"},\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n            },\n            \"update\": {\n              \"fillOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"annotations\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"y_mid\"},\n          \"x2\": {\"signal\": \"scale('x', datum.x) + datum.arrow_dx\"},\n          \"y2\": {\"signal\": \"scale('y', datum.y_mid) + datum.arrow_dy\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [2,2]},\n          \"strokeEnd\": {\"value\": \"arrow\"}\n        }\n      },\n      \"zindex\": 2\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"annotations\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"scale('x', datum.x) + datum.arrow_dx\"},\n          \"y\": {\"signal\": \"scale('y', datum.y_mid) + datum.arrow_dy\"},\n          \"text\": {\"field\": \"text\"},\n          \"align\": {\"field\": \"text_align\"},\n          \"baseline\": {\"field\": \"text_baseline\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      },\n      \"zindex\": 2\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "arrow",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 23.30676555633545,
+        "metadata": {
+          "input_tokens": 1138,
+          "output_tokens": 1547,
+          "total_tokens": 7374,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-connector",
+            "annotation_type-text",
+            "annotation_ensemble-4",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "131386ec8d0b/annotated.png",
+            "diff": "131386ec8d0b/diff.png",
+            "input_images": {
+              "vega": "131386ec8d0b/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "131386ec8d0b/annotated.png",
+        "diff": "131386ec8d0b/diff.png",
+        "input_images": {
+          "vega": "131386ec8d0b/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_proportions",
+        "task_type": "annotation",
+        "prompt": "At x=8, series 0 (blue) dominates with 68 out of 84 total (81%), while at x=1, series 1 (orange) dominates with 91 out of 134 total (68%). Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 55, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 91, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 53, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 87, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 49, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 15, \"c\":1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"monotone\"},\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n            },\n            \"update\": {\n              \"fillOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: At x=8, series 0 (blue) dominates with 68 out of 84 total (81%), while at x=1, series 1 (orange) dominates with 91 out of 134 total (68%). Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example with annotations for dominant series shares at x=8 and x=1.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"x\": 0, \"y\": 28, \"c\": 0 },\n        { \"x\": 0, \"y\": 55, \"c\": 1 },\n        { \"x\": 1, \"y\": 43, \"c\": 0 },\n        { \"x\": 1, \"y\": 91, \"c\": 1 },\n        { \"x\": 2, \"y\": 81, \"c\": 0 },\n        { \"x\": 2, \"y\": 53, \"c\": 1 },\n        { \"x\": 3, \"y\": 19, \"c\": 0 },\n        { \"x\": 3, \"y\": 87, \"c\": 1 },\n        { \"x\": 4, \"y\": 52, \"c\": 0 },\n        { \"x\": 4, \"y\": 48, \"c\": 1 },\n        { \"x\": 5, \"y\": 24, \"c\": 0 },\n        { \"x\": 5, \"y\": 49, \"c\": 1 },\n        { \"x\": 6, \"y\": 87, \"c\": 0 },\n        { \"x\": 6, \"y\": 66, \"c\": 1 },\n        { \"x\": 7, \"y\": 17, \"c\": 0 },\n        { \"x\": 7, \"y\": 27, \"c\": 1 },\n        { \"x\": 8, \"y\": 68, \"c\": 0 },\n        { \"x\": 8, \"y\": 16, \"c\": 1 },\n        { \"x\": 9, \"y\": 49, \"c\": 0 },\n        { \"x\": 9, \"y\": 15, \"c\": 1 }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": { \"field\": \"c\" },\n          \"field\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"annotations\",\n      \"values\": [\n        {\n          \"x\": 8,\n          \"c\": 0,\n          \"label\": \"Series 0: 81%\",\n          \"dx\": 40,\n          \"dy\": -35\n        },\n        {\n          \"x\": 1,\n          \"c\": 1,\n          \"label\": \"Series 1: 68%\",\n          \"dx\": -40,\n          \"dy\": -35\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"table\",\n          \"key\": \"x\",\n          \"fields\": [\"x\"],\n          \"values\": [\"y1\"],\n          \"as\": [\"total\"]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"table\",\n          \"key\": \"x\",\n          \"fields\": [\"x\"],\n          \"values\": [\"y0\", \"y1\", \"y\"],\n          \"as\": [\"y0\", \"y1\", \"y\"],\n          \"default\": null\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.c==0 ? (datum.x==8) : (datum.x==1)\" },\n        {\n          \"type\": \"formula\",\n          \"as\": \"pct\",\n          \"expr\": \"datum.total ? datum.y / datum.total : null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"pctText\",\n          \"expr\": \"format(datum.pct, '.0%')\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelFinal\",\n          \"expr\": \"'Series ' + datum.c + ': ' + datum.pctText\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"yMid\",\n          \"expr\": \"(datum.y0 + datum.y1) / 2\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": { \"data\": \"table\", \"field\": \"x\" }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"table\", \"field\": \"y1\" }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": { \"data\": \"table\", \"field\": \"c\" }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1 },\n    { \"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": { \"data\": \"series\" },\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": { \"value\": \"monotone\" },\n              \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"y0\" },\n              \"y2\": { \"scale\": \"y\", \"field\": \"y1\" },\n              \"fill\": { \"scale\": \"color\", \"field\": \"c\" }\n            },\n            \"update\": {\n              \"fillOpacity\": { \"value\": 1 }\n            },\n            \"hover\": {\n              \"fillOpacity\": { \"value\": 0.5 }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"annotation-arrows\",\n      \"type\": \"rule\",\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"yMid\" },\n          \"x2\": { \"signal\": \"scale('x', datum.x) + datum.dx\" },\n          \"y2\": { \"signal\": \"scale('y', datum.yMid) + datum.dy\" },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 1.5 }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation-arrowheads\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"yMid\" },\n          \"shape\": { \"value\": \"triangle\" },\n          \"size\": { \"value\": 90 },\n          \"fill\": { \"value\": \"#333\" },\n          \"angle\": {\n            \"signal\": \"atan2((scale('y', datum.yMid) + datum.dy) - scale('y', datum.yMid), (scale('x', datum.x) + datum.dx) - scale('x', datum.x)) * 180 / PI + 90\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation-labels\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"scale('x', datum.x) + datum.dx\" },\n          \"y\": { \"signal\": \"scale('y', datum.yMid) + datum.dy\" },\n          \"text\": { \"field\": \"labelFinal\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fill\": { \"value\": \"#111\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"align\": { \"signal\": \"datum.dx >= 0 ? 'left' : 'right'\" }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "arrow",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 17.166409015655518,
+        "metadata": {
+          "input_tokens": 1015,
+          "output_tokens": 1873,
+          "total_tokens": 2888,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-connector",
+            "annotation_type-text",
+            "annotation_ensemble-4",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "309903efdbe0/annotated.png",
+            "diff": "309903efdbe0/diff.png",
+            "input_images": {
+              "vega": "309903efdbe0/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "309903efdbe0/annotated.png",
+        "diff": "309903efdbe0/diff.png",
+        "input_images": {
+          "vega": "309903efdbe0/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

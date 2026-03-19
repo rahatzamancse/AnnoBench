@@ -1,0 +1,371 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "10_job_voyager",
+  "task_id": "t01_context_farmer_decline",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_context_farmer_decline",
+        "task_type": "annotation",
+        "prompt": "The 'Farmer' occupation dominates in 1850 but dramatically shrinks by 2000, reflecting the industrialization and mechanization of agriculture. Draw an arrow tracing the decline of the Farmer area from the 1850s to 2000, and add a text note: 'Agricultural mechanization reduced farming from ~65% to <3% of jobs'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"sex\", \"value\": \"all\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"]}\n    },\n    {\n      \"name\": \"query\", \"value\": \"\",\n      \"on\": [\n        {\"events\": \"area:click!\", \"update\": \"datum.job\"},\n        {\"events\": \"dblclick!\", \"update\": \"''\"}\n      ],\n      \"bind\": {\"input\": \"text\", \"placeholder\": \"search\", \"autocomplete\": \"off\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false, \"round\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"year\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"sum\"},\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20], \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1.0],\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"], \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6], \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\", \"format\": \"%\",\n      \"grid\": true, \"domain\": false, \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}},\n        \"ticks\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"sex\"},\n              \"fillOpacity\": {\"scale\": \"alpha\", \"field\": {\"parent\": \"sum\"}}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.2}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"series\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmax.year\"},\n          \"dx\": {\"scale\": \"offset\", \"field\": \"argmax.year\"},\n          \"y\": {\"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"fillOpacity\": {\"scale\": \"opacity\", \"field\": \"argmax.perc\"},\n          \"fontSize\": {\"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5},\n          \"text\": {\"field\": \"job\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"argmax.year\"},\n          \"baseline\": {\"value\": \"middle\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: The 'Farmer' occupation dominates in 1850 but dramatically shrinks by 2000, reflecting the industrialization and mechanization of agriculture. Draw an arrow tracing the decline of the Farmer area from the 1850s to 2000, and add a text note: 'Agricultural mechanization reduced farming from ~65% to <3% of jobs'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000, with an annotation for the decline of farming.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"sex\", \"value\": \"all\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"]}\n    },\n    {\n      \"name\": \"query\", \"value\": \"\",\n      \"on\": [\n        {\"events\": \"area:click!\", \"update\": \"datum.job\"},\n        {\"events\": \"dblclick!\", \"update\": \"''\"}\n      ],\n      \"bind\": {\"input\": \"text\", \"placeholder\": \"search\", \"autocomplete\": \"off\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"full_jobs\",\n      \"url\": \"data/jobs.json\"\n    },\n    {\n      \"name\": \"stacked_jobs\",\n      \"source\": \"full_jobs\",\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"jobs\",\n      \"source\": \"stacked_jobs\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"farmer_points\",\n      \"source\": \"stacked_jobs\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.job === 'Farmer' && (datum.year === 1850 || datum.year === 2000)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"mid_y\",\n          \"expr\": \"(datum.y0 + datum.y1) / 2\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\"field\": \"year\", \"order\": \"ascending\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"farmer_arrow_coords\",\n      \"source\": \"farmer_points\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"x\",\n          \"expr\": \"scale('x', datum[0].year)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y\",\n          \"expr\": \"scale('y', datum[0].mid_y)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x2\",\n          \"expr\": \"scale('x', datum[1].year)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y2\",\n          \"expr\": \"scale('y', datum[1].mid_y)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false, \"round\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"year\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"sum\"},\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20], \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1.0],\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"], \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6], \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\", \"format\": \"%\",\n      \"grid\": true, \"domain\": false, \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}},\n        \"ticks\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"sex\"},\n              \"fillOpacity\": {\"scale\": \"alpha\", \"field\": {\"parent\": \"sum\"}}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.2}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"series\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmax.year\"},\n          \"dx\": {\"scale\": \"offset\", \"field\": \"argmax.year\"},\n          \"y\": {\"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"fillOpacity\": {\"scale\": \"opacity\", \"field\": \"argmax.perc\"},\n          \"fontSize\": {\"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5},\n          \"text\": {\"field\": \"job\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"argmax.year\"},\n          \"baseline\": {\"value\": \"middle\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"farmer_arrow_coords\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"x2\": {\"field\": \"x2\"},\n          \"y2\": {\"field\": \"y2\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"farmer_arrow_coords\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x2\"},\n          \"y\": {\"field\": \"y2\"},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 100},\n          \"fill\": {\"value\": \"red\"},\n          \"angle\": {\"signal\": \"atan2(datum.y2 - datum.y, datum.x2 - datum.x) * 180 / PI + 90\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"farmer_arrow_coords\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x2\", \"offset\": 10},\n          \"y\": {\"field\": \"y2\", \"offset\": -20},\n          \"text\": {\"value\": \"Agricultural mechanization reduced farming from ~65% to <3% of jobs.\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "arrow",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 36.1747670173645,
+        "metadata": {
+          "input_tokens": 1722,
+          "output_tokens": 2415,
+          "total_tokens": 11174,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-connector",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-external"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "input_images": {
+              "vega": "e13cb54a6cbf/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "e13cb54a6cbf/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_context_farmer_decline",
+        "task_type": "annotation",
+        "prompt": "The 'Farmer' occupation dominates in 1850 but dramatically shrinks by 2000, reflecting the industrialization and mechanization of agriculture. Draw an arrow tracing the decline of the Farmer area from the 1850s to 2000, and add a text note: 'Agricultural mechanization reduced farming from ~65% to <3% of jobs'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"sex\", \"value\": \"all\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"]}\n    },\n    {\n      \"name\": \"query\", \"value\": \"\",\n      \"on\": [\n        {\"events\": \"area:click!\", \"update\": \"datum.job\"},\n        {\"events\": \"dblclick!\", \"update\": \"''\"}\n      ],\n      \"bind\": {\"input\": \"text\", \"placeholder\": \"search\", \"autocomplete\": \"off\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false, \"round\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"year\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"sum\"},\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20], \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1.0],\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"], \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6], \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\", \"format\": \"%\",\n      \"grid\": true, \"domain\": false, \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}},\n        \"ticks\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"sex\"},\n              \"fillOpacity\": {\"scale\": \"alpha\", \"field\": {\"parent\": \"sum\"}}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.2}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"series\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmax.year\"},\n          \"dx\": {\"scale\": \"offset\", \"field\": \"argmax.year\"},\n          \"y\": {\"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"fillOpacity\": {\"scale\": \"opacity\", \"field\": \"argmax.perc\"},\n          \"fontSize\": {\"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5},\n          \"text\": {\"field\": \"job\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"argmax.year\"},\n          \"baseline\": {\"value\": \"middle\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: The 'Farmer' occupation dominates in 1850 but dramatically shrinks by 2000, reflecting the industrialization and mechanization of agriculture. Draw an arrow tracing the decline of the Farmer area from the 1850s to 2000, and add a text note: 'Agricultural mechanization reduced farming from ~65% to <3% of jobs'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"sex\",\n      \"value\": \"all\",\n      \"bind\": {\n        \"input\": \"radio\",\n        \"options\": [\n          \"men\",\n          \"women\",\n          \"all\"\n        ]\n      }\n    },\n    {\n      \"name\": \"query\",\n      \"value\": \"\",\n      \"on\": [\n        {\n          \"events\": \"area:click!\",\n          \"update\": \"datum.job\"\n        },\n        {\n          \"events\": \"dblclick!\",\n          \"update\": \"''\"\n        }\n      ],\n      \"bind\": {\n        \"input\": \"text\",\n        \"placeholder\": \"search\",\n        \"autocomplete\": \"off\"\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\n            \"year\"\n          ],\n          \"sort\": {\n            \"field\": [\n              \"job\",\n              \"sex\"\n            ],\n            \"order\": [\n              \"descending\",\n              \"descending\"\n            ]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"job\",\n            \"sex\"\n          ],\n          \"fields\": [\n            \"perc\",\n            \"perc\"\n          ],\n          \"ops\": [\n            \"sum\",\n            \"argmax\"\n          ],\n          \"as\": [\n            \"sum\",\n            \"argmax\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"farmerDecline\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.job === 'Farmer' && (datum.year === 1850 || datum.year === 2000)\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"year\",\n            \"order\": \"ascending\"\n          }\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false,\n      \"round\": true,\n      \"domain\": {\n        \"data\": \"jobs\",\n        \"field\": \"year\"\n      }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"round\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"jobs\",\n        \"field\": \"y1\"\n      }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\n        \"men\",\n        \"women\"\n      ],\n      \"range\": [\n        \"#33f\",\n        \"#f33\"\n      ]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"series\",\n        \"field\": \"sum\"\n      },\n      \"range\": [\n        0.4,\n        0.8\n      ]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [\n        0,\n        20\n      ],\n      \"round\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"series\",\n        \"field\": \"argmax.perc\"\n      }\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [\n        0,\n        0,\n        0,\n        0,\n        0,\n        0.1,\n        0.2,\n        0.4,\n        0.7,\n        1\n      ],\n      \"domain\": {\n        \"data\": \"series\",\n        \"field\": \"argmax.perc\"\n      }\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\n        \"left\",\n        \"center\",\n        \"right\"\n      ],\n      \"zero\": false,\n      \"domain\": [\n        1730,\n        2130\n      ]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [\n        6,\n        0,\n        -6\n      ],\n      \"zero\": false,\n      \"domain\": [\n        1730,\n        2130\n      ]\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"format\": \"d\",\n      \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"format\": \"%\",\n      \"grid\": true,\n      \"domain\": false,\n      \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\n              \"value\": \"#ccc\"\n            }\n          }\n        },\n        \"ticks\": {\n          \"enter\": {\n            \"stroke\": {\n              \"value\": \"#ccc\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\n            \"job\",\n            \"sex\"\n          ]\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\n            \"data\": \"facet\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"year\"\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"field\": \"y0\"\n              },\n              \"y2\": {\n                \"scale\": \"y\",\n                \"field\": \"y1\"\n              },\n              \"fill\": {\n                \"scale\": \"color\",\n                \"field\": \"sex\"\n              },\n              \"fillOpacity\": {\n                \"scale\": \"alpha\",\n                \"field\": {\n                  \"parent\": \"sum\"\n                }\n              }\n            },\n            \"hover\": {\n              \"fillOpacity\": {\n                \"value\": 0.2\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"farmerDecline\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"signal\": \"scale('y', 0.5 * (datum.y0 + datum.y1))\"\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"field\": \"year\",\n            \"offset\": {\n              \"signal\": \"datum.year === 1850 ? 0 : 0\"\n            }\n          },\n          \"y2\": {\n            \"signal\": \"scale('y', 0.5 * (datum.y0 + datum.y1))\"\n          },\n          \"stroke\": {\n            \"value\": \"#111\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\n        \"data\": \"farmerDecline\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"ops\": [\n            \"row_number\"\n          ],\n          \"as\": [\n            \"rn\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rn === 1\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"farmerDecline\",\n          \"key\": \"year\",\n          \"fields\": [\n            \"year\"\n          ],\n          \"values\": [\n            2000\n          ],\n          \"as\": [\n            \"end\"\n          ]\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"var x1=scale('x', datum.year), y1=scale('y', 0.5*(datum.y0+datum.y1)); var x2=scale('x', datum.end.year), y2=scale('y', 0.5*(datum.end.y0+datum.end.y1)); 'M'+x1+','+y1+'L'+x2+','+y2\"\n          },\n          \"stroke\": {\n            \"value\": \"#111\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"opacity\": {\n            \"value\": 0.9\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"farmerDecline\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.year === 2000\"\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"signal\": \"scale('y', 0.5 * (datum.y0 + datum.y1))\"\n          },\n          \"shape\": {\n            \"value\": \"triangle-right\"\n          },\n          \"size\": {\n            \"value\": 180\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"opacity\": {\n            \"value\": 0.9\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"farmerDecline\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.year === 1850\"\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\",\n            \"offset\": 20\n          },\n          \"y\": {\n            \"signal\": \"scale('y', 0.5 * (datum.y0 + datum.y1))\",\n            \"offset\": -30\n          },\n          \"text\": {\n            \"value\": \"Agricultural mechanization reduced farming from ~65% to <3% of jobs\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"lineBreak\": {\n            \"value\": \"\\n\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"series\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"argmax.year\"\n          },\n          \"dx\": {\n            \"scale\": \"offset\",\n            \"field\": \"argmax.year\"\n          },\n          \"y\": {\n            \"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          },\n          \"fillOpacity\": {\n            \"scale\": \"opacity\",\n            \"field\": \"argmax.perc\"\n          },\n          \"fontSize\": {\n            \"scale\": \"font\",\n            \"field\": \"argmax.perc\",\n            \"offset\": 5\n          },\n          \"text\": {\n            \"field\": \"job\"\n          },\n          \"align\": {\n            \"scale\": \"align\",\n            \"field\": \"argmax.year\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "arrow",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 24.911412000656128,
+        "metadata": {
+          "input_tokens": 1518,
+          "output_tokens": 2702,
+          "total_tokens": 4220,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: (var x1=scale('x', datum.year), y1=scale('y', 0.5*(datum.y0+datum.y1)); var x2=scale('x', datum.end.year), y2=scale('y', 0.5*(datum.end.y0+datum.end.y1)); 'M'+x1+','+y1+'L'+x2+','+y2)\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-connector",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-external"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "input_images": {
+              "vega": "ea0ce52a54b8/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "ea0ce52a54b8/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

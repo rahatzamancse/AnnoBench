@@ -1,0 +1,374 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "58_airport_connections",
+  "task_id": "t03_compare_east_west_hubs",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_compare_east_west_hubs",
+        "task_type": "annotation",
+        "prompt": "Annotate the difference in airport hub density between the eastern and western halves of the country.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Interactive map of U.S. airport connections in 2008.\",\n  \"width\": 900,\n  \"height\": 560,\n  \"padding\": {\"top\": 25, \"left\": 0, \"right\": 0, \"bottom\": 0},\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"scale\", \"value\": 1200,\n      \"bind\": {\"input\": \"range\", \"min\": 500, \"max\": 3000}\n    },\n    {\n      \"name\": \"translateX\", \"value\": 450,\n      \"bind\": {\"input\": \"range\", \"min\": -500, \"max\": 1200}\n    },\n    {\n      \"name\": \"translateY\", \"value\": 260,\n      \"bind\": {\"input\": \"range\", \"min\": -300, \"max\": 700}\n    },\n    {\n      \"name\": \"shape\", \"value\": \"line\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"line\", \"curve\"]}\n    },\n    {\n      \"name\": \"hover\",\n      \"value\": null,\n      \"on\": [\n        {\"events\": \"@cell:pointerover\", \"update\": \"datum\"},\n        {\"events\": \"@cell:pointerout\", \"update\": \"null\"}\n      ]\n    },\n    {\n      \"name\": \"title\",\n      \"value\": \"U.S. Airports, 2008\",\n      \"update\": \"hover ? hover.name + ' (' + hover.iata + ')' : 'U.S. Airports, 2008'\"\n    },\n    {\n      \"name\": \"cell_stroke\",\n      \"value\": null,\n      \"on\": [\n        {\"events\": \"dblclick\", \"update\": \"cell_stroke ? null : 'brown'\"},\n        {\"events\": \"pointerdown!\", \"update\": \"cell_stroke\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"states\"},\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"traffic\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"origin\"],\n          \"fields\": [\"count\"], \"ops\": [\"sum\"], \"as\": [\"flights\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"airports\",\n      \"url\": \"data/airports.csv\",\n      \"format\": {\"type\": \"csv\",\"parse\": \"auto\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"traffic\", \"key\": \"origin\",\n          \"fields\": [\"iata\"], \"as\": [\"traffic\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.traffic != null\"\n        },\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.x != null && datum.y != null\"\n        },\n        {\n          \"type\": \"voronoi\", \"x\": \"x\", \"y\": \"y\"\n        },\n        {\n          \"type\": \"collect\", \"sort\": {\n            \"field\": \"traffic.flights\",\n            \"order\": \"descending\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"routes\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"hover && hover.iata == datum.origin\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"airports\", \"key\": \"iata\",\n          \"fields\": [\"origin\", \"destination\"], \"as\": [\"source\", \"target\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source && datum.target\"\n        },\n        {\n          \"type\": \"linkpath\",\n          \"shape\": {\"signal\": \"shape\"}\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"translate\": [{\"signal\": \"translateX\"}, {\"signal\": \"translateY\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"traffic\", \"field\": \"flights\"},\n      \"range\": [16, 1000]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"states\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#dedede\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"path\": {\"field\": \"path\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"airports\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"scale\": \"size\", \"field\": \"traffic.flights\"},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.8},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"name\": \"cell\",\n      \"from\": {\"data\": \"airports\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"transparent\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        },\n        \"update\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"signal\": \"cell_stroke\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"routes\"},\n      \"encode\": {\n        \"enter\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeOpacity\": {\"value\": 0.35}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 895},\n          \"y\": {\"value\": 0},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 20},\n          \"align\": {\"value\": \"right\"}\n        },\n        \"update\": {\n          \"text\": {\"signal\": \"title\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the difference in airport hub density between the eastern and western halves of the country.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Interactive map of U.S. airport connections in 2008.\",\n  \"width\": 900,\n  \"height\": 560,\n  \"padding\": {\"top\": 25, \"left\": 0, \"right\": 0, \"bottom\": 0},\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"scale\", \"value\": 1200,\n      \"bind\": {\"input\": \"range\", \"min\": 500, \"max\": 3000}\n    },\n    {\n      \"name\": \"translateX\", \"value\": 450,\n      \"bind\": {\"input\": \"range\", \"min\": -500, \"max\": 1200}\n    },\n    {\n      \"name\": \"translateY\", \"value\": 260,\n      \"bind\": {\"input\": \"range\", \"min\": -300, \"max\": 700}\n    },\n    {\n      \"name\": \"shape\", \"value\": \"line\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"line\", \"curve\"]}\n    },\n    {\n      \"name\": \"hover\",\n      \"value\": null,\n      \"on\": [\n        {\"events\": \"@cell:pointerover\", \"update\": \"datum\"},\n        {\"events\": \"@cell:pointerout\", \"update\": \"null\"}\n      ]\n    },\n    {\n      \"name\": \"title\",\n      \"value\": \"U.S. Airports, 2008\",\n      \"update\": \"hover ? hover.name + ' (' + hover.iata + ')' : 'U.S. Airports, 2008'\"\n    },\n    {\n      \"name\": \"cell_stroke\",\n      \"value\": null,\n      \"on\": [\n        {\"events\": \"dblclick\", \"update\": \"cell_stroke ? null : 'brown'\"},\n        {\"events\": \"pointerdown!\", \"update\": \"cell_stroke\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"states\"},\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"traffic\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"origin\"],\n          \"fields\": [\"count\"], \"ops\": [\"sum\"], \"as\": [\"flights\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"airports\",\n      \"url\": \"data/airports.csv\",\n      \"format\": {\"type\": \"csv\",\"parse\": \"auto\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"traffic\", \"key\": \"origin\",\n          \"fields\": [\"iata\"], \"as\": [\"traffic\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.traffic != null\"\n        },\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.x != null && datum.y != null\"\n        },\n        {\n          \"type\": \"voronoi\", \"x\": \"x\", \"y\": \"y\"\n        },\n        {\n          \"type\": \"collect\", \"sort\": {\n            \"field\": \"traffic.flights\",\n            \"order\": \"descending\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"routes\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"hover && hover.iata == datum.origin\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"airports\", \"key\": \"iata\",\n          \"fields\": [\"origin\", \"destination\"], \"as\": [\"source\", \"target\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source && datum.target\"\n        },\n        {\n          \"type\": \"linkpath\",\n          \"shape\": {\"signal\": \"shape\"}\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"translate\": [{\"signal\": \"translateX\"}, {\"signal\": \"translateY\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"traffic\", \"field\": \"flights\"},\n      \"range\": [16, 1000]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"states\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#dedede\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"path\": {\"field\": \"path\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"airports\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"scale\": \"size\", \"field\": \"traffic.flights\"},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.8},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"name\": \"cell\",\n      \"from\": {\"data\": \"airports\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"transparent\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        },\n        \"update\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"signal\": \"cell_stroke\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"routes\"},\n      \"encode\": {\n        \"enter\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeOpacity\": {\"value\": 0.35}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 895},\n          \"y\": {\"value\": 0},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 20},\n          \"align\": {\"value\": \"right\"}\n        },\n        \"update\": {\n          \"text\": {\"signal\": \"title\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 450},\n          \"y\": {\"value\": 540},\n          \"fill\": {\"value\": \"darkslategray\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"align\": {\"value\": \"center\"},\n          \"text\": {\"value\": \"Eastern U.S. exhibits higher airport hub density than the Western U.S.\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 450},\n          \"y\": {\"value\": 525},\n          \"x2\": {\"value\": 700},\n          \"y2\": {\"value\": 250},\n          \"stroke\": {\"value\": \"darkslategray\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]},\n          \"opacity\": {\"value\": 0.7}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 450},\n          \"y\": {\"value\": 525},\n          \"x2\": {\"value\": 250},\n          \"y2\": {\"value\": 300},\n          \"stroke\": {\"value\": \"darkslategray\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]},\n          \"opacity\": {\"value\": 0.7}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "reference_line",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 18.573038339614868,
+        "metadata": {
+          "input_tokens": 1920,
+          "output_tokens": 2256,
+          "total_tokens": 6950,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-indicator",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "d2ee426d3cd4/annotated.png",
+            "diff": "d2ee426d3cd4/diff.png",
+            "input_images": {
+              "vega": "d2ee426d3cd4/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "d2ee426d3cd4/annotated.png",
+        "diff": "d2ee426d3cd4/diff.png",
+        "input_images": {
+          "vega": "d2ee426d3cd4/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_compare_east_west_hubs",
+        "task_type": "annotation",
+        "prompt": "Annotate the difference in airport hub density between the eastern and western halves of the country.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Interactive map of U.S. airport connections in 2008.\",\n  \"width\": 900,\n  \"height\": 560,\n  \"padding\": {\"top\": 25, \"left\": 0, \"right\": 0, \"bottom\": 0},\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"scale\", \"value\": 1200,\n      \"bind\": {\"input\": \"range\", \"min\": 500, \"max\": 3000}\n    },\n    {\n      \"name\": \"translateX\", \"value\": 450,\n      \"bind\": {\"input\": \"range\", \"min\": -500, \"max\": 1200}\n    },\n    {\n      \"name\": \"translateY\", \"value\": 260,\n      \"bind\": {\"input\": \"range\", \"min\": -300, \"max\": 700}\n    },\n    {\n      \"name\": \"shape\", \"value\": \"line\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"line\", \"curve\"]}\n    },\n    {\n      \"name\": \"hover\",\n      \"value\": null,\n      \"on\": [\n        {\"events\": \"@cell:pointerover\", \"update\": \"datum\"},\n        {\"events\": \"@cell:pointerout\", \"update\": \"null\"}\n      ]\n    },\n    {\n      \"name\": \"title\",\n      \"value\": \"U.S. Airports, 2008\",\n      \"update\": \"hover ? hover.name + ' (' + hover.iata + ')' : 'U.S. Airports, 2008'\"\n    },\n    {\n      \"name\": \"cell_stroke\",\n      \"value\": null,\n      \"on\": [\n        {\"events\": \"dblclick\", \"update\": \"cell_stroke ? null : 'brown'\"},\n        {\"events\": \"pointerdown!\", \"update\": \"cell_stroke\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"states\"},\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"traffic\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"origin\"],\n          \"fields\": [\"count\"], \"ops\": [\"sum\"], \"as\": [\"flights\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"airports\",\n      \"url\": \"data/airports.csv\",\n      \"format\": {\"type\": \"csv\",\"parse\": \"auto\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"traffic\", \"key\": \"origin\",\n          \"fields\": [\"iata\"], \"as\": [\"traffic\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.traffic != null\"\n        },\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.x != null && datum.y != null\"\n        },\n        {\n          \"type\": \"voronoi\", \"x\": \"x\", \"y\": \"y\"\n        },\n        {\n          \"type\": \"collect\", \"sort\": {\n            \"field\": \"traffic.flights\",\n            \"order\": \"descending\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"routes\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"hover && hover.iata == datum.origin\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"airports\", \"key\": \"iata\",\n          \"fields\": [\"origin\", \"destination\"], \"as\": [\"source\", \"target\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source && datum.target\"\n        },\n        {\n          \"type\": \"linkpath\",\n          \"shape\": {\"signal\": \"shape\"}\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"translate\": [{\"signal\": \"translateX\"}, {\"signal\": \"translateY\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"traffic\", \"field\": \"flights\"},\n      \"range\": [16, 1000]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"states\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#dedede\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"path\": {\"field\": \"path\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"airports\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"scale\": \"size\", \"field\": \"traffic.flights\"},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.8},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"name\": \"cell\",\n      \"from\": {\"data\": \"airports\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"transparent\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        },\n        \"update\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"signal\": \"cell_stroke\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"routes\"},\n      \"encode\": {\n        \"enter\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeOpacity\": {\"value\": 0.35}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 895},\n          \"y\": {\"value\": 0},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 20},\n          \"align\": {\"value\": \"right\"}\n        },\n        \"update\": {\n          \"text\": {\"signal\": \"title\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the difference in airport hub density between the eastern and western halves of the country.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Interactive map of U.S. airport connections in 2008, annotated with hub density differences between eastern and western halves.\",\n  \"width\": 900,\n  \"height\": 560,\n  \"padding\": { \"top\": 25, \"left\": 0, \"right\": 0, \"bottom\": 0 },\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"scale\",\n      \"value\": 1200,\n      \"bind\": { \"input\": \"range\", \"min\": 500, \"max\": 3000 }\n    },\n    {\n      \"name\": \"translateX\",\n      \"value\": 450,\n      \"bind\": { \"input\": \"range\", \"min\": -500, \"max\": 1200 }\n    },\n    {\n      \"name\": \"translateY\",\n      \"value\": 260,\n      \"bind\": { \"input\": \"range\", \"min\": -300, \"max\": 700 }\n    },\n    {\n      \"name\": \"shape\",\n      \"value\": \"line\",\n      \"bind\": { \"input\": \"radio\", \"options\": [\"line\", \"curve\"] }\n    },\n    {\n      \"name\": \"hover\",\n      \"value\": null,\n      \"on\": [\n        { \"events\": \"@cell:pointerover\", \"update\": \"datum\" },\n        { \"events\": \"@cell:pointerout\", \"update\": \"null\" }\n      ]\n    },\n    {\n      \"name\": \"title\",\n      \"value\": \"U.S. Airports, 2008\",\n      \"update\": \"hover ? hover.name + ' (' + hover.iata + ')' : 'U.S. Airports, 2008'\"\n    },\n    {\n      \"name\": \"cell_stroke\",\n      \"value\": null,\n      \"on\": [\n        { \"events\": \"dblclick\", \"update\": \"cell_stroke ? null : 'brown'\" },\n        { \"events\": \"pointerdown!\", \"update\": \"cell_stroke\" }\n      ]\n    },\n\n    {\n      \"name\": \"splitLon\",\n      \"value\": -95,\n      \"bind\": { \"input\": \"range\", \"min\": -125, \"max\": -65, \"step\": 1 }\n    },\n    {\n      \"name\": \"hubThreshold\",\n      \"value\": 20000,\n      \"bind\": { \"input\": \"range\", \"min\": 1000, \"max\": 60000, \"step\": 1000 }\n    },\n    {\n      \"name\": \"eastLabel\",\n      \"update\": \"'East (lon \u2265 ' + splitLon + '\u00b0): ' + format(data('hub_summary')[0].eastHubs, ',') + ' hubs / ' + format(data('hub_summary')[0].eastAirports, ',') + ' airports (' + format(100*data('hub_summary')[0].eastDensity, '.1f') + '%)';\"\n    },\n    {\n      \"name\": \"westLabel\",\n      \"update\": \"'West (lon < ' + splitLon + '\u00b0): ' + format(data('hub_summary')[0].westHubs, ',') + ' hubs / ' + format(data('hub_summary')[0].westAirports, ',') + ' airports (' + format(100*data('hub_summary')[0].westDensity, '.1f') + '%)';\"\n    },\n    {\n      \"name\": \"diffLabel\",\n      \"update\": \"'Density difference (East \u2212 West): ' + format(100*(data('hub_summary')[0].eastDensity - data('hub_summary')[0].westDensity), '+.1f') + ' pp';\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": { \"type\": \"topojson\", \"feature\": \"states\" },\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"traffic\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": \"auto\" },\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"origin\"],\n          \"fields\": [\"count\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"flights\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"airports\",\n      \"url\": \"data/airports.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": \"auto\" },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"traffic\",\n          \"key\": \"origin\",\n          \"fields\": [\"iata\"],\n          \"as\": [\"traffic\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.traffic != null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"side\",\n          \"expr\": \"datum.longitude >= splitLon ? 'East' : 'West'\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"isHub\",\n          \"expr\": \"datum.traffic && datum.traffic.flights >= hubThreshold\"\n        },\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.x != null && datum.y != null\"\n        },\n        {\n          \"type\": \"voronoi\",\n          \"x\": \"x\",\n          \"y\": \"y\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"traffic.flights\",\n            \"order\": \"descending\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"hub_summary\",\n      \"source\": \"airports\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"isHub\", \"isHub\", \"isHub\", \"isHub\"],\n          \"ops\": [\"sum\", \"count\", \"sum\", \"count\"],\n          \"as\": [\"eastHubs_raw\", \"eastAirports_raw\", \"westHubs_raw\", \"westAirports_raw\"],\n          \"groupby\": [],\n          \"cross\": true\n        },\n        {\n          \"type\": \"joinaggregate\",\n          \"groupby\": [],\n          \"fields\": [],\n          \"ops\": [],\n          \"as\": []\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"eastHubs\",\n          \"expr\": \"sum(pluck(filter(data('airports'), 'datum.side==\\\\'East\\\\''), 'isHub'))\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"eastAirports\",\n          \"expr\": \"length(filter(data('airports'), 'datum.side==\\\\'East\\\\''))\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"westHubs\",\n          \"expr\": \"sum(pluck(filter(data('airports'), 'datum.side==\\\\'West\\\\''), 'isHub'))\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"westAirports\",\n          \"expr\": \"length(filter(data('airports'), 'datum.side==\\\\'West\\\\''))\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"eastDensity\",\n          \"expr\": \"datum.eastAirports > 0 ? datum.eastHubs / datum.eastAirports : 0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"westDensity\",\n          \"expr\": \"datum.westAirports > 0 ? datum.westHubs / datum.westAirports : 0\"\n        }\n      ]\n    },\n    {\n      \"name\": \"routes\",\n      \"url\": \"data/flights-airport.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": \"auto\" },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"hover && hover.iata == datum.origin\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"airports\",\n          \"key\": \"iata\",\n          \"fields\": [\"origin\", \"destination\"],\n          \"as\": [\"source\", \"target\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source && datum.target\"\n        },\n        {\n          \"type\": \"linkpath\",\n          \"shape\": { \"signal\": \"shape\" }\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": { \"signal\": \"scale\" },\n      \"translate\": [{ \"signal\": \"translateX\" }, { \"signal\": \"translateY\" }]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"traffic\", \"field\": \"flights\" },\n      \"range\": [16, 1000]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": { \"data\": \"states\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": \"#dedede\" },\n          \"stroke\": { \"value\": \"white\" }\n        },\n        \"update\": {\n          \"path\": { \"field\": \"path\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"projection([splitLon, 25])[0]\" },\n          \"x2\": { \"signal\": \"projection([splitLon, 49])[0]\" },\n          \"y\": { \"signal\": \"projection([splitLon, 25])[1]\" },\n          \"y2\": { \"signal\": \"projection([splitLon, 49])[1]\" },\n          \"stroke\": { \"value\": \"#666\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"opacity\": { \"value\": 0.8 }\n        }\n      }\n    },\n\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"airports\" },\n      \"encode\": {\n        \"enter\": {\n          \"size\": { \"scale\": \"size\", \"field\": \"traffic.flights\" },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"fillOpacity\": { \"value\": 0.8 },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 1.5 }\n        },\n        \"update\": {\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"symbol\",\n      \"interactive\": false,\n      \"from\": { \"data\": \"airports\" },\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": { \"value\": \"#b30000\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"fill\": { \"value\": \"transparent\" }\n        },\n        \"update\": {\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"size\": { \"signal\": \"datum.isHub ? 90 : 0\" },\n          \"opacity\": { \"signal\": \"datum.isHub ? 1 : 0\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"path\",\n      \"name\": \"cell\",\n      \"from\": { \"data\": \"airports\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": \"transparent\" },\n          \"strokeWidth\": { \"value\": 0.35 }\n        },\n        \"update\": {\n          \"path\": { \"field\": \"path\" },\n          \"stroke\": { \"signal\": \"cell_stroke\" }\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"from\": { \"data\": \"routes\" },\n      \"encode\": {\n        \"enter\": {\n          \"path\": { \"field\": \"path\" },\n          \"stroke\": { \"value\": \"black\" },\n          \"strokeOpacity\": { \"value\": 0.35 }\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 895 },\n          \"y\": { \"value\": 0 },\n          \"fill\": { \"value\": \"black\" },\n          \"fontSize\": { \"value\": 20 },\n          \"align\": { \"value\": \"right\" }\n        },\n        \"update\": {\n          \"text\": { \"signal\": \"title\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"group\",\n      \"name\": \"density_annotation\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 10 },\n          \"y\": { \"value\": 30 }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 0 },\n              \"y\": { \"value\": 0 },\n              \"width\": { \"value\": 360 },\n              \"height\": { \"value\": 74 },\n              \"fill\": { \"value\": \"white\" },\n              \"fillOpacity\": { \"value\": 0.85 },\n              \"stroke\": { \"value\": \"#999\" },\n              \"strokeWidth\": { \"value\": 1 },\n              \"cornerRadius\": { \"value\": 4 }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 10 },\n              \"y\": { \"value\": 18 },\n              \"fill\": { \"value\": \"#111\" },\n              \"fontSize\": { \"value\": 12 },\n              \"fontWeight\": { \"value\": \"bold\" },\n              \"align\": { \"value\": \"left\" }\n            },\n            \"update\": {\n              \"text\": { \"signal\": \"'Hub density by half (threshold: ' + format(hubThreshold, ',') + ' flights)'\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 10 },\n              \"y\": { \"value\": 36 },\n              \"fill\": { \"value\": \"#111\" },\n              \"fontSize\": { \"value\": 12 },\n              \"align\": { \"value\": \"left\" }\n            },\n            \"update\": {\n              \"text\": { \"signal\": \"eastLabel\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 10 },\n              \"y\": { \"value\": 52 },\n              \"fill\": { \"value\": \"#111\" },\n              \"fontSize\": { \"value\": 12 },\n              \"align\": { \"value\": \"left\" }\n            },\n            \"update\": {\n              \"text\": { \"signal\": \"westLabel\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"value\": 10 },\n              \"y\": { \"value\": 68 },\n              \"fill\": { \"value\": \"#111\" },\n              \"fontSize\": { \"value\": 12 },\n              \"align\": { \"value\": \"left\" }\n            },\n            \"update\": {\n              \"text\": { \"signal\": \"diffLabel\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "reference_line",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 27.85814619064331,
+        "metadata": {
+          "input_tokens": 1644,
+          "output_tokens": 3467,
+          "total_tokens": 5111,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: sum\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at xn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18407)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18060)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-indicator",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "075b13a3ce6a/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "075b13a3ce6a/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

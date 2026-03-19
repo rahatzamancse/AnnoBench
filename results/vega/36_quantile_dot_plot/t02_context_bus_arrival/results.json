@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "36_quantile_dot_plot",
+  "task_id": "t02_context_bus_arrival",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_context_bus_arrival",
+        "task_type": "annotation",
+        "prompt": "Add annotations explaining the quantile dot plot: (1) Label the peak of the distribution around 10-14 minutes as 'Most likely arrival: 10-14 min', (2) Add a text note near the right tail (20+ min) saying 'Rare late arrivals', and (3) Mark the median arrival time with a vertical reference line around 12 minutes labeled 'Median'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile dot plot conveying the uncertainty of bus arrival times.\",\n  \"width\": 400,\n  \"height\": 90,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"quantiles\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 200, \"step\": 1}\n    },\n    {\"name\": \"mean\", \"update\": \"log(11.4)\"},\n    {\"name\": \"sd\", \"value\": 0.2},\n    {\"name\": \"step\", \"update\": \"1.25 * sqrt(20 / quantiles)\"},\n    {\"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\"},\n    {\"name\": \"area\", \"update\": \"size * size\"},\n    {\n      \"name\": \"select\", \"init\": \"quantileLogNormal(0.05, mean, sd)\",\n      \"on\": [\n        {\n          \"events\": \"click, [pointerdown, window:pointerup] > pointermove\",\n          \"update\": \"clamp(invert('x', x()), 0.0001, 30)\"\n        },\n        {\n          \"events\": \"dblclick\",\n          \"update\": \"0\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"quantiles\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\", \"as\": \"p\",\n          \"start\": {\"signal\": \"0.5 / quantiles\"},\n          \"step\": {\"signal\": \"1 / quantiles\"},\n          \"stop\": 1\n        },\n        {\n          \"type\": \"formula\", \"as\": \"value\",\n          \"expr\": \"quantileLogNormal(datum.p, mean, sd)\"\n        },\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"value\",\n          \"step\": {\"signal\": \"step\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"ext\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [0, 30],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"domain\": {\"signal\": \"[0, height / size]\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"scale\": \"x\", \"orient\": \"bottom\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"quantiles\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"bin\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"datum.y0 + 0.5\"},\n          \"size\": {\"signal\": \"area\"}\n        },\n        \"update\": {\n          \"fill\": {\"signal\": \"datum.bin < select ? 'firebrick' : 'steelblue'\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"select\"},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"signal\": \"select ? '#ccc': 'transparent'\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"baseline\": {\"value\": \"top\"},\n          \"dx\": {\"value\": 3},\n          \"y\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"select\"},\n          \"text\": {\"signal\": \"format(cumulativeLogNormal(select, mean, sd), '.1%')\"},\n          \"fill\": {\"signal\": \"select ? '#000': 'transparent'\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add annotations explaining the quantile dot plot: (1) Label the peak of the distribution around 10-14 minutes as 'Most likely arrival: 10-14 min', (2) Add a text note near the right tail (20+ min) saying 'Rare late arrivals', and (3) Mark the median arrival time with a vertical reference line around 12 minutes labeled 'Median'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile dot plot conveying the uncertainty of bus arrival times.\",\n  \"width\": 400,\n  \"height\": 90,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"quantiles\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 200, \"step\": 1}\n    },\n    {\"name\": \"mean\", \"update\": \"log(11.4)\"},\n    {\"name\": \"sd\", \"value\": 0.2},\n    {\"name\": \"step\", \"update\": \"1.25 * sqrt(20 / quantiles)\"},\n    {\"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\"},\n    {\"name\": \"area\", \"update\": \"size * size\"},\n    {\n      \"name\": \"select\", \"init\": \"quantileLogNormal(0.05, mean, sd)\",\n      \"on\": [\n        {\n          \"events\": \"click, [pointerdown, window:pointerup] > pointermove\",\n          \"update\": \"clamp(invert('x', x()), 0.0001, 30)\"\n        },\n        {\n          \"events\": \"dblclick\",\n          \"update\": \"0\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"quantiles\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\", \"as\": \"p\",\n          \"start\": {\"signal\": \"0.5 / quantiles\"},\n          \"step\": {\"signal\": \"1 / quantiles\"},\n          \"stop\": 1\n        },\n        {\n          \"type\": \"formula\", \"as\": \"value\",\n          \"expr\": \"quantileLogNormal(datum.p, mean, sd)\"\n        },\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"value\",\n          \"step\": {\"signal\": \"step\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"ext\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [0, 30],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"domain\": {\"signal\": \"[0, height / size]\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"scale\": \"x\", \"orient\": \"bottom\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"quantiles\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"bin\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"datum.y0 + 0.5\"},\n          \"size\": {\"signal\": \"area\"}\n        },\n        \"update\": {\n          \"fill\": {\"signal\": \"datum.bin < select ? 'firebrick' : 'steelblue'\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"select\"},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"signal\": \"select ? '#ccc': 'transparent'\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"baseline\": {\"value\": \"top\"},\n          \"dx\": {\"value\": 3},\n          \"y\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"select\"},\n          \"text\": {\"signal\": \"format(cumulativeLogNormal(select, mean, sd), '.1%')\"},\n          \"fill\": {\"signal\": \"select ? '#000': 'transparent'\"}\n        }\n      }\n    },\n    {\n      \"name\": \"most_likely_arrival_text\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": 12},\n          \"y\": {\"value\": 10},\n          \"text\": {\"value\": \"Most likely arrival: 10-14 min\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rare_late_arrivals_text\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": 24},\n          \"y\": {\"value\": 10},\n          \"text\": {\"value\": \"Rare late arrivals\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"darkgray\"}\n        }\n      }\n    },\n    {\n      \"name\": \"median_arrival_line\",\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"exp(mean)\"},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeDash\": {\"value\": [4, 2]},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"median_arrival_label\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"exp(mean)\"},\n          \"y\": {\"value\": 5},\n          \"text\": {\"value\": \"Median\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"dx\": {\"value\": 5},\n          \"fill\": {\"value\": \"gray\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "reference_line"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 11.685330629348755,
+        "metadata": {
+          "input_tokens": 1218,
+          "output_tokens": 1606,
+          "total_tokens": 4216,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-indicator",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "e159e82fbfed/annotated.png",
+            "diff": "e159e82fbfed/diff.png",
+            "input_images": {
+              "vega": "e159e82fbfed/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e159e82fbfed/annotated.png",
+        "diff": "e159e82fbfed/diff.png",
+        "input_images": {
+          "vega": "e159e82fbfed/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_context_bus_arrival",
+        "task_type": "annotation",
+        "prompt": "Add annotations explaining the quantile dot plot: (1) Label the peak of the distribution around 10-14 minutes as 'Most likely arrival: 10-14 min', (2) Add a text note near the right tail (20+ min) saying 'Rare late arrivals', and (3) Mark the median arrival time with a vertical reference line around 12 minutes labeled 'Median'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile dot plot conveying the uncertainty of bus arrival times.\",\n  \"width\": 400,\n  \"height\": 90,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"quantiles\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 200, \"step\": 1}\n    },\n    {\"name\": \"mean\", \"update\": \"log(11.4)\"},\n    {\"name\": \"sd\", \"value\": 0.2},\n    {\"name\": \"step\", \"update\": \"1.25 * sqrt(20 / quantiles)\"},\n    {\"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\"},\n    {\"name\": \"area\", \"update\": \"size * size\"},\n    {\n      \"name\": \"select\", \"init\": \"quantileLogNormal(0.05, mean, sd)\",\n      \"on\": [\n        {\n          \"events\": \"click, [pointerdown, window:pointerup] > pointermove\",\n          \"update\": \"clamp(invert('x', x()), 0.0001, 30)\"\n        },\n        {\n          \"events\": \"dblclick\",\n          \"update\": \"0\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"quantiles\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\", \"as\": \"p\",\n          \"start\": {\"signal\": \"0.5 / quantiles\"},\n          \"step\": {\"signal\": \"1 / quantiles\"},\n          \"stop\": 1\n        },\n        {\n          \"type\": \"formula\", \"as\": \"value\",\n          \"expr\": \"quantileLogNormal(datum.p, mean, sd)\"\n        },\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"value\",\n          \"step\": {\"signal\": \"step\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"ext\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [0, 30],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"domain\": {\"signal\": \"[0, height / size]\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"scale\": \"x\", \"orient\": \"bottom\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"quantiles\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"bin\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"datum.y0 + 0.5\"},\n          \"size\": {\"signal\": \"area\"}\n        },\n        \"update\": {\n          \"fill\": {\"signal\": \"datum.bin < select ? 'firebrick' : 'steelblue'\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"select\"},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"signal\": \"select ? '#ccc': 'transparent'\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"baseline\": {\"value\": \"top\"},\n          \"dx\": {\"value\": 3},\n          \"y\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"select\"},\n          \"text\": {\"signal\": \"format(cumulativeLogNormal(select, mean, sd), '.1%')\"},\n          \"fill\": {\"signal\": \"select ? '#000': 'transparent'\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add annotations explaining the quantile dot plot: (1) Label the peak of the distribution around 10-14 minutes as 'Most likely arrival: 10-14 min', (2) Add a text note near the right tail (20+ min) saying 'Rare late arrivals', and (3) Mark the median arrival time with a vertical reference line around 12 minutes labeled 'Median'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile dot plot conveying the uncertainty of bus arrival times.\",\n  \"width\": 400,\n  \"height\": 90,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"quantiles\",\n      \"value\": 20,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 10,\n        \"max\": 200,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"mean\",\n      \"update\": \"log(11.4)\"\n    },\n    {\n      \"name\": \"sd\",\n      \"value\": 0.2\n    },\n    {\n      \"name\": \"step\",\n      \"update\": \"1.25 * sqrt(20 / quantiles)\"\n    },\n    {\n      \"name\": \"size\",\n      \"update\": \"scale('x', step) - scale('x', 0)\"\n    },\n    {\n      \"name\": \"area\",\n      \"update\": \"size * size\"\n    },\n    {\n      \"name\": \"select\",\n      \"init\": \"quantileLogNormal(0.05, mean, sd)\",\n      \"on\": [\n        {\n          \"events\": \"click, [pointerdown, window:pointerup] > pointermove\",\n          \"update\": \"clamp(invert('x', x()), 0.0001, 30)\"\n        },\n        {\n          \"events\": \"dblclick\",\n          \"update\": \"0\"\n        }\n      ]\n    },\n    {\n      \"name\": \"median\",\n      \"update\": \"quantileLogNormal(0.5, mean, sd)\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"quantiles\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"as\": \"p\",\n          \"start\": {\n            \"signal\": \"0.5 / quantiles\"\n          },\n          \"step\": {\n            \"signal\": \"1 / quantiles\"\n          },\n          \"stop\": 1\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"value\",\n          \"expr\": \"quantileLogNormal(datum.p, mean, sd)\"\n        },\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"value\",\n          \"step\": {\n            \"signal\": \"step\"\n          }\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\n            \"bin\"\n          ]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"ext\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [\n        0,\n        30\n      ],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"domain\": {\n        \"signal\": \"[0, height / size]\"\n      },\n      \"range\": \"height\"\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"quantiles\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"bin\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"signal\": \"datum.y0 + 0.5\"\n          },\n          \"size\": {\n            \"signal\": \"area\"\n          }\n        },\n        \"update\": {\n          \"fill\": {\n            \"signal\": \"datum.bin < select ? 'firebrick' : 'steelblue'\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"signal\": \"select\"\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"y2\": {\n            \"signal\": \"height\"\n          },\n          \"stroke\": {\n            \"signal\": \"select ? '#ccc': 'transparent'\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"baseline\": {\n            \"value\": \"top\"\n          },\n          \"dx\": {\n            \"value\": 3\n          },\n          \"y\": {\n            \"value\": 2\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"signal\": \"select\"\n          },\n          \"text\": {\n            \"signal\": \"format(cumulativeLogNormal(select, mean, sd), '.1%')\"\n          },\n          \"fill\": {\n            \"signal\": \"select ? '#000': 'transparent'\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"signal\": \"median\"\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"y2\": {\n            \"signal\": \"height\"\n          },\n          \"stroke\": {\n            \"value\": \"#111\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"strokeDash\": {\n            \"value\": [\n              4,\n              3\n            ]\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"dy\": {\n            \"value\": -2\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"signal\": \"median\"\n          },\n          \"y\": {\n            \"signal\": \"height\"\n          },\n          \"text\": {\n            \"value\": \"Median\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          },\n          \"dx\": {\n            \"value\": 6\n          },\n          \"dy\": {\n            \"value\": 6\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 10\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"text\": {\n            \"value\": \"Most likely arrival: 10-14 min\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\n            \"value\": \"right\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          },\n          \"dx\": {\n            \"value\": -6\n          },\n          \"dy\": {\n            \"value\": 6\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 29.5\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"text\": {\n            \"value\": \"Rare late arrivals\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "reference_line"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 16.060546159744263,
+        "metadata": {
+          "input_tokens": 1071,
+          "output_tokens": 1754,
+          "total_tokens": 2825,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-indicator",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "cc1bebef0ac7/annotated.png",
+            "diff": "cc1bebef0ac7/diff.png",
+            "input_images": {
+              "vega": "cc1bebef0ac7/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "cc1bebef0ac7/annotated.png",
+        "diff": "cc1bebef0ac7/diff.png",
+        "input_images": {
+          "vega": "cc1bebef0ac7/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

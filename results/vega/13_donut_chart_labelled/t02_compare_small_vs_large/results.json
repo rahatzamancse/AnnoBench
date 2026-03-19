@@ -1,0 +1,374 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "13_donut_chart_labelled",
+  "task_id": "t02_compare_small_vs_large",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_small_vs_large",
+        "task_type": "annotation",
+        "prompt": "Five countries (United States, France, Germany, Italy, UK) each have a value of 1, together making up about 15% of the total. Meanwhile, the top three countries (Canada=10, Argentina=8, India=7) account for about 76%. Enclose the cluster of five tiny slices at the top of the donut and label them 'Small nations: ~15% combined'. Then add a contrasting label near the large segments saying 'Top 3: ~76%'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Donut with non-overlapping labels.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"pad\",\n  \"padding\": 30,\n  \"signals\": [\n    {\n      \"name\": \"startAngle\",\n      \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"sortField\",\n      \"update\": \"''\",\n      \"description\": \"Sort field if desired\"\n    },\n    {\n      \"name\": \"sortOrder\",\n      \"update\": \"''\",\n      \"description\": \"Sort order if desired (ascending or descending)\"\n    },\n    {\n      \"name\": \"labelFontSize\",\n      \"init\": \"12\",\n      \"description\": \"The font size used for labels\"\n    },\n    {\n      \"name\": \"labelHeight\",\n      \"update\": \"labelFontSize\",\n      \"description\": \"This is approximately the same as the label font size but can be adjusted if you want extra padding\"\n    },\n    {\"name\": \"innerRadius\", \"update\": \"60\"},\n    {\"name\": \"outerRadius\", \"update\": \"100\"},\n    {\n      \"name\": \"counter\",\n      \"description\": \"Counter used to loop through an array\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"type\": \"timer\", \"throttle\": 0},\n          \"update\": \"counter<length(data('labelPositions'))?counter + 1:counter\"\n        },\n        {\"events\": {\"signal\": \"leftRightCount\"}, \"update\": \"0\"}\n      ]\n    },\n    {\n      \"name\": \"shiftArray\",\n      \"description\": \"An array of shift positions\",\n      \"update\": \"{right: leftRightCount.right!=0? pluck(data('labelPositions')[0]['shiftArray'],'shift'):[], left: leftRightCount.left!=0? pluck(data('labelPositions')[leftRightCount.right]['shiftArray'],'shift'):[]}\"\n    },\n    {\n      \"name\": \"leftRightCountArray\",\n      \"description\": \"Array of label sides\",\n      \"update\": \"reverse(sort( pluck( data('labelPositions'), 'side')))\"\n    },\n    {\n      \"name\": \"leftRightCount\",\n      \"description\": \"Count of  label sides\",\n      \"update\": \"{right:lastindexof(leftRightCountArray,'right')+1,left:length(leftRightCountArray)- (lastindexof(leftRightCountArray,'right')+1)}\"\n    },\n    {\n      \"name\": \"p1\",\n      \"description\": \"Used to loop through position array one element at a time with a running sum but reseting the counter to 0 if it ever goes negative\",\n      \"value\": {\"right\": 0, \"left\": 0},\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"leftRightCount\"},\n          \"update\": \"{'right': 0, 'left': 0}\"\n        },\n        {\n          \"events\": {\"signal\": \"counter\"},\n          \"update\": \"{right:shiftArray.right[counter-1]+p1.right<0?0:shiftArray.right[counter-1]+p1.right, left:shiftArray.left[counter-1]+p1.left<0?0:shiftArray.left[counter-1]+p1.left}\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"p2\",\n      \"description\": \"Used to reassemble the position array as a string with final shift positions\",\n      \"value\": {\"right\": [], \"left\": []},\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"leftRightCount\"},\n          \"update\": \"{'right': [], 'left': []}\"\n        },\n        {\n          \"events\": {\"signal\": \"p1\"},\n          \"update\": \"{right:length(p2.right)!=0? p1.right+','+p2.right:p1.right,left:length(p2.left)!=0? p1.left+','+p2.left:p1.left}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"shiftArrayRunning\",\n      \"description\": \"Converts a string to an array and reverses\",\n      \"update\": \"{right:reverse(split(p2.right,',')),left:reverse(split(p2.left,','))}\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"id\": \"United States\", \"value\": 1},\n        {\"id\": \"France\", \"value\": 1},\n        {\"id\": \"Germany\", \"value\": 1},\n        {\"id\": \"Italy\", \"value\": 1},\n        {\"id\": \"UK\", \"value\": 1},\n        {\"id\": \"Canada\", \"value\": 10},\n        {\"id\": \"China\", \"value\": 3},\n        {\"id\": \"India\", \"value\": 7},\n        {\"id\": \"Argentina\", \"value\": 8}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": {\"signal\": \"sortField\"},\n            \"order\": {\"signal\": \"sortOrder\"}\n          }\n        },\n        {\n          \"type\": \"pie\",\n          \"field\": \"value\",\n          \"startAngle\": {\"signal\": \"startAngle\"},\n          \"endAngle\": {\"signal\": \"round((2*PI)*10000)/10000+startAngle\"}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"middleAngle\",\n          \"expr\": \" (((datum.endAngle - datum.startAngle)/2) + datum.startAngle)-PI/2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"side\",\n          \"expr\": \"datum.middleAngle + PI/2  <= PI || datum.middleAngle + PI/2 >= 2*PI && datum.middleAngle + PI/2 <= PI*3?'right':'left'\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x1\",\n          \"expr\": \" (outerRadius *cos(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y1\",\n          \"expr\": \" (outerRadius*sin(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x2\",\n          \"expr\": \" ((outerRadius+10)*cos(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y2\",\n          \"expr\": \" ((outerRadius+10)*sin(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x3\",\n          \"expr\": \"datum.side== 'right'?outerRadius+(width/2)+20:(width/2)-outerRadius-20\"\n        },\n        {\"type\": \"formula\", \"as\": \"bin\", \"expr\": \"0\"}\n      ]\n    },\n    {\n      \"name\": \"leftExt\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.side=='left'\"},\n        {\"type\": \"extent\", \"field\": \"y2\", \"signal\": \"leftExt\"}\n      ]\n    },\n    {\n      \"name\": \"rightExt\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.side=='right'\"},\n        {\"type\": \"extent\", \"field\": \"y2\", \"signal\": \"rightExt\"}\n      ]\n    },\n    {\n      \"name\": \"labelSequenceRight\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": {\"signal\": \"rightExt[0]\"},\n          \"stop\": {\"signal\": \"(rightExt[1]+labelHeight)\"},\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"as\": \"bin\"\n        },\n        {\"type\": \"formula\", \"expr\": \"'right'\", \"as\": \"side\"}\n      ]\n    },\n    {\n      \"name\": \"labelSequenceLeft\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": {\"signal\": \"leftExt[0]\"},\n          \"stop\": {\"signal\": \"(leftExt[1]+labelHeight)\"},\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"as\": \"bin\"\n        },\n        {\"type\": \"formula\", \"expr\": \"'left'\", \"as\": \"side\"}\n      ]\n    },\n    {\n      \"name\": \"labelBinsRight\",\n      \"source\": [\"rightExt\", \"labelSequenceRight\"],\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"y2\",\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"extent\": {\"signal\": \"rightExt\"},\n          \"interval\": false,\n          \"as\": [\"binTemp\", \"bin1\"],\n          \"nice\": false\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.bin==0?datum.binTemp:datum.bin\",\n          \"as\": \"bin\"\n        }\n      ]\n    },\n    {\n      \"name\": \"labelBinsLeft\",\n      \"source\": [\"leftExt\", \"labelSequenceLeft\"],\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"y2\",\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"extent\": {\"signal\": \"leftExt\"},\n          \"interval\": false,\n          \"as\": [\"binTemp\", \"bin1\"],\n          \"nice\": false\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.bin==0?datum.binTemp:datum.bin\",\n          \"as\": \"bin\"\n        }\n      ]\n    },\n    {\n      \"name\": \"labelPositions\",\n      \"source\": [\"labelBinsLeft\", \"labelBinsRight\"],\n      \"transform\": [\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"count\"],\n          \"as\": [\"count\"],\n          \"groupby\": [\"side\", \"bin\"]\n        },\n        {\"type\": \"filter\", \"expr\": \"datum.value != null || datum.count == 1\"},\n        {\"type\": \"formula\", \"expr\": \"datum.count-1\", \"as\": \"count\"},\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"bin\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": [\"bin\", \"y2\"], \"order\": [\"ascending\", \"ascending\"]},\n          \"ops\": [\"row_number\"],\n          \"as\": [\"index\"],\n          \"groupby\": [\"side\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"index\", \"order\": \"ascending\"},\n          \"ops\": [\"row_number\"],\n          \"groupby\": [\"side\", \"bin\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.value==0?0:datum.row_number\",\n          \"as\": \"row_number\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.value==null?-labelHeight:datum.row_number==1?0:labelHeight\",\n          \"as\": \"shift\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"index\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"values\"],\n          \"as\": [\"shiftArray\"],\n          \"fields\": [\"shift\"],\n          \"groupby\": [\"side\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"labelPositionsFinal\",\n      \"source\": [\"labelPositions\"],\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"index\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.side=='right'?toNumber(shiftArrayRunning.right[datum.index-1]):toNumber(shiftArrayRunning.left[datum.index-1])\",\n          \"as\": \"shiftArrayRunning\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.shiftArrayRunning+datum.bin\",\n          \"as\": \"binShifted\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x4\",\n          \"expr\": \"datum.side== 'right'?outerRadius+(width/2)+25:(width/2)-outerRadius-25\"\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"index\", \"order\": \"ascending\"},\n          \"ops\": [\"lead\"],\n          \"fields\": [\"shift\"],\n          \"groupby\": [\"side\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y4\",\n          \"expr\": \"datum.y2>datum.binShifted&&datum.lead_shift<0?datum.y2:datum.binShifted\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelPath\",\n          \"expr\": \"datum.value==null?'': 'M '+ datum.x1 + ' ' + datum.y1 + 'L'+ datum.x2 + ' ' + datum.y2 + ' H'+ datum.x3  +'L '+ datum.x4 + ' ' + datum.y4 \"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"id\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"id\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"innerRadius\": {\"signal\": \"innerRadius\"},\n          \"outerRadius\": {\"signal\": \"outerRadius\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"name\": \"labelPath\",\n      \"from\": {\"data\": \"labelPositionsFinal\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"path\": {\"field\": \"labelPath\"},\n          \"stroke\": {\"value\": \"grey\"},\n          \"opacity\": {\"value\": 0.7}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"labelPositionsFinal\"},\n      \"description\": \"Debug boxes. Opacity is set to zero but can be changed to better understand how the bins are being layed out\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x4\"},\n          \"y\": {\"field\": \"y4\"},\n          \"width\": {\"value\": 20},\n          \"height\": {\"signal\": \"labelHeight\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"stroke\": {\"value\": \"grey\"},\n          \"fill\": {\"value\": \"#4682b4\"},\n          \"opacity\": {\"signal\": \"datum.value==null?0:0\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"labels\",\n      \"from\": {\"data\": \"labelPositionsFinal\"},\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"field\": \"id\"},\n          \"opacity\": {\"value\": 0.6},\n          \"fill\": {\"value\": \"black\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"signal\": \"datum.side=='left'?'right':'left'\"},\n          \"dx\": {\"signal\": \"datum.side=='left'?-3:3\"},\n          \"x\": {\"field\": \"x4\"},\n          \"y\": {\"field\": \"y4\"},\n          \"fontSize\": {\"signal\": \"labelFontSize\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Five countries (United States, France, Germany, Italy, UK) each have a value of 1, together making up about 15% of the total. Meanwhile, the top three countries (Canada=10, Argentina=8, India=7) account for about 76%. Enclose the cluster of five tiny slices at the top of the donut and label them 'Small nations: ~15% combined'. Then add a contrasting label near the large segments saying 'Top 3: ~76%'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Donut with non-overlapping labels.\",\n  \"width\": 400,\n  \"height\": 400,\n  \"autosize\": \"pad\",\n  \"padding\": 50,\n  \"signals\": [\n    {\n      \"name\": \"startAngle\",\n      \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"sortField\",\n      \"update\": \"''\",\n      \"description\": \"Sort field if desired\"\n    },\n    {\n      \"name\": \"sortOrder\",\n      \"update\": \"''\",\n      \"description\": \"Sort order if desired (ascending or descending)\"\n    },\n    {\n      \"name\": \"labelFontSize\",\n      \"init\": \"12\",\n      \"description\": \"The font size used for labels\"\n    },\n    {\n      \"name\": \"labelHeight\",\n      \"update\": \"labelFontSize\",\n      \"description\": \"This is approximately the same as the label font size but can be adjusted if you want extra padding\"\n    },\n    {\"name\": \"innerRadius\", \"update\": \"60\"},\n    {\"name\": \"outerRadius\", \"update\": \"100\"},\n    {\n      \"name\": \"counter\",\n      \"description\": \"Counter used to loop through an array\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"type\": \"timer\", \"throttle\": 0},\n          \"update\": \"counter<length(data('labelPositions'))?counter + 1:counter\"\n        },\n        {\"events\": {\"signal\": \"leftRightCount\"}, \"update\": \"0\"}\n      ]\n    },\n    {\n      \"name\": \"shiftArray\",\n      \"description\": \"An array of shift positions\",\n      \"update\": \"{right: leftRightCount.right!=0? pluck(data('labelPositions')[0]['shiftArray'],'shift'):[], left: leftRightCount.left!=0? pluck(data('labelPositions')[leftRightCount.right]['shiftArray'],'shift'):[]}\"\n    },\n    {\n      \"name\": \"leftRightCountArray\",\n      \"description\": \"Array of label sides\",\n      \"update\": \"reverse(sort( pluck( data('labelPositions'), 'side')))\"\n    },\n    {\n      \"name\": \"leftRightCount\",\n      \"description\": \"Count of  label sides\",\n      \"update\": \"{right:lastindexof(leftRightCountArray,'right')+1,left:length(leftRightCountArray)- (lastindexof(leftRightCountArray,'right')+1)}\"\n    },\n",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 65.89029550552368,
+        "metadata": {
+          "input_tokens": 4251,
+          "output_tokens": 654,
+          "total_tokens": 20630,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "96bf840bec08/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "96bf840bec08/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_small_vs_large",
+        "task_type": "annotation",
+        "prompt": "Five countries (United States, France, Germany, Italy, UK) each have a value of 1, together making up about 15% of the total. Meanwhile, the top three countries (Canada=10, Argentina=8, India=7) account for about 76%. Enclose the cluster of five tiny slices at the top of the donut and label them 'Small nations: ~15% combined'. Then add a contrasting label near the large segments saying 'Top 3: ~76%'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Donut with non-overlapping labels.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"pad\",\n  \"padding\": 30,\n  \"signals\": [\n    {\n      \"name\": \"startAngle\",\n      \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"sortField\",\n      \"update\": \"''\",\n      \"description\": \"Sort field if desired\"\n    },\n    {\n      \"name\": \"sortOrder\",\n      \"update\": \"''\",\n      \"description\": \"Sort order if desired (ascending or descending)\"\n    },\n    {\n      \"name\": \"labelFontSize\",\n      \"init\": \"12\",\n      \"description\": \"The font size used for labels\"\n    },\n    {\n      \"name\": \"labelHeight\",\n      \"update\": \"labelFontSize\",\n      \"description\": \"This is approximately the same as the label font size but can be adjusted if you want extra padding\"\n    },\n    {\"name\": \"innerRadius\", \"update\": \"60\"},\n    {\"name\": \"outerRadius\", \"update\": \"100\"},\n    {\n      \"name\": \"counter\",\n      \"description\": \"Counter used to loop through an array\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"type\": \"timer\", \"throttle\": 0},\n          \"update\": \"counter<length(data('labelPositions'))?counter + 1:counter\"\n        },\n        {\"events\": {\"signal\": \"leftRightCount\"}, \"update\": \"0\"}\n      ]\n    },\n    {\n      \"name\": \"shiftArray\",\n      \"description\": \"An array of shift positions\",\n      \"update\": \"{right: leftRightCount.right!=0? pluck(data('labelPositions')[0]['shiftArray'],'shift'):[], left: leftRightCount.left!=0? pluck(data('labelPositions')[leftRightCount.right]['shiftArray'],'shift'):[]}\"\n    },\n    {\n      \"name\": \"leftRightCountArray\",\n      \"description\": \"Array of label sides\",\n      \"update\": \"reverse(sort( pluck( data('labelPositions'), 'side')))\"\n    },\n    {\n      \"name\": \"leftRightCount\",\n      \"description\": \"Count of  label sides\",\n      \"update\": \"{right:lastindexof(leftRightCountArray,'right')+1,left:length(leftRightCountArray)- (lastindexof(leftRightCountArray,'right')+1)}\"\n    },\n    {\n      \"name\": \"p1\",\n      \"description\": \"Used to loop through position array one element at a time with a running sum but reseting the counter to 0 if it ever goes negative\",\n      \"value\": {\"right\": 0, \"left\": 0},\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"leftRightCount\"},\n          \"update\": \"{'right': 0, 'left': 0}\"\n        },\n        {\n          \"events\": {\"signal\": \"counter\"},\n          \"update\": \"{right:shiftArray.right[counter-1]+p1.right<0?0:shiftArray.right[counter-1]+p1.right, left:shiftArray.left[counter-1]+p1.left<0?0:shiftArray.left[counter-1]+p1.left}\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"p2\",\n      \"description\": \"Used to reassemble the position array as a string with final shift positions\",\n      \"value\": {\"right\": [], \"left\": []},\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"leftRightCount\"},\n          \"update\": \"{'right': [], 'left': []}\"\n        },\n        {\n          \"events\": {\"signal\": \"p1\"},\n          \"update\": \"{right:length(p2.right)!=0? p1.right+','+p2.right:p1.right,left:length(p2.left)!=0? p1.left+','+p2.left:p1.left}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"shiftArrayRunning\",\n      \"description\": \"Converts a string to an array and reverses\",\n      \"update\": \"{right:reverse(split(p2.right,',')),left:reverse(split(p2.left,','))}\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"id\": \"United States\", \"value\": 1},\n        {\"id\": \"France\", \"value\": 1},\n        {\"id\": \"Germany\", \"value\": 1},\n        {\"id\": \"Italy\", \"value\": 1},\n        {\"id\": \"UK\", \"value\": 1},\n        {\"id\": \"Canada\", \"value\": 10},\n        {\"id\": \"China\", \"value\": 3},\n        {\"id\": \"India\", \"value\": 7},\n        {\"id\": \"Argentina\", \"value\": 8}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": {\"signal\": \"sortField\"},\n            \"order\": {\"signal\": \"sortOrder\"}\n          }\n        },\n        {\n          \"type\": \"pie\",\n          \"field\": \"value\",\n          \"startAngle\": {\"signal\": \"startAngle\"},\n          \"endAngle\": {\"signal\": \"round((2*PI)*10000)/10000+startAngle\"}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"middleAngle\",\n          \"expr\": \" (((datum.endAngle - datum.startAngle)/2) + datum.startAngle)-PI/2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"side\",\n          \"expr\": \"datum.middleAngle + PI/2  <= PI || datum.middleAngle + PI/2 >= 2*PI && datum.middleAngle + PI/2 <= PI*3?'right':'left'\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x1\",\n          \"expr\": \" (outerRadius *cos(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y1\",\n          \"expr\": \" (outerRadius*sin(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x2\",\n          \"expr\": \" ((outerRadius+10)*cos(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y2\",\n          \"expr\": \" ((outerRadius+10)*sin(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x3\",\n          \"expr\": \"datum.side== 'right'?outerRadius+(width/2)+20:(width/2)-outerRadius-20\"\n        },\n        {\"type\": \"formula\", \"as\": \"bin\", \"expr\": \"0\"}\n      ]\n    },\n    {\n      \"name\": \"leftExt\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.side=='left'\"},\n        {\"type\": \"extent\", \"field\": \"y2\", \"signal\": \"leftExt\"}\n      ]\n    },\n    {\n      \"name\": \"rightExt\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.side=='right'\"},\n        {\"type\": \"extent\", \"field\": \"y2\", \"signal\": \"rightExt\"}\n      ]\n    },\n    {\n      \"name\": \"labelSequenceRight\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": {\"signal\": \"rightExt[0]\"},\n          \"stop\": {\"signal\": \"(rightExt[1]+labelHeight)\"},\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"as\": \"bin\"\n        },\n        {\"type\": \"formula\", \"expr\": \"'right'\", \"as\": \"side\"}\n      ]\n    },\n    {\n      \"name\": \"labelSequenceLeft\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": {\"signal\": \"leftExt[0]\"},\n          \"stop\": {\"signal\": \"(leftExt[1]+labelHeight)\"},\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"as\": \"bin\"\n        },\n        {\"type\": \"formula\", \"expr\": \"'left'\", \"as\": \"side\"}\n      ]\n    },\n    {\n      \"name\": \"labelBinsRight\",\n      \"source\": [\"rightExt\", \"labelSequenceRight\"],\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"y2\",\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"extent\": {\"signal\": \"rightExt\"},\n          \"interval\": false,\n          \"as\": [\"binTemp\", \"bin1\"],\n          \"nice\": false\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.bin==0?datum.binTemp:datum.bin\",\n          \"as\": \"bin\"\n        }\n      ]\n    },\n    {\n      \"name\": \"labelBinsLeft\",\n      \"source\": [\"leftExt\", \"labelSequenceLeft\"],\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"y2\",\n          \"step\": {\"signal\": \"labelHeight\"},\n          \"extent\": {\"signal\": \"leftExt\"},\n          \"interval\": false,\n          \"as\": [\"binTemp\", \"bin1\"],\n          \"nice\": false\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.bin==0?datum.binTemp:datum.bin\",\n          \"as\": \"bin\"\n        }\n      ]\n    },\n    {\n      \"name\": \"labelPositions\",\n      \"source\": [\"labelBinsLeft\", \"labelBinsRight\"],\n      \"transform\": [\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"count\"],\n          \"as\": [\"count\"],\n          \"groupby\": [\"side\", \"bin\"]\n        },\n        {\"type\": \"filter\", \"expr\": \"datum.value != null || datum.count == 1\"},\n        {\"type\": \"formula\", \"expr\": \"datum.count-1\", \"as\": \"count\"},\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"bin\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": [\"bin\", \"y2\"], \"order\": [\"ascending\", \"ascending\"]},\n          \"ops\": [\"row_number\"],\n          \"as\": [\"index\"],\n          \"groupby\": [\"side\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"index\", \"order\": \"ascending\"},\n          \"ops\": [\"row_number\"],\n          \"groupby\": [\"side\", \"bin\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.value==0?0:datum.row_number\",\n          \"as\": \"row_number\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.value==null?-labelHeight:datum.row_number==1?0:labelHeight\",\n          \"as\": \"shift\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"index\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"values\"],\n          \"as\": [\"shiftArray\"],\n          \"fields\": [\"shift\"],\n          \"groupby\": [\"side\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"labelPositionsFinal\",\n      \"source\": [\"labelPositions\"],\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"index\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.side=='right'?toNumber(shiftArrayRunning.right[datum.index-1]):toNumber(shiftArrayRunning.left[datum.index-1])\",\n          \"as\": \"shiftArrayRunning\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.shiftArrayRunning+datum.bin\",\n          \"as\": \"binShifted\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x4\",\n          \"expr\": \"datum.side== 'right'?outerRadius+(width/2)+25:(width/2)-outerRadius-25\"\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"index\", \"order\": \"ascending\"},\n          \"ops\": [\"lead\"],\n          \"fields\": [\"shift\"],\n          \"groupby\": [\"side\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y4\",\n          \"expr\": \"datum.y2>datum.binShifted&&datum.lead_shift<0?datum.y2:datum.binShifted\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelPath\",\n          \"expr\": \"datum.value==null?'': 'M '+ datum.x1 + ' ' + datum.y1 + 'L'+ datum.x2 + ' ' + datum.y2 + ' H'+ datum.x3  +'L '+ datum.x4 + ' ' + datum.y4 \"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"id\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"id\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"innerRadius\": {\"signal\": \"innerRadius\"},\n          \"outerRadius\": {\"signal\": \"outerRadius\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"name\": \"labelPath\",\n      \"from\": {\"data\": \"labelPositionsFinal\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"path\": {\"field\": \"labelPath\"},\n          \"stroke\": {\"value\": \"grey\"},\n          \"opacity\": {\"value\": 0.7}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"labelPositionsFinal\"},\n      \"description\": \"Debug boxes. Opacity is set to zero but can be changed to better understand how the bins are being layed out\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x4\"},\n          \"y\": {\"field\": \"y4\"},\n          \"width\": {\"value\": 20},\n          \"height\": {\"signal\": \"labelHeight\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"stroke\": {\"value\": \"grey\"},\n          \"fill\": {\"value\": \"#4682b4\"},\n          \"opacity\": {\"signal\": \"datum.value==null?0:0\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"labels\",\n      \"from\": {\"data\": \"labelPositionsFinal\"},\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"field\": \"id\"},\n          \"opacity\": {\"value\": 0.6},\n          \"fill\": {\"value\": \"black\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"signal\": \"datum.side=='left'?'right':'left'\"},\n          \"dx\": {\"signal\": \"datum.side=='left'?-3:3\"},\n          \"x\": {\"field\": \"x4\"},\n          \"y\": {\"field\": \"y4\"},\n          \"fontSize\": {\"signal\": \"labelFontSize\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Five countries (United States, France, Germany, Italy, UK) each have a value of 1, together making up about 15% of the total. Meanwhile, the top three countries (Canada=10, Argentina=8, India=7) account for about 76%. Enclose the cluster of five tiny slices at the top of the donut and label them 'Small nations: ~15% combined'. Then add a contrasting label near the large segments saying 'Top 3: ~76%'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Donut with non-overlapping labels, plus annotations for small-slice cluster and top-3 share.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"pad\",\n  \"padding\": 30,\n  \"signals\": [\n    {\n      \"name\": \"startAngle\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01 }\n    },\n    {\n      \"name\": \"sortField\",\n      \"update\": \"''\",\n      \"description\": \"Sort field if desired\"\n    },\n    {\n      \"name\": \"sortOrder\",\n      \"update\": \"''\",\n      \"description\": \"Sort order if desired (ascending or descending)\"\n    },\n    {\n      \"name\": \"labelFontSize\",\n      \"init\": \"12\",\n      \"description\": \"The font size used for labels\"\n    },\n    {\n      \"name\": \"labelHeight\",\n      \"update\": \"labelFontSize\",\n      \"description\": \"This is approximately the same as the label font size but can be adjusted if you want extra padding\"\n    },\n    { \"name\": \"innerRadius\", \"update\": \"60\" },\n    { \"name\": \"outerRadius\", \"update\": \"100\" },\n\n    {\n      \"name\": \"smallNations\",\n      \"value\": [\"United States\", \"France\", \"Germany\", \"Italy\", \"UK\"]\n    },\n    {\n      \"name\": \"top3Nations\",\n      \"value\": [\"Canada\", \"Argentina\", \"India\"]\n    },\n\n    {\n      \"name\": \"counter\",\n      \"description\": \"Counter used to loop through an array\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": { \"type\": \"timer\", \"throttle\": 0 },\n          \"update\": \"counter<length(data('labelPositions'))?counter + 1:counter\"\n        },\n        { \"events\": { \"signal\": \"leftRightCount\" }, \"update\": \"0\" }\n      ]\n    },\n    {\n      \"name\": \"shiftArray\",\n      \"description\": \"An array of shift positions\",\n      \"update\": \"{right: leftRightCount.right!=0? pluck(data('labelPositions')[0]['shiftArray'],'shift'):[], left: leftRightCount.left!=0? pluck(data('labelPositions')[leftRightCount.right]['shiftArray'],'shift'):[]}\"\n    },\n    {\n      \"name\": \"leftRightCountArray\",\n      \"description\": \"Array of label sides\",\n      \"update\": \"reverse(sort( pluck( data('labelPositions'), 'side')))\"\n    },\n    {\n      \"name\": \"leftRightCount\",\n      \"description\": \"Count of  label sides\",\n      \"update\": \"{right:lastindexof(leftRightCountArray,'right')+1,left:length(leftRightCountArray)- (lastindexof(leftRightCountArray,'right')+1)}\"\n    },\n    {\n      \"name\": \"p1\",\n      \"description\": \"Used to loop through position array one element at a time with a running sum but reseting the counter to 0 if it ever goes negative\",\n      \"value\": { \"right\": 0, \"left\": 0 },\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"leftRightCount\" },\n          \"update\": \"{'right': 0, 'left': 0}\"\n        },\n        {\n          \"events\": { \"signal\": \"counter\" },\n          \"update\": \"{right:shiftArray.right[counter-1]+p1.right<0?0:shiftArray.right[counter-1]+p1.right, left:shiftArray.left[counter-1]+p1.left<0?0:shiftArray.left[counter-1]+p1.left}\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"p2\",\n      \"description\": \"Used to reassemble the position array as a string with final shift positions\",\n      \"value\": { \"right\": [], \"left\": [] },\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"leftRightCount\" },\n          \"update\": \"{'right': [], 'left': []}\"\n        },\n        {\n          \"events\": { \"signal\": \"p1\" },\n          \"update\": \"{right:length(p2.right)!=0? p1.right+','+p2.right:p1.right,left:length(p2.left)!=0? p1.left+','+p2.left:p1.left}\"\n        }\n      ]\n    },\n    {\n      \"name\": \"shiftArrayRunning\",\n      \"description\": \"Converts a string to an array and reverses\",\n      \"update\": \"{right:reverse(split(p2.right,',')),left:reverse(split(p2.left,','))}\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"id\": \"United States\", \"value\": 1 },\n        { \"id\": \"France\", \"value\": 1 },\n        { \"id\": \"Germany\", \"value\": 1 },\n        { \"id\": \"Italy\", \"value\": 1 },\n        { \"id\": \"UK\", \"value\": 1 },\n        { \"id\": \"Canada\", \"value\": 10 },\n        { \"id\": \"China\", \"value\": 3 },\n        { \"id\": \"India\", \"value\": 7 },\n        { \"id\": \"Argentina\", \"value\": 8 }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": { \"signal\": \"sortField\" },\n            \"order\": { \"signal\": \"sortOrder\" }\n          }\n        },\n        {\n          \"type\": \"pie\",\n          \"field\": \"value\",\n          \"startAngle\": { \"signal\": \"startAngle\" },\n          \"endAngle\": { \"signal\": \"round((2*PI)*10000)/10000+startAngle\" }\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"middleAngle\",\n          \"expr\": \" (((datum.endAngle - datum.startAngle)/2) + datum.startAngle)-PI/2\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"side\",\n          \"expr\": \"datum.middleAngle + PI/2  <= PI || datum.middleAngle + PI/2 >= 2*PI && datum.middleAngle + PI/2 <= PI*3?'right':'left'\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x1\",\n          \"expr\": \" (outerRadius *cos(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y1\",\n          \"expr\": \" (outerRadius*sin(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x2\",\n          \"expr\": \" ((outerRadius+10)*cos(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y2\",\n          \"expr\": \" ((outerRadius+10)*sin(datum.middleAngle))+width/2 \"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x3\",\n          \"expr\": \"datum.side== 'right'?outerRadius+(width/2)+20:(width/2)-outerRadius-20\"\n        },\n        { \"type\": \"formula\", \"as\": \"bin\", \"expr\": \"0\" }\n      ]\n    },\n    {\n      \"name\": \"leftExt\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.side=='left'\" },\n        { \"type\": \"extent\", \"field\": \"y2\", \"signal\": \"leftExt\" }\n      ]\n    },\n    {\n      \"name\": \"rightExt\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.side=='right'\" },\n        { \"type\": \"extent\", \"field\": \"y2\", \"signal\": \"rightExt\" }\n      ]\n    },\n    {\n      \"name\": \"labelSequenceRight\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": { \"signal\": \"rightExt[0]\" },\n          \"stop\": { \"signal\": \"(rightExt[1]+labelHeight)\" },\n          \"step\": { \"signal\": \"labelHeight\" },\n          \"as\": \"bin\"\n        },\n        { \"type\": \"formula\", \"expr\": \"'right'\", \"as\": \"side\" }\n      ]\n    },\n    {\n      \"name\": \"labelSequenceLeft\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": { \"signal\": \"leftExt[0]\" },\n          \"stop\": { \"signal\": \"(leftExt[1]+labelHeight)\" },\n          \"step\": { \"signal\": \"labelHeight\" },\n          \"as\": \"bin\"\n        },\n        { \"type\": \"formula\", \"expr\": \"'left'\", \"as\": \"side\" }\n      ]\n    },\n    {\n      \"name\": \"labelBinsRight\",\n      \"source\": [\"rightExt\", \"labelSequenceRight\"],\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"y2\",\n          \"step\": { \"signal\": \"labelHeight\" },\n          \"extent\": { \"signal\": \"rightExt\" },\n          \"interval\": false,\n          \"as\": [\"binTemp\", \"bin1\"],\n          \"nice\": false\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.bin==0?datum.binTemp:datum.bin\",\n          \"as\": \"bin\"\n        }\n      ]\n    },\n    {\n      \"name\": \"labelBinsLeft\",\n      \"source\": [\"leftExt\", \"labelSequenceLeft\"],\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"y2\",\n          \"step\": { \"signal\": \"labelHeight\" },\n          \"extent\": { \"signal\": \"leftExt\" },\n          \"interval\": false,\n          \"as\": [\"binTemp\", \"bin1\"],\n          \"nice\": false\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.bin==0?datum.binTemp:datum.bin\",\n          \"as\": \"bin\"\n        }\n      ]\n    },\n    {\n      \"name\": \"labelPositions\",\n      \"source\": [\"labelBinsLeft\", \"labelBinsRight\"],\n      \"transform\": [\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"count\"],\n          \"as\": [\"count\"],\n          \"groupby\": [\"side\", \"bin\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.value != null || datum.count == 1\" },\n        { \"type\": \"formula\", \"expr\": \"datum.count-1\", \"as\": \"count\" },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"bin\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": [\"bin\", \"y2\"], \"order\": [\"ascending\", \"ascending\"] },\n          \"ops\": [\"row_number\"],\n          \"as\": [\"index\"],\n          \"groupby\": [\"side\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": \"index\", \"order\": \"ascending\" },\n          \"ops\": [\"row_number\"],\n          \"groupby\": [\"side\", \"bin\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.value==0?0:datum.row_number\",\n          \"as\": \"row_number\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.value==null?-labelHeight:datum.row_number==1?0:labelHeight\",\n          \"as\": \"shift\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"index\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"values\"],\n          \"as\": [\"shiftArray\"],\n          \"fields\": [\"shift\"],\n          \"groupby\": [\"side\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"labelPositionsFinal\",\n      \"source\": [\"labelPositions\"],\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": [\"side\", \"index\"],\n            \"order\": [\"descending\", \"ascending\"]\n          }\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.side=='right'?toNumber(shiftArrayRunning.right[datum.index-1]):toNumber(shiftArrayRunning.left[datum.index-1])\",\n          \"as\": \"shiftArrayRunning\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.shiftArrayRunning+datum.bin\",\n          \"as\": \"binShifted\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x4\",\n          \"expr\": \"datum.side== 'right'?outerRadius+(width/2)+25:(width/2)-outerRadius-25\"\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": \"index\", \"order\": \"ascending\" },\n          \"ops\": [\"lead\"],\n          \"fields\": [\"shift\"],\n          \"groupby\": [\"side\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y4\",\n          \"expr\": \"datum.y2>datum.binShifted&&datum.lead_shift<0?datum.y2:datum.binShifted\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelPath\",\n          \"expr\": \"datum.value==null?'': 'M '+ datum.x1 + ' ' + datum.y1 + 'L'+ datum.x2 + ' ' + datum.y2 + ' H'+ datum.x3  +'L '+ datum.x4 + ' ' + datum.y4 \"\n        }\n      ]\n    },\n\n    {\n      \"name\": \"smallCluster\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"indexof(smallNations, datum.id) >= 0\" },\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"min\", \"max\", \"min\", \"max\"],\n          \"fields\": [\"startAngle\", \"endAngle\", \"middleAngle\", \"middleAngle\"],\n          \"as\": [\"minStart\", \"maxEnd\", \"minMid\", \"maxMid\"]\n        },\n        { \"type\": \"formula\", \"as\": \"clusterMid\", \"expr\": \"(datum.minMid + datum.maxMid)/2\" },\n        { \"type\": \"formula\", \"as\": \"cx\", \"expr\": \"width/2\" },\n        { \"type\": \"formula\", \"as\": \"cy\", \"expr\": \"height/2\" },\n        { \"type\": \"formula\", \"as\": \"r\", \"expr\": \"outerRadius + 18\" },\n        { \"type\": \"formula\", \"as\": \"x\", \"expr\": \"datum.cx + datum.r * cos(datum.clusterMid)\" },\n        { \"type\": \"formula\", \"as\": \"y\", \"expr\": \"datum.cy + datum.r * sin(datum.clusterMid)\" },\n        { \"type\": \"formula\", \"as\": \"xLabel\", \"expr\": \"datum.cx + (outerRadius + 38) * cos(datum.clusterMid)\" },\n        { \"type\": \"formula\", \"as\": \"yLabel\", \"expr\": \"datum.cy + (outerRadius + 38) * sin(datum.clusterMid)\" },\n        { \"type\": \"formula\", \"as\": \"align\", \"expr\": \"cos(datum.clusterMid) >= 0 ? 'left' : 'right'\" },\n        { \"type\": \"formula\", \"as\": \"dx\", \"expr\": \"cos(datum.clusterMid) >= 0 ? 6 : -6\" }\n      ]\n    },\n    {\n      \"name\": \"top3Cluster\",\n      \"source\": [\"table\"],\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"indexof(top3Nations, datum.id) >= 0\" },\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"min\", \"max\", \"min\", \"max\"],\n          \"fields\": [\"startAngle\", \"endAngle\", \"middleAngle\", \"middleAngle\"],\n          \"as\": [\"minStart\", \"maxEnd\", \"minMid\", \"maxMid\"]\n        },\n        { \"type\": \"formula\", \"as\": \"clusterMid\", \"expr\": \"(datum.minMid + datum.maxMid)/2\" },\n        { \"type\": \"formula\", \"as\": \"cx\", \"expr\": \"width/2\" },\n        { \"type\": \"formula\", \"as\": \"cy\", \"expr\": \"height/2\" },\n        { \"type\": \"formula\", \"as\": \"xLabel\", \"expr\": \"datum.cx + (outerRadius + 28) * cos(datum.clusterMid)\" },\n        { \"type\": \"formula\", \"as\": \"yLabel\", \"expr\": \"datum.cy + (outerRadius + 28) * sin(datum.clusterMid)\" },\n        { \"type\": \"formula\", \"as\": \"align\", \"expr\": \"cos(datum.clusterMid) >= 0 ? 'left' : 'right'\" },\n        { \"type\": \"formula\", \"as\": \"dx\", \"expr\": \"cos(datum.clusterMid) >= 0 ? 6 : -6\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"table\", \"field\": \"id\" },\n      \"range\": { \"scheme\": \"category20\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"scale\": \"color\", \"field\": \"id\" },\n          \"x\": { \"signal\": \"width / 2\" },\n          \"y\": { \"signal\": \"height / 2\" },\n          \"stroke\": { \"value\": \"white\" }\n        },\n        \"update\": {\n          \"startAngle\": { \"field\": \"startAngle\" },\n          \"endAngle\": { \"field\": \"endAngle\" },\n          \"innerRadius\": { \"signal\": \"innerRadius\" },\n          \"outerRadius\": { \"signal\": \"outerRadius\" }\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"name\": \"labelPath\",\n      \"from\": { \"data\": \"labelPositionsFinal\" },\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": { \"value\": 1 },\n          \"path\": { \"field\": \"labelPath\" },\n          \"stroke\": { \"value\": \"grey\" },\n          \"opacity\": { \"value\": 0.7 }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"labelPositionsFinal\" },\n      \"description\": \"Debug boxes. Opacity is set to zero but can be changed to better understand how the bins are being layed out\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"x4\" },\n          \"y\": { \"field\": \"y4\" },\n          \"width\": { \"value\": 20 },\n          \"height\": { \"signal\": \"labelHeight\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"stroke\": { \"value\": \"grey\" },\n          \"fill\": { \"value\": \"#4682b4\" },\n          \"opacity\": { \"signal\": \"datum.value==null?0:0\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"labels\",\n      \"from\": { \"data\": \"labelPositionsFinal\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"field\": \"id\" },\n          \"opacity\": { \"value\": 0.6 },\n          \"fill\": { \"value\": \"black\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"align\": { \"signal\": \"datum.side=='left'?'right':'left'\" },\n          \"dx\": { \"signal\": \"datum.side=='left'?-3:3\" },\n          \"x\": { \"field\": \"x4\" },\n          \"y\": { \"field\": \"y4\" },\n          \"fontSize\": { \"signal\": \"labelFontSize\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"arc\",\n      \"name\": \"smallClusterEnclosure\",\n      \"from\": { \"data\": \"smallCluster\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"cx\" },\n          \"y\": { \"field\": \"cy\" },\n          \"innerRadius\": { \"signal\": \"outerRadius + 12\" },\n          \"outerRadius\": { \"signal\": \"outerRadius + 24\" },\n          \"startAngle\": { \"field\": \"minStart\" },\n          \"endAngle\": { \"field\": \"maxEnd\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#111\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeCap\": { \"value\": \"round\" },\n          \"opacity\": { \"value\": 0.95 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"smallClusterLabel\",\n      \"from\": { \"data\": \"smallCluster\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"value\": \"Small nations: ~15% combined\" },\n          \"x\": { \"field\": \"xLabel\" },\n          \"y\": { \"field\": \"yLabel\" },\n          \"align\": { \"field\": \"align\" },\n          \"dx\": { \"field\": \"dx\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#111\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"name\": \"top3Label\",\n      \"from\": { \"data\": \"top3Cluster\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"value\": \"Top 3: ~76%\" },\n          \"x\": { \"field\": \"xLabel\" },\n          \"y\": { \"field\": \"yLabel\" },\n          \"align\": { \"field\": \"align\" },\n          \"dx\": { \"field\": \"dx\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 13 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#b30000\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 49.57554483413696,
+        "metadata": {
+          "input_tokens": 3702,
+          "output_tokens": 5077,
+          "total_tokens": 8779,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "6408f9b6e125/annotated.png",
+            "diff": "6408f9b6e125/diff.png",
+            "input_images": {
+              "vega": "6408f9b6e125/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "6408f9b6e125/annotated.png",
+        "diff": "6408f9b6e125/diff.png",
+        "input_images": {
+          "vega": "6408f9b6e125/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

@@ -15,9 +15,13 @@ from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from annobench.result_manager import BenchmarkRun, TaskResult
 from annobench.scoring_rubrics import get_rubric
+
+if TYPE_CHECKING:
+    from annobench.result_manager import ResultManager
 
 _TEMPLATES_DIR = Path(__file__).parent / "revisit_templates"
 _MARKDOWN_TRIALS = ("intro.md", "task-description.md", "conclusion.md")
@@ -40,12 +44,7 @@ class RevisitExportError(Exception):
         self.missing_images = missing_images
 
 
-# ---------------------------------------------------------------------------
-# Internal helpers
-# ---------------------------------------------------------------------------
-
 def _sanitize_prefix(run_id: str) -> str:
-    """Turn a run_id into a filesystem-safe prefix (no slashes, colons, etc.)."""
     return re.sub(r"[^A-Za-z0-9._-]", "_", run_id)
 
 
@@ -66,15 +65,16 @@ def _preprocess_template(content: str, env: dict[str, str]) -> str:
 
 
 def _get_task_images(
-    run_dir: Path,
+    task_dir: Path,
     task_result: TaskResult,
 ) -> dict[str, Path | None]:
+    """Resolve input and output image paths from a task_dir."""
     images: dict[str, Path | None] = {"input": None, "output": None}
     annotation_images = task_result.metadata.get("annotation_images", {})
 
     original_path = annotation_images.get("original")
     if original_path:
-        full = run_dir / original_path
+        full = task_dir / original_path
         if full.exists():
             images["input"] = full
 
@@ -83,14 +83,14 @@ def _get_task_images(
         for rel_path in input_images.values():
             if not rel_path:
                 continue
-            full = run_dir / rel_path
+            full = task_dir / rel_path
             if full.exists():
                 images["input"] = full
                 break
 
     annotated_path = annotation_images.get("annotated")
     if annotated_path:
-        full = run_dir / annotated_path
+        full = task_dir / annotated_path
         if full.exists():
             images["output"] = full
 
@@ -104,14 +104,13 @@ def _build_revisit_config(
     sequence_components_only: list[dict] | None = None,
     part_index: int | None = None,
 ) -> dict:
-    """Build Revisit config. If sequence_components_only is set, only those tasks appear in the sequence (same structure: intro, task-description, trials, conclusion)."""
     title = metadata.title or "LLM Chart Benchmark Evaluation"
     if part_index is not None:
         title = f"{title} (Part {part_index})"
     authors = metadata.authors or ["LLMChartBench"]
     description = metadata.description or "Human evaluation of LLM chart benchmark results"
-    organizations = metadata.organizations or ["University of Utah"]
-    contact_email = metadata.contact_email or "rahat.zaman@utah.edu"
+    organizations = metadata.organizations or [""]
+    contact_email = metadata.contact_email or "contact@example.com"
 
     annotation_rubric = get_rubric("annotation")
     qa_rubric = get_rubric("qa")
@@ -202,9 +201,6 @@ def _build_revisit_config(
 
     trials_for_sequence = sequence_components_only if sequence_components_only is not None else task_components
 
-    # Group component keys by task_key (chart_id/task_id) so the same task
-    # from different runs appears sequentially (within a group).  Groups are randomized and
-    # the runs within each group are randomized.
     task_groups: OrderedDict[str, list[str]] = OrderedDict()
     for tc in trials_for_sequence:
         task_groups.setdefault(tc["task_key"], []).append(tc["key"])
@@ -252,32 +248,20 @@ def _build_revisit_config(
     }
 
 
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
-
 def export_revisit_study(
-    runs: list[tuple[BenchmarkRun, Path, list[str] | None]],
+    runs: list[tuple[BenchmarkRun, "ResultManager", str, list[str] | None]],
     metadata: RevisitStudyMetadata,
     chunk_size: int | None = None,
 ) -> bytes:
     """Build a Revisit user-study ZIP from one or more benchmark runs.
 
     Args:
-        runs: List of (run, run_dir, selected_task_keys) tuples.
-              *selected_task_keys* is a list of ``"chart_id/task_id"`` strings
-              that restrict which tasks are included, or ``None`` to include
-              every task in the run.
-        metadata: User-provided study metadata (name, title, authors …).
-        chunk_size: If set, split trials into studies of this many charts each;
-                    write config-1.json, config-2.json, … with the same assets.
-                    Sequence in each config is intro, task-description, n trials, conclusion.
+        runs: List of (run, result_manager, dataset_id, selected_task_keys) tuples.
+        metadata: User-provided study metadata.
+        chunk_size: If set, split trials into studies of this many charts each.
 
     Returns:
         The ZIP file contents as bytes.
-
-    Raises:
-        RevisitExportError: If no exportable tasks are found across all runs.
     """
     study_name = metadata.study_name
     assets_prefix = f"{study_name}/assets"
@@ -295,7 +279,6 @@ def export_revisit_study(
             zf.write(src, arcname)
 
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        # Shared template assets (written once)
         zf.write(_TEMPLATES_DIR / "ratings.css", f"{assets_prefix}/ratings.css")
         zf.write(_TEMPLATES_DIR / "example.png", f"{assets_prefix}/example.png")
         zf.write(_TEMPLATES_DIR / "example-description.png", f"{assets_prefix}/example-description.png")
@@ -308,8 +291,7 @@ def export_revisit_study(
         for src in _TEMPLATES_DIR.glob("*.html"):
             _add_template_file(zf, src, f"{assets_prefix}/{src.name}")
 
-        # Process each run
-        for run, run_dir, selected_task_keys in runs:
+        for run, rm, dataset_id, selected_task_keys in runs:
             run_prefix = _sanitize_prefix(run.run_id)
             selected_set: set[str] | None = (
                 set(selected_task_keys) if selected_task_keys is not None else None
@@ -327,7 +309,8 @@ def export_revisit_study(
                     task_type = task_result.task_type
                     component_key = f"{run_prefix}__{chart_id}_{task_id}"
 
-                    images = _get_task_images(run_dir, task_result)
+                    task_dir = rm.get_task_dir(dataset_id, chart_id, task_id)
+                    images = _get_task_images(task_dir, task_result)
 
                     if images["input"] is None:
                         missing_images.append(f"{run_prefix}/{task_key}: input image")

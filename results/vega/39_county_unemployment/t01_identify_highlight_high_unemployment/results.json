@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "39_county_unemployment",
+  "task_id": "t01_identify_highlight_high_unemployment",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_high_unemployment",
+        "task_type": "annotation",
+        "prompt": "Circle the areas on the map with the darkest blue shading (unemployment above 10%), which are concentrated in parts of California's Central Valley, the rural South, and Michigan. Add a label saying 'Highest unemployment >10%'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A choropleth map depicting U.S. unemployment rates by county in 2009.\",\n  \"width\": 960,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": {\"type\": \"tsv\", \"parse\": \"auto\"}\n    },\n    {\n      \"name\": \"counties\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"counties\"},\n      \"transform\": [\n        { \"type\": \"lookup\", \"from\": \"unemp\", \"key\": \"id\", \"fields\": [\"id\"], \"values\": [\"rate\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.rate != null\" }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\"\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": {\"scheme\": \"blues\", \"count\": 7}\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"counties\"},\n      \"encode\": {\n        \"enter\": { \"tooltip\": {\"signal\": \"format(datum.rate, '0.1%')\"}},\n        \"update\": { \"fill\": {\"scale\": \"color\", \"field\": \"rate\"} },\n        \"hover\": { \"fill\": {\"value\": \"red\"} }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Circle the areas on the map with the darkest blue shading (unemployment above 10%), which are concentrated in parts of California's Central Valley, the rural South, and Michigan. Add a label saying 'Highest unemployment >10%'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A choropleth map depicting U.S. unemployment rates by county in 2009.\",\n  \"width\": 960,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": {\"type\": \"tsv\", \"parse\": \"auto\"}\n    },\n    {\n      \"name\": \"counties\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"counties\"},\n      \"transform\": [\n        { \"type\": \"lookup\", \"from\": \"unemp\", \"key\": \"id\", \"fields\": [\"id\"], \"values\": [\"rate\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.rate != null\" }\n      ]\n    },\n    {\n      \"name\": \"high_unemp_counties\",\n      \"source\": \"counties\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.rate > 0.10\" }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\"\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": {\"scheme\": \"blues\", \"count\": 7}\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"counties\"},\n      \"encode\": {\n        \"enter\": { \"tooltip\": {\"signal\": \"format(datum.rate, '0.1%')\"}},\n        \"update\": { \"fill\": {\"scale\": \"color\", \"field\": \"rate\"} },\n        \"hover\": { \"fill\": {\"value\": \"red\"} }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"high_unemp_counties\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"fillOpacity\": {\"value\": 0}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Highest unemployment >10%\"},\n          \"x\": {\"value\": 150},\n          \"y\": {\"value\": 50},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 20,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 14.629658222198486,
+        "metadata": {
+          "input_tokens": 663,
+          "output_tokens": 839,
+          "total_tokens": 4223,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 20,
+          "annotation_images": {
+            "annotated": "7c02f9e2dec4/annotated.png",
+            "diff": "7c02f9e2dec4/diff.png",
+            "input_images": {
+              "vega": "7c02f9e2dec4/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "7c02f9e2dec4/annotated.png",
+        "diff": "7c02f9e2dec4/diff.png",
+        "input_images": {
+          "vega": "7c02f9e2dec4/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_high_unemployment",
+        "task_type": "annotation",
+        "prompt": "Circle the areas on the map with the darkest blue shading (unemployment above 10%), which are concentrated in parts of California's Central Valley, the rural South, and Michigan. Add a label saying 'Highest unemployment >10%'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A choropleth map depicting U.S. unemployment rates by county in 2009.\",\n  \"width\": 960,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": {\"type\": \"tsv\", \"parse\": \"auto\"}\n    },\n    {\n      \"name\": \"counties\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"counties\"},\n      \"transform\": [\n        { \"type\": \"lookup\", \"from\": \"unemp\", \"key\": \"id\", \"fields\": [\"id\"], \"values\": [\"rate\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.rate != null\" }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\"\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": {\"scheme\": \"blues\", \"count\": 7}\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"counties\"},\n      \"encode\": {\n        \"enter\": { \"tooltip\": {\"signal\": \"format(datum.rate, '0.1%')\"}},\n        \"update\": { \"fill\": {\"scale\": \"color\", \"field\": \"rate\"} },\n        \"hover\": { \"fill\": {\"value\": \"red\"} }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Circle the areas on the map with the darkest blue shading (unemployment above 10%), which are concentrated in parts of California's Central Valley, the rural South, and Michigan. Add a label saying 'Highest unemployment >10%'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A choropleth map depicting U.S. unemployment rates by county in 2009, with highlighted areas above 10% unemployment.\",\n  \"width\": 960,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": { \"type\": \"tsv\", \"parse\": \"auto\" }\n    },\n    {\n      \"name\": \"counties\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": { \"type\": \"topojson\", \"feature\": \"counties\" },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"unemp\",\n          \"key\": \"id\",\n          \"fields\": [\"id\"],\n          \"values\": [\"rate\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.rate != null\" }\n      ]\n    },\n    {\n      \"name\": \"high_unemp\",\n      \"source\": \"counties\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.rate > 0.10\" },\n        { \"type\": \"formula\", \"as\": \"centroid\", \"expr\": \"geoCentroid('projection', datum)\" },\n        { \"type\": \"formula\", \"as\": \"cx\", \"expr\": \"datum.centroid[0]\" },\n        { \"type\": \"formula\", \"as\": \"cy\", \"expr\": \"datum.centroid[1]\" },\n        { \"type\": \"filter\", \"expr\": \"isValid(datum.cx) && isValid(datum.cy)\" }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\"\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": { \"scheme\": \"blues\", \"count\": 7 }\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"counties\" },\n      \"encode\": {\n        \"enter\": {\n          \"tooltip\": { \"signal\": \"format(datum.rate, '0.1%')\" }\n        },\n        \"update\": {\n          \"fill\": { \"scale\": \"color\", \"field\": \"rate\" }\n        },\n        \"hover\": {\n          \"fill\": { \"value\": \"red\" }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"name\": \"high_unemp_circles\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"high_unemp\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"cx\" },\n          \"y\": { \"field\": \"cy\" },\n          \"size\": { \"value\": 900 },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#111\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": { \"value\": 0.9 },\n          \"tooltip\": { \"signal\": \"'Highest unemployment county: ' + format(datum.rate, '0.1%')\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 20 },\n          \"y\": { \"value\": 30 },\n          \"text\": { \"value\": \"Highest unemployment >10%\" },\n          \"font\": { \"value\": \"sans-serif\" },\n          \"fontSize\": { \"value\": 16 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 20,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 13.08778166770935,
+        "metadata": {
+          "input_tokens": 584,
+          "output_tokens": 1001,
+          "total_tokens": 1585,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 20,
+          "annotation_images": {
+            "annotated": "48f1d08c35c0/annotated.png",
+            "diff": "48f1d08c35c0/diff.png",
+            "input_images": {
+              "vega": "48f1d08c35c0/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "48f1d08c35c0/annotated.png",
+        "diff": "48f1d08c35c0/diff.png",
+        "input_images": {
+          "vega": "48f1d08c35c0/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

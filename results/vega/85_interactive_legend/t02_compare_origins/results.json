@@ -1,0 +1,371 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "85_interactive_legend",
+  "task_id": "t02_compare_origins",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_origins",
+        "task_type": "annotation",
+        "prompt": "Draw enclosures around the typical range of each origin's cluster and add comparative text noting the fuel-efficiency advantage of Japanese and European cars over American ones in this dataset.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"clear\", \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"clear\"},\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\"signal\": \"delta\"},\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\", \"value\": null,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"slice(brush)\"}]\n    },\n    {\n      \"name\": \"xdown\", \"value\": 0,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"x()\"}]\n    },\n    {\n      \"name\": \"delta\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"brush\"},\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\"trigger\": \"clear\", \"remove\": true},\n        {\"trigger\": \"!shift\", \"remove\": true},\n        {\"trigger\": \"!shift && clicked\", \"insert\": \"clicked\"},\n        {\"trigger\": \"shift && clicked\", \"toggle\": \"clicked\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": [0,200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": [200,0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\"scheme\": \"category10\"},\n      \"domain\": {\"data\": \"source\", \"field\": \"Origin\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\"value\": \"transparent\"},\n            \"strokeWidth\": {\"value\": 2},\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 0.7},\n              {\"value\": 0.15}\n            ],\n            \"size\": {\"value\": 64}\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 1},\n              {\"value\": 0.25}\n            ]\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"transparent\"},\n          \"cursor\": {\"value\": \"ew-resize\"}\n        },\n        \"update\": {\n          \"y\": {\"signal\": \"height\"},\n          \"width\": {\"signal\": \"span(range('x'))\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"#ddd\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"},\n          \"fillOpacity\": {\"signal\": \"domain ? 0.2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"value\": 0.7 },\n            {\"value\": 0.15}\n          ],\n          \"stroke\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"scale\": \"color\", \"field\": \"Origin\"},\n            {\"value\": \"#ccc\"}\n          ],\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"transparent\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[0]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\":{\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Draw enclosures around the typical range of each origin's cluster and add comparative text noting the fuel-efficiency advantage of Japanese and European cars over American ones in this dataset.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"clear\", \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"clear\"},\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\"signal\": \"delta\"},\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\", \"value\": null,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"slice(brush)\"}]\n    },\n    {\n      \"name\": \"xdown\", \"value\": 0,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"x()\"}]\n    },\n    {\n      \"name\": \"delta\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"brush\"},\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\"trigger\": \"clear\", \"remove\": true},\n        {\"trigger\": \"!shift\", \"remove\": true},\n        {\"trigger\": \"!shift && clicked\", \"insert\": \"clicked\"},\n        {\"trigger\": \"shift && clicked\", \"toggle\": \"clicked\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": [0,200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": [200,0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\"scheme\": \"category10\"},\n      \"domain\": {\"data\": \"source\", \"field\": \"Origin\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\"value\": \"transparent\"},\n            \"strokeWidth\": {\"value\": 2},\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 0.7},\n              {\"value\": 0.15}\n            ],\n            \"size\": {\"value\": 64}\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 1},\n              {\"value\": 0.25}\n            ]\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"source\",\n        \"transform\": [\n          {\n            \"type\": \"facet\",\n            \"groupby\": [\"Origin\"]\n          }\n        ]\n      },\n      \"marks\": [\n        {\n          \"type\": \"hull\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"scale\": \"color\", \"field\": \"Origin\"},\n              \"fillOpacity\": {\"value\": 0.1},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"Origin\"},\n              \"strokeWidth\": {\"value\": 2},\n              \"strokeOpacity\": {\"value\": 0.5}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"transparent\"},\n          \"cursor\": {\"value\": \"ew-resize\"}\n        },\n        \"update\": {\n          \"y\": {\"signal\": \"height\"},\n          \"width\": {\"signal\": \"span(range('x'))\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"#ddd\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"},\n          \"fillOpacity\": {\"signal\": \"domain ? 0.2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"value\": 0.7 },\n            {\"value\": 0.15}\n          ],\n          \"stroke\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"scale\": \"color\", \"field\": \"Origin\"},\n            {\"value\": \"#ccc\"}\n          ],\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"transparent\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[0]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\":{\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Japanese and European cars show a fuel-efficiency advantage over American ones.\"},\n          \"x\": {\"value\": 5},\n          \"y\": {\"value\": 15},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "enclosure"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 22.056754112243652,
+        "metadata": {
+          "input_tokens": 2452,
+          "output_tokens": 2693,
+          "total_tokens": 8653,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Undefined data set name: \"facet\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at yi.getData (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:46962)\n    at wn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18894)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20457\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20491)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:22070",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-enclosure",
+            "annotation_ensemble-5",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "5219116a9465/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "5219116a9465/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_origins",
+        "task_type": "annotation",
+        "prompt": "Draw enclosures around the typical range of each origin's cluster and add comparative text noting the fuel-efficiency advantage of Japanese and European cars over American ones in this dataset.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"clear\", \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"clear\"},\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\"signal\": \"delta\"},\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\", \"value\": null,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"slice(brush)\"}]\n    },\n    {\n      \"name\": \"xdown\", \"value\": 0,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"x()\"}]\n    },\n    {\n      \"name\": \"delta\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"brush\"},\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\"trigger\": \"clear\", \"remove\": true},\n        {\"trigger\": \"!shift\", \"remove\": true},\n        {\"trigger\": \"!shift && clicked\", \"insert\": \"clicked\"},\n        {\"trigger\": \"shift && clicked\", \"toggle\": \"clicked\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": [0,200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": [200,0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\"scheme\": \"category10\"},\n      \"domain\": {\"data\": \"source\", \"field\": \"Origin\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\"value\": \"transparent\"},\n            \"strokeWidth\": {\"value\": 2},\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 0.7},\n              {\"value\": 0.15}\n            ],\n            \"size\": {\"value\": 64}\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 1},\n              {\"value\": 0.25}\n            ]\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"transparent\"},\n          \"cursor\": {\"value\": \"ew-resize\"}\n        },\n        \"update\": {\n          \"y\": {\"signal\": \"height\"},\n          \"width\": {\"signal\": \"span(range('x'))\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"#ddd\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"},\n          \"fillOpacity\": {\"signal\": \"domain ? 0.2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"value\": 0.7 },\n            {\"value\": 0.15}\n          ],\n          \"stroke\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"scale\": \"color\", \"field\": \"Origin\"},\n            {\"value\": \"#ccc\"}\n          ],\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"transparent\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[0]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\":{\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Draw enclosures around the typical range of each origin's cluster and add comparative text noting the fuel-efficiency advantage of Japanese and European cars over American ones in this dataset.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis. Adds typical-range enclosures per Origin and an annotation about MPG advantage for Japanese/European cars vs American in this dataset.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"signals\": [\n    {\n      \"name\": \"clear\",\n      \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"clear\"\n          },\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\n            \"signal\": \"delta\"\n          },\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@brush:pointerdown\",\n          \"update\": \"slice(brush)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"xdown\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"@brush:pointerdown\",\n          \"update\": \"x()\"\n        }\n      ]\n    },\n    {\n      \"name\": \"delta\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"brush\"\n          },\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\n          \"trigger\": \"clear\",\n          \"remove\": true\n        },\n        {\n          \"trigger\": \"!shift\",\n          \"remove\": true\n        },\n        {\n          \"trigger\": \"!shift && clicked\",\n          \"insert\": \"clicked\"\n        },\n        {\n          \"trigger\": \"shift && clicked\",\n          \"toggle\": \"clicked\"\n        }\n      ]\n    },\n    {\n      \"name\": \"enclosures\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected','value', datum.Origin))\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Origin\"],\n          \"fields\": [\"Horsepower\", \"Horsepower\", \"Miles_per_Gallon\", \"Miles_per_Gallon\"],\n          \"ops\": [\"q1\", \"q3\", \"q1\", \"q3\"],\n          \"as\": [\"hp_q1\", \"hp_q3\", \"mpg_q1\", \"mpg_q3\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"mpg_by_origin\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Origin\"],\n          \"fields\": [\"Miles_per_Gallon\"],\n          \"ops\": [\"mean\"],\n          \"as\": [\"mean_mpg\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Horsepower\"\n      },\n      \"range\": [0, 200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Miles_per_Gallon\"\n      },\n      \"range\": [200, 0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\n        \"scheme\": \"category10\"\n      },\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Origin\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\n              \"value\": \"transparent\"\n            },\n            \"strokeWidth\": {\n              \"value\": 2\n            },\n            \"opacity\": [\n              {\n                \"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\",\n                \"value\": 0.7\n              },\n              {\n                \"value\": 0.15\n              }\n            ],\n            \"size\": {\n              \"value\": 64\n            }\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\n                \"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\",\n                \"value\": 1\n              },\n              {\n                \"value\": 0.25\n              }\n            ]\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"value\": 35\n          },\n          \"fill\": {\n            \"value\": \"transparent\"\n          },\n          \"cursor\": {\n            \"value\": \"ew-resize\"\n          }\n        },\n        \"update\": {\n          \"y\": {\n            \"signal\": \"height\"\n          },\n          \"width\": {\n            \"signal\": \"span(range('x'))\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"fill\": {\n            \"value\": \"#ddd\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"brush[0]\"\n          },\n          \"x2\": {\n            \"signal\": \"brush[1]\"\n          },\n          \"fillOpacity\": {\n            \"signal\": \"domain ? 0.2 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"enclosureRects\",\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"enclosures\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"hp_q1\"\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"field\": \"hp_q3\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"mpg_q3\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"mpg_q1\"\n          },\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"Origin\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.06\n          },\n          \"stroke\": {\n            \"scale\": \"color\",\n            \"field\": \"Origin\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          },\n          \"strokeDash\": {\n            \"value\": [4, 2]\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"enclosureLabels\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"enclosures\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"(scale('x', datum.hp_q1) + scale('x', datum.hp_q3)) / 2\"\n          },\n          \"y\": {\n            \"signal\": \"max(10, scale('y', datum.mpg_q3) - 4)\"\n          },\n          \"text\": {\n            \"signal\": \"datum.Origin + ' typical range (IQR)'\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"fontSize\": {\n            \"value\": 9\n          },\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"Origin\"\n          },\n          \"opacity\": {\n            \"value\": 0.9\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"source\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"Horsepower\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"Miles_per_Gallon\"\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": [\n            {\n              \"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\",\n              \"value\": 0.7\n            },\n            {\n              \"value\": 0.15\n            }\n          ],\n          \"stroke\": [\n            {\n              \"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\",\n              \"scale\": \"color\",\n              \"field\": \"Origin\"\n            },\n            {\n              \"value\": \"#ccc\"\n            }\n          ],\n          \"fill\": {\n            \"value\": \"transparent\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"annotation\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 6\n          },\n          \"y\": {\n            \"value\": 6\n          }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 0\n              },\n              \"y\": {\n                \"value\": 0\n              },\n              \"width\": {\n                \"value\": 188\n              },\n              \"height\": {\n                \"value\": 44\n              },\n              \"cornerRadius\": {\n                \"value\": 3\n              },\n              \"fill\": {\n                \"value\": \"white\"\n              },\n              \"fillOpacity\": {\n                \"value\": 0.85\n              },\n              \"stroke\": {\n                \"value\": \"#999\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 6\n              },\n              \"y\": {\n                \"value\": 8\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"top\"\n              },\n              \"fontSize\": {\n                \"value\": 10\n              },\n              \"fill\": {\n                \"value\": \"#333\"\n              },\n              \"text\": {\n                \"signal\": \"var us = data('mpg_by_origin').filter(d=>d.Origin==='USA')[0]; var jp = data('mpg_by_origin').filter(d=>d.Origin==='Japan')[0]; var eu = data('mpg_by_origin').filter(d=>d.Origin==='Europe')[0]; var usm = us ? us.mean_mpg : null; var jpm = jp ? jp.mean_mpg : null; var eum = eu ? eu.mean_mpg : null; var dj = (jpm!=null && usm!=null) ? (jpm-usm) : null; var de = (eum!=null && usm!=null) ? (eum-usm) : null; 'In this dataset, Japanese and European cars are more fuel-efficient than American cars.'\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 6\n              },\n              \"y\": {\n                \"value\": 24\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"top\"\n              },\n              \"fontSize\": {\n                \"value\": 10\n              },\n              \"fill\": {\n                \"value\": \"#333\"\n              },\n              \"text\": {\n                \"signal\": \"var us = data('mpg_by_origin').filter(d=>d.Origin==='USA')[0]; var jp = data('mpg_by_origin').filter(d=>d.Origin==='Japan')[0]; var eu = data('mpg_by_origin').filter(d=>d.Origin==='Europe')[0]; var usm = us ? us.mean_mpg : null; var jpm = jp ? jp.mean_mpg : null; var eum = eu ? eu.mean_mpg : null; var dj = (jpm!=null && usm!=null) ? (jpm-usm) : null; var de = (eum!=null && usm!=null) ? (eum-usm) : null; 'Mean MPG advantage vs USA: Japan ' + (dj!=null ? format(dj, '.1f') : 'n/a') + ', Europe ' + (de!=null ? format(de, '.1f') : 'n/a') + '.'\"\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"fill\": {\n            \"value\": \"transparent\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"brush[0]\"\n          },\n          \"x2\": {\n            \"signal\": \"brush[1]\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"width\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": \"firebrick\"\n          }\n        },\n        \"update\": {\n          \"fillOpacity\": {\n            \"signal\": \"domain ? 1 : 0\"\n          },\n          \"x\": {\n            \"signal\": \"brush[0]\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"width\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": \"firebrick\"\n          }\n        },\n        \"update\": {\n          \"fillOpacity\": {\n            \"signal\": \"domain ? 1 : 0\"\n          },\n          \"x\": {\n            \"signal\": \"brush[1]\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "enclosure"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 33.57603907585144,
+        "metadata": {
+          "input_tokens": 2124,
+          "output_tokens": 3875,
+          "total_tokens": 5999,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: (var us = data('mpg_by_origin').filter(d=>d.Origin==='USA')[0]; var jp = data('mpg_by_origin').filter(d=>d.Origin==='Japan')[0]; var eu = data('mpg_by_origin').filter(d=>d.Origin==='Europe')[0]; var usm = us ? us.mean_mpg : null; var jpm = jp ? jp.mean_mpg : null; var eum = eu ? eu.mean_mpg : null; var dj = (jpm!=null && usm!=null) ? (jpm-usm) : null; var de = (eum!=null && usm!=null) ? (eum-usm) : null; 'In this dataset, Japanese and European cars are more fuel-efficient than American cars.')\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_type-enclosure",
+            "annotation_ensemble-5",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "9f5c69d2d761/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "9f5c69d2d761/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

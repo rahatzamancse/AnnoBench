@@ -1,0 +1,359 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "60_density_heatmaps",
+  "task_id": "t01_compare_density_peaks",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_compare_density_peaks",
+        "task_type": "annotation",
+        "prompt": "Annotate and compare where the density peaks are located across the different regional panels in this heatmap.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A small multiples view of 2D density heatmaps of automobile statistics.\",\n  \"width\": 250,\n  \"height\": 250,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"fieldX\", \"value\": \"Acceleration\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"Acceleration\", \"Displacement\", \"Horsepower\"]}\n    },\n    {\n      \"name\": \"bandwidthX\", \"value\": -1,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 100, \"step\": 1}\n    },\n    {\n      \"name\": \"bandwidthY\", \"value\": -1,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 100, \"step\": 1}\n    },\n    {\n      \"name\": \"resolve\", \"value\": \"independent\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"independent\", \"shared\"]}\n    },\n    {\n      \"name\": \"counts\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"cellSize\", \"value\": 4,\n      \"bind\": {\"input\": \"select\", \"options\": [1, 2, 4, 8, 16]}\n    },\n    {\n      \"name\": \"title\", \"value\": \"Density\",\n      \"update\": \"[if(resolve == 'shared', 'Global' + if(counts, ' Count', ' Prob.'), 'Local Density'), '(Normalized)']\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[fieldX] != null && datum.Miles_per_Gallon != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"kde2d\",\n          \"groupby\": [\"Origin\"],\n          \"size\": [{\"signal\": \"width\"}, {\"signal\": \"height\"}],\n          \"x\": {\"expr\": \"scale('x', datum[fieldX])\"},\n          \"y\": {\"expr\": \"scale('y', datum.Miles_per_Gallon)\"},\n          \"bandwidth\": {\"signal\": \"[bandwidthX, bandwidthY]\"},\n          \"cellSize\": {\"signal\": \"cellSize\"},\n          \"counts\": {\"signal\": \"counts\"}\n        },\n        {\n          \"type\": \"heatmap\",\n          \"field\": \"grid\",\n          \"resolve\": {\"signal\": \"resolve\"},\n          \"color\": {\"expr\": \"scale('density', datum.$value / datum.$max)\"},\n          \"opacity\": 1\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": {\"signal\": \"fieldX\"}},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"density\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": [0, 1],\n      \"range\": {\"scheme\": \"viridis\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"y\",\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles per Gallon\",\n      \"offset\": 2\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"density\",\n      \"title\": {\"signal\": \"title\"},\n      \"gradientLength\": {\"signal\": \"height - 28\"}\n    }\n  ],\n\n  \"layout\": {\n    \"bounds\": \"flush\",\n    \"columns\": 3,\n    \"padding\": 10\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"density\",\n          \"groupby\": \"Origin\"\n        }\n      },\n\n      \"sort\": {\"field\": \"datum.Origin\", \"order\": \"ascending\"},\n\n      \"title\": {\n        \"text\": {\"signal\": \"parent.Origin\"},\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"axes\": [\n        {\n          \"scale\": \"x\",\n          \"domain\": false,\n          \"orient\": \"bottom\",\n          \"tickCount\": 5,\n          \"labelFlush\": true,\n          \"title\": {\"signal\": \"fieldX\"}\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"image\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 0},\n              \"y\": {\"value\": 0},\n              \"image\": {\"field\": \"image\"},\n              \"width\": {\"signal\": \"width\"},\n              \"height\": {\"signal\": \"height\"},\n              \"aspect\": {\"value\": false},\n              \"smooth\": {\"signal\": \"smooth\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate and compare where the density peaks are located across the different regional panels in this heatmap.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A small multiples view of 2D density heatmaps of automobile statistics, with peak density annotations.\",\n  \"width\": 250,\n  \"height\": 250,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"fieldX\", \"value\": \"Acceleration\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"Acceleration\", \"Displacement\", \"Horsepower\"]}\n    },\n    {\n      \"name\": \"bandwidthX\", \"value\": -1,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 100, \"step\": 1}\n    },\n    {\n      \"name\": \"bandwidthY\", \"value\": -1,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 100, \"step\": 1}\n    },\n    {\n      \"name\": \"resolve\", \"value\": \"independent\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"independent\", \"shared\"]}\n    },\n    {\n      \"name\": \"counts\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"cellSize\", \"value\": 4,\n      \"bind\": {\"input\": \"select\", \"options\": [1, 2, 4, 8, 16]}\n    },\n    {\n      \"name\": \"title\", \"value\": \"Density\",\n      \"update\": \"[if(resolve == 'shared', 'Global' + if(counts, ' Count', ' Prob.'), 'Local Density'), '(Normalized)']\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[fieldX] != null && datum.Miles_per_Gallon != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"kde2d\",\n          \"groupby\": [\"Origin\"],\n          \"size\": [{\"signal\": \"width\"}, {\"signal\": \"height\"}],\n          \"x\": {\"expr\": \"scale('x', datum[fieldX])\"},\n          \"y\": {\"expr\": \"scale('y', datum.Miles_per_Gallon)\"},\n          \"bandwidth\": {\"signal\": \"[bandwidthX, bandwidthY]\"},\n          \"cellSize\": {\"signal\": \"cellSize\"},\n          \"counts\": {\"signal\": \"counts\"}\n        },\n        {\n          \"type\": \"heatmap\",\n          \"field\": \"grid\",\n          \"resolve\": {\"signal\": \"resolve\"},\n          \"color\": {\"expr\": \"scale('density', datum.$value / datum.$max)\"},\n          \"opacity\": 1\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": {\"signal\": \"fieldX\"}},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"density\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": [0, 1],\n      \"range\": {\"scheme\": \"viridis\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"y\",\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles per Gallon\",\n      \"offset\": 2\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"density\",\n      \"title\": {\"signal\": \"title\"},\n      \"gradientLength\": {\"signal\": \"height - 28\"}\n    }\n  ],\n\n  \"layout\": {\n    \"bounds\": \"flush\",\n    \"columns\": 3,\n    \"padding\": 10\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"density\",\n          \"groupby\": \"Origin\"\n        }\n      },\n\n      \"sort\": {\"field\": \"datum.Origin\", \"order\": \"ascending\"},\n\n      \"title\": {\n        \"text\": {\"signal\": \"parent.Origin\"},\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"axes\": [\n        {\n          \"scale\": \"x\",\n          \"domain\": false,\n          \"orient\": \"bottom\",\n          \"tickCount\": 5,\n          \"labelFlush\": true,\n          \"title\": {\"signal\": \"fieldX\"}\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"image\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 0},\n              \"y\": {\"value\": 0},\n              \"image\": {\"field\": \"image\"},\n              \"width\": {\"signal\": \"width\"},\n              \"height\": {\"signal\": \"height\"},\n              \"aspect\": {\"value\": false},\n              \"smooth\": {\"signal\": \"smooth\"}\n            }\n          }\n        },\n        {\n          \"name\": \"peak_marker\",\n          \"type\": \"symbol\",\n          \"from\": {\n            \"data\": \"facet\",\n            \"transform\": [\n              {\n                \"type\": \"joinaggregate\",\n                \"groupby\": [],\n                \"ops\": [\"max\"],\n                \"fields\": [\"$value\"],\n                \"as\": [\"maxValue\"]\n              },\n              {\n                \"type\": \"filter\",\n                \"expr\": \"datum.$value == datum.maxValue\"\n              }\n            ]\n          },\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"field\": \"x\"},\n              \"y\": {\"field\": \"y\"},\n              \"size\": {\"value\": 150},\n              \"shape\": {\"value\": \"cross\"},\n              \"stroke\": {\"value\": \"red\"},\n              \"strokeWidth\": {\"value\": 3},\n              \"fill\": {\"value\": \"rgba(0,0,0,0)\"},\n              \"zindex\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"name\": \"peak_label\",\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"peak_marker\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"field\": \"x\"},\n              \"y\": {\"field\": \"y\"},\n              \"dx\": {\"value\": 10},\n              \"dy\": {\"value\": -10},\n              \"text\": {\"signal\": \"'Peak (' + format(datum.$value, '.2f') + ')'\"},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"bottom\"},\n              \"fill\": {\"value\": \"red\"},\n              \"fontWeight\": {\"value\": \"bold\"},\n              \"fontSize\": {\"value\": 12},\n              \"zindex\": {\"value\": 2}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 35,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 23.123291730880737,
+        "metadata": {
+          "input_tokens": 1547,
+          "output_tokens": 1903,
+          "total_tokens": 7724,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 35,
+          "input_render_errors": {
+            "vega": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)"
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {},
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_compare_density_peaks",
+        "task_type": "annotation",
+        "prompt": "Annotate and compare where the density peaks are located across the different regional panels in this heatmap.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A small multiples view of 2D density heatmaps of automobile statistics.\",\n  \"width\": 250,\n  \"height\": 250,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"fieldX\", \"value\": \"Acceleration\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"Acceleration\", \"Displacement\", \"Horsepower\"]}\n    },\n    {\n      \"name\": \"bandwidthX\", \"value\": -1,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 100, \"step\": 1}\n    },\n    {\n      \"name\": \"bandwidthY\", \"value\": -1,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 100, \"step\": 1}\n    },\n    {\n      \"name\": \"resolve\", \"value\": \"independent\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"independent\", \"shared\"]}\n    },\n    {\n      \"name\": \"counts\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"cellSize\", \"value\": 4,\n      \"bind\": {\"input\": \"select\", \"options\": [1, 2, 4, 8, 16]}\n    },\n    {\n      \"name\": \"title\", \"value\": \"Density\",\n      \"update\": \"[if(resolve == 'shared', 'Global' + if(counts, ' Count', ' Prob.'), 'Local Density'), '(Normalized)']\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[fieldX] != null && datum.Miles_per_Gallon != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"kde2d\",\n          \"groupby\": [\"Origin\"],\n          \"size\": [{\"signal\": \"width\"}, {\"signal\": \"height\"}],\n          \"x\": {\"expr\": \"scale('x', datum[fieldX])\"},\n          \"y\": {\"expr\": \"scale('y', datum.Miles_per_Gallon)\"},\n          \"bandwidth\": {\"signal\": \"[bandwidthX, bandwidthY]\"},\n          \"cellSize\": {\"signal\": \"cellSize\"},\n          \"counts\": {\"signal\": \"counts\"}\n        },\n        {\n          \"type\": \"heatmap\",\n          \"field\": \"grid\",\n          \"resolve\": {\"signal\": \"resolve\"},\n          \"color\": {\"expr\": \"scale('density', datum.$value / datum.$max)\"},\n          \"opacity\": 1\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": {\"signal\": \"fieldX\"}},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"density\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": [0, 1],\n      \"range\": {\"scheme\": \"viridis\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"y\",\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles per Gallon\",\n      \"offset\": 2\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"density\",\n      \"title\": {\"signal\": \"title\"},\n      \"gradientLength\": {\"signal\": \"height - 28\"}\n    }\n  ],\n\n  \"layout\": {\n    \"bounds\": \"flush\",\n    \"columns\": 3,\n    \"padding\": 10\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"density\",\n          \"groupby\": \"Origin\"\n        }\n      },\n\n      \"sort\": {\"field\": \"datum.Origin\", \"order\": \"ascending\"},\n\n      \"title\": {\n        \"text\": {\"signal\": \"parent.Origin\"},\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"axes\": [\n        {\n          \"scale\": \"x\",\n          \"domain\": false,\n          \"orient\": \"bottom\",\n          \"tickCount\": 5,\n          \"labelFlush\": true,\n          \"title\": {\"signal\": \"fieldX\"}\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"image\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 0},\n              \"y\": {\"value\": 0},\n              \"image\": {\"field\": \"image\"},\n              \"width\": {\"signal\": \"width\"},\n              \"height\": {\"signal\": \"height\"},\n              \"aspect\": {\"value\": false},\n              \"smooth\": {\"signal\": \"smooth\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate and compare where the density peaks are located across the different regional panels in this heatmap.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A small multiples view of 2D density heatmaps of automobile statistics, annotated with per-panel density peak locations and a cross-panel comparison summary.\",\n  \"width\": 250,\n  \"height\": 250,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"signals\": [\n    {\n      \"name\": \"fieldX\",\n      \"value\": \"Acceleration\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"Acceleration\",\n          \"Displacement\",\n          \"Horsepower\"\n        ]\n      }\n    },\n    {\n      \"name\": \"bandwidthX\",\n      \"value\": -1,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -1,\n        \"max\": 100,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"bandwidthY\",\n      \"value\": -1,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -1,\n        \"max\": 100,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"resolve\",\n      \"value\": \"independent\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"independent\",\n          \"shared\"\n        ]\n      }\n    },\n    {\n      \"name\": \"counts\",\n      \"value\": false,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    },\n    {\n      \"name\": \"smooth\",\n      \"value\": true,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    },\n    {\n      \"name\": \"cellSize\",\n      \"value\": 4,\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          1,\n          2,\n          4,\n          8,\n          16\n        ]\n      }\n    },\n    {\n      \"name\": \"title\",\n      \"value\": \"Density\",\n      \"update\": \"[if(resolve == 'shared', 'Global' + if(counts, ' Count', ' Prob.'), 'Local Density'), '(Normalized)']\"\n    },\n    {\n      \"name\": \"showPeakLabels\",\n      \"value\": true,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    },\n    {\n      \"name\": \"peakLabelPrecision\",\n      \"value\": 1,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 3,\n        \"step\": 1\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum[fieldX] != null && datum.Miles_per_Gallon != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"kde2d\",\n          \"groupby\": [\n            \"Origin\"\n          ],\n          \"size\": [\n            {\n              \"signal\": \"width\"\n            },\n            {\n              \"signal\": \"height\"\n            }\n          ],\n          \"x\": {\n            \"expr\": \"scale('x', datum[fieldX])\"\n          },\n          \"y\": {\n            \"expr\": \"scale('y', datum.Miles_per_Gallon)\"\n          },\n          \"bandwidth\": {\n            \"signal\": \"[bandwidthX, bandwidthY]\"\n          },\n          \"cellSize\": {\n            \"signal\": \"cellSize\"\n          },\n          \"counts\": {\n            \"signal\": \"counts\"\n          }\n        },\n        {\n          \"type\": \"heatmap\",\n          \"field\": \"grid\",\n          \"resolve\": {\n            \"signal\": \"resolve\"\n          },\n          \"color\": {\n            \"expr\": \"scale('density', datum.$value / datum.$max)\"\n          },\n          \"opacity\": 1\n        }\n      ]\n    },\n    {\n      \"name\": \"peaks\",\n      \"source\": \"density\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"Origin\"\n          ],\n          \"fields\": [\n            \"$value\"\n          ],\n          \"ops\": [\n            \"max\"\n          ],\n          \"as\": [\n            \"peakValue\"\n          ]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"density\",\n          \"key\": \"Origin\",\n          \"fields\": [\n            \"Origin\"\n          ],\n          \"values\": [\n            \"x\",\n            \"y\",\n            \"$value\",\n            \"$max\"\n          ],\n          \"as\": [\n            \"px\",\n            \"py\",\n            \"pvalue\",\n            \"pmax\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.pvalue === datum.peakValue\"\n        },\n        {\n          \"type\": \"window\",\n          \"groupby\": [\n            \"Origin\"\n          ],\n          \"sort\": [\n            {\n              \"field\": \"px\",\n              \"order\": \"ascending\"\n            },\n            {\n              \"field\": \"py\",\n              \"order\": \"ascending\"\n            }\n          ],\n          \"ops\": [\n            \"row_number\"\n          ],\n          \"as\": [\n            \"rn\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rn === 1\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"peakX\",\n          \"expr\": \"invert('x', datum.px)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"peakY\",\n          \"expr\": \"invert('y', datum.py)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"peakNorm\",\n          \"expr\": \"datum.pvalue / datum.pmax\"\n        }\n      ]\n    },\n    {\n      \"name\": \"peakCompare\",\n      \"source\": \"peaks\",\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"Origin\",\n            \"order\": \"ascending\"\n          }\n        },\n        {\n          \"type\": \"joinaggregate\",\n          \"fields\": [\n            \"peakX\",\n            \"peakY\"\n          ],\n          \"ops\": [\n            \"mean\",\n            \"mean\"\n          ],\n          \"as\": [\n            \"meanPeakX\",\n            \"meanPeakY\"\n          ]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"dxFromMean\",\n          \"expr\": \"datum.peakX - datum.meanPeakX\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"dyFromMean\",\n          \"expr\": \"datum.peakY - datum.meanPeakY\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": {\n          \"signal\": \"fieldX\"\n        }\n      },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Miles_per_Gallon\"\n      },\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"density\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": [\n        0,\n        1\n      ],\n      \"range\": {\n        \"scheme\": \"viridis\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"y\",\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles per Gallon\",\n      \"offset\": 2\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"density\",\n      \"title\": {\n        \"signal\": \"title\"\n      },\n      \"gradientLength\": {\n        \"signal\": \"height - 28\"\n      }\n    }\n  ],\n  \"layout\": {\n    \"bounds\": \"flush\",\n    \"columns\": 3,\n    \"padding\": 10\n  },\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"density\",\n          \"groupby\": \"Origin\"\n        }\n      },\n      \"sort\": {\n        \"field\": \"datum.Origin\",\n        \"order\": \"ascending\"\n      },\n      \"title\": {\n        \"text\": {\n          \"signal\": \"parent.Origin\"\n        },\n        \"frame\": \"group\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"width\": {\n            \"signal\": \"width\"\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          }\n        }\n      },\n      \"axes\": [\n        {\n          \"scale\": \"x\",\n          \"domain\": false,\n          \"orient\": \"bottom\",\n          \"tickCount\": 5,\n          \"labelFlush\": true,\n          \"title\": {\n            \"signal\": \"fieldX\"\n          }\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"image\",\n          \"from\": {\n            \"data\": \"facet\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 0\n              },\n              \"y\": {\n                \"value\": 0\n              },\n              \"image\": {\n                \"field\": \"image\"\n              },\n              \"width\": {\n                \"signal\": \"width\"\n              },\n              \"height\": {\n                \"signal\": \"height\"\n              },\n              \"aspect\": {\n                \"value\": false\n              },\n              \"smooth\": {\n                \"signal\": \"smooth\"\n              }\n            }\n          }\n        },\n        {\n          \"name\": \"peakPoint\",\n          \"type\": \"symbol\",\n          \"from\": {\n            \"data\": \"peaks\"\n          },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.Origin === parent.Origin\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"field\": \"px\"\n              },\n              \"y\": {\n                \"field\": \"py\"\n              },\n              \"size\": {\n                \"value\": 120\n              },\n              \"shape\": {\n                \"value\": \"cross\"\n              },\n              \"stroke\": {\n                \"value\": \"white\"\n              },\n              \"strokeWidth\": {\n                \"value\": 2\n              },\n              \"opacity\": {\n                \"value\": 1\n              },\n              \"tooltip\": {\n                \"signal\": \"{Origin: datum.Origin, PeakX: format(datum.peakX, '.' + peakLabelPrecision + 'f'), PeakY: format(datum.peakY, '.' + peakLabelPrecision + 'f'), PeakNormalized: format(datum.peakNorm, '.3f')}\"\n              }\n            }\n          }\n        },\n        {\n          \"name\": \"peakHalo\",\n          \"type\": \"symbol\",\n          \"from\": {\n            \"data\": \"peaks\"\n          },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.Origin === parent.Origin\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"field\": \"px\"\n              },\n              \"y\": {\n                \"field\": \"py\"\n              },\n              \"size\": {\n                \"value\": 260\n              },\n              \"shape\": {\n                \"value\": \"circle\"\n              },\n              \"fill\": {\n                \"value\": null\n              },\n              \"stroke\": {\n                \"value\": \"white\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1\n              },\n              \"opacity\": {\n                \"value\": 0.9\n              }\n            }\n          }\n        },\n        {\n          \"name\": \"peakLabelBg\",\n          \"type\": \"rect\",\n          \"from\": {\n            \"data\": \"peaks\"\n          },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"showPeakLabels && datum.Origin === parent.Origin\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"signal\": \"datum.px + 8\"\n              },\n              \"y\": {\n                \"signal\": \"datum.py - 28\"\n              },\n              \"width\": {\n                \"value\": 150\n              },\n              \"height\": {\n                \"value\": 34\n              },\n              \"cornerRadius\": {\n                \"value\": 3\n              },\n              \"fill\": {\n                \"value\": \"rgba(0,0,0,0.55)\"\n              },\n              \"stroke\": {\n                \"value\": \"rgba(255,255,255,0.35)\"\n              }\n            }\n          }\n        },\n        {\n          \"name\": \"peakLabel\",\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"peaks\"\n          },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"showPeakLabels && datum.Origin === parent.Origin\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"signal\": \"datum.px + 12\"\n              },\n              \"y\": {\n                \"signal\": \"datum.py - 12\"\n              },\n              \"text\": {\n                \"signal\": \"'Peak: (' + format(datum.peakX, '.' + peakLabelPrecision + 'f') + ', ' + format(datum.peakY, '.' + peakLabelPrecision + 'f') + ')'\"\n              },\n              \"fill\": {\n                \"value\": \"white\"\n              },\n              \"fontSize\": {\n                \"value\": 11\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"middle\"\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"comparisonSummary\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"width\": {\n            \"value\": 1\n          },\n          \"height\": {\n            \"value\": 1\n          }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"name\": \"comparisonTitle\",\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 0\n              },\n              \"y\": {\n                \"value\": -6\n              },\n              \"text\": {\n                \"value\": \"Peak comparison (per Origin):\"\n              },\n              \"fontSize\": {\n                \"value\": 12\n              },\n              \"fontWeight\": {\n                \"value\": \"bold\"\n              },\n              \"fill\": {\n                \"value\": \"#333\"\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"bottom\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"comparisonLines\",\n          \"from\": {\n            \"data\": \"peakCompare\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 0\n              },\n              \"y\": {\n                \"signal\": \"10 + datum.index * 14\"\n              },\n              \"text\": {\n                \"signal\": \"datum.Origin + ': peak (' + format(datum.peakX, '.' + peakLabelPrecision + 'f') + ', ' + format(datum.peakY, '.' + peakLabelPrecision + 'f') + '), \u0394from mean (' + format(datum.dxFromMean, '.' + peakLabelPrecision + 'f') + ', ' + format(datum.dyFromMean, '.' + peakLabelPrecision + 'f') + ')'\"\n              },\n              \"fontSize\": {\n                \"value\": 11\n              },\n              \"fill\": {\n                \"value\": \"#333\"\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"top\"\n              }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 35,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 35.00739240646362,
+        "metadata": {
+          "input_tokens": 1365,
+          "output_tokens": 3536,
+          "total_tokens": 4901,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21908\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21930)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 35,
+          "input_render_errors": {
+            "vega": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)"
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {},
+      "vlm_evaluations": []
+    }
+  }
+}

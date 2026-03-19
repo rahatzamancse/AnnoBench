@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "16_scatter_plot",
+  "task_id": "t03_emphasize_high_hp_cluster",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_emphasize_high_hp_cluster",
+        "task_type": "annotation",
+        "prompt": "A group of cars with Horsepower above 150 clusters in the lower-right area with MPG mostly under 20. These likely represent muscle cars or large-engine vehicles. Enclose this cluster and add a label such as 'High-performance / low-efficiency vehicles'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic scatter plot example depicting automobile statistics.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": false,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Acceleration\"},\n      \"range\": [4,361]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Acceleration\",\n      \"format\": \"s\",\n      \"symbolStrokeColor\": \"#4682b4\",\n      \"symbolStrokeWidth\": 2,\n      \"symbolOpacity\": 0.5,\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"Acceleration\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#4682b4\"},\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: A group of cars with Horsepower above 150 clusters in the lower-right area with MPG mostly under 20. These likely represent muscle cars or large-engine vehicles. Enclose this cluster and add a label such as 'High-performance / low-efficiency vehicles'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic scatter plot example depicting automobile statistics.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": false,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Acceleration\"},\n      \"range\": [4,361]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Acceleration\",\n      \"format\": \"s\",\n      \"symbolStrokeColor\": \"#4682b4\",\n      \"symbolStrokeWidth\": 2,\n      \"symbolOpacity\": 0.5,\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"cluster_region\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 150},\n          \"x2\": {\"signal\": \"width\"},\n          \"y\": {\"scale\": \"y\", \"value\": 20},\n          \"y2\": {\"signal\": \"height\"},\n          \"fill\": {\"value\": \"#f0f0f0\"},\n          \"fillOpacity\": {\"value\": 0.6},\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"cluster_label\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"(scale('x', 150) + width) / 2\"},\n          \"y\": {\"signal\": \"(scale('y', 20) + height) / 2\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"text\": {\"value\": \"High-performance / low-efficiency vehicles\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 10},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"angle\": {\"value\": -45}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"Acceleration\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#4682b4\"},\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 16.524614572525024,
+        "metadata": {
+          "input_tokens": 905,
+          "output_tokens": 1106,
+          "total_tokens": 4946,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "annotated": "2431e0f851a1/annotated.png",
+            "diff": "2431e0f851a1/diff.png",
+            "input_images": {
+              "vega": "2431e0f851a1/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "2431e0f851a1/annotated.png",
+        "diff": "2431e0f851a1/diff.png",
+        "input_images": {
+          "vega": "2431e0f851a1/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_emphasize_high_hp_cluster",
+        "task_type": "annotation",
+        "prompt": "A group of cars with Horsepower above 150 clusters in the lower-right area with MPG mostly under 20. These likely represent muscle cars or large-engine vehicles. Enclose this cluster and add a label such as 'High-performance / low-efficiency vehicles'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic scatter plot example depicting automobile statistics.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": false,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Acceleration\"},\n      \"range\": [4,361]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Acceleration\",\n      \"format\": \"s\",\n      \"symbolStrokeColor\": \"#4682b4\",\n      \"symbolStrokeWidth\": 2,\n      \"symbolOpacity\": 0.5,\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"Acceleration\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#4682b4\"},\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: A group of cars with Horsepower above 150 clusters in the lower-right area with MPG mostly under 20. These likely represent muscle cars or large-engine vehicles. Enclose this cluster and add a label such as 'High-performance / low-efficiency vehicles'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic scatter plot example depicting automobile statistics, with an annotated cluster of high-horsepower / low-MPG vehicles.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cluster\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] > 150 && datum['Miles_per_Gallon'] < 20\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"Horsepower\",\n          \"signal\": \"hpExtent\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"Miles_per_Gallon\",\n          \"signal\": \"mpgExtent\"\n        }\n      ]\n    }\n  ],\n  \"signals\": [\n    {\n      \"name\": \"clusterPadX\",\n      \"value\": 10\n    },\n    {\n      \"name\": \"clusterPadY\",\n      \"value\": 2\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Horsepower\"\n      },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Miles_per_Gallon\"\n      },\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": false,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Acceleration\"\n      },\n      \"range\": [\n        4,\n        361\n      ]\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Acceleration\",\n      \"format\": \"s\",\n      \"symbolStrokeColor\": \"#4682b4\",\n      \"symbolStrokeWidth\": 2,\n      \"symbolOpacity\": 0.5,\n      \"symbolType\": \"circle\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"cluster_enclosure\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"clamp(scale('x', hpExtent[0] - clusterPadX), 0, width)\"\n          },\n          \"x2\": {\n            \"signal\": \"clamp(scale('x', hpExtent[1] + clusterPadX), 0, width)\"\n          },\n          \"y\": {\n            \"signal\": \"clamp(scale('y', mpgExtent[1] + clusterPadY), 0, height)\"\n          },\n          \"y2\": {\n            \"signal\": \"clamp(scale('y', mpgExtent[0] - clusterPadY), 0, height)\"\n          },\n          \"fill\": {\n            \"value\": \"#4682b4\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.08\n          },\n          \"stroke\": {\n            \"value\": \"#4682b4\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"cornerRadius\": {\n            \"value\": 6\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"cluster_label\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"clamp(scale('x', hpExtent[0] - clusterPadX) + 4, 0, width)\"\n          },\n          \"y\": {\n            \"signal\": \"clamp(scale('y', mpgExtent[1] + clusterPadY) + 12, 0, height)\"\n          },\n          \"text\": {\n            \"value\": \"High-performance / low-efficiency vehicles\"\n          },\n          \"fontSize\": {\n            \"value\": 10\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#2f5f86\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"source\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"Horsepower\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"Miles_per_Gallon\"\n          },\n          \"size\": {\n            \"scale\": \"size\",\n            \"field\": \"Acceleration\"\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.5\n          },\n          \"stroke\": {\n            \"value\": \"#4682b4\"\n          },\n          \"fill\": {\n            \"value\": \"transparent\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 13.277876138687134,
+        "metadata": {
+          "input_tokens": 779,
+          "output_tokens": 1353,
+          "total_tokens": 2132,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "annotated": "e82572ceeccb/annotated.png",
+            "diff": "e82572ceeccb/diff.png",
+            "input_images": {
+              "vega": "e82572ceeccb/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e82572ceeccb/annotated.png",
+        "diff": "e82572ceeccb/diff.png",
+        "input_images": {
+          "vega": "e82572ceeccb/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

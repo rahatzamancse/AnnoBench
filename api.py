@@ -25,7 +25,6 @@ from sse_starlette.sse import EventSourceResponse
 from annobench.run_manager import RunManager, _resolve_api_key, process_task_result_after_run
 from annobench.runners import LLMRunner
 
-# Import AnnoBench components
 from annobench.evaluators import (
     EvaluatorFactory,
     ManualEvaluator,
@@ -56,7 +55,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# CORS middleware for frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -65,22 +63,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize managers (populated in main or on import)
 datasets: MultiDatasetManager = MultiDatasetManager()
 result_manager = ResultManager()
 run_manager = RunManager()
 
-# Pending single-task reruns: run_id -> set of (chart_id, task_id). Keyed by run_id only, so the same
-# (chart_id, task_id) can rerun simultaneously in different runs (e.g. different datasets or different runs).
 _pending_reruns: Dict[str, set] = {}
 _pending_reruns_lock = threading.Lock()
 
-# Create API router (nginx handles /api prefix stripping)
 router = APIRouter()
 
 
 def _get_dataset_manager(dataset_id: str):
-    """Resolve a dataset_id to its DatasetManager, or raise 404."""
     try:
         return datasets.get_manager(dataset_id)
     except DatasetNotFoundError:
@@ -126,24 +119,23 @@ class TaskInfoResponse(BaseModel):
 
 
 class LLMConfig(BaseModel):
-    provider: str  # "openai" or "ollama"
+    provider: str
     model_name: str
     api_key: Optional[str] = None
     base_url: Optional[str] = None
     supports_vision: bool = False
     supports_image_generation: bool = False
     image_generation_model: str = "gpt-image-1.5"
-    image_generation_quality: str = "high"  # low, medium, high
+    image_generation_quality: str = "high"
     temperature: float = 0.1
     max_tokens: int = 16384
-    timeout: int = 1800  # Default 30 minutes for slow models
+    timeout: int = 1800
 
 
 class BenchmarkRequest(BaseModel):
-    dataset_id: str
+    dataset_ids: List[str]
     llm_config: LLMConfig
-    chart_ids: Optional[List[str]] = None
-    task_ids: Optional[List[str]] = None
+    task_ids_by_dataset: Optional[Dict[str, List[List[str]]]] = None
     input_types: List[str] = ["vegalite"]
     output_type: str = "d3"
     prompt_level: str = "detailed"
@@ -151,8 +143,7 @@ class BenchmarkRequest(BaseModel):
 
 
 class ManualEvaluationSubmission(BaseModel):
-    """Request to submit a manual evaluation for a task."""
-    responses: List[Dict[str, Any]]  # List of {question_id, value} dicts
+    responses: List[Dict[str, Any]]
     evaluator_id: Optional[str] = None
     notes: Optional[str] = None
 
@@ -175,17 +166,14 @@ class RevisitStudyRequest(BaseModel):
 
 
 class VLMJudgeRequest(BaseModel):
-    """Request to run VLM judge on a benchmark run."""
     vlm_config: LLMConfig
 
 
 class RerunTaskRequest(BaseModel):
-    """Optional body for single-task rerun (e.g. API key)."""
     api_key: Optional[str] = None
 
 
 class CostEstimateResponse(BaseModel):
-    """Response from the cost estimation endpoint."""
     total_charts: int
     total_tasks: int
     tasks_with_image_input: int
@@ -203,7 +191,6 @@ class CostEstimateResponse(BaseModel):
 
 
 def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None, task_type: str = "qa") -> ManualEvaluator:
-    """Create a ManualEvaluator from task metadata and evaluation dict."""
     return ManualEvaluator({
         "evaluation_method": "manual",
         "evaluation_params": metadata.get("manual_evaluation_params", {}),
@@ -213,7 +200,6 @@ def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None, tas
 
 
 def _get_run_or_404(run_id: str) -> BenchmarkRun:
-    """Load a benchmark run or raise 404."""
     try:
         return result_manager.get_run(run_id)
     except RunNotFoundError:
@@ -221,7 +207,6 @@ def _get_run_or_404(run_id: str) -> BenchmarkRun:
 
 
 def _estimate_image_output_size_from_raster_path(raster_path: Path) -> str:
-    """Estimate OpenAI output size bucket from source image aspect ratio."""
     size_buckets = {
         "1024x1024": (1024, 1024),
         "1536x1024": (1536, 1024),
@@ -244,9 +229,7 @@ def _estimate_image_output_size_from_raster_path(raster_path: Path) -> str:
     return best_size
 
 
-
 def _find_task_in_run(run: BenchmarkRun, chart_id: str, task_id: str):
-    """Find a task result within a benchmark run. Returns (chart_result, task_result) or raises 404."""
     for cr in run.chart_results:
         if cr.chart_id == chart_id:
             for tr in cr.task_results:
@@ -259,24 +242,13 @@ def _find_task_in_run(run: BenchmarkRun, chart_id: str, task_id: str):
 
 
 def _runner_config_from_run(run: BenchmarkRun, api_key: Optional[str] = None) -> dict:
-    """Build runner config from run.model_info for rerun. Uses body api_key or env."""
     mi = run.model_info
-    config = mi.get("config") or {}
-    provider = config.get("type") or mi.get("type")
-    if not provider:
-        name = (mi.get("model_name") or "").lower()
-        if name.startswith("gpt") or "openai" in name:
-            provider = "openai"
-        elif name.startswith("claude"):
-            provider = "claude"
-        elif name.startswith("gemini"):
-            provider = "google"
-        else:
-            provider = "openai"
+    config = mi.get("config", {})
+    provider = config["type"]
     llm_config = {
         "type": provider,
         "provider": provider,
-        "model_name": mi.get("model_name", "unknown"),
+        "model_name": mi["model_name"],
         "supports_vision": mi.get("supports_vision", False),
         "supports_image_generation": mi.get("supports_image_generation", False),
         "temperature": config.get("temperature", 0.1),
@@ -300,19 +272,16 @@ def _runner_config_from_run(run: BenchmarkRun, api_key: Optional[str] = None) ->
 
 @router.get("/")
 async def root():
-    """API root endpoint."""
     return {"message": "AnnoBench API", "version": "1.0.0"}
 
 
 @router.get("/datasets")
 async def list_datasets():
-    """List all available datasets."""
     return [d.to_dict() for d in datasets.list_datasets()]
 
 
 @router.get("/datasets/{dataset_id}/charts", response_model=List[ChartInfoResponse])
 async def get_charts(dataset_id: str):
-    """Get all available charts in a dataset."""
     dm = _get_dataset_manager(dataset_id)
     charts = dm.list_charts()
     return [
@@ -331,16 +300,15 @@ async def get_charts(dataset_id: str):
 
 @router.get("/datasets/{dataset_id}/charts/{chart_id}")
 async def get_chart(dataset_id: str, chart_id: str):
-    """Get a specific chart's details."""
     dm = _get_dataset_manager(dataset_id)
     try:
         chart_info = dm.get_chart(chart_id)
     except ChartNotFoundError:
         raise HTTPException(status_code=404, detail=f"Chart {chart_id} not found")
-    
+
     formats = {}
     chart_inputs = dm.get_chart_inputs(chart_id)
-    
+
     for format_type, file_path in chart_inputs.items():
         if format_type == "raster":
             formats[format_type] = {
@@ -361,7 +329,7 @@ async def get_chart(dataset_id: str, chart_id: str):
                     "type": "binary",
                     "path": str(file_path),
                 }
-    
+
     return {
         "chart_id": chart_id,
         "metadata": chart_info.metadata,
@@ -371,19 +339,16 @@ async def get_chart(dataset_id: str, chart_id: str):
 
 @router.get("/datasets/{dataset_id}/charts/{chart_id}/file/{filename:path}")
 async def get_chart_file(dataset_id: str, chart_id: str, filename: str):
-    """Serve a chart file (image, svg, etc.)."""
     dm = _get_dataset_manager(dataset_id)
     try:
         file_path = dm.get_chart_file_path(chart_id, filename)
     except ChartNotFoundError:
         raise HTTPException(status_code=404, detail="File not found")
-    
     return FileResponse(file_path)
 
 
 @router.get("/datasets/{dataset_id}/charts/{chart_id}/tasks", response_model=List[TaskInfoResponse])
 async def get_chart_tasks(dataset_id: str, chart_id: str):
-    """Get all tasks for a specific chart."""
     dm = _get_dataset_manager(dataset_id)
     tasks = dm.list_tasks(chart_id)
     return [
@@ -405,7 +370,6 @@ async def get_chart_tasks(dataset_id: str, chart_id: str):
 
 @router.get("/datasets/{dataset_id}/tasks")
 async def get_all_tasks(dataset_id: str):
-    """Get all tasks across all charts in a dataset."""
     dm = _get_dataset_manager(dataset_id)
     all_tasks = dm.get_all_tasks()
     return [
@@ -428,7 +392,6 @@ async def get_all_tasks(dataset_id: str):
 
 @router.get("/datasets/{dataset_id}/stats")
 async def get_dataset_stats(dataset_id: str):
-    """Return statistical summary for a dataset: charts, tasks, formats, tags, prompt levels."""
     dm = _get_dataset_manager(dataset_id)
     charts = dm.list_charts()
     all_tasks = dm.get_all_tasks()
@@ -487,27 +450,8 @@ async def get_dataset_stats(dataset_id: str):
 
 @router.post("/benchmark/estimate-cost", response_model=CostEstimateResponse)
 async def estimate_benchmark_cost(request: BenchmarkRequest):
-    """Estimate the cost of running a benchmark before actually running it.
-
-    Discovers the same charts/tasks that ``run_benchmark`` would use, then
-    computes token estimates and image counts without executing anything.
-    """
-    dm = _get_dataset_manager(request.dataset_id)
-
-    # Discover charts and tasks (mirrors run_benchmark logic)
-    charts = dm.list_charts()
-    if request.chart_ids:
-        charts = [c for c in charts if c.chart_id in request.chart_ids]
-
-    tasks_by_chart: Dict[str, list] = {}
-    for chart in charts:
-        chart_tasks = dm.list_tasks(chart.chart_id)
-        if request.task_ids:
-            chart_tasks = [t for t in chart_tasks if t.task_id in request.task_ids]
-        if chart_tasks:
-            tasks_by_chart[chart.chart_id] = chart_tasks
-
-    total_tasks = sum(len(tasks) for tasks in tasks_by_chart.values())
+    total_tasks = 0
+    total_charts = 0
     tasks_with_image_input = 0
     tasks_with_image_output = 0
     image_output_size_counts: Dict[str, int] = {}
@@ -515,71 +459,85 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
     task_type_counts: Dict[str, int] = {}
     input_type_counts: Dict[str, int] = {}
 
-    # Determine the effective input types for chart_inputs lookup
     effective_input_types = request.input_types if request.input_types else None
 
-    for chart_id, tasks in tasks_by_chart.items():
-        # Get chart inputs once per chart
-        try:
-            chart_inputs = dm.get_chart_inputs(chart_id, effective_input_types)
-        except Exception:
-            chart_inputs = {}
+    for dataset_id in request.dataset_ids:
+        dm = _get_dataset_manager(dataset_id)
+        raw_pairs = (request.task_ids_by_dataset or {}).get(dataset_id)
+        allowed_pairs: set[tuple[str, str]] | None = None
+        if raw_pairs is not None:
+            allowed_pairs = {(p[0], p[1]) for p in raw_pairs}
 
-        # Count input types from this chart (each chart counted once per type)
-        for inp_type in chart_inputs:
-            input_type_counts[inp_type] = input_type_counts.get(inp_type, 0) + 1
+        charts = dm.list_charts()
+        tasks_by_chart: Dict[str, list] = {}
+        for chart in charts:
+            chart_tasks = dm.list_tasks(chart.chart_id)
+            if allowed_pairs is not None:
+                chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
+            if chart_tasks:
+                tasks_by_chart[chart.chart_id] = chart_tasks
 
-        # Estimate text content size for this chart's text inputs
-        text_input_chars = 0
-        for inp_type in ["svg", "vegalite", "vega", "d3", "ggplot2"]:
-            if inp_type in chart_inputs:
+        total_charts += len(tasks_by_chart)
+        total_tasks += sum(len(tasks) for tasks in tasks_by_chart.values())
+
+        for chart_id, tasks in tasks_by_chart.items():
+            try:
+                chart_inputs = dm.get_chart_inputs(chart_id, effective_input_types)
+            except Exception:
+                chart_inputs = {}
+
+            for inp_type in chart_inputs:
+                input_type_counts[inp_type] = input_type_counts.get(inp_type, 0) + 1
+
+            text_input_chars = 0
+            for inp_type in ["svg", "vegalite", "vega", "d3", "ggplot2"]:
+                if inp_type in chart_inputs:
+                    try:
+                        content = dm.get_chart_file_content(chart_id, inp_type)
+                        if isinstance(content, bytes):
+                            content = content.decode("utf-8", errors="replace")
+                        text_input_chars += len(content)
+                    except Exception:
+                        pass
+
+            has_raster_input = "raster" in chart_inputs
+            estimated_image_output_size = "1024x1024"
+            if has_raster_input:
                 try:
-                    content = dm.get_chart_file_content(chart_id, inp_type)
-                    if isinstance(content, bytes):
-                        content = content.decode("utf-8", errors="replace")
-                    text_input_chars += len(content)
+                    raster_path = Path(chart_inputs["raster"])
+                    estimated_image_output_size = _estimate_image_output_size_from_raster_path(raster_path)
+                except Exception:
+                    estimated_image_output_size = "1024x1024"
+
+            chart_desc_chars = 0
+            if request.chart_description_levels:
+                try:
+                    chart_info = dm.get_chart(chart_id)
+                    desc = build_chart_description(chart_info.chart_descriptions, request.chart_description_levels)
+                    chart_desc_chars = len(desc) if desc else 0
                 except Exception:
                     pass
 
-        has_raster_input = "raster" in chart_inputs
-        estimated_image_output_size = "1024x1024"
-        if has_raster_input:
-            try:
-                raster_path = Path(chart_inputs["raster"])
-                estimated_image_output_size = _estimate_image_output_size_from_raster_path(raster_path)
-            except Exception:
-                estimated_image_output_size = "1024x1024"
+            for task in tasks:
+                task_type_counts[task.task_type] = task_type_counts.get(task.task_type, 0) + 1
 
-        chart_desc_chars = 0
-        if request.chart_description_levels:
-            try:
-                chart_info = dm.get_chart(chart_id)
-                desc = build_chart_description(chart_info.chart_descriptions, request.chart_description_levels)
-                chart_desc_chars = len(desc) if desc else 0
-            except Exception:
-                pass
+                if has_raster_input and request.llm_config.supports_vision:
+                    tasks_with_image_input += 1
 
-        for task in tasks:
-            task_type_counts[task.task_type] = task_type_counts.get(task.task_type, 0) + 1
+                if task.output_format == "visualization" and request.output_type == "raster":
+                    tasks_with_image_output += 1
+                    image_output_size_counts[estimated_image_output_size] = (
+                        image_output_size_counts.get(estimated_image_output_size, 0) + 1
+                    )
 
-            if has_raster_input and request.llm_config.supports_vision:
-                tasks_with_image_input += 1
+                prompt_text = select_prompt_text(task.prompts, request.prompt_level) if task.prompts else ""
+                total_prompt_chars += len(prompt_text) + 300 + text_input_chars + chart_desc_chars
 
-            if task.output_format == "visualization" and request.output_type == "raster":
-                tasks_with_image_output += 1
-                image_output_size_counts[estimated_image_output_size] = (
-                    image_output_size_counts.get(estimated_image_output_size, 0) + 1
-                )
-
-            prompt_text = select_prompt_text(task.prompts, request.prompt_level) if task.prompts else ""
-            total_prompt_chars += len(prompt_text) + 300 + text_input_chars + chart_desc_chars
-
-    # Rough token estimate: ~4 characters per token
     estimated_prompt_tokens = total_prompt_chars // 4
     estimated_completion_tokens = request.llm_config.max_tokens * total_tasks
 
     return CostEstimateResponse(
-        total_charts=len(tasks_by_chart),
+        total_charts=total_charts,
         total_tasks=total_tasks,
         tasks_with_image_input=tasks_with_image_input,
         tasks_with_image_output=tasks_with_image_output,
@@ -589,6 +547,48 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
         task_type_counts=task_type_counts,
         input_type_counts=input_type_counts,
     )
+
+
+# =============================================================================
+# Benchmark Task Preview
+# =============================================================================
+
+class PreviewTasksRequest(BaseModel):
+    dataset_ids: List[str]
+    input_types: List[str] = ["vegalite"]
+    prompt_level: str = "detailed"
+    chart_description_levels: Optional[List[str]] = None
+
+
+class PreviewTaskItem(BaseModel):
+    dataset_id: str
+    chart_id: str
+    task_id: str
+    task_type: str
+    description: str
+    chart_type: str
+    tags: List[str] = []
+
+
+@router.post("/benchmark/preview-tasks")
+async def preview_tasks(request: PreviewTasksRequest):
+    items: List[Dict[str, Any]] = []
+    for dataset_id in request.dataset_ids:
+        dm = _get_dataset_manager(dataset_id)
+        charts = dm.list_charts()
+        for chart in charts:
+            chart_tasks = dm.list_tasks(chart.chart_id)
+            for task in chart_tasks:
+                items.append({
+                    "dataset_id": dataset_id,
+                    "chart_id": chart.chart_id,
+                    "task_id": task.task_id,
+                    "task_type": task.task_type,
+                    "description": task.description,
+                    "chart_type": chart.chart_type,
+                    "tags": task.tags or [],
+                })
+    return items
 
 
 # =============================================================================
@@ -602,7 +602,6 @@ class ModelCheckResponse(BaseModel):
 
 @router.post("/benchmark/check-model", response_model=ModelCheckResponse)
 async def check_model_availability(llm_config: LLMConfig):
-    """Check if the configured model is available with the given API key or env."""
     cfg = llm_config.model_dump()
     api_key = _resolve_api_key(cfg)
     runner_config = {
@@ -631,30 +630,28 @@ async def check_model_availability(llm_config: LLMConfig):
 
 @router.post("/benchmark/start")
 async def start_benchmark(request: BenchmarkRequest):
-    """Start a benchmark run in the background. Returns immediately with run_id."""
-    dm = _get_dataset_manager(request.dataset_id)
+    ds_list: list[tuple[str, Any]] = []
+    for ds_id in request.dataset_ids:
+        dm = _get_dataset_manager(ds_id)
+        ds_list.append((ds_id, dm))
 
     llm_config = request.llm_config.model_dump()
 
     run_id = run_manager.start_run(
         llm_config=llm_config,
-        dataset_id=request.dataset_id,
-        dm=dm,
+        datasets=ds_list,
         result_manager=result_manager,
-        chart_ids=request.chart_ids,
-        task_ids=request.task_ids,
+        task_ids_by_dataset=request.task_ids_by_dataset,
         input_types=request.input_types,
         output_type=request.output_type,
         prompt_level=request.prompt_level,
         chart_description_levels=request.chart_description_levels,
     )
-
     return {"run_id": run_id, "status": "starting"}
 
 
 @router.get("/benchmark/active-runs")
 async def list_active_runs():
-    """List all currently active (running/starting/stopping) benchmark runs."""
     runs = run_manager.get_active_runs()
     return {
         "runs": [
@@ -678,7 +675,6 @@ async def list_active_runs():
 
 @router.get("/benchmark/active-runs/{run_id}")
 async def get_active_run(run_id: str):
-    """Get detailed progress for a specific active run, including completed results."""
     detail = run_manager.get_active_run_detail(run_id)
     if detail is None:
         raise HTTPException(status_code=404, detail=f"Active run not found: {run_id}")
@@ -701,7 +697,6 @@ async def get_active_run(run_id: str):
 
 @router.post("/benchmark/active-runs/{run_id}/stop")
 async def stop_active_run(run_id: str):
-    """Stop a running benchmark. The run finishes its current task then saves partial results."""
     if not run_manager.stop_run(run_id):
         raise HTTPException(status_code=404, detail=f"Active run not found: {run_id}")
     return {"status": "stopping", "run_id": run_id}
@@ -717,7 +712,6 @@ async def list_benchmark_runs(
     min_accuracy: Optional[float] = Query(None, description="Minimum accuracy threshold"),
     limit: Optional[int] = Query(None, description="Maximum number of runs"),
 ):
-    """List all benchmark runs with optional filtering."""
     runs = result_manager.list_runs(
         model_name=model_name,
         min_accuracy=min_accuracy,
@@ -732,11 +726,13 @@ async def get_runs_by_chart(
     dataset_id: Optional[str] = Query(None, description="Filter by dataset ID"),
     limit: int = Query(50, ge=1, le=200, description="Maximum number of runs to return"),
 ):
-    """Get runs that contain results for a specific chart, with task_results in API shape."""
     raw_runs = result_manager.get_runs_for_chart(chart_id=chart_id, dataset_id=dataset_id, limit=limit)
     runs = []
     for r in raw_runs:
-        task_results = _format_task_results_from_chart_result(r["chart_result"])
+        task_results = _format_task_results_from_chart_result(
+            r["chart_result"],
+            dataset_id=r.get("dataset_id"),
+        )
         runs.append({
             "run_id": r["run_id"],
             "model_info": r["model_info"],
@@ -750,7 +746,6 @@ async def get_runs_by_chart(
 
 @router.get("/benchmark/runs/latest")
 async def get_latest_benchmark_run():
-    """Get the most recent benchmark run."""
     run = result_manager.get_latest_run()
     if run is None:
         return {"run": None, "message": "No benchmark runs found"}
@@ -759,7 +754,6 @@ async def get_latest_benchmark_run():
 
 @router.get("/benchmark/runs/{run_id}")
 async def get_benchmark_run(run_id: str):
-    """Get a specific benchmark run by ID."""
     return _format_benchmark_run_response(_get_run_or_404(run_id))
 
 
@@ -770,18 +764,17 @@ async def submit_manual_evaluation(
     task_id: str,
     submission: ManualEvaluationSubmission,
 ):
-    """Submit a manual evaluation for a specific task in a benchmark run."""
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
-    
+
     manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation, task_result.task_type)
-    
+
     evaluation_result = manual_evaluator.evaluate_with_responses(
         responses=submission.responses,
         evaluator_id=submission.evaluator_id,
         notes=submission.notes,
     )
-    
+
     if evaluation_result.get("validation_errors"):
         raise HTTPException(
             status_code=400,
@@ -790,10 +783,12 @@ async def submit_manual_evaluation(
                 "errors": evaluation_result["validation_errors"],
             },
         )
-    
+
     task_result.manual_evaluation = evaluation_result
-    result_manager.save_run(run)
-    
+    chart_result_obj = next((cr for cr in run.chart_results if cr.chart_id == chart_id), None)
+    dataset_id = chart_result_obj.dataset_id if chart_result_obj else "unknown"
+    result_manager.save_task_result(run, dataset_id, chart_id, task_result)
+
     return {
         "status": "success",
         "run_id": run_id,
@@ -809,12 +804,11 @@ async def get_manual_evaluation_questions(
     chart_id: str,
     task_id: str,
 ):
-    """Get the manual evaluation questions for a specific task."""
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
-    
+
     manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation, task_result.task_type)
-    
+
     return {
         "questions": manual_evaluator.get_questions(),
         "has_existing_evaluation": task_result.manual_evaluation is not None,
@@ -822,26 +816,25 @@ async def get_manual_evaluation_questions(
     }
 
 
-@router.get("/benchmark/runs/{run_id}/images/{image_path:path}")
-async def get_benchmark_run_image(run_id: str, image_path: str):
-    """Serve an image from a benchmark run."""
-    run_dir = result_manager._get_run_dir(run_id)
-    full_path = run_dir / image_path
-    
+@router.get("/benchmark/results/{dataset_id}/{chart_id}/{task_id}/images/{image_path:path}")
+async def get_task_image(dataset_id: str, chart_id: str, task_id: str, image_path: str):
+    """Serve an image from a task result folder."""
+    task_dir = result_manager.get_task_dir(dataset_id, chart_id, task_id)
+    full_path = task_dir / image_path
+
     if not full_path.exists():
         raise HTTPException(status_code=404, detail=f"Image not found: {image_path}")
-    
+
     try:
-        full_path.resolve().relative_to(run_dir.resolve())
+        full_path.resolve().relative_to(task_dir.resolve())
     except ValueError:
         raise HTTPException(status_code=403, detail="Access denied")
-    
+
     return FileResponse(full_path)
 
 
 @router.get("/benchmark/runs/{run_id}/tasks")
 async def get_run_tasks(run_id: str):
-    """Return a lightweight list of tasks in a benchmark run (for selection UI)."""
     run = _get_run_or_404(run_id)
     tasks = []
     for cr in run.chart_results:
@@ -865,7 +858,7 @@ def _execute_rerun_sync(
     chart_descriptions: list,
     task_raw_config: dict,
 ) -> None:
-    """Run a single task rerun and save to disk. Runs in background; safe to call after client disconnect."""
+    """Run a single task rerun and save to disk."""
     try:
         run = result_manager.get_run(run_id)
     except RunNotFoundError:
@@ -916,10 +909,11 @@ def _execute_rerun_sync(
                 )
             except Exception:
                 pass
-        run_dir = result_manager._get_run_dir(run_id)
+
+        task_dir = result_manager.get_task_dir(dataset_id, chart_id, task_id)
         new_task_result = process_task_result_after_run(
             exec_result,
-            run_dir,
+            task_dir,
             chart_id,
             task_id,
             chart_dir_path,
@@ -941,6 +935,7 @@ def _execute_rerun_sync(
                         chart_id=cr.chart_id,
                         chart_type=cr.chart_type,
                         task_results=new_task_results,
+                        dataset_id=cr.dataset_id,
                         description=cr.description,
                         chart_descriptions=cr.chart_descriptions,
                     )
@@ -972,13 +967,12 @@ async def rerun_single_task(
     background_tasks: BackgroundTasks,
     body: Optional[RerunTaskRequest] = None,
 ):
-    """Rerun a single task in the background. Returns 202 immediately; run is updated on disk when done."""
     run = _get_run_or_404(run_id)
     chart_result, old_task_result = _find_task_in_run(run, chart_id, task_id)
 
-    dataset_id = run.benchmark_config.get("dataset_id")
+    dataset_id = chart_result.dataset_id
     if not dataset_id:
-        raise HTTPException(status_code=400, detail="Run has no dataset_id in benchmark_config")
+        raise HTTPException(status_code=400, detail="Chart result has no dataset_id")
     try:
         dm = _get_dataset_manager(dataset_id)
     except HTTPException:
@@ -1048,15 +1042,15 @@ async def rerun_single_task(
 
 @router.post("/benchmark/revisit-study")
 async def post_revisit_study(request: RevisitStudyRequest):
-    """Export one or more benchmark runs as a Revisit user study ZIP file."""
     if not request.runs:
         raise HTTPException(status_code=400, detail="No runs selected")
 
     runs_data: list[tuple] = []
     for sel in request.runs:
         run = _get_run_or_404(sel.run_id)
-        run_dir = result_manager._get_run_dir(sel.run_id)
-        runs_data.append((run, run_dir, sel.task_keys))
+        dataset_ids = run.benchmark_config.get("dataset_ids", [])
+        dataset_id = dataset_ids[0] if dataset_ids else "unknown"
+        runs_data.append((run, result_manager, dataset_id, sel.task_keys))
 
     metadata = RevisitStudyMetadata(
         study_name=request.study_name,
@@ -1098,7 +1092,6 @@ async def post_revisit_study(request: RevisitStudyRequest):
 async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
     """Run VLM judge on all tasks in a benchmark run, streaming progress via SSE."""
     run = _get_run_or_404(run_id)
-    run_dir = str(result_manager._get_run_dir(run_id))
 
     async def generate_events():
         try:
@@ -1119,10 +1112,10 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
             }
             judge = VLMJudge(vlm_config)
 
-            all_tasks: list[tuple[str, Any]] = []
+            all_tasks: list[tuple[str, str, Any]] = []
             for chart_result in run.chart_results:
                 for task_result in chart_result.task_results:
-                    all_tasks.append((chart_result.chart_id, task_result))
+                    all_tasks.append((chart_result.dataset_id or "unknown", chart_result.chart_id, task_result))
 
             total = len(all_tasks)
             task_scores: list[dict] = []
@@ -1137,7 +1130,47 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
             }
             await asyncio.sleep(0.05)
 
-            for idx, (chart_id, task_result) in enumerate(all_tasks):
+            judge_model_name = vlm_config["model_name"]
+            reused_count = 0
+
+            for idx, (ds_id, chart_id, task_result) in enumerate(all_tasks):
+                existing_evals = result_manager.get_vlm_evaluations_for_task(
+                    ds_id, chart_id, task_result.task_id, run_id,
+                )
+                matching = next(
+                    (e for e in existing_evals
+                     if (e.get("judge_model") or {}).get("model_name") == judge_model_name),
+                    None,
+                )
+
+                if matching:
+                    result = {
+                        "task_id": task_result.task_id,
+                        "chart_id": chart_id,
+                        "task_type": task_result.task_type,
+                        "scores": matching.get("scores", {}),
+                        "weighted_score": matching.get("weighted_score", 0.0),
+                        "max_score": matching.get("max_score", 0),
+                        "explanation": matching.get("explanation", ""),
+                        "issues": matching.get("issues", []),
+                        "reused": True,
+                    }
+                    reused_count += 1
+                    task_scores.append(result)
+
+                    yield {
+                        "event": "vlm_judge_task_complete",
+                        "data": json.dumps({
+                            "status": "judged",
+                            "chart_id": chart_id,
+                            "task_id": task_result.task_id,
+                            "result": result,
+                            "progress": (idx + 1) / total if total > 0 else 1,
+                        }),
+                    }
+                    await asyncio.sleep(0.01)
+                    continue
+
                 yield {
                     "event": "vlm_judge_task_start",
                     "data": json.dumps({
@@ -1149,6 +1182,7 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
                 }
                 await asyncio.sleep(0.05)
 
+                task_dir = result_manager.get_task_dir(ds_id, chart_id, task_result.task_id)
                 task_data = {
                     "task_id": task_result.task_id,
                     "chart_id": chart_id,
@@ -1161,7 +1195,7 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
                 }
 
                 try:
-                    result = judge.judge_task(task_data, run_dir)
+                    result = judge.judge_task(task_data, str(task_dir))
                 except Exception as e:
                     from annobench.scoring_rubrics import get_rubric, get_max_score_per_question
                     rubric = get_rubric(task_result.task_type)
@@ -1191,7 +1225,6 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
                 }
                 await asyncio.sleep(0.05)
 
-            # Build summary
             scores_by_type: dict[str, list[float]] = {}
             for ts in task_scores:
                 tt = ts.get("task_type", "unknown")
@@ -1203,41 +1236,32 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
             }
             all_weighted = [ts.get("weighted_score", 0.0) for ts in task_scores]
 
-            judge_results = {
-                "judge_model": {
-                    "provider": request.vlm_config.provider,
-                    "model_name": request.vlm_config.model_name,
-                    "timestamp": datetime.now().isoformat(),
-                },
-                "run_id": run_id,
-                "tasks": task_scores,
-                "summary": {
-                    "total_tasks": total,
-                    "average_score": sum(all_weighted) / len(all_weighted) if all_weighted else 0.0,
-                    "scores_by_type": avg_by_type,
-                },
+            judge_model = {
+                "provider": request.vlm_config.provider,
+                "model_name": request.vlm_config.model_name,
+                "timestamp": datetime.now().isoformat(),
+            }
+            judge_summary = {
+                "total_tasks": total,
+                "average_score": sum(all_weighted) / len(all_weighted) if all_weighted else 0.0,
+                "scores_by_type": avg_by_type,
             }
 
-            # Save to disk
-            ts_str = datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
-            model_slug = request.vlm_config.model_name.replace("/", "-")
-            filename = f"vlm_judge_{model_slug}_{ts_str}.json"
-            save_path = Path(run_dir) / filename
-            with open(save_path, "w") as f:
-                json.dump(judge_results, f, indent=2)
-
-            result_manager.append_vlm_judge_to_summary(
+            result_manager.append_vlm_judge(
                 run_id,
-                judge_results["judge_model"],
-                judge_results["summary"],
-                filename,
+                judge_model,
+                task_scores,
+                judge_summary,
             )
 
             yield {
                 "event": "vlm_judge_complete",
                 "data": json.dumps({
                     "status": "complete",
-                    **judge_results,
+                    "judge_model": judge_model,
+                    "run_id": run_id,
+                    "tasks": task_scores,
+                    "summary": judge_summary,
                 }),
             }
 
@@ -1253,41 +1277,20 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
 
 @router.get("/benchmark/runs/{run_id}/vlm-judge")
 async def list_vlm_judge_results(run_id: str):
-    """List all VLM judge result files for a benchmark run."""
+    """List VLM judge summary entries for a benchmark run."""
     _get_run_or_404(run_id)
-    run_dir = result_manager._get_run_dir(run_id)
-
+    judges = result_manager.get_vlm_judges_for_run(run_id)
     results = []
-    for path in sorted(run_dir.glob("vlm_judge_*.json"), reverse=True):
-        try:
-            data = json.loads(path.read_text())
-            results.append({
-                "filename": path.name,
-                "judge_model": data.get("judge_model", {}),
-                "summary": data.get("summary", {}),
-            })
-        except (json.JSONDecodeError, OSError):
-            continue
-
+    for j in judges:
+        results.append({
+            "judge_model": {
+                "provider": j.get("provider"),
+                "model_name": j.get("model_name"),
+                "timestamp": j.get("timestamp"),
+            },
+            "summary": {"average_score": j.get("average_score")},
+        })
     return {"results": results, "total": len(results)}
-
-
-@router.get("/benchmark/runs/{run_id}/vlm-judge/{filename}")
-async def get_vlm_judge_result(run_id: str, filename: str):
-    """Get a specific VLM judge result file."""
-    _get_run_or_404(run_id)
-    run_dir = result_manager._get_run_dir(run_id)
-    file_path = run_dir / filename
-
-    if not file_path.exists() or not filename.startswith("vlm_judge_"):
-        raise HTTPException(status_code=404, detail=f"VLM judge result not found: {filename}")
-
-    try:
-        file_path.resolve().relative_to(run_dir.resolve())
-    except ValueError:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    return json.loads(file_path.read_text())
 
 
 # =============================================================================
@@ -1296,12 +1299,13 @@ async def get_vlm_judge_result(run_id: str, filename: str):
 
 @router.get("/scoring-rubrics")
 async def get_scoring_rubrics():
-    """Return the centralized scoring rubrics for all task types."""
     return SCORING_RUBRICS
 
 
-def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Build the list of task result dicts (API shape) from a single chart_result dict."""
+def _format_task_results_from_chart_result(
+    chart_result_data: Dict[str, Any],
+    dataset_id: str | None = None,
+) -> List[Dict[str, Any]]:
     chart_id = chart_result_data.get("chart_id", "")
     task_results = []
     for task_data in chart_result_data.get("task_results", []):
@@ -1312,6 +1316,7 @@ def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) ->
             "chart_id": chart_id,
             "task_id": task.task_id,
             "task_type": task.task_type,
+            "dataset_id": dataset_id,
             "chart_description": task.metadata.get("chart_description"),
             "prompt": task.prompt,
             "full_prompt": task.full_prompt,
@@ -1331,22 +1336,24 @@ def _format_task_results_from_chart_result(chart_result_data: Dict[str, Any]) ->
             "effective_score": effective_score,
             "effective_max_score": effective_max,
             "score_source": score_source,
+            "reused_from_run_id": task.metadata.get("reused_from_run_id"),
+            "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
         })
     return task_results
 
 
 def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
-    """Format a BenchmarkRun for API response with flattened task results."""
     task_results = []
     for chart_result in run.chart_results:
-        task_results.extend(_format_task_results_from_chart_result(chart_result.to_dict()))
-    
-    # Recompute summary using effective scores
+        task_results.extend(
+            _format_task_results_from_chart_result(chart_result.to_dict(), dataset_id=chart_result.dataset_id)
+        )
+
     total_score = 0.0
     max_possible_score = 0.0
     total_correct = 0
     tasks_counted = 0
-    
+
     for tr in task_results:
         if tr["score_source"] != "none":
             tasks_counted += 1
@@ -1354,7 +1361,7 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
             max_possible_score += tr["effective_max_score"]
             if tr["effective_max_score"] > 0 and tr["effective_score"] / tr["effective_max_score"] >= 0.6:
                 total_correct += 1
-    
+
     with _pending_reruns_lock:
         pending = list(_pending_reruns.get(run.run_id, set()))
     tasks_rerunning = [{"chart_id": c, "task_id": t} for c, t in pending]
@@ -1390,25 +1397,21 @@ def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
 
 @router.get("/evaluators")
 async def get_evaluators():
-    """Get list of available evaluators."""
     return {"evaluators": list(EvaluatorFactory._evaluators.keys())}
 
 
 @router.get("/runners")
 async def get_runners():
-    """Get list of available runner types."""
     return {"runners": ModelFactory.list_available()}
 
 
 @router.get("/providers")
 async def get_providers():
-    """Get list of LLM providers with metadata (label, models, defaults) for settings and VLM judge."""
     return {"providers": ProviderRegistry.list_providers()}
 
 
 @router.get("/renderers")
 async def get_renderers():
-    """Get list of available chart renderers."""
     return {"renderers": RendererFactory.list_available()}
 
 
@@ -1420,7 +1423,6 @@ async def render_chart_by_id(
     width: int = Query(default=800, ge=100, le=4000),
     height: int = Query(default=600, ge=100, le=4000),
 ):
-    """Render a chart's code to PNG and return the image directly."""
     dm = _get_dataset_manager(dataset_id)
     try:
         chart_info = dm.get_chart(chart_id)
@@ -1464,7 +1466,6 @@ async def render_chart_by_id(
     )
 
 
-# Include the router (nginx proxies /api/* to /*)
 app.include_router(router)
 
 
@@ -1486,9 +1487,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    # Re-initialize with CLI-provided dataset paths
     if args.dataset_paths:
         datasets = MultiDatasetManager(dataset_paths=[Path(p) for p in args.dataset_paths])
-    # else: uses the auto-discovered default already set at module level
 
     uvicorn.run(app, host=args.host, port=args.port)

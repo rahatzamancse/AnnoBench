@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "59_heatmap",
+  "task_id": "t03_context_pacific_northwest_climate",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_context_pacific_northwest_climate",
+        "task_type": "annotation",
+        "prompt": "Add contextual annotations to this Seattle temperature heatmap explaining the Pacific Northwest maritime climate: (1) Note the relatively mild winters (rarely below 2\u00b0C even at 5AM in January) with an arrow pointing to the bottom-left corner, (2) Note the moderate summers (peaking around 26\u00b0C) with an arrow to the bright center, and (3) Add a text note explaining that Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities. Place this note at the top or bottom of the chart.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A heatmap showing average daily temperatures in Seattle for each hour of the day.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"title\": {\n    \"text\": \"Seattle Annual Temperatures\",\n    \"anchor\": \"middle\",\n    \"fontSize\": 16,\n    \"frame\": \"group\",\n    \"offset\": 4\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"palette\", \"value\": \"Viridis\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"Turbo\",\n          \"Viridis\",\n          \"Magma\",\n          \"Inferno\",\n          \"Plasma\",\n          \"Cividis\",\n          \"DarkBlue\",\n          \"DarkGold\",\n          \"DarkGreen\",\n          \"DarkMulti\",\n          \"DarkRed\",\n          \"LightGreyRed\",\n          \"LightGreyTeal\",\n          \"LightMulti\",\n          \"LightOrange\",\n          \"LightTealBlue\",\n          \"Blues\",\n          \"Browns\",\n          \"Greens\",\n          \"Greys\",\n          \"Oranges\",\n          \"Purples\",\n          \"Reds\",\n          \"TealBlues\",\n          \"Teals\",\n          \"WarmGreys\",\n          \"BlueOrange\",\n          \"BrownBlueGreen\",\n          \"PurpleGreen\",\n          \"PinkYellowGreen\",\n          \"PurpleOrange\",\n          \"RedBlue\",\n          \"RedGrey\",\n          \"RedYellowBlue\",\n          \"RedYellowGreen\",\n          \"BlueGreen\",\n          \"BluePurple\",\n          \"GoldGreen\",\n          \"GoldOrange\",\n          \"GoldRed\",\n          \"GreenBlue\",\n          \"OrangeRed\",\n          \"PurpleBlueGreen\",\n          \"PurpleBlue\",\n          \"PurpleRed\",\n          \"RedPurple\",\n          \"YellowGreenBlue\",\n          \"YellowGreen\",\n          \"YellowOrangeBrown\",\n          \"YellowOrangeRed\"\n        ]\n      }\n    },\n    {\n      \"name\": \"reverse\", \"value\": false, \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"temperature\",\n      \"url\": \"data/seattle-weather-hourly-normals.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": {\"temperature\": \"number\", \"date\": \"date\"}},\n      \"transform\": [\n        {\"type\": \"formula\", \"as\": \"hour\", \"expr\": \"hours(datum.date)\"},\n        { \"type\": \"formula\", \"as\": \"day\",\n          \"expr\": \"datetime(year(datum.date), month(datum.date), date(datum.date))\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"time\",\n      \"domain\": {\"data\": \"temperature\", \"field\": \"day\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": [\n        6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,\n        0, 1, 2, 3, 4, 5\n      ],\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\"scheme\": {\"signal\": \"palette\"}},\n      \"domain\": {\"data\": \"temperature\", \"field\": \"temperature\"},\n      \"reverse\": {\"signal\": \"reverse\"},\n      \"zero\": false, \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"domain\": false, \"title\": \"Month\", \"format\": \"%b\"},\n    {\n      \"orient\": \"left\", \"scale\": \"y\", \"domain\": false, \"title\": \"Hour\",\n      \"encode\": {\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"signal\": \"datum.value === 0 ? 'Midnight' : datum.value === 12 ? 'Noon' : datum.value < 12 ? datum.value + ':00 am' : (datum.value - 12) + ':00 pm'\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"type\": \"gradient\",\n      \"title\": \"Avg. Temp (\u00b0C)\",\n      \"titleFontSize\": 12,\n      \"titlePadding\": 4,\n      \"gradientLength\": {\"signal\": \"height - 16\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"temperature\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"day\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"hour\"},\n          \"width\": {\"value\": 5},\n          \"height\": {\"scale\": \"y\", \"band\": 1},\n          \"tooltip\": {\"signal\": \"timeFormat(datum.date, '%b %d %I:00 %p') + ': ' + datum.temperature + '\u00b0'\"}\n        },\n        \"update\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"temperature\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add contextual annotations to this Seattle temperature heatmap explaining the Pacific Northwest maritime climate: (1) Note the relatively mild winters (rarely below 2\u00b0C even at 5AM in January) with an arrow pointing to the bottom-left corner, (2) Note the moderate summers (peaking around 26\u00b0C) with an arrow to the bright center, and (3) Add a text note explaining that Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities. Place this note at the top or bottom of the chart.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A heatmap showing average daily temperatures in Seattle for each hour of the day.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": {\"left\": 120, \"top\": 60, \"right\": 5, \"bottom\": 60},\n\n  \"title\": {\n    \"text\": \"Seattle Annual Temperatures\",\n    \"anchor\": \"middle\",\n    \"fontSize\": 16,\n    \"frame\": \"group\",\n    \"offset\": 4\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"palette\", \"value\": \"Viridis\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"Turbo\",\n          \"Viridis\",\n          \"Magma\",\n          \"Inferno\",\n          \"Plasma\",\n          \"Cividis\",\n          \"DarkBlue\",\n          \"DarkGold\",\n          \"DarkGreen\",\n          \"DarkMulti\",\n          \"DarkRed\",\n          \"LightGreyRed\",\n          \"LightGreyTeal\",\n          \"LightMulti\",\n          \"LightOrange\",\n          \"LightTealBlue\",\n          \"Blues\",\n          \"Browns\",\n          \"Greens\",\n          \"Greys\",\n          \"Oranges\",\n          \"Purples\",\n          \"Reds\",\n          \"TealBlues\",\n          \"Teals\",\n          \"WarmGreys\",\n          \"BlueOrange\",\n          \"BrownBlueGreen\",\n          \"PurpleGreen\",\n          \"PinkYellowGreen\",\n          \"PurpleOrange\",\n          \"RedBlue\",\n          \"RedGrey\",\n          \"RedYellowBlue\",\n          \"RedYellowGreen\",\n          \"BlueGreen\",\n          \"BluePurple\",\n          \"GoldGreen\",\n          \"GoldOrange\",\n          \"GoldRed\",\n          \"GreenBlue\",\n          \"OrangeRed\",\n          \"PurpleBlueGreen\",\n          \"PurpleBlue\",\n          \"PurpleRed\",\n          \"RedPurple\",\n          \"YellowGreenBlue\",\n          \"YellowGreen\",\n          \"YellowOrangeBrown\",\n          \"YellowOrangeRed\"\n        ]\n      }\n    },\n    {\n      \"name\": \"reverse\", \"value\": false, \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"temperature\",\n      \"url\": \"data/seattle-weather-hourly-normals.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": {\"temperature\": \"number\", \"date\": \"date\"}},\n      \"transform\": [\n        {\"type\": \"formula\", \"as\": \"hour\", \"expr\": \"hours(datum.date)\"},\n        { \"type\": \"formula\", \"as\": \"day\",\n          \"expr\": \"datetime(year(datum.date), month(datum.date), date(datum.date))\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"time\",\n      \"domain\": {\"data\": \"temperature\", \"field\": \"day\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": [\n        6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,\n        0, 1, 2, 3, 4, 5\n      ],\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\"scheme\": {\"signal\": \"palette\"}},\n      \"domain\": {\"data\": \"temperature\", \"field\": \"temperature\"},\n      \"reverse\": {\"signal\": \"reverse\"},\n      \"zero\": false, \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"domain\": false, \"title\": \"Month\", \"format\": \"%b\"},\n    {\n      \"orient\": \"left\", \"scale\": \"y\", \"domain\": false, \"title\": \"Hour\",\n      \"encode\": {\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"signal\": \"datum.value === 0 ? 'Midnight' : datum.value === 12 ? 'Noon' : datum.value < 12 ? datum.value + ':00 am' : (datum.value - 12) + ':00 pm'\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"type\": \"gradient\",\n      \"title\": \"Avg. Temp (\u00b0C)\",\n      \"titleFontSize\": 12,\n      \"titlePadding\": 4,\n      \"gradientLength\": {\"signal\": \"height - 16\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"temperature\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"day\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"hour\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1},\n          \"height\": {\"scale\": \"y\", \"band\": 1},\n          \"tooltip\": {\"signal\": \"timeFormat(datum.date, '%b %d %I:00 %p') + ': ' + datum.temperature + '\u00b0'\"}\n        },\n        \"update\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"temperature\"}\n        }\n      }\n    },\n    \n    {\n      \"type\": \"text\",\n      \"name\": \"mild_winters_text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": -10},\n          \"y\": {\"scale\": \"y\", \"value\": 5, \"offset\": -20},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"text\": {\"value\": \"Mild Winters (rarely below 2\u00b0C even at 5AM in Jan)\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"mild_winters_arrow_line\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": -5},\n          \"y\": {\"scale\": \"y\", \"value\": 5, \"offset\": -15},\n          \"x2\": {\"scale\": \"x\", \"value\": \"2000-01-15T00:00:00\"},\n          \"y2\": {\"scale\": \"y\", \"value\": 5},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [2, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"mild_winters_arrow_head\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": \"2000-01-15T00:00:00\"},\n          \"y\": {\"scale\": \"y\", \"value\": 5},\n          \"shape\": {\"value\": \"triangle-right\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"black\"},\n          \"angle\": {\"value\": -30}\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"name\": \"moderate_summers_text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": \"2000-08-01T00:00:00\"},\n          \"y\": {\"value\": -20},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"text\": {\"value\": \"Moderate Summers (peaking around 26\u00b0C)\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"moderate_summers_arrow_line\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": \"2000-08-01T00:00:00\"},\n          \"y\": {\"value\": -15},\n          \"x2\": {\"scale\": \"x\", \"value\": \"2000-08-01T00:00:00\"},\n          \"y2\": {\"scale\": \"y\", \"value\": 14},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [2, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"moderate_summers_arrow_head\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": \"2000-08-01T00:00:00\"},\n          \"y\": {\"scale\": \"y\", \"value\": 14},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"black\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"name\": \"maritime_climate_explanation\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height + 40\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"text\": {\"value\": \"Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities.\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontStyle\": {\"value\": \"italic\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 40,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 51.752946615219116,
+        "metadata": {
+          "input_tokens": 1543,
+          "output_tokens": 2524,
+          "total_tokens": 15164,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-5",
+            "annotation_source-external"
+          ],
+          "points": 40,
+          "annotation_images": {
+            "annotated": "aa47c9b9cca9/annotated.png",
+            "diff": "aa47c9b9cca9/diff.png",
+            "input_images": {
+              "vega": "aa47c9b9cca9/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "aa47c9b9cca9/annotated.png",
+        "diff": "aa47c9b9cca9/diff.png",
+        "input_images": {
+          "vega": "aa47c9b9cca9/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t03_context_pacific_northwest_climate",
+        "task_type": "annotation",
+        "prompt": "Add contextual annotations to this Seattle temperature heatmap explaining the Pacific Northwest maritime climate: (1) Note the relatively mild winters (rarely below 2\u00b0C even at 5AM in January) with an arrow pointing to the bottom-left corner, (2) Note the moderate summers (peaking around 26\u00b0C) with an arrow to the bright center, and (3) Add a text note explaining that Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities. Place this note at the top or bottom of the chart.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A heatmap showing average daily temperatures in Seattle for each hour of the day.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"title\": {\n    \"text\": \"Seattle Annual Temperatures\",\n    \"anchor\": \"middle\",\n    \"fontSize\": 16,\n    \"frame\": \"group\",\n    \"offset\": 4\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"palette\", \"value\": \"Viridis\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"Turbo\",\n          \"Viridis\",\n          \"Magma\",\n          \"Inferno\",\n          \"Plasma\",\n          \"Cividis\",\n          \"DarkBlue\",\n          \"DarkGold\",\n          \"DarkGreen\",\n          \"DarkMulti\",\n          \"DarkRed\",\n          \"LightGreyRed\",\n          \"LightGreyTeal\",\n          \"LightMulti\",\n          \"LightOrange\",\n          \"LightTealBlue\",\n          \"Blues\",\n          \"Browns\",\n          \"Greens\",\n          \"Greys\",\n          \"Oranges\",\n          \"Purples\",\n          \"Reds\",\n          \"TealBlues\",\n          \"Teals\",\n          \"WarmGreys\",\n          \"BlueOrange\",\n          \"BrownBlueGreen\",\n          \"PurpleGreen\",\n          \"PinkYellowGreen\",\n          \"PurpleOrange\",\n          \"RedBlue\",\n          \"RedGrey\",\n          \"RedYellowBlue\",\n          \"RedYellowGreen\",\n          \"BlueGreen\",\n          \"BluePurple\",\n          \"GoldGreen\",\n          \"GoldOrange\",\n          \"GoldRed\",\n          \"GreenBlue\",\n          \"OrangeRed\",\n          \"PurpleBlueGreen\",\n          \"PurpleBlue\",\n          \"PurpleRed\",\n          \"RedPurple\",\n          \"YellowGreenBlue\",\n          \"YellowGreen\",\n          \"YellowOrangeBrown\",\n          \"YellowOrangeRed\"\n        ]\n      }\n    },\n    {\n      \"name\": \"reverse\", \"value\": false, \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"temperature\",\n      \"url\": \"data/seattle-weather-hourly-normals.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": {\"temperature\": \"number\", \"date\": \"date\"}},\n      \"transform\": [\n        {\"type\": \"formula\", \"as\": \"hour\", \"expr\": \"hours(datum.date)\"},\n        { \"type\": \"formula\", \"as\": \"day\",\n          \"expr\": \"datetime(year(datum.date), month(datum.date), date(datum.date))\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"time\",\n      \"domain\": {\"data\": \"temperature\", \"field\": \"day\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": [\n        6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,\n        0, 1, 2, 3, 4, 5\n      ],\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\"scheme\": {\"signal\": \"palette\"}},\n      \"domain\": {\"data\": \"temperature\", \"field\": \"temperature\"},\n      \"reverse\": {\"signal\": \"reverse\"},\n      \"zero\": false, \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"domain\": false, \"title\": \"Month\", \"format\": \"%b\"},\n    {\n      \"orient\": \"left\", \"scale\": \"y\", \"domain\": false, \"title\": \"Hour\",\n      \"encode\": {\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"signal\": \"datum.value === 0 ? 'Midnight' : datum.value === 12 ? 'Noon' : datum.value < 12 ? datum.value + ':00 am' : (datum.value - 12) + ':00 pm'\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"type\": \"gradient\",\n      \"title\": \"Avg. Temp (\u00b0C)\",\n      \"titleFontSize\": 12,\n      \"titlePadding\": 4,\n      \"gradientLength\": {\"signal\": \"height - 16\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"temperature\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"day\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"hour\"},\n          \"width\": {\"value\": 5},\n          \"height\": {\"scale\": \"y\", \"band\": 1},\n          \"tooltip\": {\"signal\": \"timeFormat(datum.date, '%b %d %I:00 %p') + ': ' + datum.temperature + '\u00b0'\"}\n        },\n        \"update\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"temperature\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add contextual annotations to this Seattle temperature heatmap explaining the Pacific Northwest maritime climate: (1) Note the relatively mild winters (rarely below 2\u00b0C even at 5AM in January) with an arrow pointing to the bottom-left corner, (2) Note the moderate summers (peaking around 26\u00b0C) with an arrow to the bright center, and (3) Add a text note explaining that Seattle's proximity to the Pacific Ocean creates this narrow temperature range compared to continental cities. Place this note at the top or bottom of the chart.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A heatmap showing average daily temperatures in Seattle for each hour of the day, with annotations about the Pacific Northwest maritime climate.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n  \"title\": {\n    \"text\": \"Seattle Annual Temperatures\",\n    \"anchor\": \"middle\",\n    \"fontSize\": 16,\n    \"frame\": \"group\",\n    \"offset\": 4\n  },\n  \"signals\": [\n    {\n      \"name\": \"palette\",\n      \"value\": \"Viridis\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"Turbo\",\n          \"Viridis\",\n          \"Magma\",\n          \"Inferno\",\n          \"Plasma\",\n          \"Cividis\",\n          \"DarkBlue\",\n          \"DarkGold\",\n          \"DarkGreen\",\n          \"DarkMulti\",\n          \"DarkRed\",\n          \"LightGreyRed\",\n          \"LightGreyTeal\",\n          \"LightMulti\",\n          \"LightOrange\",\n          \"LightTealBlue\",\n          \"Blues\",\n          \"Browns\",\n          \"Greens\",\n          \"Greys\",\n          \"Oranges\",\n          \"Purples\",\n          \"Reds\",\n          \"TealBlues\",\n          \"Teals\",\n          \"WarmGreys\",\n          \"BlueOrange\",\n          \"BrownBlueGreen\",\n          \"PurpleGreen\",\n          \"PinkYellowGreen\",\n          \"PurpleOrange\",\n          \"RedBlue\",\n          \"RedGrey\",\n          \"RedYellowBlue\",\n          \"RedYellowGreen\",\n          \"BlueGreen\",\n          \"BluePurple\",\n          \"GoldGreen\",\n          \"GoldOrange\",\n          \"GoldRed\",\n          \"GreenBlue\",\n          \"OrangeRed\",\n          \"PurpleBlueGreen\",\n          \"PurpleBlue\",\n          \"PurpleRed\",\n          \"RedPurple\",\n          \"YellowGreenBlue\",\n          \"YellowGreen\",\n          \"YellowOrangeBrown\",\n          \"YellowOrangeRed\"\n        ]\n      }\n    },\n    {\n      \"name\": \"reverse\",\n      \"value\": false,\n      \"bind\": { \"input\": \"checkbox\" }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"temperature\",\n      \"url\": \"data/seattle-weather-hourly-normals.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": { \"temperature\": \"number\", \"date\": \"date\" } },\n      \"transform\": [\n        { \"type\": \"formula\", \"as\": \"hour\", \"expr\": \"hours(datum.date)\" },\n        {\n          \"type\": \"formula\",\n          \"as\": \"day\",\n          \"expr\": \"datetime(year(datum.date), month(datum.date), date(datum.date))\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"time\",\n      \"domain\": { \"data\": \"temperature\", \"field\": \"day\" },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5],\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": { \"scheme\": { \"signal\": \"palette\" } },\n      \"domain\": { \"data\": \"temperature\", \"field\": \"temperature\" },\n      \"reverse\": { \"signal\": \"reverse\" },\n      \"zero\": false,\n      \"nice\": true\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"x\", \"domain\": false, \"title\": \"Month\", \"format\": \"%b\" },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"domain\": false,\n      \"title\": \"Hour\",\n      \"encode\": {\n        \"labels\": {\n          \"update\": {\n            \"text\": {\n              \"signal\": \"datum.value === 0 ? 'Midnight' : datum.value === 12 ? 'Noon' : datum.value < 12 ? datum.value + ':00 am' : (datum.value - 12) + ':00 pm'\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"type\": \"gradient\",\n      \"title\": \"Avg. Temp (\u00b0C)\",\n      \"titleFontSize\": 12,\n      \"titlePadding\": 4,\n      \"gradientLength\": { \"signal\": \"height - 16\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"temperature\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"day\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"hour\" },\n          \"width\": { \"value\": 5 },\n          \"height\": { \"scale\": \"y\", \"band\": 1 },\n          \"tooltip\": { \"signal\": \"timeFormat(datum.date, '%b %d %I:00 %p') + ': ' + datum.temperature + '\u00b0'\" }\n        },\n        \"update\": {\n          \"fill\": { \"scale\": \"color\", \"field\": \"temperature\" }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_mild_winter_arrow\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width * 0.18\" },\n          \"y\": { \"signal\": \"height * 0.18\" },\n          \"x2\": { \"scale\": \"x\", \"value\": { \"year\": 2012, \"month\": 0, \"date\": 1 } },\n          \"y2\": { \"scale\": \"y\", \"value\": 5 },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_mild_winter_arrowhead\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": { \"year\": 2012, \"month\": 0, \"date\": 1 } },\n          \"y\": { \"scale\": \"y\", \"value\": 5 },\n          \"shape\": { \"value\": \"triangle\" },\n          \"size\": { \"value\": 120 },\n          \"angle\": {\n            \"signal\": \"atan2((scale('y', 5) - (height * 0.18)), (scale('x', datetime(2012,0,1)) - (width * 0.18))) * 180 / PI + 90\"\n          },\n          \"fill\": { \"value\": \"#333\" },\n          \"stroke\": { \"value\": \"#333\" }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_mild_winter_text\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width * 0.18\" },\n          \"y\": { \"signal\": \"height * 0.18\" },\n          \"text\": { \"value\": \"Mild winters: rarely below ~2\u00b0C\\n(even around 5AM in January)\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fill\": { \"value\": \"#333\" },\n          \"lineHeight\": { \"value\": 14 },\n          \"background\": { \"value\": \"rgba(255,255,255,0.75)\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": 0 }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_moderate_summer_arrow\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width * 0.72\" },\n          \"y\": { \"signal\": \"height * 0.30\" },\n          \"x2\": { \"scale\": \"x\", \"value\": { \"year\": 2012, \"month\": 6, \"date\": 15 } },\n          \"y2\": { \"scale\": \"y\", \"value\": 15 },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_moderate_summer_arrowhead\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": { \"year\": 2012, \"month\": 6, \"date\": 15 } },\n          \"y\": { \"scale\": \"y\", \"value\": 15 },\n          \"shape\": { \"value\": \"triangle\" },\n          \"size\": { \"value\": 120 },\n          \"angle\": {\n            \"signal\": \"atan2((scale('y', 15) - (height * 0.30)), (scale('x', datetime(2012,6,15)) - (width * 0.72))) * 180 / PI + 90\"\n          },\n          \"fill\": { \"value\": \"#333\" },\n          \"stroke\": { \"value\": \"#333\" }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_moderate_summer_text\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width * 0.72\" },\n          \"y\": { \"signal\": \"height * 0.30\" },\n          \"text\": { \"value\": \"Moderate summers:\\npeaks around ~26\u00b0C\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fill\": { \"value\": \"#333\" },\n          \"lineHeight\": { \"value\": 14 },\n          \"background\": { \"value\": \"rgba(255,255,255,0.75)\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": 0 }\n        }\n      }\n    },\n    {\n      \"name\": \"annotation_maritime_note\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width / 2\" },\n          \"y\": { \"signal\": \"height + 34\" },\n          \"text\": {\n            \"value\": \"Pacific Northwest maritime climate: proximity to the Pacific Ocean moderates temperatures, producing a narrower annual range than many continental cities.\"\n          },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fill\": { \"value\": \"#333\" }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 40,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 23.004270553588867,
+        "metadata": {
+          "input_tokens": 1351,
+          "output_tokens": 2475,
+          "total_tokens": 3826,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-5",
+            "annotation_source-external"
+          ],
+          "points": 40,
+          "annotation_images": {
+            "annotated": "e409caa5b92d/annotated.png",
+            "diff": "e409caa5b92d/diff.png",
+            "input_images": {
+              "vega": "e409caa5b92d/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e409caa5b92d/annotated.png",
+        "diff": "e409caa5b92d/diff.png",
+        "input_images": {
+          "vega": "e409caa5b92d/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

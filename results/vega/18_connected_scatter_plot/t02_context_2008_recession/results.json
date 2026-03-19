@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "18_connected_scatter_plot",
+  "task_id": "t02_context_2008_recession",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_context_2008_recession",
+        "task_type": "annotation",
+        "prompt": "Annotate the impact of the 2008 economic downturn on the relationship between gas prices and driving behavior shown in this chart.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a connected scatter plot, tracking changes in miles driven versus the price of gasoline.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axis\": {\n      \"domain\": false,\n      \"labelFontSize\": 12,\n      \"labelFontWeight\": \"bold\",\n      \"tickSize\": 0\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"drive\",\n      \"url\": \"data/driving.json\"\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"drive\", \"field\": \"miles\"},\n      \"range\": \"width\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"drive\", \"field\": \"gas\"},\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [\"right\", \"left\", \"center\", \"center\"]\n    },\n    {\n      \"name\": \"base\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [\"middle\", \"middle\", \"bottom\", \"top\"]\n    },\n    {\n      \"name\": \"dx\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [-7, 6, 0, 0]\n    },\n    {\n      \"name\": \"dy\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [1, 1, -5, 6]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"top\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"grid\": true\n    },\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"title\": \"Miles driven per capita each year\",\n      \"ticks\": false,\n      \"labels\": false\n    },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"tickCount\": 5,\n      \"grid\": true,\n      \"format\": \"$0.2f\"\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"title\": \"Price of a gallon of gasoline (adjusted for inflation)\",\n      \"ticks\": false,\n      \"labels\": false\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"cardinal\"},\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"fill\": {\"value\": \"#fff\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"size\": {\"value\": 49}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"dx\": {\"scale\": \"dx\", \"field\": \"side\"},\n          \"dy\": {\"scale\": \"dy\", \"field\": \"side\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"year\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"side\"},\n          \"baseline\": {\"scale\": \"base\", \"field\": \"side\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the impact of the 2008 economic downturn on the relationship between gas prices and driving behavior shown in this chart.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a connected scatter plot, tracking changes in miles driven versus the price of gasoline.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axis\": {\n      \"domain\": false,\n      \"labelFontSize\": 12,\n      \"labelFontWeight\": \"bold\",\n      \"tickSize\": 0\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"drive\",\n      \"url\": \"data/driving.json\"\n    },\n    {\n      \"name\": \"year2008\",\n      \"source\": \"drive\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == 2008\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"drive\", \"field\": \"miles\"},\n      \"range\": \"width\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"drive\", \"field\": \"gas\"},\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [\"right\", \"left\", \"center\", \"center\"]\n    },\n    {\n      \"name\": \"base\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [\"middle\", \"middle\", \"bottom\", \"top\"]\n    },\n    {\n      \"name\": \"dx\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [-7, 6, 0, 0]\n    },\n    {\n      \"name\": \"dy\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [1, 1, -5, 6]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"top\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"grid\": true\n    },\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"title\": \"Miles driven per capita each year\",\n      \"ticks\": false,\n      \"labels\": false\n    },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"tickCount\": 5,\n      \"grid\": true,\n      \"format\": \"$0.2f\"\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"title\": \"Price of a gallon of gasoline (adjusted for inflation)\",\n      \"ticks\": false,\n      \"labels\": false\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"cardinal\"},\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"fill\": {\"value\": \"#fff\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"size\": {\"value\": 49}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"dx\": {\"scale\": \"dx\", \"field\": \"side\"},\n          \"dy\": {\"scale\": \"dy\", \"field\": \"side\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"year\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"side\"},\n          \"baseline\": {\"scale\": \"base\", \"field\": \"side\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"year2008\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"field\": {\"group\": \"height\"}},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"year2008\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"value\": 10},\n          \"dx\": {\"value\": 5},\n          \"fill\": {\"value\": \"red\"},\n          \"text\": {\"value\": \"2008 Economic Downturn\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 16.948591947555542,
+        "metadata": {
+          "input_tokens": 1252,
+          "output_tokens": 1497,
+          "total_tokens": 5734,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-external"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "annotated": "a9e52eabff3b/annotated.png",
+            "diff": "a9e52eabff3b/diff.png",
+            "input_images": {
+              "vega": "a9e52eabff3b/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "a9e52eabff3b/annotated.png",
+        "diff": "a9e52eabff3b/diff.png",
+        "input_images": {
+          "vega": "a9e52eabff3b/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_context_2008_recession",
+        "task_type": "annotation",
+        "prompt": "Annotate the impact of the 2008 economic downturn on the relationship between gas prices and driving behavior shown in this chart.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a connected scatter plot, tracking changes in miles driven versus the price of gasoline.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axis\": {\n      \"domain\": false,\n      \"labelFontSize\": 12,\n      \"labelFontWeight\": \"bold\",\n      \"tickSize\": 0\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"drive\",\n      \"url\": \"data/driving.json\"\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"drive\", \"field\": \"miles\"},\n      \"range\": \"width\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"drive\", \"field\": \"gas\"},\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [\"right\", \"left\", \"center\", \"center\"]\n    },\n    {\n      \"name\": \"base\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [\"middle\", \"middle\", \"bottom\", \"top\"]\n    },\n    {\n      \"name\": \"dx\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [-7, 6, 0, 0]\n    },\n    {\n      \"name\": \"dy\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"left\", \"right\", \"top\", \"bottom\"],\n      \"range\": [1, 1, -5, 6]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"top\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"grid\": true\n    },\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"title\": \"Miles driven per capita each year\",\n      \"ticks\": false,\n      \"labels\": false\n    },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"tickCount\": 5,\n      \"grid\": true,\n      \"format\": \"$0.2f\"\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"title\": \"Price of a gallon of gasoline (adjusted for inflation)\",\n      \"ticks\": false,\n      \"labels\": false\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"cardinal\"},\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"fill\": {\"value\": \"#fff\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"size\": {\"value\": 49}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"drive\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"miles\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"gas\"},\n          \"dx\": {\"scale\": \"dx\", \"field\": \"side\"},\n          \"dy\": {\"scale\": \"dy\", \"field\": \"side\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"year\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"side\"},\n          \"baseline\": {\"scale\": \"base\", \"field\": \"side\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the impact of the 2008 economic downturn on the relationship between gas prices and driving behavior shown in this chart.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a connected scatter plot, tracking changes in miles driven versus the price of gasoline, annotated to highlight the impact of the 2008 economic downturn.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n  \"config\": {\n    \"axis\": {\n      \"domain\": false,\n      \"labelFontSize\": 12,\n      \"labelFontWeight\": \"bold\",\n      \"tickSize\": 0\n    }\n  },\n  \"data\": [\n    {\n      \"name\": \"drive\",\n      \"url\": \"data/driving.json\"\n    },\n    {\n      \"name\": \"downturn\",\n      \"source\": \"drive\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.year == 2008\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"drive\",\n        \"field\": \"miles\"\n      },\n      \"range\": \"width\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"drive\",\n        \"field\": \"gas\"\n      },\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"ordinal\",\n      \"domain\": [\n        \"left\",\n        \"right\",\n        \"top\",\n        \"bottom\"\n      ],\n      \"range\": [\n        \"right\",\n        \"left\",\n        \"center\",\n        \"center\"\n      ]\n    },\n    {\n      \"name\": \"base\",\n      \"type\": \"ordinal\",\n      \"domain\": [\n        \"left\",\n        \"right\",\n        \"top\",\n        \"bottom\"\n      ],\n      \"range\": [\n        \"middle\",\n        \"middle\",\n        \"bottom\",\n        \"top\"\n      ]\n    },\n    {\n      \"name\": \"dx\",\n      \"type\": \"ordinal\",\n      \"domain\": [\n        \"left\",\n        \"right\",\n        \"top\",\n        \"bottom\"\n      ],\n      \"range\": [\n        -7,\n        6,\n        0,\n        0\n      ]\n    },\n    {\n      \"name\": \"dy\",\n      \"type\": \"ordinal\",\n      \"domain\": [\n        \"left\",\n        \"right\",\n        \"top\",\n        \"bottom\"\n      ],\n      \"range\": [\n        1,\n        1,\n        -5,\n        6\n      ]\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"top\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"grid\": true\n    },\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"title\": \"Miles driven per capita each year\",\n      \"ticks\": false,\n      \"labels\": false\n    },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"tickCount\": 5,\n      \"grid\": true,\n      \"format\": \"$0.2f\"\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"title\": \"Price of a gallon of gasoline (adjusted for inflation)\",\n      \"ticks\": false,\n      \"labels\": false\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"drive\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"cardinal\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"miles\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"gas\"\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"drive\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"miles\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"gas\"\n          },\n          \"fill\": {\n            \"value\": \"#fff\"\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"size\": {\n            \"value\": 49\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"drive\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"miles\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"gas\"\n          },\n          \"dx\": {\n            \"scale\": \"dx\",\n            \"field\": \"side\"\n          },\n          \"dy\": {\n            \"scale\": \"dy\",\n            \"field\": \"side\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          },\n          \"text\": {\n            \"field\": \"year\"\n          },\n          \"align\": {\n            \"scale\": \"align\",\n            \"field\": \"side\"\n          },\n          \"baseline\": {\n            \"scale\": \"base\",\n            \"field\": \"side\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"downturnPoint\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"downturn\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"miles\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"gas\"\n          },\n          \"size\": {\n            \"value\": 220\n          },\n          \"fill\": {\n            \"value\": \"#d62728\"\n          },\n          \"stroke\": {\n            \"value\": \"#d62728\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.9\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"downturnLabel\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"downturn\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"miles\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"gas\"\n          },\n          \"dx\": {\n            \"value\": 18\n          },\n          \"dy\": {\n            \"value\": -18\n          },\n          \"text\": {\n            \"value\": \"2008 economic downturn:\\nDriving drops even as gas prices fall\"\n          },\n          \"fill\": {\n            \"value\": \"#d62728\"\n          },\n          \"fontSize\": {\n            \"value\": 13\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"downturnRule\",\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"downturn\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"miles\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"gas\"\n          },\n          \"x2\": {\n            \"signal\": \"width\"\n          },\n          \"y2\": {\n            \"value\": 0\n          },\n          \"stroke\": {\n            \"value\": \"#d62728\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          },\n          \"strokeDash\": {\n            \"value\": [\n              6,\n              4\n            ]\n          },\n          \"opacity\": {\n            \"value\": 0.6\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 17.247795581817627,
+        "metadata": {
+          "input_tokens": 1105,
+          "output_tokens": 1823,
+          "total_tokens": 2928,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-external"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "annotated": "036b94bb35e6/annotated.png",
+            "diff": "036b94bb35e6/diff.png",
+            "input_images": {
+              "vega": "036b94bb35e6/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "036b94bb35e6/annotated.png",
+        "diff": "036b94bb35e6/diff.png",
+        "input_images": {
+          "vega": "036b94bb35e6/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

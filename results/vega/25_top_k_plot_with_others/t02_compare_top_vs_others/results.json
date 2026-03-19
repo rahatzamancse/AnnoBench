@@ -1,0 +1,374 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "25_top_k_plot_with_others",
+  "task_id": "t02_compare_top_vs_others",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_top_vs_others",
+        "task_type": "annotation",
+        "prompt": "Draw arrows from the 'David Yates' bar (top, ~$1B) and the 'All Others' bar (bottom, ~$50M) to a text annotation that states the approximate ratio between them, showing how much more the top director earns compared to the average of all other directors.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n\n  \"signals\": [\n    {\n      \"name\": \"k\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1}\n    },\n    {\n      \"name\": \"op\", \"value\": \"average\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"]}\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\"}\n    }\n  ],\n\n  \"title\": {\n    \"text\": {\"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"},\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"Gross\", \"order\": \"descending\"},\n          \"ops\": [\"row_number\"], \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"directors\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"field\": \"Gross\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\"},\n          \"height\": {\"scale\": \"y\", \"band\": 1}\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"directors\", \"field\": \"Gross\"},\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\", \"field\": \"Category\",\n        \"sort\": {\"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\"}\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ]\n}\n\n```\n\n\nTask: Draw arrows from the 'David Yates' bar (top, ~$1B) and the 'All Others' bar (bottom, ~$50M) to a text annotation that states the approximate ratio between them, showing how much more the top director earns compared to the average of all other directors.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n\n  \"signals\": [\n    {\n      \"name\": \"k\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1}\n    },\n    {\n      \"name\": \"op\", \"value\": \"average\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"]}\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\"}\n    },\n    {\n      \"name\": \"davidYatesGrossValue\",\n      \"update\": \"data('davidYatesGrossData')[0] ? data('davidYatesGrossData')[0].Gross : 0\"\n    },\n    {\n      \"name\": \"allOthersGrossValue\",\n      \"update\": \"data('allOthersGrossData')[0] ? data('allOthersGrossData')[0].Gross : 0\"\n    },\n    {\n      \"name\": \"ratio\",\n      \"update\": \"allOthersGrossValue > 0 ? format(davidYatesGrossValue / allOthersGrossValue, '.1f') : 'N/A'\"\n    },\n    {\n      \"name\": \"isDavidYatesDistinct\",\n      \"update\": \"length(data('davidYatesCategoryData')) > 0\"\n    }\n  ],\n\n  \"title\": {\n    \"text\": {\"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"},\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"Gross\", \"order\": \"descending\"},\n          \"ops\": [\"row_number\"], \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"davidYatesGrossData\",\n      \"source\": \"ranks\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.Director == 'David Yates'\"}\n      ]\n    },\n    {\n      \"name\": \"allOthersGrossData\",\n      \"source\": \"directors\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.Category == 'All Others'\"}\n      ]\n    },\n    {\n      \"name\": \"davidYatesCategoryData\",\n      \"source\": \"directors\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.Category == 'David Yates'\"}\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"directors\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"field\": \"Gross\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\"},\n          \"height\": {\"scale\": \"y\", \"band\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"test\": \"isDavidYatesDistinct\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"davidYatesGrossValue\"},\n          \"y\": {\"scale\": \"y\", \"value\": \"David Yates\", \"offset\": {\"scale\": \"y\", \"band\": 0.5}},\n          \"x2\": {\"value\": 400},\n          \"y2\": {\"value\": 180},\n          \"stroke\": {\"value\": \"grey\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeEnd\": {\"value\": \"arrow\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"allOthersGrossValue\"},\n          \"y\": {\"scale\": \"y\", \"value\": \"All Others\", \"offset\": {\"scale\": \"y\", \"band\": 0.5}},\n          \"x2\": {\"value\": 400},\n          \"y2\": {\"value\": 230},\n          \"stroke\": {\"value\": \"grey\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeEnd\": {\"value\": \"arrow\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"test\": \"isDavidYatesDistinct\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 410},\n          \"y\": {\"value\": 205},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"text\": {\"signal\": \"'Ratio: ' + ratio + 'x'\"},\n          \"fill\": {\"value\": \"grey\"},\n          \"fontSize\": {\"value\": 14}\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"directors\", \"field\": \"Gross\"},\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\", \"field\": \"Category\",\n        \"sort\": {\"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\"}\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "arrow",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 33.73971438407898,
+        "metadata": {
+          "input_tokens": 1137,
+          "output_tokens": 1805,
+          "total_tokens": 9611,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-connector",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "d4e3c3f4b5ae/annotated.png",
+            "diff": "d4e3c3f4b5ae/diff.png",
+            "input_images": {
+              "vega": "d4e3c3f4b5ae/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "d4e3c3f4b5ae/annotated.png",
+        "diff": "d4e3c3f4b5ae/diff.png",
+        "input_images": {
+          "vega": "d4e3c3f4b5ae/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_top_vs_others",
+        "task_type": "annotation",
+        "prompt": "Draw arrows from the 'David Yates' bar (top, ~$1B) and the 'All Others' bar (bottom, ~$50M) to a text annotation that states the approximate ratio between them, showing how much more the top director earns compared to the average of all other directors.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n\n  \"signals\": [\n    {\n      \"name\": \"k\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1}\n    },\n    {\n      \"name\": \"op\", \"value\": \"average\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"]}\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\"}\n    }\n  ],\n\n  \"title\": {\n    \"text\": {\"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"},\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"Gross\", \"order\": \"descending\"},\n          \"ops\": [\"row_number\"], \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"directors\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"field\": \"Gross\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\"},\n          \"height\": {\"scale\": \"y\", \"band\": 1}\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"directors\", \"field\": \"Gross\"},\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\", \"field\": \"Category\",\n        \"sort\": {\"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\"}\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ]\n}\n\n```\n\n\nTask: Draw arrows from the 'David Yates' bar (top, ~$1B) and the 'All Others' bar (bottom, ~$50M) to a text annotation that states the approximate ratio between them, showing how much more the top director earns compared to the average of all other directors.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category, with an annotation comparing David Yates to All Others.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n  \"signals\": [\n    {\n      \"name\": \"k\",\n      \"value\": 20,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 10,\n        \"max\": 30,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"op\",\n      \"value\": \"average\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"average\",\n          \"median\",\n          \"sum\"\n        ]\n      }\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\n        \"average\": \"Average\",\n        \"median\": \"Median\",\n        \"sum\": \"Total\"\n      }\n    },\n    {\n      \"name\": \"yatesCat\",\n      \"value\": \"David Yates\"\n    },\n    {\n      \"name\": \"othersCat\",\n      \"value\": \"All Others\"\n    },\n    {\n      \"name\": \"yatesGross\",\n      \"update\": \"data('directors').length ? (data('directors').filter(d => d.Category === yatesCat)[0] ? data('directors').filter(d => d.Category === yatesCat)[0].Gross : null) : null\"\n    },\n    {\n      \"name\": \"othersGross\",\n      \"update\": \"data('directors').length ? (data('directors').filter(d => d.Category === othersCat)[0] ? data('directors').filter(d => d.Category === othersCat)[0].Gross : null) : null\"\n    },\n    {\n      \"name\": \"ratio\",\n      \"update\": \"(yatesGross != null && othersGross != null && othersGross !== 0) ? (yatesGross / othersGross) : null\"\n    },\n    {\n      \"name\": \"ratioText\",\n      \"update\": \"ratio != null ? ('David Yates earns ~' + format(ratio, '.1f') + '\u00d7 the ' + label[op] + ' of All Others') : ''\"\n    },\n    {\n      \"name\": \"annX\",\n      \"update\": \"width * 0.62\"\n    },\n    {\n      \"name\": \"annY\",\n      \"update\": \"height * 0.52\"\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"\n    },\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"Director\"\n          ],\n          \"ops\": [\n            {\n              \"signal\": \"op\"\n            }\n          ],\n          \"fields\": [\n            \"Worldwide Gross\"\n          ],\n          \"as\": [\n            \"Gross\"\n          ]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\n            \"field\": \"Gross\",\n            \"order\": \"descending\"\n          },\n          \"ops\": [\n            \"row_number\"\n          ],\n          \"as\": [\n            \"rank\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\n            \"rank\"\n          ],\n          \"fields\": [\n            \"Director\"\n          ]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"Category\"\n          ],\n          \"ops\": [\n            {\n              \"signal\": \"op\"\n            }\n          ],\n          \"fields\": [\n            \"Worldwide Gross\"\n          ],\n          \"as\": [\n            \"Gross\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"directors\",\n        \"field\": \"Gross\"\n      },\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\",\n        \"field\": \"Category\",\n        \"sort\": {\n          \"op\": \"max\",\n          \"field\": \"Gross\",\n          \"order\": \"descending\"\n        }\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"directors\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 0\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"field\": \"Gross\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"Category\"\n          },\n          \"height\": {\n            \"scale\": \"y\",\n            \"band\": 1\n          },\n          \"fill\": {\n            \"value\": \"#4c78a8\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"arrowYates\",\n      \"type\": \"path\",\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"yatesGross != null ? ('M' + scale('x', yatesGross) + ',' + (scale('y', yatesCat) + bandwidth('y')/2) + ' L' + annX + ',' + annY) : ''\"\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"opacity\": {\n            \"signal\": \"yatesGross != null ? 1 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"arrowOthers\",\n      \"type\": \"path\",\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"othersGross != null ? ('M' + scale('x', othersGross) + ',' + (scale('y', othersCat) + bandwidth('y')/2) + ' L' + annX + ',' + annY) : ''\"\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"opacity\": {\n            \"signal\": \"othersGross != null ? 1 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"arrowHeadYates\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"annX\"\n          },\n          \"y\": {\n            \"signal\": \"annY\"\n          },\n          \"shape\": {\n            \"value\": \"triangle-right\"\n          },\n          \"angle\": {\n            \"signal\": \"yatesGross != null ? (atan2(annY - (scale('y', yatesCat) + bandwidth('y')/2), annX - scale('x', yatesGross)) * 180 / PI) : 0\"\n          },\n          \"size\": {\n            \"value\": 120\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"opacity\": {\n            \"signal\": \"yatesGross != null ? 1 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"arrowHeadOthers\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"annX\"\n          },\n          \"y\": {\n            \"signal\": \"annY\"\n          },\n          \"shape\": {\n            \"value\": \"triangle-right\"\n          },\n          \"angle\": {\n            \"signal\": \"othersGross != null ? (atan2(annY - (scale('y', othersCat) + bandwidth('y')/2), annX - scale('x', othersGross)) * 180 / PI) : 0\"\n          },\n          \"size\": {\n            \"value\": 120\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"opacity\": {\n            \"signal\": \"othersGross != null ? 1 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"annotationLabelBg\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"annX - 6\"\n          },\n          \"y\": {\n            \"signal\": \"annY - 28\"\n          },\n          \"width\": {\n            \"signal\": \"max(160, length(ratioText) * 6.2) + 12\"\n          },\n          \"height\": {\n            \"value\": 44\n          },\n          \"cornerRadius\": {\n            \"value\": 4\n          },\n          \"fill\": {\n            \"value\": \"white\"\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"opacity\": {\n            \"signal\": \"ratio != null ? 0.95 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"annotationLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"annX\"\n          },\n          \"y\": {\n            \"signal\": \"annY - 6\"\n          },\n          \"text\": {\n            \"signal\": \"ratioText\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"opacity\": {\n            \"signal\": \"ratio != null ? 1 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"annotationSub\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"annX\"\n          },\n          \"y\": {\n            \"signal\": \"annY + 12\"\n          },\n          \"text\": {\n            \"signal\": \"ratio != null ? ('(~' + format(yatesGross, '$,.0f') + ' vs ~' + format(othersGross, '$,.0f') + ')') : ''\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#444\"\n          },\n          \"opacity\": {\n            \"signal\": \"ratio != null ? 1 : 0\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "arrow",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 26.28272843360901,
+        "metadata": {
+          "input_tokens": 998,
+          "output_tokens": 2620,
+          "total_tokens": 3618,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: data('directors').length ? (data('directors').filter(d => d.Category === yatesCat)[0] ? data('directors').filter(d => d.Category === yatesCat)[0].Gross : null) : null\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Oe (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:7229)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38301\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38289)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)\n    at vegaToSvg (ext:<anon>:33:16)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-connector",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "9846f0d29e7a/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "9846f0d29e7a/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "35_quantile_quantile_plot",
+  "task_id": "t02_identify_tail_deviations",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_tail_deviations",
+        "task_type": "annotation",
+        "prompt": "In the Normal Q-Q plot (right panel), circle the few outlier points at the extreme tails (near quantile -3 and +2.5) where the empirical data deviates from the theoretical normal. Add text annotations: 'Light left tail' near the bottom-left outlier and 'Heavy right tail' near the top-right outliers. In the Uniform Q-Q plot (left panel), circle the flat regions at both ends of the S-curve that show the data is more concentrated than a uniform distribution.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile-quantile plot example, comparing distributions by quantile values.\",\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 250 },\n    { \"name\": \"height\", \"update\": \"plotWidth\" },\n    {\n      \"name\": \"numQuantiles\", \"value\": 100,\n      \"bind\": {\"input\": \"range\", \"min\": 20, \"max\": 200, \"step\": 1}\n    },\n    {\n      \"name\": \"url\",\n      \"value\": \"data/normal-2d.json\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"data/normal-2d.json\",\n          \"data/uniform-2d.json\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": {\"signal\": \"url\"}\n    },\n    {\n      \"name\": \"quantiles\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"quantile\",\n          \"field\": \"u\",\n          \"step\": {\"signal\": \"1 / (numQuantiles + 1)\"}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"quniform\",\n          \"expr\": \"quantileUniform(datum.prob)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"qnormal\",\n          \"expr\": \"quantileNormal(datum.prob)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"domain\": {\"data\": \"points\", \"field\": \"u\"},\n      \"range\": \"height\",\n      \"nice\": true\n    }\n  ],\n\n  \"layout\": {\n    \"columns\": 2,\n    \"padding\": 10\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"plotWidth\"},\n          \"height\": {\"signal\": \"plotWidth\"}\n        }\n      },\n      \"signals\": [\n        {\"name\": \"width\", \"update\": \"plotWidth\"}\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [0, 1],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"offset\": 10,\n          \"grid\": true,\n          \"title\": \"Empirical Data Quantiles\"\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Uniform Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"quniform\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"fill\": {\"value\": \"steelblue\"},\n              \"size\": {\"value\": 16}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"plotWidth\"},\n          \"height\": {\"signal\": \"plotWidth\"}\n        }\n      },\n      \"signals\": [\n        {\"name\": \"width\", \"update\": \"plotWidth\"}\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [-3, 3],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"domain\": false, \"labels\": false, \"ticks\": false, \"grid\": true\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Normal Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"qnormal\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"fill\": {\"value\": \"steelblue\"},\n              \"size\": {\"value\": 16}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: In the Normal Q-Q plot (right panel), circle the few outlier points at the extreme tails (near quantile -3 and +2.5) where the empirical data deviates from the theoretical normal. Add text annotations: 'Light left tail' near the bottom-left outlier and 'Heavy right tail' near the top-right outliers. In the Uniform Q-Q plot (left panel), circle the flat regions at both ends of the S-curve that show the data is more concentrated than a uniform distribution.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile-quantile plot example, comparing distributions by quantile values.\",\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 250 },\n    { \"name\": \"height\", \"update\": \"plotWidth\" },\n    {\n      \"name\": \"numQuantiles\", \"value\": 100,\n      \"bind\": {\"input\": \"range\", \"min\": 20, \"max\": 200, \"step\": 1}\n    },\n    {\n      \"name\": \"url\",\n      \"value\": \"data/normal-2d.json\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"data/normal-2d.json\",\n          \"data/uniform-2d.json\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": {\"signal\": \"url\"}\n    },\n    {\n      \"name\": \"quantiles\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"quantile\",\n          \"field\": \"u\",\n          \"step\": {\"signal\": \"1 / (numQuantiles + 1)\"}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"quniform\",\n          \"expr\": \"quantileUniform(datum.prob)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"qnormal\",\n          \"expr\": \"quantileNormal(datum.prob)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"domain\": {\"data\": \"points\", \"field\": \"u\"},\n      \"range\": \"height\",\n      \"nice\": true\n    }\n  ],\n\n  \"layout\": {\n    \"columns\": 2,\n    \"padding\": 10\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"plotWidth\"},\n          \"height\": {\"signal\": \"plotWidth\"}\n        }\n      },\n      \"signals\": [\n        {\"name\": \"width\", \"update\": \"plotWidth\"}\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [0, 1],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"offset\": 10,\n          \"grid\": true,\n          \"title\": \"Empirical Data Quantiles\"\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Uniform Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"quniform\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"fill\": {\"value\": \"steelblue\"},\n              \"size\": {\"value\": 16}\n            }\n          }\n        },\n        {\n          \"name\": \"uniform_outlier_circles\",\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"enter\": {\n              \"shape\": {\"value\": \"circle\"},\n              \"size\": {\"value\": 200},\n              \"fill\": {\"value\": null},\n              \"stroke\": {\"value\": \"red\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"quniform\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"opacity\": {\n                \"test\": \"datum.prob < 0.05 || datum.prob > 0.95\",\n                \"value\": 1,\n                \"else\": 0\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"plotWidth\"},\n          \"height\": {\"signal\": \"plotWidth\"}\n        }\n      },\n      \"signals\": [\n        {\"name\": \"width\", \"update\": \"plotWidth\"}\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [-3, 3],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"domain\": false, \"labels\": false, \"ticks\": false, \"grid\": true\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Normal Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"qnormal\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"fill\": {\"value\": \"steelblue\"},\n              \"size\": {\"value\": 16}\n            }\n          }\n        },\n        {\n          \"name\": \"normal_outlier_circles\",\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"enter\": {\n              \"shape\": {\"value\": \"circle\"},\n              \"size\": {\"value\": 200},\n              \"fill\": {\"value\": null},\n              \"stroke\": {\"value\": \"red\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"qnormal\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"opacity\": {\n                \"test\": \"datum.qnormal < -2.5 || datum.qnormal > 2.0\",\n                \"value\": 1,\n                \"else\": 0\n              }\n            }\n          }\n        },\n        {\n          \"name\": \"light_left_tail_text\",\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"text\": {\"value\": \"Light left tail\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"value\": -2.8},\n              \"y\": {\"scale\": \"y\", \"value\": -0.7},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"top\"}\n            }\n          }\n        },\n        {\n          \"name\": \"heavy_right_tail_text\",\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"text\": {\"value\": \"Heavy right tail\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"value\": 2.2},\n              \"y\": {\"scale\": \"y\", \"value\": 0.7},\n              \"align\": {\"value\": \"right\"},\n              \"baseline\": {\"value\": \"bottom\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 40,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 23.82500410079956,
+        "metadata": {
+          "input_tokens": 1342,
+          "output_tokens": 1905,
+          "total_tokens": 7679,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 40,
+          "annotation_images": {
+            "annotated": "110b15db2e12/annotated.png",
+            "diff": "110b15db2e12/diff.png",
+            "input_images": {
+              "vega": "110b15db2e12/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "110b15db2e12/annotated.png",
+        "diff": "110b15db2e12/diff.png",
+        "input_images": {
+          "vega": "110b15db2e12/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_tail_deviations",
+        "task_type": "annotation",
+        "prompt": "In the Normal Q-Q plot (right panel), circle the few outlier points at the extreme tails (near quantile -3 and +2.5) where the empirical data deviates from the theoretical normal. Add text annotations: 'Light left tail' near the bottom-left outlier and 'Heavy right tail' near the top-right outliers. In the Uniform Q-Q plot (left panel), circle the flat regions at both ends of the S-curve that show the data is more concentrated than a uniform distribution.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile-quantile plot example, comparing distributions by quantile values.\",\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 250 },\n    { \"name\": \"height\", \"update\": \"plotWidth\" },\n    {\n      \"name\": \"numQuantiles\", \"value\": 100,\n      \"bind\": {\"input\": \"range\", \"min\": 20, \"max\": 200, \"step\": 1}\n    },\n    {\n      \"name\": \"url\",\n      \"value\": \"data/normal-2d.json\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"data/normal-2d.json\",\n          \"data/uniform-2d.json\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": {\"signal\": \"url\"}\n    },\n    {\n      \"name\": \"quantiles\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"quantile\",\n          \"field\": \"u\",\n          \"step\": {\"signal\": \"1 / (numQuantiles + 1)\"}\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"quniform\",\n          \"expr\": \"quantileUniform(datum.prob)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"qnormal\",\n          \"expr\": \"quantileNormal(datum.prob)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"domain\": {\"data\": \"points\", \"field\": \"u\"},\n      \"range\": \"height\",\n      \"nice\": true\n    }\n  ],\n\n  \"layout\": {\n    \"columns\": 2,\n    \"padding\": 10\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"plotWidth\"},\n          \"height\": {\"signal\": \"plotWidth\"}\n        }\n      },\n      \"signals\": [\n        {\"name\": \"width\", \"update\": \"plotWidth\"}\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [0, 1],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"offset\": 10,\n          \"grid\": true,\n          \"title\": \"Empirical Data Quantiles\"\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Uniform Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"quniform\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"fill\": {\"value\": \"steelblue\"},\n              \"size\": {\"value\": 16}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"plotWidth\"},\n          \"height\": {\"signal\": \"plotWidth\"}\n        }\n      },\n      \"signals\": [\n        {\"name\": \"width\", \"update\": \"plotWidth\"}\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [-3, 3],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"domain\": false, \"labels\": false, \"ticks\": false, \"grid\": true\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Normal Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"quantiles\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"qnormal\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"fill\": {\"value\": \"steelblue\"},\n              \"size\": {\"value\": 16}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: In the Normal Q-Q plot (right panel), circle the few outlier points at the extreme tails (near quantile -3 and +2.5) where the empirical data deviates from the theoretical normal. Add text annotations: 'Light left tail' near the bottom-left outlier and 'Heavy right tail' near the top-right outliers. In the Uniform Q-Q plot (left panel), circle the flat regions at both ends of the S-curve that show the data is more concentrated than a uniform distribution.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A quantile-quantile plot example, comparing distributions by quantile values.\",\n  \"padding\": 5,\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 250 },\n    { \"name\": \"height\", \"update\": \"plotWidth\" },\n    {\n      \"name\": \"numQuantiles\",\n      \"value\": 100,\n      \"bind\": { \"input\": \"range\", \"min\": 20, \"max\": 200, \"step\": 1 }\n    },\n    {\n      \"name\": \"url\",\n      \"value\": \"data/normal-2d.json\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\"data/normal-2d.json\", \"data/uniform-2d.json\"]\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": { \"signal\": \"url\" }\n    },\n    {\n      \"name\": \"quantiles\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"quantile\",\n          \"field\": \"u\",\n          \"step\": { \"signal\": \"1 / (numQuantiles + 1)\" }\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"quniform\",\n          \"expr\": \"quantileUniform(datum.prob)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"qnormal\",\n          \"expr\": \"quantileNormal(datum.prob)\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"domain\": { \"data\": \"points\", \"field\": \"u\" },\n      \"range\": \"height\",\n      \"nice\": true\n    }\n  ],\n  \"layout\": {\n    \"columns\": 2,\n    \"padding\": 10\n  },\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": { \"signal\": \"plotWidth\" },\n          \"height\": { \"signal\": \"plotWidth\" }\n        }\n      },\n      \"signals\": [{ \"name\": \"width\", \"update\": \"plotWidth\" }],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [0, 1],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"offset\": 10,\n          \"grid\": true,\n          \"title\": \"Empirical Data Quantiles\"\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Uniform Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"quantiles\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"quniform\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"value\" },\n              \"fill\": { \"value\": \"steelblue\" },\n              \"size\": { \"value\": 16 }\n            }\n          }\n        },\n        {\n          \"name\": \"uniform_tail_circles\",\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"quantiles\" },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.quniform <= 0.06 || datum.quniform >= 0.94\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"quniform\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"value\" },\n              \"fill\": { \"value\": null },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2 },\n              \"size\": { \"value\": 220 }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": { \"signal\": \"plotWidth\" },\n          \"height\": { \"signal\": \"plotWidth\" }\n        }\n      },\n      \"signals\": [{ \"name\": \"width\", \"update\": \"plotWidth\" }],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"domain\": [-3, 3],\n          \"range\": \"width\"\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"y\",\n          \"orient\": \"left\",\n          \"domain\": false,\n          \"labels\": false,\n          \"ticks\": false,\n          \"grid\": true\n        },\n        {\n          \"scale\": \"x\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"title\": \"Theoretical Normal Quantiles\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"quantiles\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"qnormal\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"value\" },\n              \"fill\": { \"value\": \"steelblue\" },\n              \"size\": { \"value\": 16 }\n            }\n          }\n        },\n        {\n          \"name\": \"normal_left_tail_outliers_circle\",\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"quantiles\" },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.qnormal <= -2.7\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"qnormal\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"value\" },\n              \"fill\": { \"value\": null },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2 },\n              \"size\": { \"value\": 260 }\n            }\n          }\n        },\n        {\n          \"name\": \"normal_right_tail_outliers_circle\",\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"quantiles\" },\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.qnormal >= 2.3\"\n            }\n          ],\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"qnormal\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"value\" },\n              \"fill\": { \"value\": null },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2 },\n              \"size\": { \"value\": 260 }\n            }\n          }\n        },\n        {\n          \"name\": \"annot_left_tail\",\n          \"type\": \"text\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"value\": -2.85 },\n              \"y\": { \"scale\": \"y\", \"value\": -2.6 },\n              \"text\": { \"value\": \"Light left tail\" },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"fontSize\": { \"value\": 12 },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"top\" }\n            }\n          }\n        },\n        {\n          \"name\": \"annot_right_tail\",\n          \"type\": \"text\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"value\": 2.35 },\n              \"y\": { \"scale\": \"y\", \"value\": 2.2 },\n              \"text\": { \"value\": \"Heavy right tail\" },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"fontSize\": { \"value\": 12 },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"bottom\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 40,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 16.059003591537476,
+        "metadata": {
+          "input_tokens": 1179,
+          "output_tokens": 1816,
+          "total_tokens": 2995,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:22070\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:22092)",
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-6",
+            "annotation_source-internal"
+          ],
+          "points": 40,
+          "annotation_images": {
+            "input_images": {
+              "vega": "6aa4a6952422/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "6aa4a6952422/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

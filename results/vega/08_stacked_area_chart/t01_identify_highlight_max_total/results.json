@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "08_stacked_area_chart",
+  "task_id": "t01_identify_highlight_max_total",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_max_total",
+        "task_type": "annotation",
+        "prompt": "Annotate where the stacked total is greatest in this stacked area chart.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 55, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 91, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 53, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 87, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 49, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 15, \"c\":1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"monotone\"},\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n            },\n            \"update\": {\n              \"fillOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate where the stacked total is greatest in this stacked area chart.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 55, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 91, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 53, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 87, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 49, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 15, \"c\":1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"stacked_totals\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"x\"],\n          \"ops\": [\"max\"],\n          \"fields\": [\"y1\"],\n          \"as\": [\"total_y\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"max_total_point\",\n      \"source\": \"stacked_totals\",\n      \"transform\": [\n        {\n          \"type\": \"collect\",\n          \"sort\": {\"field\": \"total_y\", \"order\": \"descending\"}\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"rank\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank == 1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"monotone\"},\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n            },\n            \"update\": {\n              \"fillOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"max_total_point\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"total_y\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"size\": {\"value\": 100},\n          \"fill\": {\"value\": \"red\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"max_total_point\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"total_y\"},\n          \"text\": {\"value\": \"Max Total\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"align\": {\"value\": \"center\"},\n          \"dy\": {\"value\": -8},\n          \"fill\": {\"value\": \"red\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 12.931195974349976,
+        "metadata": {
+          "input_tokens": 1080,
+          "output_tokens": 1519,
+          "total_tokens": 4711,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "annotated": "e81728d78bf0/annotated.png",
+            "diff": "e81728d78bf0/diff.png",
+            "input_images": {
+              "vega": "e81728d78bf0/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "e81728d78bf0/annotated.png",
+        "diff": "e81728d78bf0/diff.png",
+        "input_images": {
+          "vega": "e81728d78bf0/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_max_total",
+        "task_type": "annotation",
+        "prompt": "Annotate where the stacked total is greatest in this stacked area chart.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 55, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 91, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 53, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 87, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 49, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 15, \"c\":1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"monotone\"},\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n            },\n            \"update\": {\n              \"fillOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate where the stacked total is greatest in this stacked area chart.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked area chart example with an annotation at the maximum stacked total.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"x\": 0, \"y\": 28, \"c\": 0 },\n        { \"x\": 0, \"y\": 55, \"c\": 1 },\n        { \"x\": 1, \"y\": 43, \"c\": 0 },\n        { \"x\": 1, \"y\": 91, \"c\": 1 },\n        { \"x\": 2, \"y\": 81, \"c\": 0 },\n        { \"x\": 2, \"y\": 53, \"c\": 1 },\n        { \"x\": 3, \"y\": 19, \"c\": 0 },\n        { \"x\": 3, \"y\": 87, \"c\": 1 },\n        { \"x\": 4, \"y\": 52, \"c\": 0 },\n        { \"x\": 4, \"y\": 48, \"c\": 1 },\n        { \"x\": 5, \"y\": 24, \"c\": 0 },\n        { \"x\": 5, \"y\": 49, \"c\": 1 },\n        { \"x\": 6, \"y\": 87, \"c\": 0 },\n        { \"x\": 6, \"y\": 66, \"c\": 1 },\n        { \"x\": 7, \"y\": 17, \"c\": 0 },\n        { \"x\": 7, \"y\": 27, \"c\": 1 },\n        { \"x\": 8, \"y\": 68, \"c\": 0 },\n        { \"x\": 8, \"y\": 16, \"c\": 1 },\n        { \"x\": 9, \"y\": 49, \"c\": 0 },\n        { \"x\": 9, \"y\": 15, \"c\": 1 }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": { \"field\": \"c\" },\n          \"field\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"totals\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"x\"],\n          \"fields\": [\"y\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"total\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"maxTotal\",\n      \"source\": \"totals\",\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"ops\": [\"rank\"],\n          \"sort\": { \"field\": \"total\", \"order\": \"descending\" },\n          \"as\": [\"r\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.r === 1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": { \"data\": \"table\", \"field\": \"x\" }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"table\", \"field\": \"y1\" }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": { \"data\": \"table\", \"field\": \"c\" }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1 },\n    { \"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": { \"data\": \"series\" },\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": { \"value\": \"monotone\" },\n              \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"y0\" },\n              \"y2\": { \"scale\": \"y\", \"field\": \"y1\" },\n              \"fill\": { \"scale\": \"color\", \"field\": \"c\" }\n            },\n            \"update\": {\n              \"fillOpacity\": { \"value\": 1 }\n            },\n            \"hover\": {\n              \"fillOpacity\": { \"value\": 0.5 }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"maxTotalPoint\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"maxTotal\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"total\" },\n          \"size\": { \"value\": 120 },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": \"white\" },\n          \"stroke\": { \"value\": \"black\" },\n          \"strokeWidth\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"name\": \"maxTotalLabel\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"maxTotal\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"total\" },\n          \"dx\": { \"value\": 8 },\n          \"dy\": { \"value\": -10 },\n          \"text\": { \"signal\": \"'Max total: ' + datum.total\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"black\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" }\n        }\n      }\n    },\n    {\n      \"name\": \"maxTotalRule\",\n      \"type\": \"rule\",\n      \"from\": { \"data\": \"maxTotal\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"x2\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"scale\": \"y\", \"field\": \"total\" },\n          \"stroke\": { \"value\": \"black\" },\n          \"strokeDash\": { \"value\": [4, 4] },\n          \"strokeWidth\": { \"value\": 1 },\n          \"opacity\": { \"value\": 0.6 }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "highlight",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 14.394547700881958,
+        "metadata": {
+          "input_tokens": 964,
+          "output_tokens": 1615,
+          "total_tokens": 2579,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-highlight",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "annotated": "84c8bb026fe1/annotated.png",
+            "diff": "84c8bb026fe1/diff.png",
+            "input_images": {
+              "vega": "84c8bb026fe1/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "84c8bb026fe1/annotated.png",
+        "diff": "84c8bb026fe1/diff.png",
+        "input_images": {
+          "vega": "84c8bb026fe1/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

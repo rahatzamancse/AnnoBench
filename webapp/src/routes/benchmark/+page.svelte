@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { onMount, onDestroy, untrack } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		Play,
 		Square,
 		RotateCcw,
-		Settings,
 		ChevronDown,
 		ChevronRight,
 		Check,
@@ -26,20 +25,16 @@
 	import {
 		benchmarkState,
 		llmConfigState,
-		chartsState,
 		datasetsState,
 		runsState,
 		activeRunsState,
 		vlmJudgeState,
-		loadCharts,
-		loadTasksForCharts,
 		startBenchmark as storeStartBenchmark,
 		resetBenchmark,
 		loadRunsList,
 		loadRun,
 		rerunTask,
 		submitManualEvaluation,
-		selectDataset,
 		estimateBenchmarkCost,
 		loadActiveRuns,
 		loadActiveRunDetail,
@@ -53,15 +48,16 @@
 		loadScoringRubrics,
 		loadProviders,
 		providersState,
+		loadTasksPreview,
 		type TaskResult,
-		type TaskInfo,
 		type RunSummary,
 		type ActiveRunInfo,
 		type BenchmarkSummary,
 		type ManualEvaluationResponse,
 		type CostEstimate,
 		type LLMConfig,
-		type VLMJudgeTaskResult
+		type VLMJudgeTaskResult,
+		type PreviewTaskItem
 	} from '$lib/stores.svelte';
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
@@ -71,39 +67,32 @@
 	import FullPromptModal from '$lib/components/FullPromptModal.svelte';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
-	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
-
-	let selectedCharts = $state<string[]>([]);
-	let selectedTasks = $state<Record<string, string[]>>({});
-	let expandedChartTasks = $state<Record<string, boolean>>({});
+	let selectedDatasetIds = $state<string[]>([]);
 	let inputTypes = $state<string[]>(['vegalite']);
 	let outputType = $state<string>('d3');
 	let promptLevel = $state<string>('detailed');
-	let chartDescriptionLevels = $state<string[]>([]);
 
-	const chartDescriptionLevelOptions = $derived.by(() => {
-		const levels = new Set<string>();
-		for (const chart of chartsState.charts) {
-			for (const d of chart.chart_descriptions ?? []) {
-				if (d?.level) levels.add(d.level);
-			}
-		}
-		return [...levels].sort();
-	});
+	// Sampling state
+	let samplingEnabled = $state(false);
+	let sampleSize = $state(60);
 
-	$effect(() => {
-		const validValues = new Set(chartDescriptionLevelOptions);
-		chartDescriptionLevels = untrack(() => chartDescriptionLevels).filter((l) => validValues.has(l));
-	});
+	// Task preview state
+	let previewTasks = $state<PreviewTaskItem[]>([]);
+	let previewLoading = $state(false);
+	let sampledTasks = $state<PreviewTaskItem[]>([]);
+	const DESCRIPTION_LEVELS = [
+		{ level: 'basic-description', name: 'Basic', description: 'General chart type and topic' },
+		{ level: 'elemental-and-encoding', name: 'Elemental & Encoding', description: 'Axes, encodings, and visual elements' },
+		{ level: 'statistical-and-relational', name: 'Statistical & Relational', description: 'Data patterns, trends, and relationships' },
+		{ level: 'perceptual-cognitive', name: 'Perceptual & Cognitive', description: 'Insights, context, and interpretation' },
+		{ level: 'contextual-domain', name: 'Contextual & Domain', description: 'Domain-specific context and implications' },
+	] as const;
 
-	function toggleChartDescriptionLevel(level: string) {
-		if (chartDescriptionLevels.includes(level)) {
-			chartDescriptionLevels = chartDescriptionLevels.filter((l) => l !== level);
-		} else {
-			chartDescriptionLevels = [...chartDescriptionLevels, level];
-		}
-	}
-	let showConfig = $state(false);
+	let chartDescriptionSlider = $state(0);
+
+	const chartDescriptionLevels = $derived(
+		DESCRIPTION_LEVELS.slice(0, chartDescriptionSlider).map((l) => l.level)
+	);
 	let showHistory = $state(false);
 	let loadingRunId = $state<string | null>(null);
 	let manualEvalModalTask = $state<TaskResult | null>(null);
@@ -126,9 +115,27 @@
 	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
 
 	function vlmJudgeResultForTask(taskId: string, chartId: string): VLMJudgeTaskResult | undefined {
-		return vlmJudgeState.results?.tasks.find(
+		const fromState = vlmJudgeState.results?.tasks.find(
 			(t) => t.task_id === taskId && t.chart_id === chartId
 		);
+		if (fromState) return fromState;
+
+		const task = benchmarkState.results.find(
+			(r) => r.task_id === taskId && r.chart_id === chartId
+		);
+		const stored = task?.vlm_evaluations;
+		if (!stored?.length) return undefined;
+		const latest = stored[stored.length - 1];
+		return {
+			task_id: taskId,
+			chart_id: chartId,
+			task_type: task!.task_type,
+			scores: latest.scores,
+			weighted_score: latest.weighted_score,
+			max_score: latest.max_score,
+			explanation: latest.explanation,
+			issues: latest.issues,
+		};
 	}
 
 	async function handleVlmJudgeConfirm(config: LLMConfig) {
@@ -233,31 +240,6 @@
 					syncRunUrl(null);
 				}
 			}
-			return;
-		}
-
-		const datasetParam = page.url.searchParams.get('dataset');
-		const chartParam = page.url.searchParams.get('chart');
-		const taskParam = page.url.searchParams.get('task');
-
-		if (datasetParam) {
-			selectDataset(datasetParam);
-		}
-		await loadCharts();
-
-		if (chartParam) {
-			selectedCharts = [chartParam];
-			await loadTasksForCharts([chartParam]);
-
-			if (taskParam) {
-				selectedTasks = {
-					[chartParam]: [taskParam]
-				};
-				expandedChartTasks = {
-					[chartParam]: true
-				};
-				showConfig = true;
-			}
 		}
 	});
 
@@ -266,55 +248,24 @@
 		stopRerunPolling();
 	});
 
-	async function toggleChart(chartId: string) {
-		if (selectedCharts.includes(chartId)) {
-			selectedCharts = selectedCharts.filter((c) => c !== chartId);
-			// Remove from selected tasks
-			const newSelectedTasks = { ...selectedTasks };
-			delete newSelectedTasks[chartId];
-			selectedTasks = newSelectedTasks;
+	function toggleDataset(datasetId: string) {
+		if (selectedDatasetIds.includes(datasetId)) {
+			selectedDatasetIds = selectedDatasetIds.filter((d) => d !== datasetId);
 		} else {
-			selectedCharts = [...selectedCharts, chartId];
-			// Load tasks for this chart
-			await loadTasksForCharts([chartId]);
+			selectedDatasetIds = [...selectedDatasetIds, datasetId];
 		}
+		refreshPreview();
 	}
 
-	function toggleChartTasksExpanded(chartId: string) {
-		expandedChartTasks = {
-			...expandedChartTasks,
-			[chartId]: !expandedChartTasks[chartId]
-		};
+	function selectAllDatasets() {
+		selectedDatasetIds = datasetsState.datasets.map((d) => d.dataset_id);
+		refreshPreview();
 	}
 
-	function toggleTask(chartId: string, taskId: string) {
-		const currentTasks = selectedTasks[chartId] || [];
-		let newTasks: string[];
-
-		if (currentTasks.includes(taskId)) {
-			newTasks = currentTasks.filter((t) => t !== taskId);
-		} else {
-			newTasks = [...currentTasks, taskId];
-		}
-
-		selectedTasks = {
-			...selectedTasks,
-			[chartId]: newTasks
-		};
-	}
-
-	function selectAllTasksForChart(chartId: string) {
-		const chartTasks = chartsState.tasksByChart[chartId] || [];
-		selectedTasks = {
-			...selectedTasks,
-			[chartId]: chartTasks.map((t) => t.task_id)
-		};
-	}
-
-	function clearTasksForChart(chartId: string) {
-		const newSelectedTasks = { ...selectedTasks };
-		delete newSelectedTasks[chartId];
-		selectedTasks = newSelectedTasks;
+	function clearDatasets() {
+		selectedDatasetIds = [];
+		previewTasks = [];
+		sampledTasks = [];
 	}
 
 	function toggleInputType(type: string) {
@@ -325,52 +276,150 @@
 		}
 	}
 
-	async function selectAllCharts() {
-		selectedCharts = chartsState.charts.map((c) => c.chart_id);
-		await loadTasksForCharts(selectedCharts);
+	async function refreshPreview() {
+		if (selectedDatasetIds.length === 0) {
+			previewTasks = [];
+			sampledTasks = [];
+			return;
+		}
+		previewLoading = true;
+		try {
+			previewTasks = await loadTasksPreview(selectedDatasetIds, inputTypes, promptLevel, chartDescriptionLevels);
+			applySampling();
+		} finally {
+			previewLoading = false;
+		}
 	}
 
-	function clearSelection() {
-		selectedCharts = [];
-		selectedTasks = {};
-		expandedChartTasks = {};
+	function sortedNonEmptyDatasetIds(hasTasksFn: (id: string) => boolean): string[] {
+		return selectedDatasetIds
+			.filter(hasTasksFn)
+			.sort((a, b) => {
+				const nameA = datasetsState.datasets.find((d) => d.dataset_id === a)?.name ?? a;
+				const nameB = datasetsState.datasets.find((d) => d.dataset_id === b)?.name ?? b;
+				return nameA.localeCompare(nameB);
+			});
 	}
 
-	function getSelectedTaskIds(): string[] | undefined {
-		const allSelectedTasks = Object.values(selectedTasks).flat();
-		return allSelectedTasks.length > 0 ? allSelectedTasks : undefined;
+	function distributeAcrossDatasets(
+		total: number,
+		availableByDs: Record<string, number>,
+		orderedIds: string[]
+	): Record<string, number> {
+		const allocation: Record<string, number> = {};
+		let remaining = total;
+		let activeIds = [...orderedIds];
+
+		while (remaining > 0 && activeIds.length > 0) {
+			const perDs = Math.floor(remaining / activeIds.length);
+			let rem = remaining - perDs * activeIds.length;
+			const nextActiveIds: string[] = [];
+			let allocated = 0;
+
+			for (const dsId of activeIds) {
+				const target = rem > 0 ? perDs + 1 : perDs;
+				if (rem > 0) rem--;
+				const prev = allocation[dsId] ?? 0;
+				const available = availableByDs[dsId] - prev;
+				const take = Math.min(target, available);
+				allocation[dsId] = prev + take;
+				allocated += take;
+				if (prev + take < availableByDs[dsId]) {
+					nextActiveIds.push(dsId);
+				}
+			}
+
+			remaining -= allocated;
+			if (allocated === 0) break;
+			activeIds = nextActiveIds;
+		}
+		return allocation;
 	}
 
-	// Helper functions to access reactive state - needed because {@const} doesn't re-evaluate
-	function getChartTasks(chartId: string): TaskInfo[] {
-		return chartsState.tasksByChart[chartId] || [];
+	function applySampling() {
+		if (!samplingEnabled || previewTasks.length === 0) {
+			sampledTasks = [...previewTasks];
+			return;
+		}
+
+		const tasksByDs: Record<string, PreviewTaskItem[]> = {};
+		for (const t of previewTasks) {
+			(tasksByDs[t.dataset_id] ??= []).push(t);
+		}
+		const nonEmptyIds = sortedNonEmptyDatasetIds((id) => (tasksByDs[id]?.length ?? 0) > 0);
+		if (nonEmptyIds.length === 0) {
+			sampledTasks = [];
+			return;
+		}
+
+		const availableByDs: Record<string, number> = {};
+		for (const id of nonEmptyIds) availableByDs[id] = tasksByDs[id].length;
+
+		const allocation = distributeAcrossDatasets(sampleSize, availableByDs, nonEmptyIds);
+		const result: PreviewTaskItem[] = [];
+		for (const dsId of nonEmptyIds) {
+			const count = allocation[dsId] ?? 0;
+			if (count === 0) continue;
+			const shuffled = [...tasksByDs[dsId]].sort(() => Math.random() - 0.5);
+			result.push(...shuffled.slice(0, count));
+		}
+		sampledTasks = result;
 	}
 
-	function getSelectedChartTasks(chartId: string): string[] {
-		return selectedTasks[chartId] || [];
+	const tasksToRun = $derived(samplingEnabled ? sampledTasks : previewTasks);
+	const datasetsWithTasksCount = $derived(selectedDatasetIds.filter((id) => previewTasks.some((t) => t.dataset_id === id)).length);
+
+	const samplingWarnings = $derived.by(() => {
+		if (!samplingEnabled || datasetsWithTasksCount === 0) return [];
+		const taskCountByDs: Record<string, number> = {};
+		for (const t of previewTasks) {
+			taskCountByDs[t.dataset_id] = (taskCountByDs[t.dataset_id] ?? 0) + 1;
+		}
+		const nonEmptyIds = sortedNonEmptyDatasetIds((id) => (taskCountByDs[id] ?? 0) > 0);
+		const availableByDs: Record<string, number> = {};
+		for (const id of nonEmptyIds) availableByDs[id] = taskCountByDs[id];
+
+		const allocation = distributeAcrossDatasets(sampleSize, availableByDs, nonEmptyIds);
+		const warnings: string[] = [];
+		for (const dsId of nonEmptyIds) {
+			const available = taskCountByDs[dsId] ?? 0;
+			const allocated = allocation[dsId] ?? 0;
+			if (allocated >= available && allocated > 0) {
+				const name = datasetsState.datasets.find((d) => d.dataset_id === dsId)?.name ?? dsId;
+				warnings.push(`${name}: all ${available} tasks used (exhausted)`);
+			}
+		}
+		const totalAvailable = nonEmptyIds.reduce((sum, id) => sum + (taskCountByDs[id] ?? 0), 0);
+		if (sampleSize > totalAvailable) {
+			warnings.push(`Total requested (${sampleSize}) exceeds all available tasks (${totalAvailable})`);
+		}
+		return warnings;
+	});
+
+	function getTasksToRunGrouped(): Record<string, PreviewTaskItem[]> {
+		const grouped: Record<string, PreviewTaskItem[]> = {};
+		for (const t of tasksToRun) {
+			(grouped[t.dataset_id] ??= []).push(t);
+		}
+		return grouped;
 	}
 
-	function isChartTasksExpanded(chartId: string): boolean {
-		return expandedChartTasks[chartId] === true;
-	}
-
-	function isTaskSelectedForChart(chartId: string, taskId: string): boolean {
-		return (selectedTasks[chartId] || []).includes(taskId);
+	function buildTaskIdsByDataset(): Record<string, [string, string][]> | undefined {
+		if (!samplingEnabled) return undefined;
+		const map: Record<string, [string, string][]> = {};
+		for (const t of sampledTasks) {
+			(map[t.dataset_id] ??= []).push([t.chart_id, t.task_id]);
+		}
+		return map;
 	}
 
 	async function openCostEstimation() {
-		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
-		const taskIds = getSelectedTaskIds();
-
 		estimatingCost = true;
 		showCostModal = true;
 		try {
-			const estimate = await estimateBenchmarkCost(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
-			if (estimate) {
-				costEstimate = estimate;
-			} else {
-				costEstimate = null;
-			}
+			const taskIdsByDataset = buildTaskIdsByDataset();
+			const estimate = await estimateBenchmarkCost(selectedDatasetIds, taskIdsByDataset, inputTypes, outputType, promptLevel, chartDescriptionLevels);
+			costEstimate = estimate;
 		} catch {
 			costEstimate = null;
 		} finally {
@@ -381,11 +430,11 @@
 	async function confirmBenchmarkRun() {
 		showCostModal = false;
 		costEstimate = null;
-		const chartIds = selectedCharts.length > 0 ? selectedCharts : undefined;
-		const taskIds = getSelectedTaskIds();
-		const runId = await storeStartBenchmark(chartIds, taskIds, inputTypes, outputType, promptLevel, chartDescriptionLevels);
+		const taskIdsByDataset = buildTaskIdsByDataset();
+		const runId = await storeStartBenchmark(selectedDatasetIds, taskIdsByDataset, inputTypes, outputType, promptLevel, chartDescriptionLevels);
 		if (runId) {
 			syncRunUrl(runId);
+			showHistory = false;
 			startActiveRunsPolling();
 		}
 	}
@@ -589,21 +638,6 @@
 				{/if}
 			</button>
 
-			{#if benchmarkState.status === 'idle' || benchmarkState.status === 'complete' || benchmarkState.status === 'error'}
-				<button
-					onclick={() => (showConfig = !showConfig)}
-					class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-				>
-					<Settings class="h-4 w-4" />
-					Configure
-					{#if showConfig}
-						<ChevronDown class="h-4 w-4" />
-					{:else}
-						<ChevronRight class="h-4 w-4" />
-					{/if}
-				</button>
-			{/if}
-
 			{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
 				<button
 					onclick={async () => {
@@ -640,13 +674,6 @@
 					VLM Judge
 				</button>
 				{/if}
-				<button
-					onclick={openCostEstimation}
-					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
-				>
-					<Play class="h-4 w-4" />
-					Run Benchmark
-				</button>
 			{/if}
 		</div>
 	</div>
@@ -691,9 +718,9 @@
 											<div class="flex items-center gap-2 flex-wrap">
 												<p class="font-medium text-[var(--text-primary)] truncate">
 													{run.model_name}
-													{#if run.config?.dataset_id}
+													{#if Array.isArray(run.config?.dataset_ids)}
 														<span class="font-normal text-[var(--text-muted)]">
-															· {datasetsState.datasets.find((d) => d.dataset_id === run.config?.dataset_id)?.name ?? run.config?.dataset_id}
+															· {(run.config.dataset_ids as string[]).map((id) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
 														</span>
 													{/if}
 												</p>
@@ -824,9 +851,9 @@
 									<div class="flex items-center gap-2 flex-wrap">
 										<p class="font-medium text-[var(--text-primary)] truncate">
 											{run.model_name}
-											{#if run.dataset_id}
+											{#if run.dataset_ids?.length}
 												<span class="font-normal text-[var(--text-muted)]">
-													· {datasetsState.datasets.find((d) => d.dataset_id === run.dataset_id)?.name ?? run.dataset_id}
+													· {run.dataset_ids.map((id: string) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
 												</span>
 											{/if}
 										</p>
@@ -867,8 +894,8 @@
 		</div>
 	{/if}
 
-	<!-- Configuration Panel -->
-	{#if showConfig}
+	<!-- Configuration Panel (always visible when idle) -->
+	{#if benchmarkState.status === 'idle'}
 		<div class="glass rounded-xl p-6 space-y-6">
 			<!-- LLM Config Summary -->
 			<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-4">
@@ -888,153 +915,50 @@
 				</a>
 			</div>
 
-			<!-- Chart Selection -->
+			<!-- Dataset Selection -->
 			<div>
 				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-sm font-medium text-[var(--text-muted)]">Select Charts</h3>
+					<h3 class="text-sm font-medium text-[var(--text-muted)]">Select Datasets</h3>
 					<div class="flex gap-2">
-						<button onclick={selectAllCharts} class="text-xs text-[var(--color-aurora-cyan)] hover:underline">
+						<button onclick={selectAllDatasets} class="text-xs text-[var(--color-aurora-cyan)] hover:underline">
 							Select All
 						</button>
-						<span class="text-[var(--text-primary)]/20">•</span>
-						<button onclick={clearSelection} class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+						<span class="text-[var(--text-primary)]/20">·</span>
+						<button onclick={clearDatasets} class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
 							Clear
 						</button>
 					</div>
 				</div>
-				<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-					{#each chartsState.charts as chart}
-						{@const isSelected = selectedCharts.includes(chart.chart_id)}
-						<button
-							onclick={() => toggleChart(chart.chart_id)}
-							class="flex items-center gap-3 rounded-lg border p-3 text-left transition-all {isSelected ? 'border-cyan-500/50 bg-cyan-500/10' : 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
-						>
-							<div
-								class="flex h-8 w-8 items-center justify-center rounded-lg {isSelected ? 'bg-cyan-500/20' : 'bg-[var(--bg-hover)]'}"
-							>
-								<ChartColumn
-									class="h-4 w-4 {isSelected ? 'text-cyan-400' : 'text-[var(--text-muted)]'}"
-								/>
-							</div>
-							<div class="min-w-0 flex-1">
-								<p class="truncate text-sm font-medium text-[var(--text-primary)]">{chart.chart_id}</p>
-								<p class="truncate text-xs text-[var(--text-muted)]">{chart.chart_type}</p>
-							</div>
-							{#if isSelected}
-								<Check class="h-4 w-4 text-cyan-400" />
-							{/if}
-						</button>
-					{/each}
-				</div>
-				<p class="mt-2 text-xs text-[var(--text-muted)]">
-					{selectedCharts.length === 0 ? 'All charts will be tested' : `${selectedCharts.length} chart(s) selected`}
-				</p>
-			</div>
-
-			<!-- Task Selection Per Chart -->
-			{#if selectedCharts.length > 0}
-				<div>
-					<div class="mb-3 flex items-center justify-between">
-						<h3 class="text-sm font-medium text-[var(--text-muted)]">Select Tasks</h3>
-						<span class="text-xs text-[var(--text-muted)]">
-							{#if getSelectedTaskIds()}
-								{getSelectedTaskIds()?.length} task(s) selected
-							{:else}
-								All tasks will run
-							{/if}
-						</span>
+				{#if datasetsState.loading}
+					<div class="flex items-center justify-center py-4">
+						<Loader2 class="h-5 w-5 animate-spin text-[var(--text-muted)]" />
 					</div>
-					<div class="space-y-3">
-						{#each selectedCharts as chartId (chartId)}
-							<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
-								<!-- Chart Header -->
-								<button
-									onclick={() => toggleChartTasksExpanded(chartId)}
-									class="flex w-full items-center justify-between p-3 hover:bg-[var(--bg-input)] transition-colors"
-								>
-									<div class="flex items-center gap-3">
-										<ChartColumn class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-										<span class="text-sm font-medium text-[var(--text-primary)]">{chartId}</span>
-										<span class="text-xs text-[var(--text-muted)]">
-											{getChartTasks(chartId).length} tasks
-											{#if getSelectedChartTasks(chartId).length > 0}
-												• <span class="text-[var(--color-aurora-cyan)]">{getSelectedChartTasks(chartId).length} selected</span>
-											{/if}
-										</span>
-									</div>
-									{#if chartsState.tasksLoading}
-										<Loader2 class="h-4 w-4 animate-spin text-[var(--text-muted)]" />
-									{:else if isChartTasksExpanded(chartId)}
-										<ChevronDown class="h-4 w-4 text-[var(--text-muted)]" />
-									{:else}
-										<ChevronRight class="h-4 w-4 text-[var(--text-muted)]" />
-									{/if}
-								</button>
-
-								<!-- Task List (Expanded) -->
-								{#if isChartTasksExpanded(chartId) && getChartTasks(chartId).length > 0}
-									<div class="border-t border-[var(--border-strong)] p-3 space-y-2">
-										<div class="flex items-center justify-end gap-2 mb-2">
-											<button
-												onclick={() => selectAllTasksForChart(chartId)}
-												class="text-xs text-[var(--color-aurora-cyan)] hover:underline"
-											>
-												Select All
-											</button>
-											<span class="text-[var(--text-primary)]/20">•</span>
-											<button
-												onclick={() => clearTasksForChart(chartId)}
-												class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-											>
-												Clear
-											</button>
-										</div>
-										<div class="grid gap-2 md:grid-cols-2">
-											{#each getChartTasks(chartId) as task (task.task_id)}
-												<button
-													onclick={() => toggleTask(chartId, task.task_id)}
-													class="flex items-center gap-2 rounded-lg border p-2 text-left transition-all
-														{isTaskSelectedForChart(chartId, task.task_id)
-															? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10'
-															: 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
-												>
-													{#if task.task_type === 'annotation'}
-														<Sparkles class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-purple)]" />
-													{:else}
-														<FileQuestionMark class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
-													{/if}
-													<div class="min-w-0 flex-1">
-														<p class="truncate text-xs font-medium text-[var(--text-primary)]">{task.task_id}</p>
-														<p class="truncate text-xs text-[var(--text-muted)]">{task.description}</p>
-													</div>
-													{#each task.tags as tag}
-													<span
-														class="flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px]"
-														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
-													>
-														{getTagLabel(tag)}
-													</span>
-												{/each}
-													{#if isTaskSelectedForChart(chartId, task.task_id)}
-														<Check class="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-aurora-purple)]" />
-													{/if}
-												</button>
-											{/each}
-										</div>
-									</div>
-								{:else if isChartTasksExpanded(chartId) && !chartsState.tasksLoading}
-									<div class="border-t border-[var(--border-strong)] p-3 text-center text-sm text-[var(--text-muted)]">
-										No tasks found
-									</div>
+				{:else}
+					<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+						{#each datasetsState.datasets as ds}
+							{@const isSelected = selectedDatasetIds.includes(ds.dataset_id)}
+							<button
+								onclick={() => toggleDataset(ds.dataset_id)}
+								class="flex items-center gap-3 rounded-lg border p-3 text-left transition-all {isSelected ? 'border-cyan-500/50 bg-cyan-500/10' : 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
+							>
+								<div class="flex h-8 w-8 items-center justify-center rounded-lg {isSelected ? 'bg-cyan-500/20' : 'bg-[var(--bg-hover)]'}">
+									<ChartColumn class="h-4 w-4 {isSelected ? 'text-cyan-400' : 'text-[var(--text-muted)]'}" />
+								</div>
+								<div class="min-w-0 flex-1">
+									<p class="truncate text-sm font-medium text-[var(--text-primary)]">{ds.name}</p>
+									<p class="truncate text-xs text-[var(--text-muted)]">{ds.chart_count} charts · {ds.task_count} tasks</p>
+								</div>
+								{#if isSelected}
+									<Check class="h-4 w-4 text-cyan-400" />
 								{/if}
-							</div>
+							</button>
 						{/each}
 					</div>
-					<p class="mt-2 text-xs text-[var(--text-muted)]">
-						Expand charts to select specific tasks, or leave empty to run all tasks
-					</p>
-				</div>
-			{/if}
+				{/if}
+				<p class="mt-2 text-xs text-[var(--text-muted)]">
+					{selectedDatasetIds.length === 0 ? 'Select at least one dataset' : `${selectedDatasetIds.length} dataset(s) selected`}
+				</p>
+			</div>
 
 			<!-- Input Types -->
 			<div>
@@ -1100,26 +1024,215 @@
 				</div>
 			</div>
 
-		<!-- Chart Description Levels (multi-select) -->
-		<div>
-			<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Chart Description</h3>
-			<div class="flex flex-wrap gap-2">
-				{#each chartDescriptionLevelOptions as level}
-					<button
-						onclick={() => toggleChartDescriptionLevel(level)}
-						class="rounded-lg border px-4 py-2 text-sm transition-all
-							{chartDescriptionLevels.includes(level)
-							? 'border-[var(--color-aurora-green)]/50 bg-[var(--color-aurora-green)]/10 text-[var(--color-aurora-green)]'
-							: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
-					>
-						{level}
-					</button>
-				{/each}
+			<!-- Chart Description Level (cumulative slider) -->
+			<div>
+				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Chart Description Level</h3>
+				<div class="relative mt-1 mb-2 px-1">
+					<input
+						type="range"
+						min="0"
+						max={DESCRIPTION_LEVELS.length}
+						step="1"
+						bind:value={chartDescriptionSlider}
+						class="description-slider w-full"
+					/>
+					<div class="mt-2 flex text-[10px] text-[var(--text-muted)]">
+						<span class="flex-1 text-center whitespace-nowrap">None</span>
+						{#each DESCRIPTION_LEVELS as dl}
+							<span class="flex-1 text-center whitespace-nowrap">{dl.name}</span>
+						{/each}
+					</div>
+				</div>
+				<div class="mt-5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-3">
+					{#if chartDescriptionSlider === 0}
+						<p class="text-sm text-[var(--text-muted)]">No chart description will be included in the prompt.</p>
+					{:else}
+						<div class="space-y-1.5">
+							{#each DESCRIPTION_LEVELS.slice(0, chartDescriptionSlider) as dl, i}
+								<div class="flex items-start gap-2">
+									<span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold
+										{i === chartDescriptionSlider - 1
+											? 'bg-[var(--color-aurora-green)] text-[var(--bg-primary)]'
+											: 'bg-[var(--color-aurora-green)]/20 text-[var(--color-aurora-green)]'}"
+									>{i + 1}</span>
+									<div>
+										<span class="text-xs font-medium text-[var(--text-primary)]">{dl.name}</span>
+										<span class="ml-1.5 text-xs text-[var(--text-muted)]">{dl.description}</span>
+									</div>
+								</div>
+							{/each}
+						</div>
+						<p class="mt-2 text-[10px] text-[var(--text-muted)]">
+							All {chartDescriptionSlider} level{chartDescriptionSlider > 1 ? 's' : ''} will be concatenated into the prompt.
+						</p>
+					{/if}
+				</div>
 			</div>
-			<p class="mt-2 text-xs text-[var(--text-muted)]">
-				{chartDescriptionLevels.length === 0 ? 'No chart description will be included' : `${chartDescriptionLevels.length} level(s) selected — descriptions will be concatenated`}
-			</p>
+
+			<!-- Sampling -->
+			<div>
+				<div class="mb-3 flex items-center justify-between">
+					<h3 class="text-sm font-medium text-[var(--text-muted)]">Sampling</h3>
+					<button
+						aria-label="Toggle sampling"
+						onclick={() => { samplingEnabled = !samplingEnabled; applySampling(); }}
+						class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors {samplingEnabled ? 'bg-[var(--color-aurora-cyan)]' : 'bg-[var(--bg-hover)]'}"
+					>
+						<span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform {samplingEnabled ? 'translate-x-4' : 'translate-x-0.5'}"></span>
+					</button>
+				</div>
+				{#if samplingEnabled}
+					<div class="flex items-center gap-3">
+						<label for="sample-size-input" class="text-sm text-[var(--text-muted)]">Total tasks:</label>
+						<input
+							id="sample-size-input"
+							type="number"
+							min="1"
+							max={previewTasks.length || 1000}
+							bind:value={sampleSize}
+							onchange={() => applySampling()}
+							class="w-24 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
+						/>
+						<span class="text-xs text-[var(--text-muted)]">
+							Stratified across {datasetsWithTasksCount} dataset(s) with tasks
+							{#if datasetsWithTasksCount > 0}
+								(~{Math.floor(sampleSize / datasetsWithTasksCount)} per dataset)
+							{/if}
+						</span>
+					</div>
+					{#if samplingWarnings.length > 0}
+						<div class="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+							<p class="text-xs font-medium text-amber-400">
+								⚠ Sample size exceeds available tasks for some datasets:
+							</p>
+							<ul class="mt-1 list-inside list-disc text-xs text-amber-300/80">
+								{#each samplingWarnings as warning}
+									<li>{warning}</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+				{/if}
+			</div>
+
+			<!-- Tasks to Run Preview -->
+			{#if selectedDatasetIds.length > 0}
+				<div>
+					<div class="mb-3 flex items-center justify-between">
+						<h3 class="text-sm font-medium text-[var(--text-muted)]">
+							Tasks to Run
+							{#if previewLoading}
+								<Loader2 class="ml-2 inline h-3.5 w-3.5 animate-spin" />
+							{/if}
+						</h3>
+						<span class="text-xs text-[var(--text-muted)]">
+							{tasksToRun.length} task(s) from {selectedDatasetIds.length} dataset(s)
+							{#if samplingEnabled && previewTasks.length > tasksToRun.length}
+								(sampled from {previewTasks.length})
+							{/if}
+						</span>
+					</div>
+
+					{#if tasksToRun.length > 0}
+						{@const grouped = getTasksToRunGrouped()}
+						<div class="space-y-3 max-h-80 overflow-y-auto">
+							{#each Object.entries(grouped) as [dsId, tasks]}
+								{@const dsName = datasetsState.datasets.find((d) => d.dataset_id === dsId)?.name ?? dsId}
+								<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
+									<div class="flex items-center justify-between px-3 py-2 bg-[var(--bg-hover)]">
+										<span class="text-xs font-medium text-[var(--text-primary)]">{dsName}</span>
+										<span class="text-xs text-[var(--text-muted)]">{tasks.length} tasks</span>
+									</div>
+									<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
+										{#each tasks as task}
+											<div class="flex items-center gap-2 rounded px-2 py-1 text-xs">
+												{#if task.task_type === 'annotation'}
+													<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />
+												{:else}
+													<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
+												{/if}
+												<span class="truncate text-[var(--text-primary)]">{task.chart_id}/{task.task_id}</span>
+												{#each task.tags as tag}
+													<span
+														class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]"
+														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
+													>
+														{getTagLabel(tag)}
+													</span>
+												{/each}
+											</div>
+										{/each}
+									</div>
+								</div>
+							{/each}
+						</div>
+					{:else if !previewLoading}
+						<p class="text-sm text-[var(--text-muted)]">No tasks found for the selected datasets.</p>
+					{/if}
+				</div>
+			{/if}
+
+			<!-- Run Button -->
+			<div class="flex justify-end pt-2">
+				<button
+					onclick={openCostEstimation}
+					disabled={selectedDatasetIds.length === 0 || tasksToRun.length === 0}
+					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+				>
+					<Play class="h-4 w-4" />
+					Run Benchmark ({tasksToRun.length} tasks)
+				</button>
+			</div>
 		</div>
+	{/if}
+
+	<!-- Read-only Run Configuration (shown for running or loaded runs) -->
+	{#if benchmarkState.status !== 'idle' && benchmarkState.benchmarkConfig}
+		{@const cfg = benchmarkState.benchmarkConfig}
+		<div class="glass rounded-xl p-5">
+			<div class="mb-3 flex items-center gap-2">
+				<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+				<h3 class="text-sm font-medium text-[var(--text-primary)]">Run Configuration</h3>
+				{#if benchmarkState.modelInfo}
+					<span class="ml-auto text-xs text-[var(--text-muted)]">
+						{benchmarkState.modelInfo.model_name ?? ''} · {benchmarkState.modelInfo.provider ?? ''}
+					</span>
+				{/if}
+			</div>
+			<div class="flex flex-wrap gap-1.5">
+				{#if Array.isArray(cfg.dataset_ids)}
+					{#each cfg.dataset_ids as dsId}
+						{@const ds = datasetsState.datasets.find(d => d.dataset_id === dsId)}
+						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25">
+							{ds?.name ?? dsId}
+						</span>
+					{/each}
+				{/if}
+				{#if Array.isArray(cfg.input_types)}
+					{#each cfg.input_types as it}
+						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">
+							in:{it}
+						</span>
+					{/each}
+				{/if}
+				{#if cfg.output_type}
+					<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">
+						out:{cfg.output_type}
+					</span>
+				{/if}
+				{#if cfg.prompt_level}
+					<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">
+						prompt:{cfg.prompt_level}
+					</span>
+				{/if}
+				{#if Array.isArray(cfg.chart_description_levels) && cfg.chart_description_levels.length > 0}
+					{#each cfg.chart_description_levels as level}
+						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-pink)]/15 text-[var(--color-aurora-pink)] ring-1 ring-inset ring-[var(--color-aurora-pink)]/25">
+							desc:{level}
+						</span>
+					{/each}
+				{/if}
+			</div>
 		</div>
 	{/if}
 
@@ -1354,7 +1467,7 @@
 					<TaskResultRow
 						result={result}
 						runId={benchmarkState.runId}
-						chartApiBase={chartApiBase}
+						chartApiBase={result.dataset_id ? datasetApiBase(result.dataset_id) : ''}
 						showChartId={true}
 						onOpenManualEval={openManualEvalModal}
 						onOpenFullPrompt={openFullPromptModal}
@@ -1541,3 +1654,48 @@
 		{hasAnnotationTasks}
 	/>
 {/if}
+
+<style>
+	.description-slider {
+		-webkit-appearance: none;
+		appearance: none;
+		height: 6px;
+		border-radius: 3px;
+		background: var(--border-strong);
+		outline: none;
+		cursor: pointer;
+	}
+	.description-slider::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		background: var(--color-aurora-green);
+		border: 2px solid var(--bg-primary);
+		box-shadow: 0 0 0 2px var(--color-aurora-green);
+		cursor: pointer;
+		transition: box-shadow 0.15s ease;
+	}
+	.description-slider::-webkit-slider-thumb:hover {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-aurora-green) 30%, transparent);
+	}
+	.description-slider::-moz-range-thumb {
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		background: var(--color-aurora-green);
+		border: 2px solid var(--bg-primary);
+		box-shadow: 0 0 0 2px var(--color-aurora-green);
+		cursor: pointer;
+		transition: box-shadow 0.15s ease;
+	}
+	.description-slider::-moz-range-thumb:hover {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-aurora-green) 30%, transparent);
+	}
+	.description-slider::-moz-range-track {
+		height: 6px;
+		border-radius: 3px;
+		background: var(--border-strong);
+	}
+</style>

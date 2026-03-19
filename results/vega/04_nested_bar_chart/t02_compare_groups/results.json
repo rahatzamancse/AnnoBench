@@ -1,0 +1,370 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "04_nested_bar_chart",
+  "task_id": "t02_compare_groups",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_groups",
+        "task_type": "annotation",
+        "prompt": "Annotate how the three groups in this nested bar chart compare to each other overall.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A nested bar chart example, with bars grouped by category.\",\n  \"width\": 300,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"rangeStep\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 50, \"step\": 1}\n    },\n    {\n      \"name\": \"innerPadding\", \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.7, \"step\": 0.01}\n    },\n    {\n      \"name\": \"outerPadding\", \"value\": 0.2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.4, \"step\": 0.01}\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"trellisExtent[1]\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tuples\",\n      \"values\": [\n        {\"a\": 0, \"b\": \"a\", \"c\": 6.3},\n        {\"a\": 0, \"b\": \"a\", \"c\": 4.2},\n        {\"a\": 0, \"b\": \"b\", \"c\": 6.8},\n        {\"a\": 0, \"b\": \"c\", \"c\": 5.1},\n        {\"a\": 1, \"b\": \"b\", \"c\": 4.4},\n        {\"a\": 2, \"b\": \"b\", \"c\": 3.5},\n        {\"a\": 2, \"b\": \"c\", \"c\": 6.2}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"a\", \"b\"],\n          \"fields\": [\"c\"],\n          \"ops\": [\"average\"],\n          \"as\": [\"c\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"trellis\",\n      \"source\": \"tuples\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"a\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"span\",\n          \"expr\": \"rangeStep * bandspace(datum.count, innerPadding, outerPadding)\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"span\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"trellisExtent\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"domain\": {\"data\": \"tuples\", \"field\": \"c\"},\n      \"nice\": true,\n      \"zero\": true,\n      \"round\": true,\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"trellis\", \"field\": \"a\"}\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"domain\": true }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"data\": \"trellis\",\n        \"facet\": {\n          \"name\": \"faceted_tuples\",\n          \"data\": \"tuples\",\n          \"groupby\": \"a\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"width\": {\"signal\": \"width\"}\n        },\n        \"update\": {\n          \"y\": {\"field\": \"y0\"},\n          \"y2\": {\"field\": \"y1\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"yscale\",\n          \"type\": \"band\",\n          \"paddingInner\": {\"signal\": \"innerPadding\"},\n          \"paddingOuter\": {\"signal\": \"outerPadding\"},\n          \"round\": true,\n          \"domain\": {\"data\": \"faceted_tuples\", \"field\": \"b\"},\n          \"range\": {\"step\": {\"signal\": \"rangeStep\"}}\n        }\n      ],\n\n      \"axes\": [\n        { \"orient\": \"left\", \"scale\": \"yscale\",\n          \"ticks\": false, \"domain\": false, \"labelPadding\": 4 }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"faceted_tuples\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"scale\": \"xscale\", \"field\": \"c\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"a\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"y\": {\"scale\": \"yscale\", \"field\": \"b\"},\n              \"height\": {\"scale\": \"yscale\", \"band\": 1},\n              \"stroke\": {\"value\": null},\n              \"zindex\": {\"value\": 0}\n            },\n            \"hover\": {\n              \"stroke\": {\"value\": \"firebrick\"},\n              \"zindex\": {\"value\": 1}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate how the three groups in this nested bar chart compare to each other overall.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A nested bar chart example, with bars grouped by category.\",\n  \"width\": 300,\n  \"padding\": {\"top\": 5, \"bottom\": 50, \"left\": 5, \"right\": 5},\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"rangeStep\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 50, \"step\": 1}\n    },\n    {\n      \"name\": \"innerPadding\", \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.7, \"step\": 0.01}\n    },\n    {\n      \"name\": \"outerPadding\", \"value\": 0.2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.4, \"step\": 0.01}\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"trellisExtent[1]\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tuples\",\n      \"values\": [\n        {\"a\": 0, \"b\": \"a\", \"c\": 6.3},\n        {\"a\": 0, \"b\": \"a\", \"c\": 4.2},\n        {\"a\": 0, \"b\": \"b\", \"c\": 6.8},\n        {\"a\": 0, \"b\": \"c\", \"c\": 5.1},\n        {\"a\": 1, \"b\": \"b\", \"c\": 4.4},\n        {\"a\": 2, \"b\": \"b\", \"c\": 3.5},\n        {\"a\": 2, \"b\": \"c\", \"c\": 6.2}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"a\", \"b\"],\n          \"fields\": [\"c\"],\n          \"ops\": [\"average\"],\n          \"as\": [\"c\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"trellis\",\n      \"source\": \"tuples\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"a\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"span\",\n          \"expr\": \"rangeStep * bandspace(datum.count, innerPadding, outerPadding)\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"span\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"trellisExtent\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"domain\": {\"data\": \"tuples\", \"field\": \"c\"},\n      \"nice\": true,\n      \"zero\": true,\n      \"round\": true,\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"trellis\", \"field\": \"a\"}\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"domain\": true }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height + 40\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"text\": {\"value\": \"Overall, Group 0 has the highest average, followed by Group 2, then Group 1.\"},\n          \"fontSize\": {\"value\": 12},\n          \"fill\": {\"value\": \"black\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"data\": \"trellis\",\n        \"facet\": {\n          \"name\": \"faceted_tuples\",\n          \"data\": \"tuples\",\n          \"groupby\": \"a\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"width\": {\"signal\": \"width\"}\n        },\n        \"update\": {\n          \"y\": {\"field\": \"y0\"},\n          \"y2\": {\"field\": \"y1\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"yscale\",\n          \"type\": \"band\",\n          \"paddingInner\": {\"signal\": \"innerPadding\"},\n          \"paddingOuter\": {\"signal\": \"outerPadding\"},\n          \"round\": true,\n          \"domain\": {\"data\": \"faceted_tuples\", \"field\": \"b\"},\n          \"range\": {\"step\": {\"signal\": \"rangeStep\"}}\n        }\n      ],\n\n      \"axes\": [\n        { \"orient\": \"left\", \"scale\": \"yscale\",\n          \"ticks\": false, \"domain\": false, \"labelPadding\": 4 }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"faceted_tuples\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"scale\": \"xscale\", \"field\": \"c\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"a\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"y\": {\"scale\": \"yscale\", \"field\": \"b\"},\n              \"height\": {\"scale\": \"yscale\", \"band\": 1},\n              \"stroke\": {\"value\": null},\n              \"zindex\": {\"value\": 0}\n            },\n            \"hover\": {\n              \"stroke\": {\"value\": \"firebrick\"},\n              \"zindex\": {\"value\": 1}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 14.399686813354492,
+        "metadata": {
+          "input_tokens": 1413,
+          "output_tokens": 1480,
+          "total_tokens": 4890,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "d32d3e8cf4d9/annotated.png",
+            "diff": "d32d3e8cf4d9/diff.png",
+            "input_images": {
+              "vega": "d32d3e8cf4d9/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "d32d3e8cf4d9/annotated.png",
+        "diff": "d32d3e8cf4d9/diff.png",
+        "input_images": {
+          "vega": "d32d3e8cf4d9/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_compare_groups",
+        "task_type": "annotation",
+        "prompt": "Annotate how the three groups in this nested bar chart compare to each other overall.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A nested bar chart example, with bars grouped by category.\",\n  \"width\": 300,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"rangeStep\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 50, \"step\": 1}\n    },\n    {\n      \"name\": \"innerPadding\", \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.7, \"step\": 0.01}\n    },\n    {\n      \"name\": \"outerPadding\", \"value\": 0.2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.4, \"step\": 0.01}\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"trellisExtent[1]\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tuples\",\n      \"values\": [\n        {\"a\": 0, \"b\": \"a\", \"c\": 6.3},\n        {\"a\": 0, \"b\": \"a\", \"c\": 4.2},\n        {\"a\": 0, \"b\": \"b\", \"c\": 6.8},\n        {\"a\": 0, \"b\": \"c\", \"c\": 5.1},\n        {\"a\": 1, \"b\": \"b\", \"c\": 4.4},\n        {\"a\": 2, \"b\": \"b\", \"c\": 3.5},\n        {\"a\": 2, \"b\": \"c\", \"c\": 6.2}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"a\", \"b\"],\n          \"fields\": [\"c\"],\n          \"ops\": [\"average\"],\n          \"as\": [\"c\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"trellis\",\n      \"source\": \"tuples\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"a\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"span\",\n          \"expr\": \"rangeStep * bandspace(datum.count, innerPadding, outerPadding)\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"span\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"trellisExtent\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"domain\": {\"data\": \"tuples\", \"field\": \"c\"},\n      \"nice\": true,\n      \"zero\": true,\n      \"round\": true,\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"trellis\", \"field\": \"a\"}\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"domain\": true }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"data\": \"trellis\",\n        \"facet\": {\n          \"name\": \"faceted_tuples\",\n          \"data\": \"tuples\",\n          \"groupby\": \"a\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"width\": {\"signal\": \"width\"}\n        },\n        \"update\": {\n          \"y\": {\"field\": \"y0\"},\n          \"y2\": {\"field\": \"y1\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"yscale\",\n          \"type\": \"band\",\n          \"paddingInner\": {\"signal\": \"innerPadding\"},\n          \"paddingOuter\": {\"signal\": \"outerPadding\"},\n          \"round\": true,\n          \"domain\": {\"data\": \"faceted_tuples\", \"field\": \"b\"},\n          \"range\": {\"step\": {\"signal\": \"rangeStep\"}}\n        }\n      ],\n\n      \"axes\": [\n        { \"orient\": \"left\", \"scale\": \"yscale\",\n          \"ticks\": false, \"domain\": false, \"labelPadding\": 4 }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"faceted_tuples\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"scale\": \"xscale\", \"field\": \"c\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"a\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"y\": {\"scale\": \"yscale\", \"field\": \"b\"},\n              \"height\": {\"scale\": \"yscale\", \"band\": 1},\n              \"stroke\": {\"value\": null},\n              \"zindex\": {\"value\": 0}\n            },\n            \"hover\": {\n              \"stroke\": {\"value\": \"firebrick\"},\n              \"zindex\": {\"value\": 1}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate how the three groups in this nested bar chart compare to each other overall.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A nested bar chart example, with bars grouped by category. Annotated with overall comparison across the three groups.\",\n  \"width\": 300,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"signals\": [\n    {\n      \"name\": \"rangeStep\",\n      \"value\": 20,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 5,\n        \"max\": 50,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"innerPadding\",\n      \"value\": 0.1,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 0.7,\n        \"step\": 0.01\n      }\n    },\n    {\n      \"name\": \"outerPadding\",\n      \"value\": 0.2,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 0.4,\n        \"step\": 0.01\n      }\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"trellisExtent[1]\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"tuples\",\n      \"values\": [\n        {\n          \"a\": 0,\n          \"b\": \"a\",\n          \"c\": 6.3\n        },\n        {\n          \"a\": 0,\n          \"b\": \"a\",\n          \"c\": 4.2\n        },\n        {\n          \"a\": 0,\n          \"b\": \"b\",\n          \"c\": 6.8\n        },\n        {\n          \"a\": 0,\n          \"b\": \"c\",\n          \"c\": 5.1\n        },\n        {\n          \"a\": 1,\n          \"b\": \"b\",\n          \"c\": 4.4\n        },\n        {\n          \"a\": 2,\n          \"b\": \"b\",\n          \"c\": 3.5\n        },\n        {\n          \"a\": 2,\n          \"b\": \"c\",\n          \"c\": 6.2\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"a\",\n            \"b\"\n          ],\n          \"fields\": [\n            \"c\"\n          ],\n          \"ops\": [\n            \"average\"\n          ],\n          \"as\": [\n            \"c\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"trellis\",\n      \"source\": \"tuples\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"a\"\n          ]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"span\",\n          \"expr\": \"rangeStep * bandspace(datum.count, innerPadding, outerPadding)\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"span\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y1\",\n          \"signal\": \"trellisExtent\"\n        }\n      ]\n    },\n    {\n      \"name\": \"group_summary\",\n      \"source\": \"tuples\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"a\"\n          ],\n          \"fields\": [\n            \"c\"\n          ],\n          \"ops\": [\n            \"mean\"\n          ],\n          \"as\": [\n            \"mean_c\"\n          ]\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"mean_c\",\n            \"order\": \"descending\"\n          }\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\n            \"rank\"\n          ],\n          \"as\": [\n            \"rank\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"group_annotation\",\n      \"source\": \"group_summary\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\n            \"mean_c\"\n          ],\n          \"ops\": [\n            \"max\",\n            \"min\"\n          ],\n          \"as\": [\n            \"maxMean\",\n            \"minMean\"\n          ]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"group_summary\",\n          \"key\": \"rank\",\n          \"fields\": [\n            1\n          ],\n          \"values\": [\n            \"a\",\n            \"mean_c\"\n          ],\n          \"as\": [\n            \"topGroup\",\n            \"topMean\"\n          ]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"group_summary\",\n          \"key\": \"rank\",\n          \"fields\": [\n            2\n          ],\n          \"values\": [\n            \"a\",\n            \"mean_c\"\n          ],\n          \"as\": [\n            \"midGroup\",\n            \"midMean\"\n          ]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"group_summary\",\n          \"key\": \"rank\",\n          \"fields\": [\n            3\n          ],\n          \"values\": [\n            \"a\",\n            \"mean_c\"\n          ],\n          \"as\": [\n            \"lowGroup\",\n            \"lowMean\"\n          ]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"annotation\",\n          \"expr\": \"'Overall (mean across bars): Group ' + datum.topGroup + ' highest (' + format(datum.topMean, '.2f') + '), Group ' + datum.midGroup + ' middle (' + format(datum.midMean, '.2f') + '), Group ' + datum.lowGroup + ' lowest (' + format(datum.lowMean, '.2f') + ').'\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"domain\": {\n        \"data\": \"tuples\",\n        \"field\": \"c\"\n      },\n      \"nice\": true,\n      \"zero\": true,\n      \"round\": true,\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\n        \"data\": \"trellis\",\n        \"field\": \"a\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"xscale\",\n      \"domain\": true\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"trellis\",\n        \"facet\": {\n          \"name\": \"faceted_tuples\",\n          \"data\": \"tuples\",\n          \"groupby\": \"a\"\n        }\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"width\": {\n            \"signal\": \"width\"\n          }\n        },\n        \"update\": {\n          \"y\": {\n            \"field\": \"y0\"\n          },\n          \"y2\": {\n            \"field\": \"y1\"\n          }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"yscale\",\n          \"type\": \"band\",\n          \"paddingInner\": {\n            \"signal\": \"innerPadding\"\n          },\n          \"paddingOuter\": {\n            \"signal\": \"outerPadding\"\n          },\n          \"round\": true,\n          \"domain\": {\n            \"data\": \"faceted_tuples\",\n            \"field\": \"b\"\n          },\n          \"range\": {\n            \"step\": {\n              \"signal\": \"rangeStep\"\n            }\n          }\n        }\n      ],\n      \"axes\": [\n        {\n          \"orient\": \"left\",\n          \"scale\": \"yscale\",\n          \"ticks\": false,\n          \"domain\": false,\n          \"labelPadding\": 4\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\n            \"data\": \"faceted_tuples\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\n                \"value\": 0\n              },\n              \"x2\": {\n                \"scale\": \"xscale\",\n                \"field\": \"c\"\n              },\n              \"fill\": {\n                \"scale\": \"color\",\n                \"field\": \"a\"\n              },\n              \"strokeWidth\": {\n                \"value\": 2\n              }\n            },\n            \"update\": {\n              \"y\": {\n                \"scale\": \"yscale\",\n                \"field\": \"b\"\n              },\n              \"height\": {\n                \"scale\": \"yscale\",\n                \"band\": 1\n              },\n              \"stroke\": {\n                \"value\": null\n              },\n              \"zindex\": {\n                \"value\": 0\n              }\n            },\n            \"hover\": {\n              \"stroke\": {\n                \"value\": \"firebrick\"\n              },\n              \"zindex\": {\n                \"value\": 1\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"group_annotation\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"y\": {\n            \"value\": -2\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"text\": {\n            \"field\": \"annotation\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 20.490976333618164,
+        "metadata": {
+          "input_tokens": 1264,
+          "output_tokens": 2081,
+          "total_tokens": 3345,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nSyntaxError: Unexpected token ']'\n    at Function (<anonymous>)\n    at get (https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:1308)\n    at i (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:927)\n    at Object.parse (https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:2522)\n    at v (https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:1982)\n    at https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:6169\n    at Array.map (<anonymous>)\n    at k.parseParameters (https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:6161)\n    at k.parseOperatorParameters (https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:6018)\n    at https://cdn.jsdelivr.net/npm/vega-runtime@7.1.0/+esm:7:5577",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-text",
+            "annotation_ensemble-3",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "input_images": {
+              "vega": "96447d0d78da/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "96447d0d78da/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

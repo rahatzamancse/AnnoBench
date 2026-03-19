@@ -14,7 +14,8 @@
 		Image,
 		Code,
 		ScrollText,
-		RotateCcw
+		RotateCcw,
+		Repeat2
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
 	import type { TaskResult, VLMJudgeTaskResult } from '$lib/stores.svelte';
@@ -58,7 +59,8 @@
 	}
 
 	function getImageUrl(relativePath: string): string {
-		return `${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/images/${relativePath}`;
+		const dsId = result.dataset_id ?? '';
+		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(result.chart_id)}/${encodeURIComponent(result.task_id)}/images/${relativePath}`;
 	}
 
 	function hasAnnotationImages(r: TaskResult): boolean {
@@ -209,16 +211,25 @@ function hasOutputVisual(r: TaskResult): boolean {
 				{/if}
 				{getScoreSourceLabel(result.score_source)}
 			</span>
-			{#if result.output_render_error}
-				<span
-					class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-red-500/20 text-red-300"
-					title={result.output_render_error}
-				>
-					<X class="h-3 w-3" />
-					Render failed
-				</span>
-			{/if}
-			{#if isRerunning}
+		{#if result.output_render_error}
+			<span
+				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-red-500/20 text-red-300"
+				title={result.output_render_error}
+			>
+				<X class="h-3 w-3" />
+				Render failed
+			</span>
+		{/if}
+		{#if result.reused_from_run_id}
+			<span
+				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)]/70"
+				title="Reused from {result.reused_from_run_id}"
+			>
+				<Repeat2 class="h-3 w-3" />
+				Reused
+			</span>
+		{/if}
+		{#if isRerunning}
 				<span
 					class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
 				>

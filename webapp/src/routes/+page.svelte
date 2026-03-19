@@ -297,9 +297,9 @@
 						<div>
 							<p class="font-medium text-[var(--text-primary)]">
 								{run.model_name}
-								{#if run.dataset_id}
+								{#if run.dataset_ids?.length}
 									<span class="font-normal text-[var(--text-muted)]">
-										· {datasetsState.datasets.find((d) => d.dataset_id === run.dataset_id)?.name ?? run.dataset_id}
+										· {run.dataset_ids.map((id: string) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
 									</span>
 								{/if}
 							</p>

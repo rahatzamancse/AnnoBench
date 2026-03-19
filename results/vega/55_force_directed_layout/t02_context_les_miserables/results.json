@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "55_force_directed_layout",
+  "task_id": "t02_context_les_miserables",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_context_les_miserables",
+        "task_type": "annotation",
+        "prompt": "Add contextual labels: identify the large dense cluster of light blue nodes (upper-left) as likely representing the 'Friends of the ABC' revolutionary group, the green cluster (right) as possibly the 'Patron-Minette' criminal gang or the Gillenormand family circle, and the orange nodes as characters connected to Fantine's story. Use arrows to point from each label to its cluster.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    { \"name\": \"nodeRadius\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 50, \"step\": 1} },\n    { \"name\": \"nodeCharge\", \"value\": -30,\n      \"bind\": {\"input\": \"range\", \"min\":-100, \"max\": 10, \"step\": 1} },\n    { \"name\": \"linkDistance\", \"value\": 30,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 100, \"step\": 1} },\n    { \"name\": \"static\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\", \"value\": false,\n      \"on\": [\n        {\"events\": {\"signal\": \"fix\"}, \"update\": \"fix && fix.length\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"}\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"node-data\", \"field\": \"group\"},\n      \"range\": {\"scheme\": \"category20c\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n\n      \"from\": {\"data\": \"node-data\"},\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\", \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"2 * nodeRadius * nodeRadius\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      },\n\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\"signal\": \"restart\"},\n          \"static\": {\"signal\": \"static\"},\n          \"signal\": \"force\",\n          \"forces\": [\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"collide\", \"radius\": {\"signal\": \"nodeRadius\"}},\n            {\"force\": \"nbody\", \"strength\": {\"signal\": \"nodeCharge\"}},\n            {\"force\": \"link\", \"links\": \"link-data\", \"distance\": {\"signal\": \"linkDistance\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"link-data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\"signal\": \"force\"},\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\", \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\", \"targetY\": \"datum.target.y\"\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add contextual labels: identify the large dense cluster of light blue nodes (upper-left) as likely representing the 'Friends of the ABC' revolutionary group, the green cluster (right) as possibly the 'Patron-Minette' criminal gang or the Gillenormand family circle, and the orange nodes as characters connected to Fantine's story. Use arrows to point from each label to its cluster.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    { \"name\": \"nodeRadius\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 50, \"step\": 1} },\n    { \"name\": \"nodeCharge\", \"value\": -30,\n      \"bind\": {\"input\": \"range\", \"min\":-100, \"max\": 10, \"step\": 1} },\n    { \"name\": \"linkDistance\", \"value\": 30,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 100, \"step\": 1} },\n    { \"name\": \"static\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\", \"value\": false,\n      \"on\": [\n        {\"events\": {\"signal\": \"fix\"}, \"update\": \"fix && fix.length\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"}\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"node-data\", \"field\": \"group\"},\n      \"range\": {\"scheme\": \"category20c\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n\n      \"from\": {\"data\": \"node-data\"},\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\", \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"2 * nodeRadius * nodeRadius\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      },\n\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\"signal\": \"restart\"},\n          \"static\": {\"signal\": \"static\"},\n          \"signal\": \"force\",\n          \"forces\": [\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"collide\", \"radius\": {\"signal\": \"nodeRadius\"}},\n            {\"force\": \"nbody\", \"strength\": {\"signal\": \"nodeCharge\"}},\n            {\"force\": \"link\", \"links\": \"link-data\", \"distance\": {\"signal\": \"linkDistance\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"link-data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\"signal\": \"force\"},\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\", \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\", \"targetY\": \"datum.target.y\"\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"label_abc\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Friends of the ABC\"},\n          \"x\": {\"value\": 150},\n          \"y\": {\"value\": 80},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#1f77b4\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"arrow_line_abc\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 150},\n          \"y\": {\"value\": 90},\n          \"x2\": {\"value\": 250},\n          \"y2\": {\"value\": 150},\n          \"stroke\": {\"value\": \"#1f77b4\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"arrow_head_abc\",\n      \"zindex\": 3,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 250},\n          \"y\": {\"value\": 150},\n          \"shape\": {\"value\": \"triangle-up\"},\n          \"size\": {\"value\": 100},\n          \"fill\": {\"value\": \"#1f77b4\"},\n          \"angle\": {\"value\": 120.96}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"label_patron_gillenormand\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Patron-Minette / Gillenormand\"},\n          \"x\": {\"value\": 550},\n          \"y\": {\"value\": 100},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#2ca02c\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"arrow_line_patron_gillenormand\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 550},\n          \"y\": {\"value\": 110},\n          \"x2\": {\"value\": 450},\n          \"y2\": {\"value\": 200},\n          \"stroke\": {\"value\": \"#2ca02c\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"arrow_head_patron_gillenormand\",\n      \"zindex\": 3,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 450},\n          \"y\": {\"value\": 200},\n          \"shape\": {\"value\": \"triangle-up\"},\n          \"size\": {\"value\": 100},\n          \"fill\": {\"value\": \"#2ca02c\"},\n          \"angle\": {\"value\": 227.39}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"label_fantine\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Fantine's Story\"},\n          \"x\": {\"value\": 150},\n          \"y\": {\"value\": 420},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#ff7f0e\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"arrow_line_fantine\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 150},\n          \"y\": {\"value\": 430},\n          \"x2\": {\"value\": 250},\n          \"y2\": {\"value\": 350},\n          \"stroke\": {\"value\": \"#ff7f0e\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"arrow_head_fantine\",\n      \"zindex\": 3,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 250},\n          \"y\": {\"value\": 350},\n          \"shape\": {\"value\": \"triangle-up\"},\n          \"size\": {\"value\": 100},\n          \"fill\": {\"value\": \"#ff7f0e\"},\n          \"angle\": {\"value\": 51.34}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 45,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 46.57203459739685,
+        "metadata": {
+          "input_tokens": 1493,
+          "output_tokens": 2633,
+          "total_tokens": 14289,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-6",
+            "annotation_source-external"
+          ],
+          "points": 45,
+          "annotation_images": {
+            "annotated": "caf9621419c0/annotated.png",
+            "diff": "caf9621419c0/diff.png",
+            "input_images": {
+              "vega": "caf9621419c0/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "caf9621419c0/annotated.png",
+        "diff": "caf9621419c0/diff.png",
+        "input_images": {
+          "vega": "caf9621419c0/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_context_les_miserables",
+        "task_type": "annotation",
+        "prompt": "Add contextual labels: identify the large dense cluster of light blue nodes (upper-left) as likely representing the 'Friends of the ABC' revolutionary group, the green cluster (right) as possibly the 'Patron-Minette' criminal gang or the Gillenormand family circle, and the orange nodes as characters connected to Fantine's story. Use arrows to point from each label to its cluster.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    { \"name\": \"nodeRadius\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 50, \"step\": 1} },\n    { \"name\": \"nodeCharge\", \"value\": -30,\n      \"bind\": {\"input\": \"range\", \"min\":-100, \"max\": 10, \"step\": 1} },\n    { \"name\": \"linkDistance\", \"value\": 30,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 100, \"step\": 1} },\n    { \"name\": \"static\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\", \"value\": false,\n      \"on\": [\n        {\"events\": {\"signal\": \"fix\"}, \"update\": \"fix && fix.length\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"}\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"node-data\", \"field\": \"group\"},\n      \"range\": {\"scheme\": \"category20c\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n\n      \"from\": {\"data\": \"node-data\"},\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\", \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"2 * nodeRadius * nodeRadius\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      },\n\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\"signal\": \"restart\"},\n          \"static\": {\"signal\": \"static\"},\n          \"signal\": \"force\",\n          \"forces\": [\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"collide\", \"radius\": {\"signal\": \"nodeRadius\"}},\n            {\"force\": \"nbody\", \"strength\": {\"signal\": \"nodeCharge\"}},\n            {\"force\": \"link\", \"links\": \"link-data\", \"distance\": {\"signal\": \"linkDistance\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"link-data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\"signal\": \"force\"},\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\", \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\", \"targetY\": \"datum.target.y\"\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add contextual labels: identify the large dense cluster of light blue nodes (upper-left) as likely representing the 'Friends of the ABC' revolutionary group, the green cluster (right) as possibly the 'Patron-Minette' criminal gang or the Gillenormand family circle, and the orange nodes as characters connected to Fantine's story. Use arrows to point from each label to its cluster.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables. Contextual labels annotate major clusters with arrows.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"cx\",\n      \"update\": \"width / 2\"\n    },\n    {\n      \"name\": \"cy\",\n      \"update\": \"height / 2\"\n    },\n    {\n      \"name\": \"nodeRadius\",\n      \"value\": 8,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 1,\n        \"max\": 50,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"nodeCharge\",\n      \"value\": -30,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -100,\n        \"max\": 10,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"linkDistance\",\n      \"value\": 30,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 5,\n        \"max\": 100,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"static\",\n      \"value\": true,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"fix\"\n          },\n          \"update\": \"fix && fix.length\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"nodes\"\n      }\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"links\"\n      }\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\n        \"data\": \"node-data\",\n        \"field\": \"group\"\n      },\n      \"range\": {\n        \"scheme\": \"category20c\"\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\n        \"data\": \"link-data\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\n            \"value\": \"#ccc\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.5\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\n            \"signal\": \"force\"\n          },\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\",\n          \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\",\n          \"targetY\": \"datum.target.y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n      \"from\": {\n        \"data\": \"node-data\"\n      },\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\",\n          \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"group\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          }\n        },\n        \"update\": {\n          \"size\": {\n            \"signal\": \"2 * nodeRadius * nodeRadius\"\n          },\n          \"cursor\": {\n            \"value\": \"pointer\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\n            \"signal\": \"restart\"\n          },\n          \"static\": {\n            \"signal\": \"static\"\n          },\n          \"signal\": \"force\",\n          \"forces\": [\n            {\n              \"force\": \"center\",\n              \"x\": {\n                \"signal\": \"cx\"\n              },\n              \"y\": {\n                \"signal\": \"cy\"\n              }\n            },\n            {\n              \"force\": \"collide\",\n              \"radius\": {\n                \"signal\": \"nodeRadius\"\n              }\n            },\n            {\n              \"force\": \"nbody\",\n              \"strength\": {\n                \"signal\": \"nodeCharge\"\n              }\n            },\n            {\n              \"force\": \"link\",\n              \"links\": \"link-data\",\n              \"distance\": {\n                \"signal\": \"linkDistance\"\n              }\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"context-label-abc-arrow\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"zindex\": 2,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"value\": \"M 210 85 L 150 135\"\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": null\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-abc-arrowhead\",\n      \"type\": \"symbol\",\n      \"interactive\": false,\n      \"zindex\": 3,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 150\n          },\n          \"y\": {\n            \"value\": 135\n          },\n          \"shape\": {\n            \"value\": \"triangle\"\n          },\n          \"angle\": {\n            \"value\": 135\n          },\n          \"size\": {\n            \"value\": 90\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"stroke\": {\n            \"value\": null\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-abc\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"zindex\": 4,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 215\n          },\n          \"y\": {\n            \"value\": 70\n          },\n          \"text\": {\n            \"value\": \"Light-blue cluster (upper-left): likely \u201cFriends of the ABC\u201d (revolutionaries)\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-green-arrow\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"zindex\": 2,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"value\": \"M 470 120 L 560 200\"\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": null\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-green-arrowhead\",\n      \"type\": \"symbol\",\n      \"interactive\": false,\n      \"zindex\": 3,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 560\n          },\n          \"y\": {\n            \"value\": 200\n          },\n          \"shape\": {\n            \"value\": \"triangle\"\n          },\n          \"angle\": {\n            \"value\": 45\n          },\n          \"size\": {\n            \"value\": 90\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"stroke\": {\n            \"value\": null\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-green\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"zindex\": 4,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 465\n          },\n          \"y\": {\n            \"value\": 105\n          },\n          \"text\": {\n            \"value\": \"Green cluster (right): possibly Patron-Minette (criminal gang) or the Gillenormand family circle\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-fantine-arrow\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"zindex\": 2,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"value\": \"M 70 360 L 210 330\"\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": null\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-fantine-arrowhead\",\n      \"type\": \"symbol\",\n      \"interactive\": false,\n      \"zindex\": 3,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 210\n          },\n          \"y\": {\n            \"value\": 330\n          },\n          \"shape\": {\n            \"value\": \"triangle\"\n          },\n          \"angle\": {\n            \"value\": -12\n          },\n          \"size\": {\n            \"value\": 90\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"stroke\": {\n            \"value\": null\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"context-label-fantine\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"zindex\": 4,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 70\n          },\n          \"y\": {\n            \"value\": 345\n          },\n          \"text\": {\n            \"value\": \"Orange nodes: characters connected to Fantine\u2019s story\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "arrow"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 45,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 25.14311647415161,
+        "metadata": {
+          "input_tokens": 1300,
+          "output_tokens": 2650,
+          "total_tokens": 3950,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-hard",
+            "annotation_type-text",
+            "annotation_type-connector",
+            "annotation_ensemble-6",
+            "annotation_source-external"
+          ],
+          "points": 45,
+          "annotation_images": {
+            "annotated": "d023d8e403ae/annotated.png",
+            "diff": "d023d8e403ae/diff.png",
+            "input_images": {
+              "vega": "d023d8e403ae/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "d023d8e403ae/annotated.png",
+        "diff": "d023d8e403ae/diff.png",
+        "input_images": {
+          "vega": "d023d8e403ae/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

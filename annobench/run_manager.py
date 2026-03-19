@@ -11,6 +11,7 @@ import shutil
 import tempfile
 import threading
 import traceback
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -23,6 +24,7 @@ from annobench.result_manager import (
     ChartResult,
     ResultManager,
     TaskResult as TaskResultData,
+    _summarise_vlm_judges,
 )
 from annobench.runners import LLMRunner
 from annobench.task_executor import (
@@ -170,7 +172,7 @@ def _resolve_api_key(llm_config: dict[str, Any]) -> str | None:
 
 def process_task_result_after_run(
     exec_result: TaskExecutionResult,
-    run_dir: Path,
+    task_dir: Path,
     chart_id: str,
     task_id: str,
     chart_dir: Path,
@@ -180,32 +182,37 @@ def process_task_result_after_run(
     old_task_result: TaskResultData | None,
 ) -> TaskResultData:
     """
-    Copy images for a task run into run_dir, attach annotation_images and chart_description
-    to task metadata, preserve manual_evaluation from old_task_result, and return the task result.
-    Shared by full benchmark runs and single-task reruns.
+    Copy images into task_dir/<images_id>/, attach annotation_images and
+    chart_description to task metadata, preserve manual_evaluation from
+    old_task_result, and return the task result.
+
+    Image paths stored in annotation_images are relative to task_dir,
+    e.g. "<images_id>/annotated.png".  The images_id is a random token
+    so the same folder can be shared across runs with identical config.
     """
     task_result = exec_result.task_result
     if old_task_result is not None:
         task_result.manual_evaluation = old_task_result.manual_evaluation
 
+    images_id = uuid.uuid4().hex[:12]
     annotation_images: dict[str, Any] = {}
-    images_task_dir = run_dir / "images" / chart_id / task_id
+    images_dir = task_dir / images_id
 
     if exec_result.rendered_output_image_path:
         out_src = Path(exec_result.rendered_output_image_path)
         if out_src.exists():
-            images_task_dir.mkdir(parents=True, exist_ok=True)
-            annotated_rel = f"images/{chart_id}/{task_id}/annotated.png"
-            shutil.copy2(out_src, run_dir / annotated_rel)
+            images_dir.mkdir(parents=True, exist_ok=True)
+            annotated_rel = f"{images_id}/annotated.png"
+            shutil.copy2(out_src, task_dir / annotated_rel)
             annotation_images["annotated"] = annotated_rel
 
     original_saved_path: Path | None = None
     if "image" in inputs_used:
         raster_path = chart_dir / "render.png"
         if raster_path.exists():
-            images_task_dir.mkdir(parents=True, exist_ok=True)
-            original_rel = f"images/{chart_id}/{task_id}/original.png"
-            shutil.copy2(raster_path, run_dir / original_rel)
+            images_dir.mkdir(parents=True, exist_ok=True)
+            original_rel = f"{images_id}/original.png"
+            shutil.copy2(raster_path, task_dir / original_rel)
             annotation_images["original"] = original_rel
             original_saved_path = raster_path
 
@@ -214,9 +221,9 @@ def process_task_result_after_run(
         for input_type_key, img_path in exec_result.rendered_input_image_paths.items():
             inp_src = Path(img_path)
             if inp_src.exists():
-                images_task_dir.mkdir(parents=True, exist_ok=True)
-                rel = f"images/{chart_id}/{task_id}/input_{input_type_key}.png"
-                shutil.copy2(inp_src, run_dir / rel)
+                images_dir.mkdir(parents=True, exist_ok=True)
+                rel = f"{images_id}/input_{input_type_key}.png"
+                shutil.copy2(inp_src, task_dir / rel)
                 input_images[input_type_key] = rel
                 if original_saved_path is None:
                     original_saved_path = inp_src
@@ -226,15 +233,15 @@ def process_task_result_after_run(
     if annotation_images.get("annotated") and original_saved_path is not None:
         try:
             diff_proc = DiffProcessor({})
-            out_path_for_diff = run_dir / annotation_images["annotated"]
+            out_path_for_diff = task_dir / annotation_images["annotated"]
             diff_result = diff_proc.pixel_diff(
                 str(original_saved_path),
                 str(out_path_for_diff),
             )
             if diff_result.diff_image is not None:
                 import cv2
-                diff_rel = f"images/{chart_id}/{task_id}/diff.png"
-                cv2.imwrite(str(run_dir / diff_rel), diff_result.diff_image)
+                diff_rel = f"{images_id}/diff.png"
+                cv2.imwrite(str(task_dir / diff_rel), diff_result.diff_image)
                 annotation_images["diff"] = diff_rel
         except Exception as e:
             print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
@@ -259,18 +266,18 @@ def process_task_result_after_run(
 
 def _run_benchmark_thread(
     active_run: _ActiveRun,
-    dm: DatasetManager,
+    datasets: list[tuple[str, DatasetManager]],
     result_manager: ResultManager,
     runner_config: dict[str, Any],
     benchmark_config: dict[str, Any],
     request_config: dict[str, Any],
 ) -> None:
-    """Execute a benchmark run in a background thread."""
+    """Execute a benchmark run in a background thread across multiple datasets."""
     start_time = active_run.start_time
     run_id = active_run.run_id
+    raw_task_ids_by_dataset: dict[str, list[list[str]]] | None = request_config.get("task_ids_by_dataset")
 
     try:
-        # Create runner
         try:
             runner = LLMRunner.from_config(runner_config)
             if not runner.is_available():
@@ -288,34 +295,6 @@ def _run_benchmark_thread(
         with active_run.lock:
             active_run.model_info = model_info
 
-        # Discover charts and tasks
-        charts = dm.list_charts()
-        chart_ids_filter = request_config.get("chart_ids")
-        task_ids_filter = request_config.get("task_ids")
-        if chart_ids_filter:
-            charts = [c for c in charts if c.chart_id in chart_ids_filter]
-
-        total_tasks = 0
-        tasks_by_chart: dict[str, Any] = {}
-        charts_info: dict[str, Any] = {}
-
-        for chart in charts:
-            chart_tasks = dm.list_tasks(chart.chart_id)
-            if task_ids_filter:
-                chart_tasks = [t for t in chart_tasks if t.task_id in task_ids_filter]
-            if chart_tasks:
-                tasks_by_chart[chart.chart_id] = chart_tasks
-                charts_info[chart.chart_id] = chart
-                total_tasks += len(chart_tasks)
-
-        with active_run.lock:
-            active_run.status = "running"
-            active_run.total_tasks = total_tasks
-
-        # Set up run directory and executor
-        run_dir = result_manager._get_run_dir(run_id)
-        run_dir.mkdir(parents=True, exist_ok=True)
-
         input_types = request_config.get("input_types", ["vegalite"])
         output_type = request_config.get("output_type", "d3")
         prompt_level = request_config.get("prompt_level", "detailed")
@@ -330,20 +309,48 @@ def _run_benchmark_thread(
             prompt_level=prompt_level,
             chart_description_levels=chart_description_levels,
         )
-        task_executor = TaskExecutor(dm, executor_config)
+
+        # Build combined task list across all datasets
+        # Each entry: (dataset_id, dm, task_executor, chart_id, chart_info, tasks)
+        work_items: list[tuple[str, DatasetManager, TaskExecutor, str, Any, list]] = []
+        total_tasks = 0
+
+        for dataset_id, dm in datasets:
+            task_executor = TaskExecutor(dm, executor_config)
+            raw_pairs = raw_task_ids_by_dataset.get(dataset_id) if raw_task_ids_by_dataset else None
+            allowed_pairs: set[tuple[str, str]] | None = None
+            if raw_pairs is not None:
+                allowed_pairs = {(p[0], p[1]) for p in raw_pairs}
+            charts = dm.list_charts()
+
+            for chart in charts:
+                chart_tasks = dm.list_tasks(chart.chart_id)
+                if allowed_pairs is not None:
+                    chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
+                if chart_tasks:
+                    work_items.append((dataset_id, dm, task_executor, chart.chart_id, chart, chart_tasks))
+                    total_tasks += len(chart_tasks)
+
+        timestamp = start_time.isoformat()
+
+        with active_run.lock:
+            active_run.status = "running"
+            active_run.total_tasks = total_tasks
+
+        result_manager.init_run_index(run_id, timestamp, model_info, benchmark_config)
 
         completed = 0
         chart_results: list[ChartResult] = []
         flat_results: list[dict[str, Any]] = []
+        all_vlm_evals: list[dict[str, Any]] = []
         cancelled = False
 
-        for chart_id, tasks in tasks_by_chart.items():
+        for dataset_id, dm, task_executor, chart_id, chart_info, tasks in work_items:
             if active_run.cancel_event.is_set():
                 cancelled = True
                 break
 
-            chart_info = charts_info[chart_id]
-            task_results: list[TaskResultData] = []
+            chart_task_results: list[TaskResultData] = []
 
             chart_description_text: str | None = None
             if chart_description_levels:
@@ -361,23 +368,56 @@ def _run_benchmark_thread(
                 selected_prompt = select_prompt_text(task.prompts, prompt_level)
 
                 with active_run.lock:
-                    active_run.current_task = {"chart_id": chart_id, "task_id": task_id}
+                    active_run.current_task = {"dataset_id": dataset_id, "chart_id": chart_id, "task_id": task_id}
                     active_run.progress = completed / total_tasks if total_tasks > 0 else 0
 
-                exec_result = task_executor.run_task(runner, task.raw_config, chart_id)
-                inputs_used = exec_result.task_result.metadata.get("inputs_used", [])
-                task_result = process_task_result_after_run(
-                    exec_result,
-                    run_dir,
-                    chart_id,
-                    task_id,
-                    chart_info.chart_dir,
-                    chart_info.chart_descriptions,
-                    inputs_used,
-                    chart_description_text,
-                    None,
+                existing = result_manager.find_matching_task_result(
+                    dataset_id, chart_id, task_id, model_info, benchmark_config,
                 )
-                task_results.append(task_result)
+
+                reused_from_run_id: str | None = None
+                if existing is not None:
+                    old_run_id, old_run_entry = existing
+                    reused_from_run_id = old_run_id
+
+                    tr_dict = dict(old_run_entry.get("task_result", {}))
+                    old_images = old_run_entry.get("images", {})
+                    if old_images:
+                        md = dict(tr_dict.get("metadata", {}))
+                        md["annotation_images"] = old_images
+                        tr_dict["metadata"] = md
+                    task_result = TaskResultData.from_dict(tr_dict)
+                    task_result.metadata["reused_from_run_id"] = old_run_id
+                    old_vlm_evals = old_run_entry.get("vlm_evaluations", [])
+                    if old_vlm_evals:
+                        task_result.metadata["_vlm_evaluations"] = old_vlm_evals
+                    inputs_used = task_result.metadata.get("inputs_used", [])
+                else:
+                    exec_result = task_executor.run_task(runner, task.raw_config, chart_id)
+                    inputs_used = exec_result.task_result.metadata.get("inputs_used", [])
+
+                    task_dir = result_manager.get_task_dir(dataset_id, chart_id, task_id)
+                    task_result = process_task_result_after_run(
+                        exec_result,
+                        task_dir,
+                        chart_id,
+                        task_id,
+                        chart_info.chart_dir,
+                        chart_info.chart_descriptions,
+                        inputs_used,
+                        chart_description_text,
+                        None,
+                    )
+
+                vlm_evals_from_entry = task_result.metadata.get("_vlm_evaluations", [])
+
+                carried_vlm = result_manager.save_task_incremental(
+                    run_id, timestamp, model_info, benchmark_config,
+                    dataset_id, chart_id, task_result,
+                )
+                all_vlm_evals.extend(carried_vlm)
+
+                chart_task_results.append(task_result)
 
                 evaluation = task_result.evaluation
                 has_error = "error" in evaluation
@@ -398,6 +438,7 @@ def _run_benchmark_thread(
                     "chart_id": chart_id,
                     "task_id": task_id,
                     "task_type": task_type,
+                    "dataset_id": dataset_id,
                     "chart_description": chart_description_text,
                     "prompt": selected_prompt,
                     "full_prompt": task_result.full_prompt,
@@ -417,6 +458,8 @@ def _run_benchmark_thread(
                     "effective_score": effective_score,
                     "effective_max_score": effective_max,
                     "score_source": score_source,
+                    "reused_from_run_id": reused_from_run_id,
+                    "vlm_evaluations": vlm_evals_from_entry,
                 })
                 flat_results.append(result_dict)
 
@@ -426,45 +469,37 @@ def _run_benchmark_thread(
                     active_run.completed_count = completed
                     active_run.progress = completed / total_tasks if total_tasks > 0 else 1
 
-            if not cancelled:
+            if chart_task_results:
                 chart_results.append(ChartResult(
                     chart_id=chart_id,
                     chart_type=chart_info.chart_type,
-                    task_results=task_results,
+                    task_results=chart_task_results,
+                    dataset_id=dataset_id,
                     description=chart_info.description,
                     chart_descriptions=chart_info.chart_descriptions,
                 ))
 
-        # Save results
         end_time = datetime.now()
-
-        if chart_results:
-            benchmark_run = result_manager.create_run(
-                model_info=model_info,
-                benchmark_config=benchmark_config,
-                chart_results=chart_results,
-                start_time=start_time,
-                end_time=end_time,
-                run_id=run_id,
-            )
-            result_manager.save_run(benchmark_run)
-
-            with active_run.lock:
-                active_run.summary = {
-                    "total_tasks": benchmark_run.summary.total_tasks,
-                    "completed": benchmark_run.summary.total_tasks - benchmark_run.summary.errors,
-                    "errors": benchmark_run.summary.errors,
-                    "correct": benchmark_run.summary.total_correct,
-                    "accuracy": benchmark_run.summary.accuracy,
-                    "total_score": benchmark_run.summary.total_score,
-                    "max_score": benchmark_run.summary.max_possible_score,
-                    "score_percentage": benchmark_run.summary.score_percentage,
-                    "qa_tasks": benchmark_run.summary.qa_tasks,
-                    "annotation_tasks": benchmark_run.summary.annotation_tasks,
-                }
-
+        duration = (end_time - start_time).total_seconds()
         final_status = "stopped" if cancelled else "completed"
+
+        summary = result_manager._compute_summary(chart_results)
+        vlm_judges = _summarise_vlm_judges(all_vlm_evals) if all_vlm_evals else None
+        result_manager.finalize_run(run_id, summary, duration, final_status, vlm_judges)
+
         with active_run.lock:
+            active_run.summary = {
+                "total_tasks": summary.total_tasks,
+                "completed": summary.total_tasks - summary.errors,
+                "errors": summary.errors,
+                "correct": summary.total_correct,
+                "accuracy": summary.accuracy,
+                "total_score": summary.total_score,
+                "max_score": summary.max_possible_score,
+                "score_percentage": summary.score_percentage,
+                "qa_tasks": summary.qa_tasks,
+                "annotation_tasks": summary.annotation_tasks,
+            }
             active_run.status = final_status
             active_run.current_task = None
             active_run.progress = 1.0 if not cancelled else active_run.progress
@@ -487,11 +522,9 @@ class RunManager:
     def start_run(
         self,
         llm_config: dict[str, Any],
-        dataset_id: str,
-        dm: DatasetManager,
+        datasets: list[tuple[str, DatasetManager]],
         result_manager: ResultManager,
-        chart_ids: list[str] | None = None,
-        task_ids: list[str] | None = None,
+        task_ids_by_dataset: dict[str, list[list[str]]] | None = None,
         input_types: list[str] | None = None,
         output_type: str = "d3",
         prompt_level: str = "detailed",
@@ -521,19 +554,18 @@ class RunManager:
         start_time = datetime.now()
         run_id = result_manager._generate_run_id(llm_config["model_name"], start_time)
 
+        dataset_ids = [ds_id for ds_id, _ in datasets]
         benchmark_config = {
-            "dataset_id": dataset_id,
+            "dataset_ids": dataset_ids,
             "input_types": input_types or ["vegalite"],
             "output_type": output_type,
-            "chart_ids": chart_ids,
-            "task_ids": task_ids,
+            "task_ids_by_dataset": task_ids_by_dataset,
             "prompt_level": prompt_level,
             "chart_description_levels": chart_description_levels,
         }
 
         request_config = {
-            "chart_ids": chart_ids,
-            "task_ids": task_ids,
+            "task_ids_by_dataset": task_ids_by_dataset,
             "input_types": input_types or ["vegalite"],
             "output_type": output_type,
             "prompt_level": prompt_level,
@@ -549,7 +581,7 @@ class RunManager:
 
         thread = threading.Thread(
             target=_run_benchmark_thread,
-            args=(active_run, dm, result_manager, runner_config, benchmark_config, request_config),
+            args=(active_run, datasets, result_manager, runner_config, benchmark_config, request_config),
             daemon=True,
             name=f"benchmark-{run_id}",
         )
@@ -562,14 +594,12 @@ class RunManager:
         return run_id
 
     def get_active_runs(self) -> list[ActiveRunInfo]:
-        """Return lightweight info for all non-terminal runs."""
         self._cleanup_completed()
         with self._lock:
             runs = list(self._active_runs.values())
         return [r.get_info() for r in runs]
 
     def get_active_run_detail(self, run_id: str) -> ActiveRunDetail | None:
-        """Return full detail for a specific active run, or None if not found."""
         with self._lock:
             active_run = self._active_runs.get(run_id)
         if active_run is None:
@@ -577,7 +607,6 @@ class RunManager:
         return active_run.get_detail()
 
     def stop_run(self, run_id: str) -> bool:
-        """Signal a run to stop. Returns True if the run was found."""
         with self._lock:
             active_run = self._active_runs.get(run_id)
         if active_run is None:
@@ -589,12 +618,10 @@ class RunManager:
         return True
 
     def is_active(self, run_id: str) -> bool:
-        """Check if a run_id is currently managed as an active run."""
         with self._lock:
             return run_id in self._active_runs
 
     def _cleanup_completed(self) -> None:
-        """Remove runs that have been in a terminal state for over 60 seconds."""
         with self._lock:
             to_remove = []
             for run_id, run in self._active_runs.items():

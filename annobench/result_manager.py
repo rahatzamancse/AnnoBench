@@ -1,14 +1,17 @@
 """
 Result Manager for AnnoBench.
 
-Handles saving and loading benchmark results. Each benchmark run is saved
-in a separate directory with a JSON file. Images are saved directly to disk
-by evaluators, with only file paths stored in JSON.
+Per-task storage model: results are stored under
+  results/<dataset_id>/<chart_id>/<task_id>/results.json
+with images in
+  results/<dataset_id>/<chart_id>/<task_id>/<run_id>/*.png
+
+A lightweight run index lives under results/_runs/<run_id>.json
+for fast run listing without scanning every task file.
 """
 
 import json
 import re
-import shutil
 import warnings
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
@@ -19,18 +22,15 @@ from annobench.json_utils import load_json_file, JSONParseError
 
 
 class ResultError(Exception):
-    """Base exception for result-related errors."""
     pass
 
 
 class RunNotFoundError(ResultError):
-    """Raised when a benchmark run is not found."""
     pass
 
 
 @dataclass
 class TaskResult:
-    """Result of a single task execution."""
     task_id: str
     task_type: str
     prompt: str
@@ -44,7 +44,6 @@ class TaskResult:
     manual_evaluation: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return {
             "task_id": self.task_id,
             "task_type": self.task_type,
@@ -61,7 +60,6 @@ class TaskResult:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "TaskResult":
-        """Create TaskResult from dictionary."""
         return cls(
             task_id=data.get("task_id", ""),
             task_type=data.get("task_type", "qa"),
@@ -75,20 +73,12 @@ class TaskResult:
             metadata=data.get("metadata", {}),
             manual_evaluation=data.get("manual_evaluation"),
         )
-    
+
     def get_effective_score(self) -> tuple[float, float, str]:
         """
-        Get the effective score for this task based on evaluation priority.
-        
-        Priority:
-        1. Manual evaluation (if provided)
-        2. Defined evaluator result (if available)
-        3. No score (task not counted)
-        
-        Returns:
-            Tuple of (score, max_score, source) where source is 'manual', 'automatic', or 'none'.
+        Priority: manual > automatic > none.
+        Returns (score, max_score, source).
         """
-        # Check manual evaluation first
         if self.manual_evaluation and self.manual_evaluation.get("manual_evaluation_result"):
             result = self.manual_evaluation["manual_evaluation_result"]
             return (
@@ -96,35 +86,30 @@ class TaskResult:
                 result.get("max_score", 100.0),
                 "manual",
             )
-        
-        # Check automatic evaluation
         if self.evaluation and not self.evaluation.get("error"):
-            # Check if there's an actual score (not just pending manual eval)
             if not self.evaluation.get("manual_evaluation_required", False):
                 return (
                     self.evaluation.get("score", 0.0),
                     self.evaluation.get("max_score", 100.0),
                     "automatic",
                 )
-        
-        # No valid score
         return (0.0, 0.0, "none")
 
 
 @dataclass
 class ChartResult:
-    """Results for all tasks on a single chart."""
     chart_id: str
     chart_type: str
     task_results: list[TaskResult]
+    dataset_id: str = ""
     description: str = ""
     chart_descriptions: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return {
             "chart_id": self.chart_id,
             "chart_type": self.chart_type,
+            "dataset_id": self.dataset_id,
             "description": self.description,
             "chart_descriptions": self.chart_descriptions,
             "task_results": [t.to_dict() for t in self.task_results],
@@ -132,13 +117,13 @@ class ChartResult:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ChartResult":
-        """Create ChartResult from dictionary."""
         return cls(
             chart_id=data.get("chart_id", ""),
             chart_type=data.get("chart_type", ""),
             task_results=[
                 TaskResult.from_dict(t) for t in data.get("task_results", [])
             ],
+            dataset_id=data.get("dataset_id", ""),
             description=data.get("description", ""),
             chart_descriptions=data.get("chart_descriptions", []),
         )
@@ -146,7 +131,6 @@ class ChartResult:
 
 @dataclass
 class BenchmarkSummary:
-    """Summary statistics for a benchmark run."""
     total_tasks: int
     total_correct: int
     accuracy: float
@@ -159,12 +143,10 @@ class BenchmarkSummary:
     errors: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return asdict(self)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "BenchmarkSummary":
-        """Create BenchmarkSummary from dictionary."""
         return cls(
             total_tasks=data.get("total_tasks", 0),
             total_correct=data.get("total_correct", 0),
@@ -181,7 +163,6 @@ class BenchmarkSummary:
 
 @dataclass
 class BenchmarkRun:
-    """Complete benchmark run with all metadata and results."""
     run_id: str
     timestamp: str
     duration_seconds: float
@@ -191,7 +172,6 @@ class BenchmarkRun:
     chart_results: list[ChartResult]
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return {
             "run_id": self.run_id,
             "timestamp": self.timestamp,
@@ -204,7 +184,6 @@ class BenchmarkRun:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "BenchmarkRun":
-        """Create BenchmarkRun from dictionary."""
         return cls(
             run_id=data.get("run_id", ""),
             timestamp=data.get("timestamp", ""),
@@ -218,11 +197,9 @@ class BenchmarkRun:
         )
 
     def get_model_name(self) -> str:
-        """Get the model name from model_info."""
         return self.model_info.get("model_name", "unknown")
 
     def get_all_task_results(self) -> list[TaskResult]:
-        """Get all task results flattened from chart_results."""
         results = []
         for chart_result in self.chart_results:
             results.extend(chart_result.task_results)
@@ -231,7 +208,6 @@ class BenchmarkRun:
 
 @dataclass
 class RunSummary:
-    """Lightweight summary for listing runs without full results."""
     run_id: str
     timestamp: str
     duration_seconds: float
@@ -243,7 +219,7 @@ class RunSummary:
     score_percentage: float
     charts_count: int
     filename: str
-    dataset_id: str | None = None
+    dataset_ids: list[str] | None = None
     vlm_judges: list[dict[str, Any]] | None = None
     input_types: list[str] | None = None
     output_type: str | None = None
@@ -252,242 +228,445 @@ class RunSummary:
     status: str = "completed"
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return asdict(self)
+
+
+def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, Any]) -> tuple:
+    """Build a hashable key from model and benchmark configuration for dedup matching."""
+    mi = model_info or {}
+    config = mi.get("config") or {}
+    bc = benchmark_config or {}
+    return (
+        mi.get("model_name", ""),
+        config.get("temperature"),
+        mi.get("supports_vision", False),
+        mi.get("supports_image_generation", False),
+        config.get("image_generation_model", ""),
+        tuple(sorted(bc.get("input_types") or ["vegalite"])),
+        bc.get("output_type", "d3"),
+        bc.get("prompt_level", "detailed"),
+        tuple(sorted(bc.get("chart_description_levels") or [])),
+    )
+
+
+def _summarise_vlm_judges(all_vlm_evals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Build run-index vlm_judges summary from per-task VLM evaluations."""
+    by_model: dict[str, list[float]] = {}
+    model_meta: dict[str, dict[str, Any]] = {}
+    for ev in all_vlm_evals:
+        jm = ev.get("judge_model") or {}
+        name = jm.get("model_name", "")
+        if not name:
+            continue
+        by_model.setdefault(name, []).append(ev.get("weighted_score", 0.0))
+        if name not in model_meta:
+            model_meta[name] = jm
+
+    judges: list[dict[str, Any]] = []
+    for name, scores in by_model.items():
+        meta = model_meta[name]
+        judges.append({
+            "provider": meta.get("provider"),
+            "model_name": name,
+            "average_score": sum(scores) / len(scores) if scores else 0.0,
+            "timestamp": meta.get("timestamp"),
+        })
+    return judges
 
 
 class ResultManager:
     """
-    Manager for benchmark results.
-    
-    Handles saving and loading benchmark results, with each run
-    stored as a separate JSON file.
+    Per-task result storage manager.
+
+    Layout:
+      results/_runs/<run_id>.json         -- run-level index for fast listing
+      results/<ds>/<chart>/<task>/results.json  -- all runs for one task
+      results/<ds>/<chart>/<task>/<run_id>/*.png -- images per run
     """
 
     def __init__(self, results_dir: Path | str | None = None):
-        """
-        Initialize the result manager.
-        
-        Args:
-            results_dir: Path to the results directory. If None, uses default
-                         location relative to this file.
-        """
         if results_dir is None:
             self.results_dir = Path(__file__).parent.parent / "results"
         else:
             self.results_dir = Path(results_dir)
-        
-        # Ensure results directory exists
         self.results_dir.mkdir(parents=True, exist_ok=True)
-        
+        self._runs_dir.mkdir(parents=True, exist_ok=True)
+
         self._summary_cache: dict[str, RunSummary] = {}
         self._cache_run_ids: set[str] | None = None
 
+    # ------------------------------------------------------------------
+    # Path helpers
+    # ------------------------------------------------------------------
+
+    @property
+    def _runs_dir(self) -> Path:
+        return self.results_dir / "_runs"
+
+    def _get_run_index_path(self, run_id: str) -> Path:
+        return self._runs_dir / f"{run_id}.json"
+
+    def get_task_dir(self, dataset_id: str, chart_id: str, task_id: str) -> Path:
+        return self.results_dir / dataset_id / chart_id / task_id
+
+    def _get_task_results_path(self, dataset_id: str, chart_id: str, task_id: str) -> Path:
+        return self.get_task_dir(dataset_id, chart_id, task_id) / "results.json"
+
     def _sanitize_model_name(self, model_name: str) -> str:
-        """
-        Sanitize model name for use in filename.
-        
-        Args:
-            model_name: Original model name.
-        
-        Returns:
-            Sanitized model name safe for filenames.
-        """
-        # Replace special characters with underscores
         sanitized = re.sub(r'[/\\:*?"<>|]', '_', model_name)
-        # Replace multiple underscores with single underscore
         sanitized = re.sub(r'_+', '_', sanitized)
-        # Remove leading/trailing underscores
-        sanitized = sanitized.strip('_')
-        return sanitized
+        return sanitized.strip('_')
 
     def _format_timestamp(self, dt: datetime) -> str:
-        """
-        Format datetime for filename (without colons).
-        
-        Args:
-            dt: Datetime object.
-        
-        Returns:
-            Formatted timestamp string.
-        """
         return dt.strftime("%Y-%m-%dT%H-%M-%S")
 
     def _generate_run_id(self, model_name: str, timestamp: datetime) -> str:
+        return f"{self._sanitize_model_name(model_name)}_{self._format_timestamp(timestamp)}"
+
+    # ------------------------------------------------------------------
+    # Dedup: find existing matching result
+    # ------------------------------------------------------------------
+
+    def find_matching_task_result(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
+    ) -> tuple[str, dict[str, Any]] | None:
         """
-        Generate a unique run ID.
-        
-        Args:
-            model_name: Model name.
-            timestamp: Run timestamp.
-        
-        Returns:
-            Unique run ID.
+        Find an existing non-error task result matching the model and config.
+        Returns (run_id, run_entry) for the most recent match, or None.
         """
-        sanitized_model = self._sanitize_model_name(model_name)
-        formatted_time = self._format_timestamp(timestamp)
-        return f"{sanitized_model}_{formatted_time}"
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        target_key = _build_config_key(model_info, benchmark_config)
 
-    def _get_run_dir(self, run_id: str) -> Path:
-        """Get the directory path for a run ID."""
-        return self.results_dir / run_id
+        best: tuple[str, dict[str, Any]] | None = None
+        best_ts = ""
 
-    def _get_run_json_path(self, run_id: str) -> Path:
-        """Get the JSON file path for a run ID."""
-        return self._get_run_dir(run_id) / "results.json"
+        for rid, entry in task_data.get("runs", {}).items():
+            existing_key = _build_config_key(
+                entry.get("model_info", {}),
+                entry.get("benchmark_config", {}),
+            )
+            if existing_key != target_key:
+                continue
+            if entry.get("task_result", {}).get("evaluation", {}).get("error"):
+                continue
+            ts = entry.get("timestamp", "")
+            if ts > best_ts:
+                best_ts = ts
+                best = (rid, entry)
 
-    def save_run(self, run: BenchmarkRun) -> Path:
-        """
-        Save a benchmark run to disk.
-        
-        Creates a directory with the run ID containing:
-        - results.json: The benchmark results with image paths
-        - summary.json: Lightweight metadata for fast listing
-        - images/: Directory for images saved by evaluators
-        
-        Args:
-            run: BenchmarkRun object to save.
-        
-        Returns:
-            Path to the saved directory.
-        """
-        run_dir = self._get_run_dir(run.run_id)
-        run_dir.mkdir(parents=True, exist_ok=True)
-        
-        run_data = run.to_dict()
-        
-        json_path = run_dir / "results.json"
-        with open(json_path, 'w') as f:
-            json.dump(run_data, f, indent=2)
-        
-        self._write_summary_json(run_dir, run_data)
-        self._invalidate_cache()
-        
-        return run_dir
+        return best
 
-    def _write_summary_json(self, run_dir: Path, run_data: dict[str, Any]) -> None:
-        """Write a lightweight summary.json next to results.json for fast listing."""
-        summary_data = {
-            "run_id": run_data.get("run_id", ""),
-            "timestamp": run_data.get("timestamp", ""),
-            "duration_seconds": run_data.get("duration_seconds", 0.0),
-            "model_info": run_data.get("model_info", {}),
-            "summary": run_data.get("summary", {}),
-            "charts_count": len(run_data.get("chart_results", [])),
-            "benchmark_config": run_data.get("benchmark_config", {}),
-            "status": run_data.get("status", "completed"),
-        }
-        with open(run_dir / "summary.json", "w") as f:
-            json.dump(summary_data, f, indent=2)
+    # ------------------------------------------------------------------
+    # Task-level results.json helpers
+    # ------------------------------------------------------------------
 
-    def append_vlm_judge_to_summary(
+    def _load_task_results_file(self, dataset_id: str, chart_id: str, task_id: str) -> dict[str, Any]:
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        if not path.exists():
+            return {"dataset_id": dataset_id, "chart_id": chart_id, "task_id": task_id, "runs": {}}
+        try:
+            return load_json_file(path)
+        except (JSONParseError, OSError):
+            return {"dataset_id": dataset_id, "chart_id": chart_id, "task_id": task_id, "runs": {}}
+
+    def _save_task_results_file(self, dataset_id: str, chart_id: str, task_id: str, data: dict[str, Any]) -> None:
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w") as f:
+            json.dump(data, f, indent=2)
+
+    def _build_task_run_entry(
         self,
         run_id: str,
-        judge_model: dict[str, Any],
-        summary: dict[str, Any],
-        filename: str,
-    ) -> None:
-        """
-        Append a VLM judge result to the run's summary.json so list_runs shows it.
-        Call this after saving a vlm_judge_*.json file.
-        """
-        run_dir = self._get_run_dir(run_id)
-        summary_path = run_dir / "summary.json"
-        if not summary_path.exists():
-            return
-        try:
-            data = load_json_file(summary_path)
-        except (JSONParseError, OSError):
-            return
-        entry = {
-            "provider": judge_model.get("provider"),
-            "model_name": judge_model.get("model_name"),
-            "average_score": summary.get("average_score"),
-            "filename": filename,
+        timestamp: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
+        task_result: TaskResult,
+    ) -> dict[str, Any]:
+        """Build the per-run entry stored inside a task's results.json."""
+        vlm_evaluations = task_result.metadata.pop("_vlm_evaluations", [])
+
+        annotation_images = task_result.metadata.get("annotation_images", {})
+        images: dict[str, Any] = {}
+        for key in ("annotated", "original", "diff"):
+            if key in annotation_images:
+                images[key] = annotation_images[key]
+        if "input_images" in annotation_images:
+            images["input_images"] = annotation_images["input_images"]
+
+        return {
+            "run_id": run_id,
+            "timestamp": timestamp,
+            "model_name": (model_info or {}).get("model_name", "unknown"),
+            "model_info": model_info,
+            "benchmark_config": benchmark_config,
+            "task_result": task_result.to_dict(),
+            "images": images,
+            "vlm_evaluations": vlm_evaluations,
         }
-        vlm_judges = data.get("vlm_judges")
-        if not isinstance(vlm_judges, list):
-            vlm_judges = []
-        vlm_judges.append(entry)
-        data["vlm_judges"] = vlm_judges
-        with open(summary_path, "w") as f:
+
+    # ------------------------------------------------------------------
+    # Run index helpers
+    # ------------------------------------------------------------------
+
+    def _build_run_index(self, run: BenchmarkRun) -> dict[str, Any]:
+        tasks: list[dict[str, str]] = []
+        chart_ids_seen: set[str] = set()
+        for cr in run.chart_results:
+            chart_ids_seen.add(cr.chart_id)
+            for tr in cr.task_results:
+                tasks.append({
+                    "dataset_id": cr.dataset_id or "unknown",
+                    "chart_id": cr.chart_id,
+                    "task_id": tr.task_id,
+                })
+        return {
+            "run_id": run.run_id,
+            "timestamp": run.timestamp,
+            "duration_seconds": run.duration_seconds,
+            "model_info": run.model_info,
+            "benchmark_config": run.benchmark_config,
+            "summary": run.summary.to_dict(),
+            "status": "completed",
+            "vlm_judges": [],
+            "tasks": tasks,
+        }
+
+    def _save_run_index(self, run_id: str, data: dict[str, Any]) -> None:
+        path = self._get_run_index_path(run_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w") as f:
             json.dump(data, f, indent=2)
+
+    def _load_run_index(self, run_id: str) -> dict[str, Any]:
+        path = self._get_run_index_path(run_id)
+        if not path.exists():
+            raise RunNotFoundError(f"Run not found: {run_id}")
+        return load_json_file(path)
+
+    # ------------------------------------------------------------------
+    # Save / Load
+    # ------------------------------------------------------------------
+
+    def save_run(self, run: BenchmarkRun) -> None:
+        """
+        Save a benchmark run:
+        1. Write each task result into its per-task results.json (merge).
+        2. Write the run index to _runs/<run_id>.json.
+        3. Compute VLM judge summaries from carried-over evaluations.
+        """
+        all_vlm_evals: list[dict[str, Any]] = []
+
+        for chart_result in run.chart_results:
+            dataset_id = chart_result.dataset_id or "unknown"
+            chart_id = chart_result.chart_id
+            for task_result in chart_result.task_results:
+                task_id = task_result.task_id
+                task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+                entry = self._build_task_run_entry(
+                    run.run_id, run.timestamp, run.model_info, run.benchmark_config, task_result,
+                )
+                task_data["runs"][run.run_id] = entry
+                self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+                all_vlm_evals.extend(entry.get("vlm_evaluations", []))
+
+        run_index = self._build_run_index(run)
+        run_index["vlm_judges"] = _summarise_vlm_judges(all_vlm_evals)
+        self._save_run_index(run.run_id, run_index)
         self._invalidate_cache()
 
-    def _invalidate_cache(self) -> None:
-        self._summary_cache.clear()
-        self._cache_run_ids = None
+    def save_task_result(
+        self,
+        run: BenchmarkRun,
+        dataset_id: str,
+        chart_id: str,
+        task_result: TaskResult,
+    ) -> None:
+        """Save/update a single task result and refresh the run index."""
+        task_id = task_result.task_id
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        task_data["runs"][run.run_id] = self._build_task_run_entry(
+            run.run_id, run.timestamp, run.model_info, run.benchmark_config, task_result,
+        )
+        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+
+        run_index_path = self._get_run_index_path(run.run_id)
+        if run_index_path.exists():
+            run_index = load_json_file(run_index_path)
+            run_index["summary"] = run.summary.to_dict()
+            self._save_run_index(run.run_id, run_index)
+        else:
+            self._save_run_index(run.run_id, self._build_run_index(run))
+        self._invalidate_cache()
+
+    # ------------------------------------------------------------------
+    # Incremental save (used during benchmark runs)
+    # ------------------------------------------------------------------
+
+    def init_run_index(
+        self,
+        run_id: str,
+        timestamp: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
+    ) -> None:
+        """Create the run index at the start of a benchmark run."""
+        run_index = {
+            "run_id": run_id,
+            "timestamp": timestamp,
+            "duration_seconds": 0.0,
+            "model_info": model_info,
+            "benchmark_config": benchmark_config,
+            "summary": BenchmarkSummary(
+                total_tasks=0, total_correct=0, accuracy=0.0,
+                total_score=0.0, max_possible_score=0.0, score_percentage=0.0,
+                total_charts=0,
+            ).to_dict(),
+            "status": "running",
+            "vlm_judges": [],
+            "tasks": [],
+        }
+        self._save_run_index(run_id, run_index)
+
+    def save_task_incremental(
+        self,
+        run_id: str,
+        timestamp: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
+        dataset_id: str,
+        chart_id: str,
+        task_result: TaskResult,
+    ) -> list[dict[str, Any]]:
+        """Save a single task result to disk and register it in the run index.
+
+        Returns the VLM evaluations carried over (if any).
+        """
+        task_id = task_result.task_id
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        entry = self._build_task_run_entry(
+            run_id, timestamp, model_info, benchmark_config, task_result,
+        )
+        task_data["runs"][run_id] = entry
+        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+
+        run_index = self._load_run_index(run_id)
+        run_index.setdefault("tasks", []).append({
+            "dataset_id": dataset_id,
+            "chart_id": chart_id,
+            "task_id": task_id,
+        })
+        self._save_run_index(run_id, run_index)
+        self._invalidate_cache()
+        return entry.get("vlm_evaluations", [])
+
+    def finalize_run(
+        self,
+        run_id: str,
+        summary: BenchmarkSummary,
+        duration_seconds: float,
+        status: str = "completed",
+        vlm_judges: list[dict[str, Any]] | None = None,
+    ) -> None:
+        """Update the run index with final summary, duration, and status."""
+        try:
+            run_index = self._load_run_index(run_id)
+        except RunNotFoundError:
+            return
+        run_index["summary"] = summary.to_dict()
+        run_index["duration_seconds"] = duration_seconds
+        run_index["status"] = status
+        if vlm_judges is not None:
+            run_index["vlm_judges"] = vlm_judges
+        self._save_run_index(run_id, run_index)
+        self._invalidate_cache()
 
     def get_run(self, run_id: str) -> BenchmarkRun:
         """
-        Load a specific benchmark run.
-        
-        Args:
-            run_id: The run identifier.
-        
-        Returns:
-            BenchmarkRun object.
-        
-        Raises:
-            RunNotFoundError: If the run is not found.
+        Reconstruct a BenchmarkRun from the run index + per-task results.
         """
-        json_path = self._get_run_json_path(run_id)
-        
-        if not json_path.exists():
-            raise RunNotFoundError(f"Run not found: {run_id}")
-        
-        data = load_json_file(json_path)
-        
-        return BenchmarkRun.from_dict(data)
+        run_index = self._load_run_index(run_id)
+
+        # Key: (dataset_id, chart_id) to handle same chart_id across datasets
+        tasks_by_key: dict[tuple[str, str], list[TaskResult]] = {}
+        chart_meta: dict[tuple[str, str], dict[str, Any]] = {}
+
+        for task_ref in run_index.get("tasks", []):
+            ds = task_ref["dataset_id"]
+            cid = task_ref["chart_id"]
+            tid = task_ref["task_id"]
+
+            task_data = self._load_task_results_file(ds, cid, tid)
+            run_entry = task_data.get("runs", {}).get(run_id)
+            if run_entry is None:
+                continue
+
+            tr_dict = run_entry.get("task_result", {})
+            images = run_entry.get("images", {})
+            vlm_evals = run_entry.get("vlm_evaluations", [])
+            md = dict(tr_dict.get("metadata", {}))
+            if images:
+                md["annotation_images"] = images
+            if vlm_evals:
+                md["vlm_evaluations"] = vlm_evals
+            tr_dict["metadata"] = md
+
+            task_result = TaskResult.from_dict(tr_dict)
+            key = (ds, cid)
+            tasks_by_key.setdefault(key, []).append(task_result)
+
+            if key not in chart_meta:
+                chart_meta[key] = {
+                    "chart_type": "",
+                    "description": "",
+                    "chart_descriptions": [],
+                }
+
+        chart_results = []
+        for (ds, cid), trs in tasks_by_key.items():
+            meta = chart_meta[(ds, cid)]
+            chart_results.append(ChartResult(
+                chart_id=cid,
+                chart_type=meta["chart_type"],
+                task_results=trs,
+                dataset_id=ds,
+                description=meta["description"],
+                chart_descriptions=meta["chart_descriptions"],
+            ))
+
+        return BenchmarkRun(
+            run_id=run_index["run_id"],
+            timestamp=run_index.get("timestamp", ""),
+            duration_seconds=run_index.get("duration_seconds", 0.0),
+            model_info=run_index.get("model_info", {}),
+            benchmark_config=run_index.get("benchmark_config", {}),
+            summary=BenchmarkSummary.from_dict(run_index.get("summary", {})),
+            chart_results=chart_results,
+        )
 
     def get_latest_run(self) -> BenchmarkRun | None:
-        """
-        Get the most recent benchmark run.
-        
-        Returns:
-            BenchmarkRun object or None if no runs exist.
-        """
         runs = self.list_runs()
         if not runs:
             return None
-        
-        # Runs are sorted by timestamp descending, so first is latest
         return self.get_run(runs[0].run_id)
 
-    def _find_result_files(self) -> list[Path]:
-        """
-        Find all results.json files in run directories.
-        
-        Returns:
-            List of paths to results.json files.
-        """
-        result_files = []
-        
-        if not self.results_dir.exists():
-            return result_files
-        
-        for item in self.results_dir.iterdir():
-            if item.is_dir():
-                json_path = item / "results.json"
-                if json_path.exists():
-                    result_files.append(json_path)
-        
-        return result_files
+    # ------------------------------------------------------------------
+    # Listing
+    # ------------------------------------------------------------------
 
-    def _load_run_summary(self, run_dir: Path) -> RunSummary | None:
-        """Load a RunSummary from a run directory's summary.json."""
-        summary_path = run_dir / "summary.json"
-        if not summary_path.exists():
-            return None
-
+    def _load_run_summary(self, run_id: str, data: dict[str, Any]) -> RunSummary | None:
         try:
-            data = load_json_file(summary_path)
-            if "run_id" not in data:
-                return None
             model_info = data.get("model_info", {})
             summary_data = data.get("summary", {})
             config = data.get("benchmark_config") or {}
             vlm_judges = data.get("vlm_judges") if isinstance(data.get("vlm_judges"), list) else None
+            task_list = data.get("tasks", [])
+            chart_ids = {t["chart_id"] for t in task_list if "chart_id" in t}
             return RunSummary(
                 run_id=data["run_id"],
                 timestamp=data.get("timestamp", ""),
@@ -498,9 +677,9 @@ class ResultManager:
                 total_correct=summary_data.get("total_correct", 0),
                 accuracy=summary_data.get("accuracy", 0.0),
                 score_percentage=summary_data.get("score_percentage", 0.0),
-                charts_count=data.get("charts_count", 0),
-                filename=run_dir.name,
-                dataset_id=config.get("dataset_id"),
+                charts_count=len(chart_ids),
+                filename=f"{data['run_id']}.json",
+                dataset_ids=config.get("dataset_ids"),
                 vlm_judges=vlm_judges or None,
                 input_types=config.get("input_types"),
                 output_type=config.get("output_type"),
@@ -508,32 +687,42 @@ class ResultManager:
                 prompt_level=config.get("prompt_level"),
                 status=data.get("status", "completed"),
             )
-        except (JSONParseError, KeyError) as e:
-            warnings.warn(f"Error reading summary {summary_path}: {e}")
+        except (KeyError, TypeError) as e:
+            warnings.warn(f"Error reading run index for {run_id}: {e}")
             return None
 
     def _refresh_cache(self) -> None:
-        """Refresh the in-memory summary cache by scanning the results directory."""
-        current_run_ids: set[str] = set()
-        if self.results_dir.exists():
-            for item in self.results_dir.iterdir():
-                if item.is_dir() and (item / "summary.json").exists():
-                    current_run_ids.add(item.name)
-
-        if self._cache_run_ids == current_run_ids:
+        if not self._runs_dir.exists():
+            self._cache_run_ids = set()
             return
 
-        stale = set(self._summary_cache) - current_run_ids
+        current_ids: set[str] = set()
+        for item in self._runs_dir.iterdir():
+            if item.suffix == ".json":
+                current_ids.add(item.stem)
+
+        if self._cache_run_ids == current_ids:
+            return
+
+        stale = set(self._summary_cache) - current_ids
         for rid in stale:
             del self._summary_cache[rid]
 
-        new = current_run_ids - set(self._summary_cache)
+        new = current_ids - set(self._summary_cache)
         for rid in new:
-            summary = self._load_run_summary(self.results_dir / rid)
-            if summary is not None:
-                self._summary_cache[rid] = summary
+            try:
+                data = load_json_file(self._runs_dir / f"{rid}.json")
+                summary = self._load_run_summary(rid, data)
+                if summary is not None:
+                    self._summary_cache[rid] = summary
+            except (JSONParseError, OSError) as e:
+                warnings.warn(f"Error reading run index {rid}: {e}")
 
-        self._cache_run_ids = current_run_ids
+        self._cache_run_ids = current_ids
+
+    def _invalidate_cache(self) -> None:
+        self._summary_cache.clear()
+        self._cache_run_ids = None
 
     def list_runs(
         self,
@@ -543,21 +732,8 @@ class ResultManager:
         min_accuracy: float | None = None,
         limit: int | None = None,
     ) -> list[RunSummary]:
-        """
-        List benchmark runs with optional filtering.
-        
-        Args:
-            model_name: Filter by model name (substring match).
-            start_date: Only runs after this date.
-            end_date: Only runs before this date.
-            min_accuracy: Only runs with at least this accuracy.
-            limit: Maximum number of runs to return.
-        
-        Returns:
-            List of RunSummary objects, sorted by timestamp descending.
-        """
         self._refresh_cache()
-        
+
         summaries = []
         for s in self._summary_cache.values():
             if model_name and model_name.lower() not in s.model_name.lower():
@@ -574,12 +750,10 @@ class ResultManager:
             if min_accuracy is not None and s.accuracy < min_accuracy:
                 continue
             summaries.append(s)
-        
+
         summaries.sort(key=lambda x: x.timestamp, reverse=True)
-        
         if limit is not None:
             summaries = summaries[:limit]
-
         return summaries
 
     def get_runs_for_chart(
@@ -589,71 +763,159 @@ class ResultManager:
         limit: int = 50,
     ) -> list[dict[str, Any]]:
         """
-        Get runs that contain results for a specific chart.
-
-        For each run that includes this chart_id (and optionally matches dataset_id),
-        returns a minimal payload: run_id, model_info, timestamp, duration_seconds,
-        and the single matching chart_result as a dict.
-
-        Args:
-            chart_id: Chart ID to look for.
-            dataset_id: If provided, only include runs where benchmark_config.dataset_id matches.
-            limit: Maximum number of runs to return (default 50).
-
-        Returns:
-            List of dicts with keys: run_id, model_info, timestamp, duration_seconds, chart_result.
-            Sorted by timestamp descending.
+        Get all runs that contain results for a specific chart.
+        Scans task dirs under results/<dataset_id>/<chart_id>/.
         """
-        runs: list[dict[str, Any]] = []
+        runs_map: dict[str, dict[str, Any]] = {}
 
-        for file_path in self._find_result_files():
-            try:
-                data = load_json_file(file_path)
-                if "run_id" not in data:
-                    continue
+        if dataset_id:
+            dataset_ids = [dataset_id]
+        else:
+            dataset_ids = [
+                d.name for d in self.results_dir.iterdir()
+                if d.is_dir() and not d.name.startswith("_")
+            ]
 
-                run_dataset_id = (data.get("benchmark_config") or {}).get("dataset_id")
-                if dataset_id is not None and run_dataset_id != dataset_id:
-                    continue
-
-                chart_results_raw = data.get("chart_results", [])
-                matching_cr: dict[str, Any] | None = None
-                for cr in chart_results_raw:
-                    if cr.get("chart_id") == chart_id:
-                        matching_cr = cr
-                        break
-
-                if matching_cr is None:
-                    continue
-
-                vlm_judges: list[dict[str, Any]] = []
-                summary_path = file_path.parent / "summary.json"
-                if summary_path.exists():
-                    try:
-                        summary_data = load_json_file(summary_path)
-                        raw = summary_data.get("vlm_judges")
-                        if isinstance(raw, list):
-                            vlm_judges = raw
-                    except (JSONParseError, OSError):
-                        pass
-
-                runs.append({
-                    "run_id": data["run_id"],
-                    "model_info": data.get("model_info", {}),
-                    "timestamp": data.get("timestamp", ""),
-                    "duration_seconds": data.get("duration_seconds", 0.0),
-                    "dataset_id": run_dataset_id,
-                    "vlm_judges": vlm_judges,
-                    "chart_result": matching_cr,
-                })
-            except (JSONParseError, KeyError) as e:
-                warnings.warn(f"Error reading result file {file_path}: {e}")
+        for ds_id in dataset_ids:
+            chart_dir = self.results_dir / ds_id / chart_id
+            if not chart_dir.is_dir():
                 continue
+            for task_dir in chart_dir.iterdir():
+                if not task_dir.is_dir():
+                    continue
+                results_path = task_dir / "results.json"
+                if not results_path.exists():
+                    continue
+                try:
+                    task_data = load_json_file(results_path)
+                except (JSONParseError, OSError):
+                    continue
+                for run_id, run_entry in task_data.get("runs", {}).items():
+                    if run_id not in runs_map:
+                        runs_map[run_id] = {
+                            "run_id": run_id,
+                            "model_info": run_entry.get("model_info", {}),
+                            "timestamp": run_entry.get("timestamp", ""),
+                            "duration_seconds": 0.0,
+                            "dataset_id": ds_id,
+                            "vlm_judges": [],
+                            "chart_result": {
+                                "chart_id": chart_id,
+                                "chart_type": "",
+                                "description": "",
+                                "chart_descriptions": [],
+                                "task_results": [],
+                            },
+                        }
+                    tr_dict = run_entry.get("task_result", {})
+                    images = run_entry.get("images", {})
+                    if images:
+                        md = dict(tr_dict.get("metadata", {}))
+                        md["annotation_images"] = images
+                        tr_dict["metadata"] = md
+                    runs_map[run_id]["chart_result"]["task_results"].append(tr_dict)
 
-        runs.sort(key=lambda x: x["timestamp"], reverse=True)
+        for run_id, entry in runs_map.items():
+            try:
+                idx = self._load_run_index(run_id)
+                entry["duration_seconds"] = idx.get("duration_seconds", 0.0)
+                entry["vlm_judges"] = idx.get("vlm_judges", [])
+            except RunNotFoundError:
+                pass
+
+        runs = sorted(runs_map.values(), key=lambda x: x["timestamp"], reverse=True)
         if limit is not None:
             runs = runs[:limit]
         return runs
+
+    # ------------------------------------------------------------------
+    # VLM Judge
+    # ------------------------------------------------------------------
+
+    def append_vlm_judge(
+        self,
+        run_id: str,
+        judge_model: dict[str, Any],
+        task_scores: list[dict[str, Any]],
+        summary: dict[str, Any],
+    ) -> None:
+        """
+        Embed VLM evaluations into each task's results.json and
+        update the run index with a judge summary entry.
+        """
+        try:
+            run_index = self._load_run_index(run_id)
+        except RunNotFoundError:
+            return
+
+        scores_by_task: dict[tuple[str, str], dict] = {}
+        for ts in task_scores:
+            key = (ts.get("chart_id", ""), ts.get("task_id", ""))
+            scores_by_task[key] = ts
+
+        for task_ref in run_index.get("tasks", []):
+            ds = task_ref["dataset_id"]
+            cid = task_ref["chart_id"]
+            tid = task_ref["task_id"]
+            score_entry = scores_by_task.get((cid, tid))
+            if score_entry is None:
+                continue
+            if score_entry.get("reused"):
+                continue
+            task_data = self._load_task_results_file(ds, cid, tid)
+            run_entry = task_data.get("runs", {}).get(run_id)
+            if run_entry is None:
+                continue
+            vlm_eval = {
+                "judge_model": judge_model,
+                "scores": score_entry.get("scores", {}),
+                "weighted_score": score_entry.get("weighted_score", 0.0),
+                "max_score": score_entry.get("max_score", 0),
+                "explanation": score_entry.get("explanation", ""),
+                "issues": score_entry.get("issues", []),
+            }
+            run_entry.setdefault("vlm_evaluations", []).append(vlm_eval)
+            self._save_task_results_file(ds, cid, tid, task_data)
+
+        judge_entry = {
+            "provider": judge_model.get("provider"),
+            "model_name": judge_model.get("model_name"),
+            "average_score": summary.get("average_score"),
+            "timestamp": judge_model.get("timestamp"),
+        }
+        vlm_judges = run_index.get("vlm_judges")
+        if not isinstance(vlm_judges, list):
+            vlm_judges = []
+        vlm_judges.append(judge_entry)
+        run_index["vlm_judges"] = vlm_judges
+        self._save_run_index(run_id, run_index)
+        self._invalidate_cache()
+
+    def get_vlm_judges_for_run(self, run_id: str) -> list[dict[str, Any]]:
+        """Return VLM judge summary entries from the run index."""
+        try:
+            run_index = self._load_run_index(run_id)
+        except RunNotFoundError:
+            return []
+        return run_index.get("vlm_judges", [])
+
+    def get_vlm_evaluations_for_task(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        run_id: str,
+    ) -> list[dict[str, Any]]:
+        """Return VLM evaluations for a specific task run."""
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        run_entry = task_data.get("runs", {}).get(run_id)
+        if run_entry is None:
+            return []
+        return run_entry.get("vlm_evaluations", [])
+
+    # ------------------------------------------------------------------
+    # Create run (compute summary)
+    # ------------------------------------------------------------------
 
     def create_run(
         self,
@@ -664,27 +926,11 @@ class ResultManager:
         end_time: datetime,
         run_id: str | None = None,
     ) -> BenchmarkRun:
-        """
-        Create a BenchmarkRun object with computed fields.
-        
-        Args:
-            model_info: Model information dictionary.
-            benchmark_config: Benchmark configuration.
-            chart_results: List of ChartResult objects.
-            start_time: When the benchmark started.
-            end_time: When the benchmark ended.
-            run_id: Optional pre-generated run ID. If None, auto-generates.
-        
-        Returns:
-            BenchmarkRun object ready to save.
-        """
         model_name = model_info.get("model_name", "unknown")
         if run_id is None:
             run_id = self._generate_run_id(model_name, start_time)
         duration = (end_time - start_time).total_seconds()
-        
         summary = self._compute_summary(chart_results)
-        
         return BenchmarkRun(
             run_id=run_id,
             timestamp=start_time.isoformat(),
@@ -695,105 +941,7 @@ class ResultManager:
             chart_results=chart_results,
         )
 
-    def create_summary_report(
-        self,
-        benchmark_run: BenchmarkRun,
-        output_path: str | Path | None = None,
-    ) -> Path:
-        """
-        Create a human-readable summary report for a benchmark run.
-        
-        Args:
-            benchmark_run: BenchmarkRun object with results.
-            output_path: Path to save the summary file. If None, saves to 
-                results_dir/<run_id>_summary.txt
-        
-        Returns:
-            Path to the saved summary file.
-        """
-        if output_path is None:
-            output_path = self.results_dir / f"{benchmark_run.run_id}_summary.txt"
-        else:
-            output_path = Path(output_path)
-        
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        
-        with open(output_path, 'w') as f:
-            f.write("=" * 70 + "\n")
-            f.write("AnnoBench - Benchmark Summary Report\n")
-            f.write("=" * 70 + "\n\n")
-            
-            # Model information
-            model_info = benchmark_run.model_info
-            f.write(f"Run ID: {benchmark_run.run_id}\n")
-            f.write(f"Model: {model_info.get('model_name', 'Unknown')}\n")
-            f.write(f"Type: {model_info.get('model_type', 'Unknown')}\n")
-            f.write(f"Supports Vision: {model_info.get('supports_vision', False)}\n")
-            f.write(f"Timestamp: {benchmark_run.timestamp}\n")
-            f.write(f"Duration: {benchmark_run.duration_seconds:.1f}s\n")
-            f.write(f"Input Types: {benchmark_run.benchmark_config.get('input_types', 'all')}\n\n")
-            
-            # Overall statistics
-            summary = benchmark_run.summary
-            f.write("=" * 70 + "\n")
-            f.write("OVERALL STATISTICS\n")
-            f.write("=" * 70 + "\n")
-            f.write(f"Charts Tested: {summary.total_charts}\n")
-            f.write(f"Total Tasks: {summary.total_tasks}\n")
-            f.write(f"Correct: {summary.total_correct}/{summary.total_tasks} ")
-            f.write(f"({summary.accuracy*100:.1f}%)\n")
-            f.write(f"Score: {summary.total_score:.1f}/{summary.max_possible_score:.1f} ")
-            f.write(f"({summary.score_percentage:.1f}%)\n\n")
-            
-            # Per-chart breakdown
-            f.write("=" * 70 + "\n")
-            f.write("PER-CHART BREAKDOWN\n")
-            f.write("=" * 70 + "\n\n")
-            
-            for chart_result in benchmark_run.chart_results:
-                chart_id = chart_result.chart_id
-                chart_type = chart_result.chart_type
-                tasks = chart_result.task_results
-                
-                correct = sum(1 for t in tasks if t.evaluation.get("correct", False))
-                total = len(tasks)
-                score = sum(t.evaluation.get("score", 0) for t in tasks)
-                max_score = sum(t.evaluation.get("max_score", 0) for t in tasks)
-                
-                f.write(f"Chart: {chart_id} ({chart_type})\n")
-                f.write(f"  Tasks: {correct}/{total} correct ({correct/total*100 if total > 0 else 0:.1f}%)\n")
-                f.write(f"  Score: {score:.1f}/{max_score} ({score/max_score*100 if max_score > 0 else 0:.1f}%)\n\n")
-                
-                # Task details
-                for task in tasks:
-                    task_id = task.task_id
-                    evaluation = task.evaluation
-                    is_correct = evaluation.get("correct", False)
-                    task_score = evaluation.get("score", 0)
-                    task_max_score = evaluation.get("max_score", 0)
-                    
-                    f.write(f"    {task_id}: ")
-                    f.write(f"{'✓' if is_correct else '✗'} {task_score:.1f}/{task_max_score} ({task.duration_seconds:.1f}s)\n")
-                
-                f.write("\n")
-        
-        return output_path
-
     def _compute_summary(self, chart_results: list[ChartResult]) -> BenchmarkSummary:
-        """
-        Compute summary statistics from chart results.
-        
-        Uses the effective score priority:
-        1. Manual evaluation (if provided)
-        2. Automatic evaluation (if available)
-        3. Not counted (if no valid score)
-        
-        Args:
-            chart_results: List of ChartResult objects.
-        
-        Returns:
-            BenchmarkSummary with computed statistics.
-        """
         total_tasks = 0
         total_correct = 0
         total_score = 0.0
@@ -802,39 +950,30 @@ class ResultManager:
         annotation_tasks = 0
         errors = 0
         tasks_counted = 0
-        
+
         for chart_result in chart_results:
             for task_result in chart_result.task_results:
                 total_tasks += 1
-                
                 evaluation = task_result.evaluation
                 if evaluation.get("error"):
                     errors += 1
                     continue
-                
-                # Get effective score using priority logic
                 score, max_score, source = task_result.get_effective_score()
-                
-                # Only count tasks with valid scores
                 if source != "none":
                     tasks_counted += 1
                     total_score += score
                     max_possible_score += max_score
-                    
-                    # Determine correctness from the appropriate source
                     if source == "manual":
-                        # Consider correct if score is >= 60% of max
                         if max_score > 0 and score / max_score >= 0.6:
                             total_correct += 1
                     elif source == "automatic":
                         if evaluation.get("correct", False):
                             total_correct += 1
-                
                 if task_result.task_type == "annotation":
                     annotation_tasks += 1
                 else:
                     qa_tasks += 1
-        
+
         return BenchmarkSummary(
             total_tasks=total_tasks,
             total_correct=total_correct,
@@ -847,4 +986,3 @@ class ResultManager:
             annotation_tasks=annotation_tasks,
             errors=errors,
         )
-

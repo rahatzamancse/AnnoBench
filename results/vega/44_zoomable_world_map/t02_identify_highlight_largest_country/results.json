@@ -1,0 +1,371 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "44_zoomable_world_map",
+  "task_id": "t02_identify_highlight_largest_country",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_highlight_largest_country",
+        "task_type": "annotation",
+        "prompt": "Annotate the largest country by land area visible on this world map.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [{\n        \"events\": {\"type\": \"wheel\", \"consume\": true},\n        \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n      }]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"[rotateX, centerY]\"\n      }]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"copy('projection')\"\n      }]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"drag\", \"value\": null,\n      \"on\": [{\n        \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"delta\", \"value\": null,\n      \"on\": [{\n        \"events\": {\"signal\": \"drag\"},\n        \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n      }]\n    },\n    {\n      \"name\": \"rotateX\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"angles[0] + delta[0]\"\n      }]\n    },\n    {\n      \"name\": \"centerY\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n      }]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [{\"signal\": \"rotateX\"}, 0, 0],\n      \"center\": [0, {\"signal\": \"centerY\"}],\n      \"translate\": [{\"signal\": \"tx\"}, {\"signal\": \"ty\"}]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\", \"step\": [15, 15] }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"stroke\": {\"value\": \"#ddd\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"fill\": {\"value\": \"#e5e8d3\"}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the largest country by land area visible on this world map.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom, with Russia annotated.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [{\n        \"events\": {\"type\": \"wheel\", \"consume\": true},\n        \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n      }]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"[rotateX, centerY]\"\n      }]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"copy('projection')\"\n      }]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"drag\", \"value\": null,\n      \"on\": [{\n        \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"delta\", \"value\": null,\n      \"on\": [{\n        \"events\": {\"signal\": \"drag\"},\n        \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n      }]\n    },\n    {\n      \"name\": \"rotateX\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"angles[0] + delta[0]\"\n      }]\n    },\n    {\n      \"name\": \"centerY\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n      }]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [{\"signal\": \"rotateX\"}, 0, 0],\n      \"center\": [0, {\"signal\": \"centerY\"}],\n      \"translate\": [{\"signal\": \"tx\"}, {\"signal\": \"ty\"}]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\", \"step\": [15, 15] }\n      ]\n    },\n    {\n      \"name\": \"russia\",\n      \"source\": \"world\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.id == 643\"\n        }\n      ]\n    },\n    {\n      \"name\": \"russia_centroid\",\n      \"source\": \"russia\",\n      \"transform\": [\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"field\": \"geometry\",\n          \"as\": [\"cx\", \"cy\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"stroke\": {\"value\": \"#ddd\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"fill\": {\"value\": \"#e5e8d3\"}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"russia\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"lightcoral\"},\n          \"stroke\": {\"value\": \"darkred\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"russia_centroid\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Russia\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"darkred\"},\n          \"fontSize\": {\"value\": 16},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"cx\"},\n          \"y\": {\"field\": \"cy\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 13.661273717880249,
+        "metadata": {
+          "input_tokens": 1141,
+          "output_tokens": 1470,
+          "total_tokens": 4652,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Missing required \"geopoint\" parameter: \"fields\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18087)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401\n    at Array.forEach (<anonymous>)\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28381)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "input_images": {
+              "vega": "b6203c052550/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "b6203c052550/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_highlight_largest_country",
+        "task_type": "annotation",
+        "prompt": "Annotate the largest country by land area visible on this world map.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [{\n        \"events\": {\"type\": \"wheel\", \"consume\": true},\n        \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n      }]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"[rotateX, centerY]\"\n      }]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"copy('projection')\"\n      }]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"drag\", \"value\": null,\n      \"on\": [{\n        \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"delta\", \"value\": null,\n      \"on\": [{\n        \"events\": {\"signal\": \"drag\"},\n        \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n      }]\n    },\n    {\n      \"name\": \"rotateX\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"angles[0] + delta[0]\"\n      }]\n    },\n    {\n      \"name\": \"centerY\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n      }]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [{\"signal\": \"rotateX\"}, 0, 0],\n      \"center\": [0, {\"signal\": \"centerY\"}],\n      \"translate\": [{\"signal\": \"tx\"}, {\"signal\": \"ty\"}]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\", \"step\": [15, 15] }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"stroke\": {\"value\": \"#ddd\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"fill\": {\"value\": \"#e5e8d3\"}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the largest country by land area visible on this world map.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom, annotated with the largest country by land area (Russia).\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [\n        {\n          \"events\": { \"type\": \"wheel\", \"consume\": true },\n          \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [\n        {\n          \"events\": \"pointerdown\",\n          \"update\": \"[rotateX, centerY]\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"pointerdown\",\n          \"update\": \"copy('projection')\"\n        }\n      ]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"pointerdown\",\n          \"update\": \"invert(cloned, xy())\"\n        }\n      ]\n    },\n    {\n      \"name\": \"drag\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"invert(cloned, xy())\"\n        }\n      ]\n    },\n    {\n      \"name\": \"delta\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"drag\" },\n          \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rotateX\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"delta\" },\n          \"update\": \"angles[0] + delta[0]\"\n        }\n      ]\n    },\n    {\n      \"name\": \"centerY\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"delta\" },\n          \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": { \"signal\": \"scale\" },\n      \"rotate\": [{ \"signal\": \"rotateX\" }, 0, 0],\n      \"center\": [0, { \"signal\": \"centerY\" }],\n      \"translate\": [{ \"signal\": \"tx\" }, { \"signal\": \"ty\" }]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": { \"type\": \"topojson\", \"feature\": \"countries\" }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [{ \"type\": \"graticule\", \"step\": [15, 15] }]\n    },\n    {\n      \"name\": \"largest_country\",\n      \"source\": \"world\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.properties && (datum.properties.name === 'Russia' || datum.properties.NAME === 'Russia' || datum.properties.admin === 'Russia' || datum.properties.ADMIN === 'Russia')\"\n        },\n        { \"type\": \"geopath\", \"projection\": \"projection\" },\n        { \"type\": \"formula\", \"as\": \"centroid\", \"expr\": \"pathCentroid(datum.path)\" }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"graticule\" },\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": { \"value\": 1 },\n          \"stroke\": { \"value\": \"#ddd\" },\n          \"fill\": { \"value\": null }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"world\" },\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": { \"value\": 0.5 },\n          \"stroke\": { \"value\": \"#bbb\" },\n          \"fill\": { \"value\": \"#e5e8d3\" }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"name\": \"largest_country_outline\",\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"largest_country\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 2 }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"name\": \"largest_country_label\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"largest_country\" },\n      \"encode\": {\n        \"enter\": {\n          \"text\": { \"value\": \"Russia\" },\n          \"fontSize\": { \"value\": 14 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#d62728\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"dx\": { \"value\": 10 },\n          \"dy\": { \"value\": -10 }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"datum.centroid[0]\" },\n          \"y\": { \"signal\": \"datum.centroid[1]\" }\n        }\n      }\n    },\n    {\n      \"name\": \"largest_country_pointer\",\n      \"type\": \"rule\",\n      \"from\": { \"data\": \"largest_country\" },\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 1.5 }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"datum.centroid[0] + 8\" },\n          \"y\": { \"signal\": \"datum.centroid[1] - 8\" },\n          \"x2\": { \"signal\": \"datum.centroid[0]\" },\n          \"y2\": { \"signal\": \"datum.centroid[1]\" }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 25,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 14.987602949142456,
+        "metadata": {
+          "input_tokens": 988,
+          "output_tokens": 1569,
+          "total_tokens": 2557,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: pathCentroid\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at xn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18407)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18060)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401",
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 25,
+          "annotation_images": {
+            "input_images": {
+              "vega": "d036153f0774/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vega": "d036153f0774/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

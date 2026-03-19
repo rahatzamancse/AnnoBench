@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "56_reorderable_matrix",
+  "task_id": "t02_identify_highlight_dense_block",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_highlight_dense_block",
+        "task_type": "annotation",
+        "prompt": "Identify the densest block of co-occurrences in this matrix \u2014 a rectangular region where nearly every cell is colored, indicating a tightly knit group of characters who all appear together. There is a prominent dense block in the lower-right corner (brown/tan cells). Draw an enclosure around it and note which group of characters it represents.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A re-orderable adjacency matrix depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 770,\n  \"height\": 770,\n  \"padding\": 2,\n\n  \"signals\": [\n    { \"name\": \"cellSize\", \"value\": 10 },\n    { \"name\": \"count\", \"update\": \"length(data('nodes'))\" },\n    { \"name\": \"width\", \"update\": \"span(range('position'))\" },\n    { \"name\": \"height\", \"update\": \"width\" },\n    {\n      \"name\": \"src\", \"value\": {},\n      \"on\": [\n        {\"events\": \"text:pointerdown\", \"update\": \"datum\"},\n        {\"events\": \"window:pointerup\", \"update\": \"{}\"}\n      ]\n    },\n    {\n      \"name\": \"dest\", \"value\": -1,\n      \"on\": [\n        {\n          \"events\": \"[@columns:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(x(), 0, width) / width) : dest\"\n        },\n        {\n          \"events\": \"[@rows:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(y(), 0, height) / height) : dest\"\n        },\n        {\"events\": \"window:pointerup\", \"update\": \"-1\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"},\n      \"transform\": [\n        {\n          \"type\": \"formula\", \"as\": \"order\",\n          \"expr\": \"datum.group\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"score\",\n          \"expr\": \"dest >= 0 && datum === src ? dest : datum.order\"\n        },\n        {\n          \"type\": \"window\", \"sort\": {\"field\": \"score\"},\n          \"ops\": [\"row_number\"], \"as\": [\"order\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"},\n      \"transform\": [\n        {\n          \"type\": \"lookup\", \"from\": \"nodes\", \"key\": \"index\",\n          \"fields\": [\"source\", \"target\"], \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"group\",\n          \"expr\": \"datum.sourceNode.group === datum.targetNode.group ? datum.sourceNode.group : count\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cross\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        { \"type\": \"cross\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"order\", \"sort\": true},\n      \"range\": {\"step\": {\"signal\": \"cellSize\"}}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\n        \"fields\": [\n          {\"data\": \"nodes\", \"field\": \"group\"},\n          {\"signal\": \"count\"}\n        ],\n        \"sort\": true\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"cross\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"a.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"b.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": [\n            {\"test\": \"datum.a === src || datum.b === src\", \"value\": \"#ddd\"},\n            {\"value\": \"#f5f5f5\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"sourceNode.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"targetNode.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"targetNode.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"sourceNode.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"columns\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\", \"band\": 0.5},\n          \"y\": {\"offset\": -2},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10},\n          \"angle\": {\"value\": -90},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": [\n            {\"test\": \"datum === src\", \"value\": \"steelblue\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"rows\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"offset\": -2},\n          \"y\": {\"scale\": \"position\", \"field\": \"order\", \"band\": 0.5},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": [\n            {\"test\": \"datum === src\", \"value\": \"steelblue\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Identify the densest block of co-occurrences in this matrix \u2014 a rectangular region where nearly every cell is colored, indicating a tightly knit group of characters who all appear together. There is a prominent dense block in the lower-right corner (brown/tan cells). Draw an enclosure around it and note which group of characters it represents.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A re-orderable adjacency matrix depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 770,\n  \"height\": 770,\n  \"padding\": 2,\n\n  \"signals\": [\n    { \"name\": \"cellSize\", \"value\": 10 },\n    { \"name\": \"count\", \"update\": \"length(data('nodes'))\" },\n    { \"name\": \"width\", \"update\": \"span(range('position'))\" },\n    { \"name\": \"height\", \"update\": \"width\" },\n    {\n      \"name\": \"src\", \"value\": {},\n      \"on\": [\n        {\"events\": \"text:pointerdown\", \"update\": \"datum\"},\n        {\"events\": \"window:pointerup\", \"update\": \"{}\"}\n      ]\n    },\n    {\n      \"name\": \"dest\", \"value\": -1,\n      \"on\": [\n        {\n          \"events\": \"[@columns:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(x(), 0, width) / width) : dest\"\n        },\n        {\n          \"events\": \"[@rows:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(y(), 0, height) / height) : dest\"\n        },\n        {\"events\": \"window:pointerup\", \"update\": \"-1\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"},\n      \"transform\": [\n        {\n          \"type\": \"formula\", \"as\": \"order\",\n          \"expr\": \"datum.group\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"score\",\n          \"expr\": \"dest >= 0 && datum === src ? dest : datum.order\"\n        },\n        {\n          \"type\": \"window\", \"sort\": {\"field\": \"score\"},\n          \"ops\": [\"row_number\"], \"as\": [\"order\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"},\n      \"transform\": [\n        {\n          \"type\": \"lookup\", \"from\": \"nodes\", \"key\": \"index\",\n          \"fields\": [\"source\", \"target\"], \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"group\",\n          \"expr\": \"datum.sourceNode.group === datum.targetNode.group ? datum.sourceNode.group : count\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cross\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        { \"type\": \"cross\" }\n      ]\n    },\n    {\n      \"name\": \"enclosure_group_data\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.group === 5\"},\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"order\", \"order\"],\n          \"ops\": [\"min\", \"max\"],\n          \"as\": [\"minOrder\", \"maxOrder\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"order\", \"sort\": true},\n      \"range\": {\"step\": {\"signal\": \"cellSize\"}}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\n        \"fields\": [\n          {\"data\": \"nodes\", \"field\": \"group\"},\n          {\"signal\": \"count\"}\n        ],\n        \"sort\": true\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"cross\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"a.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"b.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": [\n            {\"test\": \"datum.a === src || datum.b === src\", \"value\": \"#ddd\"},\n            {\"value\": \"#f5f5f5\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"sourceNode.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"targetNode.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"targetNode.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"sourceNode.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"columns\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\", \"band\": 0.5},\n          \"y\": {\"offset\": -2},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10},\n          \"angle\": {\"value\": -90},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": [\n            {\"test\": \"datum === src\", \"value\": \"steelblue\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"rows\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"offset\": -2},\n          \"y\": {\"scale\": \"position\", \"field\": \"order\", \"band\": 0.5},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": [\n            {\"test\": \"datum === src\", \"value\": \"steelblue\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"enclosure_rect\",\n      \"from\": {\"data\": \"enclosure_group_data\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"minOrder\", \"offset\": -1},\n          \"y\": {\"scale\": \"position\", \"field\": \"minOrder\", \"offset\": -1},\n          \"x2\": {\"scale\": \"position\", \"field\": \"maxOrder\", \"band\": 1, \"offset\": 0},\n          \"y2\": {\"scale\": \"position\", \"field\": \"maxOrder\", \"band\": 1, \"offset\": 0},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"fillOpacity\": {\"value\": 0}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"enclosure_label\",\n      \"from\": {\"data\": \"enclosure_group_data\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"maxOrder\", \"band\": 1, \"offset\": 5},\n          \"y\": {\"scale\": \"position\", \"field\": \"maxOrder\", \"band\": 1, \"offset\": 5},\n          \"text\": {\"value\": \"Group 5 (Marius & Cosette)\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 39.21644639968872,
+        "metadata": {
+          "input_tokens": 1870,
+          "output_tokens": 2231,
+          "total_tokens": 12944,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "2bc8425fee0a/annotated.png",
+            "diff": "2bc8425fee0a/diff.png",
+            "input_images": {
+              "vega": "2bc8425fee0a/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "2bc8425fee0a/annotated.png",
+        "diff": "2bc8425fee0a/diff.png",
+        "input_images": {
+          "vega": "2bc8425fee0a/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t02_identify_highlight_dense_block",
+        "task_type": "annotation",
+        "prompt": "Identify the densest block of co-occurrences in this matrix \u2014 a rectangular region where nearly every cell is colored, indicating a tightly knit group of characters who all appear together. There is a prominent dense block in the lower-right corner (brown/tan cells). Draw an enclosure around it and note which group of characters it represents.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A re-orderable adjacency matrix depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 770,\n  \"height\": 770,\n  \"padding\": 2,\n\n  \"signals\": [\n    { \"name\": \"cellSize\", \"value\": 10 },\n    { \"name\": \"count\", \"update\": \"length(data('nodes'))\" },\n    { \"name\": \"width\", \"update\": \"span(range('position'))\" },\n    { \"name\": \"height\", \"update\": \"width\" },\n    {\n      \"name\": \"src\", \"value\": {},\n      \"on\": [\n        {\"events\": \"text:pointerdown\", \"update\": \"datum\"},\n        {\"events\": \"window:pointerup\", \"update\": \"{}\"}\n      ]\n    },\n    {\n      \"name\": \"dest\", \"value\": -1,\n      \"on\": [\n        {\n          \"events\": \"[@columns:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(x(), 0, width) / width) : dest\"\n        },\n        {\n          \"events\": \"[@rows:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(y(), 0, height) / height) : dest\"\n        },\n        {\"events\": \"window:pointerup\", \"update\": \"-1\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"},\n      \"transform\": [\n        {\n          \"type\": \"formula\", \"as\": \"order\",\n          \"expr\": \"datum.group\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"score\",\n          \"expr\": \"dest >= 0 && datum === src ? dest : datum.order\"\n        },\n        {\n          \"type\": \"window\", \"sort\": {\"field\": \"score\"},\n          \"ops\": [\"row_number\"], \"as\": [\"order\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"},\n      \"transform\": [\n        {\n          \"type\": \"lookup\", \"from\": \"nodes\", \"key\": \"index\",\n          \"fields\": [\"source\", \"target\"], \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"group\",\n          \"expr\": \"datum.sourceNode.group === datum.targetNode.group ? datum.sourceNode.group : count\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cross\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        { \"type\": \"cross\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"order\", \"sort\": true},\n      \"range\": {\"step\": {\"signal\": \"cellSize\"}}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\n        \"fields\": [\n          {\"data\": \"nodes\", \"field\": \"group\"},\n          {\"signal\": \"count\"}\n        ],\n        \"sort\": true\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"cross\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"a.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"b.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": [\n            {\"test\": \"datum.a === src || datum.b === src\", \"value\": \"#ddd\"},\n            {\"value\": \"#f5f5f5\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"sourceNode.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"targetNode.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"targetNode.order\"},\n          \"y\": {\"scale\": \"position\", \"field\": \"sourceNode.order\"},\n          \"width\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"height\": {\"scale\": \"position\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"columns\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\", \"band\": 0.5},\n          \"y\": {\"offset\": -2},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10},\n          \"angle\": {\"value\": -90},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": [\n            {\"test\": \"datum === src\", \"value\": \"steelblue\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"rows\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"offset\": -2},\n          \"y\": {\"scale\": \"position\", \"field\": \"order\", \"band\": 0.5},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": [\n            {\"test\": \"datum === src\", \"value\": \"steelblue\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Identify the densest block of co-occurrences in this matrix \u2014 a rectangular region where nearly every cell is colored, indicating a tightly knit group of characters who all appear together. There is a prominent dense block in the lower-right corner (brown/tan cells). Draw an enclosure around it and note which group of characters it represents.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A re-orderable adjacency matrix depicting character co-occurrence in the novel Les Mis\u00e9rables. Annotated to enclose the densest lower-right co-occurrence block and label the character group it represents.\",\n  \"width\": 770,\n  \"height\": 770,\n  \"padding\": 2,\n  \"signals\": [\n    { \"name\": \"cellSize\", \"value\": 10 },\n    { \"name\": \"count\", \"update\": \"length(data('nodes'))\" },\n    { \"name\": \"width\", \"update\": \"span(range('position'))\" },\n    { \"name\": \"height\", \"update\": \"width\" },\n    {\n      \"name\": \"src\",\n      \"value\": {},\n      \"on\": [\n        { \"events\": \"text:pointerdown\", \"update\": \"datum\" },\n        { \"events\": \"window:pointerup\", \"update\": \"{}\" }\n      ]\n    },\n    {\n      \"name\": \"dest\",\n      \"value\": -1,\n      \"on\": [\n        {\n          \"events\": \"[@columns:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(x(), 0, width) / width) : dest\"\n        },\n        {\n          \"events\": \"[@rows:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"src.name && datum !== src ? (0.5 + count * clamp(y(), 0, height) / height) : dest\"\n        },\n        { \"events\": \"window:pointerup\", \"update\": \"-1\" }\n      ]\n    },\n\n    {\n      \"name\": \"denseGroupId\",\n      \"value\": 7,\n      \"description\": \"Group id for the prominent dense lower-right block (brown/tan). In the Les Mis\u00e9rables dataset this corresponds to the 'Friends of the ABC' cluster.\"\n    },\n    {\n      \"name\": \"denseGroupLabel\",\n      \"value\": \"Friends of the ABC (revolutionary students)\",\n      \"description\": \"Label for the dense lower-right block.\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": { \"type\": \"json\", \"property\": \"nodes\" },\n      \"transform\": [\n        { \"type\": \"formula\", \"as\": \"order\", \"expr\": \"datum.group\" },\n        {\n          \"type\": \"formula\",\n          \"as\": \"score\",\n          \"expr\": \"dest >= 0 && datum === src ? dest : datum.order\"\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": \"score\" },\n          \"ops\": [\"row_number\"],\n          \"as\": [\"order\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": { \"type\": \"json\", \"property\": \"links\" },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"nodes\",\n          \"key\": \"index\",\n          \"fields\": [\"source\", \"target\"],\n          \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"group\",\n          \"expr\": \"datum.sourceNode.group === datum.targetNode.group ? datum.sourceNode.group : count\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cross\",\n      \"source\": \"nodes\",\n      \"transform\": [{ \"type\": \"cross\" }]\n    },\n\n    {\n      \"name\": \"denseNodes\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.group === denseGroupId\" },\n        { \"type\": \"aggregate\", \"fields\": [\"order\", \"order\"], \"ops\": [\"min\", \"max\"], \"as\": [\"minOrder\", \"maxOrder\"] }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"nodes\", \"field\": \"order\", \"sort\": true },\n      \"range\": { \"step\": { \"signal\": \"cellSize\" } }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\n        \"fields\": [\n          { \"data\": \"nodes\", \"field\": \"group\" },\n          { \"signal\": \"count\" }\n        ],\n        \"sort\": true\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"cross\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"a.order\" },\n          \"y\": { \"scale\": \"position\", \"field\": \"b.order\" },\n          \"width\": { \"scale\": \"position\", \"band\": 1, \"offset\": -1 },\n          \"height\": { \"scale\": \"position\", \"band\": 1, \"offset\": -1 },\n          \"fill\": [\n            { \"test\": \"datum.a === src || datum.b === src\", \"value\": \"#ddd\" },\n            { \"value\": \"#f5f5f5\" }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"edges\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"sourceNode.order\" },\n          \"y\": { \"scale\": \"position\", \"field\": \"targetNode.order\" },\n          \"width\": { \"scale\": \"position\", \"band\": 1, \"offset\": -1 },\n          \"height\": { \"scale\": \"position\", \"band\": 1, \"offset\": -1 },\n          \"fill\": { \"scale\": \"color\", \"field\": \"group\" }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"edges\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"targetNode.order\" },\n          \"y\": { \"scale\": \"position\", \"field\": \"sourceNode.order\" },\n          \"width\": { \"scale\": \"position\", \"band\": 1, \"offset\": -1 },\n          \"height\": { \"scale\": \"position\", \"band\": 1, \"offset\": -1 },\n          \"fill\": { \"scale\": \"color\", \"field\": \"group\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"rect\",\n      \"name\": \"denseBlockEnclosure\",\n      \"from\": { \"data\": \"denseNodes\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"minOrder\" },\n          \"y\": { \"scale\": \"position\", \"field\": \"minOrder\" },\n          \"x2\": { \"scale\": \"position\", \"field\": \"maxOrder\", \"band\": 1 },\n          \"y2\": { \"scale\": \"position\", \"field\": \"maxOrder\", \"band\": 1 },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#111\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"cornerRadius\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"denseBlockLabel\",\n      \"from\": { \"data\": \"denseNodes\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"minOrder\" },\n          \"y\": { \"scale\": \"position\", \"field\": \"minOrder\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": 14 },\n          \"text\": { \"signal\": \"denseGroupLabel\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"background\": { \"value\": \"rgba(255,255,255,0.85)\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"name\": \"columns\",\n      \"from\": { \"data\": \"nodes\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"order\", \"band\": 0.5 },\n          \"y\": { \"offset\": -2 },\n          \"text\": { \"field\": \"name\" },\n          \"fontSize\": { \"value\": 10 },\n          \"angle\": { \"value\": -90 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fill\": [\n            { \"test\": \"datum === src\", \"value\": \"steelblue\" },\n            { \"value\": \"black\" }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"rows\",\n      \"from\": { \"data\": \"nodes\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"offset\": -2 },\n          \"y\": { \"scale\": \"position\", \"field\": \"order\", \"band\": 0.5 },\n          \"text\": { \"field\": \"name\" },\n          \"fontSize\": { \"value\": 10 },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fill\": [\n            { \"test\": \"datum === src\", \"value\": \"steelblue\" },\n            { \"value\": \"black\" }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "enclosure",
+          "text"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 20.178884267807007,
+        "metadata": {
+          "input_tokens": 1645,
+          "output_tokens": 2205,
+          "total_tokens": 3850,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-medium",
+            "annotation_type-enclosure",
+            "annotation_type-text",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "0eebff970c6f/annotated.png",
+            "diff": "0eebff970c6f/diff.png",
+            "input_images": {
+              "vega": "0eebff970c6f/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "0eebff970c6f/annotated.png",
+        "diff": "0eebff970c6f/diff.png",
+        "input_images": {
+          "vega": "0eebff970c6f/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

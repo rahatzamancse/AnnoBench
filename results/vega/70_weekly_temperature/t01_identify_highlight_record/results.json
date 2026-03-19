@@ -1,0 +1,377 @@
+{
+  "dataset_id": "vega",
+  "chart_id": "70_weekly_temperature",
+  "task_id": "t01_identify_highlight_record",
+  "runs": {
+    "gemini-2.5-flash_2026-03-14T20-48-27": {
+      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
+      "timestamp": "2026-03-14T20:48:27.805116",
+      "model_name": "gemini-2.5-flash",
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_record",
+        "task_type": "annotation",
+        "prompt": "Find the day where the light gray record range bar is tallest (widest temperature spread) and add a label indicating it has the most extreme historical temperature variability.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Overlaid plots of weekly record, normal, actual, and forecasted temperatures.\",\n  \"width\": 250,\n  \"height\": 200,\n\n  \"data\": [\n    {\n      \"name\": \"weather\",\n      \"url\": \"data/weekly-weather.json\"\n    },\n    {\n      \"name\": \"actual\",\n      \"source\": \"weather\",\n      \"transform\": [{\"type\":\"filter\", \"expr\":\"datum.actual\"}]\n    },\n    {\n      \"name\": \"forecast\",\n      \"source\": \"weather\",\n      \"transform\": [{\"type\":\"filter\", \"expr\":\"datum.forecast\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.1, \"round\": true,\n      \"domain\": {\"data\": \"weather\", \"field\": \"id\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": false, \"round\": true,\n      \"domain\": {\n        \"data\": \"weather\",\n        \"fields\": [\"record.low\", \"record.high\"]\n      }\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"tickCount\": 3,\n      \"tickSize\": 0,\n      \"labelPadding\": 0,\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"white\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"dx\": {\"scale\": \"x\", \"band\": 0.5},\n          \"y\": {\"value\": 0},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"day\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"record.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"record.high\"},\n          \"fill\": {\"value\": \"#ccc\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"normal.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"normal.high\"},\n          \"fill\": {\"value\": \"#999\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"actual\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"actual.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"actual.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 9},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -18},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.low.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.high.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.low.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.low.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.high.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.high.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Find the day where the light gray record range bar is tallest (widest temperature spread) and add a label indicating it has the most extreme historical temperature variability.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Overlaid plots of weekly record, normal, actual, and forecasted temperatures.\",\n  \"width\": 250,\n  \"height\": 200,\n\n  \"data\": [\n    {\n      \"name\": \"weather\",\n      \"url\": \"data/weekly-weather.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"record_spread\",\n          \"expr\": \"datum.record.high - datum.record.low\"\n        }\n      ]\n    },\n    {\n      \"name\": \"actual\",\n      \"source\": \"weather\",\n      \"transform\": [{\"type\":\"filter\", \"expr\":\"datum.actual\"}]\n    },\n    {\n      \"name\": \"forecast\",\n      \"source\": \"weather\",\n      \"transform\": [{\"type\":\"filter\", \"expr\":\"datum.forecast\"}]\n    },\n    {\n      \"name\": \"max_spread_value\",\n      \"source\": \"weather\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"ops\": [\"max\"],\n          \"fields\": [\"record_spread\"],\n          \"as\": [\"max_record_spread\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"max_spread_day\",\n      \"source\": \"weather\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.record_spread == data('max_spread_value')[0].max_record_spread\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.1, \"round\": true,\n      \"domain\": {\"data\": \"weather\", \"field\": \"id\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": false, \"round\": true,\n      \"domain\": {\n        \"data\": \"weather\",\n        \"fields\": [\"record.low\", \"record.high\"]\n      }\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"tickCount\": 3,\n      \"tickSize\": 0,\n      \"labelPadding\": 0,\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"white\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"dx\": {\"scale\": \"x\", \"band\": 0.5},\n          \"y\": {\"value\": 0},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"day\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"record.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"record.high\"},\n          \"fill\": {\"value\": \"#ccc\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"normal.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"normal.high\"},\n          \"fill\": {\"value\": \"#999\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"actual\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"actual.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"actual.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 9},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -18},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.low.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.high.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.low.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.low.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.high.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.high.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"max_spread_day\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"band\": 0.5},\n          \"y\": {\"scale\": \"y\", \"field\": \"record.high\", \"offset\": -5},\n          \"fill\": {\"value\": \"red\"},\n          \"text\": {\"value\": \"Most Extreme Historical Temperature Variability\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fontSize\": {\"value\": 10},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "highlight"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 11.145277261734009,
+        "metadata": {
+          "input_tokens": 1543,
+          "output_tokens": 1812,
+          "total_tokens": 4622,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-text",
+            "annotation_type-highlight",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "annotated": "cf16b234990d/annotated.png",
+            "diff": "cf16b234990d/diff.png",
+            "input_images": {
+              "vega": "cf16b234990d/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "cf16b234990d/annotated.png",
+        "diff": "cf16b234990d/diff.png",
+        "input_images": {
+          "vega": "cf16b234990d/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    "gpt-5.2_2026-03-14T22-52-06": {
+      "run_id": "gpt-5.2_2026-03-14T22-52-06",
+      "timestamp": "2026-03-14T22:52:06.366076",
+      "model_name": "gpt-5.2",
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vega"
+        ],
+        "output_type": "vega",
+        "prompt_level": "detailed",
+        "chart_description_levels": null,
+        "dataset_ids": [
+          "vega"
+        ],
+        "task_ids_by_dataset": null
+      },
+      "task_result": {
+        "task_id": "t01_identify_highlight_record",
+        "task_type": "annotation",
+        "prompt": "Find the day where the light gray record range bar is tallest (widest temperature spread) and add a label indicating it has the most extreme historical temperature variability.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Overlaid plots of weekly record, normal, actual, and forecasted temperatures.\",\n  \"width\": 250,\n  \"height\": 200,\n\n  \"data\": [\n    {\n      \"name\": \"weather\",\n      \"url\": \"data/weekly-weather.json\"\n    },\n    {\n      \"name\": \"actual\",\n      \"source\": \"weather\",\n      \"transform\": [{\"type\":\"filter\", \"expr\":\"datum.actual\"}]\n    },\n    {\n      \"name\": \"forecast\",\n      \"source\": \"weather\",\n      \"transform\": [{\"type\":\"filter\", \"expr\":\"datum.forecast\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.1, \"round\": true,\n      \"domain\": {\"data\": \"weather\", \"field\": \"id\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": false, \"round\": true,\n      \"domain\": {\n        \"data\": \"weather\",\n        \"fields\": [\"record.low\", \"record.high\"]\n      }\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"tickCount\": 3,\n      \"tickSize\": 0,\n      \"labelPadding\": 0,\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"white\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"dx\": {\"scale\": \"x\", \"band\": 0.5},\n          \"y\": {\"value\": 0},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"day\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"record.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"record.high\"},\n          \"fill\": {\"value\": \"#ccc\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"weather\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"normal.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"normal.high\"},\n          \"fill\": {\"value\": \"#999\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"actual\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"actual.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"actual.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 9},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -18},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.low.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.high.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.low.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.low.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"forecast\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"id\", \"offset\": 4},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -8},\n          \"y\": {\"scale\": \"y\", \"field\": \"forecast.high.low\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"forecast.high.high\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Find the day where the light gray record range bar is tallest (widest temperature spread) and add a label indicating it has the most extreme historical temperature variability.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Overlaid plots of weekly record, normal, actual, and forecasted temperatures.\",\n  \"width\": 250,\n  \"height\": 200,\n  \"data\": [\n    {\n      \"name\": \"weather\",\n      \"url\": \"data/weekly-weather.json\"\n    },\n    {\n      \"name\": \"actual\",\n      \"source\": \"weather\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.actual\"\n        }\n      ]\n    },\n    {\n      \"name\": \"forecast\",\n      \"source\": \"weather\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.forecast\"\n        }\n      ]\n    },\n    {\n      \"name\": \"recordMax\",\n      \"source\": \"weather\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"recordSpread\",\n          \"expr\": \"datum.record.high - datum.record.low\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"recordSpread\"],\n          \"ops\": [\"max\"],\n          \"as\": [\"maxRecordSpread\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"recordMaxDay\",\n      \"source\": \"weather\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"recordSpread\",\n          \"expr\": \"datum.record.high - datum.record.low\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"recordMax\",\n          \"key\": \"maxRecordSpread\",\n          \"fields\": [\"recordSpread\"],\n          \"values\": [\"maxRecordSpread\"],\n          \"as\": [\"maxRecordSpread\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.recordSpread === datum.maxRecordSpread\"\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"rn\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rn === 1\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.1,\n      \"round\": true,\n      \"domain\": {\n        \"data\": \"weather\",\n        \"field\": \"id\"\n      }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false,\n      \"round\": true,\n      \"domain\": {\n        \"data\": \"weather\",\n        \"fields\": [\"record.low\", \"record.high\"]\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"tickCount\": 3,\n      \"tickSize\": 0,\n      \"labelPadding\": 0,\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\n              \"value\": \"white\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"weather\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\"\n          },\n          \"dx\": {\n            \"scale\": \"x\",\n            \"band\": 0.5\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          },\n          \"text\": {\n            \"field\": \"day\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"weather\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\"\n          },\n          \"width\": {\n            \"scale\": \"x\",\n            \"band\": 1,\n            \"offset\": -1\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"record.low\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"record.high\"\n          },\n          \"fill\": {\n            \"value\": \"#ccc\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"weather\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\"\n          },\n          \"width\": {\n            \"scale\": \"x\",\n            \"band\": 1,\n            \"offset\": -1\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"normal.low\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"normal.high\"\n          },\n          \"fill\": {\n            \"value\": \"#999\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"actual\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\",\n            \"offset\": 4\n          },\n          \"width\": {\n            \"scale\": \"x\",\n            \"band\": 1,\n            \"offset\": -8\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"actual.low\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"actual.high\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"forecast\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\",\n            \"offset\": 9\n          },\n          \"width\": {\n            \"scale\": \"x\",\n            \"band\": 1,\n            \"offset\": -18\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"forecast.low.low\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"forecast.high.high\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"forecast\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\",\n            \"offset\": 4\n          },\n          \"width\": {\n            \"scale\": \"x\",\n            \"band\": 1,\n            \"offset\": -8\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"forecast.low.low\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"forecast.low.high\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"forecast\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\",\n            \"offset\": 4\n          },\n          \"width\": {\n            \"scale\": \"x\",\n            \"band\": 1,\n            \"offset\": -8\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"forecast.high.low\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"forecast.high.high\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"recordMaxDay\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"id\"\n          },\n          \"dx\": {\n            \"scale\": \"x\",\n            \"band\": 0.5\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"record.high\"\n          },\n          \"dy\": {\n            \"value\": -6\n          },\n          \"text\": {\n            \"value\": \"Most extreme historical temperature variability\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          },\n          \"fontSize\": {\n            \"value\": 9\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "expected_answers": null,
+        "expected_annotations": [
+          "text",
+          "highlight"
+        ],
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_questions": [
+            {
+              "id": "presence",
+              "label": "Is the expected annotation present?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Presence"
+            },
+            {
+              "id": "placement",
+              "label": "Is the expected annotation accurately placed?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Placement"
+            },
+            {
+              "id": "clarity",
+              "label": "Is the expected clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Clarity"
+            },
+            {
+              "id": "preservation",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Preservation"
+            },
+            {
+              "id": "stylistically_consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "slider",
+                "min_value": 0.0,
+                "max_value": 10.0,
+                "step": 1.0,
+                "default_value": 5.0,
+                "labels": {
+                  "0": "Poor",
+                  "5.0": "Average",
+                  "10": "Excellent"
+                },
+                "show_value": true
+              },
+              "weight": 1.0,
+              "help_text": "Score for: Stylistically Consistent"
+            }
+          ],
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 19.76472544670105,
+        "metadata": {
+          "input_tokens": 1347,
+          "output_tokens": 1976,
+          "total_tokens": 3323,
+          "output_type": "vega",
+          "inputs_used": [
+            "vega"
+          ],
+          "tags": [
+            "difficulty-easy",
+            "annotation_type-text",
+            "annotation_type-highlight",
+            "annotation_ensemble-2",
+            "annotation_source-internal"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "annotated": "3cfe2e6b1827/annotated.png",
+            "diff": "3cfe2e6b1827/diff.png",
+            "input_images": {
+              "vega": "3cfe2e6b1827/input_vega.png"
+            }
+          }
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "3cfe2e6b1827/annotated.png",
+        "diff": "3cfe2e6b1827/diff.png",
+        "input_images": {
+          "vega": "3cfe2e6b1827/input_vega.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  }
+}

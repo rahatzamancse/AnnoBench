@@ -89,14 +89,15 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
     def judge_task(
         self,
         task_data: dict[str, Any],
-        run_dir: str | None = None,
+        image_base_dir: str | None = None,
     ) -> dict[str, Any]:
         """Judge a single task from benchmark results.
 
         Args:
             task_data: Dict with keys task_id, chart_id, task_type, prompt,
                        model_output, annotation_images, expected_answers, etc.
-            run_dir: Absolute path to the run directory (for resolving image paths).
+            image_base_dir: Absolute path to the directory containing images
+                (task dir). Image paths in annotation_images are relative to this.
         """
         task_type = task_data.get("task_type", "qa")
         annotation_images = (
@@ -105,7 +106,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             or {}
         )
         if task_type == "annotation" and annotation_images:
-            return self._judge_annotation_task(task_data, annotation_images, run_dir)
+            return self._judge_annotation_task(task_data, annotation_images, image_base_dir)
         return self._judge_text_task(task_data)
 
     # ------------------------------------------------------------------
@@ -116,7 +117,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         self,
         task_data: dict,
         annotation_images: dict,
-        run_dir: str | None,
+        image_base_dir: str | None,
     ) -> dict[str, Any]:
         task_type = "annotation"
         keywords = get_keywords(task_type)
@@ -125,8 +126,8 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         image_paths: list[str] = []
         for key in ("original", "annotated", "diff"):
             rel_path = annotation_images.get(key)
-            if rel_path and run_dir:
-                abs_path = os.path.join(run_dir, rel_path)
+            if rel_path and image_base_dir:
+                abs_path = os.path.join(image_base_dir, rel_path)
                 if os.path.exists(abs_path):
                     image_paths.append(abs_path)
 
