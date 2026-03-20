@@ -7,12 +7,15 @@ about prompts, tasks, or evaluation.
 """
 
 import base64
+import logging
 from pathlib import Path
 from typing import Any, override
 
 import requests
 
 from .base import LLMModel, ModelResponse, TokenUsage
+
+logger = logging.getLogger(__name__)
 
 VISION_KEYWORDS = ["vision", "llava", "bakllava", "multimodal"]
 
@@ -54,7 +57,7 @@ class OllamaModel(LLMModel):
             resp = requests.get(f"{self._base_url}/api/tags", timeout=5)
             return resp.status_code == 200
         except Exception as e:
-            print(f"Ollama not available: {e}")
+            logger.warning("Ollama not available: %s", e)
             return False
 
     @override
@@ -111,7 +114,7 @@ class OllamaModel(LLMModel):
             resp.raise_for_status()
             data = resp.json()
         except requests.exceptions.RequestException as e:
-            print(f"Error calling Ollama API: {e}")
+            logger.error("Error calling Ollama API: %s", e)
             return ModelResponse(text=f"Error: {e}")
 
         return ModelResponse(
@@ -167,7 +170,7 @@ class OllamaModel(LLMModel):
             resp.raise_for_status()
             data = resp.json()
         except requests.exceptions.RequestException as e:
-            print(f"Error calling Ollama API with image: {e}")
+            logger.error("Error calling Ollama API with image: %s", e)
             return ModelResponse(text=f"Error: {e}")
 
         text = ""

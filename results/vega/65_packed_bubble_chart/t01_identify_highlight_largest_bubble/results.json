@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "65_packed_bubble_chart",
   "task_id": "t01_identify_highlight_largest_bubble",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "enclosure",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-enclosure",
+    "annotation_type-text",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_largest_bubble",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the largest bubbles in this packed bubble chart.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A packed bubble chart.\",\n  \"usermeta\": {\n    \"author\": \"David Bacci\",\n    \"github\": \"https://github.com/PBI-David/Deneb-Showcase\"\n  },\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": {\"left\": 5, \"right\": 5, \"top\": 20, \"bottom\": 0},\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\"name\": \"cx\", \"update\": \"width / 2\"},\n    {\"name\": \"cy\", \"update\": \"height / 2\"},\n    {\n      \"name\": \"gravityX\",\n      \"value\": 0.2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1}\n    },\n    {\n      \"name\": \"gravityY\",\n      \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1}\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\": \"A\", \"amount\": 0.28},\n        {\"category\": \"B\", \"amount\": 0.55},\n        {\"category\": \"C\", \"amount\": 0.43},\n        {\"category\": \"D\", \"amount\": 0.91},\n        {\"category\": \"E\", \"amount\": 0.81},\n        {\"category\": \"F\", \"amount\": 0.53},\n        {\"category\": \"G\", \"amount\": 0.19},\n        {\"category\": \"H\", \"amount\": 0.87},\n        {\"category\": \"I\", \"amount\": 0.28},\n        {\"category\": \"J\", \"amount\": 0.55},\n        {\"category\": \"K\", \"amount\": 0.43},\n        {\"category\": \"L\", \"amount\": 0.91},\n        {\"category\": \"M\", \"amount\": 0.81},\n        {\"category\": \"N\", \"amount\": 0.53},\n        {\"category\": \"O\", \"amount\": 0.19},\n        {\"category\": \"P\", \"amount\": 0.87}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"table\", \"field\": \"amount\"},\n      \"range\": [0, 10000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"ramp\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n          \"xfocus\": {\"signal\": \"cx\"},\n          \"yfocus\": {\"signal\": \"cy\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"datum.amount\", \"scale\": \"size\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"tooltip\": {\"signal\": \"datum\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 100,\n          \"static\": false,\n          \"forces\": [\n            {\n              \"force\": \"collide\",\n              \"iterations\": 2,\n              \"radius\": {\"expr\": \"sqrt(datum.size)/2\"}\n            },\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"x\", \"x\": \"xfocus\", \"strength\": {\"signal\": \"gravityX\"}},\n            {\"force\": \"y\", \"y\": \"yfocus\", \"strength\": {\"signal\": \"gravityY\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 15},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"white\"},\n          \"text\": {\"field\": \"datum.category\"}\n        },\n        \"update\": {\"x\": {\"field\": \"x\"}, \"y\": {\"field\": \"y\"}}\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the largest bubbles in this packed bubble chart.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A packed bubble chart.\",\n  \"usermeta\": {\n    \"author\": \"David Bacci\",\n    \"github\": \"https://github.com/PBI-David/Deneb-Showcase\"\n  },\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": {\"left\": 5, \"right\": 5, \"top\": 20, \"bottom\": 0},\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\"name\": \"cx\", \"update\": \"width / 2\"},\n    {\"name\": \"cy\", \"update\": \"height / 2\"},\n    {\n      \"name\": \"gravityX\",\n      \"value\": 0.2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1}\n    },\n    {\n      \"name\": \"gravityY\",\n      \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1}\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\": \"A\", \"amount\": 0.28},\n        {\"category\": \"B\", \"amount\": 0.55},\n        {\"category\": \"C\", \"amount\": 0.43},\n        {\"category\": \"D\", \"amount\": 0.91},\n        {\"category\": \"E\", \"amount\": 0.81},\n        {\"category\": \"F\", \"amount\": 0.53},\n        {\"category\": \"G\", \"amount\": 0.19},\n        {\"category\": \"H\", \"amount\": 0.87},\n        {\"category\": \"I\", \"amount\": 0.28},\n        {\"category\": \"J\", \"amount\": 0.55},\n        {\"category\": \"K\", \"amount\": 0.43},\n        {\"category\": \"L\", \"amount\": 0.91},\n        {\"category\": \"M\", \"amount\": 0.81},\n        {\"category\": \"N\", \"amount\": 0.53},\n        {\"category\": \"O\", \"amount\": 0.19},\n        {\"category\": \"P\", \"amount\": 0.87}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"table\", \"field\": \"amount\"},\n      \"range\": [0, 10000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"ramp\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n          \"xfocus\": {\"signal\": \"cx\"},\n          \"yfocus\": {\"signal\": \"cy\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"datum.amount\", \"scale\": \"size\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"tooltip\": {\"signal\": \"datum\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 100,\n          \"static\": false,\n          \"forces\": [\n            {\n              \"force\": \"collide\",\n              \"iterations\": 2,\n              \"radius\": {\"expr\": \"sqrt(datum.size)/2\"}\n            },\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"x\", \"x\": \"xfocus\", \"strength\": {\"signal\": \"gravityX\"}},\n            {\"force\": \"y\", \"y\": \"yfocus\", \"strength\": {\"signal\": \"gravityY\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 15},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"white\"},\n          \"text\": {\"field\": \"datum.category\"}\n        },\n        \"update\": {\"x\": {\"field\": \"x\"}, \"y\": {\"field\": \"y\"}}\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.amount >= 0.8\"\n        }\n      ],\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"gold\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"text\": {\"value\": \"TOP\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"signal\": \"datum.y - sqrt(datum.size)/2 - 5\"}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 20.141879081726074,
@@ -162,13 +161,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)",
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
-          ],
           "points": 15,
           "annotation_images": {
             "input_images": {
@@ -185,10 +177,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -210,23 +199,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_largest_bubble",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the largest bubbles in this packed bubble chart.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A packed bubble chart.\",\n  \"usermeta\": {\n    \"author\": \"David Bacci\",\n    \"github\": \"https://github.com/PBI-David/Deneb-Showcase\"\n  },\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": {\"left\": 5, \"right\": 5, \"top\": 20, \"bottom\": 0},\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\"name\": \"cx\", \"update\": \"width / 2\"},\n    {\"name\": \"cy\", \"update\": \"height / 2\"},\n    {\n      \"name\": \"gravityX\",\n      \"value\": 0.2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1}\n    },\n    {\n      \"name\": \"gravityY\",\n      \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1}\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\": \"A\", \"amount\": 0.28},\n        {\"category\": \"B\", \"amount\": 0.55},\n        {\"category\": \"C\", \"amount\": 0.43},\n        {\"category\": \"D\", \"amount\": 0.91},\n        {\"category\": \"E\", \"amount\": 0.81},\n        {\"category\": \"F\", \"amount\": 0.53},\n        {\"category\": \"G\", \"amount\": 0.19},\n        {\"category\": \"H\", \"amount\": 0.87},\n        {\"category\": \"I\", \"amount\": 0.28},\n        {\"category\": \"J\", \"amount\": 0.55},\n        {\"category\": \"K\", \"amount\": 0.43},\n        {\"category\": \"L\", \"amount\": 0.91},\n        {\"category\": \"M\", \"amount\": 0.81},\n        {\"category\": \"N\", \"amount\": 0.53},\n        {\"category\": \"O\", \"amount\": 0.19},\n        {\"category\": \"P\", \"amount\": 0.87}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"table\", \"field\": \"amount\"},\n      \"range\": [0, 10000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"ramp\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n          \"xfocus\": {\"signal\": \"cx\"},\n          \"yfocus\": {\"signal\": \"cy\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"datum.amount\", \"scale\": \"size\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"tooltip\": {\"signal\": \"datum\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 100,\n          \"static\": false,\n          \"forces\": [\n            {\n              \"force\": \"collide\",\n              \"iterations\": 2,\n              \"radius\": {\"expr\": \"sqrt(datum.size)/2\"}\n            },\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"x\", \"x\": \"xfocus\", \"strength\": {\"signal\": \"gravityX\"}},\n            {\"force\": \"y\", \"y\": \"yfocus\", \"strength\": {\"signal\": \"gravityY\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 15},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"white\"},\n          \"text\": {\"field\": \"datum.category\"}\n        },\n        \"update\": {\"x\": {\"field\": \"x\"}, \"y\": {\"field\": \"y\"}}\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the largest bubbles in this packed bubble chart.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A packed bubble chart with annotations for the largest bubbles.\",\n  \"usermeta\": {\n    \"author\": \"David Bacci\",\n    \"github\": \"https://github.com/PBI-David/Deneb-Showcase\"\n  },\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": { \"left\": 5, \"right\": 5, \"top\": 20, \"bottom\": 0 },\n  \"autosize\": \"none\",\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"gravityX\",\n      \"value\": 0.2,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 1 }\n    },\n    {\n      \"name\": \"gravityY\",\n      \"value\": 0.1,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 1 }\n    },\n    {\n      \"name\": \"topN\",\n      \"value\": 3,\n      \"bind\": { \"input\": \"range\", \"min\": 1, \"max\": 8, \"step\": 1 }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"category\": \"A\", \"amount\": 0.28 },\n        { \"category\": \"B\", \"amount\": 0.55 },\n        { \"category\": \"C\", \"amount\": 0.43 },\n        { \"category\": \"D\", \"amount\": 0.91 },\n        { \"category\": \"E\", \"amount\": 0.81 },\n        { \"category\": \"F\", \"amount\": 0.53 },\n        { \"category\": \"G\", \"amount\": 0.19 },\n        { \"category\": \"H\", \"amount\": 0.87 },\n        { \"category\": \"I\", \"amount\": 0.28 },\n        { \"category\": \"J\", \"amount\": 0.55 },\n        { \"category\": \"K\", \"amount\": 0.43 },\n        { \"category\": \"L\", \"amount\": 0.91 },\n        { \"category\": \"M\", \"amount\": 0.81 },\n        { \"category\": \"N\", \"amount\": 0.53 },\n        { \"category\": \"O\", \"amount\": 0.19 },\n        { \"category\": \"P\", \"amount\": 0.87 }\n      ]\n    },\n    {\n      \"name\": \"largest\",\n      \"source\": \"table\",\n      \"transform\": [\n        { \"type\": \"collect\", \"sort\": { \"field\": \"amount\", \"order\": \"descending\" } },\n        { \"type\": \"window\", \"ops\": [\"rank\"], \"as\": [\"r\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.r <= topN\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": { \"data\": \"table\", \"field\": \"amount\" },\n      \"range\": [0, 10000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"table\", \"field\": \"category\" },\n      \"range\": \"ramp\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"scale\": \"color\", \"field\": \"category\" },\n          \"xfocus\": { \"signal\": \"cx\" },\n          \"yfocus\": { \"signal\": \"cy\" }\n        },\n        \"update\": {\n          \"size\": { \"signal\": \"datum.amount\", \"scale\": \"size\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"tooltip\": { \"signal\": \"datum\" }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 100,\n          \"static\": false,\n          \"forces\": [\n            {\n              \"force\": \"collide\",\n              \"iterations\": 2,\n              \"radius\": { \"expr\": \"sqrt(datum.size)/2\" }\n            },\n            { \"force\": \"center\", \"x\": { \"signal\": \"cx\" }, \"y\": { \"signal\": \"cy\" } },\n            { \"force\": \"x\", \"x\": \"xfocus\", \"strength\": { \"signal\": \"gravityX\" } },\n            { \"force\": \"y\", \"y\": \"yfocus\", \"strength\": { \"signal\": \"gravityY\" } }\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"nodes\" },\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 15 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"white\" },\n          \"text\": { \"field\": \"datum.category\" }\n        },\n        \"update\": { \"x\": { \"field\": \"x\" }, \"y\": { \"field\": \"y\" } }\n      }\n    },\n    {\n      \"name\": \"largestNodes\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"nodes\",\n        \"transform\": [\n          {\n            \"type\": \"lookup\",\n            \"from\": \"largest\",\n            \"key\": \"category\",\n            \"fields\": [\"category\"],\n            \"values\": [\"r\", \"amount\"],\n            \"as\": [\"r\", \"amount_largest\"]\n          },\n          { \"type\": \"filter\", \"expr\": \"isValid(datum.r)\" }\n        ]\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"size\": { \"signal\": \"datum.amount\", \"scale\": \"size\" },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#111\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"strokeOpacity\": { \"value\": 0.9 }\n        }\n      }\n    },\n    {\n      \"name\": \"largestLabels\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"largestNodes\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"dy\": { \"expr\": \"-sqrt(datum.size)/2 - 10\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"text\": { \"signal\": \"datum.category + ' (' + format(datum.amount, '.2f') + ')'\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +213,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 19.920703649520874,
@@ -342,13 +223,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

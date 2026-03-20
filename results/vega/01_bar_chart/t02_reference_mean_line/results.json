@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "01_bar_chart",
   "task_id": "t02_reference_mean_line",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "reference_line",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-indicator",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_reference_mean_line",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Draw a horizontal dashed reference line across the chart at the mean value of all bars. The mean of 28, 55, 43, 91, 81, 53, 19, and 87 is approximately 57. Label it 'Mean \u2248 57'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic bar chart example, with value labels shown upon pointer hover.\",\n  \"width\": 400,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\": \"A\", \"amount\": 28},\n        {\"category\": \"B\", \"amount\": 55},\n        {\"category\": \"C\", \"amount\": 43},\n        {\"category\": \"D\", \"amount\": 91},\n        {\"category\": \"E\", \"amount\": 81},\n        {\"category\": \"F\", \"amount\": 53},\n        {\"category\": \"G\", \"amount\": 19},\n        {\"category\": \"H\", \"amount\": 87}\n      ]\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"tooltip\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"rect:pointerover\", \"update\": \"datum\"},\n        {\"events\": \"rect:pointerout\",  \"update\": \"{}\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"domain\": {\"data\": \"table\", \"field\": \"amount\"},\n      \"nice\": true,\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\" },\n    { \"orient\": \"left\", \"scale\": \"yscale\" }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\":\"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"category\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"amount\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0}\n        },\n        \"update\": {\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"red\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#333\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"signal\": \"tooltip.category\", \"band\": 0.5},\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"tooltip.amount\", \"offset\": -2},\n          \"text\": {\"signal\": \"tooltip.amount\"},\n          \"fillOpacity\": [\n            {\"test\": \"datum === tooltip\", \"value\": 0},\n            {\"value\": 1}\n          ]\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Draw a horizontal dashed reference line across the chart at the mean value of all bars. The mean of 28, 55, 43, 91, 81, 53, 19, and 87 is approximately 57. Label it 'Mean \u2248 57'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic bar chart example, with value labels shown upon pointer hover.\",\n  \"width\": 400,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\": \"A\", \"amount\": 28},\n        {\"category\": \"B\", \"amount\": 55},\n        {\"category\": \"C\", \"amount\": 43},\n        {\"category\": \"D\", \"amount\": 91},\n        {\"category\": \"E\", \"amount\": 81},\n        {\"category\": \"F\", \"amount\": 53},\n        {\"category\": \"G\", \"amount\": 19},\n        {\"category\": \"H\", \"amount\": 87}\n      ]\n    },\n    {\n      \"name\": \"mean_amount\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"amount\"],\n          \"ops\": [\"mean\"],\n          \"as\": [\"mean_value\"]\n        }\n      ]\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"tooltip\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"rect:pointerover\", \"update\": \"datum\"},\n        {\"events\": \"rect:pointerout\",  \"update\": \"{}\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"domain\": {\"data\": \"table\", \"field\": \"amount\"},\n      \"nice\": true,\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\" },\n    { \"orient\": \"left\", \"scale\": \"yscale\" }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\":\"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"category\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"amount\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0}\n        },\n        \"update\": {\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"red\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#333\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"signal\": \"tooltip.category\", \"band\": 0.5},\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"tooltip.amount\", \"offset\": -2},\n          \"text\": {\"signal\": \"tooltip.amount\"},\n          \"fillOpacity\": [\n            {\"test\": \"datum === tooltip\", \"value\": 0},\n            {\"value\": 1}\n          ]\n        }\n      }\n    },\n    {\n      \"name\": \"mean_line\",\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"mean_amount\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"x2\": {\"field\": {\"group\": \"width\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"mean_value\"},\n          \"y2\": {\"scale\": \"yscale\", \"field\": \"mean_value\"},\n          \"stroke\": {\"value\": \"darkgray\"},\n          \"strokeDash\": {\"value\": [5, 5]},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"mean_label\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"mean_amount\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"offset\": -5},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"mean_value\", \"offset\": -5},\n          \"text\": {\"value\": \"Mean \u2248 57\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"darkgray\"},\n          \"fontSize\": {\"value\": 11}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 8.332818031311035,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_reference_mean_line",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Draw a horizontal dashed reference line across the chart at the mean value of all bars. The mean of 28, 55, 43, 91, 81, 53, 19, and 87 is approximately 57. Label it 'Mean \u2248 57'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic bar chart example, with value labels shown upon pointer hover.\",\n  \"width\": 400,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"category\": \"A\", \"amount\": 28},\n        {\"category\": \"B\", \"amount\": 55},\n        {\"category\": \"C\", \"amount\": 43},\n        {\"category\": \"D\", \"amount\": 91},\n        {\"category\": \"E\", \"amount\": 81},\n        {\"category\": \"F\", \"amount\": 53},\n        {\"category\": \"G\", \"amount\": 19},\n        {\"category\": \"H\", \"amount\": 87}\n      ]\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"tooltip\",\n      \"value\": {},\n      \"on\": [\n        {\"events\": \"rect:pointerover\", \"update\": \"datum\"},\n        {\"events\": \"rect:pointerout\",  \"update\": \"{}\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"domain\": {\"data\": \"table\", \"field\": \"amount\"},\n      \"nice\": true,\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\" },\n    { \"orient\": \"left\", \"scale\": \"yscale\" }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\":\"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"category\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"amount\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0}\n        },\n        \"update\": {\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"red\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#333\"}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"signal\": \"tooltip.category\", \"band\": 0.5},\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"tooltip.amount\", \"offset\": -2},\n          \"text\": {\"signal\": \"tooltip.amount\"},\n          \"fillOpacity\": [\n            {\"test\": \"datum === tooltip\", \"value\": 0},\n            {\"value\": 1}\n          ]\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Draw a horizontal dashed reference line across the chart at the mean value of all bars. The mean of 28, 55, 43, 91, 81, 53, 19, and 87 is approximately 57. Label it 'Mean \u2248 57'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic bar chart example, with value labels shown upon pointer hover, plus a dashed mean reference line.\",\n  \"width\": 400,\n  \"height\": 200,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"category\": \"A\", \"amount\": 28 },\n        { \"category\": \"B\", \"amount\": 55 },\n        { \"category\": \"C\", \"amount\": 43 },\n        { \"category\": \"D\", \"amount\": 91 },\n        { \"category\": \"E\", \"amount\": 81 },\n        { \"category\": \"F\", \"amount\": 53 },\n        { \"category\": \"G\", \"amount\": 19 },\n        { \"category\": \"H\", \"amount\": 87 }\n      ]\n    }\n  ],\n  \"signals\": [\n    {\n      \"name\": \"tooltip\",\n      \"value\": {},\n      \"on\": [\n        { \"events\": \"rect:pointerover\", \"update\": \"datum\" },\n        { \"events\": \"rect:pointerout\", \"update\": \"{}\" }\n      ]\n    },\n    {\n      \"name\": \"meanValue\",\n      \"value\": 57\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"table\", \"field\": \"category\" },\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"domain\": { \"data\": \"table\", \"field\": \"amount\" },\n      \"nice\": true,\n      \"range\": \"height\"\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\" },\n    { \"orient\": \"left\", \"scale\": \"yscale\" }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"category\" },\n          \"width\": { \"scale\": \"xscale\", \"band\": 1 },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"amount\" },\n          \"y2\": { \"scale\": \"yscale\", \"value\": 0 }\n        },\n        \"update\": {\n          \"fill\": { \"value\": \"steelblue\" }\n        },\n        \"hover\": {\n          \"fill\": { \"value\": \"red\" }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 0 },\n          \"x2\": { \"signal\": \"width\" },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"meanValue\" },\n          \"stroke\": { \"value\": \"#444\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"strokeDash\": { \"value\": [6, 4] }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fill\": { \"value\": \"#444\" },\n          \"fontSize\": { \"value\": 12 }\n        },\n        \"update\": {\n          \"x\": { \"value\": 4 },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"meanValue\" },\n          \"dy\": { \"value\": -4 },\n          \"text\": { \"value\": \"Mean \u2248 57\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fill\": { \"value\": \"#333\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"tooltip.category\", \"band\": 0.5 },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"tooltip.amount\", \"offset\": -2 },\n          \"text\": { \"signal\": \"tooltip.amount\" },\n          \"fillOpacity\": [\n            { \"test\": \"datum === tooltip\", \"value\": 0 },\n            { \"value\": 1 }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 10.531981229782104,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -372,6 +246,138 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "raster"
+        ],
+        "output_type": "raster",
+        "prompt_level": "simple",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive",
+          "contextual-domain"
+        ]
+      },
+      "result": {
+        "prompt": "Add a reference line at the mean value across all bars.",
+        "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A bar chart encodes quantitative values as the extent of rectangular bars. This example includes basic highlighting and tooltips on mouse hover. For a step-by-step guide to building this visualization, see the bar chart tutorial.\n\nTask: Add a reference line at the mean value across all bars.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
+        "model_output": "[IMAGE_OUTPUT]",
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 15,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 11.364632844924927,
+        "metadata": {
+          "image_generation_used": true,
+          "input_tokens": 373,
+          "output_tokens": 1290,
+          "total_tokens": 1663,
+          "output_type": "raster",
+          "inputs_used": [
+            "image"
+          ],
+          "points": 15,
+          "annotation_images": {
+            "annotated": "2c9af8e0483b/annotated.png",
+            "original": "2c9af8e0483b/original.png",
+            "diff": "2c9af8e0483b/diff.png"
+          },
+          "chart_description": "A bar chart encodes quantitative values as the extent of rectangular bars. This example includes basic highlighting and tooltips on mouse hover. For a step-by-step guide to building this visualization, see the bar chart tutorial."
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "2c9af8e0483b/annotated.png",
+        "original": "2c9af8e0483b/original.png",
+        "diff": "2c9af8e0483b/diff.png"
+      },
+      "vlm_evaluations": [
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-19T19:01:08.806406"
+          },
+          "scores": {
+            "Presence": 10.0,
+            "Placement": 10.0,
+            "Clarity": 10.0,
+            "Preservation": 10.0,
+            "Stylistically Consistent": 8.0
+          },
+          "weighted_score": 0.96,
+          "max_score": 50,
+          "explanation": "A horizontal reference line has been correctly added at approximately the mean value (around 60) across all bars. The line is clearly visible, properly positioned, and the original chart remains intact. The red dashed style provides good contrast and visibility, though it introduces a new color to the otherwise monochromatic blue design.",
+          "issues": [
+            "Red dashed line style may not perfectly match the original chart's blue color scheme"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-19T19:02:15.584758"
+          },
+          "scores": {
+            "Presence": 10.0,
+            "Placement": 10.0,
+            "Clarity": 10.0,
+            "Preservation": 0.0,
+            "Stylistically Consistent": 0.0
+          },
+          "weighted_score": 0.6,
+          "max_score": 50,
+          "explanation": "",
+          "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-19T23:02:39.219380"
+          },
+          "scores": {
+            "Presence": 10.0,
+            "Placement": 10.0,
+            "Clarity": 10.0,
+            "Preservation": 0.0,
+            "Stylistically Consistent": 0.0
+          },
+          "weighted_score": 0.6,
+          "max_score": 50,
+          "explanation": "The reference line is correctly calculated, accurately placed at the mean value (approximately 57.1), and clearly visible. However, the background color of the chart was changed from white to black, which was an unrequested and significant alteration. This violates the preservation of the original chart and makes the annotated chart stylistically inconsistent with the original design.",
+          "issues": [
+            "The background color of the chart was changed from white to black, which was not requested and significantly alters the original chart's appearance.",
+            "The change in background color means the original chart was not preserved.",
+            "The change in background color makes the annotated chart stylistically inconsistent with the original chart design."
+          ]
+        }
+      ]
     }
-  }
+  ]
 }

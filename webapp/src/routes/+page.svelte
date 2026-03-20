@@ -2,7 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock, Loader2, Square } from 'lucide-svelte';
 	import { chartsState, datasetsState, runsState, activeRunsState, loadRunsList, loadActiveRuns, stopActiveRun } from '$lib/stores.svelte';
-	import { datasetApiBase } from '$lib/utils';
+	import { datasetApiBase, formatSeconds, formatTimestamp } from '$lib/utils';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
 	let totalTasks = $state(0);
@@ -44,22 +44,6 @@
 			}
 		})();
 	});
-
-	function formatTimestamp(timestamp: string): string {
-		try {
-			const date = new Date(timestamp);
-			return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-		} catch {
-			return timestamp;
-		}
-	}
-
-	function formatSeconds(seconds: number): string {
-		if (seconds < 60) return `${seconds.toFixed(0)}s`;
-		const minutes = Math.floor(seconds / 60);
-		const secs = seconds % 60;
-		return `${minutes}m ${secs.toFixed(0)}s`;
-	}
 
 	const chartsHref = $derived(
 		datasetsState.selectedDatasetId ?? datasetsState.datasets[0]?.dataset_id

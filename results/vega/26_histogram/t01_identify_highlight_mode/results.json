@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "26_histogram",
   "task_id": "t01_identify_highlight_mode",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "highlight",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-highlight",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_mode",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight the tallest bar in the histogram, which is the bin centered near 0.0 with a count of approximately 115. Add a text label above it saying 'Mode'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive histogram for visualizing a univariate distribution.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"binOffset\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -0.1, \"max\": 0.1} },\n    { \"name\": \"binStep\", \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0.001, \"max\": 0.4, \"step\": 0.001} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"binned\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"bin\", \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": {\"signal\": \"binOffset\"},\n          \"step\": {\"signal\": \"binStep\"},\n          \"nice\": false\n        },\n        {\n          \"type\": \"aggregate\",\n          \"key\": \"bin0\", \"groupby\": [\"bin0\", \"bin1\"],\n          \"fields\": [\"bin0\"], \"ops\": [\"count\"], \"as\": [\"count\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true,\n      \"domain\": {\"data\": \"binned\", \"field\": \"count\"},\n      \"zero\": true, \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 5, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"binned\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"bin0\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"bin1\",\n                 \"offset\": {\"signal\": \"binStep > 0.02 ? -0.5 : 0\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"count\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": { \"fill\": {\"value\": \"firebrick\"} }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"width\": {\"value\": 1},\n          \"y\": {\"value\": 25, \"offset\": {\"signal\": \"height\"}},\n          \"height\": {\"value\": 5},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.4}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the tallest bar in the histogram, which is the bin centered near 0.0 with a count of approximately 115. Add a text label above it saying 'Mode'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive histogram for visualizing a univariate distribution.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"binOffset\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -0.1, \"max\": 0.1} },\n    { \"name\": \"binStep\", \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0.001, \"max\": 0.4, \"step\": 0.001} },\n    {\n      \"name\": \"maxCount\",\n      \"update\": \"data('binned').length ? max(data('binned'), 'count').count : 0\"\n    },\n    {\n      \"name\": \"modeBin\",\n      \"update\": \"data('binned').length ? data('binned').filter(d => d.count === maxCount)[0] : null\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"binned\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"bin\", \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": {\"signal\": \"binOffset\"},\n          \"step\": {\"signal\": \"binStep\"},\n          \"nice\": false\n        },\n        {\n          \"type\": \"aggregate\",\n          \"key\": \"bin0\", \"groupby\": [\"bin0\", \"bin1\"],\n          \"fields\": [\"bin0\"], \"ops\": [\"count\"], \"as\": [\"count\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true,\n      \"domain\": {\"data\": \"binned\", \"field\": \"count\"},\n      \"zero\": true, \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 5, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"binned\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"bin0\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"bin1\",\n                 \"offset\": {\"signal\": \"binStep > 0.02 ? -0.5 : 0\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"count\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"signal\": \"datum.count === maxCount ? 'orange' : 'steelblue'\"}\n        },\n        \"hover\": { \"fill\": {\"value\": \"firebrick\"} }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"width\": {\"value\": 1},\n          \"y\": {\"value\": 25, \"offset\": {\"signal\": \"height\"}},\n          \"height\": {\"value\": 5},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.4}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Mode\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        },\n        \"update\": {\n          \"x\": {\n            \"scale\": \"xscale\",\n            \"signal\": \"modeBin ? (modeBin.bin0 + modeBin.bin1) / 2 : 0\"\n          },\n          \"y\": {\n            \"scale\": \"yscale\",\n            \"signal\": \"modeBin ? modeBin.count : 0\",\n            \"offset\": -5\n          },\n          \"opacity\": {\"signal\": \"modeBin ? 1 : 0\"}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 16.03148055076599,
@@ -162,13 +161,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: data('binned').length ? data('binned').filter(d => d.count === maxCount)[0] : null\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Oe (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:7229)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38301\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38289)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)\n    at vegaToSvg (ext:<anon>:33:16)",
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
-          ],
           "points": 15,
           "annotation_images": {
             "input_images": {
@@ -185,10 +177,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -210,23 +199,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_mode",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight the tallest bar in the histogram, which is the bin centered near 0.0 with a count of approximately 115. Add a text label above it saying 'Mode'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive histogram for visualizing a univariate distribution.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"binOffset\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -0.1, \"max\": 0.1} },\n    { \"name\": \"binStep\", \"value\": 0.1,\n      \"bind\": {\"input\": \"range\", \"min\": 0.001, \"max\": 0.4, \"step\": 0.001} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"binned\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"bin\", \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": {\"signal\": \"binOffset\"},\n          \"step\": {\"signal\": \"binStep\"},\n          \"nice\": false\n        },\n        {\n          \"type\": \"aggregate\",\n          \"key\": \"bin0\", \"groupby\": [\"bin0\", \"bin1\"],\n          \"fields\": [\"bin0\"], \"ops\": [\"count\"], \"as\": [\"count\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true,\n      \"domain\": {\"data\": \"binned\", \"field\": \"count\"},\n      \"zero\": true, \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 5, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"binned\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"bin0\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"bin1\",\n                 \"offset\": {\"signal\": \"binStep > 0.02 ? -0.5 : 0\"}},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"count\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": { \"fill\": {\"value\": \"firebrick\"} }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"width\": {\"value\": 1},\n          \"y\": {\"value\": 25, \"offset\": {\"signal\": \"height\"}},\n          \"height\": {\"value\": 5},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.4}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the tallest bar in the histogram, which is the bin centered near 0.0 with a count of approximately 115. Add a text label above it saying 'Mode'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive histogram for visualizing a univariate distribution.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"binOffset\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -0.1, \"max\": 0.1 }\n    },\n    {\n      \"name\": \"binStep\",\n      \"value\": 0.1,\n      \"bind\": { \"input\": \"range\", \"min\": 0.001, \"max\": 0.4, \"step\": 0.001 }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"binned\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": { \"signal\": \"binOffset\" },\n          \"step\": { \"signal\": \"binStep\" },\n          \"nice\": false\n        },\n        {\n          \"type\": \"aggregate\",\n          \"key\": \"bin0\",\n          \"groupby\": [\"bin0\", \"bin1\"],\n          \"fields\": [\"bin0\"],\n          \"ops\": [\"count\"],\n          \"as\": [\"count\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"modeBin\",\n      \"source\": \"binned\",\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"ops\": [\"rank\"],\n          \"sort\": [{ \"field\": \"count\", \"order\": \"descending\" }],\n          \"as\": [\"r\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.r === 1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"round\": true,\n      \"domain\": { \"data\": \"binned\", \"field\": \"count\" },\n      \"zero\": true,\n      \"nice\": true\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1 },\n    { \"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 5, \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"binned\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"bin0\" },\n          \"x2\": {\n            \"scale\": \"xscale\",\n            \"field\": \"bin1\",\n            \"offset\": { \"signal\": \"binStep > 0.02 ? -0.5 : 0\" }\n          },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"count\" },\n          \"y2\": { \"scale\": \"yscale\", \"value\": 0 },\n          \"fill\": [\n            {\n              \"test\": \"datum.bin0 <= 0 && datum.bin1 >= 0\",\n              \"value\": \"orange\"\n            },\n            { \"value\": \"steelblue\" }\n          ],\n          \"stroke\": [\n            {\n              \"test\": \"datum.bin0 <= 0 && datum.bin1 >= 0\",\n              \"value\": \"black\"\n            },\n            { \"value\": null }\n          ],\n          \"strokeWidth\": [\n            { \"test\": \"datum.bin0 <= 0 && datum.bin1 >= 0\", \"value\": 1 },\n            { \"value\": 0 }\n          ]\n        },\n        \"hover\": { \"fill\": { \"value\": \"firebrick\" } }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"modeBin\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"xscale\",\n            \"signal\": \"(datum.bin0 + datum.bin1) / 2\"\n          },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"count\", \"offset\": -6 },\n          \"text\": { \"value\": \"Mode\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"black\" }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"points\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"u\" },\n          \"width\": { \"value\": 1 },\n          \"y\": { \"value\": 25, \"offset\": { \"signal\": \"height\" } },\n          \"height\": { \"value\": 5 },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"fillOpacity\": { \"value\": 0.4 }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +213,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 12.464925050735474,
@@ -342,13 +223,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

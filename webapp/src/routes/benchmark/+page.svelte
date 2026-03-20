@@ -20,7 +20,11 @@
 		Eye,
 		EyeOff,
 		History,
-		Download
+		Download,
+		ListChecks,
+		Shuffle,
+		Layers,
+		Repeat
 	} from 'lucide-svelte';
 	import {
 		benchmarkState,
@@ -29,6 +33,8 @@
 		runsState,
 		activeRunsState,
 		vlmJudgeState,
+		vlmJudgeSelectionsState,
+		vlmJudgeTaskRunningState,
 		startBenchmark as storeStartBenchmark,
 		resetBenchmark,
 		loadRunsList,
@@ -42,8 +48,8 @@
 		startActiveRunsPolling,
 		stopActiveRunsPolling,
 		runVlmJudge,
-		loadVlmJudgeResults,
-		loadVlmJudgeResultFile,
+		runVlmJudgeForTask,
+		setVlmJudgeSelection,
 		resetVlmJudge,
 		loadScoringRubrics,
 		loadProviders,
@@ -56,10 +62,9 @@
 		type ManualEvaluationResponse,
 		type CostEstimate,
 		type LLMConfig,
-		type VLMJudgeTaskResult,
 		type PreviewTaskItem
 	} from '$lib/stores.svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox, formatSeconds, formatTimestamp } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
@@ -72,9 +77,10 @@
 	let outputType = $state<string>('d3');
 	let promptLevel = $state<string>('detailed');
 
-	// Sampling state
-	let samplingEnabled = $state(false);
+	// Run mode & sampling state
+	let runMode = $state<'all' | 'stratified' | 'manual'>('all');
 	let sampleSize = $state(60);
+	let manualSelectedKeys = $state<Set<string>>(new Set());
 
 	// Task preview state
 	let previewTasks = $state<PreviewTaskItem[]>([]);
@@ -102,6 +108,7 @@
 	let costEstimate = $state<CostEstimate | null>(null);
 	let estimatingCost = $state(false);
 	let showVlmJudgeModal = $state(false);
+	let vlmJudgeModalTask = $state<TaskResult | null>(null);
 	let rerunningTaskKey = $state<string | null>(null);
 	let rerunPollingId = $state<ReturnType<typeof setInterval> | null>(null);
 	let rerunApiKeyModal = $state<TaskResult | null>(null);
@@ -114,55 +121,32 @@
 
 	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
 
-	function vlmJudgeResultForTask(taskId: string, chartId: string): VLMJudgeTaskResult | undefined {
-		const fromState = vlmJudgeState.results?.tasks.find(
-			(t) => t.task_id === taskId && t.chart_id === chartId
-		);
-		if (fromState) return fromState;
-
-		const task = benchmarkState.results.find(
-			(r) => r.task_id === taskId && r.chart_id === chartId
-		);
-		const stored = task?.vlm_evaluations;
-		if (!stored?.length) return undefined;
-		const latest = stored[stored.length - 1];
-		return {
-			task_id: taskId,
-			chart_id: chartId,
-			task_type: task!.task_type,
-			scores: latest.scores,
-			weighted_score: latest.weighted_score,
-			max_score: latest.max_score,
-			explanation: latest.explanation,
-			issues: latest.issues,
-		};
-	}
-
 	async function handleVlmJudgeConfirm(config: LLMConfig) {
 		showVlmJudgeModal = false;
 		if (!benchmarkState.runId) return;
-		await runVlmJudge(benchmarkState.runId, config);
-		await loadVlmJudgeResults(benchmarkState.runId, false);
+		const pendingTask = vlmJudgeModalTask;
+		vlmJudgeModalTask = null;
+
+		if (pendingTask) {
+			await runVlmJudgeForTask(benchmarkState.runId, pendingTask.chart_id, pendingTask.task_id, config);
+		} else {
+			await runVlmJudge(benchmarkState.runId, config);
+			await loadRun(benchmarkState.runId);
+		}
+	}
+
+	async function handleRunVlmJudgeForTask(result: TaskResult) {
+		if (!benchmarkState.runId) return;
+		const config = vlmJudgeState.lastConfig;
+		if (!config) {
+			vlmJudgeModalTask = result;
+			showVlmJudgeModal = true;
+			return;
+		}
+		await runVlmJudgeForTask(benchmarkState.runId, result.chart_id, result.task_id, config);
 	}
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 	const availableOutputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
-
-	function formatSeconds(seconds: number | null | undefined): string {
-		if (seconds === null || seconds === undefined) return '-';
-		if (seconds < 60) return `${seconds.toFixed(1)}s`;
-		const minutes = Math.floor(seconds / 60);
-		const secs = seconds % 60;
-		return `${minutes}m ${secs.toFixed(0)}s`;
-	}
-
-	function formatTimestamp(timestamp: string): string {
-		try {
-			const date = new Date(timestamp);
-			return date.toLocaleString();
-		} catch {
-			return timestamp;
-		}
-	}
 
 	function getAccuracyTooltip(summary: BenchmarkSummary): string {
 		const b = summary.score_source_breakdown;
@@ -207,13 +191,8 @@
 
 	function getPendingManualTooltip(summary: BenchmarkSummary): string {
 		const n = summary.tasks_pending_manual ?? 0;
-		return `Tasks that require manual evaluation and have no score yet (no manual evaluation submitted${vlmJudgeState.results ? ' and no VLM Judge result used as fallback' : ''}).\n\n${n} task(s) pending.`;
-	}
-
-	function getVlmJudgeTooltip(): string {
-		const r = vlmJudgeState.results;
-		if (!r) return '';
-		return `Average score from the selected VLM Judge run (${r.judge_model.model_name}).\n\nThis is a separate evaluation; it is also used as the aggregated score for tasks that have no manual or automatic score (pending manual).`;
+		const hasVlm = benchmarkState.results.some((r) => r.vlm_evaluations?.length);
+		return `Tasks that require manual evaluation and have no score yet (no manual evaluation submitted${hasVlm ? ' and no VLM Judge result used as fallback' : ''}).\n\n${n} task(s) pending.`;
 	}
 
 	onMount(async () => {
@@ -336,8 +315,12 @@
 		return allocation;
 	}
 
+	function taskKey(t: PreviewTaskItem): string {
+		return `${t.dataset_id}::${t.chart_id}::${t.task_id}`;
+	}
+
 	function applySampling() {
-		if (!samplingEnabled || previewTasks.length === 0) {
+		if (runMode !== 'stratified' || previewTasks.length === 0) {
 			sampledTasks = [...previewTasks];
 			return;
 		}
@@ -366,11 +349,15 @@
 		sampledTasks = result;
 	}
 
-	const tasksToRun = $derived(samplingEnabled ? sampledTasks : previewTasks);
+	const tasksToRun = $derived.by(() => {
+		if (runMode === 'stratified') return sampledTasks;
+		if (runMode === 'manual') return previewTasks.filter((t) => manualSelectedKeys.has(taskKey(t)));
+		return previewTasks;
+	});
 	const datasetsWithTasksCount = $derived(selectedDatasetIds.filter((id) => previewTasks.some((t) => t.dataset_id === id)).length);
 
 	const samplingWarnings = $derived.by(() => {
-		if (!samplingEnabled || datasetsWithTasksCount === 0) return [];
+		if (runMode !== 'stratified' || datasetsWithTasksCount === 0) return [];
 		const taskCountByDs: Record<string, number> = {};
 		for (const t of previewTasks) {
 			taskCountByDs[t.dataset_id] = (taskCountByDs[t.dataset_id] ?? 0) + 1;
@@ -404,10 +391,51 @@
 		return grouped;
 	}
 
+	function getPreviewTasksGrouped(): Record<string, PreviewTaskItem[]> {
+		const grouped: Record<string, PreviewTaskItem[]> = {};
+		for (const t of previewTasks) {
+			(grouped[t.dataset_id] ??= []).push(t);
+		}
+		return grouped;
+	}
+
+	function toggleManualTask(t: PreviewTaskItem) {
+		const key = taskKey(t);
+		const next = new Set(manualSelectedKeys);
+		if (next.has(key)) next.delete(key);
+		else next.add(key);
+		manualSelectedKeys = next;
+	}
+
+	function toggleManualDataset(dsId: string, tasks: PreviewTaskItem[]) {
+		const keys = tasks.map(taskKey);
+		const allSelected = keys.every((k) => manualSelectedKeys.has(k));
+		const next = new Set(manualSelectedKeys);
+		if (allSelected) {
+			for (const k of keys) next.delete(k);
+		} else {
+			for (const k of keys) next.add(k);
+		}
+		manualSelectedKeys = next;
+	}
+
+	function selectAllManual() {
+		manualSelectedKeys = new Set(previewTasks.map(taskKey));
+	}
+
+	function deselectAllManual() {
+		manualSelectedKeys = new Set();
+	}
+
+	function invertManualSelection() {
+		const all = previewTasks.map(taskKey);
+		manualSelectedKeys = new Set(all.filter((k) => !manualSelectedKeys.has(k)));
+	}
+
 	function buildTaskIdsByDataset(): Record<string, [string, string][]> | undefined {
-		if (!samplingEnabled) return undefined;
+		if (runMode === 'all') return undefined;
 		const map: Record<string, [string, string][]> = {};
-		for (const t of sampledTasks) {
+		for (const t of tasksToRun) {
 			(map[t.dataset_id] ??= []).push([t.chart_id, t.task_id]);
 		}
 		return map;
@@ -449,18 +477,11 @@
 		try {
 			await loadRun(runId);
 			resetVlmJudge();
-			await loadVlmJudgeResults(runId);
 			showHistory = false;
 			syncRunUrl(runId);
 		} finally {
 			loadingRunId = null;
 		}
-	}
-
-	async function handleVlmJudgeRunSelect(e: Event) {
-		const filename = (e.target as HTMLSelectElement).value;
-		if (!filename || !benchmarkState.runId) return;
-		await loadVlmJudgeResultFile(benchmarkState.runId, filename);
 	}
 
 	function openManualEvalModal(result: TaskResult) {
@@ -607,6 +628,35 @@
 		}
 	}
 
+	async function rerunWithSameTasks() {
+		const cfg = benchmarkState.benchmarkConfig;
+		const results = benchmarkState.results;
+		if (!cfg) return;
+
+		const dsIds = (cfg.dataset_ids as string[]) ?? [];
+		const inTypes = (cfg.input_types as string[]) ?? ['vegalite'];
+		const outType = (cfg.output_type as string) ?? 'd3';
+		const pLevel = (cfg.prompt_level as string) ?? 'detailed';
+		const descLevels = (cfg.chart_description_levels as string[]) ?? [];
+
+		handleReset();
+
+		selectedDatasetIds = dsIds;
+		inputTypes = inTypes;
+		outputType = outType;
+		promptLevel = pLevel;
+		chartDescriptionSlider = descLevels.length;
+
+		await refreshPreview();
+
+		runMode = 'manual';
+		const keys = new Set<string>();
+		for (const r of results) {
+			if (r.dataset_id) keys.add(`${r.dataset_id}::${r.chart_id}::${r.task_id}`);
+		}
+		manualSelectedKeys = keys;
+	}
+
 	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
 </script>
 
@@ -662,7 +712,7 @@
 				{/if}
 				{#if benchmarkState.results.length > 0 && benchmarkState.runId}
 					<button
-						onclick={() => { showVlmJudgeModal = true; }}
+						onclick={() => { vlmJudgeModalTask = null; showVlmJudgeModal = true; }}
 						disabled={vlmJudgeState.status === 'running'}
 						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-amber)]/30 bg-[var(--color-aurora-amber)]/10 px-4 py-2 text-sm text-[var(--color-aurora-amber)] hover:bg-[var(--color-aurora-amber)]/20 disabled:opacity-50"
 					>
@@ -673,6 +723,15 @@
 						{/if}
 					VLM Judge
 				</button>
+				{/if}
+				{#if benchmarkState.results.length > 0 && benchmarkState.benchmarkConfig}
+					<button
+						onclick={rerunWithSameTasks}
+						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-4 py-2 text-sm text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/20"
+					>
+						<Repeat class="h-4 w-4" />
+						Rerun Same Tasks
+					</button>
 				{/if}
 			{/if}
 		</div>
@@ -1069,20 +1128,30 @@
 				</div>
 			</div>
 
-			<!-- Sampling -->
+			<!-- Task Selection Mode -->
 			<div>
-				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-sm font-medium text-[var(--text-muted)]">Sampling</h3>
-					<button
-						aria-label="Toggle sampling"
-						onclick={() => { samplingEnabled = !samplingEnabled; applySampling(); }}
-						class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors {samplingEnabled ? 'bg-[var(--color-aurora-cyan)]' : 'bg-[var(--bg-hover)]'}"
-					>
-						<span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform {samplingEnabled ? 'translate-x-4' : 'translate-x-0.5'}"></span>
-					</button>
+				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Task Selection</h3>
+				<div class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+					{#each [
+						{ value: 'all', label: 'All Tasks', icon: Layers },
+						{ value: 'stratified', label: 'Stratified Sampling', icon: Shuffle },
+						{ value: 'manual', label: 'Manual Selection', icon: ListChecks }
+					] as mode}
+						<button
+							onclick={() => { runMode = mode.value as typeof runMode; if (mode.value === 'stratified') applySampling(); }}
+							class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all
+								{runMode === mode.value
+								? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+								: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+						>
+							<mode.icon class="h-3.5 w-3.5" />
+							{mode.label}
+						</button>
+					{/each}
 				</div>
-				{#if samplingEnabled}
-					<div class="flex items-center gap-3">
+
+				{#if runMode === 'stratified'}
+					<div class="mt-3 flex items-center gap-3">
 						<label for="sample-size-input" class="text-sm text-[var(--text-muted)]">Total tasks:</label>
 						<input
 							id="sample-size-input"
@@ -1113,6 +1182,104 @@
 						</div>
 					{/if}
 				{/if}
+
+				{#if runMode === 'manual' && previewTasks.length > 0}
+					{@const allGrouped = getPreviewTasksGrouped()}
+					<div class="mt-3">
+						<div class="mb-2 flex items-center justify-between">
+							<span class="text-xs text-[var(--text-muted)]">
+								{manualSelectedKeys.size} of {previewTasks.length} task(s) selected
+							</span>
+							<div class="flex gap-2">
+								<button
+									onclick={selectAllManual}
+									class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/10 transition-colors"
+								>Select All</button>
+								<button
+									onclick={invertManualSelection}
+									class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/10 transition-colors"
+								>Invert</button>
+								<button
+									onclick={deselectAllManual}
+									class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] hover:bg-[var(--bg-hover)] transition-colors"
+								>Deselect All</button>
+							</div>
+						</div>
+						<div class="space-y-2 max-h-96 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-primary)] p-2">
+							{#each Object.entries(allGrouped) as [dsId, tasks]}
+								{@const dsName = datasetsState.datasets.find((d) => d.dataset_id === dsId)?.name ?? dsId}
+								{@const dsKeys = tasks.map(taskKey)}
+								{@const allInDsSelected = dsKeys.every((k) => manualSelectedKeys.has(k))}
+								{@const someInDsSelected = dsKeys.some((k) => manualSelectedKeys.has(k))}
+								<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
+									<button
+										onclick={() => toggleManualDataset(dsId, tasks)}
+										class="flex w-full items-center gap-2 px-3 py-2 bg-[var(--bg-hover)] text-left hover:bg-[var(--bg-hover)]/80 transition-colors"
+									>
+										<span
+											class="flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors
+												{allInDsSelected
+												? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]'
+												: someInDsSelected
+												? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/30'
+												: 'border-[var(--border-strong)] bg-[var(--bg-input)]'}"
+										>
+											{#if allInDsSelected}
+												<Check class="h-3 w-3 text-[var(--bg-primary)]" />
+											{:else if someInDsSelected}
+												<span class="block h-1.5 w-1.5 rounded-sm bg-[var(--color-aurora-cyan)]"></span>
+											{/if}
+										</span>
+										<span class="flex-1 text-xs font-medium text-[var(--text-primary)]">{dsName}</span>
+										<span class="text-[10px] text-[var(--text-muted)]">
+											{dsKeys.filter((k) => manualSelectedKeys.has(k)).length}/{tasks.length}
+										</span>
+									</button>
+									<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
+										{#each tasks as task}
+											{@const key = taskKey(task)}
+											{@const selected = manualSelectedKeys.has(key)}
+											<button
+												onclick={() => toggleManualTask(task)}
+												class="flex items-center gap-2 rounded px-2 py-1 text-xs text-left transition-colors
+													{selected
+													? 'bg-[var(--color-aurora-cyan)]/10'
+													: 'hover:bg-[var(--bg-hover)]'}"
+											>
+												<span
+													class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors
+														{selected
+														? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]'
+														: 'border-[var(--border-strong)] bg-[var(--bg-input)]'}"
+												>
+													{#if selected}
+														<Check class="h-2.5 w-2.5 text-[var(--bg-primary)]" />
+													{/if}
+												</span>
+												{#if task.task_type === 'annotation'}
+													<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />
+												{:else}
+													<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
+												{/if}
+												<span class="truncate text-[var(--text-primary)]">{task.chart_id}/{task.task_id}</span>
+												{#each task.tags as tag}
+													<span
+														class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]"
+														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
+													>
+														{getTagLabel(tag)}
+													</span>
+												{/each}
+											</button>
+										{/each}
+									</div>
+								</div>
+							{/each}
+						</div>
+					</div>
+				{:else if runMode === 'manual' && previewTasks.length === 0 && selectedDatasetIds.length > 0 && !previewLoading}
+					<p class="mt-3 text-sm text-[var(--text-muted)]">No tasks found for the selected datasets and configuration.</p>
+				{/if}
 			</div>
 
 			<!-- Tasks to Run Preview -->
@@ -1127,8 +1294,10 @@
 						</h3>
 						<span class="text-xs text-[var(--text-muted)]">
 							{tasksToRun.length} task(s) from {selectedDatasetIds.length} dataset(s)
-							{#if samplingEnabled && previewTasks.length > tasksToRun.length}
+							{#if runMode === 'stratified' && previewTasks.length > tasksToRun.length}
 								(sampled from {previewTasks.length})
+							{:else if runMode === 'manual'}
+								(manually selected)
 							{/if}
 						</span>
 					</div>
@@ -1330,7 +1499,7 @@
 
 	<!-- Summary Cards -->
 	{#if benchmarkState.summary}
-		<div class="grid gap-4 md:grid-cols-5 {vlmJudgeState.results ? 'lg:grid-cols-6' : ''}">
+		<div class="grid gap-4 md:grid-cols-5">
 			<div class="group relative">
 				<div
 					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
@@ -1410,50 +1579,7 @@
 					</p>
 				</div>
 			</div>
-		{#if vlmJudgeState.results}
-			<div class="group relative">
-				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
-					role="tooltip"
-				>
-					{getVlmJudgeTooltip()}
-				</div>
-				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-[var(--text-muted)]">VLM Judge</p>
-					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
-						{(vlmJudgeState.results.summary.average_score * 100).toFixed(1)}%
-					</p>
-					<p class="text-xs text-[var(--text-muted)]">
-						{vlmJudgeState.results.judge_model.model_name}
-					</p>
-				</div>
-			</div>
-		{/if}
 		</div>
-
-		{#if vlmJudgeState.savedResults.length > 0}
-			<div class="flex items-center gap-3">
-				<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
-				<span class="text-sm font-medium text-[var(--text-muted)]">VLM Judge Run:</span>
-				<select
-					onchange={handleVlmJudgeRunSelect}
-					class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
-				>
-				{#each vlmJudgeState.savedResults as entry}
-					<option
-						value={entry.filename}
-						selected={vlmJudgeState.results?.judge_model?.timestamp === entry.judge_model?.timestamp}
-					>
-						{entry.judge_model?.model_name ?? 'unknown'} &mdash; {formatTimestamp(entry.judge_model?.timestamp ?? '')}
-						({(entry.summary?.average_score != null ? (entry.summary.average_score * 100).toFixed(1) : '?')}%)
-					</option>
-				{/each}
-				</select>
-				<span class="text-xs text-[var(--text-muted)]">
-					{vlmJudgeState.savedResults.length} run{vlmJudgeState.savedResults.length !== 1 ? 's' : ''}
-				</span>
-			</div>
-		{/if}
 	{/if}
 
 	<!-- Results List -->
@@ -1478,7 +1604,10 @@
 								(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
 							)
 						}
-						vlmJudgeResult={vlmJudgeResultForTask(result.task_id, result.chart_id)}
+						selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`]}
+						onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
+						onRunVlmJudge={handleRunVlmJudgeForTask}
+						vlmJudgeRunning={vlmJudgeTaskRunningState[`${result.chart_id}:${result.task_id}`] ?? false}
 					/>
 				{/each}
 			</div>
@@ -1650,7 +1779,7 @@
 {#if showVlmJudgeModal}
 	<VLMJudgeModal
 		onConfirm={handleVlmJudgeConfirm}
-		onCancel={() => (showVlmJudgeModal = false)}
+		onCancel={() => { showVlmJudgeModal = false; vlmJudgeModalTask = null; }}
 		{hasAnnotationTasks}
 	/>
 {/if}

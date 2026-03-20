@@ -190,15 +190,6 @@ class CostEstimateResponse(BaseModel):
 # =============================================================================
 
 
-def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None, task_type: str = "qa") -> ManualEvaluator:
-    return ManualEvaluator({
-        "evaluation_method": "manual",
-        "evaluation_params": metadata.get("manual_evaluation_params", {}),
-        "points": metadata.get("points", evaluation.get("max_score", 100) if evaluation else 100),
-        "task_type": task_type,
-    })
-
-
 def _get_run_or_404(run_id: str) -> BenchmarkRun:
     try:
         return result_manager.get_run(run_id)
@@ -767,7 +758,7 @@ async def submit_manual_evaluation(
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
 
-    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation, task_result.task_type)
+    manual_evaluator = ManualEvaluator.from_task_metadata(task_result.metadata, task_result.evaluation, task_result.task_type)
 
     evaluation_result = manual_evaluator.evaluate_with_responses(
         responses=submission.responses,
@@ -807,7 +798,7 @@ async def get_manual_evaluation_questions(
     run = _get_run_or_404(run_id)
     _, task_result = _find_task_in_run(run, chart_id, task_id)
 
-    manual_evaluator = _create_manual_evaluator(task_result.metadata, task_result.evaluation, task_result.task_type)
+    manual_evaluator = ManualEvaluator.from_task_metadata(task_result.metadata, task_result.evaluation, task_result.task_type)
 
     return {
         "questions": manual_evaluator.get_questions(),
@@ -943,7 +934,7 @@ def _execute_rerun_sync(
             else:
                 new_chart_results.append(cr)
 
-        new_summary = result_manager._compute_summary(new_chart_results)
+        new_summary = result_manager.compute_summary(new_chart_results)
         new_run = BenchmarkRun(
             run_id=run.run_id,
             timestamp=run.timestamp,
@@ -1088,6 +1079,83 @@ async def post_revisit_study(request: RevisitStudyRequest):
 # VLM Judge API
 # =============================================================================
 
+@router.post("/benchmark/runs/{run_id}/tasks/{chart_id}/{task_id}/vlm-judge")
+async def run_vlm_judge_for_task(
+    run_id: str,
+    chart_id: str,
+    task_id: str,
+    request: VLMJudgeRequest,
+):
+    """Run VLM judge on a single task and return the evaluation."""
+    run = _get_run_or_404(run_id)
+    chart_result, task_result = _find_task_in_run(run, chart_id, task_id)
+    dataset_id = chart_result.dataset_id or "unknown"
+
+    api_key = request.vlm_config.api_key
+    if not api_key:
+        for p in ProviderRegistry.list_providers():
+            if p["id"] == request.vlm_config.provider and p.get("api_key_env"):
+                api_key = os.environ.get(p["api_key_env"]) or None
+                break
+
+    vlm_config = {
+        "type": request.vlm_config.provider,
+        "model_name": request.vlm_config.model_name,
+        "api_key": api_key,
+        "base_url": request.vlm_config.base_url or None,
+        "temperature": request.vlm_config.temperature,
+        "max_tokens": request.vlm_config.max_tokens,
+    }
+    judge = VLMJudge(vlm_config)
+
+    task_dir = result_manager.get_task_dir(dataset_id, chart_id, task_id)
+    task_data_for_judge = {
+        "task_id": task_id,
+        "chart_id": chart_id,
+        "task_type": task_result.task_type,
+        "prompt": task_result.prompt,
+        "model_output": task_result.model_output,
+        "expected_answers": task_result.expected_answers,
+        "expected_annotations": task_result.expected_annotations,
+        "annotation_images": task_result.metadata.get("annotation_images"),
+    }
+
+    try:
+        judge_result = judge.judge_task(task_data_for_judge, str(task_dir))
+    except Exception as e:
+        from annobench.scoring_rubrics import get_rubric, get_max_score_per_question
+        rubric = get_rubric(task_result.task_type)
+        max_s = get_max_score_per_question(task_result.task_type) * len(rubric)
+        judge_result = {
+            "scores": {},
+            "weighted_score": 0.0,
+            "max_score": max_s,
+            "explanation": f"VLM judge error: {e}",
+            "issues": [str(e)],
+        }
+
+    vlm_eval = {
+        "judge_model": {
+            "provider": request.vlm_config.provider,
+            "model_name": request.vlm_config.model_name,
+            "timestamp": datetime.now().isoformat(),
+        },
+        "scores": judge_result.get("scores", {}),
+        "weighted_score": judge_result.get("weighted_score", 0.0),
+        "max_score": judge_result.get("max_score", 0),
+        "explanation": judge_result.get("explanation", ""),
+        "issues": judge_result.get("issues", []),
+    }
+
+    result_manager.append_vlm_eval_to_task(
+        dataset_id, chart_id, task_id,
+        run.model_info, run.benchmark_config,
+        vlm_eval,
+    )
+
+    return vlm_eval
+
+
 @router.post("/benchmark/runs/{run_id}/vlm-judge")
 async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
     """Run VLM judge on all tasks in a benchmark run, streaming progress via SSE."""
@@ -1135,7 +1203,8 @@ async def run_vlm_judge(run_id: str, request: VLMJudgeRequest):
 
             for idx, (ds_id, chart_id, task_result) in enumerate(all_tasks):
                 existing_evals = result_manager.get_vlm_evaluations_for_task(
-                    ds_id, chart_id, task_result.task_id, run_id,
+                    ds_id, chart_id, task_result.task_id,
+                    run.model_info, run.benchmark_config,
                 )
                 matching = next(
                     (e for e in existing_evals
@@ -1311,7 +1380,7 @@ def _format_task_results_from_chart_result(
     for task_data in chart_result_data.get("task_results", []):
         task = TaskResultData.from_dict(task_data)
         effective_score, effective_max, score_source = task.get_effective_score()
-        manual_evaluator = _create_manual_evaluator(task.metadata, task.evaluation, task.task_type)
+        manual_evaluator = ManualEvaluator.from_task_metadata(task.metadata, task.evaluation, task.task_type)
         task_results.append({
             "chart_id": chart_id,
             "task_id": task.task_id,
@@ -1336,7 +1405,7 @@ def _format_task_results_from_chart_result(
             "effective_score": effective_score,
             "effective_max_score": effective_max,
             "score_source": score_source,
-            "reused_from_run_id": task.metadata.get("reused_from_run_id"),
+            "reused": task.metadata.get("reused", False),
             "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
         })
     return task_results

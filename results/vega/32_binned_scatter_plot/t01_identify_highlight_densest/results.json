@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "32_binned_scatter_plot",
   "task_id": "t01_identify_highlight_densest",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "highlight",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-highlight",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_densest",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight the largest circle in the binned scatter plot, located around 75-100 Horsepower and 20-25 Miles per Gallon, which represents the highest concentration of cars. Add a label with the approximate count.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A binned scatter plot example showing aggregate counts per binned cell.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"extent\", \"field\": \"Horsepower\",\n          \"signal\": \"hp_extent\"\n        },\n        {\n          \"type\": \"bin\", \"field\": \"Horsepower\", \"maxbins\": 10,\n          \"extent\": {\"signal\": \"hp_extent\"},\n          \"as\": [\"hp0\", \"hp1\"]\n        },\n        {\n          \"type\": \"extent\", \"field\": \"Miles_per_Gallon\",\n          \"signal\": \"mpg_extent\"\n        },\n        {\n          \"type\": \"bin\", \"field\": \"Miles_per_Gallon\", \"maxbins\": 10,\n          \"extent\": {\"signal\": \"mpg_extent\"},\n          \"as\": [\"mpg0\", \"mpg1\"]\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"hp0\", \"hp1\", \"mpg0\", \"mpg1\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": {\"data\": \"summary\", \"field\": \"count\"},\n      \"range\": [0,360]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Count\",\n      \"format\": \"s\",\n      \"symbolFillColor\": \"#4682b4\",\n      \"symbolStrokeColor\": \"transparent\",\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"summary\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"(datum.hp0 + datum.hp1) / 2\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"(datum.mpg0 + datum.mpg1) / 2\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"count\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"value\": \"#4682b4\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the largest circle in the binned scatter plot, located around 75-100 Horsepower and 20-25 Miles per Gallon, which represents the highest concentration of cars. Add a label with the approximate count.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A binned scatter plot example showing aggregate counts per binned cell.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"maxCount\",\n      \"update\": \"data('summary')[0] ? data('summary').reduce((max, d) => Math.max(max, d.count), 0) : 0\"\n    },\n    {\n      \"name\": \"largestBin\",\n      \"update\": \"data('summary').filter(d => d.count === maxCount)[0]\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"extent\", \"field\": \"Horsepower\",\n          \"signal\": \"hp_extent\"\n        },\n        {\n          \"type\": \"bin\", \"field\": \"Horsepower\", \"maxbins\": 10,\n          \"extent\": {\"signal\": \"hp_extent\"},\n          \"as\": [\"hp0\", \"hp1\"]\n        },\n        {\n          \"type\": \"extent\", \"field\": \"Miles_per_Gallon\",\n          \"signal\": \"mpg_extent\"\n        },\n        {\n          \"type\": \"bin\", \"field\": \"Miles_per_Gallon\", \"maxbins\": 10,\n          \"extent\": {\"signal\": \"mpg_extent\"},\n          \"as\": [\"mpg0\", \"mpg1\"]\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"hp0\", \"hp1\", \"mpg0\", \"mpg1\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": {\"data\": \"summary\", \"field\": \"count\"},\n      \"range\": [0,360]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Count\",\n      \"format\": \"s\",\n      \"symbolFillColor\": \"#4682b4\",\n      \"symbolStrokeColor\": \"transparent\",\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"summary\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"(datum.hp0 + datum.hp1) / 2\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"(datum.mpg0 + datum.mpg1) / 2\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"count\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"value\": \"#4682b4\"},\n          \"stroke\": [\n            {\"test\": \"datum === largestBin\", \"value\": \"red\"},\n            {\"value\": null}\n          ],\n          \"strokeWidth\": [\n            {\"test\": \"datum === largestBin\", \"value\": 3},\n            {\"value\": 0}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"(largestBin.hp0 + largestBin.hp1) / 2\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"(largestBin.mpg0 + largestBin.mpg1) / 2\"},\n          \"text\": {\"signal\": \"largestBin.count\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"dy\": {\"value\": -10},\n          \"fill\": {\"value\": \"black\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fontSize\": {\"value\": 12},\n          \"opacity\": [\n            {\"test\": \"largestBin\", \"value\": 1},\n            {\"value\": 0}\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 16.950124740600586,
@@ -162,13 +161,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: data('summary')[0] ? data('summary').reduce((max, d) => Math.max(max, d.count), 0) : 0\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Oe (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:7229)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38301\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38289)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)\n    at vegaToSvg (ext:<anon>:33:16)",
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
-          ],
           "points": 15,
           "annotation_images": {
             "input_images": {
@@ -185,10 +177,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -210,23 +199,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_densest",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight the largest circle in the binned scatter plot, located around 75-100 Horsepower and 20-25 Miles per Gallon, which represents the highest concentration of cars. Add a label with the approximate count.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A binned scatter plot example showing aggregate counts per binned cell.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"extent\", \"field\": \"Horsepower\",\n          \"signal\": \"hp_extent\"\n        },\n        {\n          \"type\": \"bin\", \"field\": \"Horsepower\", \"maxbins\": 10,\n          \"extent\": {\"signal\": \"hp_extent\"},\n          \"as\": [\"hp0\", \"hp1\"]\n        },\n        {\n          \"type\": \"extent\", \"field\": \"Miles_per_Gallon\",\n          \"signal\": \"mpg_extent\"\n        },\n        {\n          \"type\": \"bin\", \"field\": \"Miles_per_Gallon\", \"maxbins\": 10,\n          \"extent\": {\"signal\": \"mpg_extent\"},\n          \"as\": [\"mpg0\", \"mpg1\"]\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"hp0\", \"hp1\", \"mpg0\", \"mpg1\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": {\"data\": \"summary\", \"field\": \"count\"},\n      \"range\": [0,360]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Count\",\n      \"format\": \"s\",\n      \"symbolFillColor\": \"#4682b4\",\n      \"symbolStrokeColor\": \"transparent\",\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"summary\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"(datum.hp0 + datum.hp1) / 2\"},\n          \"y\": {\"scale\": \"y\", \"signal\": \"(datum.mpg0 + datum.mpg1) / 2\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"count\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"value\": \"#4682b4\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the largest circle in the binned scatter plot, located around 75-100 Horsepower and 20-25 Miles per Gallon, which represents the highest concentration of cars. Add a label with the approximate count.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A binned scatter plot example showing aggregate counts per binned cell, with the largest bin highlighted and labeled.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Acceleration'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"extent\",\n          \"field\": \"Horsepower\",\n          \"signal\": \"hp_extent\"\n        },\n        {\n          \"type\": \"bin\",\n          \"field\": \"Horsepower\",\n          \"maxbins\": 10,\n          \"extent\": { \"signal\": \"hp_extent\" },\n          \"as\": [\"hp0\", \"hp1\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"Miles_per_Gallon\",\n          \"signal\": \"mpg_extent\"\n        },\n        {\n          \"type\": \"bin\",\n          \"field\": \"Miles_per_Gallon\",\n          \"maxbins\": 10,\n          \"extent\": { \"signal\": \"mpg_extent\" },\n          \"as\": [\"mpg0\", \"mpg1\"]\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"hp0\", \"hp1\", \"mpg0\", \"mpg1\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"isHighlight\",\n          \"expr\": \"datum.hp0 >= 75 && datum.hp1 <= 100 && datum.mpg0 >= 20 && datum.mpg1 <= 25\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"source\", \"field\": \"Horsepower\" },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"source\", \"field\": \"Miles_per_Gallon\" },\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"size\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": { \"data\": \"summary\", \"field\": \"count\" },\n      \"range\": [0, 360]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"size\": \"size\",\n      \"title\": \"Count\",\n      \"format\": \"s\",\n      \"symbolFillColor\": \"#4682b4\",\n      \"symbolStrokeColor\": \"transparent\",\n      \"symbolType\": \"circle\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"summary\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"signal\": \"(datum.hp0 + datum.hp1) / 2\" },\n          \"y\": { \"scale\": \"y\", \"signal\": \"(datum.mpg0 + datum.mpg1) / 2\" },\n          \"size\": { \"scale\": \"size\", \"field\": \"count\" },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": \"#4682b4\" },\n          \"stroke\": [\n            { \"test\": \"datum.isHighlight\", \"value\": \"#ff7f0e\" },\n            { \"value\": \"transparent\" }\n          ],\n          \"strokeWidth\": [\n            { \"test\": \"datum.isHighlight\", \"value\": 2.5 },\n            { \"value\": 0 }\n          ],\n          \"opacity\": [\n            { \"test\": \"datum.isHighlight\", \"value\": 1 },\n            { \"value\": 0.85 }\n          ]\n        }\n      }\n    },\n    {\n      \"name\": \"highlightLabel\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"summary\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"signal\": \"(datum.hp0 + datum.hp1) / 2\" },\n          \"y\": { \"scale\": \"y\", \"signal\": \"(datum.mpg0 + datum.mpg1) / 2\" },\n          \"dx\": { \"value\": 8 },\n          \"dy\": { \"value\": -8 },\n          \"text\": { \"signal\": \"'~' + format(datum.count, 'd')\" },\n          \"fill\": { \"value\": \"#ff7f0e\" },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fontSize\": { \"value\": 11 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"opacity\": [\n            { \"test\": \"datum.isHighlight\", \"value\": 1 },\n            { \"value\": 0 }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +213,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 11.452723264694214,
@@ -342,13 +223,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

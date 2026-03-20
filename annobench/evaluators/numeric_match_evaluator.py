@@ -38,9 +38,7 @@ class NumericMatchEvaluator(BaseEvaluator):
                     partial_credit=0.0
                 )
         
-        # Ensure expected_answers is a list
-        if not isinstance(expected_answers, list):
-            expected_answers = [expected_answers]
+        expected_answers = self._normalize_expected_answers(expected_answers)
         
         # Convert all expected answers to numeric values and find the closest one
         expected_values = []

@@ -1,10 +1,4 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { browser } from '$app/environment';
-
-export function cn(...inputs: ClassValue[]) {
-	return twMerge(clsx(inputs));
-}
 
 // Lazy-loaded BiggerPicture instance (client-side only)
 let bpInstance: unknown = null;
@@ -86,37 +80,6 @@ export function datasetApiBase(datasetId: string): string {
 	return `${API_BASE}/datasets/${encodeURIComponent(datasetId)}`;
 }
 
-export async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
-	const response = await fetch(`${API_BASE}${endpoint}`, {
-		...options,
-		headers: {
-			'Content-Type': 'application/json',
-			...options?.headers
-		}
-	});
-
-	if (!response.ok) {
-		throw new Error(`API Error: ${response.status} ${response.statusText}`);
-	}
-
-	return response.json();
-}
-
-export function formatScore(score: number, maxScore: number): string {
-	const percentage = (score / maxScore) * 100;
-	return `${score.toFixed(1)}/${maxScore} (${percentage.toFixed(1)}%)`;
-}
-
-export function getTaskTypeColor(taskType: string): string {
-	switch (taskType) {
-		case 'annotation':
-			return 'var(--color-aurora-purple)';
-		case 'qa':
-		default:
-			return 'var(--color-aurora-cyan)';
-	}
-}
-
 /**
  * Natural sort comparator — sorts strings with embedded numbers in human order.
  * e.g. "chart-2" < "chart-10" instead of lexicographic "chart-10" < "chart-2".
@@ -178,9 +141,36 @@ export function groupTagsByPrefix(tags: string[]): TagGroupEntry[] {
 	}));
 }
 
-/** Alias for grouping a list of tags for display (e.g. on a task card). */
-export function groupTags(tags: string[]): TagGroupEntry[] {
-	return groupTagsByPrefix(tags ?? []);
+export function formatTimestamp(timestamp: string): string {
+	try {
+		return new Date(timestamp).toLocaleString();
+	} catch {
+		return timestamp;
+	}
+}
+
+export function formatSeconds(seconds: number | null | undefined): string {
+	if (seconds === null || seconds === undefined) return '-';
+	if (seconds < 60) return `${seconds.toFixed(1)}s`;
+	const minutes = Math.floor(seconds / 60);
+	const secs = seconds % 60;
+	return `${minutes}m ${secs.toFixed(0)}s`;
+}
+
+export function getCodeLanguage(format: string): 'javascript' | 'json' | 'r' | 'xml' | 'text' {
+	switch (format) {
+		case 'vegalite':
+		case 'vega':
+			return 'json';
+		case 'd3':
+			return 'javascript';
+		case 'ggplot2':
+			return 'r';
+		case 'svg':
+			return 'xml';
+		default:
+			return 'text';
+	}
 }
 
 export type TagDistributionSingle = { tag: string; count: number };

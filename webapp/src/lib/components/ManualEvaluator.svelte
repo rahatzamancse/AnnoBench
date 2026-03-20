@@ -25,7 +25,7 @@
 	} from '$lib/stores.svelte';
 	import ChartRenderer from './ChartRenderer.svelte';
 	import CodeViewer from './CodeViewer.svelte';
-	import { API_BASE, datasetApiBase, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, lightbox, getCodeLanguage } from '$lib/utils';
 	import { datasetsState } from '$lib/stores.svelte';
 
 	// Props
@@ -84,22 +84,6 @@
 	}
 	
 	const outputFormat = $derived(getOutputFormat());
-	
-	function getCodeLanguage(format: string): 'javascript' | 'json' | 'r' | 'xml' | 'text' {
-		switch (format) {
-			case 'vegalite':
-			case 'vega':
-				return 'json';
-			case 'd3':
-				return 'javascript';
-			case 'ggplot2':
-				return 'r';
-			case 'svg':
-				return 'xml';
-			default:
-				return 'text';
-		}
-	}
 	
 	// Fetch input format content
 	async function loadInputFormat() {

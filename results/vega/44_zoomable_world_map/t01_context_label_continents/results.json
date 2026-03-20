@@ -2,11 +2,116 @@
   "dataset_id": "vega",
   "chart_id": "44_zoomable_world_map",
   "task_id": "t01_context_label_continents",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_ensemble-7",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,22 +133,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_context_label_continents",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add text labels for each of the seven continents on this world map. Place each label approximately at the center of the respective landmass.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [{\n        \"events\": {\"type\": \"wheel\", \"consume\": true},\n        \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n      }]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"[rotateX, centerY]\"\n      }]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"copy('projection')\"\n      }]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"drag\", \"value\": null,\n      \"on\": [{\n        \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"delta\", \"value\": null,\n      \"on\": [{\n        \"events\": {\"signal\": \"drag\"},\n        \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n      }]\n    },\n    {\n      \"name\": \"rotateX\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"angles[0] + delta[0]\"\n      }]\n    },\n    {\n      \"name\": \"centerY\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n      }]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [{\"signal\": \"rotateX\"}, 0, 0],\n      \"center\": [0, {\"signal\": \"centerY\"}],\n      \"translate\": [{\"signal\": \"tx\"}, {\"signal\": \"ty\"}]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\", \"step\": [15, 15] }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"stroke\": {\"value\": \"#ddd\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"fill\": {\"value\": \"#e5e8d3\"}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add text labels for each of the seven continents on this world map. Place each label approximately at the center of the respective landmass.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom with continent labels.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [{\n        \"events\": {\"type\": \"wheel\", \"consume\": true},\n        \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n      }]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"[rotateX, centerY]\"\n      }]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"copy('projection')\"\n      }]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"drag\", \"value\": null,\n      \"on\": [{\n        \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"delta\", \"value\": null,\n      \"on\": [{\n        \"events\": {\"signal\": \"drag\"},\n        \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n      }]\n    },\n    {\n      \"name\": \"rotateX\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"angles[0] + delta[0]\"\n      }]\n    },\n    {\n      \"name\": \"centerY\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n      }]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [{\"signal\": \"rotateX\"}, 0, 0],\n      \"center\": [0, {\"signal\": \"centerY\"}],\n      \"translate\": [{\"signal\": \"tx\"}, {\"signal\": \"ty\"}]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\", \"step\": [15, 15] }\n      ]\n    },\n    {\n      \"name\": \"continent_labels\",\n      \"values\": [\n        {\"name\": \"North America\", \"lon\": -100, \"lat\": 50},\n        {\"name\": \"South America\", \"lon\": -60, \"lat\": -20},\n        {\"name\": \"Europe\", \"lon\": 20, \"lat\": 55},\n        {\"name\": \"Africa\", \"lon\": 20, \"lat\": 0},\n        {\"name\": \"Asia\", \"lon\": 90, \"lat\": 40},\n        {\"name\": \"Australia\", \"lon\": 135, \"lat\": -25},\n        {\"name\": \"Antarctica\", \"lon\": 0, \"lat\": -80}\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"stroke\": {\"value\": \"#ddd\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"fill\": {\"value\": \"#e5e8d3\"}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"continent_labels\"},\n      \"transform\": [\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"field\": \"lon\",\n          \"field2\": \"lat\"\n        }\n      ],\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -52,103 +147,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 9.18927001953125,
@@ -161,12 +159,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Missing required \"geopoint\" parameter: \"fields\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18087)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20968\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)",
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_ensemble-7",
-            "annotation_source-external"
-          ],
           "points": 20,
           "annotation_images": {
             "input_images": {
@@ -183,10 +175,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -208,22 +197,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_context_label_continents",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add text labels for each of the seven continents on this world map. Place each label approximately at the center of the respective landmass.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [{\n        \"events\": {\"type\": \"wheel\", \"consume\": true},\n        \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n      }]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"[rotateX, centerY]\"\n      }]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"copy('projection')\"\n      }]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [{\n        \"events\": \"pointerdown\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"drag\", \"value\": null,\n      \"on\": [{\n        \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n        \"update\": \"invert(cloned, xy())\"\n      }]\n    },\n    {\n      \"name\": \"delta\", \"value\": null,\n      \"on\": [{\n        \"events\": {\"signal\": \"drag\"},\n        \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n      }]\n    },\n    {\n      \"name\": \"rotateX\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"angles[0] + delta[0]\"\n      }]\n    },\n    {\n      \"name\": \"centerY\", \"value\": 0,\n      \"on\": [{\n        \"events\": {\"signal\": \"delta\"},\n        \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n      }]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [{\"signal\": \"rotateX\"}, 0, 0],\n      \"center\": [0, {\"signal\": \"centerY\"}],\n      \"translate\": [{\"signal\": \"tx\"}, {\"signal\": \"ty\"}]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\", \"step\": [15, 15] }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"stroke\": {\"value\": \"#ddd\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": {\"value\": 0.5},\n          \"stroke\": {\"value\": \"#bbb\"},\n          \"fill\": {\"value\": \"#e5e8d3\"}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add text labels for each of the seven continents on this world map. Place each label approximately at the center of the respective landmass.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive world map supporting pan and zoom, with continent labels.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n  \"signals\": [\n    { \"name\": \"tx\", \"update\": \"width / 2\" },\n    { \"name\": \"ty\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"on\": [\n        {\n          \"events\": { \"type\": \"wheel\", \"consume\": true },\n          \"update\": \"clamp(scale * pow(1.0005, -event.deltaY * pow(16, event.deltaMode)), 150, 3000)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"angles\",\n      \"value\": [0, 0],\n      \"on\": [\n        {\n          \"events\": \"pointerdown\",\n          \"update\": \"[rotateX, centerY]\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cloned\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"pointerdown\",\n          \"update\": \"copy('projection')\"\n        }\n      ]\n    },\n    {\n      \"name\": \"start\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"pointerdown\",\n          \"update\": \"invert(cloned, xy())\"\n        }\n      ]\n    },\n    {\n      \"name\": \"drag\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"[pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"invert(cloned, xy())\"\n        }\n      ]\n    },\n    {\n      \"name\": \"delta\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"drag\" },\n          \"update\": \"[drag[0] - start[0], start[1] - drag[1]]\"\n        }\n      ]\n    },\n    {\n      \"name\": \"rotateX\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"delta\" },\n          \"update\": \"angles[0] + delta[0]\"\n        }\n      ]\n    },\n    {\n      \"name\": \"centerY\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": { \"signal\": \"delta\" },\n          \"update\": \"clamp(angles[1] + delta[1], -60, 60)\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": { \"signal\": \"scale\" },\n      \"rotate\": [{ \"signal\": \"rotateX\" }, 0, 0],\n      \"center\": [0, { \"signal\": \"centerY\" }],\n      \"translate\": [{ \"signal\": \"tx\" }, { \"signal\": \"ty\" }]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": { \"type\": \"topojson\", \"feature\": \"countries\" }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [{ \"type\": \"graticule\", \"step\": [15, 15] }]\n    },\n    {\n      \"name\": \"continents\",\n      \"values\": [\n        { \"continent\": \"North America\", \"lon\": -100, \"lat\": 45 },\n        { \"continent\": \"South America\", \"lon\": -60, \"lat\": -15 },\n        { \"continent\": \"Europe\", \"lon\": 15, \"lat\": 52 },\n        { \"continent\": \"Africa\", \"lon\": 20, \"lat\": 5 },\n        { \"continent\": \"Asia\", \"lon\": 90, \"lat\": 40 },\n        { \"continent\": \"Australia\", \"lon\": 135, \"lat\": -25 },\n        { \"continent\": \"Antarctica\", \"lon\": 0, \"lat\": -78 }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"lon\", \"lat\"],\n          \"as\": [\"x\", \"y\"]\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"graticule\" },\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": { \"value\": 1 },\n          \"stroke\": { \"value\": \"#ddd\" },\n          \"fill\": { \"value\": null }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"world\" },\n      \"encode\": {\n        \"enter\": {\n          \"strokeWidth\": { \"value\": 0.5 },\n          \"stroke\": { \"value\": \"#bbb\" },\n          \"fill\": { \"value\": \"#e5e8d3\" }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"continents\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"text\": { \"field\": \"continent\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"font\": { \"value\": \"sans-serif\" },\n          \"fontSize\": { \"value\": 14 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#333\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -232,103 +211,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 11.999804258346558,
@@ -339,12 +221,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_ensemble-7",
-            "annotation_source-external"
           ],
           "points": 20,
           "annotation_images": {
@@ -366,5 +242,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

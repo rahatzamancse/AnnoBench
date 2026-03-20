@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "29_probability_density",
   "task_id": "t01_compare_density_estimates",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_compare_density_estimates",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add annotations comparing the two density estimates. Point out where the Kernel Density Estimate (blue shaded area) deviates most from the Normal Estimate (dark line). Mark the peak of each curve and note that both are centered near 0 but the KDE shows slight asymmetry.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Area chart using density estimation to show a probability density or cumulative distribution.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"bandwidth\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.1, \"step\": 0.001} },\n    { \"name\": \"method\", \"value\": \"pdf\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"pdf\", \"cdf\"]} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"u\", \"u\"],\n          \"ops\": [\"mean\", \"stdev\"],\n          \"as\": [\"mean\", \"stdev\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": {\"signal\": \"domain('xscale')\"},\n          \"method\": {\"signal\": \"method\"},\n          \"distribution\": {\n            \"function\": \"kde\",\n            \"field\": \"u\",\n            \"bandwidth\": {\"signal\": \"bandwidth\"}\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"normal\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": {\"signal\": \"domain('xscale')\"},\n          \"method\": {\"signal\": \"method\"},\n          \"distribution\": {\n            \"function\": \"normal\",\n            \"mean\": {\"signal\": \"data('summary')[0].mean\"},\n            \"stdev\": {\"signal\": \"data('summary')[0].stdev\"}\n          }\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"points\", \"field\": \"u\"},\n      \"nice\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true,\n      \"domain\": {\n        \"fields\": [\n          {\"data\": \"density\", \"field\": \"density\"},\n          {\"data\": \"normal\", \"field\": \"density\"}\n        ]\n      }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"Normal Estimate\", \"Kernel Density Estimate\"],\n      \"range\": [\"#444\", \"steelblue\"]\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1}\n  ],\n\n  \"legends\": [\n    {\"orient\": \"top-left\", \"fill\": \"color\", \"offset\": 0, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"density\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"signal\": \"scale('color', 'Kernel Density Estimate')\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"normal\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"stroke\": {\"signal\": \"scale('color', 'Normal Estimate')\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"width\": {\"value\": 1},\n          \"y\": {\"value\": 25, \"offset\": {\"signal\": \"height\"}},\n          \"height\": {\"value\": 5},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.4}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add annotations comparing the two density estimates. Point out where the Kernel Density Estimate (blue shaded area) deviates most from the Normal Estimate (dark line). Mark the peak of each curve and note that both are centered near 0 but the KDE shows slight asymmetry.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Area chart using density estimation to show a probability density or cumulative distribution with annotations.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"bandwidth\",\n      \"value\": 0.02,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.1, \"step\": 0.001}\n    },\n    {\n      \"name\": \"method\",\n      \"value\": \"pdf\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"pdf\", \"cdf\"]}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"u\", \"u\"],\n          \"ops\": [\"mean\", \"stdev\"],\n          \"as\": [\"mean\", \"stdev\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": {\"signal\": \"domain('xscale')\"},\n          \"method\": {\"signal\": \"method\"},\n          \"distribution\": {\n            \"function\": \"kde\",\n            \"field\": \"u\",\n            \"bandwidth\": {\"signal\": \"bandwidth\"}\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"normal\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": {\"signal\": \"domain('xscale')\"},\n          \"method\": {\"signal\": \"method\"},\n          \"distribution\": {\n            \"function\": \"normal\",\n            \"mean\": {\"signal\": \"data('summary')[0].mean\"},\n            \"stdev\": {\"signal\": \"data('summary')[0].stdev\"}\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"kdePeakPoint\",\n      \"source\": \"density\",\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"ops\": [\"rank\"],\n          \"as\": [\"rank\"],\n          \"sort\": {\"field\": \"density\", \"order\": \"descending\"}\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank == 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"normalPeakDirect\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"value\",\n          \"expr\": \"data('summary')[0].mean\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"density\",\n          \"expr\": \"1 / (data('summary')[0].stdev * sqrt(2 * PI))\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"points\", \"field\": \"u\"},\n      \"nice\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"round\": true,\n      \"domain\": {\n        \"fields\": [\n          {\"data\": \"density\", \"field\": \"density\"},\n          {\"data\": \"normal\", \"field\": \"density\"}\n        ]\n      }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"Normal Estimate\", \"Kernel Density Estimate\"],\n      \"range\": [\"#444\", \"steelblue\"]\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1}\n  ],\n\n  \"legends\": [\n    {\"orient\": \"top-left\", \"fill\": \"color\", \"offset\": 0, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"density\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"signal\": \"scale('color', 'Kernel Density Estimate')\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"normal\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"stroke\": {\"signal\": \"scale('color', 'Normal Estimate')\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"width\": {\"value\": 1},\n          \"y\": {\"value\": 25, \"offset\": {\"signal\": \"height\"}},\n          \"height\": {\"value\": 5},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.4}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"kdePeakPoint\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0},\n          \"y2\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"stroke\": {\"value\": \"blue\"},\n          \"strokeDash\": {\"value\": [4, 2]},\n          \"strokeWidth\": {\"value\": 1},\n          \"opacity\": {\"value\": 0.7}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"kdePeakPoint\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\", \"offset\": -5},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\", \"offset\": -5},\n          \"text\": {\"value\": \"KDE Peak\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"blue\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"normalPeakDirect\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0},\n          \"y2\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"stroke\": {\"value\": \"#444\"},\n          \"strokeDash\": {\"value\": [4, 2]},\n          \"strokeWidth\": {\"value\": 1},\n          \"opacity\": {\"value\": 0.7}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"normalPeakDirect\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\", \"offset\": 5},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\", \"offset\": -5},\n          \"text\": {\"value\": \"Normal Peak\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"#444\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 250},\n          \"y\": {\"value\": 10},\n          \"text\": {\"value\": \"Both centered near 0, but KDE shows slight asymmetry.\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 11}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": -1.8},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0, \"offset\": -10},\n          \"text\": {\"value\": \"KDE higher here\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"darkred\"},\n          \"fontSize\": {\"value\": 10},\n          \"angle\": {\"value\": -45}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": -1.8},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0.05},\n          \"stroke\": {\"value\": \"darkred\"},\n          \"strokeDash\": {\"value\": [2, 2]},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 1.8},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0, \"offset\": -10},\n          \"text\": {\"value\": \"KDE lower here\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"darkred\"},\n          \"fontSize\": {\"value\": 10},\n          \"angle\": {\"value\": 45}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 1.8},\n          \"y\": {\"scale\": \"yscale\", \"value\": 0},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0.05},\n          \"stroke\": {\"value\": \"darkred\"},\n          \"strokeDash\": {\"value\": [2, 2]},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 38.72763442993164,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
           ],
           "points": 30,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_compare_density_estimates",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add annotations comparing the two density estimates. Point out where the Kernel Density Estimate (blue shaded area) deviates most from the Normal Estimate (dark line). Mark the peak of each curve and note that both are centered near 0 but the KDE shows slight asymmetry.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Area chart using density estimation to show a probability density or cumulative distribution.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"bandwidth\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.1, \"step\": 0.001} },\n    { \"name\": \"method\", \"value\": \"pdf\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"pdf\", \"cdf\"]} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"u\", \"u\"],\n          \"ops\": [\"mean\", \"stdev\"],\n          \"as\": [\"mean\", \"stdev\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": {\"signal\": \"domain('xscale')\"},\n          \"method\": {\"signal\": \"method\"},\n          \"distribution\": {\n            \"function\": \"kde\",\n            \"field\": \"u\",\n            \"bandwidth\": {\"signal\": \"bandwidth\"}\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"normal\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": {\"signal\": \"domain('xscale')\"},\n          \"method\": {\"signal\": \"method\"},\n          \"distribution\": {\n            \"function\": \"normal\",\n            \"mean\": {\"signal\": \"data('summary')[0].mean\"},\n            \"stdev\": {\"signal\": \"data('summary')[0].stdev\"}\n          }\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"points\", \"field\": \"u\"},\n      \"nice\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true,\n      \"domain\": {\n        \"fields\": [\n          {\"data\": \"density\", \"field\": \"density\"},\n          {\"data\": \"normal\", \"field\": \"density\"}\n        ]\n      }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"Normal Estimate\", \"Kernel Density Estimate\"],\n      \"range\": [\"#444\", \"steelblue\"]\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1}\n  ],\n\n  \"legends\": [\n    {\"orient\": \"top-left\", \"fill\": \"color\", \"offset\": 0, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"density\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"signal\": \"scale('color', 'Kernel Density Estimate')\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"normal\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"density\"},\n          \"stroke\": {\"signal\": \"scale('color', 'Normal Estimate')\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"width\": {\"value\": 1},\n          \"y\": {\"value\": 25, \"offset\": {\"signal\": \"height\"}},\n          \"height\": {\"value\": 5},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"fillOpacity\": {\"value\": 0.4}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add annotations comparing the two density estimates. Point out where the Kernel Density Estimate (blue shaded area) deviates most from the Normal Estimate (dark line). Mark the peak of each curve and note that both are centered near 0 but the KDE shows slight asymmetry.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Area chart using density estimation to show a probability density or cumulative distribution, with annotations comparing KDE vs Normal.\",\n  \"width\": 500,\n  \"height\": 100,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"bandwidth\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 0.1, \"step\": 0.001 }\n    },\n    {\n      \"name\": \"method\",\n      \"value\": \"pdf\",\n      \"bind\": { \"input\": \"radio\", \"options\": [\"pdf\", \"cdf\"] }\n    },\n    {\n      \"name\": \"kdePeak\",\n      \"update\": \"data('density') && length(data('density')) ? data('density')[argmax(data('density'), 'density')] : null\"\n    },\n    {\n      \"name\": \"normalPeak\",\n      \"update\": \"data('normal') && length(data('normal')) ? data('normal')[argmax(data('normal'), 'density')] : null\"\n    },\n    {\n      \"name\": \"maxDev\",\n      \"update\": \"data('deviation') && length(data('deviation')) ? data('deviation')[argmax(data('deviation'), 'absdiff')] : null\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\"\n    },\n    {\n      \"name\": \"summary\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"u\", \"u\"],\n          \"ops\": [\"mean\", \"stdev\"],\n          \"as\": [\"mean\", \"stdev\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": { \"signal\": \"domain('xscale')\" },\n          \"method\": { \"signal\": \"method\" },\n          \"distribution\": {\n            \"function\": \"kde\",\n            \"field\": \"u\",\n            \"bandwidth\": { \"signal\": \"bandwidth\" }\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"normal\",\n      \"transform\": [\n        {\n          \"type\": \"density\",\n          \"extent\": { \"signal\": \"domain('xscale')\" },\n          \"method\": { \"signal\": \"method\" },\n          \"distribution\": {\n            \"function\": \"normal\",\n            \"mean\": { \"signal\": \"data('summary')[0].mean\" },\n            \"stdev\": { \"signal\": \"data('summary')[0].stdev\" }\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"deviation\",\n      \"source\": \"density\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"normal\",\n          \"key\": \"value\",\n          \"fields\": [\"value\"],\n          \"values\": [\"density\"],\n          \"as\": [\"normalDensity\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"diff\",\n          \"expr\": \"datum.density - datum.normalDensity\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"absdiff\",\n          \"expr\": \"abs(datum.diff)\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": { \"data\": \"points\", \"field\": \"u\" },\n      \"nice\": true\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"round\": true,\n      \"domain\": {\n        \"fields\": [\n          { \"data\": \"density\", \"field\": \"density\" },\n          { \"data\": \"normal\", \"field\": \"density\" }\n        ]\n      }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"Normal Estimate\", \"Kernel Density Estimate\"],\n      \"range\": [\"#444\", \"steelblue\"]\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1 }\n  ],\n  \"legends\": [\n    { \"orient\": \"top-left\", \"fill\": \"color\", \"offset\": 0, \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"area\",\n      \"from\": { \"data\": \"density\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"value\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"density\" },\n          \"y2\": { \"scale\": \"yscale\", \"value\": 0 },\n          \"fill\": { \"signal\": \"scale('color', 'Kernel Density Estimate')\" }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": { \"data\": \"normal\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"value\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"density\" },\n          \"stroke\": { \"signal\": \"scale('color', 'Normal Estimate')\" },\n          \"strokeWidth\": { \"value\": 2 }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"points\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"u\" },\n          \"width\": { \"value\": 1 },\n          \"y\": { \"value\": 25, \"offset\": { \"signal\": \"height\" } },\n          \"height\": { \"value\": 5 },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"fillOpacity\": { \"value\": 0.4 }\n        }\n      }\n    },\n    {\n      \"name\": \"kdePeakPoint\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"kdePeak ? kdePeak.value : 0\" },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"kdePeak ? kdePeak.density : 0\" },\n          \"size\": { \"value\": 80 },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": { \"signal\": \"kdePeak ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"normalPeakPoint\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"normalPeak ? normalPeak.value : 0\" },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"normalPeak ? normalPeak.density : 0\" },\n          \"size\": { \"value\": 80 },\n          \"shape\": { \"value\": \"diamond\" },\n          \"fill\": { \"value\": \"#444\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": { \"signal\": \"normalPeak ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"maxDeviationRule\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"maxDev ? maxDev.value : 0\" },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height\" },\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"opacity\": { \"signal\": \"maxDev ? 0.9 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"maxDeviationPoint\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"maxDev ? maxDev.value : 0\" },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"maxDev ? maxDev.density : 0\" },\n          \"size\": { \"value\": 70 },\n          \"shape\": { \"value\": \"triangle-up\" },\n          \"fill\": { \"value\": \"#d62728\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 1.2 },\n          \"opacity\": { \"signal\": \"maxDev ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"kdePeakLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"kdePeak ? kdePeak.value : 0\" },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"kdePeak ? kdePeak.density : 0\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": -8 },\n          \"text\": { \"value\": \"KDE peak\" },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"fontSize\": { \"value\": 11 },\n          \"opacity\": { \"signal\": \"kdePeak ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"normalPeakLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"normalPeak ? normalPeak.value : 0\" },\n          \"y\": { \"scale\": \"yscale\", \"signal\": \"normalPeak ? normalPeak.density : 0\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": 14 },\n          \"text\": { \"value\": \"Normal peak\" },\n          \"fill\": { \"value\": \"#444\" },\n          \"fontSize\": { \"value\": 11 },\n          \"opacity\": { \"signal\": \"normalPeak ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"maxDeviationLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"maxDev ? maxDev.value : 0\" },\n          \"y\": { \"value\": 6 },\n          \"dx\": { \"value\": 6 },\n          \"text\": { \"signal\": \"maxDev ? 'Largest deviation (KDE vs Normal)' : ''\" },\n          \"fill\": { \"value\": \"#d62728\" },\n          \"fontSize\": { \"value\": 11 },\n          \"baseline\": { \"value\": \"top\" },\n          \"opacity\": { \"signal\": \"maxDev ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"centerNote\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"value\": 0 },\n          \"y\": { \"value\": 6 },\n          \"dx\": { \"value\": 6 },\n          \"text\": { \"value\": \"Both centered near 0; KDE shows slight asymmetry\" },\n          \"fill\": { \"value\": \"#555\" },\n          \"fontSize\": { \"value\": 11 },\n          \"baseline\": { \"value\": \"top\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 25.570480346679688,
@@ -347,13 +228,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: argmax\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at MemberExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25143)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at ConditionalExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25764)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Oe (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:7229)",
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
-          ],
           "points": 30,
           "annotation_images": {
             "input_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

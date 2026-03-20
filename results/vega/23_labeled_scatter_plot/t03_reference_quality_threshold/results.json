@@ -2,11 +2,120 @@
   "dataset_id": "vega",
   "chart_id": "23_labeled_scatter_plot",
   "task_id": "t03_reference_quality_threshold",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "reference_line",
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-indicator",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,24 +137,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t03_reference_quality_threshold",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add a vertical reference line at Rotten Tomatoes Rating = 75 and a horizontal reference line at IMDB Rating = 7.0. Label the upper-right quadrant formed by these lines as 'Critically Acclaimed' with an arrow pointing into that region.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A labeled scatter plot of films showing Rotten Tomatoes ratings versus IMDB ratings.\",\n  \"padding\": 5,\n  \"width\": 800,\n  \"height\": 600,\n  \"autosize\": \"pad\",\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"fit\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"method\": \"quad\",\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"IMDB Rating\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"y\", \"title\": \"IMDB Rating\"},\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"title\": \"Rotten Tomatoes Rating\"}\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"points\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"movies\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"IMDB Rating\"},\n          \"size\": {\"value\": 25},\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"name\": \"trend\",\n      \"type\": \"line\",\n      \"from\": {\"data\": \"fit\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"v\"},\n          \"stroke\": {\"value\": \"firebrick\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"datum.Title\"},\n          \"fontSize\": {\"value\": 8}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"label\",\n          \"avoidMarks\": [\"trend\"],\n          \"anchor\": [\"top\", \"bottom\", \"right\", \"left\"],\n          \"offset\": [1],\n          \"size\": {\"signal\": \"[width + 60, height]\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add a vertical reference line at Rotten Tomatoes Rating = 75 and a horizontal reference line at IMDB Rating = 7.0. Label the upper-right quadrant formed by these lines as 'Critically Acclaimed' with an arrow pointing into that region.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A labeled scatter plot of films showing Rotten Tomatoes ratings versus IMDB ratings.\",\n  \"padding\": 5,\n  \"width\": 800,\n  \"height\": 600,\n  \"autosize\": \"pad\",\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"fit\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"method\": \"quad\",\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"IMDB Rating\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"y\", \"title\": \"IMDB Rating\"},\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"title\": \"Rotten Tomatoes Rating\"}\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"points\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"movies\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"IMDB Rating\"},\n          \"size\": {\"value\": 25},\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"name\": \"trend\",\n      \"type\": \"line\",\n      \"from\": {\"data\": \"fit\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"v\"},\n          \"stroke\": {\"value\": \"firebrick\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"datum.Title\"},\n          \"fontSize\": {\"value\": 8}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"label\",\n          \"avoidMarks\": [\"trend\"],\n          \"anchor\": [\"top\", \"bottom\", \"right\", \"left\"],\n          \"offset\": [1],\n          \"size\": {\"signal\": \"[width + 60, height]\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"vRefLine\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": 75},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"field\": {\"group\": \"height\"}},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n    {\n      \"name\": \"hRefLine\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 7.0},\n          \"x\": {\"value\": 0},\n          \"x2\": {\"field\": {\"group\": \"width\"}},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n    {\n      \"name\": \"criticallyAcclaimedLabel\",\n      \"type\": \"text\",\n      \"from\": {\"data\": [{\"values\": [{\"x\": 90, \"y\": 8.5, \"text\": \"Critically Acclaimed\"}]}]},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"y\"},\n          \"text\": {\"field\": \"text\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"darkgreen\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"name\": \"criticallyAcclaimedArrowBody\",\n      \"type\": \"line\",\n      \"from\": {\"data\": [{\"values\": [{\"x\": 80, \"y\": 7.5}, {\"x\": 85, \"y\": 8.0}]}]},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"y\"},\n          \"stroke\": {\"value\": \"darkgreen\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"name\": \"criticallyAcclaimedArrowHead\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": [{\"values\": [{\"x\": 85, \"y\": 8.0}]}]},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"y\"},\n          \"shape\": {\"value\": \"triangle-up\"},\n          \"size\": {\"value\": 100},\n          \"fill\": {\"value\": \"darkgreen\"},\n          \"angle\": {\"value\": 45}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -54,103 +151,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 25.93783688545227,
@@ -163,14 +163,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Undefined data set name: [{\"values\":[{\"x\":90,\"y\":8.5,\"text\":\"Critically Acclaimed\"}]}]\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hi.getData (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:46962)\n    at wn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18894)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20457\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20491)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)",
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
-          ],
           "points": 30,
           "annotation_images": {
             "input_images": {
@@ -187,10 +179,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -212,24 +201,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t03_reference_quality_threshold",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add a vertical reference line at Rotten Tomatoes Rating = 75 and a horizontal reference line at IMDB Rating = 7.0. Label the upper-right quadrant formed by these lines as 'Critically Acclaimed' with an arrow pointing into that region.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A labeled scatter plot of films showing Rotten Tomatoes ratings versus IMDB ratings.\",\n  \"padding\": 5,\n  \"width\": 800,\n  \"height\": 600,\n  \"autosize\": \"pad\",\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"fit\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"method\": \"quad\",\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"IMDB Rating\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"y\", \"title\": \"IMDB Rating\"},\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"title\": \"Rotten Tomatoes Rating\"}\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"points\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"movies\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"IMDB Rating\"},\n          \"size\": {\"value\": 25},\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"name\": \"trend\",\n      \"type\": \"line\",\n      \"from\": {\"data\": \"fit\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"v\"},\n          \"stroke\": {\"value\": \"firebrick\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"datum.Title\"},\n          \"fontSize\": {\"value\": 8}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"label\",\n          \"avoidMarks\": [\"trend\"],\n          \"anchor\": [\"top\", \"bottom\", \"right\", \"left\"],\n          \"offset\": [1],\n          \"size\": {\"signal\": \"[width + 60, height]\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add a vertical reference line at Rotten Tomatoes Rating = 75 and a horizontal reference line at IMDB Rating = 7.0. Label the upper-right quadrant formed by these lines as 'Critically Acclaimed' with an arrow pointing into that region.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A labeled scatter plot of films showing Rotten Tomatoes ratings versus IMDB ratings.\",\n  \"padding\": 5,\n  \"width\": 800,\n  \"height\": 600,\n  \"autosize\": \"pad\",\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"fit\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"method\": \"quad\",\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\n            \"u\",\n            \"v\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"ref_v\",\n      \"values\": [\n        {\n          \"rt\": 75\n        }\n      ]\n    },\n    {\n      \"name\": \"ref_h\",\n      \"values\": [\n        {\n          \"imdb\": 7.0\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"movies\",\n        \"field\": \"Rotten Tomatoes Rating\"\n      },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"movies\",\n        \"field\": \"IMDB Rating\"\n      },\n      \"range\": \"height\"\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"left\",\n      \"scale\": \"y\",\n      \"title\": \"IMDB Rating\"\n    },\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"title\": \"Rotten Tomatoes Rating\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"points\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"movies\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"Rotten Tomatoes Rating\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"IMDB Rating\"\n          },\n          \"size\": {\n            \"value\": 25\n          },\n          \"fillOpacity\": {\n            \"value\": 0.5\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"trend\",\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"fit\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"u\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"v\"\n          },\n          \"stroke\": {\n            \"value\": \"firebrick\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"refLineV\",\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"ref_v\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"rt\"\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"y2\": {\n            \"signal\": \"height\"\n          },\n          \"stroke\": {\n            \"value\": \"#666\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"strokeDash\": {\n            \"value\": [\n              4,\n              4\n            ]\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"refLineH\",\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"ref_h\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"imdb\"\n          },\n          \"x\": {\n            \"value\": 0\n          },\n          \"x2\": {\n            \"signal\": \"width\"\n          },\n          \"stroke\": {\n            \"value\": \"#666\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"strokeDash\": {\n            \"value\": [\n              4,\n              4\n            ]\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"points\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\n            \"field\": \"datum.Title\"\n          },\n          \"fontSize\": {\n            \"value\": 8\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"label\",\n          \"avoidMarks\": [\n            \"trend\"\n          ],\n          \"anchor\": [\n            \"top\",\n            \"bottom\",\n            \"right\",\n            \"left\"\n          ],\n          \"offset\": [\n            1\n          ],\n          \"size\": {\n            \"signal\": \"[width + 60, height]\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"acclaimArrow\",\n      \"type\": \"path\",\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          },\n          \"fill\": {\n            \"value\": null\n          }\n        },\n        \"update\": {\n          \"path\": {\n            \"signal\": \"pathArrow({x: scale('x', 92), y: scale('y', 8.6)}, {x: scale('x', 82), y: scale('y', 7.6)}, 6, 6)\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"acclaimLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\n            \"value\": \"Critically Acclaimed\"\n          },\n          \"fontSize\": {\n            \"value\": 14\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"align\": {\n            \"value\": \"right\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"scale('x', 92)\"\n          },\n          \"y\": {\n            \"signal\": \"scale('y', 8.6)\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +215,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 14.210878133773804,
@@ -347,14 +227,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: pathArrow\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366",
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
-          ],
           "points": 30,
           "annotation_images": {
             "input_images": {
@@ -371,5 +243,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

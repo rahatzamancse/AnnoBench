@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "85_interactive_legend",
   "task_id": "t01_identify_highlight_most_efficient",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "highlight"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-highlight",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_most_efficient",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In the Horsepower vs Miles per Gallon scatter plot, the most fuel-efficient point sits near the top-left with approximately 45+ MPG and around 50-70 horsepower. This appears to be a Japanese car (orange dot). Circle this point and add a label noting it as the most fuel-efficient vehicle.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"clear\", \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"clear\"},\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\"signal\": \"delta\"},\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\", \"value\": null,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"slice(brush)\"}]\n    },\n    {\n      \"name\": \"xdown\", \"value\": 0,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"x()\"}]\n    },\n    {\n      \"name\": \"delta\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"brush\"},\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\"trigger\": \"clear\", \"remove\": true},\n        {\"trigger\": \"!shift\", \"remove\": true},\n        {\"trigger\": \"!shift && clicked\", \"insert\": \"clicked\"},\n        {\"trigger\": \"shift && clicked\", \"toggle\": \"clicked\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": [0,200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": [200,0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\"scheme\": \"category10\"},\n      \"domain\": {\"data\": \"source\", \"field\": \"Origin\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\"value\": \"transparent\"},\n            \"strokeWidth\": {\"value\": 2},\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 0.7},\n              {\"value\": 0.15}\n            ],\n            \"size\": {\"value\": 64}\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 1},\n              {\"value\": 0.25}\n            ]\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"transparent\"},\n          \"cursor\": {\"value\": \"ew-resize\"}\n        },\n        \"update\": {\n          \"y\": {\"signal\": \"height\"},\n          \"width\": {\"signal\": \"span(range('x'))\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"#ddd\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"},\n          \"fillOpacity\": {\"signal\": \"domain ? 0.2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"value\": 0.7 },\n            {\"value\": 0.15}\n          ],\n          \"stroke\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"scale\": \"color\", \"field\": \"Origin\"},\n            {\"value\": \"#ccc\"}\n          ],\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"transparent\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[0]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\":{\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In the Horsepower vs Miles per Gallon scatter plot, the most fuel-efficient point sits near the top-left with approximately 45+ MPG and around 50-70 horsepower. This appears to be a Japanese car (orange dot). Circle this point and add a label noting it as the most fuel-efficient vehicle.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"clear\", \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"clear\"},\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\"signal\": \"delta\"},\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\", \"value\": null,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"slice(brush)\"}]\n    },\n    {\n      \"name\": \"xdown\", \"value\": 0,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"x()\"}]\n    },\n    {\n      \"name\": \"delta\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"brush\"},\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\"trigger\": \"clear\", \"remove\": true},\n        {\"trigger\": \"!shift\", \"remove\": true},\n        {\"trigger\": \"!shift && clicked\", \"insert\": \"clicked\"},\n        {\"trigger\": \"shift && clicked\", \"toggle\": \"clicked\"}\n      ]\n    },\n    {\n      \"name\": \"most_efficient_car\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Miles_per_Gallon'] >= 45 && datum['Horsepower'] >= 50 && datum['Horsepower'] <= 70 && datum['Origin'] == 'Japan'\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\"field\": \"Miles_per_Gallon\", \"order\": \"descending\"}\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\"row_number\"],\n          \"as\": [\"rank\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank == 1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": [0,200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": [200,0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\"scheme\": \"category10\"},\n      \"domain\": {\"data\": \"source\", \"field\": \"Origin\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\"value\": \"transparent\"},\n            \"strokeWidth\": {\"value\": 2},\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 0.7},\n              {\"value\": 0.15}\n            ],\n            \"size\": {\"value\": 64}\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 1},\n              {\"value\": 0.25}\n            ]\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"transparent\"},\n          \"cursor\": {\"value\": \"ew-resize\"}\n        },\n        \"update\": {\n          \"y\": {\"signal\": \"height\"},\n          \"width\": {\"signal\": \"span(range('x'))\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"#ddd\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"},\n          \"fillOpacity\": {\"signal\": \"domain ? 0.2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"value\": 0.7 },\n            {\"value\": 0.15}\n          ],\n          \"stroke\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"scale\": \"color\", \"field\": \"Origin\"},\n            {\"value\": \"#ccc\"}\n          ],\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"transparent\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[0]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\":{\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"name\": \"most_efficient_circle\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"most_efficient_car\"},\n      \"encode\": {\n        \"enter\": {\n          \"shape\": {\"value\": \"circle\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 3},\n          \"fill\": {\"value\": \"transparent\"},\n          \"size\": {\"value\": 300},\n          \"zindex\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"}\n        }\n      }\n    },\n    {\n      \"name\": \"most_efficient_label\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"most_efficient_car\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Most Fuel-Efficient\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"zindex\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\", \"offset\": 15},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "highlight"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 16.571711540222168,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_type-highlight",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_most_efficient",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In the Horsepower vs Miles per Gallon scatter plot, the most fuel-efficient point sits near the top-left with approximately 45+ MPG and around 50-70 horsepower. This appears to be a Japanese car (orange dot). Circle this point and add a label noting it as the most fuel-efficient vehicle.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"clear\", \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\":  true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"clear\"},\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\"signal\": \"delta\"},\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\", \"value\": null,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"slice(brush)\"}]\n    },\n    {\n      \"name\": \"xdown\", \"value\": 0,\n      \"on\": [{\"events\": \"@brush:pointerdown\", \"update\": \"x()\"}]\n    },\n    {\n      \"name\": \"delta\", \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\"signal\": \"brush\"},\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\"trigger\": \"clear\", \"remove\": true},\n        {\"trigger\": \"!shift\", \"remove\": true},\n        {\"trigger\": \"!shift && clicked\", \"insert\": \"clicked\"},\n        {\"trigger\": \"shift && clicked\", \"toggle\": \"clicked\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Horsepower\"},\n      \"range\": [0,200]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"source\", \"field\": \"Miles_per_Gallon\"},\n      \"range\": [200,0]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\"scheme\": \"category10\"},\n      \"domain\": {\"data\": \"source\", \"field\": \"Origin\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\"value\": \"transparent\"},\n            \"strokeWidth\": {\"value\": 2},\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 0.7},\n              {\"value\": 0.15}\n            ],\n            \"size\": {\"value\": 64}\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\", \"value\": 1},\n              {\"value\": 0.25}\n            ]\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"transparent\"},\n          \"cursor\": {\"value\": \"ew-resize\"}\n        },\n        \"update\": {\n          \"y\": {\"signal\": \"height\"},\n          \"width\": {\"signal\": \"span(range('x'))\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"#ddd\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"},\n          \"fillOpacity\": {\"signal\": \"domain ? 0.2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"source\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Horsepower\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Miles_per_Gallon\"},\n          \"shape\": {\"value\": \"circle\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"opacity\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"value\": 0.7 },\n            {\"value\": 0.15}\n          ],\n          \"stroke\": [\n            {\"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\", \"scale\": \"color\", \"field\": \"Origin\"},\n            {\"value\": \"#ccc\"}\n          ],\n          \"fill\": {\"value\": \"transparent\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\":\"height\"},\n          \"fill\": {\"value\": \"transparent\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"brush[0]\"},\n          \"x2\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[0]\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\":{\n          \"y\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"},\n          \"width\": {\"value\": 1},\n          \"fill\": {\"value\": \"firebrick\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"signal\": \"domain ? 1 : 0\"},\n          \"x\": {\"signal\": \"brush[1]\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In the Horsepower vs Miles per Gallon scatter plot, the most fuel-efficient point sits near the top-left with approximately 45+ MPG and around 50-70 horsepower. This appears to be a Japanese car (orange dot). Circle this point and add a label noting it as the most fuel-efficient vehicle.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot example with interactive legend and x-axis. Annotates the most fuel-efficient vehicle.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"signals\": [\n    {\n      \"name\": \"clear\",\n      \"value\": true,\n      \"on\": [\n        {\n          \"events\": \"pointerup[!event.item]\",\n          \"update\": \"true\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"shift\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"event.shiftKey\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"clicked\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@legendSymbol:click, @legendLabel:click\",\n          \"update\": \"{value: datum.value}\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"brush\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"clear\"\n          },\n          \"update\": \"clear ? [0, 0] : brush\"\n        },\n        {\n          \"events\": \"@xaxis:pointerdown\",\n          \"update\": \"[x(), x()]\"\n        },\n        {\n          \"events\": \"[@xaxis:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"[brush[0], clamp(x(), 0, width)]\"\n        },\n        {\n          \"events\": {\n            \"signal\": \"delta\"\n          },\n          \"update\": \"clampRange([anchor[0] + delta, anchor[1] + delta], 0, width)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"anchor\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@brush:pointerdown\",\n          \"update\": \"slice(brush)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"xdown\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"@brush:pointerdown\",\n          \"update\": \"x()\"\n        }\n      ]\n    },\n    {\n      \"name\": \"delta\",\n      \"value\": 0,\n      \"on\": [\n        {\n          \"events\": \"[@brush:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"x() - xdown\"\n        }\n      ]\n    },\n    {\n      \"name\": \"domain\",\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"brush\"\n          },\n          \"update\": \"span(brush) ? invert('x', brush) : null\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/cars.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Horsepower'] != null && datum['Miles_per_Gallon'] != null && datum['Origin'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"on\": [\n        {\n          \"trigger\": \"clear\",\n          \"remove\": true\n        },\n        {\n          \"trigger\": \"!shift\",\n          \"remove\": true\n        },\n        {\n          \"trigger\": \"!shift && clicked\",\n          \"insert\": \"clicked\"\n        },\n        {\n          \"trigger\": \"shift && clicked\",\n          \"toggle\": \"clicked\"\n        }\n      ]\n    },\n    {\n      \"name\": \"most_efficient\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Origin === 'Japan'\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"Miles_per_Gallon\",\n            \"order\": \"descending\"\n          }\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\n            \"row_number\"\n          ],\n          \"as\": [\n            \"rank\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank === 1\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Horsepower\"\n      },\n      \"range\": [\n        0,\n        200\n      ]\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"round\": true,\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Miles_per_Gallon\"\n      },\n      \"range\": [\n        200,\n        0\n      ]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": {\n        \"scheme\": \"category10\"\n      },\n      \"domain\": {\n        \"data\": \"source\",\n        \"field\": \"Origin\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"bottom\",\n      \"tickCount\": 5,\n      \"title\": \"Horsepower\"\n    },\n    {\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"orient\": \"left\",\n      \"titlePadding\": 5,\n      \"title\": \"Miles_per_Gallon\"\n    }\n  ],\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"title\": \"Origin\",\n      \"encode\": {\n        \"symbols\": {\n          \"name\": \"legendSymbol\",\n          \"interactive\": true,\n          \"update\": {\n            \"fill\": {\n              \"value\": \"transparent\"\n            },\n            \"strokeWidth\": {\n              \"value\": 2\n            },\n            \"opacity\": [\n              {\n                \"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\",\n                \"value\": 0.7\n              },\n              {\n                \"value\": 0.15\n              }\n            ],\n            \"size\": {\n              \"value\": 64\n            }\n          }\n        },\n        \"labels\": {\n          \"name\": \"legendLabel\",\n          \"interactive\": true,\n          \"update\": {\n            \"opacity\": [\n              {\n                \"test\": \"!length(data('selected')) || indata('selected', 'value', datum.value)\",\n                \"value\": 1\n              },\n              {\n                \"value\": 0.25\n              }\n            ]\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"name\": \"xaxis\",\n      \"interactive\": true,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"value\": 35\n          },\n          \"fill\": {\n            \"value\": \"transparent\"\n          },\n          \"cursor\": {\n            \"value\": \"ew-resize\"\n          }\n        },\n        \"update\": {\n          \"y\": {\n            \"signal\": \"height\"\n          },\n          \"width\": {\n            \"signal\": \"span(range('x'))\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"fill\": {\n            \"value\": \"#ddd\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"brush[0]\"\n          },\n          \"x2\": {\n            \"signal\": \"brush[1]\"\n          },\n          \"fillOpacity\": {\n            \"signal\": \"domain ? 0.2 : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"marks\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"source\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"Horsepower\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"Miles_per_Gallon\"\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": [\n            {\n              \"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\",\n              \"value\": 0.7\n            },\n            {\n              \"value\": 0.15\n            }\n          ],\n          \"stroke\": [\n            {\n              \"test\": \"(!domain || inrange(datum.Horsepower, domain)) && (!length(data('selected')) || indata('selected', 'value', datum.Origin))\",\n              \"scale\": \"color\",\n              \"field\": \"Origin\"\n            },\n            {\n              \"value\": \"#ccc\"\n            }\n          ],\n          \"fill\": {\n            \"value\": \"transparent\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"mostEfficientCircle\",\n      \"from\": {\n        \"data\": \"most_efficient\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"Horsepower\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"Miles_per_Gallon\"\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"size\": {\n            \"value\": 500\n          },\n          \"fill\": {\n            \"value\": \"transparent\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"mostEfficientLabel\",\n      \"from\": {\n        \"data\": \"most_efficient\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"Horsepower\",\n            \"offset\": 8\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"Miles_per_Gallon\",\n            \"offset\": -8\n          },\n          \"text\": {\n            \"value\": \"Most fuel-efficient vehicle\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"fontSize\": {\n            \"value\": 10\n          },\n          \"fill\": {\n            \"value\": \"black\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"name\": \"brush\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"fill\": {\n            \"value\": \"transparent\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"brush[0]\"\n          },\n          \"x2\": {\n            \"signal\": \"brush[1]\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"width\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": \"firebrick\"\n          }\n        },\n        \"update\": {\n          \"fillOpacity\": {\n            \"signal\": \"domain ? 1 : 0\"\n          },\n          \"x\": {\n            \"signal\": \"brush[0]\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"value\": 0\n          },\n          \"height\": {\n            \"signal\": \"height\"\n          },\n          \"width\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"value\": \"firebrick\"\n          }\n        },\n        \"update\": {\n          \"fillOpacity\": {\n            \"signal\": \"domain ? 1 : 0\"\n          },\n          \"x\": {\n            \"signal\": \"brush[1]\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "highlight"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 25.17101550102234,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_type-highlight",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -373,5 +247,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

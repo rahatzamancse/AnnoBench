@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "25_top_k_plot_with_others",
   "task_id": "t01_identify_highlight_others",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "highlight",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-highlight",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_others",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight the 'All Others' bar at the bottom of the chart, which shows a significantly lower average gross compared to the top-20 directors. Add a label noting that this represents all remaining directors aggregated together.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n\n  \"signals\": [\n    {\n      \"name\": \"k\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1}\n    },\n    {\n      \"name\": \"op\", \"value\": \"average\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"]}\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\"}\n    }\n  ],\n\n  \"title\": {\n    \"text\": {\"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"},\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"Gross\", \"order\": \"descending\"},\n          \"ops\": [\"row_number\"], \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"directors\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"field\": \"Gross\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\"},\n          \"height\": {\"scale\": \"y\", \"band\": 1}\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"directors\", \"field\": \"Gross\"},\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\", \"field\": \"Category\",\n        \"sort\": {\"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\"}\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the 'All Others' bar at the bottom of the chart, which shows a significantly lower average gross compared to the top-20 directors. Add a label noting that this represents all remaining directors aggregated together.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n\n  \"signals\": [\n    {\n      \"name\": \"k\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1}\n    },\n    {\n      \"name\": \"op\", \"value\": \"average\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"]}\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\"}\n    }\n  ],\n\n  \"title\": {\n    \"text\": {\"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"},\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"Gross\", \"order\": \"descending\"},\n          \"ops\": [\"row_number\"], \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"directors\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"field\": \"Gross\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\"},\n          \"height\": {\"scale\": \"y\", \"band\": 1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"Category\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"directors\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Category === 'All Others'\"\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Gross\", \"offset\": 5},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\", \"band\": 0.5},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"black\"},\n          \"text\": {\"value\": \"All remaining directors aggregated together\"},\n          \"fontSize\": {\"value\": 11}\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"directors\", \"field\": \"Gross\"},\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\", \"field\": \"Category\",\n        \"sort\": {\"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\"}\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"All Others\"],\n      \"range\": [\"grey\"],\n      \"default\": \"steelblue\"\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 17.032683849334717,
@@ -162,13 +161,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)",
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
-          ],
           "points": 15,
           "annotation_images": {
             "input_images": {
@@ -185,10 +177,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -210,23 +199,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_others",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight the 'All Others' bar at the bottom of the chart, which shows a significantly lower average gross compared to the top-20 directors. Add a label noting that this represents all remaining directors aggregated together.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n\n  \"signals\": [\n    {\n      \"name\": \"k\", \"value\": 20,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1}\n    },\n    {\n      \"name\": \"op\", \"value\": \"average\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"]}\n    },\n    {\n      \"name\": \"label\",\n      \"value\": {\"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\"}\n    }\n  ],\n\n  \"title\": {\n    \"text\": {\"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\"},\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"Gross\", \"order\": \"descending\"},\n          \"ops\": [\"row_number\"], \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{\"signal\": \"op\"}],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"directors\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"field\": \"Gross\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"Category\"},\n          \"height\": {\"scale\": \"y\", \"band\": 1}\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"directors\", \"field\": \"Gross\"},\n      \"range\": \"width\",\n      \"nice\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\", \"field\": \"Category\",\n        \"sort\": {\"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\"}\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the 'All Others' bar at the bottom of the chart, which shows a significantly lower average gross compared to the top-20 directors. Add a label noting that this represents all remaining directors aggregated together.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A top-k bar chart ranking film directors by revenue, including an aggregate others category. Highlights the 'All Others' bar and labels it as an aggregation of remaining directors.\",\n  \"width\": 500,\n  \"height\": 410,\n  \"padding\": 5,\n  \"autosize\": \"fit\",\n  \"signals\": [\n    {\n      \"name\": \"k\",\n      \"value\": 20,\n      \"bind\": { \"input\": \"range\", \"min\": 10, \"max\": 30, \"step\": 1 }\n    },\n    {\n      \"name\": \"op\",\n      \"value\": \"average\",\n      \"bind\": { \"input\": \"select\", \"options\": [\"average\", \"median\", \"sum\"] }\n    },\n    {\n      \"name\": \"label\",\n      \"value\": { \"average\": \"Average\", \"median\": \"Median\", \"sum\": \"Total\" }\n    }\n  ],\n  \"title\": {\n    \"text\": { \"signal\": \"'Top Directors by ' + label[op] + ' Worldwide Gross'\" },\n    \"anchor\": \"start\",\n    \"frame\": \"group\"\n  },\n  \"data\": [\n    {\n      \"name\": \"source\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Director != null && datum['Worldwide Gross'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"ranks\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Director\"],\n          \"ops\": [{ \"signal\": \"op\" }],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": \"Gross\", \"order\": \"descending\" },\n          \"ops\": [\"row_number\"],\n          \"as\": [\"rank\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"directors\",\n      \"source\": \"source\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"ranks\",\n          \"key\": \"Director\",\n          \"values\": [\"rank\"],\n          \"fields\": [\"Director\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Category\",\n          \"expr\": \"datum.rank < k ? datum.Director : 'All Others'\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Category\"],\n          \"ops\": [{ \"signal\": \"op\" }],\n          \"fields\": [\"Worldwide Gross\"],\n          \"as\": [\"Gross\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"directors\", \"field\": \"Gross\" },\n      \"range\": \"width\",\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"directors\",\n        \"field\": \"Category\",\n        \"sort\": { \"op\": \"max\", \"field\": \"Gross\", \"order\": \"descending\" }\n      },\n      \"range\": \"height\",\n      \"padding\": 0.1\n    }\n  ],\n  \"axes\": [\n    {\n      \"scale\": \"x\",\n      \"orient\": \"bottom\",\n      \"format\": \"$,d\",\n      \"tickCount\": 5\n    },\n    {\n      \"scale\": \"y\",\n      \"orient\": \"left\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"directors\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"value\": 0 },\n          \"x2\": { \"scale\": \"x\", \"field\": \"Gross\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"Category\" },\n          \"height\": { \"scale\": \"y\", \"band\": 1 },\n          \"fill\": [\n            { \"test\": \"datum.Category === 'All Others'\", \"value\": \"#d95f02\" },\n            { \"value\": \"#4c78a8\" }\n          ],\n          \"stroke\": [\n            { \"test\": \"datum.Category === 'All Others'\", \"value\": \"#7f2704\" },\n            { \"value\": null }\n          ],\n          \"strokeWidth\": [\n            { \"test\": \"datum.Category === 'All Others'\", \"value\": 1.5 },\n            { \"value\": 0 }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"directors\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": {\n            \"signal\": \"datum.Category === 'All Others' ? 'All remaining directors (aggregated)' : ''\"\n          },\n          \"x\": { \"scale\": \"x\", \"field\": \"Gross\", \"offset\": 6 },\n          \"y\": { \"scale\": \"y\", \"field\": \"Category\", \"band\": 0.5 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": [\n            { \"test\": \"datum.Category === 'All Others'\", \"value\": \"bold\" },\n            { \"value\": \"normal\" }\n          ],\n          \"fill\": [\n            { \"test\": \"datum.Category === 'All Others'\", \"value\": \"#7f2704\" },\n            { \"value\": \"transparent\" }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +213,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 12.24738335609436,
@@ -342,13 +223,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

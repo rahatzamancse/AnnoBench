@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "05_population_pyramid",
   "task_id": "t02_context_baby_boom",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "enclosure",
+    "text"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-enclosure",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_context_baby_boom",
-        "task_type": "annotation",
-        "prompt": "This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946\u20131964)'.",
-        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000.\",\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    { \"name\": \"year\", \"value\": 2000,\n      \"bind\": {\"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == year\"}\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 1\"}\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 2\"}\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [{\"signal\": \"height\"}, 0],\n      \"round\": true,\n      \"domain\": {\"data\": \"ageGroups\", \"field\": \"age\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"ageGroups\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"age\", \"band\": 0.5},\n          \"text\": {\"field\": \"age\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [{\"signal\": \"chartWidth\"}, 0],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"females\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [0, {\"signal\": \"chartWidth\"}],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"males\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946\u20131964)'.",
-        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000.\",\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    { \"name\": \"year\", \"value\": 2000,\n      \"bind\": {\"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == year\"}\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 1\"}\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 2\"}\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [{\"signal\": \"height\"}, 0],\n      \"round\": true,\n      \"domain\": {\"data\": \"ageGroups\", \"field\": \"age\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"ageGroups\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"age\", \"band\": 0.5},\n          \"text\": {\"field\": \"age\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [{\"signal\": \"chartWidth\"}, 0],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"females\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [0, {\"signal\": \"chartWidth\"}],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"males\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"babyBoomerAnnotation\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 0},\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketTopLeft\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"signal\": \"chartWidth\"},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketBottomLeft\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"signal\": \"chartWidth\"},\n              \"y\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketVerticalLeft\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"y2\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketTopRight\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"chartWidth + chartPad\"},\n              \"x2\": {\"signal\": \"width\"},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketBottomRight\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"chartWidth + chartPad\"},\n              \"x2\": {\"signal\": \"width\"},\n              \"y\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketVerticalRight\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"width\"},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"y2\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"babyBoomerLabel\",\n          \"interactive\": false,\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n              \"y\": {\"signal\": \"(scale('y', 55) + scale('y', 35) + scale('y', 35, 'band')) / 2\"},\n              \"text\": {\"value\": \"Baby Boomers (born 1946\u20131964)\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"align\": {\"value\": \"center\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text"
-        ],
+      "result": {
+        "prompt": "This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946–1964)'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000.\",\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    { \"name\": \"year\", \"value\": 2000,\n      \"bind\": {\"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == year\"}\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 1\"}\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 2\"}\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [{\"signal\": \"height\"}, 0],\n      \"round\": true,\n      \"domain\": {\"data\": \"ageGroups\", \"field\": \"age\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"ageGroups\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"age\", \"band\": 0.5},\n          \"text\": {\"field\": \"age\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [{\"signal\": \"chartWidth\"}, 0],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"females\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [0, {\"signal\": \"chartWidth\"}],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"males\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946–1964)'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000.\",\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    { \"name\": \"year\", \"value\": 2000,\n      \"bind\": {\"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == year\"}\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 1\"}\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 2\"}\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [{\"signal\": \"height\"}, 0],\n      \"round\": true,\n      \"domain\": {\"data\": \"ageGroups\", \"field\": \"age\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"ageGroups\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"age\", \"band\": 0.5},\n          \"text\": {\"field\": \"age\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [{\"signal\": \"chartWidth\"}, 0],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"females\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [0, {\"signal\": \"chartWidth\"}],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"males\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"babyBoomerAnnotation\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 0},\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketTopLeft\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"signal\": \"chartWidth\"},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketBottomLeft\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"x2\": {\"signal\": \"chartWidth\"},\n              \"y\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketVerticalLeft\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"value\": 0},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"y2\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketTopRight\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"chartWidth + chartPad\"},\n              \"x2\": {\"signal\": \"width\"},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketBottomRight\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"chartWidth + chartPad\"},\n              \"x2\": {\"signal\": \"width\"},\n              \"y\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"name\": \"babyBoomerBracketVerticalRight\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"width\"},\n              \"y\": {\"scale\": \"y\", \"value\": 55},\n              \"y2\": {\"signal\": \"scale('y', 35) + scale('y', 35, 'band')\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"babyBoomerLabel\",\n          \"interactive\": false,\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n              \"y\": {\"signal\": \"(scale('y', 55) + scale('y', 35) + scale('y', 35, 'band')) / 2\"},\n              \"text\": {\"value\": \"Baby Boomers (born 1946–1964)\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"align\": {\"value\": \"center\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 37.27598023414612,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-external"
           ],
           "points": 30,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_context_baby_boom",
-        "task_type": "annotation",
-        "prompt": "This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946\u20131964)'.",
-        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000.\",\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    { \"name\": \"year\", \"value\": 2000,\n      \"bind\": {\"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == year\"}\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 1\"}\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 2\"}\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [{\"signal\": \"height\"}, 0],\n      \"round\": true,\n      \"domain\": {\"data\": \"ageGroups\", \"field\": \"age\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"ageGroups\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"age\", \"band\": 0.5},\n          \"text\": {\"field\": \"age\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [{\"signal\": \"chartWidth\"}, 0],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"females\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [0, {\"signal\": \"chartWidth\"}],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"males\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946\u20131964)'.",
-        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000, with Baby Boomers bracketed.\",\n  \"height\": 400,\n  \"padding\": 5,\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    {\n      \"name\": \"year\",\n      \"value\": 2000,\n      \"bind\": { \"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10 }\n    },\n\n    { \"name\": \"boomStart\", \"value\": 35 },\n    { \"name\": \"boomEnd\", \"value\": 55 },\n    { \"name\": \"bracketPad\", \"value\": 8 },\n    { \"name\": \"bracketTick\", \"value\": 10 },\n    { \"name\": \"bracketStroke\", \"value\": \"#111\" },\n    { \"name\": \"bracketStrokeWidth\", \"value\": 2 },\n\n    { \"name\": \"boomY1\", \"update\": \"scale('y', boomStart)\" },\n    { \"name\": \"boomY2\", \"update\": \"scale('y', boomEnd) + bandwidth('y')\" },\n    { \"name\": \"boomYMid\", \"update\": \"(boomY1 + boomY2) / 2\" }\n  ],\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.year == year\" }\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.sex == 1\" }\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.sex == 2\" }\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [\n        { \"signal\": \"height\" },\n        0\n      ],\n      \"round\": true,\n      \"domain\": { \"data\": \"ageGroups\", \"field\": \"age\" }\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": { \"data\": \"ageGroups\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"chartWidth + chartPad / 2\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"age\", \"band\": 0.5 },\n          \"text\": { \"field\": \"age\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"align\": { \"value\": \"center\" },\n          \"fill\": { \"value\": \"#000\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"value\": 0 },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [\n            { \"signal\": \"chartWidth\" },\n            0\n          ],\n          \"nice\": true,\n          \"zero\": true,\n          \"domain\": { \"data\": \"population\", \"field\": \"people\" }\n        }\n      ],\n      \"axes\": [\n        { \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\" }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"females\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"people\" },\n              \"x2\": { \"scale\": \"x\", \"value\": 0 },\n              \"y\": { \"scale\": \"y\", \"field\": \"age\" },\n              \"height\": { \"scale\": \"y\", \"band\": 1, \"offset\": -1 },\n              \"fillOpacity\": { \"value\": 0.6 },\n              \"fill\": { \"scale\": \"c\", \"field\": \"sex\" }\n            }\n          }\n        }\n      ]\n    },\n\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"chartWidth + chartPad\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [\n            0,\n            { \"signal\": \"chartWidth\" }\n          ],\n          \"nice\": true,\n          \"zero\": true,\n          \"domain\": { \"data\": \"population\", \"field\": \"people\" }\n        }\n      ],\n      \"axes\": [\n        { \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\" }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"males\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"people\" },\n              \"x2\": { \"scale\": \"x\", \"value\": 0 },\n              \"y\": { \"scale\": \"y\", \"field\": \"age\" },\n              \"height\": { \"scale\": \"y\", \"band\": 1, \"offset\": -1 },\n              \"fillOpacity\": { \"value\": 0.6 },\n              \"fill\": { \"scale\": \"c\", \"field\": \"sex\" }\n            }\n          }\n        }\n      ]\n    },\n\n    {\n      \"name\": \"boomBracketLeft\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"'M' + (0 - bracketPad) + ',' + boomY1 + 'L' + (0 - bracketPad) + ',' + boomY2 + 'M' + (0 - bracketPad) + ',' + boomY1 + 'L' + (0 - bracketPad + bracketTick) + ',' + boomY1 + 'M' + (0 - bracketPad) + ',' + boomY2 + 'L' + (0 - bracketPad + bracketTick) + ',' + boomY2\"\n          },\n          \"stroke\": { \"signal\": \"bracketStroke\" },\n          \"strokeWidth\": { \"signal\": \"bracketStrokeWidth\" },\n          \"fill\": { \"value\": null }\n        }\n      }\n    },\n    {\n      \"name\": \"boomBracketRight\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"'M' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY1 + 'L' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY2 + 'M' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY1 + 'L' + (2*chartWidth + chartPad + bracketPad - bracketTick) + ',' + boomY1 + 'M' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY2 + 'L' + (2*chartWidth + chartPad + bracketPad - bracketTick) + ',' + boomY2\"\n          },\n          \"stroke\": { \"signal\": \"bracketStroke\" },\n          \"strokeWidth\": { \"signal\": \"bracketStrokeWidth\" },\n          \"fill\": { \"value\": null }\n        }\n      }\n    },\n    {\n      \"name\": \"boomLabel\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"chartWidth + chartPad/2\" },\n          \"y\": { \"signal\": \"boomYMid\" },\n          \"text\": { \"value\": \"Baby Boomers (born 1946\u20131964)\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text"
-        ],
+      "result": {
+        "prompt": "This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946–1964)'.",
+        "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000.\",\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    { \"name\": \"year\", \"value\": 2000,\n      \"bind\": {\"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.year == year\"}\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 1\"}\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.sex == 2\"}\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [{\"signal\": \"height\"}, 0],\n      \"round\": true,\n      \"domain\": {\"data\": \"ageGroups\", \"field\": \"age\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"ageGroups\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad / 2\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"age\", \"band\": 0.5},\n          \"text\": {\"field\": \"age\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"#000\"}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [{\"signal\": \"chartWidth\"}, 0],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"females\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"chartWidth + chartPad\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [0, {\"signal\": \"chartWidth\"}],\n          \"nice\": true, \"zero\": true,\n          \"domain\": {\"data\": \"population\", \"field\": \"people\"}\n        }\n      ],\n\n      \"axes\": [\n        {\"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\"}\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"males\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"people\"},\n              \"x2\": {\"scale\": \"x\", \"value\": 0},\n              \"y\": {\"scale\": \"y\", \"field\": \"age\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"fillOpacity\": {\"value\": 0.6},\n              \"fill\": {\"scale\": \"c\", \"field\": \"sex\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: This corresponds to the Baby Boom generation (born 1946-1964). Add a bracket or enclosure around the age groups 35-55 on both sides of the pyramid, with a text annotation labeling them as 'Baby Boomers (born 1946–1964)'.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A population pyramid showing U.S. demographics from 1850 to 2000, with Baby Boomers bracketed.\",\n  \"height\": 400,\n  \"padding\": 5,\n  \"signals\": [\n    { \"name\": \"chartWidth\", \"value\": 300 },\n    { \"name\": \"chartPad\", \"value\": 20 },\n    { \"name\": \"width\", \"update\": \"2 * chartWidth + chartPad\" },\n    {\n      \"name\": \"year\",\n      \"value\": 2000,\n      \"bind\": { \"input\": \"range\", \"min\": 1850, \"max\": 2000, \"step\": 10 }\n    },\n\n    { \"name\": \"boomStart\", \"value\": 35 },\n    { \"name\": \"boomEnd\", \"value\": 55 },\n    { \"name\": \"bracketPad\", \"value\": 8 },\n    { \"name\": \"bracketTick\", \"value\": 10 },\n    { \"name\": \"bracketStroke\", \"value\": \"#111\" },\n    { \"name\": \"bracketStrokeWidth\", \"value\": 2 },\n\n    { \"name\": \"boomY1\", \"update\": \"scale('y', boomStart)\" },\n    { \"name\": \"boomY2\", \"update\": \"scale('y', boomEnd) + bandwidth('y')\" },\n    { \"name\": \"boomYMid\", \"update\": \"(boomY1 + boomY2) / 2\" }\n  ],\n  \"data\": [\n    {\n      \"name\": \"population\",\n      \"url\": \"data/population.json\"\n    },\n    {\n      \"name\": \"popYear\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.year == year\" }\n      ]\n    },\n    {\n      \"name\": \"males\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.sex == 1\" }\n      ]\n    },\n    {\n      \"name\": \"females\",\n      \"source\": \"popYear\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.sex == 2\" }\n      ]\n    },\n    {\n      \"name\": \"ageGroups\",\n      \"source\": \"population\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"age\"] }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"range\": [\n        { \"signal\": \"height\" },\n        0\n      ],\n      \"round\": true,\n      \"domain\": { \"data\": \"ageGroups\", \"field\": \"age\" }\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"domain\": [1, 2],\n      \"range\": [\"#d5855a\", \"#6c4e97\"]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": { \"data\": \"ageGroups\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"chartWidth + chartPad / 2\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"age\", \"band\": 0.5 },\n          \"text\": { \"field\": \"age\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"align\": { \"value\": \"center\" },\n          \"fill\": { \"value\": \"#000\" }\n        }\n      }\n    },\n\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"value\": 0 },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [\n            { \"signal\": \"chartWidth\" },\n            0\n          ],\n          \"nice\": true,\n          \"zero\": true,\n          \"domain\": { \"data\": \"population\", \"field\": \"people\" }\n        }\n      ],\n      \"axes\": [\n        { \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Females\" }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"females\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"people\" },\n              \"x2\": { \"scale\": \"x\", \"value\": 0 },\n              \"y\": { \"scale\": \"y\", \"field\": \"age\" },\n              \"height\": { \"scale\": \"y\", \"band\": 1, \"offset\": -1 },\n              \"fillOpacity\": { \"value\": 0.6 },\n              \"fill\": { \"scale\": \"c\", \"field\": \"sex\" }\n            }\n          }\n        }\n      ]\n    },\n\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"chartWidth + chartPad\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"linear\",\n          \"range\": [\n            0,\n            { \"signal\": \"chartWidth\" }\n          ],\n          \"nice\": true,\n          \"zero\": true,\n          \"domain\": { \"data\": \"population\", \"field\": \"people\" }\n        }\n      ],\n      \"axes\": [\n        { \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"s\", \"title\": \"Males\" }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"males\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"people\" },\n              \"x2\": { \"scale\": \"x\", \"value\": 0 },\n              \"y\": { \"scale\": \"y\", \"field\": \"age\" },\n              \"height\": { \"scale\": \"y\", \"band\": 1, \"offset\": -1 },\n              \"fillOpacity\": { \"value\": 0.6 },\n              \"fill\": { \"scale\": \"c\", \"field\": \"sex\" }\n            }\n          }\n        }\n      ]\n    },\n\n    {\n      \"name\": \"boomBracketLeft\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"'M' + (0 - bracketPad) + ',' + boomY1 + 'L' + (0 - bracketPad) + ',' + boomY2 + 'M' + (0 - bracketPad) + ',' + boomY1 + 'L' + (0 - bracketPad + bracketTick) + ',' + boomY1 + 'M' + (0 - bracketPad) + ',' + boomY2 + 'L' + (0 - bracketPad + bracketTick) + ',' + boomY2\"\n          },\n          \"stroke\": { \"signal\": \"bracketStroke\" },\n          \"strokeWidth\": { \"signal\": \"bracketStrokeWidth\" },\n          \"fill\": { \"value\": null }\n        }\n      }\n    },\n    {\n      \"name\": \"boomBracketRight\",\n      \"type\": \"path\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"signal\": \"'M' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY1 + 'L' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY2 + 'M' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY1 + 'L' + (2*chartWidth + chartPad + bracketPad - bracketTick) + ',' + boomY1 + 'M' + (2*chartWidth + chartPad + bracketPad) + ',' + boomY2 + 'L' + (2*chartWidth + chartPad + bracketPad - bracketTick) + ',' + boomY2\"\n          },\n          \"stroke\": { \"signal\": \"bracketStroke\" },\n          \"strokeWidth\": { \"signal\": \"bracketStrokeWidth\" },\n          \"fill\": { \"value\": null }\n        }\n      }\n    },\n    {\n      \"name\": \"boomLabel\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"chartWidth + chartPad/2\" },\n          \"y\": { \"signal\": \"boomYMid\" },\n          \"text\": { \"value\": \"Baby Boomers (born 1946–1964)\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 19.008339643478394,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-external"
           ],
           "points": 30,
           "annotation_images": {
@@ -372,6 +246,77 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "raster"
+        ],
+        "output_type": "raster",
+        "prompt_level": "simple",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive",
+          "contextual-domain"
+        ]
+      },
+      "result": {
+        "prompt": "Label the Baby Boom generation cohort (ages 35-55) in the pyramid.",
+        "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A population pyramid shows the distribution of age groups within a population. This example shows males and females across 150 years of U.S. census data. Drag the slider to see the U.S. population change over time (but watch out for missing data in 1890!).\n\nTask: Label the Baby Boom generation cohort (ages 35-55) in the pyramid.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
+        "model_output": "[IMAGE_OUTPUT]",
+        "evaluation": {
+          "correct": false,
+          "score": 0,
+          "max_score": 30,
+          "partial_credit": 0.0,
+          "explanation": "Manual evaluation pending",
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 9.210043668746948,
+        "metadata": {
+          "image_generation_used": true,
+          "input_tokens": 397,
+          "output_tokens": 1291,
+          "total_tokens": 1688,
+          "output_type": "raster",
+          "inputs_used": [
+            "image"
+          ],
+          "points": 30,
+          "annotation_images": {
+            "annotated": "76965d82c90b/annotated.png",
+            "original": "76965d82c90b/original.png",
+            "diff": "76965d82c90b/diff.png"
+          },
+          "chart_description": "A population pyramid shows the distribution of age groups within a population. This example shows males and females across 150 years of U.S. census data. Drag the slider to see the U.S. population change over time (but watch out for missing data in 1890!)."
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "annotated": "76965d82c90b/annotated.png",
+        "original": "76965d82c90b/original.png",
+        "diff": "76965d82c90b/diff.png"
+      },
+      "vlm_evaluations": []
     }
-  }
+  ]
 }

@@ -10,6 +10,7 @@ This module provides the TaskExecutor class which handles:
 
 import asyncio
 import base64
+import logging
 import re
 import tempfile
 import time
@@ -21,6 +22,8 @@ from .dataset_manager import DatasetManager, INPUT_TYPE_FILES
 from .evaluators import EvaluatorFactory
 from .renderers import RendererFactory, RendererError
 from .result_manager import TaskResult
+
+logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
 
@@ -189,14 +192,14 @@ class TaskExecutor:
         if self.config.on_warning:
             self.config.on_warning(message)
         else:
-            print(f"Warning: {message}")
+            logger.warning(message)
     
     def _log_error(self, message: str) -> None:
         """Log an error message."""
         if self.config.on_error:
             self.config.on_error(message)
         else:
-            print(f"Error: {message}")
+            logger.error(message)
     
     def _render_code_to_raster(self, input_type: str, content: str) -> tuple[str | None, str | None]:
         """

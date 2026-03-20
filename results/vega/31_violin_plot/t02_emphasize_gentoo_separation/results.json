@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "31_violin_plot",
   "task_id": "t02_emphasize_gentoo_separation",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "reference_line",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-indicator",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_emphasize_gentoo_separation",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Draw a vertical reference line at approximately 4,200g to show the gap between the Gentoo species and the other two. Add text saying 'Clear size gap between species groups'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A violin plot example showing distributions for pengiun body mass.\",\n  \"width\": 500,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 1,\n      \"tickExtra\": true,\n      \"tickOffset\": 0\n    }\n  },\n\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 60 },\n    { \"name\": \"height\", \"update\": \"(plotWidth + 10) * 3\"},\n    { \"name\": \"trim\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    { \"name\": \"bandwidth\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 200, \"step\": 1} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"penguins\",\n      \"url\": \"data/penguins.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Species != null && datum['Body Mass (g)'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"kde\",\n          \"field\": \"Body Mass (g)\",\n          \"groupby\": [\"Species\"],\n          \"bandwidth\": {\"signal\": \"bandwidth\"},\n          \"extent\": {\"signal\": \"trim ? null : [2000, 6500]\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"stats\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Species\"],\n          \"fields\": [\"Body Mass (g)\", \"Body Mass (g)\", \"Body Mass (g)\"],\n          \"ops\": [\"q1\", \"median\", \"q3\"],\n          \"as\": [\"q1\", \"median\", \"q3\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"layout\",\n      \"type\": \"band\",\n      \"range\": \"height\",\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Species\"}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\", \"round\": true,\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Body Mass (g)\"},\n      \"domainMin\": 2000,\n      \"zero\": false, \"nice\": true\n    },\n    {\n      \"name\": \"hscale\",\n      \"type\": \"linear\",\n      \"range\": [0, {\"signal\": \"plotWidth\"}],\n      \"domain\": {\"data\": \"density\", \"field\": \"density\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Species\"},\n      \"range\": \"category\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"layout\", \"tickCount\": 5, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"density\",\n          \"name\": \"violin\",\n          \"groupby\": \"Species\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"yc\": {\"scale\": \"layout\", \"field\": \"Species\", \"band\": 0.5},\n          \"height\": {\"signal\": \"plotWidth\"},\n          \"width\": {\"signal\": \"width\"}\n        }\n      },\n\n      \"data\": [\n        {\n          \"name\": \"summary\",\n          \"source\": \"stats\",\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.Species === parent.Species\"\n            }\n          ]\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"violin\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"scale\": \"color\", \"field\": {\"parent\": \"Species\"}}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"},\n              \"height\": {\"scale\": \"hscale\", \"field\": \"density\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"summary\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"value\": \"black\"},\n              \"height\": {\"value\": 2}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"q1\"},\n              \"x2\": {\"scale\": \"xscale\", \"field\": \"q3\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"summary\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"value\": \"black\"},\n              \"width\": {\"value\": 2},\n              \"height\": {\"value\": 8}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"median\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Draw a vertical reference line at approximately 4,200g to show the gap between the Gentoo species and the other two. Add text saying 'Clear size gap between species groups'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A violin plot example showing distributions for pengiun body mass.\",\n  \"width\": 500,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 1,\n      \"tickExtra\": true,\n      \"tickOffset\": 0\n    }\n  },\n\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 60 },\n    { \"name\": \"height\", \"update\": \"(plotWidth + 10) * 3\"},\n    { \"name\": \"trim\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    { \"name\": \"bandwidth\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 200, \"step\": 1} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"penguins\",\n      \"url\": \"data/penguins.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Species != null && datum['Body Mass (g)'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"kde\",\n          \"field\": \"Body Mass (g)\",\n          \"groupby\": [\"Species\"],\n          \"bandwidth\": {\"signal\": \"bandwidth\"},\n          \"extent\": {\"signal\": \"trim ? null : [2000, 6500]\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"stats\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Species\"],\n          \"fields\": [\"Body Mass (g)\", \"Body Mass (g)\", \"Body Mass (g)\"],\n          \"ops\": [\"q1\", \"median\", \"q3\"],\n          \"as\": [\"q1\", \"median\", \"q3\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"layout\",\n      \"type\": \"band\",\n      \"range\": \"height\",\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Species\"}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\", \"round\": true,\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Body Mass (g)\"},\n      \"domainMin\": 2000,\n      \"zero\": false, \"nice\": true\n    },\n    {\n      \"name\": \"hscale\",\n      \"type\": \"linear\",\n      \"range\": [0, {\"signal\": \"plotWidth\"}],\n      \"domain\": {\"data\": \"density\", \"field\": \"density\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Species\"},\n      \"range\": \"category\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"layout\", \"tickCount\": 5, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"density\",\n          \"name\": \"violin\",\n          \"groupby\": \"Species\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"yc\": {\"scale\": \"layout\", \"field\": \"Species\", \"band\": 0.5},\n          \"height\": {\"signal\": \"plotWidth\"},\n          \"width\": {\"signal\": \"width\"}\n        }\n      },\n\n      \"data\": [\n        {\n          \"name\": \"summary\",\n          \"source\": \"stats\",\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.Species === parent.Species\"\n            }\n          ]\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"violin\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"scale\": \"color\", \"field\": {\"parent\": \"Species\"}}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"},\n              \"height\": {\"scale\": \"hscale\", \"field\": \"density\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"summary\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"value\": \"black\"},\n              \"height\": {\"value\": 2}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"q1\"},\n              \"x2\": {\"scale\": \"xscale\", \"field\": \"q3\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"summary\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"value\": \"black\"},\n              \"width\": {\"value\": 2},\n              \"height\": {\"value\": 8}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"median\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 4200},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"value\": \"grey\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 4200},\n          \"y\": {\"value\": 10},\n          \"text\": {\"value\": \"Clear size gap between species groups\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"dx\": {\"value\": 5}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 8.457687854766846,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 20,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_emphasize_gentoo_separation",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Draw a vertical reference line at approximately 4,200g to show the gap between the Gentoo species and the other two. Add text saying 'Clear size gap between species groups'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A violin plot example showing distributions for pengiun body mass.\",\n  \"width\": 500,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 1,\n      \"tickExtra\": true,\n      \"tickOffset\": 0\n    }\n  },\n\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 60 },\n    { \"name\": \"height\", \"update\": \"(plotWidth + 10) * 3\"},\n    { \"name\": \"trim\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    { \"name\": \"bandwidth\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 200, \"step\": 1} }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"penguins\",\n      \"url\": \"data/penguins.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Species != null && datum['Body Mass (g)'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"kde\",\n          \"field\": \"Body Mass (g)\",\n          \"groupby\": [\"Species\"],\n          \"bandwidth\": {\"signal\": \"bandwidth\"},\n          \"extent\": {\"signal\": \"trim ? null : [2000, 6500]\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"stats\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Species\"],\n          \"fields\": [\"Body Mass (g)\", \"Body Mass (g)\", \"Body Mass (g)\"],\n          \"ops\": [\"q1\", \"median\", \"q3\"],\n          \"as\": [\"q1\", \"median\", \"q3\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"layout\",\n      \"type\": \"band\",\n      \"range\": \"height\",\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Species\"}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\", \"round\": true,\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Body Mass (g)\"},\n      \"domainMin\": 2000,\n      \"zero\": false, \"nice\": true\n    },\n    {\n      \"name\": \"hscale\",\n      \"type\": \"linear\",\n      \"range\": [0, {\"signal\": \"plotWidth\"}],\n      \"domain\": {\"data\": \"density\", \"field\": \"density\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"penguins\", \"field\": \"Species\"},\n      \"range\": \"category\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"layout\", \"tickCount\": 5, \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"density\",\n          \"name\": \"violin\",\n          \"groupby\": \"Species\"\n        }\n      },\n\n      \"encode\": {\n        \"enter\": {\n          \"yc\": {\"scale\": \"layout\", \"field\": \"Species\", \"band\": 0.5},\n          \"height\": {\"signal\": \"plotWidth\"},\n          \"width\": {\"signal\": \"width\"}\n        }\n      },\n\n      \"data\": [\n        {\n          \"name\": \"summary\",\n          \"source\": \"stats\",\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.Species === parent.Species\"\n            }\n          ]\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"violin\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"scale\": \"color\", \"field\": {\"parent\": \"Species\"}}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"value\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"},\n              \"height\": {\"scale\": \"hscale\", \"field\": \"density\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"summary\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"value\": \"black\"},\n              \"height\": {\"value\": 2}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"q1\"},\n              \"x2\": {\"scale\": \"xscale\", \"field\": \"q3\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"summary\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"value\": \"black\"},\n              \"width\": {\"value\": 2},\n              \"height\": {\"value\": 8}\n            },\n            \"update\": {\n              \"x\": {\"scale\": \"xscale\", \"field\": \"median\"},\n              \"yc\": {\"signal\": \"plotWidth / 2\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Draw a vertical reference line at approximately 4,200g to show the gap between the Gentoo species and the other two. Add text saying 'Clear size gap between species groups'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A violin plot example showing distributions for pengiun body mass.\",\n  \"width\": 500,\n  \"padding\": 5,\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 1,\n      \"tickExtra\": true,\n      \"tickOffset\": 0\n    }\n  },\n  \"signals\": [\n    { \"name\": \"plotWidth\", \"value\": 60 },\n    { \"name\": \"height\", \"update\": \"(plotWidth + 10) * 3\" },\n    {\n      \"name\": \"trim\",\n      \"value\": true,\n      \"bind\": { \"input\": \"checkbox\" }\n    },\n    {\n      \"name\": \"bandwidth\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 200, \"step\": 1 }\n    },\n    { \"name\": \"refMass\", \"value\": 4200 }\n  ],\n  \"data\": [\n    {\n      \"name\": \"penguins\",\n      \"url\": \"data/penguins.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Species != null && datum['Body Mass (g)'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"density\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"kde\",\n          \"field\": \"Body Mass (g)\",\n          \"groupby\": [\"Species\"],\n          \"bandwidth\": { \"signal\": \"bandwidth\" },\n          \"extent\": { \"signal\": \"trim ? null : [2000, 6500]\" }\n        }\n      ]\n    },\n    {\n      \"name\": \"stats\",\n      \"source\": \"penguins\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"Species\"],\n          \"fields\": [\"Body Mass (g)\", \"Body Mass (g)\", \"Body Mass (g)\"],\n          \"ops\": [\"q1\", \"median\", \"q3\"],\n          \"as\": [\"q1\", \"median\", \"q3\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"layout\",\n      \"type\": \"band\",\n      \"range\": \"height\",\n      \"domain\": { \"data\": \"penguins\", \"field\": \"Species\" }\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"round\": true,\n      \"domain\": { \"data\": \"penguins\", \"field\": \"Body Mass (g)\" },\n      \"domainMin\": 2000,\n      \"zero\": false,\n      \"nice\": true\n    },\n    {\n      \"name\": \"hscale\",\n      \"type\": \"linear\",\n      \"range\": [0, { \"signal\": \"plotWidth\" }],\n      \"domain\": { \"data\": \"density\", \"field\": \"density\" }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"penguins\", \"field\": \"Species\" },\n      \"range\": \"category\"\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1 },\n    { \"orient\": \"left\", \"scale\": \"layout\", \"tickCount\": 5, \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": { \"value\": \"#444\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"opacity\": { \"value\": 0.9 }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"refMass\" },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": { \"value\": \"Clear size gap between species groups\" },\n          \"fill\": { \"value\": \"#444\" },\n          \"fontSize\": { \"value\": 12 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"signal\": \"refMass\", \"offset\": 6 },\n          \"y\": { \"value\": 6 }\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"density\",\n          \"name\": \"violin\",\n          \"groupby\": \"Species\"\n        }\n      },\n      \"encode\": {\n        \"enter\": {\n          \"yc\": { \"scale\": \"layout\", \"field\": \"Species\", \"band\": 0.5 },\n          \"height\": { \"signal\": \"plotWidth\" },\n          \"width\": { \"signal\": \"width\" }\n        }\n      },\n      \"data\": [\n        {\n          \"name\": \"summary\",\n          \"source\": \"stats\",\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"datum.Species === parent.Species\"\n            }\n          ]\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": { \"data\": \"violin\" },\n          \"encode\": {\n            \"enter\": {\n              \"fill\": { \"scale\": \"color\", \"field\": { \"parent\": \"Species\" } }\n            },\n            \"update\": {\n              \"x\": { \"scale\": \"xscale\", \"field\": \"value\" },\n              \"yc\": { \"signal\": \"plotWidth / 2\" },\n              \"height\": { \"scale\": \"hscale\", \"field\": \"density\" }\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"summary\" },\n          \"encode\": {\n            \"enter\": {\n              \"fill\": { \"value\": \"black\" },\n              \"height\": { \"value\": 2 }\n            },\n            \"update\": {\n              \"x\": { \"scale\": \"xscale\", \"field\": \"q1\" },\n              \"x2\": { \"scale\": \"xscale\", \"field\": \"q3\" },\n              \"yc\": { \"signal\": \"plotWidth / 2\" }\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"summary\" },\n          \"encode\": {\n            \"enter\": {\n              \"fill\": { \"value\": \"black\" },\n              \"width\": { \"value\": 2 },\n              \"height\": { \"value\": 8 }\n            },\n            \"update\": {\n              \"x\": { \"scale\": \"xscale\", \"field\": \"median\" },\n              \"yc\": { \"signal\": \"plotWidth / 2\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 13.67391586303711,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 20,
           "annotation_images": {
@@ -373,5 +247,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

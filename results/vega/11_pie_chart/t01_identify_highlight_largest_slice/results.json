@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "11_pie_chart",
   "task_id": "t01_identify_highlight_largest_slice",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "highlight",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-highlight",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_largest_slice",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the largest slice in this pie chart.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic pie chart example.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"startAngle\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"endAngle\", \"value\": 6.29,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"padAngle\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.1}\n    },\n    {\n      \"name\": \"innerRadius\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 90, \"step\": 1}\n    },\n    {\n      \"name\": \"cornerRadius\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 0.5}\n    },\n    {\n      \"name\": \"sort\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"id\": 1, \"field\": 4},\n        {\"id\": 2, \"field\": 6},\n        {\"id\": 3, \"field\": 10},\n        {\"id\": 4, \"field\": 3},\n        {\"id\": 5, \"field\": 7},\n        {\"id\": 6, \"field\": 8}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"pie\",\n          \"field\": \"field\",\n          \"startAngle\": {\"signal\": \"startAngle\"},\n          \"endAngle\": {\"signal\": \"endAngle\"},\n          \"sort\": {\"signal\": \"sort\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"id\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"id\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"padAngle\": {\"signal\": \"padAngle\"},\n          \"innerRadius\": {\"signal\": \"innerRadius\"},\n          \"outerRadius\": {\"signal\": \"width / 2\"},\n          \"cornerRadius\": {\"signal\": \"cornerRadius\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the largest slice in this pie chart.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic pie chart example.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"startAngle\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"endAngle\", \"value\": 6.29,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"padAngle\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.1}\n    },\n    {\n      \"name\": \"innerRadius\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 90, \"step\": 1}\n    },\n    {\n      \"name\": \"cornerRadius\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 0.5}\n    },\n    {\n      \"name\": \"sort\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"id\": 1, \"field\": 4},\n        {\"id\": 2, \"field\": 6},\n        {\"id\": 3, \"field\": 10},\n        {\"id\": 4, \"field\": 3},\n        {\"id\": 5, \"field\": 7},\n        {\"id\": 6, \"field\": 8}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"pie\",\n          \"field\": \"field\",\n          \"startAngle\": {\"signal\": \"startAngle\"},\n          \"endAngle\": {\"signal\": \"endAngle\"},\n          \"sort\": {\"signal\": \"sort\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"largestSlice\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"joinaggregate\",\n          \"ops\": [\"max\"],\n          \"fields\": [\"field\"],\n          \"as\": [\"max_field\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.field == datum.max_field\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"id\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"id\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"padAngle\": {\"signal\": \"padAngle\"},\n          \"innerRadius\": {\"signal\": \"innerRadius\"},\n          \"outerRadius\": {\"signal\": \"width / 2\"},\n          \"cornerRadius\": {\"signal\": \"cornerRadius\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"largestSlice\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"radius\": {\"signal\": \"(innerRadius + width / 2) / 2\"},\n          \"theta\": {\"signal\": \"(datum.startAngle + datum.endAngle) / 2\"},\n          \"fill\": {\"value\": \"black\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"text\": {\"field\": \"field\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fontSize\": {\"value\": 14}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 17.99859857559204,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_largest_slice",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the largest slice in this pie chart.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic pie chart example.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"startAngle\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"endAngle\", \"value\": 6.29,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01}\n    },\n    {\n      \"name\": \"padAngle\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 0.1}\n    },\n    {\n      \"name\": \"innerRadius\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 90, \"step\": 1}\n    },\n    {\n      \"name\": \"cornerRadius\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 0.5}\n    },\n    {\n      \"name\": \"sort\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"id\": 1, \"field\": 4},\n        {\"id\": 2, \"field\": 6},\n        {\"id\": 3, \"field\": 10},\n        {\"id\": 4, \"field\": 3},\n        {\"id\": 5, \"field\": 7},\n        {\"id\": 6, \"field\": 8}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"pie\",\n          \"field\": \"field\",\n          \"startAngle\": {\"signal\": \"startAngle\"},\n          \"endAngle\": {\"signal\": \"endAngle\"},\n          \"sort\": {\"signal\": \"sort\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"id\"},\n      \"range\": {\"scheme\": \"category20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"id\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"padAngle\": {\"signal\": \"padAngle\"},\n          \"innerRadius\": {\"signal\": \"innerRadius\"},\n          \"outerRadius\": {\"signal\": \"width / 2\"},\n          \"cornerRadius\": {\"signal\": \"cornerRadius\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the largest slice in this pie chart.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic pie chart example with annotation for the largest slice.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"startAngle\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01 }\n    },\n    {\n      \"name\": \"endAngle\",\n      \"value\": 6.29,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 6.29, \"step\": 0.01 }\n    },\n    {\n      \"name\": \"padAngle\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 0.1 }\n    },\n    {\n      \"name\": \"innerRadius\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 90, \"step\": 1 }\n    },\n    {\n      \"name\": \"cornerRadius\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 0.5 }\n    },\n    {\n      \"name\": \"sort\",\n      \"value\": false,\n      \"bind\": { \"input\": \"checkbox\" }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"id\": 1, \"field\": 4 },\n        { \"id\": 2, \"field\": 6 },\n        { \"id\": 3, \"field\": 10 },\n        { \"id\": 4, \"field\": 3 },\n        { \"id\": 5, \"field\": 7 },\n        { \"id\": 6, \"field\": 8 }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"pie\",\n          \"field\": \"field\",\n          \"startAngle\": { \"signal\": \"startAngle\" },\n          \"endAngle\": { \"signal\": \"endAngle\" },\n          \"sort\": { \"signal\": \"sort\" }\n        }\n      ]\n    },\n    {\n      \"name\": \"largest\",\n      \"source\": \"table\",\n      \"transform\": [\n        { \"type\": \"collect\", \"sort\": { \"field\": \"field\", \"order\": \"descending\" } },\n        { \"type\": \"window\", \"ops\": [\"row_number\"], \"as\": [\"rank\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.rank === 1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"table\", \"field\": \"id\" },\n      \"range\": { \"scheme\": \"category20\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"scale\": \"color\", \"field\": \"id\" },\n          \"x\": { \"signal\": \"width / 2\" },\n          \"y\": { \"signal\": \"height / 2\" }\n        },\n        \"update\": {\n          \"startAngle\": { \"field\": \"startAngle\" },\n          \"endAngle\": { \"field\": \"endAngle\" },\n          \"padAngle\": { \"signal\": \"padAngle\" },\n          \"innerRadius\": { \"signal\": \"innerRadius\" },\n          \"outerRadius\": { \"signal\": \"width / 2\" },\n          \"cornerRadius\": { \"signal\": \"cornerRadius\" }\n        }\n      }\n    },\n    {\n      \"type\": \"arc\",\n      \"from\": { \"data\": \"largest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"width / 2\" },\n          \"y\": { \"signal\": \"height / 2\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"black\" },\n          \"strokeWidth\": { \"value\": 2 }\n        },\n        \"update\": {\n          \"startAngle\": { \"field\": \"startAngle\" },\n          \"endAngle\": { \"field\": \"endAngle\" },\n          \"padAngle\": { \"signal\": \"padAngle\" },\n          \"innerRadius\": { \"signal\": \"innerRadius\" },\n          \"outerRadius\": { \"signal\": \"width / 2\" },\n          \"cornerRadius\": { \"signal\": \"cornerRadius\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"largest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"width / 2\" },\n          \"y\": { \"signal\": \"height / 2\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"black\" }\n        },\n        \"update\": {\n          \"radius\": { \"signal\": \"width / 2 + 12\" },\n          \"theta\": { \"signal\": \"(datum.startAngle + datum.endAngle) / 2\" },\n          \"text\": { \"signal\": \"'Largest: ' + datum.field\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 11.910547256469727,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -373,5 +247,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

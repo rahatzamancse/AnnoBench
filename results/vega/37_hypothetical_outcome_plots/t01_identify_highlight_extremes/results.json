@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "37_hypothetical_outcome_plots",
   "task_id": "t01_identify_highlight_extremes",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "highlight",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-highlight",
+    "annotation_type-text",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_extremes",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In this particular frame of the hypothetical outcome plot, identify and highlight the tallest bar and the shortest bar. Add labels with their approximate values.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A hypothetical outcome plot that uses animated samples to convey uncertainty.\",\n  \"width\": 300,\n  \"height\": 200,\n\n  \"signals\": [\n    { \"name\": \"baseline\", \"value\": 5 },\n    {\n      \"name\": \"noise\", \"value\": 2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 4, \"step\": 0.1}\n    },\n    {\n      \"name\": \"trend\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 1, \"step\": 0.1}\n    },\n    {\n      \"name\": \"sample\", \"value\": 1,\n      \"on\": [\n        {\n          \"events\": \"timer{1000}\",\n          \"update\": \"1 + ((sample + 1) % 3)\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"steps\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": 0, \"stop\": 12, \"step\": 1\n        },\n        {\n          \"type\": \"formula\", \"as\": \"month\",\n          \"expr\": \"timeFormat(datetime(2015, datum.data, 1), '%b')\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"value\",\n          \"expr\": \"clamp(sample && (baseline - 0.5 * trend * (5.5 - datum.data) + noise * (2 * random() - 1)), 0, 10)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\", \"type\": \"band\",\n      \"domain\": {\"data\": \"steps\", \"field\": \"month\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"yscale\", \"type\": \"linear\",\n      \"domain\": [0, 10],\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"yscale\"},\n    {\"orient\": \"bottom\", \"scale\": \"xscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"steps\"},\n      \"encode\":{\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"month\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"value\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In this particular frame of the hypothetical outcome plot, identify and highlight the tallest bar and the shortest bar. Add labels with their approximate values.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A hypothetical outcome plot that uses animated samples to convey uncertainty.\",\n  \"width\": 300,\n  \"height\": 200,\n\n  \"signals\": [\n    { \"name\": \"baseline\", \"value\": 5 },\n    {\n      \"name\": \"noise\", \"value\": 2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 4, \"step\": 0.1}\n    },\n    {\n      \"name\": \"trend\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 1, \"step\": 0.1}\n    },\n    {\n      \"name\": \"sample\", \"value\": 1,\n      \"on\": [\n        {\n          \"events\": \"timer{1000}\",\n          \"update\": \"1 + ((sample + 1) % 3)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"maxValue\",\n      \"update\": \"data('steps')[0] ? max(data('steps'), 'value') : 0\"\n    },\n    {\n      \"name\": \"minValue\",\n      \"update\": \"data('steps')[0] ? min(data('steps'), 'value') : 0\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"steps\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": 0, \"stop\": 12, \"step\": 1\n        },\n        {\n          \"type\": \"formula\", \"as\": \"month\",\n          \"expr\": \"timeFormat(datetime(2015, datum.data, 1), '%b')\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"value\",\n          \"expr\": \"clamp(sample && (baseline - 0.5 * trend * (5.5 - datum.data) + noise * (2 * random() - 1)), 0, 10)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"maxBarData\",\n      \"source\": \"steps\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.value == maxValue\"\n        }\n      ]\n    },\n    {\n      \"name\": \"minBarData\",\n      \"source\": \"steps\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.value == minValue\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\", \"type\": \"band\",\n      \"domain\": {\"data\": \"steps\", \"field\": \"month\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"yscale\", \"type\": \"linear\",\n      \"domain\": [0, 10],\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"yscale\"},\n    {\"orient\": \"bottom\", \"scale\": \"xscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"steps\"},\n      \"encode\":{\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"month\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"value\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": [\n            {\"test\": \"datum.value == maxValue\", \"value\": \"red\"},\n            {\"test\": \"datum.value == minValue\", \"value\": \"green\"},\n            {\"value\": \"steelblue\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"maxBarData\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 10}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"month\", \"band\": 0.5},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"value\", \"offset\": -5},\n          \"text\": {\"signal\": \"format(datum.value, '.1f')\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"minBarData\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 10}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"month\", \"band\": 0.5},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"value\", \"offset\": -5},\n          \"text\": {\"signal\": \"format(datum.value, '.1f')\"}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 18.797640323638916,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_extremes",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In this particular frame of the hypothetical outcome plot, identify and highlight the tallest bar and the shortest bar. Add labels with their approximate values.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A hypothetical outcome plot that uses animated samples to convey uncertainty.\",\n  \"width\": 300,\n  \"height\": 200,\n\n  \"signals\": [\n    { \"name\": \"baseline\", \"value\": 5 },\n    {\n      \"name\": \"noise\", \"value\": 2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 4, \"step\": 0.1}\n    },\n    {\n      \"name\": \"trend\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -1, \"max\": 1, \"step\": 0.1}\n    },\n    {\n      \"name\": \"sample\", \"value\": 1,\n      \"on\": [\n        {\n          \"events\": \"timer{1000}\",\n          \"update\": \"1 + ((sample + 1) % 3)\"\n        }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"steps\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": 0, \"stop\": 12, \"step\": 1\n        },\n        {\n          \"type\": \"formula\", \"as\": \"month\",\n          \"expr\": \"timeFormat(datetime(2015, datum.data, 1), '%b')\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"value\",\n          \"expr\": \"clamp(sample && (baseline - 0.5 * trend * (5.5 - datum.data) + noise * (2 * random() - 1)), 0, 10)\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\", \"type\": \"band\",\n      \"domain\": {\"data\": \"steps\", \"field\": \"month\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"yscale\", \"type\": \"linear\",\n      \"domain\": [0, 10],\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"left\", \"scale\": \"yscale\"},\n    {\"orient\": \"bottom\", \"scale\": \"xscale\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"steps\"},\n      \"encode\":{\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"month\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1, \"offset\": -1},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"y\": {\"scale\": \"yscale\", \"field\": \"value\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In this particular frame of the hypothetical outcome plot, identify and highlight the tallest bar and the shortest bar. Add labels with their approximate values.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A hypothetical outcome plot that uses animated samples to convey uncertainty. Tallest and shortest bars are highlighted and labeled.\",\n  \"width\": 300,\n  \"height\": 200,\n  \"padding\": 5,\n  \"signals\": [\n    { \"name\": \"baseline\", \"value\": 5 },\n    {\n      \"name\": \"noise\",\n      \"value\": 2,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 4, \"step\": 0.1 }\n    },\n    {\n      \"name\": \"trend\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -1, \"max\": 1, \"step\": 0.1 }\n    },\n    {\n      \"name\": \"sample\",\n      \"value\": 1,\n      \"on\": [\n        {\n          \"events\": \"timer{1000}\",\n          \"update\": \"1 + ((sample + 1) % 3)\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"steps\",\n      \"transform\": [\n        { \"type\": \"sequence\", \"start\": 0, \"stop\": 12, \"step\": 1 },\n        {\n          \"type\": \"formula\",\n          \"as\": \"month\",\n          \"expr\": \"timeFormat(datetime(2015, datum.data, 1), '%b')\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"value\",\n          \"expr\": \"clamp(sample && (baseline - 0.5 * trend * (5.5 - datum.data) + noise * (2 * random() - 1)), 0, 10)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"extrema\",\n      \"source\": \"steps\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"value\", \"value\"],\n          \"ops\": [\"max\", \"min\"],\n          \"as\": [\"maxValue\", \"minValue\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"steps\", \"field\": \"month\" },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 10],\n      \"range\": \"height\"\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"left\", \"scale\": \"yscale\" },\n    { \"orient\": \"bottom\", \"scale\": \"xscale\" }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"steps\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"month\" },\n          \"width\": { \"scale\": \"xscale\", \"band\": 1, \"offset\": -1 }\n        },\n        \"update\": {\n          \"y\": { \"scale\": \"yscale\", \"field\": \"value\" },\n          \"y2\": { \"scale\": \"yscale\", \"value\": 0 },\n          \"fill\": [\n            {\n              \"test\": \"datum.value === data('extrema')[0].maxValue\",\n              \"value\": \"#d62728\"\n            },\n            {\n              \"test\": \"datum.value === data('extrema')[0].minValue\",\n              \"value\": \"#2ca02c\"\n            },\n            { \"value\": \"steelblue\" }\n          ],\n          \"stroke\": [\n            {\n              \"test\": \"datum.value === data('extrema')[0].maxValue || datum.value === data('extrema')[0].minValue\",\n              \"value\": \"#111\"\n            },\n            { \"value\": null }\n          ],\n          \"strokeWidth\": [\n            {\n              \"test\": \"datum.value === data('extrema')[0].maxValue || datum.value === data('extrema')[0].minValue\",\n              \"value\": 1.5\n            },\n            { \"value\": 0 }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"steps\" },\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fontSize\": { \"value\": 11 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"month\", \"band\": 0.5 },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"value\", \"offset\": -4 },\n          \"text\": [\n            {\n              \"test\": \"datum.value === data('extrema')[0].maxValue\",\n              \"value\": \"Max: \"\n            },\n            {\n              \"test\": \"datum.value === data('extrema')[0].minValue\",\n              \"value\": \"Min: \"\n            },\n            { \"value\": \"\" }\n          ],\n          \"fill\": [\n            {\n              \"test\": \"datum.value === data('extrema')[0].maxValue\",\n              \"value\": \"#d62728\"\n            },\n            {\n              \"test\": \"datum.value === data('extrema')[0].minValue\",\n              \"value\": \"#2ca02c\"\n            },\n            { \"value\": \"transparent\" }\n          ]\n        },\n        \"transform\": [\n          {\n            \"type\": \"formula\",\n            \"as\": \"label\",\n            \"expr\": \"(datum.value === data('extrema')[0].maxValue ? 'Max: ' : (datum.value === data('extrema')[0].minValue ? 'Min: ' : '')) + format(datum.value, '.2f')\"\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"steps\" },\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fontSize\": { \"value\": 11 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"month\", \"band\": 0.5 },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"value\", \"offset\": -4 },\n          \"text\": { \"field\": \"label\" },\n          \"fill\": [\n            {\n              \"test\": \"datum.value === data('extrema')[0].maxValue\",\n              \"value\": \"#d62728\"\n            },\n            {\n              \"test\": \"datum.value === data('extrema')[0].minValue\",\n              \"value\": \"#2ca02c\"\n            },\n            { \"value\": \"transparent\" }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 15.26538372039795,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_type-text",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -373,5 +247,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

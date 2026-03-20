@@ -10,7 +10,7 @@
 		X
 	} from 'lucide-svelte';
 	import { runsState, loadRunsList, type RunSummary } from '$lib/stores.svelte';
-	import { API_BASE } from '$lib/utils';
+	import { API_BASE, formatSeconds, formatTimestamp } from '$lib/utils';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
 	interface RunTask {
@@ -82,19 +82,6 @@
 		loadRunsList();
 	});
 
-	function formatTimestamp(timestamp: string): string {
-		try {
-			const date = new Date(timestamp);
-			return (
-				date.toLocaleDateString() +
-				' ' +
-				date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-			);
-		} catch {
-			return timestamp;
-		}
-	}
-
 	function formatDuration(totalSec: number): string {
 		const h = Math.floor(totalSec / 3600);
 		const m = Math.floor((totalSec % 3600) / 60);
@@ -102,13 +89,6 @@
 		if (h > 0) return `${h}h ${m}m`;
 		if (m > 0) return `${m}m ${s}s`;
 		return `${s}s`;
-	}
-
-	function formatSeconds(seconds: number): string {
-		if (seconds < 60) return `${seconds.toFixed(0)}s`;
-		const minutes = Math.floor(seconds / 60);
-		const secs = seconds % 60;
-		return `${minutes}m ${secs.toFixed(0)}s`;
 	}
 
 	function taskKey(chart_id: string, task_id: string): string {

@@ -83,7 +83,7 @@
 			image_generation_model: '',
 			image_generation_quality: 'high',
 			temperature,
-			max_tokens: 2048,
+			max_tokens: 8192,
 			timeout: 1800
 		};
 		onConfirm(config);

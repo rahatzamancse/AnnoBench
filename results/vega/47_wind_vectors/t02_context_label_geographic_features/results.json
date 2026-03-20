@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "47_wind_vectors",
   "task_id": "t02_context_label_geographic_features",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-hard",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-6",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_context_label_geographic_features",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Label the geographic features that can be inferred from the wind patterns: identify Great Britain (visible as a dark region in the upper-center), the coast of France (lower-left), and Scandinavia (upper-right). Add text labels and arrows pointing to each feature. Also note how the wind direction shifts around the landmasses.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A flow map of wind direction and speed over northwest Europe.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"none\", \"contains\": \"padding\"},\n  \"background\": \"#111\",\n\n  \"signals\": [\n    {\n      \"name\": \"shape\", \"value\": \"wedge\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"wedge\", \"arrow\"]}\n    },\n    {\n      \"name\": \"maxSize\", \"value\": 250,\n      \"bind\": {\"input\": \"range\", \"min\": 50, \"max\": 700, \"step\": 10}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"vectors\",\n      \"url\": \"data/windvectors.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"paddingOuter\": 0.5,\n      \"domain\": {\"data\": \"vectors\", \"field\": \"longitude\", \"sort\": true}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"point\",\n      \"range\": \"height\",\n      \"paddingOuter\": 0.5,\n      \"reverse\": true,\n      \"domain\": {\"data\": \"vectors\", \"field\": \"latitude\", \"sort\": true}\n    },\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"vectors\", \"field\": \"speed\"},\n      \"zero\": true,\n      \"range\": [0, {\"signal\": \"maxSize\"}]\n    },\n    {\n      \"name\": \"color\",\n      \"domain\": [0, 360],\n      \"range\": {\"scheme\": \"rainbow\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"vectors\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"longitude\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"latitude\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"dir\"},\n          \"angle\": {\"field\": \"dir\", \"offset\": 180}\n        },\n        \"update\": {\n          \"shape\": {\"signal\": \"shape\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"speed\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Label the geographic features that can be inferred from the wind patterns: identify Great Britain (visible as a dark region in the upper-center), the coast of France (lower-left), and Scandinavia (upper-right). Add text labels and arrows pointing to each feature. Also note how the wind direction shifts around the landmasses.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A flow map of wind direction and speed over northwest Europe, with geographic features labeled.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"none\", \"contains\": \"padding\"},\n  \"background\": \"#111\",\n\n  \"signals\": [\n    {\n      \"name\": \"shape\", \"value\": \"wedge\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"wedge\", \"arrow\"]}\n    },\n    {\n      \"name\": \"maxSize\", \"value\": 250,\n      \"bind\": {\"input\": \"range\", \"min\": 50, \"max\": 700, \"step\": 10}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"vectors\",\n      \"url\": \"data/windvectors.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"paddingOuter\": 0.5,\n      \"domain\": {\"data\": \"vectors\", \"field\": \"longitude\", \"sort\": true}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"point\",\n      \"range\": \"height\",\n      \"paddingOuter\": 0.5,\n      \"reverse\": true,\n      \"domain\": {\"data\": \"vectors\", \"field\": \"latitude\", \"sort\": true}\n    },\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"vectors\", \"field\": \"speed\"},\n      \"zero\": true,\n      \"range\": [0, {\"signal\": \"maxSize\"}]\n    },\n    {\n      \"name\": \"color\",\n      \"domain\": [0, 360],\n      \"range\": {\"scheme\": \"rainbow\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"vectors\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"longitude\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"latitude\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"dir\"},\n          \"angle\": {\"field\": \"dir\", \"offset\": 180}\n        },\n        \"update\": {\n          \"shape\": {\"signal\": \"shape\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"speed\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"great_britain_label\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": -2},\n          \"y\": {\"scale\": \"yscale\", \"value\": 57},\n          \"text\": {\"value\": \"Great Britain\"},\n          \"fill\": {\"value\": \"#eee\"},\n          \"fontSize\": {\"value\": 14},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"great_britain_arrow_line\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": -2},\n          \"y\": {\"scale\": \"yscale\", \"value\": 56},\n          \"x2\": {\"scale\": \"xscale\", \"value\": -2},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 54},\n          \"stroke\": {\"value\": \"#eee\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"great_britain_arrow_head\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": -2},\n          \"y\": {\"scale\": \"yscale\", \"value\": 54},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"#eee\"},\n          \"angle\": {\"value\": 0}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"france_coast_label\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 2},\n          \"y\": {\"scale\": \"yscale\", \"value\": 46},\n          \"text\": {\"value\": \"France Coast\"},\n          \"fill\": {\"value\": \"#eee\"},\n          \"fontSize\": {\"value\": 14},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"france_coast_arrow_line\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 2},\n          \"y\": {\"scale\": \"yscale\", \"value\": 47},\n          \"x2\": {\"scale\": \"xscale\", \"value\": 2},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 48.5},\n          \"stroke\": {\"value\": \"#eee\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"france_coast_arrow_head\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 2},\n          \"y\": {\"scale\": \"yscale\", \"value\": 48.5},\n          \"shape\": {\"value\": \"triangle-up\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"#eee\"},\n          \"angle\": {\"value\": 0}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"scandinavia_label\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 10},\n          \"y\": {\"scale\": \"yscale\", \"value\": 59},\n          \"text\": {\"value\": \"Scandinavia\"},\n          \"fill\": {\"value\": \"#eee\"},\n          \"fontSize\": {\"value\": 14},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"scandinavia_arrow_line\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 10},\n          \"y\": {\"scale\": \"yscale\", \"value\": 58},\n          \"x2\": {\"scale\": \"xscale\", \"value\": 10},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 56},\n          \"stroke\": {\"value\": \"#eee\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"scandinavia_arrow_head\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 10},\n          \"y\": {\"scale\": \"yscale\", \"value\": 56},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"#eee\"},\n          \"angle\": {\"value\": 0}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 23.04235601425171,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-hard",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-6",
-            "annotation_source-external"
           ],
           "points": 40,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_context_label_geographic_features",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Label the geographic features that can be inferred from the wind patterns: identify Great Britain (visible as a dark region in the upper-center), the coast of France (lower-left), and Scandinavia (upper-right). Add text labels and arrows pointing to each feature. Also note how the wind direction shifts around the landmasses.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A flow map of wind direction and speed over northwest Europe.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"none\", \"contains\": \"padding\"},\n  \"background\": \"#111\",\n\n  \"signals\": [\n    {\n      \"name\": \"shape\", \"value\": \"wedge\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"wedge\", \"arrow\"]}\n    },\n    {\n      \"name\": \"maxSize\", \"value\": 250,\n      \"bind\": {\"input\": \"range\", \"min\": 50, \"max\": 700, \"step\": 10}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"vectors\",\n      \"url\": \"data/windvectors.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"paddingOuter\": 0.5,\n      \"domain\": {\"data\": \"vectors\", \"field\": \"longitude\", \"sort\": true}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"point\",\n      \"range\": \"height\",\n      \"paddingOuter\": 0.5,\n      \"reverse\": true,\n      \"domain\": {\"data\": \"vectors\", \"field\": \"latitude\", \"sort\": true}\n    },\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"vectors\", \"field\": \"speed\"},\n      \"zero\": true,\n      \"range\": [0, {\"signal\": \"maxSize\"}]\n    },\n    {\n      \"name\": \"color\",\n      \"domain\": [0, 360],\n      \"range\": {\"scheme\": \"rainbow\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"vectors\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"longitude\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"latitude\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"dir\"},\n          \"angle\": {\"field\": \"dir\", \"offset\": 180}\n        },\n        \"update\": {\n          \"shape\": {\"signal\": \"shape\"},\n          \"size\": {\"scale\": \"size\", \"field\": \"speed\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Label the geographic features that can be inferred from the wind patterns: identify Great Britain (visible as a dark region in the upper-center), the coast of France (lower-left), and Scandinavia (upper-right). Add text labels and arrows pointing to each feature. Also note how the wind direction shifts around the landmasses.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A flow map of wind direction and speed over northwest Europe, annotated with inferred geographic features and wind shifts around landmasses.\",\n  \"width\": 800,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": { \"type\": \"none\", \"contains\": \"padding\" },\n  \"background\": \"#111\",\n  \"signals\": [\n    {\n      \"name\": \"shape\",\n      \"value\": \"wedge\",\n      \"bind\": { \"input\": \"select\", \"options\": [\"wedge\", \"arrow\"] }\n    },\n    {\n      \"name\": \"maxSize\",\n      \"value\": 250,\n      \"bind\": { \"input\": \"range\", \"min\": 50, \"max\": 700, \"step\": 10 }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"vectors\",\n      \"url\": \"data/windvectors.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": \"auto\" }\n    },\n    {\n      \"name\": \"featureLabels\",\n      \"values\": [\n        {\n          \"name\": \"Great Britain\",\n          \"note\": \"Wind vectors bend/veer around the dark landmass.\",\n          \"labelX\": 420,\n          \"labelY\": 120,\n          \"targetX\": 410,\n          \"targetY\": 210\n        },\n        {\n          \"name\": \"Coast of France\",\n          \"note\": \"Flow shifts along the coastline; direction changes near the boundary.\",\n          \"labelX\": 170,\n          \"labelY\": 520,\n          \"targetX\": 250,\n          \"targetY\": 470\n        },\n        {\n          \"name\": \"Scandinavia\",\n          \"note\": \"Wind direction shifts around the upper-right landmass edge.\",\n          \"labelX\": 640,\n          \"labelY\": 110,\n          \"targetX\": 610,\n          \"targetY\": 200\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"paddingOuter\": 0.5,\n      \"domain\": { \"data\": \"vectors\", \"field\": \"longitude\", \"sort\": true }\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"point\",\n      \"range\": \"height\",\n      \"paddingOuter\": 0.5,\n      \"reverse\": true,\n      \"domain\": { \"data\": \"vectors\", \"field\": \"latitude\", \"sort\": true }\n    },\n    {\n      \"name\": \"size\",\n      \"domain\": { \"data\": \"vectors\", \"field\": \"speed\" },\n      \"zero\": true,\n      \"range\": [0, { \"signal\": \"maxSize\" }]\n    },\n    {\n      \"name\": \"color\",\n      \"domain\": [0, 360],\n      \"range\": { \"scheme\": \"rainbow\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"vectors\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"longitude\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"latitude\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"dir\" },\n          \"angle\": { \"field\": \"dir\", \"offset\": 180 }\n        },\n        \"update\": {\n          \"shape\": { \"signal\": \"shape\" },\n          \"size\": { \"scale\": \"size\", \"field\": \"speed\" }\n        }\n      }\n    },\n    {\n      \"name\": \"featureArrows\",\n      \"type\": \"path\",\n      \"from\": { \"data\": \"featureLabels\" },\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": { \"value\": \"#e6e6e6\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": { \"value\": 0.95 }\n        },\n        \"update\": {\n          \"path\": {\n            \"signal\": \"path('M', datum.labelX, datum.labelY, 'L', datum.targetX, datum.targetY)\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"featureArrowHeads\",\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"featureLabels\" },\n      \"encode\": {\n        \"enter\": {\n          \"shape\": { \"value\": \"triangle\" },\n          \"fill\": { \"value\": \"#e6e6e6\" },\n          \"opacity\": { \"value\": 0.95 }\n        },\n        \"update\": {\n          \"x\": { \"field\": \"targetX\" },\n          \"y\": { \"field\": \"targetY\" },\n          \"size\": { \"value\": 120 },\n          \"angle\": {\n            \"signal\": \"(atan2(datum.targetY - datum.labelY, datum.targetX - datum.labelX) * 180 / PI) + 90\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"featureText\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"featureLabels\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"labelX\" },\n          \"y\": { \"field\": \"labelY\" },\n          \"fill\": { \"value\": \"#f2f2f2\" },\n          \"font\": { \"value\": \"sans-serif\" },\n          \"fontSize\": { \"value\": 14 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"baseline\": { \"value\": \"top\" }\n        },\n        \"update\": {\n          \"text\": { \"field\": \"name\" }\n        }\n      }\n    },\n    {\n      \"name\": \"featureNotes\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"featureLabels\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"labelX\" },\n          \"y\": { \"signal\": \"datum.labelY + 18\" },\n          \"fill\": { \"value\": \"#cfcfcf\" },\n          \"font\": { \"value\": \"sans-serif\" },\n          \"fontSize\": { \"value\": 11 },\n          \"baseline\": { \"value\": \"top\" },\n          \"lineBreak\": { \"value\": \"\\n\" }\n        },\n        \"update\": {\n          \"text\": { \"field\": \"note\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 14.178574085235596,
@@ -347,13 +228,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: path\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366",
-          "tags": [
-            "difficulty-hard",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-6",
-            "annotation_source-external"
-          ],
           "points": 40,
           "annotation_images": {
             "input_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

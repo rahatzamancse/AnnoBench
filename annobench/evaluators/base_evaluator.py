@@ -42,6 +42,15 @@ class BaseEvaluator(ABC):
         """
         pass
     
+    @staticmethod
+    def _normalize_expected_answers(expected_answers: Any) -> list:
+        """Coerce expected_answers to a list of strings/values."""
+        if isinstance(expected_answers, list):
+            return expected_answers
+        if isinstance(expected_answers, (str, int, float)):
+            return [expected_answers]
+        raise ValueError(f"Expected answers must be a list or scalar, got {type(expected_answers)}")
+
     def extract_answer(self, model_output: str) -> str:
         """
         Extract the actual answer from model output.

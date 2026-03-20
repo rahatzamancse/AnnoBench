@@ -1,7 +1,21 @@
-// Utility functions
-export { cn, API_BASE, fetchApi, formatScore, getTaskTypeColor, getTagColor, getTagLabel, getTagGroup, groupTags, groupTagsByPrefix, type TagGroupEntry } from './utils';
+export {
+	API_BASE,
+	datasetApiBase,
+	lightbox,
+	naturalCompare,
+	formatTimestamp,
+	formatSeconds,
+	getCodeLanguage,
+	getTagColor,
+	getTagLabel,
+	getTagGroup,
+	groupTagsByPrefix,
+	getTagDistributionGroups,
+	type TagGroupEntry,
+	type TagDistributionSingle,
+	type TagDistributionPrefixGroup
+} from './utils';
 
-// Stores and state management
 export {
 	chartsState,
 	benchmarkState,

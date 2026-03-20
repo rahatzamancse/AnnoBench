@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "42_earthquakes",
   "task_id": "t04_reference_magnitude_scale",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t04_reference_magnitude_scale",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add a text annotation explaining that earthquake dot sizes represent magnitude on a square-root scale (larger circles = stronger quakes). Point to one of the largest visible dots (the biggest red circles near the edge of the globe) and label it with an estimated magnitude. Also point to the smallest dots and note they represent minor quakes (magnitude ~2-3).",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add a text annotation explaining that earthquake dot sizes represent magnitude on a square-root scale (larger circles = stronger quakes). Point to one of the largest visible dots (the biggest red circles near the edge of the globe) and label it with an estimated magnitude. Also point to the smallest dots and note they represent minor quakes (magnitude ~2-3).",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes with annotations.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    },\n    {\n      \"name\": \"largeQuakeAnnotationPoint\",\n      \"values\": [{\"longitude\": -75, \"latitude\": -10}]\n    },\n    {\n      \"name\": \"smallQuakeAnnotationPoint\",\n      \"values\": [{\"longitude\": 140, \"latitude\": 35}]\n    },\n    {\n      \"name\": \"projectedLargeQuakePoint\",\n      \"source\": \"largeQuakeAnnotationPoint\",\n      \"transform\": [\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"],\n          \"as\": [\"x\", \"y\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"projectedSmallQuakePoint\",\n      \"source\": \"smallQuakeAnnotationPoint\",\n      \"transform\": [\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"],\n          \"as\": [\"x\", \"y\"]\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"generalExplanationText\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 10},\n          \"y\": {\"value\": 10},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"text\": {\"value\": \"Earthquake dot sizes represent magnitude on a square-root scale (larger circles = stronger quakes).\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"normal\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"largeQuakeArrow\",\n      \"from\": {\"data\": \"projectedLargeQuakePoint\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"x2\": {\"expr\": \"datum.x + 60\"},\n          \"y2\": {\"expr\": \"datum.y - 30\"},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"opacity\": {\"value\": 0.7},\n          \"defined\": {\"expr\": \"datum.x != null && datum.y != null\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"largeQuakeLabel\",\n      \"from\": {\"data\": \"projectedLargeQuakePoint\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"expr\": \"datum.x + 65\"},\n          \"y\": {\"expr\": \"datum.y - 35\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"text\": {\"value\": \"Magnitude ~8\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 11},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"defined\": {\"expr\": \"datum.x != null && datum.y != null\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"smallQuakeArrow\",\n      \"from\": {\"data\": \"projectedSmallQuakePoint\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"x2\": {\"expr\": \"datum.x - 60\"},\n          \"y2\": {\"expr\": \"datum.y + 30\"},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"opacity\": {\"value\": 0.7},\n          \"defined\": {\"expr\": \"datum.x != null && datum.y != null\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"smallQuakeLabel\",\n      \"from\": {\"data\": \"projectedSmallQuakePoint\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"expr\": \"datum.x - 65\"},\n          \"y\": {\"expr\": \"datum.y + 35\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"text\": {\"value\": \"Minor quakes (~2-3)\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 11},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"defined\": {\"expr\": \"datum.x != null && datum.y != null\"}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 25.90451455116272,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
           ],
           "points": 25,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t04_reference_magnitude_scale",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add a text annotation explaining that earthquake dot sizes represent magnitude on a square-root scale (larger circles = stronger quakes). Point to one of the largest visible dots (the biggest red circles near the edge of the globe) and label it with an estimated magnitude. Also point to the smallest dots and note they represent minor quakes (magnitude ~2-3).",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Add a text annotation explaining that earthquake dot sizes represent magnitude on a square-root scale (larger circles = stronger quakes). Point to one of the largest visible dots (the biggest red circles near the edge of the globe) and label it with an estimated magnitude. Also point to the smallest dots and note they represent minor quakes (magnitude ~2-3).",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\",\n      \"value\": 6,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 12\n      }\n    },\n    {\n      \"name\": \"rotate0\",\n      \"value\": 90,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -180,\n        \"max\": 180\n      }\n    },\n    {\n      \"name\": \"rotate1\",\n      \"value\": -5,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -180,\n        \"max\": 180\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\n          \"type\": \"Sphere\"\n        }\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    },\n    {\n      \"name\": \"quakeStats\",\n      \"source\": \"earthquakes\",\n      \"transform\": [\n        {\n          \"type\": \"extent\",\n          \"field\": \"properties.mag\",\n          \"signal\": \"magExtent\"\n        }\n      ]\n    },\n    {\n      \"name\": \"largestQuake\",\n      \"source\": \"earthquakes\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.properties.mag)\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"properties.mag\",\n            \"order\": \"descending\"\n          }\n        },\n        {\n          \"type\": \"limit\",\n          \"count\": 1\n        }\n      ]\n    },\n    {\n      \"name\": \"smallestQuake\",\n      \"source\": \"earthquakes\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.properties.mag)\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"properties.mag\",\n            \"order\": \"ascending\"\n          }\n        },\n        {\n          \"type\": \"limit\",\n          \"count\": 1\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\n        \"signal\": \"[width/2, height/2]\"\n      },\n      \"rotate\": [\n        {\n          \"signal\": \"rotate0\"\n        },\n        {\n          \"signal\": \"rotate1\"\n        },\n        0\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [\n        0,\n        100\n      ],\n      \"range\": [\n        0,\n        {\n          \"signal\": \"quakeSize\"\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"sphere\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"value\": \"aliceblue\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"world\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"value\": \"mintcream\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.35\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"earthquakes\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\n            \"value\": 0.25\n          },\n          \"fill\": {\n            \"value\": \"red\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('size', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"annotationTitle\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 10\n          },\n          \"y\": {\n            \"value\": 18\n          },\n          \"text\": {\n            \"value\": \"Dot size encodes earthquake magnitude on a square-root scale (larger circles = stronger quakes).\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"largestLeaderLine\",\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"largestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[0]\"\n          },\n          \"y\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[1]\"\n          },\n          \"x2\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[0] + 55\"\n          },\n          \"y2\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[1] - 35\"\n          },\n          \"stroke\": {\n            \"value\": \"#111\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"opacity\": {\n            \"value\": 0.9\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"largestLabel\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"largestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[0] + 58\"\n          },\n          \"y\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[1] - 38\"\n          },\n          \"text\": {\n            \"signal\": \"'One of the largest visible dots (near the edge): ~M ' + format(datum.properties.mag, '.1f')\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"smallestLeaderLine\",\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"smallestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[0]\"\n          },\n          \"y\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[1]\"\n          },\n          \"x2\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[0] - 70\"\n          },\n          \"y2\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[1] + 40\"\n          },\n          \"stroke\": {\n            \"value\": \"#111\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"opacity\": {\n            \"value\": 0.9\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"smallestLabel\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"smallestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[0] - 73\"\n          },\n          \"y\": {\n            \"signal\": \"projection(datum.geometry.coordinates)[1] + 43\"\n          },\n          \"text\": {\n            \"value\": \"Smallest dots: minor quakes (magnitude ~2\u20133)\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"align\": {\n            \"value\": \"right\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 19.918364763259888,
@@ -347,13 +228,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized transform type: \"limit\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17314)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401\n    at Array.forEach (<anonymous>)\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28381)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)",
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
-          ],
           "points": 25,
           "annotation_images": {
             "input_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

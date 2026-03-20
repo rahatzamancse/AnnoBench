@@ -2,11 +2,116 @@
   "dataset_id": "vega",
   "chart_id": "28_dot_plot",
   "task_id": "t01_identify_highlight_cluster",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "highlight"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-highlight",
+    "annotation_ensemble-1",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,22 +133,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_cluster",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In the Density Dot Plot (left panel), highlight the tallest stack of dots around the 8-11 hour range, where most animals' slow-wave sleep hours are concentrated.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A dot plot example depicting the distribution of animal sleep times.\",\n  \"width\": 300,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"step\", \"value\": 0.65,\n      \"bind\": {\"input\": \"range\", \"min\": 0.1, \"max\": 2, \"step\": 0.01}\n    },\n    {\n      \"name\": \"offset\", \"value\": \"zero\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"zero\", \"center\"]}\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\"},\n    {\"name\": \"area\", \"update\": \"size * size\"},\n    {\"name\": \"ddh\", \"update\": \"(span(ddext) + 1) * size\"},\n    {\"name\": \"hdh\", \"update\": \"(span(hdext) + 1) * size\"},\n    {\"name\": \"height\", \"update\": \"max(ddh, hdh)\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"values\": [\n        6.3, 2.1, 9.1, 15.8, 5.2, 10.9, 8.3, 11.0, 3.2, 7.6, 6.3, 8.6, 6.6,\n        9.5, 4.8, 12.0, 3.3, 11.0, 4.7, 10.4, 7.4, 2.1, 7.7, 17.9, 6.1, 8.2,\n        8.4, 11.9, 10.8, 13.8, 14.3, 15.2, 10.0, 11.9, 6.5, 7.5, 10.6, 7.4,\n        8.4, 5.7, 4.9, 3.2, 8.1, 11.0, 4.9, 13.2, 9.7, 12.8\n      ],\n      \"transform\": [\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"data\",\n          \"smooth\": {\"signal\": \"smooth\"},\n          \"step\": {\"signal\": \"step\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"],\n          \"offset\": {\"signal\": \"offset\"},\n          \"as\": [\"d0\", \"d1\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"d1\",\n          \"signal\": \"ddext\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"data\",\n          \"signal\": \"ext\"\n        },\n        {\n          \"type\": \"bin\",\n          \"field\": \"data\",\n          \"step\": {\"signal\": \"step\"},\n          \"extent\": {\"signal\": \"ext\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"offset\": {\"signal\": \"offset\"},\n          \"groupby\": [\"bin0\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y0\",\n          \"signal\": \"hdext\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [0, 20],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"ddy\",\n      \"domain\": {\"signal\": \"[0, ddh / size]\"},\n      \"range\": {\"signal\": \"[height, height - ddh]\"}\n    },\n    {\n      \"name\": \"hdy\",\n      \"domain\": {\"signal\": \"[0, hdh / size]\"},\n      \"range\": {\"signal\": \"[height, height - hdh]\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"axes\": [\n        {\"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Density Dot Plot\"}\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"points\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"bin\"},\n              \"y\": {\"scale\": \"ddy\", \"signal\": \"datum.d0 + 0.5\"},\n              \"size\": {\"signal\": \"area\"},\n              \"fill\": {\"value\": \"steelblue\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width + 10\"},\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"axes\": [\n        {\"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Histogram Dot Plot\"}\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"points\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"signal\": \"(datum.bin0 + datum.bin1) / 2\"},\n              \"y\": {\"scale\": \"hdy\", \"signal\": \"datum.y0 + 0.5\"},\n              \"size\": {\"signal\": \"area\"},\n              \"fill\": {\"value\": \"steelblue\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: In the Density Dot Plot (left panel), highlight the tallest stack of dots around the 8-11 hour range, where most animals' slow-wave sleep hours are concentrated.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A dot plot example depicting the distribution of animal sleep times.\",\n  \"width\": 300,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"step\", \"value\": 0.65,\n      \"bind\": {\"input\": \"range\", \"min\": 0.1, \"max\": 2, \"step\": 0.01}\n    },\n    {\n      \"name\": \"offset\", \"value\": \"zero\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"zero\", \"center\"]}\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\"},\n    {\"name\": \"area\", \"update\": \"size * size\"},\n    {\"name\": \"ddh\", \"update\": \"(span(ddext) + 1) * size\"},\n    {\"name\": \"hdh\", \"update\": \"(span(hdext) + 1) * size\"},\n    {\"name\": \"height\", \"update\": \"max(ddh, hdh)\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"values\": [\n        6.3, 2.1, 9.1, 15.8, 5.2, 10.9, 8.3, 11.0, 3.2, 7.6, 6.3, 8.6, 6.6,\n        9.5, 4.8, 12.0, 3.3, 11.0, 4.7, 10.4, 7.4, 2.1, 7.7, 17.9, 6.1, 8.2,\n        8.4, 11.9, 10.8, 13.8, 14.3, 15.2, 10.0, 11.9, 6.5, 7.5, 10.6, 7.4,\n        8.4, 5.7, 4.9, 3.2, 8.1, 11.0, 4.9, 13.2, 9.7, 12.8\n      ],\n      \"transform\": [\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"data\",\n          \"smooth\": {\"signal\": \"smooth\"},\n          \"step\": {\"signal\": \"step\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"],\n          \"offset\": {\"signal\": \"offset\"},\n          \"as\": [\"d0\", \"d1\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"d1\",\n          \"signal\": \"ddext\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"data\",\n          \"signal\": \"ext\"\n        },\n        {\n          \"type\": \"bin\",\n          \"field\": \"data\",\n          \"step\": {\"signal\": \"step\"},\n          \"extent\": {\"signal\": \"ext\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"offset\": {\"signal\": \"offset\"},\n          \"groupby\": [\"bin0\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y0\",\n          \"signal\": \"hdext\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [0, 20],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"ddy\",\n      \"domain\": {\"signal\": \"[0, ddh / size]\"},\n      \"range\": {\"signal\": \"[height, height - ddh]\"}\n    },\n    {\n      \"name\": \"hdy\",\n      \"domain\": {\"signal\": \"[0, hdh / size]\"},\n      \"range\": {\"signal\": \"[height, height - hdh]\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"axes\": [\n        {\"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Density Dot Plot\"}\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"points\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"bin\"},\n              \"y\": {\"scale\": \"ddy\", \"signal\": \"datum.d0 + 0.5\"},\n              \"size\": {\"signal\": \"area\"},\n              \"fill\": {\n                \"condition\": {\n                  \"test\": \"datum.bin >= 8 && datum.bin <= 11\",\n                  \"value\": \"orange\"\n                },\n                \"value\": \"steelblue\"\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width + 10\"},\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"axes\": [\n        {\"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Histogram Dot Plot\"}\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"points\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"signal\": \"(datum.bin0 + datum.bin1) / 2\"},\n              \"y\": {\"scale\": \"hdy\", \"signal\": \"datum.y0 + 0.5\"},\n              \"size\": {\"signal\": \"area\"},\n              \"fill\": {\"value\": \"steelblue\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -52,103 +147,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 12.028708457946777,
@@ -159,12 +157,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_ensemble-1",
-            "annotation_source-internal"
           ],
           "points": 10,
           "annotation_images": {
@@ -186,10 +178,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -211,22 +200,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_cluster",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In the Density Dot Plot (left panel), highlight the tallest stack of dots around the 8-11 hour range, where most animals' slow-wave sleep hours are concentrated.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A dot plot example depicting the distribution of animal sleep times.\",\n  \"width\": 300,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"step\", \"value\": 0.65,\n      \"bind\": {\"input\": \"range\", \"min\": 0.1, \"max\": 2, \"step\": 0.01}\n    },\n    {\n      \"name\": \"offset\", \"value\": \"zero\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"zero\", \"center\"]}\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\"},\n    {\"name\": \"area\", \"update\": \"size * size\"},\n    {\"name\": \"ddh\", \"update\": \"(span(ddext) + 1) * size\"},\n    {\"name\": \"hdh\", \"update\": \"(span(hdext) + 1) * size\"},\n    {\"name\": \"height\", \"update\": \"max(ddh, hdh)\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"values\": [\n        6.3, 2.1, 9.1, 15.8, 5.2, 10.9, 8.3, 11.0, 3.2, 7.6, 6.3, 8.6, 6.6,\n        9.5, 4.8, 12.0, 3.3, 11.0, 4.7, 10.4, 7.4, 2.1, 7.7, 17.9, 6.1, 8.2,\n        8.4, 11.9, 10.8, 13.8, 14.3, 15.2, 10.0, 11.9, 6.5, 7.5, 10.6, 7.4,\n        8.4, 5.7, 4.9, 3.2, 8.1, 11.0, 4.9, 13.2, 9.7, 12.8\n      ],\n      \"transform\": [\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"data\",\n          \"smooth\": {\"signal\": \"smooth\"},\n          \"step\": {\"signal\": \"step\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"],\n          \"offset\": {\"signal\": \"offset\"},\n          \"as\": [\"d0\", \"d1\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"d1\",\n          \"signal\": \"ddext\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"data\",\n          \"signal\": \"ext\"\n        },\n        {\n          \"type\": \"bin\",\n          \"field\": \"data\",\n          \"step\": {\"signal\": \"step\"},\n          \"extent\": {\"signal\": \"ext\"}\n        },\n        {\n          \"type\": \"stack\",\n          \"offset\": {\"signal\": \"offset\"},\n          \"groupby\": [\"bin0\"]\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y0\",\n          \"signal\": \"hdext\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"domain\": [0, 20],\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"ddy\",\n      \"domain\": {\"signal\": \"[0, ddh / size]\"},\n      \"range\": {\"signal\": \"[height, height - ddh]\"}\n    },\n    {\n      \"name\": \"hdy\",\n      \"domain\": {\"signal\": \"[0, hdh / size]\"},\n      \"range\": {\"signal\": \"[height, height - hdh]\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"axes\": [\n        {\"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Density Dot Plot\"}\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"points\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"bin\"},\n              \"y\": {\"scale\": \"ddy\", \"signal\": \"datum.d0 + 0.5\"},\n              \"size\": {\"signal\": \"area\"},\n              \"fill\": {\"value\": \"steelblue\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width + 10\"},\n          \"width\": {\"signal\": \"width\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n      \"axes\": [\n        {\"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Histogram Dot Plot\"}\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": {\"data\": \"points\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"signal\": \"(datum.bin0 + datum.bin1) / 2\"},\n              \"y\": {\"scale\": \"hdy\", \"signal\": \"datum.y0 + 0.5\"},\n              \"size\": {\"signal\": \"area\"},\n              \"fill\": {\"value\": \"steelblue\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: In the Density Dot Plot (left panel), highlight the tallest stack of dots around the 8-11 hour range, where most animals' slow-wave sleep hours are concentrated.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A dot plot example depicting the distribution of animal sleep times.\",\n  \"width\": 300,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"step\",\n      \"value\": 0.65,\n      \"bind\": { \"input\": \"range\", \"min\": 0.1, \"max\": 2, \"step\": 0.01 }\n    },\n    {\n      \"name\": \"offset\",\n      \"value\": \"zero\",\n      \"bind\": { \"input\": \"radio\", \"options\": [\"zero\", \"center\"] }\n    },\n    {\n      \"name\": \"smooth\",\n      \"value\": true,\n      \"bind\": { \"input\": \"checkbox\" }\n    },\n    { \"name\": \"size\", \"update\": \"scale('x', step) - scale('x', 0)\" },\n    { \"name\": \"area\", \"update\": \"size * size\" },\n    { \"name\": \"ddh\", \"update\": \"(span(ddext) + 1) * size\" },\n    { \"name\": \"hdh\", \"update\": \"(span(hdext) + 1) * size\" },\n    { \"name\": \"height\", \"update\": \"max(ddh, hdh)\" }\n  ],\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"values\": [\n        6.3, 2.1, 9.1, 15.8, 5.2, 10.9, 8.3, 11.0, 3.2, 7.6, 6.3, 8.6, 6.6,\n        9.5, 4.8, 12.0, 3.3, 11.0, 4.7, 10.4, 7.4, 2.1, 7.7, 17.9, 6.1, 8.2,\n        8.4, 11.9, 10.8, 13.8, 14.3, 15.2, 10.0, 11.9, 6.5, 7.5, 10.6, 7.4,\n        8.4, 5.7, 4.9, 3.2, 8.1, 11.0, 4.9, 13.2, 9.7, 12.8\n      ],\n      \"transform\": [\n        {\n          \"type\": \"dotbin\",\n          \"field\": \"data\",\n          \"smooth\": { \"signal\": \"smooth\" },\n          \"step\": { \"signal\": \"step\" }\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin\"],\n          \"offset\": { \"signal\": \"offset\" },\n          \"as\": [\"d0\", \"d1\"]\n        },\n        { \"type\": \"extent\", \"field\": \"d1\", \"signal\": \"ddext\" },\n        { \"type\": \"extent\", \"field\": \"data\", \"signal\": \"ext\" },\n        {\n          \"type\": \"bin\",\n          \"field\": \"data\",\n          \"step\": { \"signal\": \"step\" },\n          \"extent\": { \"signal\": \"ext\" }\n        },\n        { \"type\": \"stack\", \"offset\": { \"signal\": \"offset\" }, \"groupby\": [\"bin0\"] },\n        { \"type\": \"extent\", \"field\": \"y0\", \"signal\": \"hdext\" }\n      ]\n    },\n    {\n      \"name\": \"densityStacks\",\n      \"source\": \"points\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"bin\"],\n          \"ops\": [\"max\"],\n          \"fields\": [\"d1\"],\n          \"as\": [\"stackHeight\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.bin >= 8 && datum.bin <= 11\" },\n        {\n          \"type\": \"window\",\n          \"sort\": [{ \"field\": \"stackHeight\", \"order\": \"descending\" }],\n          \"ops\": [\"rank\"],\n          \"as\": [\"r\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.r === 1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    { \"name\": \"x\", \"domain\": [0, 20], \"range\": \"width\" },\n    {\n      \"name\": \"ddy\",\n      \"domain\": { \"signal\": \"[0, ddh / size]\" },\n      \"range\": { \"signal\": \"[height, height - ddh]\" }\n    },\n    {\n      \"name\": \"hdy\",\n      \"domain\": { \"signal\": \"[0, hdh / size]\" },\n      \"range\": { \"signal\": \"[height, height - hdh]\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": { \"width\": { \"signal\": \"width\" }, \"height\": { \"signal\": \"height\" } }\n      },\n      \"axes\": [\n        { \"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Density Dot Plot\" }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"points\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"bin\" },\n              \"y\": { \"scale\": \"ddy\", \"signal\": \"datum.d0 + 0.5\" },\n              \"size\": { \"signal\": \"area\" },\n              \"fill\": [\n                {\n                  \"test\": \"indata('densityStacks','bin',datum.bin)\",\n                  \"value\": \"orange\"\n                },\n                { \"value\": \"steelblue\" }\n              ],\n              \"stroke\": [\n                {\n                  \"test\": \"indata('densityStacks','bin',datum.bin)\",\n                  \"value\": \"#8a4b00\"\n                },\n                { \"value\": null }\n              ],\n              \"strokeWidth\": [\n                {\n                  \"test\": \"indata('densityStacks','bin',datum.bin)\",\n                  \"value\": 1\n                },\n                { \"value\": 0 }\n              ]\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width + 10\" },\n          \"width\": { \"signal\": \"width\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"axes\": [\n        { \"scale\": \"x\", \"orient\": \"bottom\", \"tickCount\": 5, \"title\": \"Histogram Dot Plot\" }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"points\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"signal\": \"(datum.bin0 + datum.bin1) / 2\" },\n              \"y\": { \"scale\": \"hdy\", \"signal\": \"datum.y0 + 0.5\" },\n              \"size\": { \"signal\": \"area\" },\n              \"fill\": { \"value\": \"steelblue\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "highlight"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +214,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 14.31897497177124,
@@ -342,12 +224,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-highlight",
-            "annotation_ensemble-1",
-            "annotation_source-internal"
           ],
           "points": 10,
           "annotation_images": {
@@ -369,5 +245,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

@@ -5,12 +5,14 @@ Owns an :class:`~annobench.models.LLMModel` instance and handles all
 prompt formatting, output-format routing, and metadata assembly.
 """
 
-import base64
+import logging
 import tempfile
 from pathlib import Path
 from typing import Any, Self
 
 from annobench.models import LLMModel, ModelFactory
+
+logger = logging.getLogger(__name__)
 
 TEXT_OUTPUT_INSTRUCTIONS = """
 Provide your answer in this exact format:
@@ -266,30 +268,6 @@ class LLMRunner:
 
         return "\n".join(sections).strip()
 
-    # -- utilities -----------------------------------------------------------
-
-    @staticmethod
-    def load_image(image_path: str) -> bytes | None:
-        try:
-            path = Path(image_path)
-            if not path.exists():
-                print(f"Warning: Image file not found: {image_path}")
-                return None
-            return path.read_bytes()
-        except Exception as e:
-            print(f"Error loading image {image_path}: {e}")
-            return None
-
-    @staticmethod
-    def encode_image_base64(image_path: str) -> str | None:
-        try:
-            path = Path(image_path)
-            if not path.exists():
-                return None
-            return base64.b64encode(path.read_bytes()).decode("utf-8")
-        except Exception:
-            return None
-
     # -- private helpers -----------------------------------------------------
 
     def _route_image_generation(
@@ -327,7 +305,7 @@ class LLMRunner:
             }
 
         except Exception as e:
-            print(f"Error generating image: {e}")
+            logger.error("Error generating image: %s", e)
             return {
                 "response": f"Error generating image: {e}",
                 "raw_response": None,

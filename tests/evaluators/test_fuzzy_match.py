@@ -76,7 +76,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_method": "fuzzy_match",
             "evaluation_params": {
                 "min_similarity": 0.8,
-                "allow_partial_credit": True
+                "partial_credit": True
             },
             "expected_answers": "scatter plot",
             "points": 10
@@ -94,7 +94,7 @@ class TestFuzzyMatchEvaluator:
             "evaluation_method": "fuzzy_match",
             "evaluation_params": {
                 "min_similarity": 0.9,
-                "allow_partial_credit": False
+                "partial_credit": False
             },
             "expected_answers": "scatter plot",
             "points": 10

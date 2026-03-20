@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "89_table_scrollbar",
   "task_id": "t01_identify_highlight_row",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "highlight"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-highlight",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_row",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight row #5 and add a text label or arrow pointing to it to draw attention.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a simple table with a scrollbar\",\n  \"width\": 300,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#FFFFFF\",\n  \"config\": {\n    \"title\": {\"font\": \"Tahoma\", \"fontSize\": 18},\n    \"text\": {\"font\": \"Tahoma\", \"fontSize\": 16}\n  },\n  \"signals\": [\n    {\n      \"name\": \"rowsToDisplay\",\n      \"description\": \"The number of rows displayed in the table (visible without scrolling)\",\n      \"value\": 10\n    },\n    {\"name\": \"rowHeight\", \"description\": \"Row height in pixels\", \"value\": 40},\n    {\n      \"name\": \"scrollAreaHeight\",\n      \"description\": \"Scroll area height in pixels\",\n      \"update\": \"rowHeight*rowsToDisplay\"\n    },\n    {\n      \"name\": \"scrollBarWidth\",\n      \"description\": \"Scrollbar width in pixels\",\n      \"init\": \"12\"\n    },\n    {\n      \"name\": \"scrollBarHeight\",\n      \"description\": \"Scrollbar height: Dynamically calculated based on the percentage of visible rows out of all data rows, with a range limited to minimum and maximum values\",\n      \"init\": \"clamp((rowHeight*rowsToDisplay)*rowsToDisplay/length(data('dataset-raw')),30,600)\"\n    },\n    {\n      \"name\": \"scrollPositionMax\",\n      \"update\": \"length(data('dataset-raw'))-rowsToDisplay+1\"\n    },\n    {\n      \"name\": \"scrollbarMouseDragY\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(y(),1,scrollAreaHeight)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollPosition\",\n      \"description\": \"Scrollbar Position: The scrollbar responds to dragging the scrollbar with a mouse, mouse wheel scrolling, and the Home, End, Page Up, Page Down, Arrow Up, and Arrow Down buttons\",\n      \"value\": 1,\n      \"on\": [\n        {\n          \"events\": {\"type\": \"wheel\", \"consume\": true},\n          \"update\": \"clamp(round(scrollPosition+event.deltaY/abs(event.deltaY)*pow(1.0001, event.deltaY*pow(16, event.deltaMode)),0),1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"event.code=='Home'?1:event.code=='End'?scrollPositionMax:scrollPosition\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='PageDown'?(scrollPosition+rowsToDisplay):event.code=='PageUp'?(scrollPosition-rowsToDisplay):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='ArrowDown'?(scrollPosition+1):event.code=='ArrowUp'?(scrollPosition-1):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(round(invert('scaleScrollBarY',scrollbarMouseDragY),0),1,scrollPositionMax)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollbarFillOpacity\",\n      \"value\": 0.2,\n      \"on\": [\n        {\"events\": \"view:pointerover\", \"update\": \"0.4\"},\n        {\"events\": \"view:pointerout\", \"update\": \"0.2\"}\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset-raw\",\n      \"transform\": [\n        {\"type\": \"sequence\", \"start\": 1, \"stop\": 251, \"step\": 1, \"as\": \"id\"}\n      ]\n    },\n    {\n      \"name\": \"dataset\",\n      \"source\": \"dataset-raw\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(datum.id>=scrollPosition)&&(datum.id<(scrollPosition+rowsToDisplay))\"\n        },\n        {\"type\": \"collect\", \"sort\": {\"field\": \"id\", \"order\": \"ascending\"}}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"id\", \"sort\": true},\n      \"range\": [\n        {\"signal\": \"0\"},\n        {\"signal\": \"rowHeight*length(data('dataset'))\"}\n      ]\n    },\n    {\n      \"name\": \"scaleScrollBarY\",\n      \"type\": \"linear\",\n      \"domain\": [1, {\"signal\": \"scrollPositionMax\"}],\n      \"range\": [\n        {\"signal\": \"0\"},\n        {\"signal\": \"rowHeight*rowsToDisplay-scrollBarHeight-1\"}\n      ]\n    },\n    {\n      \"name\": \"scaleRowStripeColors\",\n      \"type\": \"ordinal\",\n      \"domain\": [0, 1],\n      \"range\": [\"#FFFFFF\", \"#EAEAEA\"]\n    }\n  ],\n  \"title\": {\"text\": \"Scrollbar Example\"},\n  \"marks\": [\n    {\n      \"name\": \"rule-scrolltrack-1\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width-scrollBarWidth-2\"},\n          \"x2\": {\"signal\": \"width-scrollBarWidth-2\"},\n          \"y\": {\"signal\": \"0\"},\n          \"y2\": {\"signal\": \"scrollAreaHeight\"},\n          \"stroke\": {\"signal\": \"'black'\"},\n          \"strokeWidth\": {\"signal\": \"0.2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rule-scrolltrack-2\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width\"},\n          \"x2\": {\"signal\": \"width\"},\n          \"y\": {\"signal\": \"0\"},\n          \"y2\": {\"signal\": \"scrollAreaHeight\"},\n          \"stroke\": {\"signal\": \"'black'\"},\n          \"strokeWidth\": {\"signal\": \"0.2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rect-scrollbar\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width-scrollBarWidth-1\"},\n          \"y\": {\"scale\": \"scaleScrollBarY\", \"signal\": \"scrollPosition\"},\n          \"width\": {\"signal\": \"scrollBarWidth\"},\n          \"height\": {\"signal\": \"scrollBarHeight\"},\n          \"fill\": {\"value\": \"#666666\"},\n          \"fillOpacity\": {\"signal\": \"scrollbarFillOpacity\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rect-table-cell\",\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"0\"},\n          \"x2\": {\"signal\": \"width-scrollBarWidth-3\"},\n          \"y\": {\"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0},\n          \"height\": {\"signal\": \"rowHeight\"},\n          \"fill\": {\n            \"scale\": \"scaleRowStripeColors\",\n            \"signal\": \"(ceil(datum.id/2,0)==datum.id/2)?1:0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"text-cell-content\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"signal\": \"'Test Row #'+datum.id\"},\n          \"dx\": {\"value\": 5},\n          \"y\": {\"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0.5},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"left\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight row #5 and add a text label or arrow pointing to it to draw attention.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a simple table with a scrollbar\",\n  \"width\": 300,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#FFFFFF\",\n  \"config\": {\n    \"title\": {\"font\": \"Tahoma\", \"fontSize\": 18},\n    \"text\": {\"font\": \"Tahoma\", \"fontSize\": 16}\n  },\n  \"signals\": [\n    {\n      \"name\": \"rowsToDisplay\",\n      \"description\": \"The number of rows displayed in the table (visible without scrolling)\",\n      \"value\": 10\n    },\n    {\"name\": \"rowHeight\", \"description\": \"Row height in pixels\", \"value\": 40},\n    {\n      \"name\": \"scrollAreaHeight\",\n      \"description\": \"Scroll area height in pixels\",\n      \"update\": \"rowHeight*rowsToDisplay\"\n    },\n    {\n      \"name\": \"scrollBarWidth\",\n      \"description\": \"Scrollbar width in pixels\",\n      \"init\": \"12\"\n    },\n    {\n      \"name\": \"scrollBarHeight\",\n      \"description\": \"Scrollbar height: Dynamically calculated based on the percentage of visible rows out of all data rows, with a range limited to minimum and maximum values\",\n      \"init\": \"clamp((rowHeight*rowsToDisplay)*rowsToDisplay/length(data('dataset-raw')),30,600)\"\n    },\n    {\n      \"name\": \"scrollPositionMax\",\n      \"update\": \"length(data('dataset-raw'))-rowsToDisplay+1\"\n    },\n    {\n      \"name\": \"scrollbarMouseDragY\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(y(),1,scrollAreaHeight)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollPosition\",\n      \"description\": \"Scrollbar Position: The scrollbar responds to dragging the scrollbar with a mouse, mouse wheel scrolling, and the Home, End, Page Up, Page Down, Arrow Up, and Arrow Down buttons\",\n      \"value\": 1,\n      \"on\": [\n        {\n          \"events\": {\"type\": \"wheel\", \"consume\": true},\n          \"update\": \"clamp(round(scrollPosition+event.deltaY/abs(event.deltaY)*pow(1.0001, event.deltaY*pow(16, event.deltaMode)),0),1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"event.code=='Home'?1:event.code=='End'?scrollPositionMax:scrollPosition\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='PageDown'?(scrollPosition+rowsToDisplay):event.code=='PageUp'?(scrollPosition-rowsToDisplay):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='ArrowDown'?(scrollPosition+1):event.code=='ArrowUp'?(scrollPosition-1):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(round(invert('scaleScrollBarY',scrollbarMouseDragY),0),1,scrollPositionMax)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollbarFillOpacity\",\n      \"value\": 0.2,\n      \"on\": [\n        {\"events\": \"view:pointerover\", \"update\": \"0.4\"},\n        {\"events\": \"view:pointerout\", \"update\": \"0.2\"}\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset-raw\",\n      \"transform\": [\n        {\"type\": \"sequence\", \"start\": 1, \"stop\": 251, \"step\": 1, \"as\": \"id\"}\n      ]\n    },\n    {\n      \"name\": \"dataset\",\n      \"source\": \"dataset-raw\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(datum.id>=scrollPosition)&&(datum.id<(scrollPosition+rowsToDisplay))\"\n        },\n        {\"type\": \"collect\", \"sort\": {\"field\": \"id\", \"order\": \"ascending\"}}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"id\", \"sort\": true},\n      \"range\": [\n        {\"signal\": \"0\"},\n        {\"signal\": \"rowHeight*length(data('dataset'))\"}\n      ]\n    },\n    {\n      \"name\": \"scaleScrollBarY\",\n      \"type\": \"linear\",\n      \"domain\": [1, {\"signal\": \"scrollPositionMax\"}],\n      \"range\": [\n        {\"signal\": \"0\"},\n        {\"signal\": \"rowHeight*rowsToDisplay-scrollBarHeight-1\"}\n      ]\n    },\n    {\n      \"name\": \"scaleRowStripeColors\",\n      \"type\": \"ordinal\",\n      \"domain\": [0, 1],\n      \"range\": [\"#FFFFFF\", \"#EAEAEA\"]\n    }\n  ],\n  \"title\": {\"text\": \"Scrollbar Example\"},\n  \"marks\": [\n    {\n      \"name\": \"rule-scrolltrack-1\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width-scrollBarWidth-2\"},\n          \"x2\": {\"signal\": \"width-scrollBarWidth-2\"},\n          \"y\": {\"signal\": \"0\"},\n          \"y2\": {\"signal\": \"scrollAreaHeight\"},\n          \"stroke\": {\"signal\": \"'black'\"},\n          \"strokeWidth\": {\"signal\": \"0.2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rule-scrolltrack-2\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width\"},\n          \"x2\": {\"signal\": \"width\"},\n          \"y\": {\"signal\": \"0\"},\n          \"y2\": {\"signal\": \"scrollAreaHeight\"},\n          \"stroke\": {\"signal\": \"'black'\"},\n          \"strokeWidth\": {\"signal\": \"0.2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rect-scrollbar\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width-scrollBarWidth-1\"},\n          \"y\": {\"scale\": \"scaleScrollBarY\", \"signal\": \"scrollPosition\"},\n          \"width\": {\"signal\": \"scrollBarWidth\"},\n          \"height\": {\"signal\": \"scrollBarHeight\"},\n          \"fill\": {\"value\": \"#666666\"},\n          \"fillOpacity\": {\"signal\": \"scrollbarFillOpacity\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rect-table-cell\",\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"0\"},\n          \"x2\": {\"signal\": \"width-scrollBarWidth-3\"},\n          \"y\": {\"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0},\n          \"height\": {\"signal\": \"rowHeight\"},\n          \"fill\": {\n            \"signal\": \"datum.id === 5 ? '#FFD700' : (scale('scaleRowStripeColors', (ceil(datum.id/2,0)==datum.id/2)?1:0))\"\n          },\n          \"stroke\": {\"signal\": \"datum.id === 5 ? 'darkorange' : null\"},\n          \"strokeWidth\": {\"signal\": \"datum.id === 5 ? 2 : 0\"}\n        }\n      }\n    },\n    {\n      \"name\": \"text-cell-content\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"signal\": \"'Test Row #'+datum.id},\n          \"dx\": {\"value\": 5},\n          \"y\": {\"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0.5},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"left\"}\n        }\n      }\n    },\n    {\n      \"name\": \"highlight-label\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"value\": \"Important Row!\"},\n          \"x\": {\"value\": -10},\n          \"y\": {\"scale\": \"scaleY\", \"value\": 5, \"band\": 0.5},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fontSize\": {\"value\": 14},\n          \"opacity\": [\n            {\n              \"test\": \"5 >= scrollPosition && 5 < (scrollPosition + rowsToDisplay)\",\n              \"value\": 1\n            },\n            {\"value\": 0}\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "highlight"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 17.00855278968811,
@@ -162,13 +161,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_type-highlight",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
-          ],
           "points": 10,
           "annotation_images": {
             "input_images": {
@@ -185,10 +177,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -210,23 +199,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_row",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Highlight row #5 and add a text label or arrow pointing to it to draw attention.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a simple table with a scrollbar\",\n  \"width\": 300,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#FFFFFF\",\n  \"config\": {\n    \"title\": {\"font\": \"Tahoma\", \"fontSize\": 18},\n    \"text\": {\"font\": \"Tahoma\", \"fontSize\": 16}\n  },\n  \"signals\": [\n    {\n      \"name\": \"rowsToDisplay\",\n      \"description\": \"The number of rows displayed in the table (visible without scrolling)\",\n      \"value\": 10\n    },\n    {\"name\": \"rowHeight\", \"description\": \"Row height in pixels\", \"value\": 40},\n    {\n      \"name\": \"scrollAreaHeight\",\n      \"description\": \"Scroll area height in pixels\",\n      \"update\": \"rowHeight*rowsToDisplay\"\n    },\n    {\n      \"name\": \"scrollBarWidth\",\n      \"description\": \"Scrollbar width in pixels\",\n      \"init\": \"12\"\n    },\n    {\n      \"name\": \"scrollBarHeight\",\n      \"description\": \"Scrollbar height: Dynamically calculated based on the percentage of visible rows out of all data rows, with a range limited to minimum and maximum values\",\n      \"init\": \"clamp((rowHeight*rowsToDisplay)*rowsToDisplay/length(data('dataset-raw')),30,600)\"\n    },\n    {\n      \"name\": \"scrollPositionMax\",\n      \"update\": \"length(data('dataset-raw'))-rowsToDisplay+1\"\n    },\n    {\n      \"name\": \"scrollbarMouseDragY\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(y(),1,scrollAreaHeight)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollPosition\",\n      \"description\": \"Scrollbar Position: The scrollbar responds to dragging the scrollbar with a mouse, mouse wheel scrolling, and the Home, End, Page Up, Page Down, Arrow Up, and Arrow Down buttons\",\n      \"value\": 1,\n      \"on\": [\n        {\n          \"events\": {\"type\": \"wheel\", \"consume\": true},\n          \"update\": \"clamp(round(scrollPosition+event.deltaY/abs(event.deltaY)*pow(1.0001, event.deltaY*pow(16, event.deltaMode)),0),1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"event.code=='Home'?1:event.code=='End'?scrollPositionMax:scrollPosition\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='PageDown'?(scrollPosition+rowsToDisplay):event.code=='PageUp'?(scrollPosition-rowsToDisplay):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='ArrowDown'?(scrollPosition+1):event.code=='ArrowUp'?(scrollPosition-1):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(round(invert('scaleScrollBarY',scrollbarMouseDragY),0),1,scrollPositionMax)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollbarFillOpacity\",\n      \"value\": 0.2,\n      \"on\": [\n        {\"events\": \"view:pointerover\", \"update\": \"0.4\"},\n        {\"events\": \"view:pointerout\", \"update\": \"0.2\"}\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset-raw\",\n      \"transform\": [\n        {\"type\": \"sequence\", \"start\": 1, \"stop\": 251, \"step\": 1, \"as\": \"id\"}\n      ]\n    },\n    {\n      \"name\": \"dataset\",\n      \"source\": \"dataset-raw\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(datum.id>=scrollPosition)&&(datum.id<(scrollPosition+rowsToDisplay))\"\n        },\n        {\"type\": \"collect\", \"sort\": {\"field\": \"id\", \"order\": \"ascending\"}}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"id\", \"sort\": true},\n      \"range\": [\n        {\"signal\": \"0\"},\n        {\"signal\": \"rowHeight*length(data('dataset'))\"}\n      ]\n    },\n    {\n      \"name\": \"scaleScrollBarY\",\n      \"type\": \"linear\",\n      \"domain\": [1, {\"signal\": \"scrollPositionMax\"}],\n      \"range\": [\n        {\"signal\": \"0\"},\n        {\"signal\": \"rowHeight*rowsToDisplay-scrollBarHeight-1\"}\n      ]\n    },\n    {\n      \"name\": \"scaleRowStripeColors\",\n      \"type\": \"ordinal\",\n      \"domain\": [0, 1],\n      \"range\": [\"#FFFFFF\", \"#EAEAEA\"]\n    }\n  ],\n  \"title\": {\"text\": \"Scrollbar Example\"},\n  \"marks\": [\n    {\n      \"name\": \"rule-scrolltrack-1\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width-scrollBarWidth-2\"},\n          \"x2\": {\"signal\": \"width-scrollBarWidth-2\"},\n          \"y\": {\"signal\": \"0\"},\n          \"y2\": {\"signal\": \"scrollAreaHeight\"},\n          \"stroke\": {\"signal\": \"'black'\"},\n          \"strokeWidth\": {\"signal\": \"0.2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rule-scrolltrack-2\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width\"},\n          \"x2\": {\"signal\": \"width\"},\n          \"y\": {\"signal\": \"0\"},\n          \"y2\": {\"signal\": \"scrollAreaHeight\"},\n          \"stroke\": {\"signal\": \"'black'\"},\n          \"strokeWidth\": {\"signal\": \"0.2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rect-scrollbar\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width-scrollBarWidth-1\"},\n          \"y\": {\"scale\": \"scaleScrollBarY\", \"signal\": \"scrollPosition\"},\n          \"width\": {\"signal\": \"scrollBarWidth\"},\n          \"height\": {\"signal\": \"scrollBarHeight\"},\n          \"fill\": {\"value\": \"#666666\"},\n          \"fillOpacity\": {\"signal\": \"scrollbarFillOpacity\"}\n        }\n      }\n    },\n    {\n      \"name\": \"rect-table-cell\",\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"0\"},\n          \"x2\": {\"signal\": \"width-scrollBarWidth-3\"},\n          \"y\": {\"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0},\n          \"height\": {\"signal\": \"rowHeight\"},\n          \"fill\": {\n            \"scale\": \"scaleRowStripeColors\",\n            \"signal\": \"(ceil(datum.id/2,0)==datum.id/2)?1:0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"text-cell-content\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"signal\": \"'Test Row #'+datum.id\"},\n          \"dx\": {\"value\": 5},\n          \"y\": {\"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0.5},\n          \"baseline\": {\"value\": \"middle\"},\n          \"align\": {\"value\": \"left\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight row #5 and add a text label or arrow pointing to it to draw attention.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a simple table with a scrollbar\",\n  \"width\": 300,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#FFFFFF\",\n  \"config\": {\n    \"title\": { \"font\": \"Tahoma\", \"fontSize\": 18 },\n    \"text\": { \"font\": \"Tahoma\", \"fontSize\": 16 }\n  },\n  \"signals\": [\n    {\n      \"name\": \"rowsToDisplay\",\n      \"description\": \"The number of rows displayed in the table (visible without scrolling)\",\n      \"value\": 10\n    },\n    { \"name\": \"rowHeight\", \"description\": \"Row height in pixels\", \"value\": 40 },\n    {\n      \"name\": \"scrollAreaHeight\",\n      \"description\": \"Scroll area height in pixels\",\n      \"update\": \"rowHeight*rowsToDisplay\"\n    },\n    {\n      \"name\": \"scrollBarWidth\",\n      \"description\": \"Scrollbar width in pixels\",\n      \"init\": \"12\"\n    },\n    {\n      \"name\": \"scrollBarHeight\",\n      \"description\": \"Scrollbar height: Dynamically calculated based on the percentage of visible rows out of all data rows, with a range limited to minimum and maximum values\",\n      \"init\": \"clamp((rowHeight*rowsToDisplay)*rowsToDisplay/length(data('dataset-raw')),30,600)\"\n    },\n    {\n      \"name\": \"scrollPositionMax\",\n      \"update\": \"length(data('dataset-raw'))-rowsToDisplay+1\"\n    },\n    {\n      \"name\": \"scrollbarMouseDragY\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(y(),1,scrollAreaHeight)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollPosition\",\n      \"description\": \"Scrollbar Position: The scrollbar responds to dragging the scrollbar with a mouse, mouse wheel scrolling, and the Home, End, Page Up, Page Down, Arrow Up, and Arrow Down buttons\",\n      \"value\": 1,\n      \"on\": [\n        {\n          \"events\": { \"type\": \"wheel\", \"consume\": true },\n          \"update\": \"clamp(round(scrollPosition+event.deltaY/abs(event.deltaY)*pow(1.0001, event.deltaY*pow(16, event.deltaMode)),0),1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"event.code=='Home'?1:event.code=='End'?scrollPositionMax:scrollPosition\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='PageDown'?(scrollPosition+rowsToDisplay):event.code=='PageUp'?(scrollPosition-rowsToDisplay):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"window:keydown\",\n          \"update\": \"clamp(event.code=='ArrowDown'?(scrollPosition+1):event.code=='ArrowUp'?(scrollPosition-1):scrollPosition,1,scrollPositionMax)\"\n        },\n        {\n          \"events\": \"[@rect-scrollbar:pointerdown, window:pointerup] > window:pointermove\",\n          \"update\": \"clamp(round(invert('scaleScrollBarY',scrollbarMouseDragY),0),1,scrollPositionMax)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"scrollbarFillOpacity\",\n      \"value\": 0.2,\n      \"on\": [\n        { \"events\": \"view:pointerover\", \"update\": \"0.4\" },\n        { \"events\": \"view:pointerout\", \"update\": \"0.2\" }\n      ]\n    },\n\n    {\n      \"name\": \"highlightRowId\",\n      \"description\": \"Row id to highlight\",\n      \"value\": 5\n    },\n    {\n      \"name\": \"isHighlightVisible\",\n      \"description\": \"Whether the highlighted row is currently visible in the viewport\",\n      \"update\": \"(highlightRowId>=scrollPosition) && (highlightRowId<(scrollPosition+rowsToDisplay))\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset-raw\",\n      \"transform\": [\n        { \"type\": \"sequence\", \"start\": 1, \"stop\": 251, \"step\": 1, \"as\": \"id\" }\n      ]\n    },\n    {\n      \"name\": \"dataset\",\n      \"source\": \"dataset-raw\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(datum.id>=scrollPosition)&&(datum.id<(scrollPosition+rowsToDisplay))\"\n        },\n        { \"type\": \"collect\", \"sort\": { \"field\": \"id\", \"order\": \"ascending\" } }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"dataset\", \"field\": \"id\", \"sort\": true },\n      \"range\": [\n        { \"signal\": \"0\" },\n        { \"signal\": \"rowHeight*length(data('dataset'))\" }\n      ]\n    },\n    {\n      \"name\": \"scaleScrollBarY\",\n      \"type\": \"linear\",\n      \"domain\": [1, { \"signal\": \"scrollPositionMax\" }],\n      \"range\": [\n        { \"signal\": \"0\" },\n        { \"signal\": \"rowHeight*rowsToDisplay-scrollBarHeight-1\" }\n      ]\n    },\n    {\n      \"name\": \"scaleRowStripeColors\",\n      \"type\": \"ordinal\",\n      \"domain\": [0, 1],\n      \"range\": [\"#FFFFFF\", \"#EAEAEA\"]\n    }\n  ],\n  \"title\": { \"text\": \"Scrollbar Example\" },\n  \"marks\": [\n    {\n      \"name\": \"rule-scrolltrack-1\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width-scrollBarWidth-2\" },\n          \"x2\": { \"signal\": \"width-scrollBarWidth-2\" },\n          \"y\": { \"signal\": \"0\" },\n          \"y2\": { \"signal\": \"scrollAreaHeight\" },\n          \"stroke\": { \"signal\": \"'black'\" },\n          \"strokeWidth\": { \"signal\": \"0.2\" }\n        }\n      }\n    },\n    {\n      \"name\": \"rule-scrolltrack-2\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width\" },\n          \"x2\": { \"signal\": \"width\" },\n          \"y\": { \"signal\": \"0\" },\n          \"y2\": { \"signal\": \"scrollAreaHeight\" },\n          \"stroke\": { \"signal\": \"'black'\" },\n          \"strokeWidth\": { \"signal\": \"0.2\" }\n        }\n      }\n    },\n    {\n      \"name\": \"rect-scrollbar\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width-scrollBarWidth-1\" },\n          \"y\": { \"scale\": \"scaleScrollBarY\", \"signal\": \"scrollPosition\" },\n          \"width\": { \"signal\": \"scrollBarWidth\" },\n          \"height\": { \"signal\": \"scrollBarHeight\" },\n          \"fill\": { \"value\": \"#666666\" },\n          \"fillOpacity\": { \"signal\": \"scrollbarFillOpacity\" }\n        }\n      }\n    },\n    {\n      \"name\": \"rect-table-cell\",\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"dataset\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"0\" },\n          \"x2\": { \"signal\": \"width-scrollBarWidth-3\" },\n          \"y\": { \"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0 },\n          \"height\": { \"signal\": \"rowHeight\" },\n          \"fill\": {\n            \"signal\": \"datum.id===highlightRowId ? '#FFF3B0' : scale('scaleRowStripeColors', (ceil(datum.id/2,0)==datum.id/2)?1:0)\"\n          }\n        }\n      }\n    },\n\n    {\n      \"name\": \"rect-highlight-outline\",\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"0.5\" },\n          \"x2\": { \"signal\": \"width-scrollBarWidth-3.5\" },\n          \"y\": { \"scale\": \"scaleY\", \"signal\": \"highlightRowId\", \"band\": 0 },\n          \"height\": { \"signal\": \"rowHeight\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#D97706\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"cornerRadius\": { \"value\": 2 },\n          \"opacity\": { \"signal\": \"isHighlightVisible ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"rule-highlight-arrow\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width-scrollBarWidth-18\" },\n          \"x2\": { \"signal\": \"width-scrollBarWidth-3\" },\n          \"y\": { \"scale\": \"scaleY\", \"signal\": \"highlightRowId\", \"band\": 0.5 },\n          \"y2\": { \"scale\": \"scaleY\", \"signal\": \"highlightRowId\", \"band\": 0.5 },\n          \"stroke\": { \"value\": \"#D97706\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"opacity\": { \"signal\": \"isHighlightVisible ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"symbol-highlight-arrowhead\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width-scrollBarWidth-3\" },\n          \"y\": { \"scale\": \"scaleY\", \"signal\": \"highlightRowId\", \"band\": 0.5 },\n          \"shape\": { \"value\": \"triangle-right\" },\n          \"size\": { \"value\": 120 },\n          \"fill\": { \"value\": \"#D97706\" },\n          \"stroke\": { \"value\": \"#D97706\" },\n          \"opacity\": { \"signal\": \"isHighlightVisible ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"text-highlight-label\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width-scrollBarWidth-22\" },\n          \"y\": { \"scale\": \"scaleY\", \"signal\": \"highlightRowId\", \"band\": 0.5 },\n          \"text\": { \"value\": \"Highlighted: Row #5\" },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fill\": { \"value\": \"#D97706\" },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fontSize\": { \"value\": 12 },\n          \"opacity\": { \"signal\": \"isHighlightVisible ? 1 : 0\" }\n        }\n      }\n    },\n\n    {\n      \"name\": \"text-cell-content\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"dataset\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"signal\": \"'Test Row #'+datum.id\" },\n          \"dx\": { \"value\": 5 },\n          \"y\": { \"scale\": \"scaleY\", \"field\": \"id\", \"band\": 0.5 },\n          \"baseline\": { \"value\": \"middle\" },\n          \"align\": { \"value\": \"left\" },\n          \"fontWeight\": { \"signal\": \"datum.id===highlightRowId ? 'bold' : 'normal'\" },\n          \"fill\": { \"signal\": \"datum.id===highlightRowId ? '#7C2D12' : 'black'\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "highlight"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +213,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 22.875288486480713,
@@ -342,13 +223,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_type-highlight",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 10,
           "annotation_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

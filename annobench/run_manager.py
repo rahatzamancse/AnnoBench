@@ -6,6 +6,7 @@ that persist independently of browser connections. Each run executes in its own
 daemon thread with thread-safe state management and cancellation support.
 """
 
+import logging
 import os
 import shutil
 import tempfile
@@ -34,6 +35,8 @@ from annobench.task_executor import (
     build_chart_description,
     select_prompt_text,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -120,25 +123,14 @@ class _ActiveRun:
             )
 
 
-def _create_manual_evaluator(metadata: dict, evaluation: dict | None = None, task_type: str = "qa") -> ManualEvaluator:
-    return ManualEvaluator({
-        "evaluation_method": "manual",
-        "evaluation_params": metadata.get("manual_evaluation_params", {}),
-        "points": metadata.get("points", evaluation.get("max_score", 100) if evaluation else 100),
-        "task_type": task_type,
-    })
-
-
 def _sanitize_metadata(metadata: dict) -> dict:
     if not metadata:
         return metadata
-    for k in [
-        k for k, v in metadata.items()
-        if k.endswith('_base64') or k == 'base64'
-        or (isinstance(v, str) and v.startswith('/tmp/'))
-    ]:
-        del metadata[k]
-    return metadata
+    return {
+        k: v for k, v in metadata.items()
+        if not (k.endswith('_base64') or k == 'base64'
+                or (isinstance(v, str) and v.startswith('/tmp/')))
+    }
 
 
 def _build_input_code_entries(dm: DatasetManager, chart_id: str, inputs_used: list[str]) -> list[dict[str, str]] | None:
@@ -244,7 +236,7 @@ def process_task_result_after_run(
                 cv2.imwrite(str(task_dir / diff_rel), diff_result.diff_image)
                 annotation_images["diff"] = diff_rel
         except Exception as e:
-            print(f"Failed to compute diff for {chart_id}/{task_id}: {e}")
+            logger.warning("Failed to compute diff for %s/%s: %s", chart_id, task_id, e)
 
     tmp_paths_to_clean = [exec_result.rendered_output_image_path]
     if exec_result.rendered_input_image_paths:
@@ -375,20 +367,17 @@ def _run_benchmark_thread(
                     dataset_id, chart_id, task_id, model_info, benchmark_config,
                 )
 
-                reused_from_run_id: str | None = None
+                reused = existing is not None
                 if existing is not None:
-                    old_run_id, old_run_entry = existing
-                    reused_from_run_id = old_run_id
-
-                    tr_dict = dict(old_run_entry.get("task_result", {}))
-                    old_images = old_run_entry.get("images", {})
+                    result_dict = dict(existing.get("result", {}))
+                    old_images = existing.get("images", {})
                     if old_images:
-                        md = dict(tr_dict.get("metadata", {}))
+                        md = dict(result_dict.get("metadata", {}))
                         md["annotation_images"] = old_images
-                        tr_dict["metadata"] = md
-                    task_result = TaskResultData.from_dict(tr_dict)
-                    task_result.metadata["reused_from_run_id"] = old_run_id
-                    old_vlm_evals = old_run_entry.get("vlm_evaluations", [])
+                        result_dict["metadata"] = md
+                    task_result = TaskResultData.from_dict(result_dict)
+                    task_result.metadata["reused"] = True
+                    old_vlm_evals = existing.get("vlm_evaluations", [])
                     if old_vlm_evals:
                         task_result.metadata["_vlm_evaluations"] = old_vlm_evals
                     inputs_used = task_result.metadata.get("inputs_used", [])
@@ -412,8 +401,8 @@ def _run_benchmark_thread(
                 vlm_evals_from_entry = task_result.metadata.get("_vlm_evaluations", [])
 
                 carried_vlm = result_manager.save_task_incremental(
-                    run_id, timestamp, model_info, benchmark_config,
-                    dataset_id, chart_id, task_result,
+                    model_info, benchmark_config,
+                    run_id, dataset_id, chart_id, task_result,
                 )
                 all_vlm_evals.extend(carried_vlm)
 
@@ -424,7 +413,7 @@ def _run_benchmark_thread(
                 input_code_entries = _build_input_code_entries(dm, chart_id, inputs_used)
                 annotation_images = task_result.metadata.get("annotation_images") or {}
 
-                manual_evaluator = _create_manual_evaluator(task_result.metadata, evaluation, task_type)
+                manual_evaluator = ManualEvaluator.from_task_metadata(task_result.metadata, evaluation, task_type)
                 manual_questions = manual_evaluator.get_questions()
 
                 if has_error:
@@ -458,7 +447,7 @@ def _run_benchmark_thread(
                     "effective_score": effective_score,
                     "effective_max_score": effective_max,
                     "score_source": score_source,
-                    "reused_from_run_id": reused_from_run_id,
+                    "reused": reused,
                     "vlm_evaluations": vlm_evals_from_entry,
                 })
                 flat_results.append(result_dict)
@@ -483,7 +472,7 @@ def _run_benchmark_thread(
         duration = (end_time - start_time).total_seconds()
         final_status = "stopped" if cancelled else "completed"
 
-        summary = result_manager._compute_summary(chart_results)
+        summary = result_manager.compute_summary(chart_results)
         vlm_judges = _summarise_vlm_judges(all_vlm_evals) if all_vlm_evals else None
         result_manager.finalize_run(run_id, summary, duration, final_status, vlm_judges)
 

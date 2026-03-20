@@ -6,6 +6,7 @@ Contains only provider-specific API logic -- no domain knowledge
 about prompts, tasks, or evaluation.
 """
 
+import logging
 import os
 from pathlib import Path
 from typing import Any, override
@@ -14,6 +15,8 @@ from google import genai
 from google.genai import types
 
 from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+
+logger = logging.getLogger(__name__)
 
 VISION_MODELS = [
     "gemini-3",
@@ -85,7 +88,7 @@ class GoogleModel(LLMModel):
             self.client.models.get(model=self._name)
             return True
         except Exception as e:
-            print(f"Google API not available: {e}")
+            logger.warning("Google API not available: %s", e)
             return False
 
     @override

@@ -15,10 +15,11 @@
 		Code,
 		ScrollText,
 		RotateCcw,
-		Repeat2
+		Repeat2,
+		Play
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
-	import type { TaskResult, VLMJudgeTaskResult } from '$lib/stores.svelte';
+	import type { TaskResult, StoredVLMEvaluation } from '$lib/stores.svelte';
 
 	interface Props {
 		result: TaskResult;
@@ -27,13 +28,34 @@
 		onOpenManualEval?: (result: TaskResult) => void;
 		onOpenFullPrompt?: (result: TaskResult) => void;
 		onRerunTask?: (result: TaskResult) => void;
-		/** True when this task is rerunning (local or from server). Disables Rerun and shows "Rerunning…". */
 		isRerunning?: boolean;
 		showChartId?: boolean;
-		vlmJudgeResult?: VLMJudgeTaskResult;
+		selectedVlmModel?: string;
+		onSelectVlmModel?: (modelName: string) => void;
+		onRunVlmJudge?: (result: TaskResult) => void;
+		vlmJudgeRunning?: boolean;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, onRerunTask, isRerunning = false, showChartId = true, vlmJudgeResult }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, onRerunTask, isRerunning = false, showChartId = true, selectedVlmModel, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
+
+	const vlmEvals = $derived(result.vlm_evaluations ?? []);
+
+	const vlmModels = $derived.by(() => {
+		const byModel = new Map<string, StoredVLMEvaluation>();
+		for (const e of vlmEvals) {
+			byModel.set(e.judge_model.model_name, e);
+		}
+		return Array.from(byModel.entries()).map(([name, ev]) => ({ name, eval: ev }));
+	});
+
+	const activeVlm = $derived.by((): StoredVLMEvaluation | undefined => {
+		if (vlmModels.length === 0) return undefined;
+		if (selectedVlmModel) {
+			const found = vlmModels.find((m) => m.name === selectedVlmModel);
+			if (found) return found.eval;
+		}
+		return vlmModels[vlmModels.length - 1]?.eval;
+	});
 
 	let expanded = $state(false);
 	let expandedInputCodes = $state<number[]>([]);
@@ -61,11 +83,6 @@
 	function getImageUrl(relativePath: string): string {
 		const dsId = result.dataset_id ?? '';
 		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(result.chart_id)}/${encodeURIComponent(result.task_id)}/images/${relativePath}`;
-	}
-
-	function hasAnnotationImages(r: TaskResult): boolean {
-		if (!r.annotation_images) return false;
-		return !!(r.annotation_images.annotated || r.annotation_images.original || (r.annotation_images.input_images && Object.keys(r.annotation_images.input_images).length > 0));
 	}
 
 	function hasInputCode(r: TaskResult): boolean {
@@ -220,10 +237,10 @@ function hasOutputVisual(r: TaskResult): boolean {
 				Render failed
 			</span>
 		{/if}
-		{#if result.reused_from_run_id}
+		{#if result.reused}
 			<span
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)]/70"
-				title="Reused from {result.reused_from_run_id}"
+				title="Reused from a previous run"
 			>
 				<Repeat2 class="h-3 w-3" />
 				Reused
@@ -246,12 +263,21 @@ function hasOutputVisual(r: TaskResult): boolean {
 					{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
 				</span>
 			{/if}
-		{#if vlmJudgeResult}
+		{#if activeVlm}
+			<span
+				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
+				title="{activeVlm.judge_model.model_name}: {(activeVlm.weighted_score * 100).toFixed(1)}%"
+			>
+				<Zap class="h-3 w-3" />
+				VLM {(activeVlm.weighted_score * 100).toFixed(0)}%
+			</span>
+		{/if}
+		{#if vlmJudgeRunning}
 			<span
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
 			>
-				<Zap class="h-3 w-3" />
-				VLM {(vlmJudgeResult.weighted_score * 100).toFixed(0)}%
+				<Loader2 class="h-3 w-3 animate-spin" />
+				Judging…
 			</span>
 		{/if}
 			<ChevronRight class="h-5 w-5 text-[var(--text-muted)] transition-transform {expanded ? 'rotate-90' : ''}" />
@@ -545,35 +571,76 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</div>
 			{/if}
 
-	{#if vlmJudgeResult}
-			{@const scoreEntries = Object.entries(vlmJudgeResult.scores)}
-			{@const colCount = Math.min(scoreEntries.length, 5)}
-			{@const perQuestionMax = scoreEntries.length > 0 ? vlmJudgeResult.max_score / scoreEntries.length : 10}
+	{#if activeVlm || onRunVlmJudge}
 			<div>
-				<div class="flex items-center gap-2 mb-2">
+				<div class="flex items-center gap-2 mb-2 flex-wrap">
 					<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
 					<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">VLM Judge</p>
-					<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-amber)]">
-						{(vlmJudgeResult.weighted_score * 100).toFixed(0)}%
-					</span>
+					{#if activeVlm}
+						<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-amber)]">
+							{(activeVlm.weighted_score * 100).toFixed(0)}%
+						</span>
+					{/if}
+					{#if vlmModels.length > 1}
+						<select
+							onchange={(e) => {
+								const val = (e.target as HTMLSelectElement).value;
+								if (onSelectVlmModel) onSelectVlmModel(val);
+							}}
+							class="ml-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none"
+						>
+							{#each vlmModels as model}
+								<option value={model.name} selected={model.name === activeVlm?.judge_model.model_name}>
+									{model.name} — {(model.eval.weighted_score * 100).toFixed(0)}%
+								</option>
+							{/each}
+						</select>
+					{:else if activeVlm}
+						<span class="ml-auto text-xs text-[var(--text-muted)]">
+							{activeVlm.judge_model.model_name}
+						</span>
+					{/if}
+					{#if onRunVlmJudge}
+						<button
+							type="button"
+							onclick={() => onRunVlmJudge(result)}
+							disabled={vlmJudgeRunning}
+							class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-amber)]/30 bg-[var(--color-aurora-amber)]/10 px-2.5 py-1 text-xs text-[var(--color-aurora-amber)] hover:bg-[var(--color-aurora-amber)]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							{#if vlmJudgeRunning}
+								<Loader2 class="h-3 w-3 animate-spin" />
+								Judging…
+							{:else}
+								<Play class="h-3 w-3" />
+								Run VLM Judge
+							{/if}
+						</button>
+					{/if}
 				</div>
-				<div class="grid gap-2" style="grid-template-columns: repeat({colCount}, minmax(0, 1fr))">
-					{#each scoreEntries as [name, score]}
-						<div class="rounded-lg bg-[var(--color-aurora-amber)]/5 border border-[var(--color-aurora-amber)]/10 p-2 text-center">
-							<p class="text-xs text-[var(--text-muted)]">{name}</p>
-							<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{perQuestionMax}</p>
-						</div>
-					{/each}
-				</div>
-				{#if vlmJudgeResult.explanation}
-					<p class="mt-2 text-sm text-[var(--text-muted)]">{vlmJudgeResult.explanation}</p>
-				{/if}
-				{#if vlmJudgeResult.issues.length > 0}
-					<div class="mt-2 space-y-1">
-						{#each vlmJudgeResult.issues as issue}
-							<p class="text-xs text-[var(--color-aurora-amber)]/70">- {issue}</p>
+				{#if activeVlm}
+					{@const scoreEntries = Object.entries(activeVlm.scores)}
+					{@const colCount = Math.min(scoreEntries.length, 5)}
+					{@const perQuestionMax = scoreEntries.length > 0 ? activeVlm.max_score / scoreEntries.length : 10}
+					<div class="grid gap-2" style="grid-template-columns: repeat({colCount}, minmax(0, 1fr))">
+						{#each scoreEntries as [name, score]}
+							<div class="rounded-lg bg-[var(--color-aurora-amber)]/5 border border-[var(--color-aurora-amber)]/10 p-2 text-center">
+								<p class="text-xs text-[var(--text-muted)]">{name}</p>
+								<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{perQuestionMax}</p>
+							</div>
 						{/each}
 					</div>
+					{#if activeVlm.explanation}
+						<p class="mt-2 text-sm text-[var(--text-muted)]">{activeVlm.explanation}</p>
+					{/if}
+					{#if activeVlm.issues.length > 0}
+						<div class="mt-2 space-y-1">
+							{#each activeVlm.issues as issue}
+								<p class="text-xs text-[var(--color-aurora-amber)]/70">- {issue}</p>
+							{/each}
+						</div>
+					{/if}
+				{:else}
+					<p class="text-xs text-[var(--text-muted)]">No VLM evaluation yet. Click "Run VLM Judge" to evaluate this task.</p>
 				{/if}
 			</div>
 		{/if}

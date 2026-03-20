@@ -31,12 +31,7 @@ class SemanticMatchEvaluator(BaseEvaluator):
             # Extract the actual answer from structured output
             extracted_output = self.extract_answer(model_output)
             
-            # Ensure expected_answers is a list
-            if not isinstance(expected_answers, list):
-                if isinstance(expected_answers, str):
-                    expected_answers = [expected_answers]
-                else:
-                    raise ValueError(f"Expected answers must be a list or a string, got {type(expected_answers)}")
+            expected_answers = self._normalize_expected_answers(expected_answers)
             
             normalized_output = self.normalize_text(extracted_output)
             

@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "55_force_directed_layout",
   "task_id": "t01_identify_highlight_clusters",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "enclosure",
+    "text"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-enclosure",
+    "annotation_type-text",
+    "annotation_ensemble-6",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_clusters",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the most prominent community clusters visible in this character network.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    { \"name\": \"nodeRadius\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 50, \"step\": 1} },\n    { \"name\": \"nodeCharge\", \"value\": -30,\n      \"bind\": {\"input\": \"range\", \"min\":-100, \"max\": 10, \"step\": 1} },\n    { \"name\": \"linkDistance\", \"value\": 30,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 100, \"step\": 1} },\n    { \"name\": \"static\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\", \"value\": false,\n      \"on\": [\n        {\"events\": {\"signal\": \"fix\"}, \"update\": \"fix && fix.length\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"}\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"node-data\", \"field\": \"group\"},\n      \"range\": {\"scheme\": \"category20c\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n\n      \"from\": {\"data\": \"node-data\"},\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\", \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"2 * nodeRadius * nodeRadius\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      },\n\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\"signal\": \"restart\"},\n          \"static\": {\"signal\": \"static\"},\n          \"signal\": \"force\",\n          \"forces\": [\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"collide\", \"radius\": {\"signal\": \"nodeRadius\"}},\n            {\"force\": \"nbody\", \"strength\": {\"signal\": \"nodeCharge\"}},\n            {\"force\": \"link\", \"links\": \"link-data\", \"distance\": {\"signal\": \"linkDistance\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"link-data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\"signal\": \"force\"},\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\", \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\", \"targetY\": \"datum.target.y\"\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the most prominent community clusters visible in this character network.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    { \"name\": \"nodeRadius\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 50, \"step\": 1} },\n    { \"name\": \"nodeCharge\", \"value\": -30,\n      \"bind\": {\"input\": \"range\", \"min\":-100, \"max\": 10, \"step\": 1} },\n    { \"name\": \"linkDistance\", \"value\": 30,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 100, \"step\": 1} },\n    { \"name\": \"static\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\", \"value\": false,\n      \"on\": [\n        {\"events\": {\"signal\": \"fix\"}, \"update\": \"fix && fix.length\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"}\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    },\n    {\n      \"name\": \"cluster-centroids\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"group\"],\n          \"fields\": [\"x\", \"y\"],\n          \"ops\": [\"mean\", \"mean\"],\n          \"as\": [\"x\", \"y\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"node-data\", \"field\": \"group\"},\n      \"range\": {\"scheme\": \"category20c\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n\n      \"from\": {\"data\": \"node-data\"},\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\", \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"2 * nodeRadius * nodeRadius\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      },\n\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\"signal\": \"restart\"},\n          \"static\": {\"signal\": \"static\"},\n          \"signal\": \"force\",\n          \"forces\": [\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"collide\", \"radius\": {\"signal\": \"nodeRadius\"}},\n            {\"force\": \"nbody\", \"strength\": {\"signal\": \"nodeCharge\"}},\n            {\"force\": \"link\", \"links\": \"link-data\", \"distance\": {\"signal\": \"linkDistance\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"link-data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\"signal\": \"force\"},\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\", \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\", \"targetY\": \"datum.target.y\"\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"cluster-centroids\"},\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"group\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"opacity\": {\"value\": 0.8}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 14.796558618545532,
@@ -162,13 +161,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Undefined data set name: \"nodes\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hi.getData (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:46962)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28808\n    at Array.map (<anonymous>)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28795\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:29124)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)",
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_ensemble-6",
-            "annotation_source-internal"
-          ],
           "points": 30,
           "annotation_images": {
             "input_images": {
@@ -185,10 +177,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -210,23 +199,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t01_identify_highlight_clusters",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the most prominent community clusters visible in this character network.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n    { \"name\": \"nodeRadius\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 50, \"step\": 1} },\n    { \"name\": \"nodeCharge\", \"value\": -30,\n      \"bind\": {\"input\": \"range\", \"min\":-100, \"max\": 10, \"step\": 1} },\n    { \"name\": \"linkDistance\", \"value\": 30,\n      \"bind\": {\"input\": \"range\", \"min\": 5, \"max\": 100, \"step\": 1} },\n    { \"name\": \"static\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"} },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\", \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\", \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\", \"value\": false,\n      \"on\": [\n        {\"events\": {\"signal\": \"fix\"}, \"update\": \"fix && fix.length\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"}\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"node-data\", \"field\": \"group\"},\n      \"range\": {\"scheme\": \"category20c\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n\n      \"from\": {\"data\": \"node-data\"},\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\", \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"},\n          \"stroke\": {\"value\": \"white\"}\n        },\n        \"update\": {\n          \"size\": {\"signal\": \"2 * nodeRadius * nodeRadius\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      },\n\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\"signal\": \"restart\"},\n          \"static\": {\"signal\": \"static\"},\n          \"signal\": \"force\",\n          \"forces\": [\n            {\"force\": \"center\", \"x\": {\"signal\": \"cx\"}, \"y\": {\"signal\": \"cy\"}},\n            {\"force\": \"collide\", \"radius\": {\"signal\": \"nodeRadius\"}},\n            {\"force\": \"nbody\", \"strength\": {\"signal\": \"nodeCharge\"}},\n            {\"force\": \"link\", \"links\": \"link-data\", \"distance\": {\"signal\": \"linkDistance\"}}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"link-data\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\"signal\": \"force\"},\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\", \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\", \"targetY\": \"datum.target.y\"\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the most prominent community clusters visible in this character network.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A node-link diagram with force-directed layout, depicting character co-occurrence in the novel Les Mis\u00e9rables, annotated with prominent community clusters.\",\n  \"width\": 700,\n  \"height\": 500,\n  \"padding\": 0,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"cx\",\n      \"update\": \"width / 2\"\n    },\n    {\n      \"name\": \"cy\",\n      \"update\": \"height / 2\"\n    },\n    {\n      \"name\": \"nodeRadius\",\n      \"value\": 8,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 1,\n        \"max\": 50,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"nodeCharge\",\n      \"value\": -30,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -100,\n        \"max\": 10,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"linkDistance\",\n      \"value\": 30,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 5,\n        \"max\": 100,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"static\",\n      \"value\": true,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    },\n    {\n      \"description\": \"State variable for active node fix status.\",\n      \"name\": \"fix\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerout[!event.buttons], window:pointerup\",\n          \"update\": \"false\"\n        },\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix || true\"\n        },\n        {\n          \"events\": \"[symbol:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"xy()\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"description\": \"Graph node most recently interacted with.\",\n      \"name\": \"node\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"symbol:pointerover\",\n          \"update\": \"fix === true ? item() : node\"\n        }\n      ]\n    },\n    {\n      \"description\": \"Flag to restart Force simulation upon data changes.\",\n      \"name\": \"restart\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"fix\"\n          },\n          \"update\": \"fix && fix.length\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"node-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"nodes\"\n      }\n    },\n    {\n      \"name\": \"link-data\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"links\"\n      }\n    },\n    {\n      \"name\": \"cluster-centroids\",\n      \"source\": \"node-data\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"group\"],\n          \"fields\": [\"x\", \"y\", \"index\"],\n          \"ops\": [\"mean\", \"mean\", \"count\"],\n          \"as\": [\"x\", \"y\", \"count\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.count >= 6\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"count\",\n            \"order\": \"descending\"\n          }\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\n        \"data\": \"node-data\",\n        \"field\": \"group\"\n      },\n      \"range\": {\n        \"scheme\": \"category20c\"\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\n        \"data\": \"link-data\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\n            \"value\": \"#ccc\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.5\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"linkpath\",\n          \"require\": {\n            \"signal\": \"force\"\n          },\n          \"shape\": \"line\",\n          \"sourceX\": \"datum.source.x\",\n          \"sourceY\": \"datum.source.y\",\n          \"targetX\": \"datum.target.x\",\n          \"targetY\": \"datum.target.y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"nodes\",\n      \"type\": \"symbol\",\n      \"zindex\": 1,\n      \"from\": {\n        \"data\": \"node-data\"\n      },\n      \"on\": [\n        {\n          \"trigger\": \"fix\",\n          \"modify\": \"node\",\n          \"values\": \"fix === true ? {fx: node.x, fy: node.y} : {fx: fix[0], fy: fix[1]}\"\n        },\n        {\n          \"trigger\": \"!fix\",\n          \"modify\": \"node\",\n          \"values\": \"{fx: null, fy: null}\"\n        }\n      ],\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"group\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          }\n        },\n        \"update\": {\n          \"size\": {\n            \"signal\": \"2 * nodeRadius * nodeRadius\"\n          },\n          \"cursor\": {\n            \"value\": \"pointer\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"iterations\": 300,\n          \"restart\": {\n            \"signal\": \"restart\"\n          },\n          \"static\": {\n            \"signal\": \"static\"\n          },\n          \"signal\": \"force\",\n          \"forces\": [\n            {\n              \"force\": \"center\",\n              \"x\": {\n                \"signal\": \"cx\"\n              },\n              \"y\": {\n                \"signal\": \"cy\"\n              }\n            },\n            {\n              \"force\": \"collide\",\n              \"radius\": {\n                \"signal\": \"nodeRadius\"\n              }\n            },\n            {\n              \"force\": \"nbody\",\n              \"strength\": {\n                \"signal\": \"nodeCharge\"\n              }\n            },\n            {\n              \"force\": \"link\",\n              \"links\": \"link-data\",\n              \"distance\": {\n                \"signal\": \"linkDistance\"\n              }\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"cluster-label-halos\",\n      \"type\": \"text\",\n      \"zindex\": 2,\n      \"interactive\": false,\n      \"from\": {\n        \"data\": \"cluster-centroids\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"y\": {\n            \"field\": \"y\"\n          },\n          \"text\": {\n            \"signal\": \"'Community ' + datum.group\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 14\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"white\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 4\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"x\",\n          \"expr\": \"isValid(datum.x) ? datum.x : 0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y\",\n          \"expr\": \"isValid(datum.y) ? datum.y : 0\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cluster-labels\",\n      \"type\": \"text\",\n      \"zindex\": 3,\n      \"interactive\": false,\n      \"from\": {\n        \"data\": \"cluster-centroids\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"y\": {\n            \"field\": \"y\"\n          },\n          \"text\": {\n            \"signal\": \"'Community ' + datum.group\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 14\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"x\",\n          \"expr\": \"isValid(datum.x) ? datum.x : 0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y\",\n          \"expr\": \"isValid(datum.y) ? datum.y : 0\"\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +213,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 22.039000034332275,
@@ -342,13 +223,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_ensemble-6",
-            "annotation_source-internal"
           ],
           "points": 30,
           "annotation_images": {
@@ -370,5 +244,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

@@ -19,6 +19,32 @@ from ..scoring_rubrics import get_rubric, get_keywords, get_max_score_per_questi
 from ..models import ModelFactory
 
 
+def _format_expected_section(expected_answers: Any) -> str:
+    """Build the EXPECTED ANSWERS section for VLM prompts."""
+    if not expected_answers:
+        return ""
+    if isinstance(expected_answers, list):
+        lines = "\n".join(f"- {a}" for a in expected_answers)
+        return f"EXPECTED ANSWERS:\n{lines}"
+    return f"EXPECTED ANSWER: {expected_answers}"
+
+
+def _aggregate_scores(
+    response: dict[str, Any], keywords: list[str], max_score: float,
+) -> tuple[dict[str, float], float]:
+    """Extract per-keyword scores from a parsed VLM response and compute weighted score.
+
+    Returns (scores_dict, weighted_score_0_to_1).
+    """
+    scores: dict[str, float] = {}
+    for kw in keywords:
+        scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
+    total = sum(scores.values())
+    total_possible = max_score * len(keywords)
+    weighted = total / total_possible if total_possible > 0 else 0.0
+    return scores, weighted
+
+
 def _build_scoring_sheet(task_type: str) -> str:
     """Build the scoring sheet section of the prompt from the rubric."""
     rubric = get_rubric(task_type)
@@ -36,7 +62,7 @@ def _build_json_format(task_type: str) -> str:
     fields = ", ".join(
         f'"{q["keyword"]}": <int 0-{max_score}>' for q in rubric
     )
-    return f'{{{{{fields}, "issues": ["<issue 1>", ...], "explanation": "<brief assessment>"}}}}'
+    return f'{{{fields}, "issues": ["<issue 1>", ...], "explanation": "<brief assessment>"}}'
 
 
 class VLMJudge:
@@ -84,6 +110,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         config = dict(vlm_config)
         if "provider" in config and "type" not in config:
             config["type"] = config.pop("provider")
+        self.max_tokens = config.pop("max_tokens", 4096)
         self.model = ModelFactory.create(config)
 
     def judge_task(
@@ -154,23 +181,16 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             json_format=_build_json_format(task_type),
         )
 
-        resp = self.model.generate_text(prompt, images=image_paths)
+        resp = self.model.generate_text(prompt, images=image_paths, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
-
-        scores: dict[str, float] = {}
-        for kw in keywords:
-            scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
-
-        total = sum(scores.values())
-        total_possible = max_score * len(keywords)
-        weighted = total / total_possible if total_possible > 0 else 0.0
+        scores, weighted = _aggregate_scores(response, keywords, max_score)
 
         return _make_result(
             task_data,
             task_type=task_type,
             scores=scores,
             weighted_score=weighted,
-            max_score=total_possible,
+            max_score=max_score * len(keywords),
             explanation=response.get("explanation", ""),
             issues=response.get("issues", []),
         )
@@ -184,14 +204,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         keywords = get_keywords(task_type)
         max_score = get_max_score_per_question(task_type)
 
-        expected_answers = task_data.get("expected_answers")
-        expected_section = ""
-        if expected_answers:
-            if isinstance(expected_answers, list):
-                lines = "\n".join(f"- {a}" for a in expected_answers)
-                expected_section = f"EXPECTED ANSWERS:\n{lines}"
-            else:
-                expected_section = f"EXPECTED ANSWER: {expected_answers}"
+        expected_section = _format_expected_section(task_data.get("expected_answers"))
 
         prompt = self.TEXT_TASK_PROMPT_TEMPLATE.format(
             task_prompt=task_data.get("prompt", ""),
@@ -201,23 +214,16 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             json_format=_build_json_format(task_type),
         )
 
-        resp = self.model.generate_text(prompt)
+        resp = self.model.generate_text(prompt, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
-
-        scores: dict[str, float] = {}
-        for kw in keywords:
-            scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
-
-        total = sum(scores.values())
-        total_possible = max_score * len(keywords)
-        weighted = total / total_possible if total_possible > 0 else 0.0
+        scores, weighted = _aggregate_scores(response, keywords, max_score)
 
         return _make_result(
             task_data,
             task_type=task_type,
             scores=scores,
             weighted_score=weighted,
-            max_score=total_possible,
+            max_score=max_score * len(keywords),
             explanation=response.get("explanation", ""),
             issues=response.get("issues", []),
         )
@@ -295,19 +301,13 @@ class VLMJudgeEvaluator(BaseEvaluator):
             json_format=_build_json_format(task_type),
         )
 
-        resp = self._judge.model.generate_text(prompt, images=image_paths)
+        resp = self._judge.model.generate_text(prompt, images=image_paths, max_tokens=self._judge.max_tokens)
         response = _parse_json_response(resp.text)
 
         if diff_path and os.path.exists(diff_path):
             os.unlink(diff_path)
 
-        subscores: dict[str, float] = {}
-        for kw in keywords:
-            subscores[kw] = min(_safe_float(response.get(kw, 0.0)), max_per_q)
-
-        total = sum(subscores.values())
-        total_possible = max_per_q * len(keywords)
-        normalized = total / total_possible if total_possible > 0 else 0.0
+        subscores, normalized = _aggregate_scores(response, keywords, max_per_q)
 
         threshold = self.evaluation_params.get("pass_threshold", 0.6)
         correct = normalized >= threshold
@@ -337,13 +337,7 @@ class VLMJudgeEvaluator(BaseEvaluator):
         keywords = get_keywords(task_type)
         max_per_q = get_max_score_per_question(task_type)
 
-        expected_section = ""
-        if expected_answers:
-            if isinstance(expected_answers, list):
-                lines = "\n".join(f"- {a}" for a in expected_answers)
-                expected_section = f"EXPECTED ANSWERS:\n{lines}"
-            else:
-                expected_section = f"EXPECTED ANSWER: {expected_answers}"
+        expected_section = _format_expected_section(expected_answers)
 
         prompts = self.task_config.get("prompts", [])
         task_prompt = prompts[0].get("text", "") if prompts else self.task_description
@@ -356,16 +350,9 @@ class VLMJudgeEvaluator(BaseEvaluator):
             json_format=_build_json_format(task_type),
         )
 
-        resp = self._judge.model.generate_text(prompt)
+        resp = self._judge.model.generate_text(prompt, max_tokens=self._judge.max_tokens)
         response = _parse_json_response(resp.text)
-
-        subscores: dict[str, float] = {}
-        for kw in keywords:
-            subscores[kw] = min(_safe_float(response.get(kw, 0.0)), max_per_q)
-
-        total = sum(subscores.values())
-        total_possible = max_per_q * len(keywords)
-        normalized = total / total_possible if total_possible > 0 else 0.0
+        subscores, normalized = _aggregate_scores(response, keywords, max_per_q)
 
         threshold = self.evaluation_params.get("pass_threshold", 0.6)
         correct = normalized >= threshold
@@ -438,22 +425,70 @@ def _safe_float(val: Any) -> float:
 
 
 def _parse_json_response(response_text: str) -> dict[str, Any]:
-    json_match = re.search(r"```json\s*(.*?)\s*```", response_text, re.DOTALL)
-    if json_match:
-        json_str = json_match.group(1)
-    else:
-        json_match = re.search(r"\{.*\}", response_text, re.DOTALL)
-        if json_match:
-            json_str = json_match.group(0)
-        else:
-            return {
-                "issues": ["Could not parse VLM response"],
-                "explanation": response_text[:500],
-            }
+    json_str = _extract_json_string(response_text)
+    if json_str is None:
+        return {
+            "issues": ["Could not parse VLM response"],
+            "explanation": response_text[:500],
+        }
+
     try:
         return json.loads(json_str)
     except json.JSONDecodeError:
-        return {
-            "issues": ["Invalid JSON in VLM response"],
-            "explanation": response_text[:500],
-        }
+        pass
+
+    stripped = json_str.strip()
+    if stripped.startswith("{{") and stripped.endswith("}}"):
+        try:
+            return json.loads(stripped[1:-1])
+        except json.JSONDecodeError:
+            pass
+
+    repaired = _repair_truncated_json(stripped)
+    if repaired is not None:
+        return repaired
+
+    return {
+        "issues": ["Invalid JSON in VLM response"],
+        "explanation": response_text[:500],
+    }
+
+
+def _extract_json_string(text: str) -> str | None:
+    """Extract JSON object string from VLM response text."""
+    m = re.search(r"```json\s*(.*?)\s*```", text, re.DOTALL)
+    if m:
+        return m.group(1)
+
+    m = re.search(r"\{.*\}", text, re.DOTALL)
+    if m:
+        return m.group(0)
+
+    brace = text.find("{")
+    if brace != -1:
+        return text[brace:]
+
+    return None
+
+
+def _repair_truncated_json(text: str) -> dict[str, Any] | None:
+    """Try to parse truncated JSON by closing open brackets/braces."""
+    if not text.startswith("{"):
+        return None
+
+    for suffix in ("}", '"}', '"]}', '""]}', "]}", '"]}'):
+        try:
+            return json.loads(text + suffix)
+        except json.JSONDecodeError:
+            continue
+
+    last_comma = text.rfind(",")
+    if last_comma > 0:
+        truncated = text[:last_comma]
+        for suffix in ("}", "]}"):
+            try:
+                return json.loads(truncated + suffix)
+            except json.JSONDecodeError:
+                continue
+
+    return None

@@ -2,11 +2,116 @@
   "dataset_id": "vega",
   "chart_id": "46_volcano_contours",
   "task_id": "t02_reference_elevation_zones",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_ensemble-3",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,22 +133,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_reference_elevation_zones",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the three elevation zones visible in the Maungawhau volcano contour plot: label the dark brown innermost region as 'High Elevation (>170m)', the orange/tan middle region as 'Mid Elevation (120-170m)', and the blue outer region as 'Low Elevation (<120m)'. Place each label within its respective zone.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A contour plot of the Maungawhau volcano in New Zealand.\",\n  \"width\": 960,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"grid\",\n      \"init\": \"data('volcano')[0]\"\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"round(grid.height * width / grid.width)\"\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"radio\", \"options\": [true, false]}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"volcano\",\n      \"url\": \"data/volcano.json\"\n    },\n    {\n      \"name\": \"contours\",\n      \"source\": \"volcano\",\n      \"transform\": [\n        {\n          \"type\": \"isocontour\",\n          \"scale\": {\"expr\": \"width / datum.width\"},\n          \"smooth\": {\"signal\": \"smooth\"},\n          \"thresholds\": {\"signal\": \"sequence(90, 195, 5)\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"domain\": [90, 190],\n      \"range\": {\"scheme\": \"blueorange\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"contours\"},\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"contour.value\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"field\": \"datum.contour\"\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the three elevation zones visible in the Maungawhau volcano contour plot: label the dark brown innermost region as 'High Elevation (>170m)', the orange/tan middle region as 'Mid Elevation (120-170m)', and the blue outer region as 'Low Elevation (<120m)'. Place each label within its respective zone.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A contour plot of the Maungawhau volcano in New Zealand.\",\n  \"width\": 960,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"grid\",\n      \"init\": \"data('volcano')[0]\"\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"round(grid.height * width / grid.width)\"\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"radio\", \"options\": [true, false]}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"volcano\",\n      \"url\": \"data/volcano.json\"\n    },\n    {\n      \"name\": \"contours\",\n      \"source\": \"volcano\",\n      \"transform\": [\n        {\n          \"type\": \"isocontour\",\n          \"scale\": {\"expr\": \"width / datum.width\"},\n          \"smooth\": {\"signal\": \"smooth\"},\n          \"thresholds\": {\"signal\": \"sequence(90, 195, 5)\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"domain\": [90, 190],\n      \"range\": {\"scheme\": \"blueorange\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"contours\"},\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"contour.value\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"field\": \"datum.contour\"\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"High Elevation (>170m)\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2 - 50\"},\n          \"fill\": {\"value\": \"white\"},\n          \"fontSize\": {\"value\": 14},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Mid Elevation (120-170m)\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2 + 50\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 14},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Low Elevation (<120m)\"},\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2 + 150\"},\n          \"fill\": {\"value\": \"white\"},\n          \"fontSize\": {\"value\": 14},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -52,103 +147,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 17.565414428710938,
@@ -159,12 +157,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_ensemble-3",
-            "annotation_source-internal"
           ],
           "points": 25,
           "annotation_images": {
@@ -186,10 +178,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -211,22 +200,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_reference_elevation_zones",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Annotate the three elevation zones visible in the Maungawhau volcano contour plot: label the dark brown innermost region as 'High Elevation (>170m)', the orange/tan middle region as 'Mid Elevation (120-170m)', and the blue outer region as 'Low Elevation (<120m)'. Place each label within its respective zone.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A contour plot of the Maungawhau volcano in New Zealand.\",\n  \"width\": 960,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"grid\",\n      \"init\": \"data('volcano')[0]\"\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"round(grid.height * width / grid.width)\"\n    },\n    {\n      \"name\": \"smooth\", \"value\": true,\n      \"bind\": {\"input\": \"radio\", \"options\": [true, false]}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"volcano\",\n      \"url\": \"data/volcano.json\"\n    },\n    {\n      \"name\": \"contours\",\n      \"source\": \"volcano\",\n      \"transform\": [\n        {\n          \"type\": \"isocontour\",\n          \"scale\": {\"expr\": \"width / datum.width\"},\n          \"smooth\": {\"signal\": \"smooth\"},\n          \"thresholds\": {\"signal\": \"sequence(90, 195, 5)\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"domain\": [90, 190],\n      \"range\": {\"scheme\": \"blueorange\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"contours\"},\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\"value\": \"#ccc\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"fill\": {\"scale\": \"color\", \"field\": \"contour.value\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"field\": \"datum.contour\"\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the three elevation zones visible in the Maungawhau volcano contour plot: label the dark brown innermost region as 'High Elevation (>170m)', the orange/tan middle region as 'Mid Elevation (120-170m)', and the blue outer region as 'Low Elevation (<120m)'. Place each label within its respective zone.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A contour plot of the Maungawhau volcano in New Zealand with annotated elevation zones.\",\n  \"width\": 960,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"grid\",\n      \"init\": \"data('volcano')[0]\"\n    },\n    {\n      \"name\": \"height\",\n      \"update\": \"round(grid.height * width / grid.width)\"\n    },\n    {\n      \"name\": \"smooth\",\n      \"value\": true,\n      \"bind\": {\n        \"input\": \"radio\",\n        \"options\": [\n          true,\n          false\n        ]\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"volcano\",\n      \"url\": \"data/volcano.json\"\n    },\n    {\n      \"name\": \"contours\",\n      \"source\": \"volcano\",\n      \"transform\": [\n        {\n          \"type\": \"isocontour\",\n          \"scale\": {\n            \"expr\": \"width / datum.width\"\n          },\n          \"smooth\": {\n            \"signal\": \"smooth\"\n          },\n          \"thresholds\": {\n            \"signal\": \"sequence(90, 195, 5)\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"zoneLabels\",\n      \"values\": [\n        {\n          \"zone\": \"High Elevation (>170m)\",\n          \"x\": 0.5,\n          \"y\": 0.42\n        },\n        {\n          \"zone\": \"Mid Elevation (120-170m)\",\n          \"x\": 0.5,\n          \"y\": 0.62\n        },\n        {\n          \"zone\": \"Low Elevation (<120m)\",\n          \"x\": 0.5,\n          \"y\": 0.82\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"px\",\n          \"expr\": \"datum.x * width\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"py\",\n          \"expr\": \"datum.y * height\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"domain\": [\n        90,\n        190\n      ],\n      \"range\": {\n        \"scheme\": \"blueorange\"\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\n        \"data\": \"contours\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\n            \"value\": \"#ccc\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"contour.value\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"field\": \"datum.contour\"\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"zoneLabels\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"field\": \"px\"\n          },\n          \"y\": {\n            \"field\": \"py\"\n          },\n          \"text\": {\n            \"field\": \"zone\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 16\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#111\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          },\n          \"paintOrder\": {\n            \"value\": \"stroke\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -235,103 +214,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 8.940643548965454,
@@ -342,12 +224,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_ensemble-3",
-            "annotation_source-internal"
           ],
           "points": 25,
           "annotation_images": {
@@ -369,5 +245,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

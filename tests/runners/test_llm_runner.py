@@ -2,7 +2,6 @@
 Tests for LLMRunner.
 """
 
-import base64
 import tempfile
 from pathlib import Path
 
@@ -178,39 +177,6 @@ class TestLLMRunnerModelInfo:
         assert info["supports_vision"] is True
         assert "api_key" not in info["config"]
         assert info["config"]["temperature"] == 0.5
-
-
-class TestLLMRunnerUtilities:
-    def test_load_image(self):
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
-            tmp_path = tmp.name
-
-        try:
-            data = LLMRunner.load_image(tmp_path)
-            assert data is not None
-            assert len(data) > 0
-        finally:
-            Path(tmp_path).unlink()
-
-    def test_load_image_nonexistent(self):
-        assert LLMRunner.load_image("/nonexistent.png") is None
-
-    def test_encode_image_base64(self):
-        test_data = b"\x89PNG\r\n\x1a\n"
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(test_data)
-            tmp_path = tmp.name
-
-        try:
-            encoded = LLMRunner.encode_image_base64(tmp_path)
-            assert encoded is not None
-            assert base64.b64decode(encoded) == test_data
-        finally:
-            Path(tmp_path).unlink()
-
-    def test_encode_image_base64_nonexistent(self):
-        assert LLMRunner.encode_image_base64("/nonexistent.png") is None
 
 
 class TestLLMRunnerFromConfig:

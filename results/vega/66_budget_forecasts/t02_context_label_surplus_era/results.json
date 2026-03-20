@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "66_budget_forecasts",
   "task_id": "t02_context_label_surplus_era",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "reference_line"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-indicator",
+    "annotation_ensemble-3",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_context_label_surplus_era",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Around 1998-2001, the actual budget was near or above the zero line, reflecting the Clinton-era surpluses. Then around 2008-2010, there is a dramatic plunge into deep deficit following the financial crisis. Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of a New York Times chart showing U.S. budget forecasts versus reality.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#edf1f7\",\n\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 0,\n      \"labelPadding\": 5,\n      \"tickExtra\": false\n    }\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"dragging\",\n      \"value\": false,\n      \"on\": [\n        {\"events\": \"@handle:pointerdown\", \"update\": \"true\"},\n        {\"events\": \"window:pointerup\", \"update\": \"false\"}\n      ]\n    },\n    {\n      \"name\": \"handleYear\",\n      \"value\": 2010,\n      \"on\": [{\n        \"events\": \"[@handle:pointerdown, window:pointerup] > window:pointermove!\",\n        \"update\": \"invert('x', clamp(x(), 0, width))\"\n      }]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"update\": \"clamp(handleYear, 1980, 2010)\"\n    },\n    {\n      \"name\": \"tipYear\",\n      \"on\": [{\n        \"events\": \"pointermove\",\n        \"update\": \"dragging ? tipYear : invert('x', x())\"\n      }]\n    },\n    {\n      \"name\": \"tipValue\",\n      \"on\": [{\n        \"events\": \"pointermove\",\n        \"update\": \"dragging ? tipValue : invert('y', y())\"\n      }]\n    },\n    {\n      \"name\": \"cursor\", \"value\": \"default\",\n      \"on\": [{\n        \"events\": {\"signal\": \"dragging\"},\n        \"update\": \"dragging ? 'pointer' : 'default'\"\n      }]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"budgets\",\n      \"url\": \"data/budgets.json\",\n      \"transform\": [\n        { \"type\": \"formula\", \"as\": \"abs\", \"expr\": \"abs(datum.value)\" },\n        { \"type\": \"formula\", \"as\": \"type\", \"expr\": \"datum.value < 0 ? 'deficit' : 'surplus'\" }\n      ]\n    },\n    {\n      \"name\": \"budgets-current\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.budgetYear <= currentYear\" }\n      ]\n    },\n    {\n      \"name\": \"budgets-actual\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == datum.budgetYear - 1\" }\n      ]\n    },\n    {\n      \"name\": \"tooltip\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == tipYear && abs(datum.value - tipValue) <= 0.1\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"value\", \"value\"],\n          \"ops\": [\"min\", \"argmin\"],\n          \"as\": [\"min\", \"argmin\"]\n        },\n        { \"type\": \"formula\", \"as\": \"tooltipYear\", \"expr\": \"datum.argmin.budgetYear\" }\n      ]\n    },\n    {\n      \"name\": \"tooltip-forecast\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"tooltip\", \"key\": \"tooltipYear\",\n          \"fields\": [\"budgetYear\"], \"as\": [\"tooltip\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.tooltip\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"budgets\", \"field\": \"forecastYear\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"budgets\", \"field\": \"value\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\",\n      \"grid\": true, \"domain\": false,\n      \"values\": [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\"value\": \"white\"},\n            \"strokeOpacity\": {\"value\": 0.75}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"x\": {\"scale\": \"x\", \"field\": \"value\"}\n          }\n        }\n      }\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\",\n      \"grid\": true, \"domain\": false,\n      \"values\": [0, -0.5, -1, -1.5],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\"value\": \"white\"},\n            \"strokeOpacity\": {\"value\": 0.75}\n          }\n        },\n        \"labels\": {\n          \"enter\": {\n            \"text\": {\"signal\": \"format(datum.value, '$.1f') + ' trillion'\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"budgets-current\",\n          \"groupby\": \"budgetYear\"\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"stroke\": {\"value\": \"steelblue\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeOpacity\": {\"value\": 0.25}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"budgets-actual\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n          \"stroke\": {\"value\": \"steelblue\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"tooltip-forecast\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tooltip\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmin.forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"argmin.value\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"black\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 0},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"signal\": \"currentYear\"}\n        }\n      }\n    },\n    {\n      \"name\": \"handle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 0, \"offset\": 1},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 400},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"currentYear\"},\n          \"fill\": {\"signal\": \"dragging ? 'lemonchiffon' : '#fff'\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"lemonchiffon\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 25},\n          \"fontSize\": {\"value\": 32},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"text\": {\"signal\": \"currentYear\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"tooltip\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmin.forecastYear\", \"offset\": -5},\n          \"y\": {\"scale\": \"y\", \"field\": \"argmin.value\", \"offset\": 20},\n          \"width\": {\"value\": 150},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"#fff\"},\n          \"fillOpacity\": {\"value\": 0.85},\n          \"stroke\": {\"value\": \"#aaa\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 6},\n              \"y\": {\"value\": 14},\n              \"text\": {\"signal\": \"'Forecast from early ' + parent.argmin.budgetYear\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 6},\n              \"y\": {\"value\": 29},\n              \"text\": {\"signal\": \"parent.argmin.forecastYear + ': ' + format(parent.argmin.abs, '$.3f') + ' trillion ' + parent.argmin.type\"},\n              \"fill\": {\"value\": \"black\"},\n              \"align\": {\"value\": \"left\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Around 1998-2001, the actual budget was near or above the zero line, reflecting the Clinton-era surpluses. Then around 2008-2010, there is a dramatic plunge into deep deficit following the financial crisis. Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of a New York Times chart showing U.S. budget forecasts versus reality.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#edf1f7\",\n\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 0,\n      \"labelPadding\": 5,\n      \"tickExtra\": false\n    }\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"dragging\",\n      \"value\": false,\n      \"on\": [\n        {\"events\": \"@handle:pointerdown\", \"update\": \"true\"},\n        {\"events\": \"window:pointerup\", \"update\": \"false\"}\n      ]\n    },\n    {\n      \"name\": \"handleYear\",\n      \"value\": 2010,\n      \"on\": [{\n        \"events\": \"[@handle:pointerdown, window:pointerup] > window:pointermove!\",\n        \"update\": \"invert('x', clamp(x(), 0, width))\"\n      }]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"update\": \"clamp(handleYear, 1980, 2010)\"\n    },\n    {\n      \"name\": \"tipYear\",\n      \"on\": [{\n        \"events\": \"pointermove\",\n        \"update\": \"dragging ? tipYear : invert('x', x())\"\n      }]\n    },\n    {\n      \"name\": \"tipValue\",\n      \"on\": [{\n        \"events\": \"pointermove\",\n        \"update\": \"dragging ? tipValue : invert('y', y())\"\n      }]\n    },\n    {\n      \"name\": \"cursor\", \"value\": \"default\",\n      \"on\": [{\n        \"events\": {\"signal\": \"dragging\"},\n        \"update\": \"dragging ? 'pointer' : 'default'\"\n      }]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"budgets\",\n      \"url\": \"data/budgets.json\",\n      \"transform\": [\n        { \"type\": \"formula\", \"as\": \"abs\", \"expr\": \"abs(datum.value)\" },\n        { \"type\": \"formula\", \"as\": \"type\", \"expr\": \"datum.value < 0 ? 'deficit' : 'surplus'\" }\n      ]\n    },\n    {\n      \"name\": \"budgets-current\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.budgetYear <= currentYear\" }\n      ]\n    },\n    {\n      \"name\": \"budgets-actual\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == datum.budgetYear - 1\" }\n      ]\n    },\n    {\n      \"name\": \"tooltip\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == tipYear && abs(datum.value - tipValue) <= 0.1\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"value\", \"value\"],\n          \"ops\": [\"min\", \"argmin\"],\n          \"as\": [\"min\", \"argmin\"]\n        },\n        { \"type\": \"formula\", \"as\": \"tooltipYear\", \"expr\": \"datum.argmin.budgetYear\" }\n      ]\n    },\n    {\n      \"name\": \"tooltip-forecast\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"tooltip\", \"key\": \"tooltipYear\",\n          \"fields\": [\"budgetYear\"], \"as\": [\"tooltip\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.tooltip\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"budgets\", \"field\": \"forecastYear\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"budgets\", \"field\": \"value\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\",\n      \"grid\": true, \"domain\": false,\n      \"values\": [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\"value\": \"white\"},\n            \"strokeOpacity\": {\"value\": 0.75}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"x\": {\"scale\": \"x\", \"field\": \"value\"}\n          }\n        }\n      }\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\",\n      \"grid\": true, \"domain\": false,\n      \"values\": [0, -0.5, -1, -1.5],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\"value\": \"white\"},\n            \"strokeOpacity\": {\"value\": 0.75}\n          }\n        },\n        \"labels\": {\n          \"enter\": {\n            \"text\": {\"signal\": \"format(datum.value, '$.1f') + ' trillion'\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"budgets-current\",\n          \"groupby\": \"budgetYear\"\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"stroke\": {\"value\": \"steelblue\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeOpacity\": {\"value\": 0.25}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"budgets-actual\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n          \"stroke\": {\"value\": \"steelblue\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"tooltip-forecast\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tooltip\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmin.forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"argmin.value\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"black\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 0},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"signal\": \"currentYear\"}\n        }\n      }\n    },\n    {\n      \"name\": \"handle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 0, \"offset\": 1},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 400},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"currentYear\"},\n          \"fill\": {\"signal\": \"dragging ? 'lemonchiffon' : '#fff'\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"lemonchiffon\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 25},\n          \"fontSize\": {\"value\": 32},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"text\": {\"signal\": \"currentYear\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"tooltip\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmin.forecastYear\", \"offset\": -5},\n          \"y\": {\"scale\": \"y\", \"field\": \"argmin.value\", \"offset\": 20},\n          \"width\": {\"value\": 150},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"#fff\"},\n          \"fillOpacity\": {\"value\": 0.85},\n          \"stroke\": {\"value\": \"#aaa\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 6},\n              \"y\": {\"value\": 14},\n              \"text\": {\"signal\": \"'Forecast from early ' + parent.argmin.budgetYear\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 6},\n              \"y\": {\"value\": 29},\n              \"text\": {\"signal\": \"parent.argmin.forecastYear + ': ' + format(parent.argmin.abs, '$.3f') + ' trillion ' + parent.argmin.type\"},\n              \"fill\": {\"value\": \"black\"},\n              \"align\": {\"value\": \"left\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"clintonSurplusLabel\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": 1999},\n          \"y\": {\"scale\": \"y\", \"value\": 0.15},\n          \"text\": {\"value\": \"Clinton surplus era\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        },\n        \"update\": {\n          \"opacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"financialCrisisLabel\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": 2009},\n          \"y\": {\"scale\": \"y\", \"value\": -0.7},\n          \"text\": {\"value\": \"Financial crisis deficit\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"}\n        },\n        \"update\": {\n          \"opacity\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "reference_line"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 20.42509698867798,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_type-indicator",
-            "annotation_ensemble-3",
-            "annotation_source-external"
           ],
           "points": 35,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t02_context_label_surplus_era",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Around 1998-2001, the actual budget was near or above the zero line, reflecting the Clinton-era surpluses. Then around 2008-2010, there is a dramatic plunge into deep deficit following the financial crisis. Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of a New York Times chart showing U.S. budget forecasts versus reality.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#edf1f7\",\n\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 0,\n      \"labelPadding\": 5,\n      \"tickExtra\": false\n    }\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"dragging\",\n      \"value\": false,\n      \"on\": [\n        {\"events\": \"@handle:pointerdown\", \"update\": \"true\"},\n        {\"events\": \"window:pointerup\", \"update\": \"false\"}\n      ]\n    },\n    {\n      \"name\": \"handleYear\",\n      \"value\": 2010,\n      \"on\": [{\n        \"events\": \"[@handle:pointerdown, window:pointerup] > window:pointermove!\",\n        \"update\": \"invert('x', clamp(x(), 0, width))\"\n      }]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"update\": \"clamp(handleYear, 1980, 2010)\"\n    },\n    {\n      \"name\": \"tipYear\",\n      \"on\": [{\n        \"events\": \"pointermove\",\n        \"update\": \"dragging ? tipYear : invert('x', x())\"\n      }]\n    },\n    {\n      \"name\": \"tipValue\",\n      \"on\": [{\n        \"events\": \"pointermove\",\n        \"update\": \"dragging ? tipValue : invert('y', y())\"\n      }]\n    },\n    {\n      \"name\": \"cursor\", \"value\": \"default\",\n      \"on\": [{\n        \"events\": {\"signal\": \"dragging\"},\n        \"update\": \"dragging ? 'pointer' : 'default'\"\n      }]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"budgets\",\n      \"url\": \"data/budgets.json\",\n      \"transform\": [\n        { \"type\": \"formula\", \"as\": \"abs\", \"expr\": \"abs(datum.value)\" },\n        { \"type\": \"formula\", \"as\": \"type\", \"expr\": \"datum.value < 0 ? 'deficit' : 'surplus'\" }\n      ]\n    },\n    {\n      \"name\": \"budgets-current\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.budgetYear <= currentYear\" }\n      ]\n    },\n    {\n      \"name\": \"budgets-actual\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == datum.budgetYear - 1\" }\n      ]\n    },\n    {\n      \"name\": \"tooltip\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == tipYear && abs(datum.value - tipValue) <= 0.1\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"value\", \"value\"],\n          \"ops\": [\"min\", \"argmin\"],\n          \"as\": [\"min\", \"argmin\"]\n        },\n        { \"type\": \"formula\", \"as\": \"tooltipYear\", \"expr\": \"datum.argmin.budgetYear\" }\n      ]\n    },\n    {\n      \"name\": \"tooltip-forecast\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"tooltip\", \"key\": \"tooltipYear\",\n          \"fields\": [\"budgetYear\"], \"as\": [\"tooltip\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.tooltip\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"budgets\", \"field\": \"forecastYear\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"budgets\", \"field\": \"value\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\",\n      \"grid\": true, \"domain\": false,\n      \"values\": [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\"value\": \"white\"},\n            \"strokeOpacity\": {\"value\": 0.75}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"x\": {\"scale\": \"x\", \"field\": \"value\"}\n          }\n        }\n      }\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\",\n      \"grid\": true, \"domain\": false,\n      \"values\": [0, -0.5, -1, -1.5],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\"value\": \"white\"},\n            \"strokeOpacity\": {\"value\": 0.75}\n          }\n        },\n        \"labels\": {\n          \"enter\": {\n            \"text\": {\"signal\": \"format(datum.value, '$.1f') + ' trillion'\"}\n          }\n        }\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"budgets-current\",\n          \"groupby\": \"budgetYear\"\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n              \"stroke\": {\"value\": \"steelblue\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeOpacity\": {\"value\": 0.25}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"budgets-actual\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n          \"stroke\": {\"value\": \"steelblue\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"tooltip-forecast\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"value\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tooltip\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmin.forecastYear\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"argmin.value\"},\n          \"size\": {\"value\": 50},\n          \"fill\": {\"value\": \"black\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 0},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"value\": 0},\n          \"x2\": {\"scale\": \"x\", \"signal\": \"currentYear\"}\n        }\n      }\n    },\n    {\n      \"name\": \"handle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"value\": 0, \"offset\": 1},\n          \"shape\": {\"value\": \"triangle-down\"},\n          \"size\": {\"value\": 400},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"signal\": \"currentYear\"},\n          \"fill\": {\"signal\": \"dragging ? 'lemonchiffon' : '#fff'\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"lemonchiffon\"},\n          \"cursor\": {\"value\": \"pointer\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 25},\n          \"fontSize\": {\"value\": 32},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"steelblue\"}\n        },\n        \"update\": {\n          \"text\": {\"signal\": \"currentYear\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"tooltip\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmin.forecastYear\", \"offset\": -5},\n          \"y\": {\"scale\": \"y\", \"field\": \"argmin.value\", \"offset\": 20},\n          \"width\": {\"value\": 150},\n          \"height\": {\"value\": 35},\n          \"fill\": {\"value\": \"#fff\"},\n          \"fillOpacity\": {\"value\": 0.85},\n          \"stroke\": {\"value\": \"#aaa\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 6},\n              \"y\": {\"value\": 14},\n              \"text\": {\"signal\": \"'Forecast from early ' + parent.argmin.budgetYear\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"value\": 6},\n              \"y\": {\"value\": 29},\n              \"text\": {\"signal\": \"parent.argmin.forecastYear + ': ' + format(parent.argmin.abs, '$.3f') + ' trillion ' + parent.argmin.type\"},\n              \"fill\": {\"value\": \"black\"},\n              \"align\": {\"value\": \"left\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Around 1998-2001, the actual budget was near or above the zero line, reflecting the Clinton-era surpluses. Then around 2008-2010, there is a dramatic plunge into deep deficit following the financial crisis. Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of a New York Times chart showing U.S. budget forecasts versus reality.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n  \"background\": \"#edf1f7\",\n  \"config\": {\n    \"axisBand\": {\n      \"bandPosition\": 0,\n      \"labelPadding\": 5,\n      \"tickExtra\": false\n    }\n  },\n  \"signals\": [\n    {\n      \"name\": \"dragging\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"@handle:pointerdown\",\n          \"update\": \"true\"\n        },\n        {\n          \"events\": \"window:pointerup\",\n          \"update\": \"false\"\n        }\n      ]\n    },\n    {\n      \"name\": \"handleYear\",\n      \"value\": 2010,\n      \"on\": [\n        {\n          \"events\": \"[@handle:pointerdown, window:pointerup] > window:pointermove!\",\n          \"update\": \"invert('x', clamp(x(), 0, width))\"\n        }\n      ]\n    },\n    {\n      \"name\": \"currentYear\",\n      \"update\": \"clamp(handleYear, 1980, 2010)\"\n    },\n    {\n      \"name\": \"tipYear\",\n      \"on\": [\n        {\n          \"events\": \"pointermove\",\n          \"update\": \"dragging ? tipYear : invert('x', x())\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tipValue\",\n      \"on\": [\n        {\n          \"events\": \"pointermove\",\n          \"update\": \"dragging ? tipValue : invert('y', y())\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cursor\",\n      \"value\": \"default\",\n      \"on\": [\n        {\n          \"events\": {\n            \"signal\": \"dragging\"\n          },\n          \"update\": \"dragging ? 'pointer' : 'default'\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"budgets\",\n      \"url\": \"data/budgets.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"abs\",\n          \"expr\": \"abs(datum.value)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"type\",\n          \"expr\": \"datum.value < 0 ? 'deficit' : 'surplus'\"\n        }\n      ]\n    },\n    {\n      \"name\": \"budgets-current\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.budgetYear <= currentYear\"\n        }\n      ]\n    },\n    {\n      \"name\": \"budgets-actual\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == datum.budgetYear - 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tooltip\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.budgetYear <= currentYear && datum.forecastYear == tipYear && abs(datum.value - tipValue) <= 0.1\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\n            \"value\",\n            \"value\"\n          ],\n          \"ops\": [\n            \"min\",\n            \"argmin\"\n          ],\n          \"as\": [\n            \"min\",\n            \"argmin\"\n          ]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"tooltipYear\",\n          \"expr\": \"datum.argmin.budgetYear\"\n        }\n      ]\n    },\n    {\n      \"name\": \"tooltip-forecast\",\n      \"source\": \"budgets\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"tooltip\",\n          \"key\": \"tooltipYear\",\n          \"fields\": [\n            \"budgetYear\"\n          ],\n          \"as\": [\n            \"tooltip\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.tooltip\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"domain\": {\n        \"data\": \"budgets\",\n        \"field\": \"forecastYear\"\n      },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"budgets\",\n        \"field\": \"value\"\n      },\n      \"range\": \"height\"\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"grid\": true,\n      \"domain\": false,\n      \"values\": [\n        1982,\n        1986,\n        1990,\n        1994,\n        1998,\n        2002,\n        2006,\n        2010,\n        2014,\n        2018\n      ],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\n              \"value\": \"white\"\n            },\n            \"strokeOpacity\": {\n              \"value\": 0.75\n            }\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"x\": {\n              \"scale\": \"x\",\n              \"field\": \"value\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"values\": [\n        0,\n        -0.5,\n        -1,\n        -1.5\n      ],\n      \"tickSize\": 0,\n      \"encode\": {\n        \"grid\": {\n          \"enter\": {\n            \"stroke\": {\n              \"value\": \"white\"\n            },\n            \"strokeOpacity\": {\n              \"value\": 0.75\n            }\n          }\n        },\n        \"labels\": {\n          \"enter\": {\n            \"text\": {\n              \"signal\": \"format(datum.value, '$.1f') + ' trillion'\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"budgets-current\",\n          \"groupby\": \"budgetYear\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\n            \"data\": \"facet\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"forecastYear\"\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"field\": \"value\"\n              },\n              \"stroke\": {\n                \"value\": \"steelblue\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1\n              },\n              \"strokeOpacity\": {\n                \"value\": 0.25\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"budgets-actual\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"forecastYear\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"value\"\n          },\n          \"stroke\": {\n            \"value\": \"steelblue\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"tooltip-forecast\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"forecastYear\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"value\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"tooltip\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"argmin.forecastYear\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"argmin.value\"\n          },\n          \"size\": {\n            \"value\": 50\n          },\n          \"fill\": {\n            \"value\": \"black\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 0\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"strokeOpacity\": {\n            \"value\": 0.9\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"x2\": {\n            \"value\": 700\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"value\": 6\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 0,\n            \"offset\": -6\n          },\n          \"text\": {\n            \"value\": \"$0.0\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#000\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 1999\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"value\": 1999\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 0.25\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"value\": 0.05\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 1999\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 0.27\n          },\n          \"text\": {\n            \"value\": \"Clinton surplus era\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 2009\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"value\": 2009\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": -0.6\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"value\": -1.25\n          },\n          \"stroke\": {\n            \"value\": \"#333\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"value\": 2009\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": -0.58\n          },\n          \"text\": {\n            \"value\": \"Financial crisis deficit\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#333\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 0\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"signal\": \"currentYear\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"handle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 0,\n            \"offset\": 1\n          },\n          \"shape\": {\n            \"value\": \"triangle-down\"\n          },\n          \"size\": {\n            \"value\": 400\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.5\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"signal\": \"currentYear\"\n          },\n          \"fill\": {\n            \"signal\": \"dragging ? 'lemonchiffon' : '#fff'\"\n          }\n        },\n        \"hover\": {\n          \"fill\": {\n            \"value\": \"lemonchiffon\"\n          },\n          \"cursor\": {\n            \"value\": \"pointer\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"y\": {\n            \"value\": 25\n          },\n          \"fontSize\": {\n            \"value\": 32\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"steelblue\"\n          }\n        },\n        \"update\": {\n          \"text\": {\n            \"signal\": \"currentYear\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"tooltip\"\n      },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"argmin.forecastYear\",\n            \"offset\": -5\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"argmin.value\",\n            \"offset\": 20\n          },\n          \"width\": {\n            \"value\": 150\n          },\n          \"height\": {\n            \"value\": 35\n          },\n          \"fill\": {\n            \"value\": \"#fff\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.85\n          },\n          \"stroke\": {\n            \"value\": \"#aaa\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.5\n          }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 6\n              },\n              \"y\": {\n                \"value\": 14\n              },\n              \"text\": {\n                \"signal\": \"'Forecast from early ' + parent.argmin.budgetYear\"\n              },\n              \"fill\": {\n                \"value\": \"black\"\n              },\n              \"fontWeight\": {\n                \"value\": \"bold\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 6\n              },\n              \"y\": {\n                \"value\": 29\n              },\n              \"text\": {\n                \"signal\": \"parent.argmin.forecastYear + ': ' + format(parent.argmin.abs, '$.3f') + ' trillion ' + parent.argmin.type\"\n              },\n              \"fill\": {\n                \"value\": \"black\"\n              },\n              \"align\": {\n                \"value\": \"left\"\n              }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "reference_line"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 33.729337215423584,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-medium",
-            "annotation_type-text",
-            "annotation_type-indicator",
-            "annotation_ensemble-3",
-            "annotation_source-external"
           ],
           "points": 35,
           "annotation_images": {
@@ -373,5 +247,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

@@ -20,7 +20,7 @@
 		Loader2,
 		Clock
 	} from 'lucide-svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, groupTags, groupTagsByPrefix, lightbox } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, lightbox, formatSeconds, formatTimestamp, getCodeLanguage } from '$lib/utils';
 	import {
 		chartsState,
 		datasetsState,
@@ -122,22 +122,6 @@
 		}
 	}
 
-	function formatTimestamp(ts: string): string {
-		try {
-			return new Date(ts).toLocaleString();
-		} catch {
-			return ts;
-		}
-	}
-
-	function formatSeconds(seconds: number | null | undefined): string {
-		if (seconds === null || seconds === undefined) return '-';
-		if (seconds < 60) return `${seconds.toFixed(1)}s`;
-		const minutes = Math.floor(seconds / 60);
-		const secs = seconds % 60;
-		return `${minutes}m ${secs.toFixed(0)}s`;
-	}
-
 	function openManualEval(result: TaskResult, runId: string) {
 		manualEvalTask = result;
 		manualEvalRunId = runId;
@@ -215,22 +199,6 @@
 				return FileBraces;
 			default:
 				return FileBraces;
-		}
-	}
-
-	function getCodeLanguage(format: string): 'javascript' | 'json' | 'r' | 'xml' | 'text' {
-		switch (format) {
-			case 'vegalite':
-			case 'vega':
-				return 'json';
-			case 'd3':
-				return 'javascript';
-			case 'ggplot2':
-				return 'r';
-			case 'svg':
-				return 'xml';
-			default:
-				return 'text';
 		}
 	}
 
@@ -616,7 +584,7 @@
 										</span>
 									</div>
 									<div class="flex flex-wrap items-center gap-1">
-										{#each groupTags(task.tags) as group}
+										{#each groupTagsByPrefix(task.tags ?? []) as group}
 											{#each group.tags as tag}
 												<span
 													class="rounded-full px-2 py-0.5 text-[11px] font-medium"
@@ -706,7 +674,7 @@
 										</span>
 									</div>
 									<div class="flex flex-wrap items-center gap-1">
-										{#each groupTags(task.tags) as group}
+										{#each groupTagsByPrefix(task.tags ?? []) as group}
 											{#each group.tags as tag}
 												<span
 													class="rounded-full px-2 py-0.5 text-[11px] font-medium"

@@ -2,11 +2,118 @@
   "dataset_id": "vega-lite",
   "chart_id": "018_bar_chart_with_label_overlays",
   "task_id": "t01_identify_extremes",
-  "runs": {
-    "gemini-2.5-flash_2026-03-19T12-52-28": {
-      "run_id": "gemini-2.5-flash_2026-03-19T12-52-28",
-      "timestamp": "2026-03-19T12:52:28.773994",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -23,27 +130,10 @@
         }
       },
       "benchmark_config": {
-        "dataset_ids": [
-          "professional-charts",
-          "vega-lite",
-          "vega"
-        ],
         "input_types": [
           "vegalite"
         ],
         "output_type": "vegalite",
-        "task_ids_by_dataset": {
-          "professional-charts": [
-            "t01_annotate_inflation_changes",
-            "t01_annotate_covid_recession"
-          ],
-          "vega-lite": [
-            "t01_identify_extremes"
-          ],
-          "vega": [
-            "t03_context_appalachia_delta"
-          ]
-        },
         "prompt_level": "detailed",
         "chart_description_levels": [
           "basic-description",
@@ -53,17 +143,10 @@
           "contextual-domain"
         ]
       },
-      "task_result": {
-        "task_id": "t01_identify_extremes",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Identify the genre with the highest average rating and the genre with the lowest rating. Add text annotations with arrows pointing to each, showing the approximate rating value. Note that genres with fewer films (like Musical or Western) may have higher or more volatile average ratings compared to high-volume genres like Drama or Comedy.",
         "full_prompt": "Provide the vegalite specification with the changes asked. Use vegalite specification, not vega specification.\nReturn the COMPLETE modified Vega-Lite specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega-Lite Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"width\": 200,\n  \"height\": {\"step\": 16},\n  \"data\": {\"url\": \"data/movies.json\"},\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"Major Genre\",\n      \"type\": \"nominal\",\n      \"axis\": null\n    }\n  },\n  \"layer\": [{\n    \"mark\": {\"type\": \"bar\", \"color\": \"#ddd\"},\n    \"encoding\": {\n      \"x\": {\n        \"aggregate\": \"mean\",\n        \"field\": \"IMDB Rating\",\n        \"scale\": {\"domain\": [0, 10]},\n        \"title\": \"Mean IMDB Ratings\"\n      }\n    }\n  }, {\n    \"mark\": {\"type\": \"text\", \"align\": \"left\", \"x\": 5},\n    \"encoding\": {\n      \"text\": {\"field\": \"Major Genre\"},\n      \"detail\": {\"aggregate\": \"count\"}\n    }\n  }]\n}\n\n```\n\n\nChart Description: A bar chart showing mean IMDB ratings by movie genre with genre labels overlaid on the bars.\n\nTask: Identify the genre with the highest average rating and the genre with the lowest rating. Add text annotations with arrows pointing to each, showing the approximate rating value. Note that genres with fewer films (like Musical or Western) may have higher or more volatile average ratings compared to high-volume genres like Drama or Comedy.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"width\": 200,\n  \"height\": {\"step\": 16},\n  \"data\": {\"url\": \"data/movies.json\"},\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"Major Genre\",\n      \"type\": \"nominal\",\n      \"axis\": null\n    }\n  },\n  \"layer\": [\n    {\n      \"mark\": {\"type\": \"bar\", \"color\": \"#ddd\"},\n      \"encoding\": {\n        \"x\": {\n          \"aggregate\": \"mean\",\n          \"field\": \"IMDB Rating\",\n          \"scale\": {\"domain\": [0, 10]},\n          \"title\": \"Mean IMDB Ratings\"\n        }\n      }\n    },\n    {\n      \"mark\": {\"type\": \"text\", \"align\": \"left\", \"x\": 5},\n      \"encoding\": {\n        \"text\": {\"field\": \"Major Genre\"},\n        \"detail\": {\"aggregate\": \"count\"}\n      }\n    },\n    {\n      \"name\": \"highest_rating_annotation\",\n      \"data\": {\"values\": [{\"Major Genre\": \"Documentary\", \"rating\": 8.0}]},\n      \"layer\": [\n        {\n          \"mark\": {\"type\": \"text\", \"align\": \"left\", \"baseline\": \"middle\", \"color\": \"green\", \"fontWeight\": \"bold\"},\n          \"encoding\": {\n            \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\"},\n            \"x\": {\"value\": 9.0},\n            \"text\": {\"value\": \"Highest: Documentary (8.0)\"}\n          }\n        },\n        {\n          \"mark\": {\"type\": \"rule\", \"color\": \"green\", \"strokeWidth\": 1, \"strokeDash\": [4, 2]},\n          \"encoding\": {\n            \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\"},\n            \"x\": {\"value\": 8.8},\n            \"x2\": {\"value\": 8.0}\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"lowest_rating_annotation\",\n      \"data\": {\"values\": [{\"Major Genre\": \"Horror\", \"rating\": 5.5}]},\n      \"layer\": [\n        {\n          \"mark\": {\"type\": \"text\", \"align\": \"right\", \"baseline\": \"middle\", \"color\": \"red\", \"fontWeight\": \"bold\"},\n          \"encoding\": {\n            \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\"},\n            \"x\": {\"value\": 4.5},\n            \"text\": {\"value\": \"Lowest: Horror (5.5)\"}\n          }\n        },\n        {\n          \"mark\": {\"type\": \"rule\", \"color\": \"red\", \"strokeWidth\": 1, \"strokeDash\": [4, 2]},\n          \"encoding\": {\n            \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\"},\n            \"x\": {\"value\": 4.7},\n            \"x2\": {\"value\": 5.5}\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -72,103 +155,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 23.23974370956421,
@@ -179,13 +165,6 @@
           "output_type": "vegalite",
           "inputs_used": [
             "vegalite"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-4",
-            "annotation_source-internal"
           ],
           "points": 20,
           "annotation_images": {
@@ -208,5 +187,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

@@ -6,6 +6,7 @@ logic -- no domain knowledge about prompts, tasks, or evaluation.
 """
 
 import base64
+import logging
 import os
 from pathlib import Path
 from typing import Any, override
@@ -13,6 +14,8 @@ from typing import Any, override
 from anthropic import Anthropic
 
 from .base import LLMModel, ModelResponse, TokenUsage
+
+logger = logging.getLogger(__name__)
 
 VISION_MODELS = [
     "claude-sonnet-4",
@@ -73,7 +76,7 @@ class ClaudeModel(LLMModel):
             )
             return True
         except Exception as e:
-            print(f"Anthropic API not available: {e}")
+            logger.warning("Anthropic API not available: %s", e)
             return False
 
     @override

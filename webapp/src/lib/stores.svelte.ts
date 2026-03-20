@@ -277,7 +277,7 @@ export interface TaskResult {
 	effective_score?: number;
 	effective_max_score?: number;
 	score_source?: 'manual' | 'automatic' | 'none';
-	reused_from_run_id?: string | null;
+	reused?: boolean;
 	vlm_evaluations?: StoredVLMEvaluation[];
 }
 
@@ -738,29 +738,28 @@ export async function loadActiveRunDetail(runId: string) {
 		const data: ActiveRunDetail = await response.json();
 
 		if (benchmarkState.runId === runId) {
-			benchmarkState.progress = data.progress;
-			benchmarkState.currentTask = data.current_task;
-			benchmarkState.modelInfo = data.model_info;
-			benchmarkState.benchmarkConfig = data.config ?? null;
-			benchmarkState.results = data.results || [];
-
-			if (data.status === 'completed') {
-				benchmarkState.status = 'complete';
-				benchmarkState.summary = data.summary;
+			if (data.status === 'completed' || data.status === 'stopped') {
+				try {
+					await loadRun(runId);
+				} catch {
+					benchmarkState.status = 'complete';
+					benchmarkState.results = data.results || [];
+					benchmarkState.summary = data.summary;
+					benchmarkState.progress = 1;
+				}
 				benchmarkState.currentTask = null;
-				benchmarkState.progress = 1;
 				loadRunsList();
 			} else if (data.status === 'error') {
 				benchmarkState.status = 'error';
 				benchmarkState.error = data.error;
 				benchmarkState.currentTask = null;
-			} else if (data.status === 'stopped') {
-				benchmarkState.status = 'complete';
-				benchmarkState.summary = data.summary;
-				benchmarkState.currentTask = null;
-				loadRunsList();
 			} else {
 				benchmarkState.status = 'running';
+				benchmarkState.progress = data.progress;
+				benchmarkState.currentTask = data.current_task;
+				benchmarkState.modelInfo = data.model_info;
+				benchmarkState.benchmarkConfig = data.config ?? null;
+				benchmarkState.results = data.results || [];
 			}
 		}
 
@@ -795,9 +794,13 @@ export function startActiveRunsPolling(intervalMs = 2000) {
 			if (isActive) {
 				await loadActiveRunDetail(benchmarkState.runId);
 			} else {
-				benchmarkState.status = 'complete';
+				try {
+					await loadRun(benchmarkState.runId);
+				} catch {
+					benchmarkState.status = 'complete';
+					benchmarkState.progress = 1;
+				}
 				benchmarkState.currentTask = null;
-				benchmarkState.progress = 1;
 				loadRunsList();
 			}
 		}
@@ -1117,62 +1120,44 @@ export async function loadTasksPreview(
 // VLM Judge
 // =========================================================================
 
-export interface VLMJudgeTaskResult {
-	task_id: string;
-	chart_id: string;
-	task_type: string;
-	scores: Record<string, number>;
-	weighted_score: number;
-	max_score: number;
-	explanation: string;
-	issues: string[];
-}
-
-export interface VLMJudgeSummary {
-	total_tasks: number;
-	average_score: number;
-	scores_by_type: Record<string, number>;
-}
-
-export interface VLMJudgeResults {
-	judge_model: {
-		provider: string;
-		model_name: string;
-		timestamp: string;
-	};
-	run_id: string;
-	tasks: VLMJudgeTaskResult[];
-	summary: VLMJudgeSummary;
-}
-
-export interface VLMJudgeResultEntry {
-	filename: string;
-	judge_model: { provider: string; model_name: string; timestamp: string };
-	summary: VLMJudgeSummary;
-}
-
 export const vlmJudgeState = $state<{
 	status: 'idle' | 'running' | 'complete' | 'error';
 	progress: number;
 	currentTask: { chart_id: string; task_id: string } | null;
-	results: VLMJudgeResults | null;
 	error: string | null;
 	lastConfig: LLMConfig | null;
-	savedResults: VLMJudgeResultEntry[];
 }>({
 	status: 'idle',
 	progress: 0,
 	currentTask: null,
-	results: null,
 	error: null,
-	lastConfig: null,
-	savedResults: []
+	lastConfig: null
 });
+
+export const vlmJudgeSelectionsState = $state<Record<string, string>>({});
+
+export const vlmJudgeTaskRunningState = $state<Record<string, boolean>>({});
+
+export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | undefined {
+	const evals = result.vlm_evaluations;
+	if (!evals?.length) return undefined;
+	const key = `${result.chart_id}:${result.task_id}`;
+	const selectedModel = vlmJudgeSelectionsState[key];
+	if (selectedModel) {
+		const found = evals.find((e) => e.judge_model.model_name === selectedModel);
+		if (found) return found;
+	}
+	return evals[evals.length - 1];
+}
+
+export function setVlmJudgeSelection(chartId: string, taskId: string, modelName: string) {
+	vlmJudgeSelectionsState[`${chartId}:${taskId}`] = modelName;
+	recomputeSummary();
+}
 
 export async function runVlmJudge(runId: string, config: LLMConfig) {
 	vlmJudgeState.status = 'running';
 	vlmJudgeState.progress = 0;
-	vlmJudgeState.results = null;
 	vlmJudgeState.error = null;
 	vlmJudgeState.currentTask = null;
 	vlmJudgeState.lastConfig = config;
@@ -1232,18 +1217,43 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 			};
 			vlmJudgeState.progress = (data.progress as number) || 0;
 			break;
-		case 'judged':
+		case 'judged': {
 			vlmJudgeState.progress = (data.progress as number) || 0;
+			const chartId = data.chart_id as string;
+			const taskId = data.task_id as string;
+			const result = data.result as Record<string, unknown> | undefined;
+			const reused = (result?.reused ?? data.reused) as boolean | undefined;
+			const config = vlmJudgeState.lastConfig;
+
+			if (result && config && !reused) {
+				const vlmEval: StoredVLMEvaluation = {
+					judge_model: {
+						provider: config.provider,
+						model_name: config.model_name,
+						timestamp: new Date().toISOString()
+					},
+					scores: (result.scores as Record<string, number>) ?? {},
+					weighted_score: (result.weighted_score as number) ?? 0,
+					max_score: (result.max_score as number) ?? 0,
+					explanation: (result.explanation as string) ?? '',
+					issues: (result.issues as string[]) ?? []
+				};
+				benchmarkState.results = benchmarkState.results.map((r) => {
+					if (r.chart_id === chartId && r.task_id === taskId) {
+						return { ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] };
+					}
+					return r;
+				});
+			}
+
+			if (config) {
+				vlmJudgeSelectionsState[`${chartId}:${taskId}`] = config.model_name;
+			}
 			break;
+		}
 		case 'complete':
 			vlmJudgeState.status = 'complete';
 			vlmJudgeState.progress = 1;
-			vlmJudgeState.results = {
-				judge_model: data.judge_model as VLMJudgeResults['judge_model'],
-				run_id: data.run_id as string,
-				tasks: data.tasks as VLMJudgeTaskResult[],
-				summary: data.summary as VLMJudgeSummary
-			};
 			recomputeSummary();
 			break;
 		case 'error':
@@ -1253,36 +1263,43 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 	}
 }
 
-export async function loadVlmJudgeResults(runId: string, autoLoadLatest = true) {
+export async function runVlmJudgeForTask(
+	runId: string,
+	chartId: string,
+	taskId: string,
+	config: LLMConfig
+): Promise<StoredVLMEvaluation | null> {
+	const key = `${chartId}:${taskId}`;
+	vlmJudgeTaskRunningState[key] = true;
 	try {
 		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/vlm-judge`
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/vlm-judge`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ vlm_config: config })
+			}
 		);
-		if (!response.ok) return;
-		const data = await response.json();
-		vlmJudgeState.savedResults = data.results || [];
-
-		if (autoLoadLatest && vlmJudgeState.savedResults.length > 0 && !vlmJudgeState.results) {
-			await loadVlmJudgeResultFile(runId, vlmJudgeState.savedResults[0].filename);
+		if (!response.ok) {
+			const err = await response.json().catch(() => ({ detail: 'VLM judge failed' }));
+			throw new Error(typeof err.detail === 'string' ? err.detail : 'VLM judge failed');
 		}
-	} catch (e) {
-		console.error('Failed to load VLM judge results:', e);
-	}
-}
+		const vlmEval: StoredVLMEvaluation = await response.json();
 
-export async function loadVlmJudgeResultFile(runId: string, filename: string) {
-	try {
-		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/vlm-judge/${encodeURIComponent(filename)}`
-		);
-		if (!response.ok) return;
-		const data: VLMJudgeResults = await response.json();
-		vlmJudgeState.results = data;
-		vlmJudgeState.status = 'complete';
-		vlmJudgeState.progress = 1;
+		benchmarkState.results = benchmarkState.results.map((r) => {
+			if (r.chart_id === chartId && r.task_id === taskId) {
+				return { ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] };
+			}
+			return r;
+		});
+		vlmJudgeSelectionsState[key] = vlmEval.judge_model.model_name;
 		recomputeSummary();
+		return vlmEval;
 	} catch (e) {
-		console.error('Failed to load VLM judge result file:', e);
+		console.error('Failed to run VLM judge for task:', e);
+		return null;
+	} finally {
+		delete vlmJudgeTaskRunningState[key];
 	}
 }
 
@@ -1290,7 +1307,6 @@ export function resetVlmJudge() {
 	vlmJudgeState.status = 'idle';
 	vlmJudgeState.progress = 0;
 	vlmJudgeState.currentTask = null;
-	vlmJudgeState.results = null;
 	vlmJudgeState.error = null;
 }
 
@@ -1309,11 +1325,7 @@ function recomputeSummary() {
 		const scoreSource = result.score_source || 'none';
 
 		if (scoreSource === 'none') {
-			const vlmJudgeResult = vlmJudgeState.results?.tasks.find(
-				(task) => task.task_id === result.task_id && task.chart_id === result.chart_id
-			);
-			const stored = result.vlm_evaluations;
-			const fallbackEval = vlmJudgeResult ?? (stored?.length ? stored[stored.length - 1] : null);
+			const fallbackEval = getSelectedVlmEval(result);
 
 			if (!fallbackEval) {
 				tasksPendingManual++;

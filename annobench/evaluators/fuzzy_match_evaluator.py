@@ -22,13 +22,7 @@ class FuzzyMatchEvaluator(BaseEvaluator):
         """
         # Extract the actual answer from structured output
         extracted_output = self.extract_answer(model_output)
-        
-        # Ensure expected_answers is a list
-        if not isinstance(expected_answers, list):
-            if isinstance(expected_answers, str):
-                expected_answers = [expected_answers]
-            else:
-                raise ValueError(f"Expected answers must be a list or a string, got {type(expected_answers)}")
+        expected_answers = self._normalize_expected_answers(expected_answers)
 
         # Get minimum similarity threshold
         min_similarity = self.evaluation_params.get("min_similarity", 0.8)
@@ -58,7 +52,7 @@ class FuzzyMatchEvaluator(BaseEvaluator):
             )
         else:
             # Check if partial credit is allowed
-            allow_partial = self.evaluation_params.get("allow_partial_credit", True)
+            allow_partial = self.evaluation_params.get("partial_credit", True)
             
             if allow_partial and best_similarity >= 0.5:
                 # Give some partial credit for close attempts

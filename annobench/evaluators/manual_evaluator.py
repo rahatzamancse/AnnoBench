@@ -389,6 +389,16 @@ class ManualEvaluator(BaseEvaluator):
     ```
     """
     
+    @classmethod
+    def from_task_metadata(cls, metadata: dict, evaluation: dict | None = None, task_type: str = "qa") -> "ManualEvaluator":
+        """Create a ManualEvaluator from task metadata and optional evaluation dict."""
+        return cls({
+            "evaluation_method": "manual",
+            "evaluation_params": metadata.get("manual_evaluation_params", {}),
+            "points": metadata.get("points", evaluation.get("max_score", 100) if evaluation else 100),
+            "task_type": task_type,
+        })
+
     @staticmethod
     def questions_from_rubric(task_type: str) -> List["ManualQuestion"]:
         """Build ManualQuestion list from the centralized scoring rubric."""

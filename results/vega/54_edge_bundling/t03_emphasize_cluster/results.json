@@ -2,11 +2,120 @@
   "dataset_id": "vega",
   "chart_id": "54_edge_bundling",
   "task_id": "t03_emphasize_cluster",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "enclosure",
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-hard",
+    "annotation_type-enclosure",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-3",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,24 +137,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t03_emphasize_cluster",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In this Flare edge bundling diagram, identify a cluster of nodes that are heavily interconnected \u2014 such as the 'data' package nodes (DataSprite, NodeSprite, EdgeSprite, DataList, Data) in the lower-left region. Draw an enclosure around these nodes and add text noting they form a tightly coupled module with many mutual dependencies. Also draw an arrow pointing to the dense bundle of edges connecting them.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A network diagram of software dependencies, with edges grouped via hierarchical edge bundling.\",\n  \"padding\": 5,\n  \"width\": 720,\n  \"height\": 720,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"tension\", \"value\": 0.85,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1, \"step\": 0.01}\n    },\n    {\n      \"name\": \"radius\", \"value\": 280,\n      \"bind\": {\"input\": \"range\", \"min\": 20, \"max\": 400}\n    },\n    {\n      \"name\": \"extent\", \"value\": 360,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 360, \"step\": 1}\n    },\n    {\n      \"name\": \"rotate\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 360, \"step\": 1}\n    },\n    {\n      \"name\": \"textSize\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 2, \"max\": 20, \"step\": 1}\n    },\n    {\n      \"name\": \"textOffset\", \"value\": 2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 1}\n    },\n    {\n      \"name\": \"layout\", \"value\": \"cluster\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"tidy\", \"cluster\"]}\n    },\n    { \"name\": \"colorIn\", \"value\": \"firebrick\" },\n    { \"name\": \"colorOut\", \"value\": \"forestgreen\" },\n    { \"name\": \"originX\", \"update\": \"width / 2\" },\n    { \"name\": \"originY\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"active\", \"value\": null,\n      \"on\": [\n        { \"events\": \"text:pointerover\", \"update\": \"datum.id\" },\n        { \"events\": \"pointerover[!event.item]\", \"update\": \"null\" }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\"signal\": \"layout\"},\n          \"size\": [1, 1],\n          \"as\": [\"alpha\", \"beta\", \"depth\", \"children\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"(rotate + extent * datum.alpha + 270) % 360\",\n          \"as\":   \"angle\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"inrange(datum.angle, [90, 270])\",\n          \"as\":   \"leftside\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originX + radius * datum.beta * cos(PI * datum.angle / 180)\",\n          \"as\":   \"x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originY + radius * datum.beta * sin(PI * datum.angle / 180)\",\n          \"as\":   \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"leaves\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"!datum.children\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dependencies\",\n      \"url\": \"data/flare-dependencies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"treePath('tree', datum.source, datum.target)\",\n          \"as\":   \"treepath\",\n          \"initonly\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"source\": \"dependencies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source === active || datum.target === active\"\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"leaves\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"dx\": {\"signal\": \"textOffset * (datum.leftside ? -1 : 1)\"},\n          \"angle\": {\"signal\": \"datum.leftside ? datum.angle - 180 : datum.angle\"},\n          \"align\": {\"signal\": \"datum.leftside ? 'right' : 'left'\"},\n          \"fontSize\": {\"signal\": \"textSize\"},\n          \"fontWeight\": [\n            {\"test\": \"indata('selected', 'source', datum.id)\", \"value\": \"bold\"},\n            {\"test\": \"indata('selected', 'target', datum.id)\", \"value\": \"bold\"},\n            {\"value\": null}\n          ],\n          \"fill\": [\n            {\"test\": \"datum.id === active\", \"value\": \"black\"},\n            {\"test\": \"indata('selected', 'source', datum.id)\", \"signal\": \"colorIn\"},\n            {\"test\": \"indata('selected', 'target', datum.id)\", \"signal\": \"colorOut\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\":  \"path\",\n          \"data\":  \"dependencies\",\n          \"field\": \"treepath\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"interactive\": false,\n          \"from\": {\"data\": \"path\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"bundle\"},\n              \"strokeWidth\": {\"value\": 1.5}\n            },\n            \"update\": {\n              \"stroke\": [\n                {\"test\": \"parent.source === active\", \"signal\": \"colorOut\"},\n                {\"test\": \"parent.target === active\", \"signal\": \"colorIn\"},\n                {\"value\": \"steelblue\"}\n              ],\n              \"strokeOpacity\": [\n                {\"test\": \"parent.source === active || parent.target === active\", \"value\": 1},\n                {\"value\": 0.2}\n              ],\n              \"tension\": {\"signal\": \"tension\"},\n              \"x\": {\"field\": \"x\"},\n              \"y\": {\"field\": \"y\"}\n            }\n          }\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"depends on\", \"imported by\"],\n      \"range\": [{\"signal\": \"colorIn\"}, {\"signal\": \"colorOut\"}]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Dependencies\",\n      \"symbolType\": \"stroke\"\n    }\n  ]\n}\n\n```\n\n\nTask: In this Flare edge bundling diagram, identify a cluster of nodes that are heavily interconnected \u2014 such as the 'data' package nodes (DataSprite, NodeSprite, EdgeSprite, DataList, Data) in the lower-left region. Draw an enclosure around these nodes and add text noting they form a tightly coupled module with many mutual dependencies. Also draw an arrow pointing to the dense bundle of edges connecting them.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A network diagram of software dependencies, with edges grouped via hierarchical edge bundling.\",\n  \"padding\": 5,\n  \"width\": 720,\n  \"height\": 720,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"tension\", \"value\": 0.85,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1, \"step\": 0.01}\n    },\n    {\n      \"name\": \"radius\", \"value\": 280,\n      \"bind\": {\"input\": \"range\", \"min\": 20, \"max\": 400}\n    },\n    {\n      \"name\": \"extent\", \"value\": 360,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 360, \"step\": 1}\n    },\n    {\n      \"name\": \"rotate\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 360, \"step\": 1}\n    },\n    {\n      \"name\": \"textSize\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 2, \"max\": 20, \"step\": 1}\n    },\n    {\n      \"name\": \"textOffset\", \"value\": 2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 1}\n    },\n    {\n      \"name\": \"layout\", \"value\": \"cluster\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"tidy\", \"cluster\"]}\n    },\n    { \"name\": \"colorIn\", \"value\": \"firebrick\" },\n    { \"name\": \"colorOut\", \"value\": \"forestgreen\" },\n    { \"name\": \"originX\", \"update\": \"width / 2\" },\n    { \"name\": \"originY\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"active\", \"value\": null,\n      \"on\": [\n        { \"events\": \"text:pointerover\", \"update\": \"datum.id\" },\n        { \"events\": \"pointerover[!event.item]\", \"update\": \"null\" }\n      ]\n    },\n    {\n      \"name\": \"clusterCenterX\",\n      \"update\": \"(data('dataClusterBounds')[0].minX + data('dataClusterBounds')[0].maxX) / 2\"\n    },\n    {\n      \"name\": \"clusterCenterY\",\n      \"update\": \"(data('dataClusterBounds')[0].minY + data('dataClusterBounds')[0].maxY) / 2\"\n    },\n    {\n      \"name\": \"arrowStartX\",\n      \"update\": \"data('dataClusterBounds')[0].minX - 10 + 10\"\n    },\n    {\n      \"name\": \"arrowStartY\",\n      \"update\": \"data('dataClusterBounds')[0].minY - 15 + 10\"\n    },\n    {\n      \"name\": \"arrowEndX\",\n      \"update\": \"clusterCenterX\"\n    },\n    {\n      \"name\": \"arrowEndY\",\n      \"update\": \"clusterCenterY\"\n    },\n    {\n      \"name\": \"arrowLength\", \"value\": 15\n    },\n    {\n      \"name\": \"arrowWidth\", \"value\": 8\n    },\n    {\n      \"name\": \"dx\", \"update\": \"arrowEndX - arrowStartX\"\n    },\n    {\n      \"name\": \"dy\", \"update\": \"arrowEndY - arrowStartY\"\n    },\n    {\n      \"name\": \"len\", \"update\": \"sqrt(dx*dx + dy*dy)\"\n    },\n    {\n      \"name\": \"dx_norm\", \"update\": \"len > 0 ? dx / len : 0\"\n    },\n    {\n      \"name\": \"dy_norm\", \"update\": \"len > 0 ? dy / len : 0\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\"signal\": \"layout\"},\n          \"size\": [1, 1],\n          \"as\": [\"alpha\", \"beta\", \"depth\", \"children\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"(rotate + extent * datum.alpha + 270) % 360\",\n          \"as\":   \"angle\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"inrange(datum.angle, [90, 270])\",\n          \"as\":   \"leftside\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originX + radius * datum.beta * cos(PI * datum.angle / 180)\",\n          \"as\":   \"x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originY + radius * datum.beta * sin(PI * datum.angle / 180)\",\n          \"as\":   \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"leaves\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"!datum.children\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dependencies\",\n      \"url\": \"data/flare-dependencies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"treePath('tree', datum.source, datum.target)\",\n          \"as\":   \"treepath\",\n          \"initonly\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"source\": \"dependencies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source === active || datum.target === active\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dataClusterNodes\",\n      \"source\": \"leaves\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.id === 'flare.data.DataSprite' || datum.id === 'flare.data.NodeSprite' || datum.id === 'flare.data.EdgeSprite' || datum.id === 'flare.data.DataList' || datum.id === 'flare.data.Data'\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dataClusterBounds\",\n      \"source\": \"dataClusterNodes\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"x\", \"x\", \"y\", \"y\"],\n          \"ops\": [\"min\", \"max\", \"min\", \"max\"],\n          \"as\": [\"minX\", \"maxX\", \"minY\", \"maxY\"]\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"leaves\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"dx\": {\"signal\": \"textOffset * (datum.leftside ? -1 : 1)\"},\n          \"angle\": {\"signal\": \"datum.leftside ? datum.angle - 180 : datum.angle\"},\n          \"align\": {\"signal\": \"datum.leftside ? 'right' : 'left'\"},\n          \"fontSize\": {\"signal\": \"textSize\"},\n          \"fontWeight\": [\n            {\"test\": \"indata('selected', 'source', datum.id)\", \"value\": \"bold\"},\n            {\"test\": \"indata('selected', 'target', datum.id)\", \"value\": \"bold\"},\n            {\"value\": null}\n          ],\n          \"fill\": [\n            {\"test\": \"datum.id === active\", \"value\": \"black\"},\n            {\"test\": \"indata('selected', 'source', datum.id)\", \"signal\": \"colorIn\"},\n            {\"test\": \"indata('selected', 'target', datum.id)\", \"signal\": \"colorOut\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\":  \"path\",\n          \"data\":  \"dependencies\",\n          \"field\": \"treepath\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"interactive\": false,\n          \"from\": {\"data\": \"path\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"bundle\"},\n              \"strokeWidth\": {\"value\": 1.5}\n            },\n            \"update\": {\n              \"stroke\": [\n                {\"test\": \"parent.source === active\", \"signal\": \"colorOut\"},\n                {\"test\": \"parent.target === active\", \"signal\": \"colorIn\"},\n                {\"value\": \"steelblue\"}\n              ],\n              \"strokeOpacity\": [\n                {\"test\": \"parent.source === active || parent.target === active\", \"value\": 1},\n                {\"value\": 0.2}\n              ],\n              \"tension\": {\"signal\": \"tension\"},\n              \"x\": {\"field\": \"x\"},\n              \"y\": {\"field\": \"y\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"dataClusterBounds\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"none\"},\n          \"stroke\": {\"value\": \"orange\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"minX\", \"offset\": -10},\n          \"y\": {\"field\": \"minY\", \"offset\": -10},\n          \"x2\": {\"field\": \"maxX\", \"offset\": 10},\n          \"y2\": {\"field\": \"maxY\", \"offset\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"dataClusterBounds\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Tightly coupled 'data' module\"},\n          \"fill\": {\"value\": \"orange\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"baseline\": {\"value\": \"bottom\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"minX\", \"offset\": -10},\n          \"y\": {\"field\": \"minY\", \"offset\": -15}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"encode\": {\n        \"enter\": {\n          \"stroke\": {\"value\": \"orange\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeCap\": {\"value\": \"round\"},\n          \"path\": {\n            \"signal\": \"len > 0 ? 'M' + arrowStartX + ',' + arrowStartY + 'L' + arrowEndX + ',' + arrowEndY + 'M' + (arrowEndX - arrowLength * dx_norm + arrowWidth/2 * dy_norm) + ',' + (arrowEndY - arrowLength * dy_norm - arrowWidth/2 * dx_norm) + 'L' + arrowEndX + ',' + arrowEndY + 'M' + (arrowEndX - arrowLength * dx_norm - arrowWidth/2 * dy_norm) + ',' + (arrowEndY - arrowLength * dy_norm + arrowWidth/2 * dx_norm) + 'L' + arrowEndX + ',' + arrowEndY : ''\"\n          }\n        }\n      }\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"depends on\", \"imported by\"],\n      \"range\": [{\"signal\": \"colorIn\"}, {\"signal\": \"colorOut\"}]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Dependencies\",\n      \"symbolType\": \"stroke\"\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -54,103 +151,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 43.92324113845825,
@@ -161,14 +161,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-hard",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-3",
-            "annotation_source-internal"
           ],
           "points": 40,
           "annotation_images": {
@@ -190,10 +182,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -215,24 +204,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t03_emphasize_cluster",
-        "task_type": "annotation",
+      "result": {
         "prompt": "In this Flare edge bundling diagram, identify a cluster of nodes that are heavily interconnected \u2014 such as the 'data' package nodes (DataSprite, NodeSprite, EdgeSprite, DataList, Data) in the lower-left region. Draw an enclosure around these nodes and add text noting they form a tightly coupled module with many mutual dependencies. Also draw an arrow pointing to the dense bundle of edges connecting them.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A network diagram of software dependencies, with edges grouped via hierarchical edge bundling.\",\n  \"padding\": 5,\n  \"width\": 720,\n  \"height\": 720,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"tension\", \"value\": 0.85,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 1, \"step\": 0.01}\n    },\n    {\n      \"name\": \"radius\", \"value\": 280,\n      \"bind\": {\"input\": \"range\", \"min\": 20, \"max\": 400}\n    },\n    {\n      \"name\": \"extent\", \"value\": 360,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 360, \"step\": 1}\n    },\n    {\n      \"name\": \"rotate\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 360, \"step\": 1}\n    },\n    {\n      \"name\": \"textSize\", \"value\": 8,\n      \"bind\": {\"input\": \"range\", \"min\": 2, \"max\": 20, \"step\": 1}\n    },\n    {\n      \"name\": \"textOffset\", \"value\": 2,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 10, \"step\": 1}\n    },\n    {\n      \"name\": \"layout\", \"value\": \"cluster\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"tidy\", \"cluster\"]}\n    },\n    { \"name\": \"colorIn\", \"value\": \"firebrick\" },\n    { \"name\": \"colorOut\", \"value\": \"forestgreen\" },\n    { \"name\": \"originX\", \"update\": \"width / 2\" },\n    { \"name\": \"originY\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"active\", \"value\": null,\n      \"on\": [\n        { \"events\": \"text:pointerover\", \"update\": \"datum.id\" },\n        { \"events\": \"pointerover[!event.item]\", \"update\": \"null\" }\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\"signal\": \"layout\"},\n          \"size\": [1, 1],\n          \"as\": [\"alpha\", \"beta\", \"depth\", \"children\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"(rotate + extent * datum.alpha + 270) % 360\",\n          \"as\":   \"angle\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"inrange(datum.angle, [90, 270])\",\n          \"as\":   \"leftside\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originX + radius * datum.beta * cos(PI * datum.angle / 180)\",\n          \"as\":   \"x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originY + radius * datum.beta * sin(PI * datum.angle / 180)\",\n          \"as\":   \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"leaves\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"!datum.children\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dependencies\",\n      \"url\": \"data/flare-dependencies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"treePath('tree', datum.source, datum.target)\",\n          \"as\":   \"treepath\",\n          \"initonly\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"source\": \"dependencies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source === active || datum.target === active\"\n        }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"leaves\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"dx\": {\"signal\": \"textOffset * (datum.leftside ? -1 : 1)\"},\n          \"angle\": {\"signal\": \"datum.leftside ? datum.angle - 180 : datum.angle\"},\n          \"align\": {\"signal\": \"datum.leftside ? 'right' : 'left'\"},\n          \"fontSize\": {\"signal\": \"textSize\"},\n          \"fontWeight\": [\n            {\"test\": \"indata('selected', 'source', datum.id)\", \"value\": \"bold\"},\n            {\"test\": \"indata('selected', 'target', datum.id)\", \"value\": \"bold\"},\n            {\"value\": null}\n          ],\n          \"fill\": [\n            {\"test\": \"datum.id === active\", \"value\": \"black\"},\n            {\"test\": \"indata('selected', 'source', datum.id)\", \"signal\": \"colorIn\"},\n            {\"test\": \"indata('selected', 'target', datum.id)\", \"signal\": \"colorOut\"},\n            {\"value\": \"black\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\":  \"path\",\n          \"data\":  \"dependencies\",\n          \"field\": \"treepath\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"interactive\": false,\n          \"from\": {\"data\": \"path\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"bundle\"},\n              \"strokeWidth\": {\"value\": 1.5}\n            },\n            \"update\": {\n              \"stroke\": [\n                {\"test\": \"parent.source === active\", \"signal\": \"colorOut\"},\n                {\"test\": \"parent.target === active\", \"signal\": \"colorIn\"},\n                {\"value\": \"steelblue\"}\n              ],\n              \"strokeOpacity\": [\n                {\"test\": \"parent.source === active || parent.target === active\", \"value\": 1},\n                {\"value\": 0.2}\n              ],\n              \"tension\": {\"signal\": \"tension\"},\n              \"x\": {\"field\": \"x\"},\n              \"y\": {\"field\": \"y\"}\n            }\n          }\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"depends on\", \"imported by\"],\n      \"range\": [{\"signal\": \"colorIn\"}, {\"signal\": \"colorOut\"}]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Dependencies\",\n      \"symbolType\": \"stroke\"\n    }\n  ]\n}\n\n```\n\n\nTask: In this Flare edge bundling diagram, identify a cluster of nodes that are heavily interconnected \u2014 such as the 'data' package nodes (DataSprite, NodeSprite, EdgeSprite, DataList, Data) in the lower-left region. Draw an enclosure around these nodes and add text noting they form a tightly coupled module with many mutual dependencies. Also draw an arrow pointing to the dense bundle of edges connecting them.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A network diagram of software dependencies, with edges grouped via hierarchical edge bundling. Includes an annotated enclosure and callout for a tightly coupled 'data' module cluster.\",\n  \"padding\": 5,\n  \"width\": 720,\n  \"height\": 720,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"tension\",\n      \"value\": 0.85,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 1,\n        \"step\": 0.01\n      }\n    },\n    {\n      \"name\": \"radius\",\n      \"value\": 280,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 20,\n        \"max\": 400\n      }\n    },\n    {\n      \"name\": \"extent\",\n      \"value\": 360,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 360,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"rotate\",\n      \"value\": 0,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 360,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"textSize\",\n      \"value\": 8,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 2,\n        \"max\": 20,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"textOffset\",\n      \"value\": 2,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 10,\n        \"step\": 1\n      }\n    },\n    {\n      \"name\": \"layout\",\n      \"value\": \"cluster\",\n      \"bind\": {\n        \"input\": \"radio\",\n        \"options\": [\n          \"tidy\",\n          \"cluster\"\n        ]\n      }\n    },\n    {\n      \"name\": \"colorIn\",\n      \"value\": \"firebrick\"\n    },\n    {\n      \"name\": \"colorOut\",\n      \"value\": \"forestgreen\"\n    },\n    {\n      \"name\": \"originX\",\n      \"update\": \"width / 2\"\n    },\n    {\n      \"name\": \"originY\",\n      \"update\": \"height / 2\"\n    },\n    {\n      \"name\": \"active\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"text:pointerover\",\n          \"update\": \"datum.id\"\n        },\n        {\n          \"events\": \"pointerover[!event.item]\",\n          \"update\": \"null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dataClusterIds\",\n      \"value\": [\n        \"flare.vis.data.Data\",\n        \"flare.vis.data.DataList\",\n        \"flare.vis.data.DataSprite\",\n        \"flare.vis.data.EdgeSprite\",\n        \"flare.vis.data.NodeSprite\"\n      ]\n    },\n    {\n      \"name\": \"dataClusterPadding\",\n      \"value\": 14\n    },\n    {\n      \"name\": \"dataClusterLabelDx\",\n      \"value\": -10\n    },\n    {\n      \"name\": \"dataClusterLabelDy\",\n      \"value\": -18\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\n            \"signal\": \"layout\"\n          },\n          \"size\": [\n            1,\n            1\n          ],\n          \"as\": [\n            \"alpha\",\n            \"beta\",\n            \"depth\",\n            \"children\"\n          ]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"(rotate + extent * datum.alpha + 270) % 360\",\n          \"as\": \"angle\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"inrange(datum.angle, [90, 270])\",\n          \"as\": \"leftside\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originX + radius * datum.beta * cos(PI * datum.angle / 180)\",\n          \"as\": \"x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"originY + radius * datum.beta * sin(PI * datum.angle / 180)\",\n          \"as\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"leaves\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"!datum.children\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dependencies\",\n      \"url\": \"data/flare-dependencies.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"treePath('tree', datum.source, datum.target)\",\n          \"as\": \"treepath\",\n          \"initonly\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"selected\",\n      \"source\": \"dependencies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.source === active || datum.target === active\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dataClusterNodes\",\n      \"source\": \"leaves\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"indexof(dataClusterIds, datum.id) >= 0\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dataClusterBounds\",\n      \"source\": \"dataClusterNodes\",\n      \"transform\": [\n        {\n          \"type\": \"extent\",\n          \"field\": \"x\",\n          \"signal\": \"dataClusterXExtent\"\n        },\n        {\n          \"type\": \"extent\",\n          \"field\": \"y\",\n          \"signal\": \"dataClusterYExtent\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"dataClusterXExtent[0] - dataClusterPadding\",\n          \"as\": \"x0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"dataClusterYExtent[0] - dataClusterPadding\",\n          \"as\": \"y0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"dataClusterXExtent[1] + dataClusterPadding\",\n          \"as\": \"x1\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"dataClusterYExtent[1] + dataClusterPadding\",\n          \"as\": \"y1\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"(datum.x0 + datum.x1) / 2\",\n          \"as\": \"cx\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"(datum.y0 + datum.y1) / 2\",\n          \"as\": \"cy\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.x1 - datum.x0\",\n          \"as\": \"w\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.y1 - datum.y0\",\n          \"as\": \"h\"\n        }\n      ]\n    },\n    {\n      \"name\": \"dataClusterEdgeBundlePoint\",\n      \"source\": \"dependencies\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"indexof(dataClusterIds, datum.source) >= 0 && indexof(dataClusterIds, datum.target) >= 0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.treepath && length(datum.treepath) ? datum.treepath[floor(length(datum.treepath)/2)] : null\",\n          \"as\": \"mid\"\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.mid != null\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\n            \"mid.x\",\n            \"mid.y\"\n          ],\n          \"ops\": [\n            \"mean\",\n            \"mean\"\n          ],\n          \"as\": [\n            \"mx\",\n            \"my\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"annotations\",\n      \"interactive\": false,\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\n            \"data\": \"dataClusterBounds\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"cornerRadius\": {\n                \"value\": 10\n              },\n              \"fill\": {\n                \"value\": \"#ffd54f\"\n              },\n              \"fillOpacity\": {\n                \"value\": 0.12\n              },\n              \"stroke\": {\n                \"value\": \"#f9a825\"\n              },\n              \"strokeWidth\": {\n                \"value\": 2\n              },\n              \"strokeDash\": {\n                \"value\": [\n                  6,\n                  4\n                ]\n              }\n            },\n            \"update\": {\n              \"x\": {\n                \"field\": \"x0\"\n              },\n              \"y\": {\n                \"field\": \"y0\"\n              },\n              \"x2\": {\n                \"field\": \"x1\"\n              },\n              \"y2\": {\n                \"field\": \"y1\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"dataClusterBounds\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"fontSize\": {\n                \"value\": 12\n              },\n              \"fontWeight\": {\n                \"value\": \"bold\"\n              },\n              \"fill\": {\n                \"value\": \"#6d4c41\"\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"bottom\"\n              },\n              \"text\": {\n                \"value\": \"Tightly coupled module (data package): many mutual dependencies\"\n              }\n            },\n            \"update\": {\n              \"x\": {\n                \"signal\": \"datum.x0 + dataClusterLabelDx\"\n              },\n              \"y\": {\n                \"signal\": \"datum.y0 + dataClusterLabelDy\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"from\": {\n            \"data\": \"dataClusterBounds\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": {\n                \"value\": \"#6d4c41\"\n              },\n              \"strokeWidth\": {\n                \"value\": 2\n              },\n              \"fill\": {\n                \"value\": null\n              }\n            },\n            \"update\": {\n              \"path\": {\n                \"signal\": \"'M' + (datum.x0 + 10) + ',' + (datum.y0 - 10) + 'L' + (datum.x0 + 2) + ',' + (datum.y0 - 2) + 'L' + (datum.x0 + 18) + ',' + (datum.y0 - 2) + 'Z'\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"from\": {\n            \"data\": \"dataClusterBounds\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": {\n                \"value\": \"#6d4c41\"\n              },\n              \"strokeWidth\": {\n                \"value\": 2\n              },\n              \"fill\": {\n                \"value\": null\n              }\n            },\n            \"update\": {\n              \"path\": {\n                \"signal\": \"data('dataClusterEdgeBundlePoint').length ? ('M' + (datum.x1 + 40) + ',' + (datum.y0 + 20) + 'L' + data('dataClusterEdgeBundlePoint')[0].mx + ',' + data('dataClusterEdgeBundlePoint')[0].my) : ('M' + (datum.x1 + 40) + ',' + (datum.y0 + 20) + 'L' + datum.cx + ',' + datum.cy)\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"from\": {\n            \"data\": \"dataClusterBounds\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\n                \"value\": \"#6d4c41\"\n              },\n              \"stroke\": {\n                \"value\": \"#6d4c41\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1\n              }\n            },\n            \"update\": {\n              \"path\": {\n                \"signal\": \"data('dataClusterEdgeBundlePoint').length ? (function(){var mx=data('dataClusterEdgeBundlePoint')[0].mx,my=data('dataClusterEdgeBundlePoint')[0].my;var x0=datum.x1+40,y0=datum.y0+20;var a=Math.atan2(my-y0,mx-x0);var s=10;var b=Math.PI/7;var x1=mx - s*Math.cos(a-b), y1=my - s*Math.sin(a-b);var x2=mx - s*Math.cos(a+b), y2=my - s*Math.sin(a+b);return 'M'+mx+','+my+'L'+x1+','+y1+'L'+x2+','+y2+'Z';})() : (function(){var mx=datum.cx,my=datum.cy;var x0=datum.x1+40,y0=datum.y0+20;var a=Math.atan2(my-y0,mx-x0);var s=10;var b=Math.PI/7;var x1=mx - s*Math.cos(a-b), y1=my - s*Math.sin(a-b);var x2=mx - s*Math.cos(a+b), y2=my - s*Math.sin(a+b);return 'M'+mx+','+my+'L'+x1+','+y1+'L'+x2+','+y2+'Z';})()\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"dataClusterBounds\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"fontSize\": {\n                \"value\": 11\n              },\n              \"fill\": {\n                \"value\": \"#6d4c41\"\n              },\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"middle\"\n              },\n              \"text\": {\n                \"value\": \"Dense edge bundle\"\n              }\n            },\n            \"update\": {\n              \"x\": {\n                \"signal\": \"datum.x1 + 44\"\n              },\n              \"y\": {\n                \"signal\": \"datum.y0 + 20\"\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"leaves\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\n            \"field\": \"name\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"y\": {\n            \"field\": \"y\"\n          },\n          \"dx\": {\n            \"signal\": \"textOffset * (datum.leftside ? -1 : 1)\"\n          },\n          \"angle\": {\n            \"signal\": \"datum.leftside ? datum.angle - 180 : datum.angle\"\n          },\n          \"align\": {\n            \"signal\": \"datum.leftside ? 'right' : 'left'\"\n          },\n          \"fontSize\": {\n            \"signal\": \"textSize\"\n          },\n          \"fontWeight\": [\n            {\n              \"test\": \"indata('selected', 'source', datum.id)\",\n              \"value\": \"bold\"\n            },\n            {\n              \"test\": \"indata('selected', 'target', datum.id)\",\n              \"value\": \"bold\"\n            },\n            {\n              \"value\": null\n            }\n          ],\n          \"fill\": [\n            {\n              \"test\": \"datum.id === active\",\n              \"value\": \"black\"\n            },\n            {\n              \"test\": \"indata('selected', 'source', datum.id)\",\n              \"signal\": \"colorIn\"\n            },\n            {\n              \"test\": \"indata('selected', 'target', datum.id)\",\n              \"signal\": \"colorOut\"\n            },\n            {\n              \"value\": \"black\"\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"path\",\n          \"data\": \"dependencies\",\n          \"field\": \"treepath\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"interactive\": false,\n          \"from\": {\n            \"data\": \"path\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\n                \"value\": \"bundle\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1.5\n              }\n            },\n            \"update\": {\n              \"stroke\": [\n                {\n                  \"test\": \"parent.source === active\",\n                  \"signal\": \"colorOut\"\n                },\n                {\n                  \"test\": \"parent.target === active\",\n                  \"signal\": \"colorIn\"\n                },\n                {\n                  \"value\": \"steelblue\"\n                }\n              ],\n              \"strokeOpacity\": [\n                {\n                  \"test\": \"parent.source === active || parent.target === active\",\n                  \"value\": 1\n                },\n                {\n                  \"value\": 0.2\n                }\n              ],\n              \"tension\": {\n                \"signal\": \"tension\"\n              },\n              \"x\": {\n                \"field\": \"x\"\n              },\n              \"y\": {\n                \"field\": \"y\"\n              }\n            }\n          }\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\n        \"depends on\",\n        \"imported by\"\n      ],\n      \"range\": [\n        {\n          \"signal\": \"colorIn\"\n        },\n        {\n          \"signal\": \"colorOut\"\n        }\n      ]\n    }\n  ],\n  \"legends\": [\n    {\n      \"stroke\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Dependencies\",\n      \"symbolType\": \"stroke\"\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "enclosure",
-          "text",
-          "arrow"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -241,103 +218,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 35.52327251434326,
@@ -350,14 +230,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: (data('dataClusterEdgeBundlePoint').length ? (function(){var mx=data('dataClusterEdgeBundlePoint')[0].mx,my=data('dataClusterEdgeBundlePoint')[0].my;var x0=datum.x1+40,y0=datum.y0+20;var a=Math.atan2(my-y0,mx-x0);var s=10;var b=Math.PI/7;var x1=mx - s*Math.cos(a-b), y1=my - s*Math.sin(a-b);var x2=mx - s*Math.cos(a+b), y2=my - s*Math.sin(a+b);return 'M'+mx+','+my+'L'+x1+','+y1+'L'+x2+','+y2+'Z';})() : (function(){var mx=datum.cx,my=datum.cy;var x0=datum.x1+40,y0=datum.y0+20;var a=Math.atan2(my-y0,mx-x0);var s=10;var b=Math.PI/7;var x1=mx - s*Math.cos(a-b), y1=my - s*Math.sin(a-b);var x2=mx - s*Math.cos(a+b), y2=my - s*Math.sin(a+b);return 'M'+mx+','+my+'L'+x1+','+y1+'L'+x2+','+y2+'Z';})())\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)",
-          "tags": [
-            "difficulty-hard",
-            "annotation_type-enclosure",
-            "annotation_type-text",
-            "annotation_type-connector",
-            "annotation_ensemble-3",
-            "annotation_source-internal"
-          ],
           "points": 40,
           "annotation_images": {
             "input_images": {
@@ -374,5 +246,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }

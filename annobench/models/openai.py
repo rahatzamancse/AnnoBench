@@ -7,6 +7,7 @@ knowledge about prompts, tasks, or evaluation.
 """
 
 import base64
+import logging
 import os
 import tempfile
 from pathlib import Path
@@ -17,6 +18,8 @@ from PIL import Image
 from PIL.Image import Resampling
 
 from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+
+logger = logging.getLogger(__name__)
 
 SUPPORTED_OUTPUT_SIZES: dict[str, tuple[int, int]] = {
     "1024x1024": (1024, 1024),
@@ -92,7 +95,7 @@ class OpenAIModel(LLMModel):
             self.client.models.list()
             return True
         except Exception as e:
-            print(f"OpenAI API not available: {e}")
+            logger.warning("OpenAI API not available: %s", e)
             return False
 
     @override

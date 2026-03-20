@@ -2,11 +2,118 @@
   "dataset_id": "vega",
   "chart_id": "02_stacked_bar_chart",
   "task_id": "t03_reference_average_total",
-  "runs": {
-    "gemini-2.5-flash_2026-03-14T20-48-27": {
-      "run_id": "gemini-2.5-flash_2026-03-14T20-48-27",
-      "timestamp": "2026-03-14T20:48:27.805116",
-      "model_name": "gemini-2.5-flash",
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "reference_line",
+    "text"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-indicator",
+    "annotation_type-text",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "presence",
+      "label": "Is the expected annotation present?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Presence"
+    },
+    {
+      "id": "placement",
+      "label": "Is the expected annotation accurately placed?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Placement"
+    },
+    {
+      "id": "clarity",
+      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Clarity"
+    },
+    {
+      "id": "preservation",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Preservation"
+    },
+    {
+      "id": "stylistically_consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "slider",
+        "min_value": 0.0,
+        "max_value": 10.0,
+        "step": 1.0,
+        "default_value": 5.0,
+        "labels": {
+          "0": "Poor",
+          "5.0": "Average",
+          "10": "Excellent"
+        },
+        "show_value": true
+      },
+      "weight": 1.0,
+      "help_text": "Score for: Stylistically Consistent"
+    }
+  ],
+  "task_results": [
+    {
       "model_info": {
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
@@ -28,23 +135,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t03_reference_average_total",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add a horizontal reference line showing the average total height of the stacked bars. Label it with the approximate average value.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked bar chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\": 0}, {\"x\": 0, \"y\": 55, \"c\": 1},\n        {\"x\": 1, \"y\": 43, \"c\": 0}, {\"x\": 1, \"y\": 91, \"c\": 1},\n        {\"x\": 2, \"y\": 81, \"c\": 0}, {\"x\": 2, \"y\": 53, \"c\": 1},\n        {\"x\": 3, \"y\": 19, \"c\": 0}, {\"x\": 3, \"y\": 87, \"c\": 1},\n        {\"x\": 4, \"y\": 52, \"c\": 0}, {\"x\": 4, \"y\": 48, \"c\": 1},\n        {\"x\": 5, \"y\": 24, \"c\": 0}, {\"x\": 5, \"y\": 49, \"c\": 1},\n        {\"x\": 6, \"y\": 87, \"c\": 0}, {\"x\": 6, \"y\": 66, \"c\": 1},\n        {\"x\": 7, \"y\": 17, \"c\": 0}, {\"x\": 7, \"y\": 27, \"c\": 1},\n        {\"x\": 8, \"y\": 68, \"c\": 0}, {\"x\": 8, \"y\": 16, \"c\": 1},\n        {\"x\": 9, \"y\": 49, \"c\": 0}, {\"x\": 9, \"y\": 15, \"c\": 1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add a horizontal reference line showing the average total height of the stacked bars. Label it with the approximate average value.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked bar chart example with an average reference line.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\": 0}, {\"x\": 0, \"y\": 55, \"c\": 1},\n        {\"x\": 1, \"y\": 43, \"c\": 0}, {\"x\": 1, \"y\": 91, \"c\": 1},\n        {\"x\": 2, \"y\": 81, \"c\": 0}, {\"x\": 2, \"y\": 53, \"c\": 1},\n        {\"x\": 3, \"y\": 19, \"c\": 0}, {\"x\": 3, \"y\": 87, \"c\": 1},\n        {\"x\": 4, \"y\": 52, \"c\": 0}, {\"x\": 4, \"y\": 48, \"c\": 1},\n        {\"x\": 5, \"y\": 24, \"c\": 0}, {\"x\": 5, \"y\": 49, \"c\": 1},\n        {\"x\": 6, \"y\": 87, \"c\": 0}, {\"x\": 6, \"y\": 66, \"c\": 1},\n        {\"x\": 7, \"y\": 17, \"c\": 0}, {\"x\": 7, \"y\": 27, \"c\": 1},\n        {\"x\": 8, \"y\": 68, \"c\": 0}, {\"x\": 8, \"y\": 16, \"c\": 1},\n        {\"x\": 9, \"y\": 49, \"c\": 0}, {\"x\": 9, \"y\": 15, \"c\": 1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"totalHeights\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"x\"],\n          \"fields\": [\"y1\"],\n          \"ops\": [\"max\"],\n          \"as\": [\"totalHeight\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"averageTotalHeight\",\n      \"source\": \"totalHeights\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"totalHeight\"],\n          \"ops\": [\"mean\"],\n          \"as\": [\"avgHeight\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"averageTotalHeight\"},\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"field\": \"avgHeight\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"avgHeight\"},\n          \"x\": {\"value\": 0},\n          \"x2\": {\"signal\": \"width\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeDash\": {\"value\": [5, 5]},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"averageTotalHeight\"},\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"y\", \"field\": \"avgHeight\", \"offset\": -5},\n          \"x\": {\"value\": 5},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"red\"},\n          \"text\": {\"signal\": \"'Avg Total Height: ' + format(datum.avgHeight, '.1f')\"}\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -53,103 +149,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 13.298197984695435,
@@ -160,13 +159,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -188,10 +180,7 @@
       },
       "vlm_evaluations": []
     },
-    "gpt-5.2_2026-03-14T22-52-06": {
-      "run_id": "gpt-5.2_2026-03-14T22-52-06",
-      "timestamp": "2026-03-14T22:52:06.366076",
-      "model_name": "gpt-5.2",
+    {
       "model_info": {
         "model_name": "gpt-5.2",
         "model_type": "text",
@@ -213,23 +202,12 @@
         ],
         "output_type": "vega",
         "prompt_level": "detailed",
-        "chart_description_levels": null,
-        "dataset_ids": [
-          "vega"
-        ],
-        "task_ids_by_dataset": null
+        "chart_description_levels": null
       },
-      "task_result": {
-        "task_id": "t03_reference_average_total",
-        "task_type": "annotation",
+      "result": {
         "prompt": "Add a horizontal reference line showing the average total height of the stacked bars. Label it with the approximate average value.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked bar chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\": 0}, {\"x\": 0, \"y\": 55, \"c\": 1},\n        {\"x\": 1, \"y\": 43, \"c\": 0}, {\"x\": 1, \"y\": 91, \"c\": 1},\n        {\"x\": 2, \"y\": 81, \"c\": 0}, {\"x\": 2, \"y\": 53, \"c\": 1},\n        {\"x\": 3, \"y\": 19, \"c\": 0}, {\"x\": 3, \"y\": 87, \"c\": 1},\n        {\"x\": 4, \"y\": 52, \"c\": 0}, {\"x\": 4, \"y\": 48, \"c\": 1},\n        {\"x\": 5, \"y\": 24, \"c\": 0}, {\"x\": 5, \"y\": 49, \"c\": 1},\n        {\"x\": 6, \"y\": 87, \"c\": 0}, {\"x\": 6, \"y\": 66, \"c\": 1},\n        {\"x\": 7, \"y\": 17, \"c\": 0}, {\"x\": 7, \"y\": 27, \"c\": 1},\n        {\"x\": 8, \"y\": 68, \"c\": 0}, {\"x\": 8, \"y\": 16, \"c\": 1},\n        {\"x\": 9, \"y\": 49, \"c\": 0}, {\"x\": 9, \"y\": 15, \"c\": 1}\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": {\"field\": \"c\"},\n          \"field\": \"y\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true, \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1},\n    {\"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n          \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n          \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n          \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"c\"}\n        },\n        \"update\": {\n          \"fillOpacity\": {\"value\": 1}\n        },\n        \"hover\": {\n          \"fillOpacity\": {\"value\": 0.5}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add a horizontal reference line showing the average total height of the stacked bars. Label it with the approximate average value.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic stacked bar chart example with an average total reference line.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"x\": 0, \"y\": 28, \"c\": 0 },\n        { \"x\": 0, \"y\": 55, \"c\": 1 },\n        { \"x\": 1, \"y\": 43, \"c\": 0 },\n        { \"x\": 1, \"y\": 91, \"c\": 1 },\n        { \"x\": 2, \"y\": 81, \"c\": 0 },\n        { \"x\": 2, \"y\": 53, \"c\": 1 },\n        { \"x\": 3, \"y\": 19, \"c\": 0 },\n        { \"x\": 3, \"y\": 87, \"c\": 1 },\n        { \"x\": 4, \"y\": 52, \"c\": 0 },\n        { \"x\": 4, \"y\": 48, \"c\": 1 },\n        { \"x\": 5, \"y\": 24, \"c\": 0 },\n        { \"x\": 5, \"y\": 49, \"c\": 1 },\n        { \"x\": 6, \"y\": 87, \"c\": 0 },\n        { \"x\": 6, \"y\": 66, \"c\": 1 },\n        { \"x\": 7, \"y\": 17, \"c\": 0 },\n        { \"x\": 7, \"y\": 27, \"c\": 1 },\n        { \"x\": 8, \"y\": 68, \"c\": 0 },\n        { \"x\": 8, \"y\": 16, \"c\": 1 },\n        { \"x\": 9, \"y\": 49, \"c\": 0 },\n        { \"x\": 9, \"y\": 15, \"c\": 1 }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"x\"],\n          \"sort\": { \"field\": \"c\" },\n          \"field\": \"y\"\n        }\n      ]\n    },\n    {\n      \"name\": \"avg_total\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"x\"],\n          \"fields\": [\"y\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"total\"]\n        },\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"total\"],\n          \"ops\": [\"mean\"],\n          \"as\": [\"avgTotal\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"domain\": { \"data\": \"table\", \"field\": \"x\" }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"table\", \"field\": \"y1\" }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": { \"data\": \"table\", \"field\": \"c\" }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"x\", \"zindex\": 1 },\n    { \"orient\": \"left\", \"scale\": \"y\", \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"width\": { \"scale\": \"x\", \"band\": 1, \"offset\": -1 },\n          \"y\": { \"scale\": \"y\", \"field\": \"y0\" },\n          \"y2\": { \"scale\": \"y\", \"field\": \"y1\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"c\" }\n        },\n        \"update\": {\n          \"fillOpacity\": { \"value\": 1 }\n        },\n        \"hover\": {\n          \"fillOpacity\": { \"value\": 0.5 }\n        }\n      }\n    },\n    {\n      \"name\": \"avg_rule\",\n      \"type\": \"rule\",\n      \"from\": { \"data\": \"avg_total\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 0 },\n          \"x2\": { \"signal\": \"width\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"avgTotal\" },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"strokeDash\": { \"value\": [6, 4] }\n        }\n      }\n    },\n    {\n      \"name\": \"avg_label\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"avg_total\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"width\" },\n          \"dx\": { \"value\": -4 },\n          \"y\": { \"scale\": \"y\", \"field\": \"avgTotal\" },\n          \"dy\": { \"value\": -6 },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fill\": { \"value\": \"#333\" },\n          \"fontSize\": { \"value\": 11 },\n          \"text\": { \"signal\": \"'Avg: ' + format(datum.avgTotal, '.0f')\" }\n        }\n      }\n    }\n  ]\n}\n```",
-        "expected_answers": null,
-        "expected_annotations": [
-          "reference_line",
-          "text"
-        ],
         "evaluation": {
           "correct": false,
           "score": 0,
@@ -238,103 +216,6 @@
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
-          "manual_evaluation_questions": [
-            {
-              "id": "presence",
-              "label": "Is the expected annotation present?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Presence"
-            },
-            {
-              "id": "placement",
-              "label": "Is the expected annotation accurately placed?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Placement"
-            },
-            {
-              "id": "clarity",
-              "label": "Is the expected clearly visible without overlap or blurriness?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Clarity"
-            },
-            {
-              "id": "preservation",
-              "label": "Is the original chart preserved while adding these annotations?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Preservation"
-            },
-            {
-              "id": "stylistically_consistent",
-              "label": "Are the annotations stylistically consistent with the original chart design?",
-              "config": {
-                "type": "slider",
-                "min_value": 0.0,
-                "max_value": 10.0,
-                "step": 1.0,
-                "default_value": 5.0,
-                "labels": {
-                  "0": "Poor",
-                  "5.0": "Average",
-                  "10": "Excellent"
-                },
-                "show_value": true
-              },
-              "weight": 1.0,
-              "help_text": "Score for: Stylistically Consistent"
-            }
-          ],
           "manual_evaluation_result": null
         },
         "duration_seconds": 12.239621877670288,
@@ -345,13 +226,6 @@
           "output_type": "vega",
           "inputs_used": [
             "vega"
-          ],
-          "tags": [
-            "difficulty-easy",
-            "annotation_type-indicator",
-            "annotation_type-text",
-            "annotation_ensemble-2",
-            "annotation_source-internal"
           ],
           "points": 15,
           "annotation_images": {
@@ -373,5 +247,5 @@
       },
       "vlm_evaluations": []
     }
-  }
+  ]
 }
