@@ -1310,6 +1310,80 @@ export function resetVlmJudge() {
 	vlmJudgeState.error = null;
 }
 
+// =========================================================================
+// Analysis
+// =========================================================================
+
+export interface AnalysisResult {
+	run_id: string;
+	model_name: string;
+	model_type: string;
+	timestamp: string;
+	dataset_id: string;
+	chart_id: string;
+	task_id: string;
+	task_type: string;
+	inputs_used: string[];
+	output_type: string;
+	prompt_level: string | null;
+	chart_description_levels: string[] | null;
+	effective_score: number;
+	effective_max_score: number;
+	score_source: 'manual' | 'automatic' | 'none';
+	evaluation: Record<string, unknown>;
+	manual_evaluation: {
+		manual_evaluation_result?: Record<string, { score: number; explanation?: string }>;
+		[key: string]: unknown;
+	} | null;
+	vlm_evaluations: StoredVLMEvaluation[];
+	status: string;
+}
+
+export const analysisState = $state<{
+	results: AnalysisResult[];
+	loading: boolean;
+	error: string | null;
+}>({
+	results: [],
+	loading: false,
+	error: null
+});
+
+export interface AnalysisTaskTransfer {
+	datasetIds: string[];
+	taskKeys: Set<string>;
+}
+
+export const analysisTaskTransfer = $state<{ pending: AnalysisTaskTransfer | null }>({
+	pending: null
+});
+
+export function setAnalysisTaskTransfer(transfer: AnalysisTaskTransfer) {
+	analysisTaskTransfer.pending = transfer;
+}
+
+export function consumeAnalysisTaskTransfer(): AnalysisTaskTransfer | null {
+	const t = analysisTaskTransfer.pending;
+	analysisTaskTransfer.pending = null;
+	return t;
+}
+
+export async function loadAnalysisResults(): Promise<void> {
+	analysisState.loading = true;
+	analysisState.error = null;
+	try {
+		const res = await fetch(`${API_BASE}/analysis/results`);
+		if (!res.ok) throw new Error(`Analysis results: ${res.status}`);
+		const data = await res.json();
+		analysisState.results = (data.results ?? []) as AnalysisResult[];
+	} catch (e) {
+		analysisState.error = e instanceof Error ? e.message : 'Failed to load analysis results';
+		analysisState.results = [];
+	} finally {
+		analysisState.loading = false;
+	}
+}
+
 function recomputeSummary() {
 	if (!benchmarkState.results.length) return;
 

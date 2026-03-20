@@ -1363,6 +1363,55 @@ async def list_vlm_judge_results(run_id: str):
 
 
 # =============================================================================
+# Analysis API
+# =============================================================================
+
+@router.get("/analysis/results")
+async def get_analysis_results():
+    """Get all task results across all runs for the analysis page."""
+    runs = result_manager.list_runs()
+    all_results: List[Dict[str, Any]] = []
+
+    for run_summary in runs:
+        try:
+            run = result_manager.get_run(run_summary.run_id)
+        except Exception:
+            continue
+        if run is None:
+            continue
+
+        bc = run.benchmark_config or {}
+        for chart_result in run.chart_results:
+            formatted = _format_task_results_from_chart_result(
+                chart_result.to_dict(), dataset_id=chart_result.dataset_id
+            )
+            for tr in formatted:
+                all_results.append({
+                    "run_id": run_summary.run_id,
+                    "model_name": run_summary.model_name,
+                    "model_type": run_summary.model_type,
+                    "timestamp": run_summary.timestamp,
+                    "prompt_level": bc.get("prompt_level"),
+                    "chart_description_levels": bc.get("chart_description_levels"),
+                    "dataset_id": tr.get("dataset_id"),
+                    "chart_id": tr.get("chart_id"),
+                    "task_id": tr.get("task_id"),
+                    "task_type": tr.get("task_type"),
+                    "inputs_used": tr.get("inputs_used", []),
+                    "output_type": tr.get("output_type"),
+                    "effective_score": tr.get("effective_score"),
+                    "effective_max_score": tr.get("effective_max_score"),
+                    "score_source": tr.get("score_source"),
+                    "evaluation": tr.get("evaluation"),
+                    "manual_evaluation": tr.get("manual_evaluation"),
+                    "vlm_evaluations": tr.get("vlm_evaluations", []),
+                    "status": tr.get("status"),
+                })
+
+    return {"results": all_results, "total": len(all_results)}
+
+
+# =============================================================================
 # Scoring Rubrics API
 # =============================================================================
 

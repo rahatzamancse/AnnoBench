@@ -55,6 +55,7 @@
 		loadProviders,
 		providersState,
 		loadTasksPreview,
+		consumeAnalysisTaskTransfer,
 		type TaskResult,
 		type RunSummary,
 		type ActiveRunInfo,
@@ -219,6 +220,15 @@
 					syncRunUrl(null);
 				}
 			}
+		}
+
+		const transfer = consumeAnalysisTaskTransfer();
+		if (transfer) {
+			handleReset();
+			selectedDatasetIds = transfer.datasetIds;
+			await refreshPreview();
+			runMode = 'manual';
+			manualSelectedKeys = transfer.taskKeys;
 		}
 	});
 
