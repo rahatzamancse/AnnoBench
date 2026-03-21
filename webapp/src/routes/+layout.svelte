@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import {
 		ChartColumn,
+		ClipboardList,
 		Database,
 		FileCode,
 		Moon,
@@ -38,6 +39,7 @@
 		{ href: chartsHref, label: 'Charts', icon: ChartColumn },
 		{ href: '/benchmark', label: 'Benchmark', icon: Play },
 		{ href: '/analysis', label: 'Analysis', icon: TrendingUp },
+		{ href: '/rubrics', label: 'Rubrics', icon: ClipboardList },
 		{ href: '/errors', label: 'Errors', icon: Bug },
 		{ href: '/revisit-export', label: 'Revisit Export', icon: Package },
 		{ href: '/settings', label: 'Settings', icon: Settings }

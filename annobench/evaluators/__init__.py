@@ -20,7 +20,6 @@ from .manual_evaluator import (
     MultipleChoiceConfig,
     SingleChoiceConfig,
     ChoiceOption,
-    get_default_manual_evaluator_config,
 )
 from .vlm_judge_evaluator import VLMJudge, VLMJudgeEvaluator
 
@@ -43,7 +42,6 @@ __all__ = [
     'MultipleChoiceConfig',
     'SingleChoiceConfig',
     'ChoiceOption',
-    'get_default_manual_evaluator_config',
     'VLMJudge',
     'VLMJudgeEvaluator',
 ]

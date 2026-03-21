@@ -89,7 +89,7 @@ export function naturalCompare(a: string, b: string): number {
 }
 
 /** Tag is either a single word or "prefix-name". At most one tag per prefix per task. */
-export function getTagGroup(tag: string): string {
+function getTagGroup(tag: string): string {
 	const i = tag.indexOf('-');
 	return i > 0 ? tag.slice(0, i) : 'other';
 }

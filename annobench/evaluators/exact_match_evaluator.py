@@ -34,25 +34,21 @@ class ExactMatchEvaluator(BaseEvaluator):
             if normalized_output == normalized_acceptable:
                 return self.format_result(
                     correct=True,
-                    score=self.max_points,
+                    score=1.0,
                     explanation=f"Exact match found: '{extracted_output}' matches '{acceptable}'",
-                    partial_credit=1.0
                 )
             
-            # Also check if the acceptable answer is contained in the output
             if normalized_acceptable in normalized_output:
                 return self.format_result(
                     correct=True,
-                    score=self.max_points,
+                    score=1.0,
                     explanation=f"Match found: '{acceptable}' found in output '{extracted_output}'",
-                    partial_credit=1.0
                 )
         
         return self.format_result(
             correct=False,
             score=0.0,
             explanation=f"No match found. Output: '{extracted_output}', Expected one of: {expected_answers}",
-            partial_credit=0.0
         )
 
 

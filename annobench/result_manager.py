@@ -79,26 +79,73 @@ class TaskResult:
             manual_evaluation=data.get("manual_evaluation"),
         )
 
-    def get_effective_score(self) -> tuple[float, float, str]:
+    def get_effective_rubric_scores(self) -> tuple[dict[str, float], str]:
         """
-        Priority: manual > automatic > none.
-        Returns (score, max_score, source).
+        Return per-rubric-dimension normalized (0-1) scores and their source.
+        Priority: manual > VLM judge > automatic > none.
+        Returns ({keyword: normalized_score, ...}, source).
         """
+        from annobench.scoring_rubrics import get_max_scores_by_keyword, get_keywords
+
+        max_by_kw = get_max_scores_by_keyword(self.task_type)
+
+        # 1. Manual evaluation
         if self.manual_evaluation and self.manual_evaluation.get("manual_evaluation_result"):
-            result = self.manual_evaluation["manual_evaluation_result"]
-            return (
-                result.get("score", 0.0),
-                result.get("max_score", 100.0),
-                "manual",
-            )
+            mer = self.manual_evaluation["manual_evaluation_result"]
+            responses = mer.get("responses", [])
+            scores: dict[str, float] = {}
+            for resp in responses:
+                qid = resp.get("question_id", "")
+                raw_val = resp.get("value")
+                if raw_val is None:
+                    continue
+                for kw, max_s in max_by_kw.items():
+                    if qid == kw.lower().replace(" ", "_"):
+                        try:
+                            scores[kw] = float(raw_val) / max_s if max_s > 0 else 0.0
+                        except (TypeError, ValueError):
+                            pass
+                        break
+            if scores:
+                return scores, "manual"
+
+        # 2. VLM judge (first available evaluation)
+        vlm_evals = self.metadata.get("vlm_evaluations", [])
+        if vlm_evals:
+            vlm_scores = vlm_evals[0].get("scores", {})
+            if vlm_scores:
+                scores = {}
+                for kw, max_s in max_by_kw.items():
+                    if kw in vlm_scores:
+                        raw = vlm_scores[kw]
+                        try:
+                            scores[kw] = float(raw) / max_s if max_s > 0 else 0.0
+                        except (TypeError, ValueError):
+                            pass
+                if scores:
+                    return scores, "vlm_judge"
+
+        # 3. Automatic / VLM-judge-as-primary evaluation
         if self.evaluation and not self.evaluation.get("error"):
             if not self.evaluation.get("manual_evaluation_required", False):
-                return (
-                    self.evaluation.get("score", 0.0),
-                    self.evaluation.get("max_score", 100.0),
-                    "automatic",
-                )
-        return (0.0, 0.0, "none")
+                subscores = self.evaluation.get("subscores")
+                if subscores and isinstance(subscores, dict):
+                    scores = {}
+                    for kw, max_s in max_by_kw.items():
+                        if kw in subscores:
+                            try:
+                                scores[kw] = float(subscores[kw]) / max_s if max_s > 0 else 0.0
+                            except (TypeError, ValueError):
+                                pass
+                    if scores:
+                        return scores, "vlm_judge"
+
+                eval_score = self.evaluation.get("score", 0.0)
+                keywords = get_keywords(self.task_type)
+                if keywords:
+                    return {keywords[0]: float(eval_score)}, "automatic"
+
+        return {}, "none"
 
 
 @dataclass
@@ -137,15 +184,12 @@ class ChartResult:
 @dataclass
 class BenchmarkSummary:
     total_tasks: int
-    total_correct: int
-    accuracy: float
-    total_score: float
-    max_possible_score: float
-    score_percentage: float
     total_charts: int
     qa_tasks: int = 0
     annotation_tasks: int = 0
     errors: int = 0
+    rubric_averages: dict[str, float] = field(default_factory=dict)
+    rubric_counts: dict[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -154,15 +198,12 @@ class BenchmarkSummary:
     def from_dict(cls, data: dict[str, Any]) -> "BenchmarkSummary":
         return cls(
             total_tasks=data.get("total_tasks", 0),
-            total_correct=data.get("total_correct", 0),
-            accuracy=data.get("accuracy", 0.0),
-            total_score=data.get("total_score", 0.0),
-            max_possible_score=data.get("max_possible_score", 0.0),
-            score_percentage=data.get("score_percentage", 0.0),
             total_charts=data.get("total_charts", 0),
             qa_tasks=data.get("qa_tasks", 0),
             annotation_tasks=data.get("annotation_tasks", 0),
             errors=data.get("errors", 0),
+            rubric_averages=data.get("rubric_averages", {}),
+            rubric_counts=data.get("rubric_counts", {}),
         )
 
 
@@ -201,15 +242,6 @@ class BenchmarkRun:
             ],
         )
 
-    def get_model_name(self) -> str:
-        return self.model_info.get("model_name", "unknown")
-
-    def get_all_task_results(self) -> list[TaskResult]:
-        results = []
-        for chart_result in self.chart_results:
-            results.extend(chart_result.task_results)
-        return results
-
 
 @dataclass
 class RunSummary:
@@ -219,13 +251,11 @@ class RunSummary:
     model_name: str
     model_type: str
     total_tasks: int
-    total_correct: int
-    accuracy: float
-    score_percentage: float
     charts_count: int
     filename: str
+    rubric_averages: dict[str, float] = field(default_factory=dict)
+    rubric_counts: dict[str, int] = field(default_factory=dict)
     dataset_ids: list[str] | None = None
-    vlm_judges: list[dict[str, Any]] | None = None
     input_types: list[str] | None = None
     output_type: str | None = None
     chart_description_levels: list[str] | None = None
@@ -263,38 +293,12 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
     )
 
 
-def _summarise_vlm_judges(all_vlm_evals: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Build run-index vlm_judges summary from per-task VLM evaluations."""
-    by_model: dict[str, list[float]] = {}
-    model_meta: dict[str, dict[str, Any]] = {}
-    for ev in all_vlm_evals:
-        jm = ev.get("judge_model") or {}
-        name = jm.get("model_name", "")
-        if not name:
-            continue
-        by_model.setdefault(name, []).append(ev.get("weighted_score", 0.0))
-        if name not in model_meta:
-            model_meta[name] = jm
-
-    judges: list[dict[str, Any]] = []
-    for name, scores in by_model.items():
-        meta = model_meta[name]
-        judges.append({
-            "provider": meta.get("provider"),
-            "model_name": name,
-            "average_score": sum(scores) / len(scores) if scores else 0.0,
-            "timestamp": meta.get("timestamp"),
-        })
-    return judges
-
-
 # ======================================================================
 # Task-level root field helpers
 # ======================================================================
 
 _ROOT_FIELDS_IN_TASK_RESULT = ("task_id", "task_type", "expected_answers", "expected_annotations")
 _ROOT_FIELDS_IN_METADATA = ("tags", "_vlm_evaluations")
-_ROOT_FIELDS_IN_EVALUATION = ("manual_evaluation_questions",)
 _BENCHMARK_CONFIG_RUN_ONLY = ("dataset_ids", "task_ids_by_dataset")
 
 
@@ -309,9 +313,6 @@ def _merge_root_into_result(root: dict[str, Any], result_dict: dict[str, Any]) -
     md = result_dict.setdefault("metadata", {})
     if "tags" not in md and "tags" in root:
         md["tags"] = root["tags"]
-    ev = result_dict.setdefault("evaluation", {})
-    if "manual_evaluation_questions" not in ev and "manual_evaluation_questions" in root:
-        ev["manual_evaluation_questions"] = root["manual_evaluation_questions"]
     return result_dict
 
 
@@ -325,10 +326,6 @@ def _ensure_root_fields(task_data: dict[str, Any], task_result: TaskResult) -> N
         task_data["expected_annotations"] = task_result.expected_annotations
     if "tags" not in task_data:
         task_data["tags"] = task_result.metadata.get("tags", [])
-    if "manual_evaluation_questions" not in task_data:
-        task_data["manual_evaluation_questions"] = task_result.evaluation.get(
-            "manual_evaluation_questions", []
-        )
 
 
 def _strip_root_fields_from_result_dict(result_dict: dict[str, Any]) -> dict[str, Any]:
@@ -341,8 +338,7 @@ def _strip_root_fields_from_result_dict(result_dict: dict[str, Any]) -> dict[str
             md.pop(key, None)
     ev = result_dict.get("evaluation")
     if ev:
-        for key in _ROOT_FIELDS_IN_EVALUATION:
-            ev.pop(key, None)
+        ev.pop("manual_evaluation_questions", None)
     return result_dict
 
 
@@ -538,7 +534,6 @@ class ResultManager:
             "benchmark_config": run.benchmark_config,
             "summary": run.summary.to_dict(),
             "status": "completed",
-            "vlm_judges": [],
             "tasks": tasks,
         }
 
@@ -558,55 +553,21 @@ class ResultManager:
     # Save / Load
     # ------------------------------------------------------------------
 
-    def save_run(self, run: BenchmarkRun) -> None:
-        """
-        Save a benchmark run:
-        1. Upsert each task result into its per-task results.json.
-        2. Write the run index to runs/<run_id>.json.
-        3. Compute VLM judge summaries from carried-over evaluations.
-        """
-        all_vlm_evals: list[dict[str, Any]] = []
-
-        for chart_result in run.chart_results:
-            dataset_id = chart_result.dataset_id or "unknown"
-            chart_id = chart_result.chart_id
-            for task_result in chart_result.task_results:
-                task_id = task_result.task_id
-                task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-                _ensure_root_fields(task_data, task_result)
-                entry = self._build_entry(run.model_info, run.benchmark_config, task_result)
-                _upsert_entry(task_data, entry)
-                self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
-                all_vlm_evals.extend(entry.get("vlm_evaluations", []))
-
-        run_index = self._build_run_index(run)
-        run_index["vlm_judges"] = _summarise_vlm_judges(all_vlm_evals)
-        self._save_run_index(run.run_id, run_index)
-        self._invalidate_cache()
-
-    def save_task_result(
+    def save_task_result_direct(
         self,
-        run: BenchmarkRun,
         dataset_id: str,
         chart_id: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
         task_result: TaskResult,
     ) -> None:
-        """Save/update a single task result and refresh the run index."""
+        """Save/update a single task result identified by config key (no run index)."""
         task_id = task_result.task_id
         task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
         _ensure_root_fields(task_data, task_result)
-        entry = self._build_entry(run.model_info, run.benchmark_config, task_result)
+        entry = self._build_entry(model_info, benchmark_config, task_result)
         _upsert_entry(task_data, entry)
         self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
-
-        run_index_path = self._get_run_index_path(run.run_id)
-        if run_index_path.exists():
-            run_index = load_json_file(run_index_path)
-            run_index["summary"] = run.summary.to_dict()
-            self._save_run_index(run.run_id, run_index)
-        else:
-            self._save_run_index(run.run_id, self._build_run_index(run))
-        self._invalidate_cache()
 
     # ------------------------------------------------------------------
     # Incremental save (used during benchmark runs)
@@ -627,12 +588,9 @@ class ResultManager:
             "model_info": model_info,
             "benchmark_config": benchmark_config,
             "summary": BenchmarkSummary(
-                total_tasks=0, total_correct=0, accuracy=0.0,
-                total_score=0.0, max_possible_score=0.0, score_percentage=0.0,
-                total_charts=0,
+                total_tasks=0, total_charts=0,
             ).to_dict(),
             "status": "running",
-            "vlm_judges": [],
             "tasks": [],
         }
         self._save_run_index(run_id, run_index)
@@ -645,11 +603,8 @@ class ResultManager:
         dataset_id: str,
         chart_id: str,
         task_result: TaskResult,
-    ) -> list[dict[str, Any]]:
-        """Save a single task result to disk and register it in the run index.
-
-        Returns the VLM evaluations carried over (if any).
-        """
+    ) -> None:
+        """Save a single task result to disk and register it in the run index."""
         task_id = task_result.task_id
         task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
         _ensure_root_fields(task_data, task_result)
@@ -664,8 +619,6 @@ class ResultManager:
             "task_id": task_id,
         })
         self._save_run_index(run_id, run_index)
-        self._invalidate_cache()
-        return entry.get("vlm_evaluations", [])
 
     def finalize_run(
         self,
@@ -673,7 +626,6 @@ class ResultManager:
         summary: BenchmarkSummary,
         duration_seconds: float,
         status: str = "completed",
-        vlm_judges: list[dict[str, Any]] | None = None,
     ) -> None:
         """Update the run index with final summary, duration, and status."""
         try:
@@ -683,8 +635,6 @@ class ResultManager:
         run_index["summary"] = summary.to_dict()
         run_index["duration_seconds"] = duration_seconds
         run_index["status"] = status
-        if vlm_judges is not None:
-            run_index["vlm_judges"] = vlm_judges
         self._save_run_index(run_id, run_index)
         self._invalidate_cache()
 
@@ -768,7 +718,6 @@ class ResultManager:
             model_info = data.get("model_info", {})
             summary_data = data.get("summary", {})
             config = data.get("benchmark_config") or {}
-            vlm_judges = data.get("vlm_judges") if isinstance(data.get("vlm_judges"), list) else None
             task_list = data.get("tasks", [])
             chart_ids = {t["chart_id"] for t in task_list if "chart_id" in t}
             return RunSummary(
@@ -778,13 +727,11 @@ class ResultManager:
                 model_name=model_info.get("model_name", "unknown"),
                 model_type=model_info.get("model_type", "unknown"),
                 total_tasks=summary_data.get("total_tasks", 0),
-                total_correct=summary_data.get("total_correct", 0),
-                accuracy=summary_data.get("accuracy", 0.0),
-                score_percentage=summary_data.get("score_percentage", 0.0),
                 charts_count=len(chart_ids),
                 filename=f"{data['run_id']}.json",
+                rubric_averages=summary_data.get("rubric_averages", {}),
+                rubric_counts=summary_data.get("rubric_counts", {}),
                 dataset_ids=config.get("dataset_ids"),
-                vlm_judges=vlm_judges or None,
                 input_types=config.get("input_types"),
                 output_type=config.get("output_type"),
                 chart_description_levels=config.get("chart_description_levels"),
@@ -833,7 +780,6 @@ class ResultManager:
         model_name: str | None = None,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
-        min_accuracy: float | None = None,
         limit: int | None = None,
     ) -> list[RunSummary]:
         self._refresh_cache()
@@ -851,8 +797,6 @@ class ResultManager:
                         continue
                 except ValueError:
                     pass
-            if min_accuracy is not None and s.accuracy < min_accuracy:
-                continue
             summaries.append(s)
 
         summaries.sort(key=lambda x: x.timestamp, reverse=True)
@@ -904,10 +848,10 @@ class ResultManager:
             runs_map[run_id] = {
                 "run_id": run_id,
                 "model_info": run_mi,
+                "benchmark_config": run_bc,
                 "timestamp": run_index.get("timestamp", ""),
                 "duration_seconds": run_index.get("duration_seconds", 0.0),
                 "dataset_id": task_refs[0]["dataset_id"],
-                "vlm_judges": run_index.get("vlm_judges", []),
                 "chart_result": {
                     "chart_id": chart_id,
                     "chart_type": "",
@@ -939,70 +883,8 @@ class ResultManager:
         return runs
 
     # ------------------------------------------------------------------
-    # VLM Judge
+    # VLM Judge (task-level storage only)
     # ------------------------------------------------------------------
-
-    def append_vlm_judge(
-        self,
-        run_id: str,
-        judge_model: dict[str, Any],
-        task_scores: list[dict[str, Any]],
-        summary: dict[str, Any],
-    ) -> None:
-        """
-        Embed VLM evaluations into each task's results.json and
-        update the run index with a judge summary entry.
-        """
-        try:
-            run_index = self._load_run_index(run_id)
-        except RunNotFoundError:
-            return
-
-        run_mi = run_index.get("model_info", {})
-        run_bc = run_index.get("benchmark_config", {})
-
-        scores_by_task: dict[tuple[str, str], dict] = {}
-        for ts in task_scores:
-            key = (ts.get("chart_id", ""), ts.get("task_id", ""))
-            scores_by_task[key] = ts
-
-        for task_ref in run_index.get("tasks", []):
-            ds = task_ref["dataset_id"]
-            cid = task_ref["chart_id"]
-            tid = task_ref["task_id"]
-            score_entry = scores_by_task.get((cid, tid))
-            if score_entry is None:
-                continue
-            if score_entry.get("reused"):
-                continue
-            task_data = self._load_task_results_file(ds, cid, tid)
-            entry = _find_entry_by_config_key(task_data, run_mi, run_bc)
-            if entry is None:
-                continue
-            vlm_eval = {
-                "judge_model": judge_model,
-                "scores": score_entry.get("scores", {}),
-                "weighted_score": score_entry.get("weighted_score", 0.0),
-                "max_score": score_entry.get("max_score", 0),
-                "explanation": score_entry.get("explanation", ""),
-                "issues": score_entry.get("issues", []),
-            }
-            entry.setdefault("vlm_evaluations", []).append(vlm_eval)
-            self._save_task_results_file(ds, cid, tid, task_data)
-
-        judge_entry = {
-            "provider": judge_model.get("provider"),
-            "model_name": judge_model.get("model_name"),
-            "average_score": summary.get("average_score"),
-            "timestamp": judge_model.get("timestamp"),
-        }
-        vlm_judges = run_index.get("vlm_judges")
-        if not isinstance(vlm_judges, list):
-            vlm_judges = []
-        vlm_judges.append(judge_entry)
-        run_index["vlm_judges"] = vlm_judges
-        self._save_run_index(run_id, run_index)
-        self._invalidate_cache()
 
     def append_vlm_eval_to_task(
         self,
@@ -1021,13 +903,35 @@ class ResultManager:
         entry.setdefault("vlm_evaluations", []).append(vlm_eval)
         self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
-    def get_vlm_judges_for_run(self, run_id: str) -> list[dict[str, Any]]:
-        """Return VLM judge summary entries from the run index."""
-        try:
-            run_index = self._load_run_index(run_id)
-        except RunNotFoundError:
-            return []
-        return run_index.get("vlm_judges", [])
+    def save_manual_evaluation_direct(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
+        manual_evaluation: dict[str, Any],
+    ) -> TaskResultData | None:
+        """Save manual evaluation directly to a task entry identified by config key."""
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+        if entry is None:
+            return None
+        result_dict = entry.get("result", {})
+        result_dict["manual_evaluation"] = manual_evaluation
+        entry["result"] = result_dict
+        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+
+        md = dict(result_dict.get("metadata", {}))
+        images = entry.get("images", {})
+        vlm_evals = entry.get("vlm_evaluations", [])
+        if images:
+            md["annotation_images"] = images
+        if vlm_evals:
+            md["vlm_evaluations"] = vlm_evals
+        result_dict["metadata"] = md
+        _merge_root_into_result(task_data, result_dict)
+        return TaskResult.from_dict(result_dict)
 
     def get_vlm_evaluations_for_task(
         self,
@@ -1044,33 +948,43 @@ class ResultManager:
             return []
         return entry.get("vlm_evaluations", [])
 
-    # ------------------------------------------------------------------
-    # Create run (compute summary)
-    # ------------------------------------------------------------------
+    def get_all_task_results(self) -> list[dict[str, Any]]:
+        """Scan all task results.json files and return every non-error entry.
 
-    def create_run(
-        self,
-        model_info: dict[str, Any],
-        benchmark_config: dict[str, Any],
-        chart_results: list[ChartResult],
-        start_time: datetime,
-        end_time: datetime,
-        run_id: str | None = None,
-    ) -> BenchmarkRun:
-        model_name = model_info.get("model_name", "unknown")
-        if run_id is None:
-            run_id = self._generate_run_id(model_name, start_time)
-        duration = (end_time - start_time).total_seconds()
-        summary = self.compute_summary(chart_results)
-        return BenchmarkRun(
-            run_id=run_id,
-            timestamp=start_time.isoformat(),
-            duration_seconds=duration,
-            model_info=model_info,
-            benchmark_config=benchmark_config,
-            summary=summary,
-            chart_results=chart_results,
-        )
+        Each returned dict includes dataset_id, chart_id, task_id,
+        model_info, benchmark_config, and the full entry data.
+        """
+        results: list[dict[str, Any]] = []
+        for results_file in self.results_dir.rglob("results.json"):
+            if "runs" in results_file.parts:
+                continue
+            try:
+                task_data = load_json_file(results_file)
+            except (JSONParseError, OSError):
+                continue
+            dataset_id = task_data.get("dataset_id", "")
+            chart_id = task_data.get("chart_id", "")
+            task_id = task_data.get("task_id", "")
+            for entry in task_data.get("task_results", []):
+                result_dict = dict(entry.get("result", {}))
+                _merge_root_into_result(task_data, result_dict)
+                images = entry.get("images", {})
+                vlm_evals = entry.get("vlm_evaluations", [])
+                md = dict(result_dict.get("metadata", {}))
+                if images:
+                    md["annotation_images"] = images
+                if vlm_evals:
+                    md["vlm_evaluations"] = vlm_evals
+                result_dict["metadata"] = md
+                results.append({
+                    "dataset_id": dataset_id,
+                    "chart_id": chart_id,
+                    "task_id": task_id,
+                    "model_info": entry.get("model_info", {}),
+                    "benchmark_config": entry.get("benchmark_config", {}),
+                    "result": result_dict,
+                })
+        return results
 
     def find_error_results(self) -> list[dict[str, Any]]:
         """Scan all task results.json files and return entries that contain errors."""
@@ -1128,46 +1042,38 @@ class ResultManager:
 
     def compute_summary(self, chart_results: list[ChartResult]) -> BenchmarkSummary:
         total_tasks = 0
-        total_correct = 0
-        total_score = 0.0
-        max_possible_score = 0.0
         qa_tasks = 0
         annotation_tasks = 0
         errors = 0
-        tasks_counted = 0
+        rubric_sums: dict[str, float] = {}
+        rubric_counts: dict[str, int] = {}
 
         for chart_result in chart_results:
             for task_result in chart_result.task_results:
                 total_tasks += 1
-                evaluation = task_result.evaluation
-                if evaluation.get("error"):
+                if task_result.evaluation.get("error"):
                     errors += 1
                     continue
-                score, max_score, source = task_result.get_effective_score()
-                if source != "none":
-                    tasks_counted += 1
-                    total_score += score
-                    max_possible_score += max_score
-                    if source == "manual":
-                        if max_score > 0 and score / max_score >= 0.6:
-                            total_correct += 1
-                    elif source == "automatic":
-                        if evaluation.get("correct", False):
-                            total_correct += 1
                 if task_result.task_type == "annotation":
                     annotation_tasks += 1
                 else:
                     qa_tasks += 1
+                scores, source = task_result.get_effective_rubric_scores()
+                for kw, val in scores.items():
+                    rubric_sums[kw] = rubric_sums.get(kw, 0.0) + val
+                    rubric_counts[kw] = rubric_counts.get(kw, 0) + 1
+
+        rubric_averages = {
+            kw: rubric_sums[kw] / rubric_counts[kw]
+            for kw in rubric_sums
+        }
 
         return BenchmarkSummary(
             total_tasks=total_tasks,
-            total_correct=total_correct,
-            accuracy=total_correct / tasks_counted if tasks_counted > 0 else 0.0,
-            total_score=total_score,
-            max_possible_score=max_possible_score,
-            score_percentage=(total_score / max_possible_score * 100) if max_possible_score > 0 else 0.0,
             total_charts=len(chart_results),
             qa_tasks=qa_tasks,
             annotation_tasks=annotation_tasks,
             errors=errors,
+            rubric_averages=rubric_averages,
+            rubric_counts=rubric_counts,
         )

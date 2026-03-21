@@ -6,27 +6,29 @@
 		Loader2,
 		ChevronDown,
 		ChevronRight,
-		Clock,
 		X
 	} from 'lucide-svelte';
-	import { runsState, loadRunsList, type RunSummary } from '$lib/stores.svelte';
-	import { API_BASE, formatSeconds, formatTimestamp } from '$lib/utils';
-	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
+	import {
+		analysisState,
+		loadAnalysisResults,
+		type AnalysisResult
+	} from '$lib/stores.svelte';
+	import { API_BASE } from '$lib/utils';
 
-	interface RunTask {
-		chart_id: string;
-		task_id: string;
-		task_type: string;
+	interface ConfigGroup {
+		key: string;
+		model_name: string;
+		model_info: Record<string, unknown>;
+		benchmark_config: Record<string, unknown>;
+		tasks: { dataset_id: string; chart_id: string; task_id: string; task_type: string }[];
 	}
 
-	interface RunSelection {
-		tasks: RunTask[];
-		loading: boolean;
+	interface ConfigSelection {
 		expanded: boolean;
 		selectedKeys: Set<string>;
 	}
 
-	let selectedRuns = $state<Record<string, RunSelection>>({});
+	let selectedConfigs = $state<Record<string, ConfigSelection>>({});
 	let downloading = $state(false);
 	let error = $state<string | null>(null);
 
@@ -43,9 +45,39 @@
 	let chunkStudies = $state(false);
 	let chartsPerStudy = $state(20);
 
-	const selectedRunIds = $derived(Object.keys(selectedRuns));
+	function configKey(r: AnalysisResult): string {
+		const mi = (r.model_info ?? {}) as Record<string, unknown>;
+		const bc = (r.benchmark_config ?? {}) as Record<string, unknown>;
+		const cfg = (mi.config ?? {}) as Record<string, unknown>;
+		return `${mi.model_name ?? ''}::${cfg.temperature ?? ''}::${[...(bc.input_types as string[] ?? [])].sort().join(',')}::${bc.output_type ?? ''}::${bc.prompt_level ?? ''}::${[...(bc.chart_description_levels as string[] ?? [])].sort().join(',')}`;
+	}
+
+	const configGroups = $derived.by((): ConfigGroup[] => {
+		const grouped = new Map<string, ConfigGroup>();
+		for (const r of analysisState.results) {
+			const ck = configKey(r);
+			if (!grouped.has(ck)) {
+				grouped.set(ck, {
+					key: ck,
+					model_name: r.model_name,
+					model_info: r.model_info,
+					benchmark_config: r.benchmark_config,
+					tasks: [],
+				});
+			}
+			grouped.get(ck)!.tasks.push({
+				dataset_id: r.dataset_id,
+				chart_id: r.chart_id,
+				task_id: r.task_id,
+				task_type: r.task_type,
+			});
+		}
+		return [...grouped.values()].sort((a, b) => a.model_name.localeCompare(b.model_name));
+	});
+
+	const selectedConfigKeys = $derived(Object.keys(selectedConfigs));
 	const totalSelectedTasks = $derived(
-		Object.values(selectedRuns).reduce((sum, r) => sum + r.selectedKeys.size, 0)
+		Object.values(selectedConfigs).reduce((sum, c) => sum + c.selectedKeys.size, 0)
 	);
 	const estimatedTotalSeconds = $derived(120 + totalSelectedTasks * timePerTrial);
 	const numChunkedStudies = $derived(
@@ -66,7 +98,7 @@
 	});
 
 	const canExport = $derived(
-		selectedRunIds.length > 0 &&
+		selectedConfigKeys.length > 0 &&
 			totalSelectedTasks > 0 &&
 			form.studyName.trim() !== '' &&
 			form.title.trim() !== '' &&
@@ -79,7 +111,7 @@
 	);
 
 	onMount(() => {
-		loadRunsList();
+		loadAnalysisResults();
 	});
 
 	function formatDuration(totalSec: number): string {
@@ -95,75 +127,61 @@
 		return `${chart_id}/${task_id}`;
 	}
 
-	async function toggleRun(run: RunSummary) {
-		if (selectedRuns[run.run_id]) {
-			const { [run.run_id]: _, ...rest } = selectedRuns;
-			selectedRuns = rest;
+	function toggleConfig(cfg: ConfigGroup) {
+		if (selectedConfigs[cfg.key]) {
+			const { [cfg.key]: _, ...rest } = selectedConfigs;
+			selectedConfigs = rest;
 			return;
 		}
 
-		selectedRuns = {
-			...selectedRuns,
-			[run.run_id]: { tasks: [], loading: true, expanded: true, selectedKeys: new Set() }
+		const allKeys = new Set(cfg.tasks.map((t) => taskKey(t.chart_id, t.task_id)));
+		selectedConfigs = {
+			...selectedConfigs,
+			[cfg.key]: { expanded: true, selectedKeys: allKeys }
 		};
-
-		try {
-			const res = await fetch(
-				`${API_BASE}/benchmark/runs/${encodeURIComponent(run.run_id)}/tasks`
-			);
-			if (!res.ok) throw new Error('Failed to load tasks');
-			const tasks: RunTask[] = await res.json();
-			const allKeys = new Set(tasks.map((t) => taskKey(t.chart_id, t.task_id)));
-			selectedRuns = {
-				...selectedRuns,
-				[run.run_id]: { tasks, loading: false, expanded: true, selectedKeys: allKeys }
-			};
-		} catch {
-			const { [run.run_id]: _, ...rest } = selectedRuns;
-			selectedRuns = rest;
-		}
 	}
 
-	function toggleExpanded(runId: string) {
-		const sel = selectedRuns[runId];
+	function toggleExpanded(key: string) {
+		const sel = selectedConfigs[key];
 		if (!sel) return;
-		selectedRuns = {
-			...selectedRuns,
-			[runId]: { ...sel, expanded: !sel.expanded }
+		selectedConfigs = {
+			...selectedConfigs,
+			[key]: { ...sel, expanded: !sel.expanded }
 		};
 	}
 
-	function toggleTask(runId: string, chart_id: string, task_id: string) {
-		const sel = selectedRuns[runId];
+	function toggleTask(cfgKey: string, chart_id: string, task_id: string) {
+		const sel = selectedConfigs[cfgKey];
 		if (!sel) return;
 		const key = taskKey(chart_id, task_id);
 		const next = new Set(sel.selectedKeys);
 		if (next.has(key)) next.delete(key);
 		else next.add(key);
-		selectedRuns = {
-			...selectedRuns,
-			[runId]: { ...sel, selectedKeys: next }
+		selectedConfigs = {
+			...selectedConfigs,
+			[cfgKey]: { ...sel, selectedKeys: next }
 		};
 	}
 
-	function selectAllTasks(runId: string) {
-		const sel = selectedRuns[runId];
-		if (!sel) return;
-		selectedRuns = {
-			...selectedRuns,
-			[runId]: {
+	function selectAllTasks(cfgKey: string) {
+		const group = configGroups.find((g) => g.key === cfgKey);
+		const sel = selectedConfigs[cfgKey];
+		if (!sel || !group) return;
+		selectedConfigs = {
+			...selectedConfigs,
+			[cfgKey]: {
 				...sel,
-				selectedKeys: new Set(sel.tasks.map((t) => taskKey(t.chart_id, t.task_id)))
+				selectedKeys: new Set(group.tasks.map((t) => taskKey(t.chart_id, t.task_id)))
 			}
 		};
 	}
 
-	function deselectAllTasks(runId: string) {
-		const sel = selectedRuns[runId];
+	function deselectAllTasks(cfgKey: string) {
+		const sel = selectedConfigs[cfgKey];
 		if (!sel) return;
-		selectedRuns = {
-			...selectedRuns,
-			[runId]: { ...sel, selectedKeys: new Set() }
+		selectedConfigs = {
+			...selectedConfigs,
+			[cfgKey]: { ...sel, selectedKeys: new Set() }
 		};
 	}
 
@@ -173,30 +191,37 @@
 		error = null;
 
 		try {
-			const runs = selectedRunIds.map((runId) => {
-				const sel = selectedRuns[runId];
-				const allSelected = sel.selectedKeys.size === sel.tasks.length;
+			const selections = selectedConfigKeys.map((cfgKey) => {
+				const group = configGroups.find((g) => g.key === cfgKey);
+				const sel = selectedConfigs[cfgKey];
+				if (!group || !sel) return null;
+				const selectedTasks = group.tasks.filter((t) => sel.selectedKeys.has(taskKey(t.chart_id, t.task_id)));
 				return {
-					run_id: runId,
-					task_keys: allSelected ? null : [...sel.selectedKeys]
+					model_info: group.model_info,
+					benchmark_config: group.benchmark_config,
+					tasks: selectedTasks.map((t) => ({
+						dataset_id: t.dataset_id,
+						chart_id: t.chart_id,
+						task_id: t.task_id,
+					})),
 				};
-			});
+			}).filter(Boolean);
 
 			const body: Record<string, unknown> = {
-				runs,
+				selections,
 				study_name: form.studyName.trim()
 			};
 			if (form.title.trim()) body.title = form.title.trim();
 			if (form.authors.trim())
 				body.authors = form.authors
 					.split(',')
-					.map((a) => a.trim())
+					.map((a: string) => a.trim())
 					.filter(Boolean);
 			if (form.description.trim()) body.description = form.description.trim();
 			if (form.organizations.trim())
 				body.organizations = form.organizations
 					.split(',')
-					.map((o) => o.trim())
+					.map((o: string) => o.trim())
 					.filter(Boolean);
 			if (form.contactEmail.trim()) body.contact_email = form.contactEmail.trim();
 			if (chunkStudies) {
@@ -245,40 +270,41 @@
 			Revisit Export
 		</h1>
 		<p class="mt-1 text-[var(--text-primary)]/40">
-			Select benchmark runs and tasks to export as a Revisit user study
+			Select model configurations and tasks to export as a Revisit user study
 		</p>
 	</div>
 
 	<div class="grid grid-cols-1 gap-8 lg:grid-cols-5">
-		<!-- Left: Run & Task Selection -->
+		<!-- Left: Config & Task Selection -->
 		<div class="space-y-4 lg:col-span-3">
 			<div class="glass rounded-xl p-6">
-				<h2 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">Benchmark Runs</h2>
+				<h2 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">Model Configurations</h2>
 
-				{#if runsState.loading}
+				{#if analysisState.loading}
 					<div class="flex items-center gap-2 py-8 text-[var(--text-primary)]/40">
 						<Loader2 class="h-5 w-5 animate-spin" />
-						<span>Loading runs...</span>
+						<span>Loading task results...</span>
 					</div>
-				{:else if runsState.runs.length === 0}
+				{:else if configGroups.length === 0}
 					<p class="py-8 text-center text-[var(--text-primary)]/40">
-						No benchmark runs found. Run a benchmark first.
+						No task results found. Run a benchmark first.
 					</p>
 				{:else}
 					<div class="space-y-2">
-						{#each runsState.runs as run (run.run_id)}
-							{@const isSelected = !!selectedRuns[run.run_id]}
-							{@const sel = selectedRuns[run.run_id]}
+						{#each configGroups as cfg (cfg.key)}
+							{@const isSelected = !!selectedConfigs[cfg.key]}
+							{@const sel = selectedConfigs[cfg.key]}
+							{@const bc = cfg.benchmark_config as Record<string, unknown>}
 							<div
 								class="rounded-lg border transition-colors {isSelected
 									? 'border-[var(--color-aurora-purple)]/40 bg-[var(--color-aurora-purple)]/5'
 									: 'border-white/5 bg-white/[0.02] hover:bg-[var(--bg-input)]'}"
 							>
-								<!-- Run header -->
+								<!-- Config header -->
 								<button
 									type="button"
 									class="flex w-full items-center gap-3 px-4 py-3 text-left"
-									onclick={() => toggleRun(run)}
+									onclick={() => toggleConfig(cfg)}
 								>
 									<div
 										class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border transition-colors {isSelected
@@ -300,38 +326,25 @@
 
 									<div class="flex-1 min-w-0">
 										<div class="flex items-center gap-2">
-											<span class="font-medium text-[var(--text-primary)]">{run.model_name}</span>
-											<span
-												class="rounded px-1.5 py-0.5 text-[10px] font-medium"
-												style="background: {run.accuracy >= 0.7
-													? 'var(--color-aurora-green)'
-													: run.accuracy >= 0.4
-														? 'var(--color-aurora-amber)'
-														: 'var(--color-aurora-pink)'}20; color: {run.accuracy >= 0.7
-													? 'var(--color-aurora-green)'
-													: run.accuracy >= 0.4
-														? 'var(--color-aurora-amber)'
-														: 'var(--color-aurora-pink)'}"
-											>
-												{(run.accuracy * 100).toFixed(0)}%
-											</span>
+											<span class="font-medium text-[var(--text-primary)]">{cfg.model_name}</span>
 										</div>
-										<div class="flex items-center gap-2 text-xs text-[var(--text-primary)]/40">
-											<span>{formatTimestamp(run.timestamp)}</span>
-											<span>&middot;</span>
-											<span>{run.total_tasks} tasks</span>
-											<span>&middot;</span>
-											<span class="flex items-center gap-0.5">
-												<Clock class="h-3 w-3" />
-												{formatSeconds(run.duration_seconds)}
-											</span>
+										<div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--text-primary)]/40">
+											{#if bc.input_types}
+												<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">in: {(bc.input_types as string[]).join(', ')}</span>
+											{/if}
+											{#if bc.output_type}
+												<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">out: {bc.output_type}</span>
+											{/if}
+											{#if bc.prompt_level}
+												<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">{bc.prompt_level}</span>
+											{/if}
+											<span>{cfg.tasks.length} tasks</span>
 										</div>
-										<RunConfigTags {run} />
 									</div>
 
 									{#if isSelected}
 										<span class="text-xs text-[var(--color-aurora-purple)]">
-											{sel?.selectedKeys.size ?? 0}/{sel?.tasks.length ?? '?'} tasks
+											{sel?.selectedKeys.size ?? 0}/{cfg.tasks.length} tasks
 										</span>
 									{/if}
 								</button>
@@ -339,81 +352,74 @@
 								<!-- Expanded task list -->
 								{#if isSelected && sel}
 									<div class="border-t border-white/5 px-4 py-3">
-										{#if sel.loading}
-											<div class="flex items-center gap-2 py-2 text-sm text-[var(--text-primary)]/40">
-												<Loader2 class="h-4 w-4 animate-spin" />
-												Loading tasks...
-											</div>
-										{:else}
-											<div class="mb-2 flex items-center justify-between">
+										<div class="mb-2 flex items-center justify-between">
+											<button
+												type="button"
+												class="flex items-center gap-1 text-xs text-[var(--text-primary)]/50 hover:text-[var(--text-primary)]"
+												onclick={() => toggleExpanded(cfg.key)}
+											>
+												{#if sel.expanded}
+													<ChevronDown class="h-3.5 w-3.5" />
+												{:else}
+													<ChevronRight class="h-3.5 w-3.5" />
+												{/if}
+												{cfg.tasks.length} tasks
+											</button>
+											<div class="flex gap-2">
 												<button
 													type="button"
-													class="flex items-center gap-1 text-xs text-[var(--text-primary)]/50 hover:text-[var(--text-primary)]"
-													onclick={() => toggleExpanded(run.run_id)}
+													class="text-xs text-[var(--color-aurora-cyan)] hover:underline"
+													onclick={() => selectAllTasks(cfg.key)}
 												>
-													{#if sel.expanded}
-														<ChevronDown class="h-3.5 w-3.5" />
-													{:else}
-														<ChevronRight class="h-3.5 w-3.5" />
-													{/if}
-													{sel.tasks.length} tasks
+													Select all
 												</button>
-												<div class="flex gap-2">
-													<button
-														type="button"
-														class="text-xs text-[var(--color-aurora-cyan)] hover:underline"
-														onclick={() => selectAllTasks(run.run_id)}
-													>
-														Select all
-													</button>
-													<button
-														type="button"
-														class="text-xs text-[var(--text-primary)]/40 hover:text-[var(--text-primary)] hover:underline"
-														onclick={() => deselectAllTasks(run.run_id)}
-													>
-														Deselect all
-													</button>
-												</div>
-											</div>
-
-											{#if sel.expanded}
-												<div
-													class="max-h-60 space-y-0.5 overflow-y-auto rounded-lg bg-black/20 p-2"
+												<button
+													type="button"
+													class="text-xs text-[var(--text-primary)]/40 hover:text-[var(--text-primary)] hover:underline"
+													onclick={() => deselectAllTasks(cfg.key)}
 												>
-													{#each sel.tasks as task}
-														{@const key = taskKey(task.chart_id, task.task_id)}
-														{@const checked = sel.selectedKeys.has(key)}
-														<label
-															class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm transition-colors hover:bg-[var(--bg-input)]"
+													Deselect all
+												</button>
+											</div>
+										</div>
+
+										{#if sel.expanded}
+											<div
+												class="max-h-60 space-y-0.5 overflow-y-auto rounded-lg bg-black/20 p-2"
+											>
+												{#each cfg.tasks as task}
+													{@const key = taskKey(task.chart_id, task.task_id)}
+													{@const checked = sel.selectedKeys.has(key)}
+													<label
+														class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm transition-colors hover:bg-[var(--bg-input)]"
+													>
+														<input
+															type="checkbox"
+															checked={checked}
+															onchange={() =>
+																toggleTask(
+																	cfg.key,
+																	task.chart_id,
+																	task.task_id
+																)}
+															class="accent-[var(--color-aurora-purple)]"
+														/>
+														<span class="font-mono text-xs text-[var(--text-primary)]/70">
+															{task.chart_id}
+														</span>
+														<span class="text-xs text-[var(--text-primary)]/40">/</span>
+														<span class="text-xs text-[var(--text-primary)]/60">{task.task_id}</span>
+														<span
+															class="ml-auto rounded px-1.5 py-0.5 text-[10px] {task.task_type ===
+															'annotation'
+																? 'bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)]'
+																: 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)]'}"
 														>
-															<input
-																type="checkbox"
-																checked={checked}
-																onchange={() =>
-																	toggleTask(
-																		run.run_id,
-																		task.chart_id,
-																		task.task_id
-																	)}
-																class="accent-[var(--color-aurora-purple)]"
-															/>
-															<span class="font-mono text-xs text-[var(--text-primary)]/70">
-																{task.chart_id}
-															</span>
-															<span class="text-xs text-[var(--text-primary)]/40">/</span>
-															<span class="text-xs text-[var(--text-primary)]/60">{task.task_id}</span>
-															<span
-																class="ml-auto rounded px-1.5 py-0.5 text-[10px] {task.task_type ===
-																'annotation'
-																	? 'bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)]'
-																	: 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)]'}"
-															>
-																{task.task_type}
-															</span>
-														</label>
-													{/each}
-												</div>
-											{/if}
+															{task.task_type}
+														</span>
+													</label>
+												{/each}
+											</div>
 										{/if}
 									</div>
 								{/if}
@@ -427,14 +433,14 @@
 		<!-- Right: Metadata & Export -->
 		<div class="space-y-4 lg:col-span-2">
 			<!-- Summary -->
-			{#if selectedRunIds.length > 0}
+			{#if selectedConfigKeys.length > 0}
 				<div
 					class="rounded-xl border border-[var(--color-aurora-purple)]/20 bg-[var(--color-aurora-purple)]/5 p-4"
 				>
 					<div class="mb-3 text-sm font-medium text-[var(--text-primary)]">Selection Summary</div>
 					<div class="space-y-1 text-xs text-[var(--text-primary)]/60">
 						<p>
-							<span class="text-[var(--text-primary)]">{selectedRunIds.length}</span> run{selectedRunIds.length !==
+							<span class="text-[var(--text-primary)]">{selectedConfigKeys.length}</span> config{selectedConfigKeys.length !==
 							1
 								? 's'
 								: ''} selected

@@ -254,30 +254,6 @@
 						class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-4 transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
 					>
 						<div class="flex items-center gap-4">
-							<div class="flex flex-row items-end gap-3 flex-shrink-0">
-								<div class="flex flex-col items-center gap-0.5">
-									<div
-										class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
-										style="background: var(--color-aurora-cyan)20; color: var(--color-aurora-cyan)"
-									>
-										{run.score_percentage.toFixed(0)}%
-									</div>
-									<span class="text-[10px] text-[var(--text-muted)]">Run</span>
-								</div>
-								{#if run.vlm_judges && run.vlm_judges.length > 0}
-									{#each run.vlm_judges as judge}
-										<div class="flex flex-col items-center gap-0.5">
-											<div
-												class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
-												style="background: var(--color-aurora-purple)20; color: var(--color-aurora-purple)"
-											>
-												{Math.round(((judge.average_score ?? 0) * 100))}%
-											</div>
-											<span class="text-[10px] text-[var(--text-muted)] truncate max-w-20" title={judge.model_name ?? 'Unknown'}>{judge.model_name ?? 'Unknown'}</span>
-										</div>
-									{/each}
-								{/if}
-							</div>
 						<div>
 							<p class="font-medium text-[var(--text-primary)]">
 								{run.model_name}
@@ -300,17 +276,7 @@
 							<RunConfigTags {run} />
 						</div>
 						</div>
-						<div class="flex items-center gap-4">
-							<div class="text-right">
-								<p class="text-sm text-[var(--text-muted)]">
-									{run.total_correct}/{run.total_tasks} correct
-								</p>
-								<p class="text-xs text-[var(--text-muted)]">
-									{run.score_percentage.toFixed(1)}% score
-								</p>
-							</div>
-							<ArrowRight class="h-5 w-5 text-[var(--text-muted)]" />
-						</div>
+						<ArrowRight class="h-5 w-5 text-[var(--text-muted)]" />
 					</a>
 				{/each}
 			</div>

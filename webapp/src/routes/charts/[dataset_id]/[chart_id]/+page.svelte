@@ -10,12 +10,10 @@
 		ChevronLeft,
 		ChevronRight,
 		Target,
-		Award,
 		Gauge,
 		FileOutput,
 		Eye,
 		EyeOff,
-		Play,
 		History,
 		Loader2,
 		Clock,
@@ -37,7 +35,8 @@
 		type TaskResult,
 		type ManualEvaluationResponse,
 		type ChartDescriptionEntry,
-		type AnalysisResult
+		type AnalysisResult,
+		scoringRubricsState
 	} from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
@@ -64,6 +63,7 @@
 	type HistoryRun = {
 		run_id: string;
 		model_info: { model_name?: string; [key: string]: unknown };
+		benchmark_config: Record<string, unknown>;
 		timestamp: string;
 		duration_seconds: number;
 		dataset_id?: string | null;
@@ -73,7 +73,8 @@
 	let historyLoading = $state(false);
 	let historyError = $state<string | null>(null);
 	let manualEvalTask = $state<TaskResult | null>(null);
-	let manualEvalRunId = $state<string | null>(null);
+	let manualEvalModelInfo = $state<Record<string, unknown> | null>(null);
+	let manualEvalBenchmarkConfig = $state<Record<string, unknown> | null>(null);
 	let submittingManualEval = $state<string | null>(null);
 
 	// Formats that can be rendered as charts
@@ -135,29 +136,34 @@
 		}
 	}
 
-	function openManualEval(result: TaskResult, runId: string) {
+	function openManualEval(result: TaskResult, modelInfo: Record<string, unknown>, benchmarkConfig: Record<string, unknown>) {
 		manualEvalTask = result;
-		manualEvalRunId = runId;
+		manualEvalModelInfo = modelInfo;
+		manualEvalBenchmarkConfig = benchmarkConfig;
 	}
 
 	function closeManualEvalModal() {
 		manualEvalTask = null;
-		manualEvalRunId = null;
+		manualEvalModelInfo = null;
+		manualEvalBenchmarkConfig = null;
 	}
 
 	async function handleManualEvalSubmit(
 		result: TaskResult,
-		runId: string,
+		modelInfo: Record<string, unknown>,
+		benchmarkConfig: Record<string, unknown>,
 		responses: ManualEvaluationResponse[],
 		notes?: string
 	) {
-		const key = `${result.chart_id}-${result.task_id}-${runId}`;
+		const key = `${result.chart_id}-${result.task_id}`;
 		submittingManualEval = key;
 		try {
 			const submitResult = await submitManualEvaluation(
-				runId,
+				result.dataset_id ?? datasetId ?? 'unknown',
 				result.chart_id,
 				result.task_id,
+				modelInfo,
+				benchmarkConfig,
 				responses,
 				undefined,
 				notes
@@ -165,6 +171,7 @@
 			if (submitResult.success) {
 				closeManualEvalModal();
 				await loadHistoryRuns();
+				await loadChartResults();
 			}
 		} finally {
 			submittingManualEval = null;
@@ -336,11 +343,20 @@
 
 	// ── Score extractors ─────────────────────────────────────────────
 	function getManualScores(r: AnalysisResult): Record<string, number> | null {
-		if (!r.manual_evaluation?.manual_evaluation_result) return null;
-		const mer = r.manual_evaluation.manual_evaluation_result as Record<string, { score: number }>;
+		const responses = r.manual_evaluation?.manual_evaluation_result?.responses;
+		if (!responses || !Array.isArray(responses) || responses.length === 0) return null;
+		const taskType = r.task_type ?? 'qa';
+		const rubric = scoringRubricsState.rubrics?.[taskType];
+		const kwById: Record<string, string> = {};
+		if (rubric) {
+			for (const q of rubric) kwById[q.keyword.toLowerCase().replace(/ /g, '_')] = q.keyword;
+		}
 		const scores: Record<string, number> = {};
-		for (const [key, val] of Object.entries(mer)) {
-			if (typeof val === 'object' && val && 'score' in val) scores[key] = val.score;
+		for (const resp of responses) {
+			const kw = kwById[resp.question_id] ?? resp.question_id;
+			if (resp.value != null) {
+				scores[kw] = Number(resp.value);
+			}
 		}
 		return Object.keys(scores).length > 0 ? scores : null;
 	}
@@ -1030,10 +1046,6 @@
 									<div class="flex items-center gap-2">
 										<FileQuestionMark class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 										<span class="font-semibold text-[var(--text-primary)]">{task.task_id}</span>
-										<span class="flex items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-primary)]/50">
-											<Award class="h-3 w-3" />
-											{task.points} pts
-										</span>
 									</div>
 									<div class="flex flex-wrap items-center gap-1">
 										{#each groupTagsByPrefix(task.tags ?? []) as group}
@@ -1083,21 +1095,12 @@
 										<Gauge class="h-3.5 w-3.5" />
 										<span>Evaluation: {task.evaluation_method}</span>
 									</div>
-									<div class="flex items-center gap-2">
-										{#if task.output_format}
-											<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-cyan)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-cyan)]">
-												<FileOutput class="h-3 w-3" />
-												{task.output_format}
-											</span>
-										{/if}
-										<a
-											href="/benchmark?dataset={datasetId}&chart={chartId}&task={task.task_id}"
-											class="text-[var(--color-aurora-cyan)] hover:text-[var(--color-aurora-cyan)]/80 transition-colors"
-											title="Run this task"
-										>
-											<Play class="h-4 w-4" />
-										</a>
-									</div>
+									{#if task.output_format}
+										<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-cyan)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-cyan)]">
+											<FileOutput class="h-3 w-3" />
+											{task.output_format}
+										</span>
+									{/if}
 								</div>
 							</div>
 						{/each}
@@ -1120,10 +1123,6 @@
 									<div class="flex items-center gap-2">
 										<Sparkles class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 										<span class="font-semibold text-[var(--text-primary)]">{task.task_id}</span>
-										<span class="flex items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-primary)]/50">
-											<Award class="h-3 w-3" />
-											{task.points} pts
-										</span>
 									</div>
 									<div class="flex flex-wrap items-center gap-1">
 										{#each groupTagsByPrefix(task.tags ?? []) as group}
@@ -1173,21 +1172,12 @@
 										<Gauge class="h-3.5 w-3.5" />
 										<span>Evaluation: {task.evaluation_method}</span>
 									</div>
-									<div class="flex items-center gap-2">
-										{#if task.output_format}
-											<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-purple)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-purple)]">
-												<FileOutput class="h-3 w-3" />
-												{task.output_format}
-											</span>
-										{/if}
-										<a
-											href="/benchmark?dataset={datasetId}&chart={chartId}&task={task.task_id}"
-											class="text-[var(--color-aurora-purple)] hover:text-[var(--color-aurora-purple)]/80 transition-colors"
-											title="Run this task"
-										>
-											<Play class="h-4 w-4" />
-										</a>
-									</div>
+									{#if task.output_format}
+										<span class="flex items-center gap-1.5 rounded-full bg-[var(--color-aurora-purple)]/15 px-2.5 py-1 text-xs font-medium text-[var(--color-aurora-purple)]">
+											<FileOutput class="h-3 w-3" />
+											{task.output_format}
+										</span>
+									{/if}
 								</div>
 							</div>
 						{/each}
@@ -1366,7 +1356,7 @@
 											runId=""
 											chartApiBase={chartApiBase}
 											showChartId={false}
-											onOpenManualEval={(r) => openManualEval(r, '')}
+											onOpenManualEval={(r) => openManualEval(r, entry.model_info, entry.benchmark_config)}
 										/>
 									</div>
 								{/each}
@@ -1452,7 +1442,7 @@
 										runId={run.run_id}
 										chartApiBase={chartApiBase}
 										showChartId={false}
-										onOpenManualEval={(r) => openManualEval(r, run.run_id)}
+										onOpenManualEval={(r) => openManualEval(r, run.model_info, run.benchmark_config)}
 									/>
 								{/each}
 							</div>
@@ -1465,14 +1455,16 @@
 </div>
 
 <!-- Manual Evaluation Modal (chart details) -->
-{#if manualEvalTask && manualEvalRunId}
+{#if manualEvalTask && manualEvalModelInfo && manualEvalBenchmarkConfig}
 	{@const modalTask = manualEvalTask}
-	{@const modalKey = `${modalTask.chart_id}-${modalTask.task_id}-${manualEvalRunId}`}
+	{@const modalModelInfo = manualEvalModelInfo}
+	{@const modalBenchmarkConfig = manualEvalBenchmarkConfig}
+	{@const modalKey = `${modalTask.chart_id}-${modalTask.task_id}`}
 	<ManualEvaluator
 		questions={modalTask.manual_evaluation_questions || []}
 		existingResponses={modalTask.manual_evaluation?.manual_evaluation_result?.responses || null}
 		existingNotes={modalTask.manual_evaluation?.manual_evaluation_result?.notes || ''}
-		onSubmit={(responses, notes) => handleManualEvalSubmit(modalTask, manualEvalRunId!, responses, notes)}
+		onSubmit={(responses, notes) => handleManualEvalSubmit(modalTask, modalModelInfo, modalBenchmarkConfig, responses, notes)}
 		onCancel={closeManualEvalModal}
 		disabled={submittingManualEval === modalKey}
 		taskInfo={{
@@ -1481,6 +1473,5 @@
 			taskType: modalTask.task_type
 		}}
 		taskResult={modalTask}
-		runId={manualEvalRunId}
 	/>
 {/if}

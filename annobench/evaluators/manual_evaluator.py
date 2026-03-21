@@ -6,7 +6,6 @@ benchmark task results manually. Supports various question types for
 flexible evaluation workflows.
 """
 
-from abc import ABC
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union
@@ -268,18 +267,16 @@ class ManualQuestion:
     Questions can be of various types and are displayed to the user
     during the manual evaluation process.
     """
-    id: str  # Unique identifier for the question
-    label: str  # Question text displayed to user
-    config: QuestionConfig  # Question type-specific configuration
-    weight: float = 1.0  # Weight for scoring (for questions contributing to score)
-    help_text: Optional[str] = None  # Additional help text
+    id: str
+    label: str
+    config: QuestionConfig
+    help_text: Optional[str] = None
     
     def to_dict(self) -> Dict[str, Any]:
         return {
             "id": self.id,
             "label": self.label,
             "config": self.config.to_dict(),
-            "weight": self.weight,
             "help_text": self.help_text,
         }
 
@@ -291,7 +288,6 @@ class ManualQuestion:
             id=data.get("id", ""),
             label=data.get("label", ""),
             config=config,
-            weight=data.get("weight", 1.0),
             help_text=data.get("help_text"),
         )
 
@@ -325,19 +321,16 @@ class ManualEvaluationResponse:
 class ManualEvaluationResult:
     """
     Complete manual evaluation result for a task.
+    Stores individual per-rubric responses; no aggregated score.
     """
     responses: List[ManualEvaluationResponse]
-    score: float  # Computed score (0-10 scale normalized to task points)
-    max_score: float
-    submitted_at: str  # ISO timestamp
-    evaluator_id: Optional[str] = None  # Optional evaluator identifier
-    notes: Optional[str] = None  # Optional notes from evaluator
+    submitted_at: str
+    evaluator_id: Optional[str] = None
+    notes: Optional[str] = None
     
     def to_dict(self) -> Dict[str, Any]:
         return {
             "responses": [r.to_dict() for r in self.responses],
-            "score": self.score,
-            "max_score": self.max_score,
             "submitted_at": self.submitted_at,
             "evaluator_id": self.evaluator_id,
             "notes": self.notes,
@@ -350,8 +343,6 @@ class ManualEvaluationResult:
                 ManualEvaluationResponse.from_dict(r)
                 for r in data.get("responses", [])
             ],
-            score=data.get("score", 0.0),
-            max_score=data.get("max_score", 100.0),
             submitted_at=data.get("submitted_at", ""),
             evaluator_id=data.get("evaluator_id"),
             notes=data.get("notes"),
@@ -381,7 +372,6 @@ class ManualEvaluator(BaseEvaluator):
                         "max_value": 10,
                         "step": 1
                     },
-                    "weight": 1.0
                 }
             ]
         }
@@ -395,7 +385,6 @@ class ManualEvaluator(BaseEvaluator):
         return cls({
             "evaluation_method": "manual",
             "evaluation_params": metadata.get("manual_evaluation_params", {}),
-            "points": metadata.get("points", evaluation.get("max_score", 100) if evaluation else 100),
             "task_type": task_type,
         })
 
@@ -407,19 +396,31 @@ class ManualEvaluator(BaseEvaluator):
         for entry in rubric:
             keyword = entry["keyword"]
             total = entry["total_score"]
-            questions.append(ManualQuestion(
-                id=keyword.lower().replace(" ", "_"),
-                label=entry["question"],
-                config=SliderConfig(
-                    min_value=0.0,
-                    max_value=float(total),
-                    step=1.0,
-                    default_value=float(total) / 2,
-                    labels={0: "Poor", total / 2: "Average", total: "Excellent"},
-                ),
-                weight=1.0,
-                help_text=f"Score for: {keyword}",
-            ))
+            instructions = entry.get("scoring_instructions")
+            if instructions:
+                options = [
+                    ChoiceOption(value=str(i), label=str(i))
+                    for i in range(total + 1)
+                ]
+                questions.append(ManualQuestion(
+                    id=keyword.lower().replace(" ", "_"),
+                    label=entry["question"],
+                    config=SingleChoiceConfig(options=options, required=True),
+                    help_text=instructions,
+                ))
+            else:
+                questions.append(ManualQuestion(
+                    id=keyword.lower().replace(" ", "_"),
+                    label=entry["question"],
+                    config=SliderConfig(
+                        min_value=0.0,
+                        max_value=float(total),
+                        step=1.0,
+                        default_value=float(total) / 2,
+                        labels={0: "Poor", total / 2: "Average", total: "Excellent"},
+                    ),
+                    help_text=f"Score for: {keyword}",
+                ))
         return questions
 
     def __init__(self, task_config: Dict[str, Any]):
@@ -540,95 +541,15 @@ class ManualEvaluator(BaseEvaluator):
                 errors.append(f"{response.question_id}: {error}")
         return len(errors) == 0, errors
     
-    def compute_score(
-        self,
-        responses: List[ManualEvaluationResponse],
-    ) -> float:
-        """
-        Compute the score from manual evaluation responses.
-        
-        The score is computed as a weighted average of slider/number
-        responses, normalized to the task's max_points.
-        
-        Args:
-            responses: List of validated responses.
-            
-        Returns:
-            Computed score (0 to max_points).
-        """
-        total_weight = 0.0
-        weighted_sum = 0.0
-        
-        for response in responses:
-            question = next(
-                (q for q in self.questions if q.id == response.question_id),
-                None,
-            )
-            if not question:
-                continue
-            
-            config = question.config
-            
-            # Only slider and number types contribute to score
-            if isinstance(config, SliderConfig):
-                # Normalize to 0-1 range
-                range_size = config.max_value - config.min_value
-                if range_size > 0:
-                    normalized = (float(response.value) - config.min_value) / range_size
-                else:
-                    normalized = 0.5
-                weighted_sum += normalized * question.weight
-                total_weight += question.weight
-                
-            elif isinstance(config, NumberConfig):
-                # For number inputs, assume the value is already in a meaningful range
-                # If min/max are set, normalize; otherwise, use value directly
-                if config.min_value is not None and config.max_value is not None:
-                    range_size = config.max_value - config.min_value
-                    if range_size > 0:
-                        normalized = (float(response.value) - config.min_value) / range_size
-                    else:
-                        normalized = 0.5
-                else:
-                    # Assume 0-10 range if not specified
-                    normalized = min(max(float(response.value) / 10.0, 0.0), 1.0)
-                weighted_sum += normalized * question.weight
-                total_weight += question.weight
-        
-        if total_weight == 0:
-            return self.max_points * 0.5  # Default to 50% if no scoring questions
-        
-        normalized_score = weighted_sum / total_weight
-        return normalized_score * self.max_points
-    
     def evaluate(
         self,
         model_output: str,
         expected_answers: Any,
     ) -> Dict[str, Any]:
-        """
-        Return a pending manual evaluation result.
-        
-        This method returns a placeholder result indicating that
-        manual evaluation is required. The actual evaluation happens
-        when the user submits their responses via the API.
-        
-        Args:
-            model_output: The model's output (not used for manual eval).
-            expected_answers: Expected answers (not used for manual eval).
-            
-        Returns:
-            Dictionary indicating pending manual evaluation.
-        """
+        """Return a pending manual evaluation placeholder."""
         return {
-            "correct": False,
-            "score": 0,
-            "max_score": self.max_points,
-            "partial_credit": 0.0,
-            "explanation": "Manual evaluation pending",
             "evaluation_method": "manual",
             "manual_evaluation_required": True,
-            "manual_evaluation_questions": self.get_questions(),
             "manual_evaluation_result": None,
         }
     
@@ -638,82 +559,35 @@ class ManualEvaluator(BaseEvaluator):
         evaluator_id: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Evaluate using submitted manual responses.
-        
-        Args:
-            responses: List of response dictionaries.
-            evaluator_id: Optional identifier for the evaluator.
-            notes: Optional notes from the evaluator.
-            
-        Returns:
-            Complete evaluation result dictionary.
-        """
-        from datetime import datetime
+        """Store submitted manual responses (per-rubric scores are extracted by get_effective_rubric_scores)."""
+        from datetime import datetime, timezone
         
         parsed_responses = [
             ManualEvaluationResponse.from_dict(r) for r in responses
         ]
         
-        # Validate responses
         is_valid, errors = self.validate_responses(parsed_responses)
         if not is_valid:
             return {
-                "correct": False,
-                "score": 0,
-                "max_score": self.max_points,
-                "partial_credit": 0.0,
-                "explanation": f"Invalid responses: {'; '.join(errors)}",
                 "evaluation_method": "manual",
                 "manual_evaluation_required": True,
-                "manual_evaluation_questions": self.get_questions(),
                 "manual_evaluation_result": None,
                 "validation_errors": errors,
             }
         
-        # Compute score
-        score = self.compute_score(parsed_responses)
-        
-        # Create result
         result = ManualEvaluationResult(
             responses=parsed_responses,
-            score=score,
-            max_score=self.max_points,
-            submitted_at=datetime.utcnow().isoformat(),
+            submitted_at=datetime.now(timezone.utc).isoformat(),
             evaluator_id=evaluator_id,
             notes=notes,
         )
         
-        # Determine correctness based on score threshold
-        threshold = self.evaluation_params.get("pass_threshold", 0.6)
-        normalized_score = score / self.max_points if self.max_points > 0 else 0
-        correct = normalized_score >= threshold
-        
         return {
-            "correct": correct,
-            "score": score,
-            "max_score": self.max_points,
-            "partial_credit": normalized_score,
-            "explanation": f"Manual evaluation score: {score:.1f}/{self.max_points}",
             "evaluation_method": "manual",
             "manual_evaluation_required": False,
-            "manual_evaluation_questions": self.get_questions(),
             "manual_evaluation_result": result.to_dict(),
         }
 
 
 # Register the evaluator
 EvaluatorFactory.register_evaluator("manual", ManualEvaluator)
-
-
-def get_default_manual_evaluator_config(task_type: str = "qa") -> Dict[str, Any]:
-    """Get the default manual evaluator configuration for a given task type."""
-    return {
-        "evaluation_method": "manual",
-        "evaluation_params": {
-            "questions": [
-                q.to_dict()
-                for q in ManualEvaluator.questions_from_rubric(task_type)
-            ],
-        },
-    }

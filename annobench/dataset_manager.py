@@ -60,18 +60,6 @@ class ChartInfo:
     metadata: dict[str, Any]
     chart_descriptions: list[dict[str, str]] = field(default_factory=list)
 
-    def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
-        return {
-            "chart_id": self.chart_id,
-            "chart_type": self.chart_type,
-            "description": self.description,
-            "chart_dir": str(self.chart_dir),
-            "available_formats": self.available_formats,
-            "metadata": self.metadata,
-            "chart_descriptions": self.chart_descriptions,
-        }
-
 
 @dataclass
 class TaskInfo:
@@ -81,34 +69,12 @@ class TaskInfo:
     description: str
     prompts: list[dict[str, str]]
     evaluation_method: str
-    points: int
     tags: list[str] = field(default_factory=list)
     expected_answers: list[str] | None = None
     expected_annotations: dict[str, Any] | None = None
     evaluation_params: dict[str, Any] = field(default_factory=dict)
     output_format: str | None = None
     raw_config: dict[str, Any] = field(default_factory=dict)
-
-    def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
-        result = {
-            "task_id": self.task_id,
-            "task_type": self.task_type,
-            "tags": self.tags,
-            "description": self.description,
-            "prompts": self.prompts,
-            "evaluation_method": self.evaluation_method,
-            "points": self.points,
-        }
-        if self.expected_answers is not None:
-            result["expected_answers"] = self.expected_answers
-        if self.expected_annotations is not None:
-            result["expected_annotations"] = self.expected_annotations
-        if self.evaluation_params:
-            result["evaluation_params"] = self.evaluation_params
-        if self.output_format is not None:
-            result["output_format"] = self.output_format
-        return result
 
 
 class DatasetManager:
@@ -259,7 +225,7 @@ class DatasetManager:
 
     def _find_task_file(self, task_dir: Path, task_id: str) -> Path | None:
         """
-        Find task file with any JSON extension.
+        Find task file by filename first, then by internal task_id field.
         
         Args:
             task_dir: Path to the task directory.
@@ -373,7 +339,6 @@ class DatasetManager:
             description=task_config.get("description", ""),
             prompts=prompts,
             evaluation_method=task_config.get("evaluation_method", default_eval),
-            points=task_config.get("points", 100),
             tags=task_config.get("tags", []),
             expected_answers=expected_answers,
             expected_annotations=expected_annotations,
@@ -476,27 +441,6 @@ class DatasetManager:
             raise ChartNotFoundError(f"File not found: {chart_id}/{filename}")
         
         return file_path
-
-    def get_task_file_path(self, chart_id: str, task_id: str) -> Path:
-        """
-        Get the path to a task JSON file.
-        
-        Args:
-            chart_id: The chart identifier.
-            task_id: The task identifier.
-        
-        Returns:
-            Path to the task file.
-        
-        Raises:
-            TaskNotFoundError: If the task is not found.
-        """
-        task_path = self._find_task_file(self.tasks_dir / chart_id, task_id)
-        
-        if task_path is None:
-            raise TaskNotFoundError(f"Task not found: {chart_id}/{task_id}")
-        
-        return task_path
 
     def get_all_tasks(self) -> list[tuple[str, TaskInfo]]:
         """

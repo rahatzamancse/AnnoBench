@@ -22,15 +22,13 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         result = evaluator.evaluate("scatter plot", "scatter plot")
         
         assert result["correct"] == True
-        assert result["score"] == 10
-        assert result["partial_credit"] == 1.0
+        assert result["score"] == 1.0
     
     def test_fuzzy_match_close_match(self):
         """Test close match above threshold."""
@@ -41,7 +39,6 @@ class TestFuzzyMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -62,7 +59,6 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -79,7 +75,6 @@ class TestFuzzyMatchEvaluator:
                 "partial_credit": True
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -97,7 +92,6 @@ class TestFuzzyMatchEvaluator:
                 "partial_credit": False
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -115,7 +109,6 @@ class TestFuzzyMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": "Bar Chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -132,7 +125,6 @@ class TestFuzzyMatchEvaluator:
             },
             "expected_answers": "scatter plot",
             "expected_answers": ["scatter plot", "scatterplot", "scatter chart"],
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -157,7 +149,6 @@ class TestFuzzyMatchEvaluator:
                     "case_insensitive": True
                 },
                 "expected_answers": expected,
-                "points": 10
             }
             
             evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -174,7 +165,6 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -194,7 +184,6 @@ class TestFuzzyMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": "histogram",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -211,7 +200,6 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8
             },
             "expected_answers": "bar chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -228,7 +216,6 @@ class TestFuzzyMatchEvaluator:
                 "min_similarity": 0.8
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)

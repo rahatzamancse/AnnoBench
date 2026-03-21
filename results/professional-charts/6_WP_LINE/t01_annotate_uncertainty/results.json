@@ -186,32 +186,7 @@
           "vegalite": "dda9b062e26e/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-10T20:48:30.616348"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 7.0,
-            "Clarity": 7.0,
-            "Preservation": 3.0,
-            "Stylistically Consistent": 4.0
-          },
-          "weighted_score": 0.62,
-          "max_score": 50,
-          "explanation": "All requested elements (band, two dotted bounds with labels, 91,000 label, and 'UNCERTAINTY' text) are present, but the annotation heavily alters the original chart (background/style) and introduces an extra line, reducing clarity and preservation. Placement of the 91,000 label and band timing/shape are not fully accurate.",
-          "issues": [
-            "Annotated version appears to invert/alter the chart background (dark/black), significantly changing the original look.",
-            "Extra white curve/line appears that is not part of the requested annotations, adding confusion.",
-            "Uncertainty band is present but seems to start earlier than April and the right edge is an abrupt vertical cutoff.",
-            "'91,000' label is placed far to the right rather than near the main projection line around May.",
-            "Dotted bound lines and labels are present but styling/contrast differs from original and some elements look slightly misaligned."
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -1106,52 +1081,7 @@
         "original": "fec4cab21767/original.png",
         "diff": "fec4cab21767/diff.png"
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-opus-4-20250514",
-            "timestamp": "2026-03-06T00:20:32.465900"
-          },
-          "scores": {
-            "Presence": 9.0,
-            "Placement": 8.0,
-            "Clarity": 9.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 9.0
-          },
-          "weighted_score": 0.9,
-          "max_score": 50,
-          "explanation": "The annotation successfully adds all requested elements including the uncertainty band, reference lines, and labels. The shaded gray uncertainty region is well-implemented and widens appropriately. However, the lower bound dotted line appears to be placed at 50,000 rather than the requested 40,000 level. The styling matches the original chart well with appropriate use of gray shading and dotted lines.",
-          "issues": [
-            "Lower bound line appears to be at 50,000 instead of 40,000",
-            "91,000 label appears twice which may be redundant"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-06T00:31:15.646163"
-          },
-          "scores": {
-            "Presence": 9.0,
-            "Placement": 7.0,
-            "Clarity": 8.0,
-            "Preservation": 8.0,
-            "Stylistically Consistent": 8.0
-          },
-          "weighted_score": 0.8,
-          "max_score": 50,
-          "explanation": "Shaded uncertainty band and 'UNCERTAINTY' text are present and readable, and the main chart is largely preserved. However, the reference lines do not match the specified 40,000 and 170,000 levels (and 40,000 label is absent), reducing placement accuracy.",
-          "issues": [
-            "Lower bound line/label is incorrect: dotted line appears at ~50k and label '40,000' is missing",
-            "Upper bound dotted line is placed around 150k (not 170k), though it is labeled '170,000'",
-            "'91,000' label appears twice; one is near May but another is placed earlier with a small marker, which is not requested",
-            "Uncertainty band starts slightly before April and the lower edge does not clearly correspond to 40k"
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {

@@ -81,7 +81,6 @@ export interface TaskInfo {
 	description: string;
 	prompts: PromptEntry[];
 	evaluation_method: string;
-	points: number;
 	output_format?: string;
 	expected_annotations?: string[];
 	expected_answers?: string[];
@@ -226,7 +225,6 @@ export interface ManualQuestion {
 	id: string;
 	label: string;
 	config: QuestionConfig;
-	weight: number;
 	help_text?: string;
 }
 
@@ -238,8 +236,6 @@ export interface ManualEvaluationResponse {
 
 export interface ManualEvaluationResult {
 	responses: ManualEvaluationResponse[];
-	score: number;
-	max_score: number;
 	submitted_at: string;
 	evaluator_id?: string;
 	notes?: string;
@@ -274,9 +270,8 @@ export interface TaskResult {
 		[key: string]: unknown;
 	};
 	manual_evaluation_questions?: ManualQuestion[];
-	effective_score?: number;
-	effective_max_score?: number;
-	score_source?: 'manual' | 'automatic' | 'none';
+	effective_rubric_scores?: Record<string, number>;
+	score_source?: 'manual' | 'automatic' | 'vlm_judge' | 'none';
 	reused?: boolean;
 	vlm_evaluations?: StoredVLMEvaluation[];
 }
@@ -284,35 +279,19 @@ export interface TaskResult {
 export interface StoredVLMEvaluation {
 	judge_model: { provider?: string; model_name: string; timestamp?: string };
 	scores: Record<string, number>;
-	weighted_score: number;
-	max_score: number;
 	explanation: string;
 	issues: string[];
-}
-
-export interface ScoreSourceBreakdown {
-	manual: number;
-	automatic: number;
-	vlm_judge: number;
 }
 
 export interface BenchmarkSummary {
 	total_tasks: number;
 	completed: number;
 	errors: number;
-	correct: number;
-	accuracy: number;
-	total_score: number;
-	max_score: number;
-	score_percentage: number;
 	qa_tasks: number;
 	annotation_tasks: number;
-	tasks_with_scores?: number;
+	rubric_averages: Record<string, number>;
+	rubric_counts: Record<string, number>;
 	tasks_pending_manual?: number;
-	/** Number of tasks contributing to Accuracy/Score from each source (only set after recomputeSummary). */
-	score_source_breakdown?: ScoreSourceBreakdown;
-	/** Number of tasks counted as correct (score ≥ 60%) per source (only set after recomputeSummary). */
-	correct_by_source?: ScoreSourceBreakdown;
 }
 
 // Run summary for listing runs (lightweight)
@@ -323,12 +302,10 @@ export interface RunSummary {
 	model_name: string;
 	model_type: string;
 	total_tasks: number;
-	total_correct: number;
-	accuracy: number;
-	score_percentage: number;
 	charts_count: number;
 	filename: string;
-	vlm_judges?: { provider?: string | null; model_name?: string | null; average_score?: number | null; filename?: string }[] | null;
+	rubric_averages: Record<string, number>;
+	rubric_counts: Record<string, number>;
 	dataset_ids?: string[] | null;
 	input_types?: string[] | null;
 	output_type?: string | null;
@@ -603,37 +580,6 @@ export async function loadCharts() {
 	}
 }
 
-export async function loadTasksForCharts(chartIds: string[]) {
-	const datasetId = datasetsState.selectedDatasetId;
-	if (!datasetId) return;
-
-	chartsState.tasksLoading = true;
-
-	try {
-		const results = await Promise.all(
-			chartIds.map(async (chartId) => {
-				if (chartsState.tasksByChart[chartId]) {
-					return { chartId, tasks: chartsState.tasksByChart[chartId] };
-				}
-				const response = await fetch(`${datasetApiBase(datasetId)}/charts/${chartId}/tasks`);
-				if (!response.ok) throw new Error(`Failed to load tasks for ${chartId}`);
-				const tasks = await response.json();
-				return { chartId, tasks };
-			})
-		);
-
-		const newTasksByChart = { ...chartsState.tasksByChart };
-		for (const { chartId, tasks } of results) {
-			newTasksByChart[chartId] = tasks;
-		}
-		chartsState.tasksByChart = newTasksByChart;
-	} catch (e) {
-		console.error('Failed to load tasks:', e);
-	} finally {
-		chartsState.tasksLoading = false;
-	}
-}
-
 export async function startBenchmark(
 	datasetIds: string[],
 	taskIdsByDataset?: Record<string, [string, string][]>,
@@ -864,50 +810,26 @@ export async function loadRun(runId: string) {
 	}
 }
 
-export async function loadLatestRun() {
-	try {
-		const response = await fetch(`${API_BASE}/benchmark/runs/latest`);
-		if (!response.ok) return null;
-		
-		const data = await response.json();
-		
-		if (data.run_id) {
-			benchmarkState.results = await hydrateResultsWithInputCode(data.results || []);
-			benchmarkState.summary = data.summary;
-			benchmarkState.modelInfo = data.model_info;
-			benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
-			benchmarkState.runId = data.run_id;
-			benchmarkState.timestamp = data.timestamp;
-			benchmarkState.durationSeconds = data.duration_seconds;
-			benchmarkState.status = 'complete';
-			benchmarkState.progress = 1;
-			benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
-			return data;
-		}
-		
-		return null;
-	} catch (e) {
-		console.error('Failed to load latest run:', e);
-		return null;
-	}
-}
-
 // Manual Evaluation Functions
 export async function submitManualEvaluation(
-	runId: string,
+	datasetId: string,
 	chartId: string,
 	taskId: string,
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
 	responses: ManualEvaluationResponse[],
 	evaluatorId?: string,
 	notes?: string
 ): Promise<{ success: boolean; error?: string; result?: Record<string, unknown> }> {
 	try {
 		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation`,
+			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation`,
 			{
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
+					model_info: modelInfo,
+					benchmark_config: benchmarkConfig,
 					responses,
 					evaluator_id: evaluatorId,
 					notes
@@ -922,24 +844,20 @@ export async function submitManualEvaluation(
 
 		const data = await response.json();
 
-		// Update local state with the new manual evaluation
-		if (benchmarkState.runId === runId) {
-			benchmarkState.results = benchmarkState.results.map((result) => {
-				if (result.chart_id === chartId && result.task_id === taskId) {
-					return {
-						...result,
-						manual_evaluation: data.manual_evaluation,
-						effective_score: data.manual_evaluation?.manual_evaluation_result?.score ?? result.effective_score,
-						effective_max_score: data.manual_evaluation?.manual_evaluation_result?.max_score ?? result.effective_max_score,
-						score_source: 'manual' as const
-					};
-				}
-				return result;
-			});
-
-			// Recompute summary
-			recomputeSummary();
-		}
+		// Update local benchmark state if the current run matches
+		benchmarkState.results = benchmarkState.results.map((result) => {
+			if (result.chart_id === chartId && result.task_id === taskId) {
+				const rubricScores = data.effective_rubric_scores ?? result.effective_rubric_scores;
+				return {
+					...result,
+					manual_evaluation: data.manual_evaluation,
+					effective_rubric_scores: rubricScores,
+					score_source: 'manual' as const
+				};
+			}
+			return result;
+		});
+		recomputeSummary();
 
 		return { success: true, result: data };
 	} catch (e) {
@@ -949,18 +867,24 @@ export async function submitManualEvaluation(
 }
 
 export async function rerunTask(
-	runId: string,
+	datasetId: string,
 	chartId: string,
 	taskId: string,
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
 	apiKey?: string
 ): Promise<{ success: boolean; error?: string; needsApiKey?: boolean; accepted?: boolean; alreadyRerunning?: boolean }> {
 	try {
 		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun`,
+			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun`,
 			{
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(apiKey != null && apiKey !== '' ? { api_key: apiKey } : {})
+				body: JSON.stringify({
+					model_info: modelInfo,
+					benchmark_config: benchmarkConfig,
+					...(apiKey != null && apiKey !== '' ? { api_key: apiKey } : {})
+				})
 			}
 		);
 
@@ -985,42 +909,10 @@ export async function rerunTask(
 			};
 		}
 
-		const data = await response.json();
-		// 202 = accepted, rerun runs in background; no run body. 200 = sync completion with full run (legacy).
-		if (response.status === 200 && data.results && benchmarkState.runId === runId) {
-			benchmarkState.results = await hydrateResultsWithInputCode(data.results ?? []);
-			benchmarkState.summary = data.summary ?? benchmarkState.summary;
-			benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
-			recomputeSummary();
-		}
 		return { success: true, accepted: response.status === 202 };
 	} catch (e) {
 		console.error('Failed to rerun task:', e);
 		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
-	}
-}
-
-export async function getManualEvaluationQuestions(
-	runId: string,
-	chartId: string,
-	taskId: string
-): Promise<{ questions: ManualQuestion[]; hasExisting: boolean; existingEvaluation?: Record<string, unknown> } | null> {
-	try {
-		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation/questions`
-		);
-
-		if (!response.ok) return null;
-
-		const data = await response.json();
-		return {
-			questions: data.questions,
-			hasExisting: data.has_existing_evaluation,
-			existingEvaluation: data.existing_evaluation
-		};
-	} catch (e) {
-		console.error('Failed to get manual evaluation questions:', e);
-		return null;
 	}
 }
 
@@ -1155,7 +1047,12 @@ export function setVlmJudgeSelection(chartId: string, taskId: string, modelName:
 	recomputeSummary();
 }
 
-export async function runVlmJudge(runId: string, config: LLMConfig) {
+export async function runVlmJudge(
+	tasks: { dataset_id: string; chart_id: string; task_id: string }[],
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
+	config: LLMConfig
+) {
 	vlmJudgeState.status = 'running';
 	vlmJudgeState.progress = 0;
 	vlmJudgeState.error = null;
@@ -1164,11 +1061,16 @@ export async function runVlmJudge(runId: string, config: LLMConfig) {
 
 	try {
 		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/vlm-judge`,
+			`${API_BASE}/benchmark/vlm-judge/batch`,
 			{
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ vlm_config: config })
+				body: JSON.stringify({
+					model_info: modelInfo,
+					benchmark_config: benchmarkConfig,
+					vlm_config: config,
+					tasks
+				})
 			}
 		);
 
@@ -1233,8 +1135,6 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 						timestamp: new Date().toISOString()
 					},
 					scores: (result.scores as Record<string, number>) ?? {},
-					weighted_score: (result.weighted_score as number) ?? 0,
-					max_score: (result.max_score as number) ?? 0,
 					explanation: (result.explanation as string) ?? '',
 					issues: (result.issues as string[]) ?? []
 				};
@@ -1264,20 +1164,26 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 }
 
 export async function runVlmJudgeForTask(
-	runId: string,
+	datasetId: string,
 	chartId: string,
 	taskId: string,
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
 	config: LLMConfig
 ): Promise<StoredVLMEvaluation | null> {
 	const key = `${chartId}:${taskId}`;
 	vlmJudgeTaskRunningState[key] = true;
 	try {
 		const response = await fetch(
-			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/vlm-judge`,
+			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/vlm-judge`,
 			{
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ vlm_config: config })
+				body: JSON.stringify({
+					model_info: modelInfo,
+					benchmark_config: benchmarkConfig,
+					vlm_config: config
+				})
 			}
 		);
 		if (!response.ok) {
@@ -1315,10 +1221,10 @@ export function resetVlmJudge() {
 // =========================================================================
 
 export interface AnalysisResult {
-	run_id: string;
 	model_name: string;
 	model_type: string;
-	timestamp: string;
+	model_info: Record<string, unknown>;
+	benchmark_config: Record<string, unknown>;
 	dataset_id: string;
 	chart_id: string;
 	task_id: string;
@@ -1327,12 +1233,16 @@ export interface AnalysisResult {
 	output_type: string;
 	prompt_level: string | null;
 	chart_description_levels: string[] | null;
-	effective_score: number;
-	effective_max_score: number;
-	score_source: 'manual' | 'automatic' | 'none';
+	effective_rubric_scores: Record<string, number>;
+	score_source: 'manual' | 'automatic' | 'vlm_judge' | 'none';
 	evaluation: Record<string, unknown>;
 	manual_evaluation: {
-		manual_evaluation_result?: Record<string, { score: number; explanation?: string }>;
+		manual_evaluation_result?: {
+			responses: ManualEvaluationResponse[];
+			submitted_at?: string;
+			evaluator_id?: string;
+			notes?: string;
+		};
 		[key: string]: unknown;
 	} | null;
 	vlm_evaluations: StoredVLMEvaluation[];
@@ -1387,69 +1297,53 @@ export async function loadAnalysisResults(): Promise<void> {
 function recomputeSummary() {
 	if (!benchmarkState.results.length) return;
 
-	let totalScore = 0;
-	let maxScore = 0;
-	let correct = 0;
-	let tasksCounted = 0;
+	const rubricSums: Record<string, number> = {};
+	const rubricCounts: Record<string, number> = {};
 	let tasksPendingManual = 0;
-	const breakdown: ScoreSourceBreakdown = { manual: 0, automatic: 0, vlm_judge: 0 };
-	const correctBySource: ScoreSourceBreakdown = { manual: 0, automatic: 0, vlm_judge: 0 };
 
 	for (const result of benchmarkState.results) {
+		let scores = result.effective_rubric_scores;
 		const scoreSource = result.score_source || 'none';
 
-		if (scoreSource === 'none') {
+		if ((!scores || Object.keys(scores).length === 0) && scoreSource === 'none') {
 			const fallbackEval = getSelectedVlmEval(result);
-
-			if (!fallbackEval) {
+			if (fallbackEval && Object.keys(fallbackEval.scores).length > 0) {
+				scores = {};
+				const taskType = result.task_type ?? 'qa';
+				const rubric = scoringRubricsState.rubrics?.[taskType];
+				const maxByKw: Record<string, number> = {};
+				if (rubric) {
+					for (const q of rubric) maxByKw[q.keyword] = q.total_score;
+				}
+				for (const [kw, rawVal] of Object.entries(fallbackEval.scores)) {
+					const perKwMax = maxByKw[kw] ?? 1;
+					scores[kw] = perKwMax > 0 ? rawVal / perKwMax : 0;
+				}
+			} else {
 				tasksPendingManual++;
 				continue;
 			}
+		}
 
-			const fallbackScore = fallbackEval.weighted_score * fallbackEval.max_score;
-
-			tasksCounted++;
-			breakdown.vlm_judge++;
-			totalScore += fallbackScore;
-			maxScore += fallbackEval.max_score;
-
-			if (fallbackEval.max_score > 0 && fallbackScore / fallbackEval.max_score >= 0.6) {
-				correct++;
-				correctBySource.vlm_judge++;
+		if (scores) {
+			for (const [kw, val] of Object.entries(scores)) {
+				rubricSums[kw] = (rubricSums[kw] ?? 0) + val;
+				rubricCounts[kw] = (rubricCounts[kw] ?? 0) + 1;
 			}
-
-			continue;
 		}
+	}
 
-		tasksCounted++;
-		if (scoreSource === 'manual') breakdown.manual++;
-		else breakdown.automatic++;
-
-		const effectiveScore = result.effective_score ?? 0;
-		const effectiveMax = result.effective_max_score ?? 100;
-
-		totalScore += effectiveScore;
-		maxScore += effectiveMax;
-
-		if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) {
-			correct++;
-			if (scoreSource === 'manual') correctBySource.manual++;
-			else correctBySource.automatic++;
-		}
+	const rubricAverages: Record<string, number> = {};
+	for (const kw of Object.keys(rubricSums)) {
+		rubricAverages[kw] = rubricSums[kw] / rubricCounts[kw];
 	}
 
 	if (benchmarkState.summary) {
 		benchmarkState.summary = {
 			...benchmarkState.summary,
-			correct,
-			accuracy: tasksCounted > 0 ? correct / tasksCounted : 0,
-			total_score: totalScore,
-			max_score: maxScore,
-			score_percentage: maxScore > 0 ? (totalScore / maxScore) * 100 : 0,
-			tasks_with_scores: tasksCounted,
-			tasks_pending_manual: tasksPendingManual,
-			score_source_breakdown: breakdown,
-			correct_by_source: correctBySource
+			rubric_averages: rubricAverages,
+			rubric_counts: rubricCounts,
+			tasks_pending_manual: tasksPendingManual
 		};
 	}
 }

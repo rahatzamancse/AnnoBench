@@ -1,6 +1,5 @@
 <script lang="ts">
 	import {
-		Check,
 		X,
 		Loader2,
 		ChevronRight,
@@ -19,6 +18,7 @@
 		Play
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
+	import { scoringRubricsState } from '$lib/stores.svelte';
 	import type { TaskResult, StoredVLMEvaluation } from '$lib/stores.svelte';
 
 	interface Props {
@@ -60,6 +60,7 @@
 	let expanded = $state(false);
 	let expandedInputCodes = $state<number[]>([]);
 	let copiedOutput = $state(false);
+	let diffExpanded = $state(false);
 
 	async function copyModelOutput(text: string) {
 		try {
@@ -112,43 +113,17 @@ function hasOutputVisual(r: TaskResult): boolean {
 		return 'json';
 	}
 
-	function getResultIcon(r: TaskResult) {
-		if (r.status === 'running') return Loader2;
-		if (r.status === 'error') return X;
-		if (r.score_source === 'manual' || r.score_source === 'automatic') {
-			const effectiveScore = r.effective_score ?? 0;
-			const effectiveMax = r.effective_max_score ?? 100;
-			if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) return Check;
-		}
-		if (r.evaluation?.correct) return Check;
-		return X;
-	}
 
-	function getResultColor(r: TaskResult) {
-		if (r.status === 'running') return 'var(--color-aurora-amber)';
-		if (r.status === 'error') return 'var(--color-aurora-pink)';
-		if (r.score_source === 'manual' || r.score_source === 'automatic') {
-			const effectiveScore = r.effective_score ?? 0;
-			const effectiveMax = r.effective_max_score ?? 100;
-			if (effectiveMax > 0 && effectiveScore / effectiveMax >= 0.6) return 'var(--color-aurora-green)';
-			return 'var(--color-aurora-pink)';
-		}
-		if (r.evaluation?.correct) return 'var(--color-aurora-green)';
-		return 'var(--color-aurora-pink)';
-	}
-
-	function getManualEvalScore(r: TaskResult): { score: number; maxScore: number } | null {
-		const evalResult = r.manual_evaluation?.manual_evaluation_result;
-		if (evalResult && typeof evalResult.score === 'number') {
-			return { score: evalResult.score, maxScore: evalResult.max_score ?? 100 };
-		}
-		return null;
+	function hasManualEvaluation(r: TaskResult): boolean {
+		return !!r.manual_evaluation?.manual_evaluation_result;
 	}
 
 	function getScoreSourceLabel(source: string | undefined): string {
 		switch (source) {
 			case 'manual':
 				return 'Manual';
+			case 'vlm_judge':
+				return 'VLM';
 			case 'automatic':
 				return 'Auto';
 			default:
@@ -160,6 +135,8 @@ function hasOutputVisual(r: TaskResult): boolean {
 		switch (source) {
 			case 'manual':
 				return 'var(--color-aurora-purple)';
+			case 'vlm_judge':
+				return 'var(--color-aurora-amber)';
 			case 'automatic':
 				return 'var(--color-aurora-cyan)';
 			default:
@@ -167,8 +144,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 		}
 	}
 
-	const Icon = $derived(getResultIcon(result));
-	const manualScore = $derived(getManualEvalScore(result));
+	const hasManualEval = $derived(hasManualEvaluation(result));
 </script>
 
 <div class="p-4">
@@ -177,15 +153,6 @@ function hasOutputVisual(r: TaskResult): boolean {
 		class="flex w-full items-center justify-between text-left"
 	>
 		<div class="flex items-center gap-4">
-			<div
-				class="flex h-10 w-10 items-center justify-center rounded-lg"
-				style="background: {getResultColor(result)}20"
-			>
-				<Icon
-					class="h-5 w-5 {result.status === 'running' ? 'animate-spin' : ''}"
-					style="color: {getResultColor(result)}"
-				/>
-			</div>
 			<div>
 				<div class="flex items-center gap-2">
 					<span class="font-medium text-[var(--text-primary)]">{result.task_id}</span>
@@ -254,22 +221,24 @@ function hasOutputVisual(r: TaskResult): boolean {
 					Rerunning…
 				</span>
 			{/if}
-			{#if result.score_source !== 'none' && result.effective_score !== undefined}
-				<span class="text-sm text-[var(--text-primary)]/60">
-					{result.effective_score.toFixed(1)}/{result.effective_max_score}
-				</span>
-			{:else if typeof result.evaluation?.score === 'number'}
-				<span class="text-sm text-[var(--text-muted)]">
-					{result.evaluation.score.toFixed(1)}/{result.evaluation.max_score}
+			{#if result.effective_rubric_scores && Object.keys(result.effective_rubric_scores).length > 0}
+				<span class="inline-flex items-center gap-1.5 flex-wrap">
+					{#each Object.entries(result.effective_rubric_scores) as [kw, val]}
+						<span
+							class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-medium {val >= 0.6 ? 'bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)]' : 'bg-[var(--color-aurora-pink)]/15 text-[var(--color-aurora-pink)]'}"
+						>
+							{kw}: {(val * 100).toFixed(0)}%
+						</span>
+					{/each}
 				</span>
 			{/if}
 		{#if activeVlm}
 			<span
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
-				title="{activeVlm.judge_model.model_name}: {(activeVlm.weighted_score * 100).toFixed(1)}%"
+				title="VLM Judge: {activeVlm.judge_model.model_name}"
 			>
 				<Zap class="h-3 w-3" />
-				VLM {(activeVlm.weighted_score * 100).toFixed(0)}%
+				VLM
 			</span>
 		{/if}
 		{#if vlmJudgeRunning}
@@ -300,8 +269,8 @@ function hasOutputVisual(r: TaskResult): boolean {
 							<div>
 								<span class="text-sm font-medium text-[var(--text-primary)]">Manual Evaluation</span>
 								<p class="text-xs text-[var(--text-muted)]">
-									{#if manualScore}
-										Score: {manualScore.score.toFixed(1)}/{manualScore.maxScore}
+									{#if hasManualEval}
+										Evaluation submitted
 									{:else}
 										Click to evaluate this task
 									{/if}
@@ -309,7 +278,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 							</div>
 						</div>
 						<div class="flex items-center gap-2">
-							{#if manualScore}
+							{#if hasManualEval}
 								<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-green)]">
 									Submitted
 								</span>
@@ -530,9 +499,20 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</div>
 			{/if}
 
-			{#if result.annotation_images?.diff}
-				<div class="rounded-lg border border-[var(--color-aurora-cyan)]/30 overflow-hidden">
-					<div class="bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] uppercase tracking-wider">Diff</div>
+		{#if result.annotation_images?.diff}
+			<div class="rounded-lg border border-[var(--color-aurora-cyan)]/30 overflow-hidden">
+				<button
+					onclick={() => (diffExpanded = !diffExpanded)}
+					class="flex w-full items-center justify-between bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] uppercase tracking-wider hover:bg-[var(--color-aurora-cyan)]/15 transition-colors"
+				>
+					<span>Diff</span>
+					{#if diffExpanded}
+						<ChevronDown class="h-3.5 w-3.5" />
+					{:else}
+						<ChevronRight class="h-3.5 w-3.5" />
+					{/if}
+				</button>
+				{#if diffExpanded}
 					<div class="p-2 bg-black/20">
 						<img
 							src={getImageUrl(result.annotation_images.diff)}
@@ -541,8 +521,9 @@ function hasOutputVisual(r: TaskResult): boolean {
 							use:lightbox
 						/>
 					</div>
-				</div>
-			{/if}
+				{/if}
+			</div>
+		{/if}
 
 			{#if result.evaluation}
 				<div>
@@ -576,11 +557,6 @@ function hasOutputVisual(r: TaskResult): boolean {
 				<div class="flex items-center gap-2 mb-2 flex-wrap">
 					<Zap class="h-4 w-4 text-[var(--color-aurora-amber)]" />
 					<p class="text-xs font-medium uppercase tracking-wider text-[var(--text-primary)]/30">VLM Judge</p>
-					{#if activeVlm}
-						<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-amber)]">
-							{(activeVlm.weighted_score * 100).toFixed(0)}%
-						</span>
-					{/if}
 					{#if vlmModels.length > 1}
 						<select
 							onchange={(e) => {
@@ -591,7 +567,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 						>
 							{#each vlmModels as model}
 								<option value={model.name} selected={model.name === activeVlm?.judge_model.model_name}>
-									{model.name} — {(model.eval.weighted_score * 100).toFixed(0)}%
+									{model.name}
 								</option>
 							{/each}
 						</select>
@@ -620,12 +596,14 @@ function hasOutputVisual(r: TaskResult): boolean {
 				{#if activeVlm}
 					{@const scoreEntries = Object.entries(activeVlm.scores)}
 					{@const colCount = Math.min(scoreEntries.length, 5)}
-					{@const perQuestionMax = scoreEntries.length > 0 ? activeVlm.max_score / scoreEntries.length : 10}
+					{@const taskType = result.task_type ?? 'qa'}
+					{@const rubric = scoringRubricsState.rubrics?.[taskType]}
+					{@const maxByKw = Object.fromEntries((rubric ?? []).map((q: { keyword: string; total_score: number }) => [q.keyword, q.total_score]))}
 					<div class="grid gap-2" style="grid-template-columns: repeat({colCount}, minmax(0, 1fr))">
 						{#each scoreEntries as [name, score]}
 							<div class="rounded-lg bg-[var(--color-aurora-amber)]/5 border border-[var(--color-aurora-amber)]/10 p-2 text-center">
 								<p class="text-xs text-[var(--text-muted)]">{name}</p>
-								<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{perQuestionMax}</p>
+								<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{maxByKw[name] ?? '?'}</p>
 							</div>
 						{/each}
 					</div>

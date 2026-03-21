@@ -18,7 +18,6 @@
 		CircleAlert,
 		Clock,
 		Eye,
-		EyeOff,
 		History,
 		Download,
 		ListChecks,
@@ -59,7 +58,6 @@
 		type TaskResult,
 		type RunSummary,
 		type ActiveRunInfo,
-		type BenchmarkSummary,
 		type ManualEvaluationResponse,
 		type CostEstimate,
 		type LLMConfig,
@@ -124,77 +122,43 @@
 
 	async function handleVlmJudgeConfirm(config: LLMConfig) {
 		showVlmJudgeModal = false;
-		if (!benchmarkState.runId) return;
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
+		const mi = benchmarkState.modelInfo;
+		const bc = benchmarkState.benchmarkConfig;
 		const pendingTask = vlmJudgeModalTask;
 		vlmJudgeModalTask = null;
 
 		if (pendingTask) {
-			await runVlmJudgeForTask(benchmarkState.runId, pendingTask.chart_id, pendingTask.task_id, config);
+			await runVlmJudgeForTask(
+				pendingTask.dataset_id ?? '', pendingTask.chart_id, pendingTask.task_id,
+				mi, bc, config,
+			);
 		} else {
-			await runVlmJudge(benchmarkState.runId, config);
-			await loadRun(benchmarkState.runId);
+			const tasks = benchmarkState.results.map((r) => ({
+				dataset_id: r.dataset_id ?? '',
+				chart_id: r.chart_id,
+				task_id: r.task_id,
+			}));
+			await runVlmJudge(tasks, mi, bc, config);
+			if (benchmarkState.runId) await loadRun(benchmarkState.runId);
 		}
 	}
 
 	async function handleRunVlmJudgeForTask(result: TaskResult) {
-		if (!benchmarkState.runId) return;
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
 		const config = vlmJudgeState.lastConfig;
 		if (!config) {
 			vlmJudgeModalTask = result;
 			showVlmJudgeModal = true;
 			return;
 		}
-		await runVlmJudgeForTask(benchmarkState.runId, result.chart_id, result.task_id, config);
+		await runVlmJudgeForTask(
+			result.dataset_id ?? '', result.chart_id, result.task_id,
+			benchmarkState.modelInfo, benchmarkState.benchmarkConfig, config,
+		);
 	}
 	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
 	const availableOutputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
-
-	function getAccuracyTooltip(summary: BenchmarkSummary): string {
-		const b = summary.score_source_breakdown;
-		const c = summary.correct_by_source;
-		if (!b || !c) {
-			return 'Correct / total tasks with scores.\nA task is correct if its score ≥ 60% of max.';
-		}
-		const lines: string[] = [
-			'Correct / total tasks with scores (task is correct if score ≥ 60% of max).',
-			'',
-			'Breakdown of scored tasks:'
-		];
-		if (b.manual) lines.push(`• Manual evaluation: ${c.manual} correct of ${b.manual}`);
-		if (b.automatic) lines.push(`• Automatic evaluation: ${c.automatic} correct of ${b.automatic}`);
-		if (b.vlm_judge) lines.push(`• VLM Judge (fallback): ${c.vlm_judge} correct of ${b.vlm_judge}`);
-		return lines.join('\n');
-	}
-
-	function getScoreTooltip(summary: BenchmarkSummary): string {
-		const b = summary.score_source_breakdown;
-		if (!b) {
-			return 'Sum of task scores / sum of max scores.\nOnly tasks with a score are included.';
-		}
-		const lines: string[] = [
-			'Sum of task scores / sum of max scores (only tasks with a score).',
-			'',
-			'Breakdown of scored tasks:'
-		];
-		if (b.manual) lines.push(`• Manual evaluation: ${b.manual} tasks`);
-		if (b.automatic) lines.push(`• Automatic evaluation: ${b.automatic} tasks`);
-		if (b.vlm_judge) lines.push(`• VLM Judge (fallback for pending manual): ${b.vlm_judge} tasks`);
-		return lines.join('\n');
-	}
-
-	function getQaTasksTooltip(): string {
-		return 'Total number of Q&A (text) tasks in this run.';
-	}
-
-	function getAnnotationTasksTooltip(): string {
-		return 'Total number of annotation (visual) tasks in this run.';
-	}
-
-	function getPendingManualTooltip(summary: BenchmarkSummary): string {
-		const n = summary.tasks_pending_manual ?? 0;
-		const hasVlm = benchmarkState.results.some((r) => r.vlm_evaluations?.length);
-		return `Tasks that require manual evaluation and have no score yet (no manual evaluation submitted${hasVlm ? ' and no VLM Judge result used as fallback' : ''}).\n\n${n} task(s) pending.`;
-	}
 
 	onMount(async () => {
 		loadProviders();
@@ -537,19 +501,22 @@
 	}
 
 	async function handleRerunTask(result: TaskResult) {
-		if (!benchmarkState.runId) return;
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
 		const runId = benchmarkState.runId;
 		const key = `${result.chart_id}-${result.task_id}`;
 		rerunningTaskKey = key;
 		rerunApiKeyError = '';
 		let startedPolling = false;
 		try {
-			const out = await rerunTask(runId, result.chart_id, result.task_id);
+			const out = await rerunTask(
+				result.dataset_id ?? '', result.chart_id, result.task_id,
+				benchmarkState.modelInfo, benchmarkState.benchmarkConfig,
+			);
 			if (out.success) {
-				if (out.accepted) {
+				if (out.accepted && runId) {
 					startRerunPolling(runId, result.chart_id, result.task_id);
 					startedPolling = true;
-				} else if (out.alreadyRerunning) {
+				} else if (out.alreadyRerunning && runId) {
 					await loadRun(runId);
 				}
 				return;
@@ -570,20 +537,24 @@
 	}
 
 	async function submitRerunWithApiKey() {
-		if (!benchmarkState.runId || !rerunApiKeyModal) return;
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig || !rerunApiKeyModal) return;
 		const runId = benchmarkState.runId;
 		const chartId = rerunApiKeyModal.chart_id;
 		const taskId = rerunApiKeyModal.task_id;
+		const datasetId = rerunApiKeyModal.dataset_id ?? '';
 		const apiKey = rerunApiKeyValue || undefined;
 		closeRerunApiKeyModal();
 		rerunningTaskKey = `${chartId}-${taskId}`;
 		let startedPolling = false;
 		try {
-			const out = await rerunTask(runId, chartId, taskId, apiKey);
-			if (out.success && out.accepted) {
+			const out = await rerunTask(
+				datasetId, chartId, taskId,
+				benchmarkState.modelInfo, benchmarkState.benchmarkConfig, apiKey,
+			);
+			if (out.success && out.accepted && runId) {
 				startRerunPolling(runId, chartId, taskId);
 				startedPolling = true;
-			} else if (out.success && out.alreadyRerunning) {
+			} else if (out.success && out.alreadyRerunning && runId) {
 				await loadRun(runId);
 			}
 		} finally {
@@ -596,27 +567,27 @@
 		responses: ManualEvaluationResponse[],
 		notes?: string
 	) {
-		if (!benchmarkState.runId) return;
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
 
 		const resultKey = `${result.chart_id}-${result.task_id}`;
 		submittingManualEval = resultKey;
 
 		try {
 			const submitResult = await submitManualEvaluation(
-				benchmarkState.runId,
+				result.dataset_id ?? 'unknown',
 				result.chart_id,
 				result.task_id,
+				benchmarkState.modelInfo,
+				benchmarkState.benchmarkConfig,
 				responses,
 				undefined,
 				notes
 			);
 
 			if (submitResult.success) {
-				// Close modal on success
 				closeManualEvalModal();
 			} else {
 				console.error('Failed to submit manual evaluation:', submitResult.error);
-				// Could show an error toast here
 			}
 		} finally {
 			submittingManualEval = null;
@@ -892,30 +863,6 @@
 								{isCurrentRun ? 'bg-[var(--color-aurora-cyan)]/10 border border-[var(--color-aurora-cyan)]/30' : 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
 						>
 							<div class="flex items-center gap-4 min-w-0 flex-1">
-								<div class="flex flex-row items-end gap-3 flex-shrink-0">
-									<div class="flex flex-col items-center gap-0.5">
-										<div
-											class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
-											style="background: var(--color-aurora-cyan)20; color: var(--color-aurora-cyan)"
-										>
-											{run.score_percentage.toFixed(0)}%
-										</div>
-										<span class="text-[10px] text-[var(--text-muted)]">Run</span>
-									</div>
-									{#if run.vlm_judges && run.vlm_judges.length > 0}
-										{#each run.vlm_judges as judge}
-											<div class="flex flex-col items-center gap-0.5">
-												<div
-													class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
-													style="background: var(--color-aurora-purple)20; color: var(--color-aurora-purple)"
-												>
-													{Math.round(((judge.average_score ?? 0) * 100))}%
-												</div>
-												<span class="text-[10px] text-[var(--text-muted)] truncate max-w-20" title={judge.model_name ?? 'Unknown'}>{judge.model_name ?? 'Unknown'}</span>
-											</div>
-										{/each}
-									{/if}
-								</div>
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2 flex-wrap">
 										<p class="font-medium text-[var(--text-primary)] truncate">
@@ -1509,85 +1456,40 @@
 
 	<!-- Summary Cards -->
 	{#if benchmarkState.summary}
-		<div class="grid gap-4 md:grid-cols-5">
-			<div class="group relative">
-				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
-					role="tooltip"
-				>
-					{getAccuracyTooltip(benchmarkState.summary)}
-				</div>
-				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-[var(--text-muted)]">Accuracy</p>
-					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-green)]">
-						{(benchmarkState.summary.accuracy * 100).toFixed(1)}%
+		{@const rubricKeys = Object.keys(benchmarkState.summary.rubric_averages)}
+		{@const rubricColors = ['var(--color-aurora-green)', 'var(--color-aurora-cyan)', 'var(--color-aurora-purple)', 'var(--color-aurora-amber)', 'var(--color-aurora-pink)', 'var(--color-aurora-blue)']}
+		<div class="grid gap-4" style="grid-template-columns: repeat({rubricKeys.length + 3}, minmax(0, 1fr));">
+			{#each rubricKeys as kw, i}
+				<div class="glass rounded-xl p-4">
+					<p class="text-sm text-[var(--text-muted)]">{kw}</p>
+					<p class="mt-1 text-2xl font-bold" style="color: {rubricColors[i % rubricColors.length]}">
+						{(benchmarkState.summary.rubric_averages[kw] * 100).toFixed(1)}%
 					</p>
 					<p class="text-xs text-[var(--text-muted)]">
-						{benchmarkState.summary.correct}/{benchmarkState.summary.tasks_with_scores ?? benchmarkState.summary.completed} correct
+						{benchmarkState.summary.rubric_counts[kw]} tasks
 					</p>
 				</div>
+			{/each}
+			<div class="glass rounded-xl p-4">
+				<p class="text-sm text-[var(--text-muted)]">Q&A Tasks</p>
+				<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+					{benchmarkState.summary.qa_tasks}
+				</p>
 			</div>
-			<div class="group relative">
-				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
-					role="tooltip"
-				>
-					{getScoreTooltip(benchmarkState.summary)}
-				</div>
-				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-[var(--text-muted)]">Score</p>
-					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-cyan)]">
-						{benchmarkState.summary.score_percentage.toFixed(1)}%
-					</p>
-					<p class="text-xs text-[var(--text-muted)]">
-						{benchmarkState.summary.total_score.toFixed(1)}/{benchmarkState.summary.max_score}
-					</p>
-				</div>
+			<div class="glass rounded-xl p-4">
+				<p class="text-sm text-[var(--text-muted)]">Annotation Tasks</p>
+				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
+					{benchmarkState.summary.annotation_tasks}
+				</p>
 			</div>
-			<div class="group relative">
-				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
-					role="tooltip"
-				>
-					{getQaTasksTooltip()}
-				</div>
-				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-[var(--text-muted)]">Q&A Tasks</p>
-					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-						{benchmarkState.summary.qa_tasks}
-					</p>
-				</div>
-			</div>
-			<div class="group relative">
-				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
-					role="tooltip"
-				>
-					{getAnnotationTasksTooltip()}
-				</div>
-				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-[var(--text-muted)]">Annotation Tasks</p>
-					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
-						{benchmarkState.summary.annotation_tasks}
-					</p>
-				</div>
-			</div>
-			<div class="group relative">
-				<div
-					class="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-2 w-72 rounded-lg border border-[var(--border-strong)] bg-gray-900 px-3 py-2 text-xs text-[var(--text-primary)]/90 shadow-xl opacity-0 transition-opacity duration-150 pointer-events-none group-hover:opacity-100 whitespace-pre-line"
-					role="tooltip"
-				>
-					{getPendingManualTooltip(benchmarkState.summary)}
-				</div>
-				<div class="glass rounded-xl p-4 cursor-help">
-					<p class="text-sm text-[var(--text-muted)]">Pending Manual</p>
-					<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
-						{benchmarkState.summary.tasks_pending_manual ?? 0}
-					</p>
-					<p class="text-xs text-[var(--text-muted)]">
-						awaiting evaluation
-					</p>
-				</div>
+			<div class="glass rounded-xl p-4">
+				<p class="text-sm text-[var(--text-muted)]">Pending Manual</p>
+				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
+					{benchmarkState.summary.tasks_pending_manual ?? 0}
+				</p>
+				<p class="text-xs text-[var(--text-muted)]">
+					awaiting evaluation
+				</p>
 			</div>
 		</div>
 	{/if}
@@ -1667,7 +1569,6 @@
 			taskType: modalTask.task_type
 		}}
 		taskResult={modalTask}
-		runId={benchmarkState.runId}
 	/>
 {/if}
 

@@ -91,9 +91,6 @@ class TaskExecutorConfig:
     # Tasks with output_format="text" ignore this setting.
     output_type: str = "d3"
     
-    # Evaluation settings
-    allow_partial_credit: bool = True
-    
     # Whether to save detailed task info in metadata
     save_detailed: bool = True
     
@@ -427,15 +424,6 @@ class TaskExecutor:
             expected_answers = task_config.get("expected_answers")
             evaluation = evaluator.evaluate(model_output, expected_answers)
         
-        # Apply partial credit setting
-        if not self.config.allow_partial_credit:
-            if not evaluation.get("correct", False):
-                evaluation["score"] = 0
-            else:
-                evaluation["score"] = evaluation.get(
-                    "max_score", task_config.get("points", 100)
-                )
-        
         return evaluation
     
     def run_task(
@@ -596,9 +584,6 @@ class TaskExecutor:
         eval_params = task_config.get("evaluation_params", {})
         if eval_params:
             metadata["manual_evaluation_params"] = eval_params
-        points = task_config.get("points")
-        if points is not None:
-            metadata["points"] = points
         if input_render_errors:
             metadata["input_render_errors"] = input_render_errors
         

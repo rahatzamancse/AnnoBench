@@ -41,16 +41,14 @@ class SemanticMatchEvaluator(BaseEvaluator):
                    self.calculate_similarity(normalized_output, normalized_acceptable) >= 0.7:
                     return self.format_result(
                         correct=True,
-                        score=self.max_points,
+                        score=1.0,
                         explanation="Semantic match found: output contains expected content",
-                        partial_credit=1.0
                     )
             
             return self.format_result(
                 correct=False,
                 score=0.0,
                 explanation="No semantic match found in output",
-                partial_credit=0.0
             )
         
         # When searching for key elements, use the full model output
@@ -73,9 +71,10 @@ class SemanticMatchEvaluator(BaseEvaluator):
                 element_positions.append(position)
             else:
                 # Try fuzzy matching for this element
-                if self.calculate_similarity(normalized_output, normalized_element) >= 0.6:
+                if normalized_element and self.calculate_similarity(normalized_output, normalized_element) >= 0.6:
                     found_elements.append(element)
-                    element_positions.append(normalized_output.find(normalized_element.split()[0]))
+                    words = normalized_element.split()
+                    element_positions.append(normalized_output.find(words[0]) if words else -1)
                 else:
                     missing_elements.append(element)
         
@@ -90,36 +89,24 @@ class SemanticMatchEvaluator(BaseEvaluator):
         
         # Calculate final score
         if found_ratio == 1.0 and order_correct:
-            # Perfect match
             return self.format_result(
                 correct=True,
-                score=self.max_points,
+                score=1.0,
                 explanation=f"All key elements found in correct order: {found_elements}",
-                partial_credit=1.0,
                 metadata={"found_elements": found_elements, "order_correct": order_correct}
             )
         elif found_ratio >= 0.8 and (not require_order or order_correct):
-            # Most elements found
-            partial_credit = found_ratio
-            score = self.max_points * partial_credit
-            
             return self.format_result(
                 correct=True,
-                score=score,
+                score=found_ratio,
                 explanation=f"Most key elements found ({len(found_elements)}/{len(key_elements)}): {found_elements}",
-                partial_credit=partial_credit,
                 metadata={"found_elements": found_elements, "missing_elements": missing_elements}
             )
         elif allow_partial and found_ratio > 0:
-            # Some elements found, give partial credit
-            partial_credit = found_ratio * 0.7  # Max 70% for incomplete answers
-            score = self.max_points * partial_credit
-            
             return self.format_result(
                 correct=False,
-                score=score,
+                score=found_ratio * 0.7,
                 explanation=f"Partial match: found {len(found_elements)}/{len(key_elements)} elements. Missing: {missing_elements}",
-                partial_credit=partial_credit,
                 metadata={"found_elements": found_elements, "missing_elements": missing_elements}
             )
         else:
@@ -127,7 +114,6 @@ class SemanticMatchEvaluator(BaseEvaluator):
                 correct=False,
                 score=0.0,
                 explanation=f"Insufficient elements found. Missing: {missing_elements}",
-                partial_credit=0.0,
                 metadata={"found_elements": found_elements, "missing_elements": missing_elements}
             )
 

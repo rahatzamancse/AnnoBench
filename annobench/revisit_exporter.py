@@ -17,7 +17,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from annobench.result_manager import BenchmarkRun, TaskResult
+from annobench.result_manager import TaskResult
 from annobench.scoring_rubrics import get_rubric
 
 if TYPE_CHECKING:
@@ -129,7 +129,7 @@ def _build_revisit_config(
                     "prompt": "Rate the Annotation Quality based on each of the following categories.",
                     "location": "sidebar",
                     "type": "matrix-radio",
-                    "answerOptions": ["Very Poor", "Poor", "Fair", "Good", "Excellent"],
+                    "answerOptions": ["0 - N/A / Missing", "1 - Poor", "2 - Acceptable", "3 - Excellent"],
                     "excludeFromRandomization": True,
                     "withDivider": False,
                     "questionOptions": [q["question"] for q in annotation_rubric],
@@ -248,15 +248,26 @@ def _build_revisit_config(
     }
 
 
+@dataclass
+class TaskEntry:
+    """A single task result entry for revisit export."""
+    group_prefix: str
+    dataset_id: str
+    chart_id: str
+    task_id: str
+    task_result: TaskResult
+    result_manager: "ResultManager"
+
+
 def export_revisit_study(
-    runs: list[tuple[BenchmarkRun, "ResultManager", str, list[str] | None]],
+    entries: list[TaskEntry],
     metadata: RevisitStudyMetadata,
     chunk_size: int | None = None,
 ) -> bytes:
-    """Build a Revisit user-study ZIP from one or more benchmark runs.
+    """Build a Revisit user-study ZIP from task result entries.
 
     Args:
-        runs: List of (run, result_manager, dataset_id, selected_task_keys) tuples.
+        entries: List of TaskEntry objects identifying task results.
         metadata: User-provided study metadata.
         chunk_size: If set, split trials into studies of this many charts each.
 
@@ -291,75 +302,66 @@ def export_revisit_study(
         for src in _TEMPLATES_DIR.glob("*.html"):
             _add_template_file(zf, src, f"{assets_prefix}/{src.name}")
 
-        for run, rm, dataset_id, selected_task_keys in runs:
-            run_prefix = _sanitize_prefix(run.run_id)
-            selected_set: set[str] | None = (
-                set(selected_task_keys) if selected_task_keys is not None else None
-            )
+        for entry in entries:
+            prefix = _sanitize_prefix(entry.group_prefix)
+            chart_id = entry.chart_id
+            task_id = entry.task_id
+            task_result = entry.task_result
+            task_key = f"{chart_id}/{task_id}"
+            task_type = task_result.task_type
+            component_key = f"{prefix}__{chart_id}_{task_id}"
 
-            for chart_result in run.chart_results:
-                chart_id = chart_result.chart_id
-                for task_result in chart_result.task_results:
-                    task_id = task_result.task_id
-                    task_key = f"{chart_id}/{task_id}"
+            task_dir = entry.result_manager.get_task_dir(entry.dataset_id, chart_id, task_id)
+            images = _get_task_images(task_dir, task_result)
 
-                    if selected_set is not None and task_key not in selected_set:
-                        continue
+            if images["input"] is None:
+                missing_images.append(f"{prefix}/{task_key}: input image")
+                continue
 
-                    task_type = task_result.task_type
-                    component_key = f"{run_prefix}__{chart_id}_{task_id}"
+            rel_dir = f"{prefix}/{chart_id}/{task_id}"
+            input_zip_path = f"{assets_prefix}/{rel_dir}/input.png"
+            zf.write(images["input"], input_zip_path)
 
-                    task_dir = rm.get_task_dir(dataset_id, chart_id, task_id)
-                    images = _get_task_images(task_dir, task_result)
+            output_image = images["output"]
 
-                    if images["input"] is None:
-                        missing_images.append(f"{run_prefix}/{task_key}: input image")
-                        continue
+            if output_image is not None:
+                output_zip_path = f"{assets_prefix}/{rel_dir}/output.png"
+                zf.write(output_image, output_zip_path)
 
-                    rel_dir = f"{run_prefix}/{chart_id}/{task_id}"
-                    input_zip_path = f"{assets_prefix}/{rel_dir}/input.png"
-                    zf.write(images["input"], input_zip_path)
+                task_components.append({
+                    "key": component_key,
+                    "task_key": task_key,
+                    "base": "image-output-base",
+                    "parameters": {
+                        "taskPrompt": task_result.prompt,
+                        "taskType": task_type,
+                        "chartId": chart_id,
+                        "taskId": task_id,
+                        "configGroup": entry.group_prefix,
+                        "inputImage": f"{rel_dir}/input.png",
+                        "outputImage": f"{rel_dir}/output.png",
+                    },
+                })
+            else:
+                model_output = task_result.model_output or ""
+                if model_output == "[IMAGE_OUTPUT]":
+                    missing_images.append(f"{prefix}/{task_key}: output image")
+                    continue
 
-                    output_image = images["output"]
-
-                    if output_image is not None:
-                        output_zip_path = f"{assets_prefix}/{rel_dir}/output.png"
-                        zf.write(output_image, output_zip_path)
-
-                        task_components.append({
-                            "key": component_key,
-                            "task_key": task_key,
-                            "base": "image-output-base",
-                            "parameters": {
-                                "taskPrompt": task_result.prompt,
-                                "taskType": task_type,
-                                "chartId": chart_id,
-                                "taskId": task_id,
-                                "runId": run.run_id,
-                                "inputImage": f"{rel_dir}/input.png",
-                                "outputImage": f"{rel_dir}/output.png",
-                            },
-                        })
-                    else:
-                        model_output = task_result.model_output or ""
-                        if model_output == "[IMAGE_OUTPUT]":
-                            missing_images.append(f"{run_prefix}/{task_key}: output image")
-                            continue
-
-                        task_components.append({
-                            "key": component_key,
-                            "task_key": task_key,
-                            "base": "text-output-base",
-                            "parameters": {
-                                "taskPrompt": task_result.prompt,
-                                "taskType": task_type,
-                                "chartId": chart_id,
-                                "taskId": task_id,
-                                "runId": run.run_id,
-                                "inputImage": f"{rel_dir}/input.png",
-                                "modelOutput": model_output,
-                            },
-                        })
+                task_components.append({
+                    "key": component_key,
+                    "task_key": task_key,
+                    "base": "text-output-base",
+                    "parameters": {
+                        "taskPrompt": task_result.prompt,
+                        "taskType": task_type,
+                        "chartId": chart_id,
+                        "taskId": task_id,
+                        "configGroup": entry.group_prefix,
+                        "inputImage": f"{rel_dir}/input.png",
+                        "modelOutput": model_output,
+                    },
+                })
 
         if not task_components:
             raise RevisitExportError(

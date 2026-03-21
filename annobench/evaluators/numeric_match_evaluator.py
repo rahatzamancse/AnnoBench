@@ -35,7 +35,6 @@ class NumericMatchEvaluator(BaseEvaluator):
                     correct=False,
                     score=0.0,
                     explanation=f"Could not extract numeric value from: '{extracted_output}'",
-                    partial_credit=0.0
                 )
         
         expected_answers = self._normalize_expected_answers(expected_answers)
@@ -63,7 +62,6 @@ class NumericMatchEvaluator(BaseEvaluator):
                 correct=False,
                 score=0.0,
                 explanation=f"No valid numeric expected answers found in: {expected_answers}",
-                partial_credit=0.0
             )
         
         # Find the closest expected value to the model output
@@ -90,20 +88,17 @@ class NumericMatchEvaluator(BaseEvaluator):
             tolerance_desc = "exact"
         
         if within_tolerance:
-            # Calculate partial credit based on how close the answer is
             if diff == 0:
-                partial_credit = 1.0
+                score = 1.0
             elif tolerance > 0:
                 if tolerance_type == "absolute":
-                    partial_credit = 1.0 - (diff / (tolerance * 2))
+                    score = 1.0 - (diff / (tolerance * 2))
                 else:
                     rel_diff = diff / abs(expected_value) if expected_value != 0 else diff
-                    partial_credit = 1.0 - (rel_diff / (tolerance * 2))
-                partial_credit = max(0.5, min(1.0, partial_credit))  # At least 50% if within tolerance
+                    score = 1.0 - (rel_diff / (tolerance * 2))
+                score = max(0.5, min(1.0, score))
             else:
-                partial_credit = 1.0
-            
-            score = self.max_points * partial_credit
+                score = 1.0
             
             explanation = f"Numeric match within tolerance {tolerance_desc}: {model_value} ≈ {expected_value} (diff: {diff:.2f})"
             if len(expected_values) > 1:
@@ -113,7 +108,6 @@ class NumericMatchEvaluator(BaseEvaluator):
                 correct=True,
                 score=score,
                 explanation=explanation,
-                partial_credit=partial_credit,
                 metadata={
                     "extracted_value": model_value, 
                     "difference": diff,
@@ -121,23 +115,22 @@ class NumericMatchEvaluator(BaseEvaluator):
                     "all_expected_values": expected_values
                 }
             )
-        else:
-            explanation = f"Numeric value outside tolerance {tolerance_desc}: {model_value} vs {expected_value} (diff: {diff:.2f})"
-            if len(expected_values) > 1:
-                explanation += f" [closest of {len(expected_values)} expected values]"
-            
-            return self.format_result(
-                correct=False,
-                score=0.0,
-                explanation=explanation,
-                partial_credit=0.0,
-                metadata={
-                    "extracted_value": model_value, 
-                    "difference": diff,
-                    "closest_expected": expected_value,
-                    "all_expected_values": expected_values
-                }
-            )
+
+        explanation = f"Numeric value outside tolerance {tolerance_desc}: {model_value} vs {expected_value} (diff: {diff:.2f})"
+        if len(expected_values) > 1:
+            explanation += f" [closest of {len(expected_values)} expected values]"
+        
+        return self.format_result(
+            correct=False,
+            score=0.0,
+            explanation=explanation,
+            metadata={
+                "extracted_value": model_value, 
+                "difference": diff,
+                "closest_expected": expected_value,
+                "all_expected_values": expected_values
+            }
+        )
 
 
 # Register this evaluator

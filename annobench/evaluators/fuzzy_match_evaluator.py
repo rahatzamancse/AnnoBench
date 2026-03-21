@@ -37,43 +37,29 @@ class FuzzyMatchEvaluator(BaseEvaluator):
                 best_similarity = similarity
                 best_match = acceptable
         
-        # Determine if match is good enough
         if best_similarity >= min_similarity:
-            # Calculate score with partial credit based on similarity
-            partial_credit = best_similarity
-            score = self.max_points * partial_credit
-            
             return self.format_result(
                 correct=True,
-                score=score,
+                score=best_similarity,
                 explanation=f"Fuzzy match (similarity: {best_similarity:.2f}): '{extracted_output}' ≈ '{best_match}'",
-                partial_credit=partial_credit,
                 metadata={"best_match": best_match, "similarity": best_similarity}
             )
-        else:
-            # Check if partial credit is allowed
-            allow_partial = self.evaluation_params.get("partial_credit", True)
-            
-            if allow_partial and best_similarity >= 0.5:
-                # Give some partial credit for close attempts
-                partial_credit = best_similarity * 0.5  # Half credit for close attempts
-                score = self.max_points * partial_credit
-                
-                return self.format_result(
-                    correct=False,
-                    score=score,
-                    explanation=f"Partial match (similarity: {best_similarity:.2f}): '{extracted_output}' somewhat matches '{best_match}'",
-                    partial_credit=partial_credit,
-                    metadata={"best_match": best_match, "similarity": best_similarity}
-                )
-            else:
-                return self.format_result(
-                    correct=False,
-                    score=0.0,
-                    explanation=f"No match (similarity: {best_similarity:.2f}): '{extracted_output}' vs '{best_match}'",
-                    partial_credit=0.0,
-                    metadata={"best_match": best_match, "similarity": best_similarity}
-                )
+
+        allow_partial = self.evaluation_params.get("partial_credit", True)
+        if allow_partial and best_similarity >= 0.5:
+            return self.format_result(
+                correct=False,
+                score=best_similarity * 0.5,
+                explanation=f"Partial match (similarity: {best_similarity:.2f}): '{extracted_output}' somewhat matches '{best_match}'",
+                metadata={"best_match": best_match, "similarity": best_similarity}
+            )
+
+        return self.format_result(
+            correct=False,
+            score=0.0,
+            explanation=f"No match (similarity: {best_similarity:.2f}): '{extracted_output}' vs '{best_match}'",
+            metadata={"best_match": best_match, "similarity": best_similarity}
+        )
 
 
 # Register this evaluator

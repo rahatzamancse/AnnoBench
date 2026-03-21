@@ -182,28 +182,7 @@
           "vegalite": "8dfb829e12aa/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-10T20:48:30.616348"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 9.0,
-            "Clarity": 9.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 9.0
-          },
-          "weighted_score": 0.94,
-          "max_score": 50,
-          "explanation": "All five required country labels are present and placed next to the correct points (US top-right outlier; Philippines and Russia top-left area; China ~46M; India ~60M). Text is clear and does not noticeably overlap key chart elements; original chart appearance is preserved and label styling matches well.",
-          "issues": [
-            "Minor risk of label proximity to points in the dense lower-left cluster (could overlap if resized), though currently readable."
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -1094,74 +1073,211 @@
           },
           "reused": true
         },
-        "manual_evaluation": null
+        "manual_evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": false,
+          "manual_evaluation_questions": [
+            {
+              "id": "precise",
+              "label": "Is the annotation targeting the right visual element and correctly placed?",
+              "config": {
+                "type": "single_choice",
+                "options": [
+                  {
+                    "value": "0",
+                    "label": "0",
+                    "description": null
+                  },
+                  {
+                    "value": "1",
+                    "label": "1",
+                    "description": null
+                  },
+                  {
+                    "value": "2",
+                    "label": "2",
+                    "description": null
+                  },
+                  {
+                    "value": "3",
+                    "label": "3",
+                    "description": null
+                  }
+                ],
+                "default_value": null,
+                "required": true
+              },
+              "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+            },
+            {
+              "id": "visible",
+              "label": "Is the annotation clearly visible without overlap or blurriness?",
+              "config": {
+                "type": "single_choice",
+                "options": [
+                  {
+                    "value": "0",
+                    "label": "0",
+                    "description": null
+                  },
+                  {
+                    "value": "1",
+                    "label": "1",
+                    "description": null
+                  },
+                  {
+                    "value": "2",
+                    "label": "2",
+                    "description": null
+                  },
+                  {
+                    "value": "3",
+                    "label": "3",
+                    "description": null
+                  }
+                ],
+                "default_value": null,
+                "required": true
+              },
+              "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+            },
+            {
+              "id": "relevant",
+              "label": "Is the annotation relevant and accurate for the annotation task?",
+              "config": {
+                "type": "single_choice",
+                "options": [
+                  {
+                    "value": "0",
+                    "label": "0",
+                    "description": null
+                  },
+                  {
+                    "value": "1",
+                    "label": "1",
+                    "description": null
+                  },
+                  {
+                    "value": "2",
+                    "label": "2",
+                    "description": null
+                  },
+                  {
+                    "value": "3",
+                    "label": "3",
+                    "description": null
+                  }
+                ],
+                "default_value": null,
+                "required": true
+              },
+              "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+            },
+            {
+              "id": "preservant",
+              "label": "Is the original chart preserved while adding these annotations?",
+              "config": {
+                "type": "single_choice",
+                "options": [
+                  {
+                    "value": "0",
+                    "label": "0",
+                    "description": null
+                  },
+                  {
+                    "value": "1",
+                    "label": "1",
+                    "description": null
+                  },
+                  {
+                    "value": "2",
+                    "label": "2",
+                    "description": null
+                  },
+                  {
+                    "value": "3",
+                    "label": "3",
+                    "description": null
+                  }
+                ],
+                "default_value": null,
+                "required": true
+              },
+              "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+            },
+            {
+              "id": "consistent",
+              "label": "Are the annotations stylistically consistent with the original chart design?",
+              "config": {
+                "type": "single_choice",
+                "options": [
+                  {
+                    "value": "0",
+                    "label": "0",
+                    "description": null
+                  },
+                  {
+                    "value": "1",
+                    "label": "1",
+                    "description": null
+                  },
+                  {
+                    "value": "2",
+                    "label": "2",
+                    "description": null
+                  },
+                  {
+                    "value": "3",
+                    "label": "3",
+                    "description": null
+                  }
+                ],
+                "default_value": null,
+                "required": true
+              },
+              "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+            }
+          ],
+          "manual_evaluation_result": {
+            "responses": [
+              {
+                "question_id": "precise",
+                "value": "0",
+                "timestamp": "2026-03-21T19:34:15.360Z"
+              },
+              {
+                "question_id": "visible",
+                "value": "3",
+                "timestamp": "2026-03-21T19:34:15.360Z"
+              },
+              {
+                "question_id": "relevant",
+                "value": "1",
+                "timestamp": "2026-03-21T19:34:15.360Z"
+              },
+              {
+                "question_id": "preservant",
+                "value": "2",
+                "timestamp": "2026-03-21T19:34:15.360Z"
+              },
+              {
+                "question_id": "consistent",
+                "value": "3",
+                "timestamp": "2026-03-21T19:34:15.360Z"
+              }
+            ],
+            "submitted_at": "2026-03-21T19:34:15.372125",
+            "evaluator_id": null,
+            "notes": null
+          }
+        }
       },
       "images": {
         "annotated": "e4a04518cf48/annotated.png",
         "original": "e4a04518cf48/original.png",
         "diff": "e4a04518cf48/diff.png"
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-opus-4-20250514",
-            "timestamp": "2026-03-06T00:20:32.465900"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 9.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 10.0
-          },
-          "weighted_score": 0.98,
-          "max_score": 50,
-          "explanation": "All five requested country labels are present and correctly identify their respective data points. The labels are clearly visible, use the same font style as the original chart, and the underlying data remains completely intact. The placement is excellent overall with only minor room for improvement in label-to-point proximity.",
-          "issues": [
-            "Minor spacing between some labels and their data points could be optimized"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-06T00:31:15.646163"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 2.0,
-            "Clarity": 9.0,
-            "Preservation": 9.0,
-            "Stylistically Consistent": 8.0
-          },
-          "weighted_score": 0.76,
-          "max_score": 50,
-          "explanation": "All required country labels were added and are readable without major overlap, and the chart is otherwise preserved. However, four of the five labels (Philippines, Russia, China, India) are positioned on the wrong data points (incorrect x/y locations), making the annotation largely inaccurate.",
-          "issues": [
-            "All five labels are present but placed on incorrect points: Philippines/Russia/China/India are labeled on far-left high-y points rather than near their expected x-values (3M, ~10M, 46M, 60M guns).",
-            "United States label is near the outlier but appears slightly offset from the exact top-right point."
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-19T17:45:01.796025"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 10.0
-          },
-          "weighted_score": 1.0,
-          "max_score": 50,
-          "explanation": "All requested labels are present, accurately placed near their respective data points, clearly visible, and stylistically consistent with the original chart, preserving its integrity.",
-          "issues": []
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -1664,26 +1780,7 @@
           "vegalite": "98efee451d42/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-19T18:25:05.524871"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 10.0
-          },
-          "weighted_score": 1.0,
-          "max_score": 50,
-          "explanation": "All requested labels are present, accurately placed near their respective data points, clearly visible, and stylistically consistent with the original chart. The original chart is perfectly preserved.",
-          "issues": []
-        }
-      ]
+      "vlm_evaluations": []
     }
   ]
 }

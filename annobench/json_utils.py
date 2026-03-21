@@ -72,19 +72,6 @@ def load_json_file(file_path: Path | str) -> Any:
 JSON_EXTENSIONS = frozenset({".json", ".json5", ".hjson", ".jsonc"})
 
 
-def is_json_file(file_path: Path | str) -> bool:
-    """
-    Check if a file has a JSON-compatible extension.
-    
-    Args:
-        file_path: Path to check.
-    
-    Returns:
-        True if the file has a JSON-compatible extension.
-    """
-    return Path(file_path).suffix.lower() in JSON_EXTENSIONS
-
-
 def find_json_files(directory: Path | str) -> list[Path]:
     """
     Find all JSON-compatible files in a directory.

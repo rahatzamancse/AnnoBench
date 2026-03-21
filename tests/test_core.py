@@ -42,14 +42,13 @@ def test_numeric_match_evaluator():
             "tolerance_type": "absolute"
         },
         "expected_answers": 91,
-        "points": 15
     }
 
     evaluator = EvaluatorFactory.create_evaluator(task_config)
 
     result = evaluator.evaluate("91", 91)
     assert result["correct"] is True
-    assert result["score"] == 15
+    assert result["score"] == 1.0
 
     result = evaluator.evaluate("The value is 90", 91)
     assert result["correct"] is True
@@ -71,7 +70,6 @@ def test_fuzzy_match_evaluator():
             "case_insensitive": True
         },
         "expected_answers": "scatter plot",
-        "points": 10
     }
 
     evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -94,18 +92,17 @@ def test_semantic_match_evaluator():
             "require_order": False,
             "partial_credit": True
         },
-        "points": 25
     }
 
     evaluator = EvaluatorFactory.create_evaluator(task_config)
 
     result = evaluator.evaluate("Product D, Product B, and Product E", None)
     assert result["correct"] is True
-    assert result["score"] == 25
+    assert result["score"] == 1.0
 
     result = evaluator.evaluate("Product D and Product B", None)
     assert result["score"] > 0
-    assert result["score"] < 25
+    assert result["score"] < 1.0
 
 
 def test_model_factory():

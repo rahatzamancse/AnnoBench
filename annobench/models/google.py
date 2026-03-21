@@ -30,8 +30,8 @@ VISION_MODELS = [
 
 IMAGE_GENERATION_MODELS = [
     "gemini-2.5-flash-image",
-    "gemini-3.1-flash-image",
-    "gemini-3-pro-image",
+    "gemini-3.1-flash-image-preview",
+    "gemini-3-pro-image-preview",
 ]
 
 
@@ -61,7 +61,6 @@ class GoogleModel(LLMModel):
         self._image_generation_model: str = config.get(
             "image_generation_model", "gemini-2.5-flash-image"
         )
-        self._timeout: int = config.get("timeout", 1800)
 
     # -- properties ----------------------------------------------------------
 
@@ -157,6 +156,11 @@ class GoogleModel(LLMModel):
             contents=contents,
             config=gen_config,
         )
+
+        if not response.candidates or not response.candidates[0].content:
+            raise ValueError(
+                "No candidates in response (possibly blocked by safety filters)"
+            )
 
         for part in response.candidates[0].content.parts:
             if part.inline_data:

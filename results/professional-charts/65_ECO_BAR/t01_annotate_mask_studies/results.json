@@ -182,32 +182,7 @@
           "vegalite": "1b0166de2c59/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-10T20:48:30.616348"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 4.0,
-            "Clarity": 6.0,
-            "Preservation": 3.0,
-            "Stylistically Consistent": 5.0
-          },
-          "weighted_score": 0.56,
-          "max_score": 50,
-          "explanation": "All requested callout texts and the x-axis label are included in the spec, but placement is only approximate and not tied to the target study rows, and the x-axis label may be off-canvas. The output does not preserve the original chart as an image and instead rebuilds/changes the visualization, with potential clipping/overlap reducing clarity.",
-          "issues": [
-            "Returned a Vega-Lite spec instead of an annotated image as requested",
-            "Callout boxes are not clearly anchored 'near' the specified studies; they are placed in a fixed left column area without leader lines",
-            "Some callouts likely overlap or crowd existing left-side labels/rows depending on actual row y-positions",
-            "X-axis label is placed outside the declared chart height (y=668 with height=640), so it may be clipped/not visible",
-            "Additional elements (background rect, legends, headers) substantially re-create/alter the original chart rather than preserving it"
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -1095,49 +1070,7 @@
         "original": "6d1a969a79b1/original.png",
         "diff": "6d1a969a79b1/diff.png"
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-opus-4-20250514",
-            "timestamp": "2026-03-06T00:20:32.465900"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 10.0
-          },
-          "weighted_score": 1.0,
-          "max_score": 50,
-          "explanation": "All five callout boxes and the x-axis label are present exactly as requested. Each callout is accurately positioned near its corresponding study with clear connecting lines. The text is highly legible with appropriate font size and contrast. The original chart data and structure remain completely intact. The annotations use a consistent style with gray boxes and clean typography that matches the chart's professional aesthetic.",
-          "issues": []
-        },
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-06T00:31:15.646163"
-          },
-          "scores": {
-            "Presence": 9.0,
-            "Placement": 7.0,
-            "Clarity": 8.0,
-            "Preservation": 7.0,
-            "Stylistically Consistent": 8.0
-          },
-          "weighted_score": 0.78,
-          "max_score": 50,
-          "explanation": "All requested callouts and the x-axis label are present and readable. Placement is mostly near the intended studies, but MacIntyre 2009 annotation is duplicated and one is positioned in the header area, slightly cluttering the chart. Overall styling matches the chart and the underlying plot remains largely intact.",
-          "issues": [
-            "MacIntyre 2009 callout appears duplicated (one at top and another near Canini 2010), which is confusing and not strictly as requested",
-            "Top MacIntyre callout overlaps/competes with the chart header area (mask guidance text)",
-            "Some callout leader lines/arrows point generally to the region rather than precisely to the named study row",
-            "X-axis label text differs slightly from requested wording ('compared with control' vs 'compared with control') but meaning is correct"
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {

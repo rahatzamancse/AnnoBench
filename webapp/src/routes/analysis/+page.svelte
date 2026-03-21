@@ -26,11 +26,10 @@
 		themeState,
 		type AnalysisResult,
 		type PreviewTaskItem,
-		type RunSummary,
-		type StoredVLMEvaluation
+		type StoredVLMEvaluation,
+		scoringRubricsState
 	} from '$lib/stores.svelte';
 	import EChart from '$lib/components/EChart.svelte';
-	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 	import type { EChartsOption } from 'echarts';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
@@ -56,8 +55,8 @@
 	// ── Selection state ───────────────────────────────────────────────
 	let selectedKeys = $state<Set<string>>(new Set());
 	let selectionMode = $state<'all' | 'manual'>('all');
-	let selectedRunIds = $state<Set<string>>(new Set());
-	let runHistoryExpanded = $state(true);
+	let selectedConfigKeys = $state<Set<string>>(new Set());
+	let configHistoryExpanded = $state(true);
 
 	// ── VLM Judge model selector ──────────────────────────────────────
 	let selectedVlmJudge = $state<string>('');
@@ -88,8 +87,15 @@
 		return [...levels].sort();
 	});
 
+	function configKey(r: AnalysisResult): string {
+		const mi = (r.model_info ?? {}) as Record<string, unknown>;
+		const bc = (r.benchmark_config ?? {}) as Record<string, unknown>;
+		const cfg = (mi.config ?? {}) as Record<string, unknown>;
+		return `${mi.model_name ?? ''}::${cfg.temperature ?? ''}::${[...(bc.input_types as string[] ?? [])].sort().join(',')}::${bc.output_type ?? ''}::${bc.prompt_level ?? ''}::${[...(bc.chart_description_levels as string[] ?? [])].sort().join(',')}`;
+	}
+
 	function resultKey(r: AnalysisResult): string {
-		return `${r.run_id}::${r.dataset_id}::${r.chart_id}::${r.task_id}`;
+		return `${configKey(r)}::${r.dataset_id}::${r.chart_id}::${r.task_id}`;
 	}
 
 	function descLevelKey(r: AnalysisResult): string {
@@ -111,59 +117,63 @@
 		});
 	});
 
-	// ── Unique benchmark runs from filtered results (full RunSummary) ─
-	const filteredRunIds = $derived(new Set(filteredResults.map((r) => r.run_id)));
+	// ── Unique model configurations from filtered results ─────────────
+	interface ConfigGroup {
+		key: string;
+		model_name: string;
+		model_info: Record<string, unknown>;
+		benchmark_config: Record<string, unknown>;
+		filteredResultCount: number;
+	}
 
-	const availableRuns = $derived.by((): (RunSummary & { filteredResultCount: number })[] => {
+	const filteredConfigKeys = $derived(new Set(filteredResults.map((r) => configKey(r))));
+
+	const availableConfigs = $derived.by((): ConfigGroup[] => {
 		const countMap = new Map<string, number>();
+		const metaMap = new Map<string, AnalysisResult>();
 		for (const r of filteredResults) {
-			countMap.set(r.run_id, (countMap.get(r.run_id) ?? 0) + 1);
+			const ck = configKey(r);
+			countMap.set(ck, (countMap.get(ck) ?? 0) + 1);
+			if (!metaMap.has(ck)) metaMap.set(ck, r);
 		}
-		return runsState.runs
-			.filter((run) => filteredRunIds.has(run.run_id))
-			.map((run) => ({ ...run, filteredResultCount: countMap.get(run.run_id) ?? 0 }));
+		const groups: ConfigGroup[] = [];
+		for (const [ck, meta] of metaMap) {
+			groups.push({
+				key: ck,
+				model_name: meta.model_name,
+				model_info: meta.model_info,
+				benchmark_config: meta.benchmark_config,
+				filteredResultCount: countMap.get(ck) ?? 0,
+			});
+		}
+		groups.sort((a, b) => a.model_name.localeCompare(b.model_name));
+		return groups;
 	});
 
-	const runFilteredResults = $derived.by(() => {
-		if (selectedRunIds.size === 0) return filteredResults;
-		return filteredResults.filter((r) => selectedRunIds.has(r.run_id));
+	const configFilteredResults = $derived.by(() => {
+		if (selectedConfigKeys.size === 0) return filteredResults;
+		return filteredResults.filter((r) => selectedConfigKeys.has(configKey(r)));
 	});
 
-	function toggleRunId(runId: string) {
-		const next = new Set(selectedRunIds);
-		if (next.has(runId)) next.delete(runId);
-		else next.add(runId);
-		selectedRunIds = next;
+	function toggleConfigKey(key: string) {
+		const next = new Set(selectedConfigKeys);
+		if (next.has(key)) next.delete(key);
+		else next.add(key);
+		selectedConfigKeys = next;
 	}
 
-	function selectAllRuns() {
-		selectedRunIds = new Set(availableRuns.map((r) => r.run_id));
+	function selectAllConfigs() {
+		selectedConfigKeys = new Set(availableConfigs.map((c) => c.key));
 	}
 
-	function clearRuns() {
-		selectedRunIds = new Set();
-	}
-
-	function formatTimestamp(ts: string): string {
-		try {
-			const d = new Date(ts);
-			return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
-				d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-		} catch {
-			return ts;
-		}
-	}
-
-	function formatSeconds(s: number): string {
-		if (s < 60) return `${Math.round(s)}s`;
-		if (s < 3600) return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
-		return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+	function clearConfigs() {
+		selectedConfigKeys = new Set();
 	}
 
 	// ── Selected results ──────────────────────────────────────────────
 	const selectedResults = $derived.by(() => {
-		if (selectionMode === 'all') return runFilteredResults;
-		return runFilteredResults.filter((r) => selectedKeys.has(resultKey(r)));
+		if (selectionMode === 'all') return configFilteredResults;
+		return configFilteredResults.filter((r) => selectedKeys.has(resultKey(r)));
 	});
 
 	// ── Split selected results into three sections ────────────────────
@@ -365,12 +375,19 @@
 
 	// ── Extract per-rubric scores (strict separation) ────────────────
 	function getManualScores(r: AnalysisResult): Record<string, number> | null {
-		if (!r.manual_evaluation?.manual_evaluation_result) return null;
-		const mer = r.manual_evaluation.manual_evaluation_result as Record<string, { score: number }>;
+		const responses = r.manual_evaluation?.manual_evaluation_result?.responses;
+		if (!responses || !Array.isArray(responses) || responses.length === 0) return null;
+		const taskType = r.task_type ?? 'qa';
+		const rubric = scoringRubricsState.rubrics?.[taskType];
+		const kwById: Record<string, string> = {};
+		if (rubric) {
+			for (const q of rubric) kwById[q.keyword.toLowerCase().replace(/ /g, '_')] = q.keyword;
+		}
 		const scores: Record<string, number> = {};
-		for (const [key, val] of Object.entries(mer)) {
-			if (typeof val === 'object' && val && 'score' in val) {
-				scores[key] = val.score;
+		for (const resp of responses) {
+			const kw = kwById[resp.question_id] ?? resp.question_id;
+			if (resp.value != null) {
+				scores[kw] = Number(resp.value);
 			}
 		}
 		return Object.keys(scores).length > 0 ? scores : null;
@@ -748,7 +765,7 @@
 
 	// ── Selection helpers ─────────────────────────────────────────────
 	function selectAll() {
-		selectedKeys = new Set(runFilteredResults.map(resultKey));
+		selectedKeys = new Set(configFilteredResults.map(resultKey));
 	}
 
 	function deselectAll() {
@@ -757,7 +774,7 @@
 
 	function invertSelection() {
 		const next = new Set<string>();
-		for (const r of runFilteredResults) {
+		for (const r of configFilteredResults) {
 			const k = resultKey(r);
 			if (!selectedKeys.has(k)) next.add(k);
 		}
@@ -1111,7 +1128,7 @@
 									</button>
 								</div>
 								<span class="text-xs text-[var(--text-muted)]">
-									{selectedResults.length} of {runFilteredResults.length} selected{selectedRunIds.size > 0 ? ` (${selectedRunIds.size} run${selectedRunIds.size !== 1 ? 's' : ''})` : ''}
+									{selectedResults.length} of {configFilteredResults.length} selected{selectedConfigKeys.size > 0 ? ` (${selectedConfigKeys.size} config${selectedConfigKeys.size !== 1 ? 's' : ''})` : ''}
 								</span>
 							</div>
 							{#if selectionMode === 'manual'}
@@ -1124,34 +1141,35 @@
 						</div>
 					</div>
 
-					<!-- Benchmark run history selector -->
+					<!-- Model configuration selector -->
 					{#if selectionMode === 'manual'}
 						<div class="border-t border-[var(--border-subtle)] pt-4">
 								<div class="mb-3 flex w-full items-center justify-between">
 								<button
-									onclick={() => (runHistoryExpanded = !runHistoryExpanded)}
+									onclick={() => (configHistoryExpanded = !configHistoryExpanded)}
 									class="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]"
 								>
-									{#if runHistoryExpanded}<ChevronDown class="h-3 w-3" />{:else}<ChevronRight class="h-3 w-3" />{/if}
+									{#if configHistoryExpanded}<ChevronDown class="h-3 w-3" />{:else}<ChevronRight class="h-3 w-3" />{/if}
 									<History class="h-3.5 w-3.5" />
-									Benchmark Runs ({availableRuns.length})
-									{#if selectedRunIds.size > 0}
+									Model Configurations ({availableConfigs.length})
+									{#if selectedConfigKeys.size > 0}
 										<span class="ml-1 rounded-full bg-[var(--color-aurora-cyan)]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[var(--color-aurora-cyan)]">
-											{selectedRunIds.size} selected
+											{selectedConfigKeys.size} selected
 										</span>
 									{/if}
 								</button>
 								<div class="flex gap-2">
-									<button onclick={selectAllRuns} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/10">All</button>
-									<button onclick={clearRuns} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Clear</button>
+									<button onclick={selectAllConfigs} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/10">All</button>
+									<button onclick={clearConfigs} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Clear</button>
 								</div>
 							</div>
-							{#if runHistoryExpanded}
+							{#if configHistoryExpanded}
 								<div class="max-h-80 space-y-2 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-									{#each availableRuns as run (run.run_id)}
-										{@const active = selectedRunIds.has(run.run_id)}
+									{#each availableConfigs as cfg (cfg.key)}
+										{@const active = selectedConfigKeys.has(cfg.key)}
+										{@const bc = cfg.benchmark_config as Record<string, unknown>}
 										<button
-											onclick={() => toggleRunId(run.run_id)}
+											onclick={() => toggleConfigKey(cfg.key)}
 											class="flex w-full items-center gap-3 rounded-lg p-3 text-left transition-all
 												{active
 												? 'bg-[var(--color-aurora-cyan)]/5 ring-1 ring-[var(--color-aurora-cyan)]/20'
@@ -1166,54 +1184,22 @@
 													<Check class="h-2.5 w-2.5 text-[var(--color-aurora-cyan)]" />
 												{/if}
 											</div>
-											<div class="flex flex-row items-end gap-2 shrink-0">
-												<div class="flex flex-col items-center gap-0.5">
-													<div
-														class="flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-semibold"
-														style="background: var(--color-aurora-cyan)20; color: var(--color-aurora-cyan)"
-													>
-														{run.score_percentage.toFixed(0)}%
-													</div>
-													<span class="text-[8px] text-[var(--text-muted)]">Run</span>
-												</div>
-												{#if run.vlm_judges && run.vlm_judges.length > 0}
-													{#each run.vlm_judges as judge}
-														<div class="flex flex-col items-center gap-0.5">
-															<div
-																class="flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-semibold"
-																style="background: var(--color-aurora-purple)20; color: var(--color-aurora-purple)"
-															>
-																{Math.round(((judge.average_score ?? 0) * 100))}%
-															</div>
-															<span class="text-[8px] text-[var(--text-muted)] truncate max-w-16" title={judge.model_name ?? 'Unknown'}>{judge.model_name ?? 'Unknown'}</span>
-														</div>
-													{/each}
-												{/if}
-											</div>
 											<div class="min-w-0 flex-1">
 												<p class="text-xs font-medium text-[var(--text-primary)] truncate">
-													{run.model_name}
-													{#if run.dataset_ids?.length}
-														<span class="font-normal text-[var(--text-muted)]">
-															· {run.dataset_ids.map((id) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
-														</span>
+													{cfg.model_name}
+												</p>
+												<div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+													{#if bc.input_types}
+														<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">in: {(bc.input_types as string[]).join(', ')}</span>
 													{/if}
-												</p>
-												<div class="mt-0.5 flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
-													<span>{formatTimestamp(run.timestamp)}</span>
-													<span>•</span>
-													<span>{run.total_tasks} tasks</span>
-													<span>•</span>
-													<span>{formatSeconds(run.duration_seconds)}</span>
-													<span>•</span>
-													<span>{run.filteredResultCount} in filter</span>
+													{#if bc.output_type}
+														<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">out: {bc.output_type}</span>
+													{/if}
+													{#if bc.prompt_level}
+														<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">{bc.prompt_level}</span>
+													{/if}
+													<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">{cfg.filteredResultCount} results</span>
 												</div>
-												<RunConfigTags {run} />
-											</div>
-											<div class="shrink-0 text-right">
-												<p class="text-[10px] text-[var(--text-muted)]">
-													{run.total_correct}/{run.total_tasks}
-												</p>
 											</div>
 										</button>
 									{/each}
@@ -1234,11 +1220,11 @@
 								{:else}
 									<ChevronRight class="h-3 w-3" />
 								{/if}
-								Results List ({runFilteredResults.length})
+								Results List ({configFilteredResults.length})
 							</button>
 							{#if resultsListExpanded}
 								<div class="max-h-80 space-y-1 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-									{#each runFilteredResults as r (resultKey(r))}
+									{#each configFilteredResults as r (resultKey(r))}
 										{@const isSelected = selectedKeys.has(resultKey(r))}
 										<button
 											onclick={() => toggleResult(r)}

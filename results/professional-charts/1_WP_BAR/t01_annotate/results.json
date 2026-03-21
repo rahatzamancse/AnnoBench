@@ -184,32 +184,7 @@
           "vegalite": "2ee038284203/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-10T20:48:30.616348"
-          },
-          "scores": {
-            "Presence": 7.0,
-            "Placement": 3.0,
-            "Clarity": 2.0,
-            "Preservation": 1.0,
-            "Stylistically Consistent": 2.0
-          },
-          "weighted_score": 0.3,
-          "max_score": 50,
-          "explanation": "The Washingtonpost.com bar is highlighted in a different color, but the annotated output largely destroys the chart (mostly black), making placement and bold label/value requirements unmet and the result inconsistent with the original style.",
-          "issues": [
-            "Annotated image appears mostly black, obscuring the original chart",
-            "Washingtonpost.com bar is recolored but the rest of the chart is not preserved/visible",
-            "Label text is distorted/illegible and not clearly bolded",
-            "Value label (75.0) is missing/not bolded",
-            "Overall annotation placement cannot be verified against the full chart due to heavy blackout"
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -277,7 +252,42 @@
             }
           }
         },
-        "manual_evaluation": null
+        "manual_evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": false,
+          "manual_evaluation_result": {
+            "responses": [
+              {
+                "question_id": "precise",
+                "value": "2",
+                "timestamp": "2026-03-21T21:20:40.330Z"
+              },
+              {
+                "question_id": "visible",
+                "value": "3",
+                "timestamp": "2026-03-21T21:20:40.330Z"
+              },
+              {
+                "question_id": "relevant",
+                "value": "2",
+                "timestamp": "2026-03-21T21:20:40.330Z"
+              },
+              {
+                "question_id": "preservant",
+                "value": "3",
+                "timestamp": "2026-03-21T21:20:40.330Z"
+              },
+              {
+                "question_id": "consistent",
+                "value": "2",
+                "timestamp": "2026-03-21T21:20:40.330Z"
+              }
+            ],
+            "submitted_at": "2026-03-21T21:20:40.334886+00:00",
+            "evaluator_id": null,
+            "notes": null
+          }
+        }
       },
       "images": {
         "annotated": "89a129d63413/annotated.png",
@@ -1102,72 +1112,49 @@
           },
           "reused": true
         },
-        "manual_evaluation": null
+        "manual_evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": false,
+          "manual_evaluation_result": {
+            "responses": [
+              {
+                "question_id": "precise",
+                "value": "2",
+                "timestamp": "2026-03-21T21:19:57.148Z"
+              },
+              {
+                "question_id": "visible",
+                "value": "3",
+                "timestamp": "2026-03-21T21:19:57.148Z"
+              },
+              {
+                "question_id": "relevant",
+                "value": "3",
+                "timestamp": "2026-03-21T21:19:57.148Z"
+              },
+              {
+                "question_id": "preservant",
+                "value": "3",
+                "timestamp": "2026-03-21T21:19:57.148Z"
+              },
+              {
+                "question_id": "consistent",
+                "value": "3",
+                "timestamp": "2026-03-21T21:19:57.148Z"
+              }
+            ],
+            "submitted_at": "2026-03-21T21:19:57.153735+00:00",
+            "evaluator_id": null,
+            "notes": null
+          }
+        }
       },
       "images": {
         "annotated": "e7e0d86ff158/annotated.png",
         "original": "e7e0d86ff158/original.png",
         "diff": "e7e0d86ff158/diff.png"
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-opus-4-20250514",
-            "timestamp": "2026-03-06T00:20:32.465900"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 9.0
-          },
-          "weighted_score": 0.98,
-          "max_score": 50,
-          "explanation": "The annotation perfectly executes all requirements: the Washingtonpost.com bar is highlighted in blue, and both the label and value (75.0) are bolded. The placement is accurate, the highlighting is clear and distinct, and the original chart is fully preserved. The blue color choice is professional and maintains visual consistency with the chart's style.",
-          "issues": []
-        },
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-06T00:31:15.646163"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 9.0,
-            "Preservation": 9.0,
-            "Stylistically Consistent": 8.0
-          },
-          "weighted_score": 0.92,
-          "max_score": 50,
-          "explanation": "Washingtonpost.com bar is correctly highlighted in a different color (blue), and both its label and value (75.0) are bolded. Annotations are clear and correctly placed with minimal disruption to the original chart style.",
-          "issues": [
-            "Bold styling on the Washingtonpost.com label makes it stand out but is slightly heavier than the chart\u2019s original typography",
-            "Overall chart appears rescaled/enlarged compared to the original, though content is preserved"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-19T17:45:01.796025"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 9.0
-          },
-          "weighted_score": 0.98,
-          "max_score": 50,
-          "explanation": "The annotations perfectly fulfill all requirements of the task. The 'Washingtonpost.com' bar is highlighted with a distinct blue color, and both its label and value are correctly bolded. All annotations are clear, accurately placed, and the original chart's integrity is fully preserved. The stylistic choice of blue and bolding is consistent with professional chart annotations.",
-          "issues": []
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -1600,46 +1587,70 @@
           "vegalite": "f8bd875d9d90/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-sonnet-4-20250514",
-            "timestamp": "2026-03-19T18:13:29.500081"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 8.0
-          },
-          "weighted_score": 0.96,
-          "max_score": 50,
-          "explanation": "The annotation perfectly executes the task requirements. The Washingtonpost.com bar is highlighted in blue (clearly visible in the diff), and both the label and value (75.0) are made bold. The placement is accurate, clarity is excellent, and the original chart structure is fully preserved. The blue color provides good contrast while maintaining readability.",
-          "issues": [
-            "The blue color choice, while distinct, creates a slightly different visual hierarchy than the original monochromatic design"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-19T18:25:05.524871"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 10.0,
-            "Clarity": 10.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 9.0
-          },
-          "weighted_score": 0.98,
-          "max_score": 50,
-          "explanation": "The annotation successfully highlights the 'Washingtonpost.com' bar with a distinct color and bolds its label and value, as requested. The changes are clear, accurately placed, and preserve the original chart's integrity. The new color is stylistically appropriate for highlighting.",
-          "issues": []
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
         }
-      ]
+      },
+      "benchmark_config": {
+        "input_types": [
+          "vegalite"
+        ],
+        "output_type": "vegalite",
+        "prompt_level": "detailed",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational"
+        ]
+      },
+      "result": {
+        "prompt": "Find the bar named Washingtonpost.com, and then highlight the bar with a different color. Also make the label and the value of the bar to be bold.",
+        "full_prompt": "Provide the vegalite specification with the changes asked. Use vegalite specification, not vega specification.\nReturn the COMPLETE modified Vega-Lite specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega-Lite Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"description\": \"Total Digital Population, Unique Visitors (millions), May 2021\",\n  \"width\": 320,\n  \"height\": 300,\n  \"padding\": { \"left\": 210, \"right\": 30, \"top\": 40, \"bottom\": 40 },\n  \"data\": {\n    \"values\": [\n      { \"site\": \"CNN.com\", \"value\": 131.4 },\n      { \"site\": \"Vox Media\", \"value\": 87.2 },\n      { \"site\": \"The New York Times Brand\", \"value\": 78.8 },\n      { \"site\": \"Washingtonpost.com\", \"value\": 75.0 },\n      { \"site\": \"BuzzFeed\", \"value\": 72.3 },\n      { \"site\": \"USAToday.com\", \"value\": 69.7 },\n      { \"site\": \"The Wall Street Journal Online\", \"value\": 47.2 },\n      { \"site\": \"The Guardian US\", \"value\": 43.5 },\n      { \"site\": \"HuffPost US\", \"value\": 29.6 }\n    ]\n  },\n  \"title\": {\n    \"text\": \"Total Digital Population, Unique Visitors (millions), May 2021\",\n    \"anchor\": \"start\",\n    \"font\": \"sans-serif\",\n    \"fontSize\": 16,\n    \"fontWeight\": \"bold\",\n    \"offset\": 8\n  },\n  \"layer\": [\n    {\n      \"mark\": { \"type\": \"bar\", \"height\": 24 },\n      \"encoding\": {\n        \"y\": {\n          \"field\": \"site\",\n          \"type\": \"nominal\",\n          \"sort\": \"-x\",\n          \"axis\": {\n            \"title\": null,\n            \"ticks\": false,\n            \"domain\": true,\n            \"domainColor\": \"#777777\",\n            \"domainWidth\": 1,\n            \"labelFont\": \"sans-serif\",\n            \"labelFontSize\": 13,\n            \"labelColor\": \"#444444\",\n            \"labelPadding\": 10\n          }\n        },\n        \"x\": {\n          \"field\": \"value\",\n          \"type\": \"quantitative\",\n          \"scale\": { \"domain\": [0, 140], \"nice\": false },\n          \"axis\": {\n            \"title\": null,\n            \"orient\": \"top\",\n            \"values\": [0, 20, 40, 60, 80, 100, 120],\n            \"grid\": true,\n            \"gridColor\": \"#D9D9D9\",\n            \"gridWidth\": 1,\n            \"domain\": true,\n            \"domainColor\": \"#777777\",\n            \"domainWidth\": 1,\n            \"tickColor\": \"#777777\",\n            \"tickSize\": 4,\n            \"labelFont\": \"sans-serif\",\n            \"labelFontSize\": 12,\n            \"labelColor\": \"#666666\",\n            \"labelPadding\": 6\n          }\n        },\n        \"color\": { \"value\": \"#D7D7D2\" }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"baseline\": \"middle\",\n        \"dx\": 8,\n        \"font\": \"sans-serif\",\n        \"fontSize\": 13,\n        \"fill\": \"#444444\"\n      },\n      \"encoding\": {\n        \"y\": { \"field\": \"site\", \"type\": \"nominal\", \"sort\": \"-x\" },\n        \"x\": { \"field\": \"value\", \"type\": \"quantitative\" },\n        \"text\": { \"field\": \"value\", \"type\": \"quantitative\", \"format\": \".1f\" }\n      }\n    }\n  ],\n  \"config\": {\n    \"background\": \"white\",\n    \"view\": { \"stroke\": null }\n  }\n}\n\n\n```\n\n\nChart Description: A horizontal bar chart showing Total Digital Population, Unique Visitors (millions) for various news websites in May 2021\n\nThe x-axis shows unique visitors in millions (0-140) and the y-axis lists nine news websites. The bars represent visitor counts, with data labels at the end of each bar showing exact values.\n\nCNN.com leads with 131.4 million unique visitors, significantly ahead of Vox Media (87.2M) and The New York Times (78.8M). The distribution shows a steep drop-off from the top three to the remaining outlets, with HuffPost US trailing at 29.6 million.\n\nTask: Find the bar named Washingtonpost.com, and then highlight the bar with a different color. Also make the label and the value of the bar to be bold.",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"description\": \"Total Digital Population, Unique Visitors (millions), May 2021\",\n  \"width\": 320,\n  \"height\": 300,\n  \"padding\": { \"left\": 210, \"right\": 30, \"top\": 40, \"bottom\": 40 },\n  \"data\": {\n    \"values\": [\n      { \"site\": \"CNN.com\", \"value\": 131.4 },\n      { \"site\": \"Vox Media\", \"value\": 87.2 },\n      { \"site\": \"The New York Times Brand\", \"value\": 78.8 },\n      { \"site\": \"Washingtonpost.com\", \"value\": 75.0 },\n      { \"site\": \"BuzzFeed\", \"value\": 72.3 },\n      { \"site\": \"USAToday.com\", \"value\": 69.7 },\n      { \"site\": \"The Wall Street Journal Online\", \"value\": 47.2 },\n      { \"site\": \"The Guardian US\", \"value\": 43.5 },\n      { \"site\": \"HuffPost US\", \"value\": 29.6 }\n    ]\n  },\n  \"title\": {\n    \"text\": \"Total Digital Population, Unique Visitors (millions), May 2021\",\n    \"anchor\": \"start\",\n    \"font\": \"sans-serif\",\n    \"fontSize\": 16,\n    \"fontWeight\": \"bold\",\n    \"offset\": 8\n  },\n  \"layer\": [\n    {\n      \"mark\": { \"type\": \"bar\", \"height\": 24 },\n      \"encoding\": {\n        \"y\": {\n          \"field\": \"site\",\n          \"type\": \"nominal\",\n          \"sort\": \"-x\",\n          \"axis\": {\n            \"title\": null,\n            \"ticks\": false,\n            \"domain\": true,\n            \"domainColor\": \"#777777\",\n            \"domainWidth\": 1,\n            \"labelFont\": \"sans-serif\",\n            \"labelFontSize\": 13,\n            \"labelColor\": \"#444444\",\n            \"labelPadding\": 10,\n            \"labels\": false\n          }\n        },\n        \"x\": {\n          \"field\": \"value\",\n          \"type\": \"quantitative\",\n          \"scale\": { \"domain\": [0, 140], \"nice\": false },\n          \"axis\": {\n            \"title\": null,\n            \"orient\": \"top\",\n            \"values\": [0, 20, 40, 60, 80, 100, 120],\n            \"grid\": true,\n            \"gridColor\": \"#D9D9D9\",\n            \"gridWidth\": 1,\n            \"domain\": true,\n            \"domainColor\": \"#777777\",\n            \"domainWidth\": 1,\n            \"tickColor\": \"#777777\",\n            \"tickSize\": 4,\n            \"labelFont\": \"sans-serif\",\n            \"labelFontSize\": 12,\n            \"labelColor\": \"#666666\",\n            \"labelPadding\": 6\n          }\n        },\n        \"color\": {\n          \"condition\": {\n            \"test\": \"datum.site == 'Washingtonpost.com'\",\n            \"value\": \"#FF6347\"\n          },\n          \"value\": \"#D7D7D2\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"baseline\": \"middle\",\n        \"dx\": 8,\n        \"font\": \"sans-serif\",\n        \"fontSize\": 13,\n        \"fill\": \"#444444\"\n      },\n      \"encoding\": {\n        \"y\": { \"field\": \"site\", \"type\": \"nominal\", \"sort\": \"-x\" },\n        \"x\": { \"field\": \"value\", \"type\": \"quantitative\" },\n        \"text\": { \"field\": \"value\", \"type\": \"quantitative\", \"format\": \".1f\" },\n        \"fontWeight\": {\n          \"condition\": {\n            \"test\": \"datum.site == 'Washingtonpost.com'\",\n            \"value\": \"bold\"\n          },\n          \"value\": \"normal\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"right\",\n        \"baseline\": \"middle\",\n        \"dx\": -10,\n        \"font\": \"sans-serif\",\n        \"fontSize\": 13\n      },\n      \"encoding\": {\n        \"y\": {\n          \"field\": \"site\",\n          \"type\": \"nominal\",\n          \"sort\": \"-x\"\n        },\n        \"x\": { \"value\": 0 },\n        \"text\": { \"field\": \"site\" },\n        \"fontWeight\": {\n          \"condition\": {\n            \"test\": \"datum.site == 'Washingtonpost.com'\",\n            \"value\": \"bold\"\n          },\n          \"value\": \"normal\"\n        },\n        \"color\": {\n          \"condition\": {\n            \"test\": \"datum.site == 'Washingtonpost.com'\",\n            \"value\": \"black\"\n          },\n          \"value\": \"#444444\"\n        }\n      }\n    }\n  ],\n  \"config\": {\n    \"background\": \"white\",\n    \"view\": { \"stroke\": null }\n  }\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_result": null
+        },
+        "duration_seconds": 22.043068408966064,
+        "metadata": {
+          "input_tokens": 1255,
+          "output_tokens": 1333,
+          "total_tokens": 6920,
+          "output_type": "vegalite",
+          "inputs_used": [
+            "vegalite"
+          ],
+          "output_render_error": "Failed to render vegalite: Vega-Lite rendering failed: Vega-Lite to PNG conversion failed:\nTypeError: Cannot destructure property 'aggregate' of 'i' as it is undefined.\n    at https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:174482\n    at Lm (https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:174735)\n    at Rm (https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:173244)\n    at https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:171990\n    at Mm (https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:172222)\n    at https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:172264\n    at Mm (https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:172633)\n    at https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:194014\n    at gg.parseScale (https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:194055)\n    at gg.parse (https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/+esm:7:193757)",
+          "annotation_images": {
+            "input_images": {
+              "vegalite": "23cd7934fab0/input_vegalite.png"
+            }
+          },
+          "chart_description": "A horizontal bar chart showing Total Digital Population, Unique Visitors (millions) for various news websites in May 2021\n\nThe x-axis shows unique visitors in millions (0-140) and the y-axis lists nine news websites. The bars represent visitor counts, with data labels at the end of each bar showing exact values.\n\nCNN.com leads with 131.4 million unique visitors, significantly ahead of Vox Media (87.2M) and The New York Times (78.8M). The distribution shows a steep drop-off from the top three to the remaining outlets, with HuffPost US trailing at 29.6 million."
+        },
+        "manual_evaluation": null
+      },
+      "images": {
+        "input_images": {
+          "vegalite": "23cd7934fab0/input_vegalite.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

@@ -20,16 +20,13 @@ class TestExactMatchEvaluator:
             "evaluation_method": "exact_match",
             "evaluation_params": {},
             "expected_answers": "bar chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         result = evaluator.evaluate("bar chart", "bar chart")
         
         assert result["correct"] == True
-        assert result["score"] == 10
-        assert result["partial_credit"] == 1.0
-        assert result["max_score"] == 10
+        assert result["score"] == 1.0
     
     def test_exact_match_case_insensitive(self):
         """Test case insensitive matching."""
@@ -39,7 +36,6 @@ class TestExactMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": "bar chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -57,7 +53,6 @@ class TestExactMatchEvaluator:
                 "case_insensitive": False
             },
             "expected_answers": "Bar Chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -76,7 +71,6 @@ class TestExactMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -93,7 +87,6 @@ class TestExactMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": ["bar chart", "barchart", "bar graph"],
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -116,7 +109,6 @@ class TestExactMatchEvaluator:
                 "case_insensitive": True
             },
             "expected_answers": "bar chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -124,7 +116,6 @@ class TestExactMatchEvaluator:
         
         assert result["correct"] == False
         assert result["score"] == 0
-        assert result["partial_credit"] == 0.0
     
     def test_exact_match_with_punctuation_stripping(self):
         """Test matching with punctuation stripping."""
@@ -135,7 +126,6 @@ class TestExactMatchEvaluator:
                 "strip_punctuation": True
             },
             "expected_answers": "bar chart!",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -153,7 +143,6 @@ class TestExactMatchEvaluator:
                 "strip_whitespace": True
             },
             "expected_answers": "bar chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -168,7 +157,6 @@ class TestExactMatchEvaluator:
             "evaluation_method": "exact_match",
             "evaluation_params": {},
             "expected_answers": "bar chart",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -179,18 +167,15 @@ class TestExactMatchEvaluator:
         assert "explanation" in result
         assert "metadata" in result
     
-    def test_exact_match_various_point_values(self):
-        """Test with different point values."""
-        for points in [5, 10, 20, 100]:
-            task_config = {
-                "evaluation_method": "exact_match",
-                "evaluation_params": {},
-                "expected_answers": "test",
-                "points": points
-            }
-            
-            evaluator = EvaluatorFactory.create_evaluator(task_config)
-            result = evaluator.evaluate("test", "test")
-            
-            assert result["score"] == points
-            assert result["max_score"] == points
+    def test_exact_match_normalized_scores(self):
+        """Test that scores are always on 0-1 normalized scale."""
+        task_config = {
+            "evaluation_method": "exact_match",
+            "evaluation_params": {},
+            "expected_answers": "test",
+        }
+        
+        evaluator = EvaluatorFactory.create_evaluator(task_config)
+        result = evaluator.evaluate("test", "test")
+        
+        assert result["score"] == 1.0

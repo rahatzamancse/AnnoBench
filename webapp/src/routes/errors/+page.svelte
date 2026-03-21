@@ -7,8 +7,7 @@
 		RefreshCw,
 		CheckSquare,
 		Square,
-		Filter,
-		XCircle
+		Filter
 	} from 'lucide-svelte';
 
 	interface ErrorEntry {
@@ -60,7 +59,7 @@
 		})
 	);
 
-	const grouped = $derived(() => {
+	const grouped = $derived.by(() => {
 		const map = new Map<string, { type: string; entries: ErrorEntry[] }>();
 		for (const e of filtered) {
 			const type = classifyError(e);
@@ -79,6 +78,7 @@
 		removeResult = null;
 		try {
 			const res = await fetch(`${API_BASE}/errors`);
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			const data = await res.json();
 			errors = data.errors ?? [];
 		} catch {
@@ -126,6 +126,7 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ entries })
 			});
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			const data = await res.json();
 			removeResult = { removed: data.removed, failed: data.failed };
 			selected = new Set();
@@ -264,7 +265,7 @@
 
 		<!-- Grouped error list -->
 		<div class="space-y-4">
-			{#each grouped() as group}
+			{#each grouped as group}
 				<div class="rounded-xl border {errorTypeBg(group.type)} overflow-hidden">
 					<!-- Group header -->
 					<div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-3">

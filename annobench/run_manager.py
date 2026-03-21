@@ -25,7 +25,6 @@ from annobench.result_manager import (
     ChartResult,
     ResultManager,
     TaskResult as TaskResultData,
-    _summarise_vlm_judges,
 )
 from annobench.runners import LLMRunner
 from annobench.task_executor import (
@@ -295,7 +294,6 @@ def _run_benchmark_thread(
         executor_config = TaskExecutorConfig(
             input_types=input_types if input_types else None,
             output_type=output_type,
-            allow_partial_credit=True,
             save_detailed=True,
             system_prompt=None,
             prompt_level=prompt_level,
@@ -334,7 +332,6 @@ def _run_benchmark_thread(
         completed = 0
         chart_results: list[ChartResult] = []
         flat_results: list[dict[str, Any]] = []
-        all_vlm_evals: list[dict[str, Any]] = []
         cancelled = False
 
         for dataset_id, dm, task_executor, chart_id, chart_info, tasks in work_items:
@@ -400,11 +397,10 @@ def _run_benchmark_thread(
 
                 vlm_evals_from_entry = task_result.metadata.get("_vlm_evaluations", [])
 
-                carried_vlm = result_manager.save_task_incremental(
+                result_manager.save_task_incremental(
                     model_info, benchmark_config,
                     run_id, dataset_id, chart_id, task_result,
                 )
-                all_vlm_evals.extend(carried_vlm)
 
                 chart_task_results.append(task_result)
 
@@ -418,10 +414,10 @@ def _run_benchmark_thread(
 
                 if has_error:
                     error_msg = evaluation.get("error", "Unknown error")
-                    effective_score, effective_max, score_source = 0, 0, "none"
+                    effective_rubric_scores, score_source = {}, "none"
                 else:
                     error_msg = None
-                    effective_score, effective_max, score_source = task_result.get_effective_score()
+                    effective_rubric_scores, score_source = task_result.get_effective_rubric_scores()
 
                 result_dict = sanitize_for_json({
                     "chart_id": chart_id,
@@ -444,8 +440,7 @@ def _run_benchmark_thread(
                     "input_render_errors": task_result.metadata.get("input_render_errors"),
                     "manual_evaluation": None if has_error else task_result.manual_evaluation,
                     "manual_evaluation_questions": manual_questions,
-                    "effective_score": effective_score,
-                    "effective_max_score": effective_max,
+                    "effective_rubric_scores": effective_rubric_scores,
                     "score_source": score_source,
                     "reused": reused,
                     "vlm_evaluations": vlm_evals_from_entry,
@@ -473,21 +468,17 @@ def _run_benchmark_thread(
         final_status = "stopped" if cancelled else "completed"
 
         summary = result_manager.compute_summary(chart_results)
-        vlm_judges = _summarise_vlm_judges(all_vlm_evals) if all_vlm_evals else None
-        result_manager.finalize_run(run_id, summary, duration, final_status, vlm_judges)
+        result_manager.finalize_run(run_id, summary, duration, final_status)
 
         with active_run.lock:
             active_run.summary = {
                 "total_tasks": summary.total_tasks,
                 "completed": summary.total_tasks - summary.errors,
                 "errors": summary.errors,
-                "correct": summary.total_correct,
-                "accuracy": summary.accuracy,
-                "total_score": summary.total_score,
-                "max_score": summary.max_possible_score,
-                "score_percentage": summary.score_percentage,
                 "qa_tasks": summary.qa_tasks,
                 "annotation_tasks": summary.annotation_tasks,
+                "rubric_averages": summary.rubric_averages,
+                "rubric_counts": summary.rubric_counts,
             }
             active_run.status = final_status
             active_run.current_task = None

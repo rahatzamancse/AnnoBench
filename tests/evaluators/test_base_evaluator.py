@@ -17,9 +17,8 @@ class DummyEvaluator(BaseEvaluator):
     def evaluate(self, model_output: str, expected_answers) -> dict:
         return self.format_result(
             correct=True,
-            score=self.max_points,
+            score=1.0,
             explanation="Test evaluation",
-            partial_credit=1.0
         )
 
 
@@ -31,7 +30,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -45,7 +43,6 @@ class TestBaseEvaluator:
             "evaluation_params": {
                 "case_insensitive": True
             },
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -59,7 +56,6 @@ class TestBaseEvaluator:
             "evaluation_params": {
                 "strip_whitespace": True
             },
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -73,7 +69,6 @@ class TestBaseEvaluator:
             "evaluation_params": {
                 "strip_punctuation": True
             },
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -89,7 +84,6 @@ class TestBaseEvaluator:
                 "strip_whitespace": True,
                 "strip_punctuation": True
             },
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -101,7 +95,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -113,7 +106,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -126,7 +118,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -139,7 +130,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -153,7 +143,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -165,7 +154,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -177,7 +165,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -189,7 +176,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -202,7 +188,6 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -219,7 +204,6 @@ class TestBaseEvaluator:
             "evaluation_params": {
                 "case_insensitive": False
             },
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -233,7 +217,6 @@ class TestBaseEvaluator:
             "evaluation_params": {
                 "case_insensitive": True
             },
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
@@ -245,21 +228,17 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
         result = evaluator.format_result(
             correct=True,
-            score=10,
+            score=1.0,
             explanation="Test passed",
-            partial_credit=1.0
         )
         
         assert result["correct"] == True
-        assert result["score"] == 10
-        assert result["max_score"] == 10
-        assert result["partial_credit"] == 1.0
+        assert result["score"] == 1.0
         assert result["explanation"] == "Test passed"
         assert result["evaluation_method"] == "test"
         assert "metadata" in result
@@ -269,41 +248,35 @@ class TestBaseEvaluator:
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
         custom_metadata = {"custom_key": "custom_value"}
         result = evaluator.format_result(
             correct=True,
-            score=10,
+            score=1.0,
             explanation="Test",
-            partial_credit=1.0,
             metadata=custom_metadata
         )
         
         assert result["metadata"]["custom_key"] == "custom_value"
     
-    def test_format_result_partial_credit(self):
-        """Test result formatting with partial credit."""
+    def test_format_result_partial_score(self):
+        """Test result formatting with partial score."""
         config = {
             "evaluation_method": "test",
             "evaluation_params": {},
-            "points": 20
         }
         evaluator = DummyEvaluator(config)
         
         result = evaluator.format_result(
             correct=False,
-            score=10,
+            score=0.5,
             explanation="Partial match",
-            partial_credit=0.5
         )
         
         assert result["correct"] == False
-        assert result["score"] == 10
-        assert result["max_score"] == 20
-        assert result["partial_credit"] == 0.5
+        assert result["score"] == 0.5
 
 
 class TestEvaluatorFactory:
@@ -314,7 +287,6 @@ class TestEvaluatorFactory:
         config = {
             "evaluation_method": "exact_match",
             "expected_answers": "test",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(config)
@@ -326,7 +298,6 @@ class TestEvaluatorFactory:
         config = {
             "evaluation_method": "fuzzy_match",
             "expected_answers": "test",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(config)
@@ -338,7 +309,6 @@ class TestEvaluatorFactory:
         config = {
             "evaluation_method": "numeric_match",
             "expected_answers": 42,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(config)
@@ -352,7 +322,6 @@ class TestEvaluatorFactory:
             "evaluation_params": {
                 "key_elements": ["test"]
             },
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(config)
@@ -364,7 +333,6 @@ class TestEvaluatorFactory:
         config = {
             "evaluation_method": "unknown_method",
             "expected_answers": "test",
-            "points": 10
         }
         
         try:
@@ -377,7 +345,6 @@ class TestEvaluatorFactory:
         """Test creating evaluator with default method."""
         config = {
             "expected_answers": "test",
-            "points": 10
         }
         
         # Should default to exact_match
@@ -400,7 +367,6 @@ class TestEvaluatorFactory:
         # Create instance
         config = {
             "evaluation_method": "custom",
-            "points": 100
         }
         evaluator = EvaluatorFactory.create_evaluator(config)
         assert isinstance(evaluator, CustomEvaluator)
@@ -413,13 +379,11 @@ class TestEvaluatorInitialization:
         """Test basic evaluator initialization."""
         config = {
             "evaluation_method": "test",
-            "points": 10
         }
         evaluator = DummyEvaluator(config)
         
         assert evaluator.task_config == config
         assert evaluator.evaluation_method == "test"
-        assert evaluator.max_points == 10
     
     def test_evaluator_init_with_params(self):
         """Test evaluator initialization with evaluation params."""
@@ -429,7 +393,6 @@ class TestEvaluatorInitialization:
                 "tolerance": 5,
                 "case_insensitive": True
             },
-            "points": 20
         }
         evaluator = DummyEvaluator(config)
         
@@ -443,5 +406,4 @@ class TestEvaluatorInitialization:
         
         assert evaluator.evaluation_method == "exact_match"
         assert evaluator.evaluation_params == {}
-        assert evaluator.max_points == 100
 

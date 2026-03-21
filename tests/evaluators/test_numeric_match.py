@@ -23,15 +23,13 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 42,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         result = evaluator.evaluate("42", 42)
         
         assert result["correct"] == True
-        assert result["score"] == 10
-        assert result["partial_credit"] == 1.0
+        assert result["score"] == 1.0
     
     def test_numeric_match_absolute_tolerance(self):
         """Test absolute tolerance matching."""
@@ -42,7 +40,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 100,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -65,7 +62,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "relative"
             },
             "expected_answers": 100,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -87,7 +83,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 42,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -106,7 +101,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 3.14,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -124,7 +118,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": -10,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -143,7 +136,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 50,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -162,7 +154,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 1000000,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -180,7 +171,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 1000,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -199,8 +189,8 @@ class TestNumericMatchEvaluator:
         assert result["correct"] == True
         assert result["metadata"]["extracted_value"] == 1234.56
     
-    def test_numeric_match_partial_credit(self):
-        """Test partial credit based on closeness."""
+    def test_numeric_match_partial_score(self):
+        """Test partial score based on closeness."""
         task_config = {
             "evaluation_method": "numeric_match",
             "evaluation_params": {
@@ -208,19 +198,16 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 100,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         
-        # Exact match should get full credit
         result = evaluator.evaluate("100", 100)
-        assert result["partial_credit"] == 1.0
+        assert result["score"] == 1.0
         
-        # Within tolerance should get partial credit
         result = evaluator.evaluate("105", 100)
-        assert result["partial_credit"] >= 0.5
-        assert result["partial_credit"] < 1.0
+        assert result["score"] >= 0.5
+        assert result["score"] < 1.0
     
     def test_numeric_match_invalid_model_output(self):
         """Test handling of non-numeric model output."""
@@ -231,7 +218,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 100,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -250,7 +236,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": "invalid",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -268,7 +253,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 100,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -289,7 +273,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 10,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -307,7 +290,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": 0,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -325,7 +307,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "relative"
             },
             "expected_answers": 0,
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -343,7 +324,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": [50, 75, 100],
-            "points": 20
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -390,7 +370,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": ["91", "91.0", "approximately 91", "about 91"],
-            "points": 15
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -413,7 +392,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "relative"
             },
             "expected_answers": [100, 200, 300],
-            "points": 20
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -442,7 +420,6 @@ class TestNumericMatchEvaluator:
                 "tolerance_type": "absolute"
             },
             "expected_answers": [91],
-            "points": 15
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)

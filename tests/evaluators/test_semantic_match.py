@@ -23,7 +23,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -33,8 +32,7 @@ class TestSemanticMatchEvaluator:
         )
         
         assert result["correct"] == True
-        assert result["score"] == 30
-        assert result["partial_credit"] == 1.0
+        assert result["score"] == 1.0
     
     def test_semantic_match_partial_elements(self):
         """Test partial credit when some elements are found."""
@@ -45,7 +43,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -55,7 +52,7 @@ class TestSemanticMatchEvaluator:
         )
         
         assert result["score"] > 0
-        assert result["score"] < 30
+        assert result["score"] < 1.0
     
     def test_semantic_match_require_order(self):
         """Test when order is required."""
@@ -66,7 +63,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": True,
                 "partial_credit": True
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -88,7 +84,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -109,7 +104,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": False
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -128,7 +122,6 @@ class TestSemanticMatchEvaluator:
                 "partial_credit": True,
                 "case_insensitive": True
             },
-            "points": 20
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -145,7 +138,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 40
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -167,7 +159,6 @@ class TestSemanticMatchEvaluator:
                 "partial_credit": True
             },
             "expected_answers": "scatter plot",
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -186,7 +177,6 @@ class TestSemanticMatchEvaluator:
                 "partial_credit": True,
                 "case_insensitive": True
             },
-            "points": 20
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -205,14 +195,13 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
         
         result = evaluator.evaluate("Product A is the best", None)
         assert result["correct"] == True
-        assert result["score"] == 10
+        assert result["score"] == 1.0
     
     def test_semantic_match_element_not_found(self):
         """Test when elements are not found."""
@@ -223,7 +212,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 20
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -241,7 +229,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 50
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -260,7 +247,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": True,
                 "partial_credit": True
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -280,7 +266,6 @@ class TestSemanticMatchEvaluator:
             },
             "expected_answers": "bar chart",
             "expected_answers": ["bar chart", "barchart"],
-            "points": 10
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -298,7 +283,6 @@ class TestSemanticMatchEvaluator:
                 "partial_credit": True,
                 "case_insensitive": True
             },
-            "points": 30
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -310,7 +294,7 @@ class TestSemanticMatchEvaluator:
         
         result = evaluator.evaluate(long_text, None)
         assert result["correct"]
-        assert result["score"] == 30
+        assert result["score"] == 1.0
     
     def test_semantic_match_duplicate_elements(self):
         """Test handling of duplicate elements in output."""
@@ -321,7 +305,6 @@ class TestSemanticMatchEvaluator:
                 "require_order": False,
                 "partial_credit": True
             },
-            "points": 20
         }
         
         evaluator = EvaluatorFactory.create_evaluator(task_config)
@@ -329,5 +312,5 @@ class TestSemanticMatchEvaluator:
         # Duplicate mentions should still count as found
         result = evaluator.evaluate("A, A, B, B", None)
         assert result["correct"] == True
-        assert result["score"] == 20
+        assert result["score"] == 1.0
 

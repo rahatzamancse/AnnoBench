@@ -22,7 +22,6 @@ class BaseEvaluator(ABC):
         default_eval = "manual" if task_config.get("task_type") == "annotation" else "exact_match"
         self.evaluation_method = task_config.get("evaluation_method", default_eval)
         self.evaluation_params = task_config.get("evaluation_params", {})
-        self.max_points = task_config.get("points", 100)
         
     @abstractmethod
     def evaluate(self, model_output: str, expected_answers: Any) -> Dict[str, Any]:
@@ -36,9 +35,8 @@ class BaseEvaluator(ABC):
         Returns:
             Dictionary containing:
                 - correct: bool indicating if answer is correct
-                - score: float score (0 to max_points)
+                - score: float score (0.0 to 1.0)
                 - explanation: str explaining the evaluation
-                - partial_credit: float (0 to 1) for partial correctness
         """
         pass
     
@@ -203,16 +201,15 @@ class BaseEvaluator(ABC):
         return 1.0 - (distance / max_len)
     
     def format_result(self, correct: bool, score: float, 
-                     explanation: str, partial_credit: float = 0.0,
+                     explanation: str,
                      metadata: Optional[Dict] = None) -> Dict[str, Any]:
         """
         Format evaluation result.
         
         Args:
             correct: Whether answer is correct
-            score: Score achieved
+            score: Normalized score (0.0 to 1.0)
             explanation: Explanation of evaluation
-            partial_credit: Partial credit ratio
             metadata: Additional metadata
             
         Returns:
@@ -221,8 +218,6 @@ class BaseEvaluator(ABC):
         return {
             "correct": correct,
             "score": score,
-            "max_score": self.max_points,
-            "partial_credit": partial_credit,
             "explanation": explanation,
             "evaluation_method": self.evaluation_method,
             "metadata": metadata or {}

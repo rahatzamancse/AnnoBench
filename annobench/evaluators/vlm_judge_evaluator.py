@@ -29,20 +29,14 @@ def _format_expected_section(expected_answers: Any) -> str:
     return f"EXPECTED ANSWER: {expected_answers}"
 
 
-def _aggregate_scores(
+def _extract_scores(
     response: dict[str, Any], keywords: list[str], max_score: float,
-) -> tuple[dict[str, float], float]:
-    """Extract per-keyword scores from a parsed VLM response and compute weighted score.
-
-    Returns (scores_dict, weighted_score_0_to_1).
-    """
+) -> dict[str, float]:
+    """Extract per-keyword raw scores from a parsed VLM response."""
     scores: dict[str, float] = {}
     for kw in keywords:
         scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
-    total = sum(scores.values())
-    total_possible = max_score * len(keywords)
-    weighted = total / total_possible if total_possible > 0 else 0.0
-    return scores, weighted
+    return scores
 
 
 def _build_scoring_sheet(task_type: str) -> str:
@@ -52,6 +46,9 @@ def _build_scoring_sheet(task_type: str) -> str:
     lines = []
     for i, q in enumerate(rubric, 1):
         lines.append(f'{i}. {q["keyword"]}: {q["question"]} (0 to {max_score})')
+        instructions = q.get("scoring_instructions")
+        if instructions:
+            lines.append(f"   Scoring: {instructions}")
     return "\n".join(lines)
 
 
@@ -84,7 +81,9 @@ class VLMJudge:
 
 TASK DESCRIPTION: {task_description}
 
-You must be a ruthless evaluator. You should provide very good score for the annotations that are very good and score very low for the annotations that are very bad. Evaluate the annotations on the following scoring sheet:
+You must be a strict evaluator. Each scoring dimension below has EXACT score levels (0-3). You MUST assign one of these exact integer scores per dimension based on which level description best matches the output. Do NOT interpolate between levels.
+
+SCORING MARKSHEET:
 {scoring_sheet}
 
 You MUST respond with ONLY a JSON object in this exact format (no markdown, no extra text):
@@ -163,8 +162,6 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
                 task_data,
                 task_type=task_type,
                 scores={kw: 0 for kw in keywords},
-                weighted_score=0.0,
-                max_score=max_score * len(keywords),
                 explanation="Could not load annotation images for VLM evaluation.",
                 issues=["Missing annotation images"],
             )
@@ -183,14 +180,12 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
 
         resp = self.model.generate_text(prompt, images=image_paths, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
-        scores, weighted = _aggregate_scores(response, keywords, max_score)
+        scores = _extract_scores(response, keywords, max_score)
 
         return _make_result(
             task_data,
             task_type=task_type,
             scores=scores,
-            weighted_score=weighted,
-            max_score=max_score * len(keywords),
             explanation=response.get("explanation", ""),
             issues=response.get("issues", []),
         )
@@ -216,14 +211,12 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
 
         resp = self.model.generate_text(prompt, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
-        scores, weighted = _aggregate_scores(response, keywords, max_score)
+        scores = _extract_scores(response, keywords, max_score)
 
         return _make_result(
             task_data,
             task_type=task_type,
             scores=scores,
-            weighted_score=weighted,
-            max_score=max_score * len(keywords),
             explanation=response.get("explanation", ""),
             issues=response.get("issues", []),
         )
@@ -241,7 +234,6 @@ class VLMJudgeEvaluator(BaseEvaluator):
         super().__init__(task_config)
         vlm_config = self.evaluation_params.get("vlm_config", {})
         self._judge = VLMJudge(vlm_config)
-        self.allow_partial = self.evaluation_params.get("partial_credit", True)
         self.diff_processor = DiffProcessor(self.evaluation_params)
 
         raw = task_config.get("expected_annotations", [])
@@ -268,65 +260,69 @@ class VLMJudgeEvaluator(BaseEvaluator):
         keywords = get_keywords(task_type)
         max_per_q = get_max_score_per_question(task_type)
 
-        annotated_path = _resolve_image_path(model_output)
-        original_path = _resolve_image_path(expected_answers)
+        annotated_path, annotated_is_temp = _resolve_image_path(model_output)
+        original_path, original_is_temp = _resolve_image_path(expected_answers)
+        temp_files: list[str] = []
+        if annotated_is_temp and annotated_path:
+            temp_files.append(annotated_path)
+        if original_is_temp and original_path:
+            temp_files.append(original_path)
 
-        if not annotated_path or not original_path:
-            return self.format_result(
-                correct=False,
-                score=0,
-                explanation="Could not load input or output images for VLM evaluation.",
+        try:
+            if not annotated_path or not original_path:
+                return {
+                    "subscores": {kw: 0.0 for kw in keywords},
+                    "issues": ["Could not load input or output images for VLM evaluation."],
+                    "explanation": "Could not load input or output images for VLM evaluation.",
+                    "evaluation_method": "vlm_judge",
+                    "metadata": {},
+                }
+
+            diff_path = None
+            try:
+                diff_result = self.diff_processor.pixel_diff(original_path, annotated_path)
+                if diff_result.diff_image is not None:
+                    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+                        cv2.imwrite(f.name, diff_result.diff_image)
+                        diff_path = f.name
+                        temp_files.append(diff_path)
+            except Exception:
+                pass
+
+            image_paths: list[str] = []
+            for path in (original_path, annotated_path, diff_path):
+                if path and os.path.exists(path):
+                    image_paths.append(path)
+
+            expected_types = ", ".join(self.expected_types) if self.expected_types else "any"
+            prompt = VLMJudge.ANNOTATION_PROMPT_TEMPLATE.format(
+                task_description=self.task_description,
+                expected_types=expected_types,
+                scoring_sheet=_build_scoring_sheet(task_type),
+                json_format=_build_json_format(task_type),
             )
 
-        diff_path = None
-        try:
-            diff_result = self.diff_processor.pixel_diff(original_path, annotated_path)
-            if diff_result.diff_image is not None:
-                with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-                    cv2.imwrite(f.name, diff_result.diff_image)
-                    diff_path = f.name
-        except Exception:
-            pass
+            resp = self._judge.model.generate_text(prompt, images=image_paths, max_tokens=self._judge.max_tokens)
+            response = _parse_json_response(resp.text)
 
-        image_paths: list[str] = []
-        for path in (original_path, annotated_path, diff_path):
-            if path and os.path.exists(path):
-                image_paths.append(path)
+            subscores = _extract_scores(response, keywords, max_per_q)
 
-        expected_types = ", ".join(self.expected_types) if self.expected_types else "any"
-        prompt = VLMJudge.ANNOTATION_PROMPT_TEMPLATE.format(
-            task_description=self.task_description,
-            expected_types=expected_types,
-            scoring_sheet=_build_scoring_sheet(task_type),
-            json_format=_build_json_format(task_type),
-        )
-
-        resp = self._judge.model.generate_text(prompt, images=image_paths, max_tokens=self._judge.max_tokens)
-        response = _parse_json_response(resp.text)
-
-        if diff_path and os.path.exists(diff_path):
-            os.unlink(diff_path)
-
-        subscores, normalized = _aggregate_scores(response, keywords, max_per_q)
-
-        threshold = self.evaluation_params.get("pass_threshold", 0.6)
-        correct = normalized >= threshold
-        partial_credit = normalized if self.allow_partial else (1.0 if correct else 0.0)
-
-        return {
-            "correct": correct,
-            "score": normalized * self.max_points,
-            "max_score": self.max_points,
-            "partial_credit": partial_credit,
-            "subscores": subscores,
-            "issues": response.get("issues", []),
-            "explanation": response.get("explanation", ""),
-            "evaluation_method": "vlm_judge",
-            "metadata": {
-                "vlm_provider": self._judge.model.name,
-                "vlm_model": self._judge.model.name,
-            },
-        }
+            return {
+                "subscores": subscores,
+                "issues": response.get("issues", []),
+                "explanation": response.get("explanation", ""),
+                "evaluation_method": "vlm_judge",
+                "metadata": {
+                    "vlm_provider": self._judge.model.name,
+                    "vlm_model": self._judge.model.name,
+                },
+            }
+        finally:
+            for tmp in temp_files:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
 
     # -- text path (Q&A, etc.) -----------------------------------------
 
@@ -352,17 +348,9 @@ class VLMJudgeEvaluator(BaseEvaluator):
 
         resp = self._judge.model.generate_text(prompt, max_tokens=self._judge.max_tokens)
         response = _parse_json_response(resp.text)
-        subscores, normalized = _aggregate_scores(response, keywords, max_per_q)
-
-        threshold = self.evaluation_params.get("pass_threshold", 0.6)
-        correct = normalized >= threshold
-        partial_credit = normalized if self.allow_partial else (1.0 if correct else 0.0)
+        subscores = _extract_scores(response, keywords, max_per_q)
 
         return {
-            "correct": correct,
-            "score": normalized * self.max_points,
-            "max_score": self.max_points,
-            "partial_credit": partial_credit,
             "subscores": subscores,
             "issues": response.get("issues", []),
             "explanation": response.get("explanation", ""),
@@ -387,8 +375,6 @@ def _make_result(
     *,
     task_type: str,
     scores: dict[str, float],
-    weighted_score: float,
-    max_score: float,
     explanation: str,
     issues: list[str],
 ) -> dict[str, Any]:
@@ -397,24 +383,25 @@ def _make_result(
         "chart_id": task_data.get("chart_id", ""),
         "task_type": task_type,
         "scores": scores,
-        "weighted_score": weighted_score,
-        "max_score": max_score,
         "explanation": explanation,
         "issues": issues,
     }
 
 
-def _resolve_image_path(content: Any) -> str | None:
-    """Resolve an image path from various content types."""
+def _resolve_image_path(content: Any) -> tuple[str | None, bool]:
+    """Resolve an image path from various content types.
+
+    Returns (path, is_temp) so callers can clean up temp files.
+    """
     if isinstance(content, str) and Path(content).exists():
-        return content
+        return content, False
     if isinstance(content, np.ndarray):
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
             cv2.imwrite(f.name, content)
-            return f.name
+            return f.name, True
     if isinstance(content, dict):
-        return content.get("path") or content.get("image_path")
-    return None
+        return content.get("path") or content.get("image_path"), False
+    return None, False
 
 
 def _safe_float(val: Any) -> float:

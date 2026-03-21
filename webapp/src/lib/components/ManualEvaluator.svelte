@@ -37,8 +37,7 @@
 		onCancel,
 		disabled = false,
 		taskInfo = null,
-		taskResult = null,
-		runId = null
+		taskResult = null
 	}: {
 		questions: ManualQuestion[];
 		existingResponses?: ManualEvaluationResponse[] | null;
@@ -48,7 +47,6 @@
 		disabled?: boolean;
 		taskInfo?: { chartId: string; taskId: string; taskType: string } | null;
 		taskResult?: TaskResult | null;
-		runId?: string | null;
 	} = $props();
 
 	// Input format data fetching
@@ -60,7 +58,7 @@
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 	const inputImageUrl = $derived(chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : '');
 	
-	function getAnnotationImageUrl(key: 'original' | 'annotated' | 'diff'): string | null {
+	function getAnnotationImageUrl(key: 'original' | 'annotated'): string | null {
 		const path = taskResult?.annotation_images?.[key];
 		if (!path) return null;
 		const dsId = taskResult?.dataset_id ?? datasetsState.selectedDatasetId ?? '';
@@ -71,7 +69,6 @@
 	}
 
 	const outputImageUrl = $derived(getAnnotationImageUrl('annotated'));
-	const diffImageUrl = $derived(getAnnotationImageUrl('diff'));
 	
 	// Determine output format for code rendering
 	function getOutputFormat(): string {
@@ -281,6 +278,33 @@
 			responses[questionId] = [...current, value];
 		}
 	}
+
+	// Matrix-radio mode: all questions must be single_choice (may differ in option count)
+	const matrixMode = $derived(
+		questions.length >= 2 && questions.every((q) => q.config.type === 'single_choice')
+	);
+
+	// Global max score across all questions (determines number of columns)
+	const matrixMaxScore = $derived.by(() => {
+		if (!matrixMode) return 0;
+		let max = 0;
+		for (const q of questions) {
+			const opts = (q.config as SingleChoiceConfig).options;
+			if (opts.length > max) max = opts.length;
+		}
+		return max;
+	});
+
+	// Column indices: [0, 1, 2, ..., matrixMaxScore - 1]
+	const matrixColumns = $derived(
+		Array.from({ length: matrixMaxScore }, (_, i) => i)
+	);
+
+	// Quick lookup: for a question, which option values exist?
+	function questionHasOption(question: ManualQuestion, colValue: string): boolean {
+		const opts = (question.config as SingleChoiceConfig).options;
+		return opts.some((o) => o.value === colValue);
+	}
 </script>
 
 <!-- Modal Backdrop -->
@@ -390,25 +414,6 @@
 							</div>
 						</div>
 
-						<!-- Diff Visualization -->
-						{#if diffImageUrl}
-							<div class="viz-panel">
-								<div class="viz-header viz-header-diff">
-									<Image class="h-4 w-4" />
-									<span>Diff</span>
-								</div>
-								<div class="viz-content">
-									<div class="viz-image-container">
-										<img
-											src={diffImageUrl}
-											alt="Diff between input and output"
-											class="viz-image"
-											use:lightbox
-										/>
-									</div>
-								</div>
-							</div>
-						{/if}
 					</div>
 
 					<!-- Prompt -->
@@ -430,7 +435,65 @@
 					<ClipboardCheck class="h-4 w-4" />
 					<span>Evaluation Questions</span>
 				</div>
-				<div class="questions">
+
+				{#if matrixMode}
+					<!-- Matrix-radio (likert) layout -->
+					<div class="likert-matrix-wrapper">
+						<table class="likert-matrix">
+							<thead>
+								<tr>
+									<th class="likert-question-header"></th>
+									{#each matrixColumns as col}
+										<th class="likert-col-header">{col}</th>
+									{/each}
+								</tr>
+							</thead>
+							<tbody>
+								{#each questions as question (question.id)}
+									{@const error = errors[question.id]}
+									<tr class="likert-row {error ? 'has-error' : ''}">
+										<td class="likert-question-cell">
+											<span class="likert-question-text">{question.label}</span>
+											{#if question.help_text}
+												<span class="help-icon" title={question.help_text}>
+													<HelpCircle class="h-3.5 w-3.5" />
+												</span>
+											{/if}
+											{#if error}
+												<div class="error-message">
+													<AlertCircle class="h-3.5 w-3.5" />
+													{error}
+												</div>
+											{/if}
+										</td>
+										{#each matrixColumns as col}
+											{@const colValue = String(col)}
+											{@const hasOption = questionHasOption(question, colValue)}
+											{@const isSelected = responses[question.id] === colValue}
+											<td class="likert-radio-cell">
+												{#if hasOption}
+													<button
+														type="button"
+														class="likert-radio {isSelected ? 'checked' : ''}"
+														onclick={() => (responses[question.id] = colValue)}
+														{disabled}
+														aria-label="{question.label}: {col}"
+													>
+														{#if isSelected}
+															<span class="likert-radio-dot"></span>
+														{/if}
+													</button>
+												{/if}
+											</td>
+										{/each}
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{:else}
+					<!-- Individual question layout -->
+					<div class="questions">
 		{#each questions as question (question.id)}
 			{@const config = question.config}
 			{@const error = errors[question.id]}
@@ -590,8 +653,11 @@
 				{/if}
 			</div>
 		{/each}
+					</div>
+				{/if}
 
 				<!-- Notes field -->
+				<div class="questions" style="margin-top: 0.75rem;">
 				<div class="question notes">
 					<label class="question-label" for="evaluator-notes">
 						Notes (optional)
@@ -1199,5 +1265,112 @@
 	.btn-secondary:hover:not(:disabled) {
 		background: rgba(255, 255, 255, 0.1);
 		color: white;
+	}
+
+	/* Likert matrix-radio layout */
+	.likert-matrix-wrapper {
+		overflow-x: auto;
+	}
+
+	.likert-matrix {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+
+	.likert-matrix thead {
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.likert-question-header {
+		text-align: left;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.likert-col-header {
+		text-align: center;
+		padding: 0.75rem 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: rgba(255, 255, 255, 0.7);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		min-width: 3rem;
+	}
+
+	.likert-row {
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		transition: background 0.1s ease;
+	}
+
+	.likert-row:hover {
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.likert-row:last-child {
+		border-bottom: none;
+	}
+
+	.likert-row.has-error {
+		background: rgba(var(--color-aurora-pink-rgb, 236, 72, 153), 0.05);
+	}
+
+	.likert-question-cell {
+		padding: 0.875rem 1rem;
+		font-size: 0.875rem;
+		color: rgba(255, 255, 255, 0.8);
+		font-weight: 500;
+		line-height: 1.4;
+		vertical-align: middle;
+		border-right: 1px solid rgba(255, 255, 255, 0.06);
+	}
+
+	.likert-question-text {
+		display: inline;
+	}
+
+	.likert-radio-cell {
+		text-align: center;
+		padding: 0.875rem 0.5rem;
+		vertical-align: middle;
+	}
+
+	.likert-radio {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: 50%;
+		border: 2px solid rgba(255, 255, 255, 0.2);
+		background: transparent;
+		cursor: pointer;
+		transition: all 0.15s ease;
+		padding: 0;
+	}
+
+	.likert-radio:hover:not(:disabled) {
+		border-color: rgba(255, 255, 255, 0.4);
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.likert-radio.checked {
+		border-color: var(--color-aurora-purple, #a855f7);
+		background: rgba(var(--color-aurora-purple-rgb, 168, 85, 247), 0.15);
+	}
+
+	.likert-radio:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.likert-radio-dot {
+		width: 0.625rem;
+		height: 0.625rem;
+		border-radius: 50%;
+		background: var(--color-aurora-purple, #a855f7);
 	}
 </style>

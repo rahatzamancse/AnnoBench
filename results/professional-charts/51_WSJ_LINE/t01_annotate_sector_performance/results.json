@@ -186,35 +186,7 @@
           "vegalite": "786811a3eda2/input_vegalite.png"
         }
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-10T20:48:30.616348"
-          },
-          "scores": {
-            "Presence": 7.0,
-            "Placement": 4.0,
-            "Clarity": 5.0,
-            "Preservation": 3.0,
-            "Stylistically Consistent": 5.0
-          },
-          "weighted_score": 0.48,
-          "max_score": 50,
-          "explanation": "The spec includes most requested text elements (sector names, three date labels, BEAR MARKET label, and both Energy callout texts), but several are not properly placed or connected (no arrows), the bear-market shading is wrong, and footnotes likely overlap. It also reconstructs/simplifies the chart rather than preserving the original, and it does not return an annotated image.",
-          "issues": [
-            "Output is a Vega-Lite spec, not an annotated image as requested.",
-            "Sector labels are present but not explicitly positioned on the right side; they are anchored at the last date and may not align to the right margin.",
-            "Vertical markers exist for the three dates, but 'lowest point' and 'peak' are assumed dates rather than computed from data; marker placement may be inaccurate if underlying series differs.",
-            "BEAR MARKET shading is incorrect: includes an early shaded region (2020-02-19 to 2020-03-10) not requested, and the end shading is not clearly bounded to the chart\u2019s end; label placement is arbitrary.",
-            "Callouts are text-only with no leader lines/arrows pointing to the Energy line or early drop as requested.",
-            "Two footer texts (Note/Source) are placed at (0,0) in data space, likely overlapping the plot area and each other.",
-            "Shaded rect layer uses an invalid/incorrect scale domain reference (domain data:'values'), risking broken rendering.",
-            "Overall chart is not preserved: data is reduced to a few points per sector, changing the original time-series appearance."
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
@@ -1036,54 +1008,7 @@
         "original": "5379b41fdcdf/original.png",
         "diff": "5379b41fdcdf/diff.png"
       },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-opus-4-20250514",
-            "timestamp": "2026-03-06T00:20:32.465900"
-          },
-          "scores": {
-            "Presence": 10.0,
-            "Placement": 9.0,
-            "Clarity": 9.0,
-            "Preservation": 10.0,
-            "Stylistically Consistent": 10.0
-          },
-          "weighted_score": 0.96,
-          "max_score": 50,
-          "explanation": "All requested annotations are present and accurately placed. The vertical markers, sector labels, callout boxes, and bear market shading are all correctly positioned. The annotations maintain the original chart's style with consistent fonts and colors. Only minor issue is slight crowding of sector labels on the right edge.",
-          "issues": [
-            "Minor text overlap in the sector labels on the right side"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-06T00:31:15.646163"
-          },
-          "scores": {
-            "Presence": 9.0,
-            "Placement": 7.0,
-            "Clarity": 7.0,
-            "Preservation": 7.0,
-            "Stylistically Consistent": 7.0
-          },
-          "weighted_score": 0.74,
-          "max_score": 50,
-          "explanation": "Most required annotations are present: right-side sector labels, three key-date markers/labels, bear-market shading, and both energy callouts. However, some markers/labels are duplicated or not exactly formatted as requested, and the bear-market shading plus callouts add clutter and reduce clarity in places.",
-          "issues": [
-            "Sector labels are added on the right, but they are not placed strictly in the requested order (Energy top, then Technology, Healthcare, S&P 500, etc.) and appear aligned to end values rather than a clean right-side legend-style stack.",
-            "Vertical marker for Feb. 19, 2020 is present but the label is shortened and not exactly 'Feb. 19, 2020 S&P 500 prepandemic high'.",
-            "March 23, 2020 Pandemic low is labeled, but the marker is more of a label box near the low rather than a clear vertical reference line at the low point.",
-            "Jan. 3, 2022 Record close appears twice (duplicate labeling) and the vertical marker placement is slightly confusing with multiple dashed lines.",
-            "BEAR MARKET shaded region is present, but the shading is heavy and extends broadly, slightly reducing readability of lines beneath.",
-            "Callouts are present and point generally correctly, but leader lines are thin/awkward and one callout overlaps some chart area.",
-            "Overall added elements slightly clutter the chart compared with the original clean style."
-          ]
-        }
-      ]
+      "vlm_evaluations": []
     },
     {
       "model_info": {
