@@ -594,67 +594,6 @@
           "raster"
         ],
         "output_type": "raster",
-        "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "perceptual-cognitive",
-          "statistical-and-relational"
-        ],
-        "prompt_level": "detailed"
-      },
-      "result": {
-        "prompt": "Add the following annotation: Add a vertical dashed reference line at 2012 with label 'XI JINPING'S TERM' at the top, indicating when Xi Jinping began his anti-corruption campaign which led to the dramatic increase in disciplinary actions. Return the annotated image.",
-        "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A line chart with points showing Communist Party members and others disciplined by party inspectors from 2001 to 2022, showing a dramatic increase after 2014\n\nThe x-axis spans 2001 to 2022 and the y-axis shows people disciplined (0 to ~520,000). A red line with circular markers at each year tracks the annual count.\n\nThe count remained relatively flat between 130,000 and 160,000 from 2001 to 2013, then surged dramatically starting around 2014, more than tripling to approximately 520,000 by 2020. There was a slight dip in 2021 before rising again in 2022. The inflection point around 2014 marks a clear structural break in the data.\n\nThe sharp increase after 2013 corresponds directly to President Xi Jinping's sweeping anti-corruption campaign, which targeted both 'tigers and flies' \u2014 senior and lower-level officials alike. This campaign was widely seen as both a genuine effort to root out corruption and a tool for consolidating political power. The sustained high levels suggest the campaign became a permanent feature of Chinese governance rather than a temporary initiative.\n\nTask: Add the following annotation: Add a vertical dashed reference line at 2012 with label 'XI JINPING'S TERM' at the top, indicating when Xi Jinping began his anti-corruption campaign which led to the dramatic increase in disciplinary actions. Return the annotated image.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "Error generating image: 500 INTERNAL. {'error': {'code': 500, 'message': 'Internal error encountered.', 'status': 'INTERNAL'}}",
-        "evaluation": {
-          "correct": false,
-          "score": 0,
-          "explanation": "Bad format: Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation.",
-          "error": "bad_format: Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation."
-        },
-        "duration_seconds": 4.276448011398315,
-        "metadata": {
-          "error": "500 INTERNAL. {'error': {'code': 500, 'message': 'Internal error encountered.', 'status': 'INTERNAL'}}",
-          "image_generation_attempted": true,
-          "image_generation_failed": true,
-          "output_type": "raster",
-          "inputs_used": [
-            "image"
-          ],
-          "format_error": "Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation.",
-          "annotation_images": {
-            "original": "c8ab391bdfda/original.png"
-          },
-          "chart_description": "A line chart with points showing Communist Party members and others disciplined by party inspectors from 2001 to 2022, showing a dramatic increase after 2014\n\nThe x-axis spans 2001 to 2022 and the y-axis shows people disciplined (0 to ~520,000). A red line with circular markers at each year tracks the annual count.\n\nThe count remained relatively flat between 130,000 and 160,000 from 2001 to 2013, then surged dramatically starting around 2014, more than tripling to approximately 520,000 by 2020. There was a slight dip in 2021 before rising again in 2022. The inflection point around 2014 marks a clear structural break in the data.\n\nThe sharp increase after 2013 corresponds directly to President Xi Jinping's sweeping anti-corruption campaign, which targeted both 'tigers and flies' \u2014 senior and lower-level officials alike. This campaign was widely seen as both a genuine effort to root out corruption and a tool for consolidating political power. The sustained high levels suggest the campaign became a permanent feature of Chinese governance rather than a temporary initiative."
-        },
-        "manual_evaluation": null
-      },
-      "images": {
-        "original": "c8ab391bdfda/original.png"
-      },
-      "vlm_evaluations": []
-    },
-    {
-      "model_info": {
-        "model_name": "gemini-2.5-flash",
-        "model_type": "text",
-        "supports_vision": true,
-        "supports_image_generation": true,
-        "supports_thinking": false,
-        "config": {
-          "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
-          "temperature": 0.1,
-          "max_tokens": 16384,
-          "timeout": 600
-        }
-      },
-      "benchmark_config": {
-        "input_types": [
-          "raster"
-        ],
-        "output_type": "raster",
         "prompt_level": "simple",
         "chart_description_levels": [
           "basic-description",

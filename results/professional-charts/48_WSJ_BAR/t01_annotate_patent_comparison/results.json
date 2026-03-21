@@ -594,67 +594,6 @@
           "raster"
         ],
         "output_type": "raster",
-        "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "perceptual-cognitive",
-          "statistical-and-relational"
-        ],
-        "prompt_level": "detailed"
-      },
-      "result": {
-        "prompt": "Add the following annotations: (1) Add a legend or labels identifying 'China' for the red bars and 'U.S.' for the blue bars in the upper left area, (2) Add a vertical dashed reference line at 2012 with label 'XI JINPING'S TERM' at the top, indicating when Xi Jinping's leadership began and China's patent applications accelerated dramatically. Return the annotated image.",
-        "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A grouped bar chart comparing patent applications between China and the U.S. from 2000 to 2020, showing China's rapid growth surpassing the U.S.\n\nThe x-axis shows years from 2000 to 2020 and the y-axis shows patent applications (0 to 1.5 million). Red bars represent China and blue bars represent the U.S., shown side by side for each year.\n\nThe U.S. started at ~0.3 million applications in 2000 and grew modestly to ~0.6 million by 2020, roughly doubling over two decades. China started near zero and grew exponentially, surpassing the U.S. around 2011-2012 and reaching approximately 1.5 million by 2018-2019. By 2020, China's patent applications were nearly 2.5 times those of the U.S.\n\nChina's explosive growth in patent filings reflects massive government investment in R&D, incentive programs for patent holders, and the rise of technology giants like Huawei and Tencent. However, critics note that quantity does not equal quality, as many Chinese patents are utility models with lower novelty thresholds. This patent race is central to the U.S.-China technology competition and has implications for global intellectual property policy.\n\nTask: Add the following annotations: (1) Add a legend or labels identifying 'China' for the red bars and 'U.S.' for the blue bars in the upper left area, (2) Add a vertical dashed reference line at 2012 with label 'XI JINPING'S TERM' at the top, indicating when Xi Jinping's leadership began and China's patent applications accelerated dramatically. Return the annotated image.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "Error generating image: 500 INTERNAL. {'error': {'code': 500, 'message': 'Internal error encountered.', 'status': 'INTERNAL'}}",
-        "evaluation": {
-          "correct": false,
-          "score": 0,
-          "explanation": "Bad format: Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation.",
-          "error": "bad_format: Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation."
-        },
-        "duration_seconds": 5.367078065872192,
-        "metadata": {
-          "error": "500 INTERNAL. {'error': {'code': 500, 'message': 'Internal error encountered.', 'status': 'INTERNAL'}}",
-          "image_generation_attempted": true,
-          "image_generation_failed": true,
-          "output_type": "raster",
-          "inputs_used": [
-            "image"
-          ],
-          "format_error": "Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation.",
-          "annotation_images": {
-            "original": "b9c8960ff022/original.png"
-          },
-          "chart_description": "A grouped bar chart comparing patent applications between China and the U.S. from 2000 to 2020, showing China's rapid growth surpassing the U.S.\n\nThe x-axis shows years from 2000 to 2020 and the y-axis shows patent applications (0 to 1.5 million). Red bars represent China and blue bars represent the U.S., shown side by side for each year.\n\nThe U.S. started at ~0.3 million applications in 2000 and grew modestly to ~0.6 million by 2020, roughly doubling over two decades. China started near zero and grew exponentially, surpassing the U.S. around 2011-2012 and reaching approximately 1.5 million by 2018-2019. By 2020, China's patent applications were nearly 2.5 times those of the U.S.\n\nChina's explosive growth in patent filings reflects massive government investment in R&D, incentive programs for patent holders, and the rise of technology giants like Huawei and Tencent. However, critics note that quantity does not equal quality, as many Chinese patents are utility models with lower novelty thresholds. This patent race is central to the U.S.-China technology competition and has implications for global intellectual property policy."
-        },
-        "manual_evaluation": null
-      },
-      "images": {
-        "original": "b9c8960ff022/original.png"
-      },
-      "vlm_evaluations": []
-    },
-    {
-      "model_info": {
-        "model_name": "gemini-2.5-flash",
-        "model_type": "text",
-        "supports_vision": true,
-        "supports_image_generation": true,
-        "supports_thinking": false,
-        "config": {
-          "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
-          "temperature": 0.1,
-          "max_tokens": 16384,
-          "timeout": 600
-        }
-      },
-      "benchmark_config": {
-        "input_types": [
-          "raster"
-        ],
-        "output_type": "raster",
         "prompt_level": "simple",
         "chart_description_levels": [
           "basic-description",

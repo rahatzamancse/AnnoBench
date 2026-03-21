@@ -1547,67 +1547,6 @@
           "image_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
-          "timeout": 600
-        }
-      },
-      "benchmark_config": {
-        "input_types": [
-          "raster"
-        ],
-        "output_type": "raster",
-        "prompt_level": "simple",
-        "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "perceptual-cognitive",
-          "statistical-and-relational"
-        ]
-      },
-      "result": {
-        "prompt": "Highlight the Washingtonpost.com bar and emphasize its label and value.",
-        "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A horizontal bar chart showing Total Digital Population, Unique Visitors (millions) for various news websites in May 2021\n\nThe x-axis shows unique visitors in millions (0-140) and the y-axis lists nine news websites. The bars represent visitor counts, with data labels at the end of each bar showing exact values.\n\nCNN.com leads with 131.4 million unique visitors, significantly ahead of Vox Media (87.2M) and The New York Times (78.8M). The distribution shows a steep drop-off from the top three to the remaining outlets, with HuffPost US trailing at 29.6 million.\n\nThis ranking reflects the digital media landscape in May 2021, when CNN's strong performance was likely driven by ongoing pandemic and political news coverage. The dominance of legacy media brands over digital-native outlets like BuzzFeed and HuffPost suggests traditional news organizations successfully transitioned to digital audiences.\n\nTask: Highlight the Washingtonpost.com bar and emphasize its label and value.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "Error generating image: Error code: 400 - {'error': {'message': 'Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_148e13241ea34c7ab873bfbc98b5884d.', 'type': 'image_generation_user_error', 'param': None, 'code': 'moderation_blocked'}}",
-        "evaluation": {
-          "correct": false,
-          "score": 0,
-          "explanation": "Bad format: Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation.",
-          "error": "bad_format: Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation."
-        },
-        "duration_seconds": 52.26223111152649,
-        "metadata": {
-          "error": "Error code: 400 - {'error': {'message': 'Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_148e13241ea34c7ab873bfbc98b5884d.', 'type': 'image_generation_user_error', 'param': None, 'code': 'moderation_blocked'}}",
-          "image_generation_attempted": true,
-          "image_generation_failed": true,
-          "output_type": "raster",
-          "inputs_used": [
-            "image"
-          ],
-          "format_error": "Output type is 'raster' but model returned text instead of an image. Select a code-based output type or enable image generation.",
-          "annotation_images": {
-            "original": "44ba631bc7e2/original.png"
-          },
-          "chart_description": "A horizontal bar chart showing Total Digital Population, Unique Visitors (millions) for various news websites in May 2021\n\nThe x-axis shows unique visitors in millions (0-140) and the y-axis lists nine news websites. The bars represent visitor counts, with data labels at the end of each bar showing exact values.\n\nCNN.com leads with 131.4 million unique visitors, significantly ahead of Vox Media (87.2M) and The New York Times (78.8M). The distribution shows a steep drop-off from the top three to the remaining outlets, with HuffPost US trailing at 29.6 million.\n\nThis ranking reflects the digital media landscape in May 2021, when CNN's strong performance was likely driven by ongoing pandemic and political news coverage. The dominance of legacy media brands over digital-native outlets like BuzzFeed and HuffPost suggests traditional news organizations successfully transitioned to digital audiences."
-        },
-        "manual_evaluation": null
-      },
-      "images": {
-        "original": "44ba631bc7e2/original.png"
-      },
-      "vlm_evaluations": []
-    },
-    {
-      "model_info": {
-        "model_name": "gpt-5.2",
-        "model_type": "text",
-        "supports_vision": true,
-        "supports_image_generation": true,
-        "supports_thinking": false,
-        "config": {
-          "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
-          "temperature": 0.1,
-          "max_tokens": 16384,
           "timeout": 1800
         }
       },

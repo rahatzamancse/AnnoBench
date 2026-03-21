@@ -44,6 +44,7 @@ from annobench.result_manager import (
     ChartResult,
     TaskResult as TaskResultData,
     RunNotFoundError,
+    _merge_root_into_result,
 )
 from annobench.task_executor import TaskExecutor, TaskExecutorConfig, build_chart_description, select_prompt_text
 from annobench.renderers import RendererFactory, RendererError
@@ -733,6 +734,19 @@ async def get_runs_by_chart(
             "task_results": task_results,
         })
     return {"runs": runs}
+
+
+@router.get("/benchmark/results/by-chart")
+async def get_chart_results_direct(
+    dataset_id: str = Query(..., description="Dataset ID"),
+    chart_id: str = Query(..., description="Chart ID"),
+):
+    """Get all task results for a chart directly from results.json files (independent of runs)."""
+    all_task_data = result_manager.get_chart_task_data(dataset_id, chart_id)
+    results: List[Dict[str, Any]] = []
+    for task_data in all_task_data:
+        results.extend(_format_entries_from_task_data(task_data, dataset_id))
+    return {"results": results}
 
 
 @router.get("/benchmark/runs/latest")
@@ -1460,6 +1474,72 @@ def _format_task_results_from_chart_result(
     return task_results
 
 
+def _format_entries_from_task_data(
+    task_data: Dict[str, Any],
+    dataset_id: str | None = None,
+) -> List[Dict[str, Any]]:
+    """Format task result entries directly from a results.json file structure.
+
+    Unlike _format_task_results_from_chart_result (which works with run-level
+    ChartResult data), this reads the raw per-task results.json format where
+    each entry wraps model_info, benchmark_config, result, images, and vlm_evaluations.
+    """
+    chart_id = task_data.get("chart_id", "")
+    results: List[Dict[str, Any]] = []
+
+    for entry in task_data.get("task_results", []):
+        result_dict = dict(entry.get("result", {}))
+        _merge_root_into_result(task_data, result_dict)
+
+        images = entry.get("images", {})
+        vlm_evals = entry.get("vlm_evaluations", [])
+        md = dict(result_dict.get("metadata", {}))
+        if images:
+            md["annotation_images"] = images
+        if vlm_evals:
+            md["vlm_evaluations"] = vlm_evals
+        result_dict["metadata"] = md
+
+        task = TaskResultData.from_dict(result_dict)
+        effective_score, effective_max, score_source = task.get_effective_score()
+        manual_evaluator = ManualEvaluator.from_task_metadata(task.metadata, task.evaluation, task.task_type)
+
+        model_info = entry.get("model_info", {})
+        benchmark_config = entry.get("benchmark_config", {})
+
+        results.append({
+            "chart_id": chart_id,
+            "task_id": task.task_id,
+            "task_type": task.task_type,
+            "dataset_id": dataset_id,
+            "model_name": model_info.get("model_name", "Unknown"),
+            "model_info": model_info,
+            "benchmark_config": benchmark_config,
+            "chart_description": task.metadata.get("chart_description"),
+            "prompt": task.prompt,
+            "full_prompt": task.full_prompt,
+            "model_output": task.model_output,
+            "input_code": task.metadata.get("input_code"),
+            "output_type": task.metadata.get("output_type"),
+            "evaluation": task.evaluation,
+            "inputs_used": task.metadata.get("inputs_used", []),
+            "status": "error" if task.evaluation.get("error") else "completed",
+            "error": task.evaluation.get("error"),
+            "duration_seconds": task.duration_seconds,
+            "annotation_images": task.metadata.get("annotation_images"),
+            "output_render_error": task.metadata.get("output_render_error"),
+            "input_render_errors": task.metadata.get("input_render_errors"),
+            "manual_evaluation": task.manual_evaluation,
+            "manual_evaluation_questions": manual_evaluator.get_questions(),
+            "effective_score": effective_score,
+            "effective_max_score": effective_max,
+            "score_source": score_source,
+            "reused": task.metadata.get("reused", False),
+            "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
+        })
+    return results
+
+
 def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
     task_results = []
     for chart_result in run.chart_results:
@@ -1521,6 +1601,51 @@ async def get_evaluators():
 @router.get("/runners")
 async def get_runners():
     return {"runners": ModelFactory.list_available()}
+
+
+# =============================================================================
+# Error Results
+# =============================================================================
+
+
+class ErrorResultKey(BaseModel):
+    dataset_id: str
+    chart_id: str
+    task_id: str
+    index: int
+
+
+class RemoveErrorsRequest(BaseModel):
+    entries: List[ErrorResultKey]
+
+
+@router.get("/errors")
+async def list_error_results():
+    """Return all task result entries that contain errors."""
+    return {"errors": result_manager.find_error_results()}
+
+
+@router.post("/errors/remove")
+async def remove_error_results(request: RemoveErrorsRequest):
+    """Remove specific error result entries from task results files.
+
+    Entries are processed in reverse index order per file to keep indices stable.
+    """
+    grouped: Dict[tuple, list[int]] = {}
+    for e in request.entries:
+        key = (e.dataset_id, e.chart_id, e.task_id)
+        grouped.setdefault(key, []).append(e.index)
+
+    removed = 0
+    failed = 0
+    for (ds, chart, task), indices in grouped.items():
+        for idx in sorted(indices, reverse=True):
+            if result_manager.remove_error_result(ds, chart, task, idx):
+                removed += 1
+            else:
+                failed += 1
+
+    return {"removed": removed, "failed": failed}
 
 
 @router.get("/providers")

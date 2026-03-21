@@ -6,6 +6,13 @@ and total scores per task type. All evaluation methods (VLM judge, manual
 evaluation, revisit export, etc.) read from here.
 """
 
+# For annotations:
+# 1. Precise: Is the annotation targetting the right visual element?
+# 2. Visible: Is the expected clearly visible without overlap or blurriness?
+# 3. Relevant: Is the annotation relevant to the annotation task?
+# 4. Preservant: Is the original chart preserved while adding these annotations?
+# 5. Consistent: Are the annotations stylistically consistent with the original chart design?
+
 SCORING_RUBRICS: dict[str, list[dict]] = {
     "qa": [
         {
@@ -16,29 +23,29 @@ SCORING_RUBRICS: dict[str, list[dict]] = {
     ],
     "annotation": [
         {
-            "question": "Is the expected annotation present?",
+            "question": "Is the annotation targeting the right visual element?",
             "total_score": 10,
-            "keyword": "Presence",
-        },
-        {
-            "question": "Is the expected annotation accurately placed?",
-            "total_score": 10,
-            "keyword": "Placement",
+            "keyword": "Precise",
         },
         {
             "question": "Is the expected clearly visible without overlap or blurriness?",
             "total_score": 10,
-            "keyword": "Clarity",
+            "keyword": "Visible",
+        },
+        {
+            "question": "Is the annotation relevant to the annotation task?",
+            "total_score": 10,
+            "keyword": "Relevant",
         },
         {
             "question": "Is the original chart preserved while adding these annotations?",
             "total_score": 10,
-            "keyword": "Preservation",
+            "keyword": "Preservant",
         },
         {
             "question": "Are the annotations stylistically consistent with the original chart design?",
             "total_score": 10,
-            "keyword": "Stylistically Consistent",
+            "keyword": "Consistent",
         },
     ],
 }

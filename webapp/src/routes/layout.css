@@ -143,6 +143,43 @@
 	animation: shimmer 1.5s infinite;
 }
 
+/* Skeleton loading animations */
+@keyframes skeleton-pulse {
+	0%, 100% { opacity: 0.4; }
+	50% { opacity: 0.15; }
+}
+
+@keyframes skeleton-shimmer-slide {
+	0% { transform: translateX(-100%); }
+	100% { transform: translateX(100%); }
+}
+
+@keyframes fadeInUp {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.skeleton-pulse {
+	animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.skeleton-shimmer {
+	overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, transparent, var(--color-aurora-cyan, #00d4ff) 8%, transparent);
+	opacity: 0.04;
+	animation: skeleton-shimmer-slide 2.5s ease-in-out infinite;
+}
+
+.animate-in {
+	animation: fadeInUp 0.4s ease-out;
+}
+
 /* Native form controls: ensure dropdowns are readable in dark mode */
 select,
 select option {

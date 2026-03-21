@@ -18,7 +18,9 @@
 		Play,
 		History,
 		Loader2,
-		Clock
+		Clock,
+		BarChart3,
+		Users
 	} from 'lucide-svelte';
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, lightbox, formatSeconds, formatTimestamp, getCodeLanguage } from '$lib/utils';
 	import {
@@ -27,15 +29,22 @@
 		loadCharts,
 		selectDataset,
 		submitManualEvaluation,
+		loadAnalysisResults,
+		analysisState,
+		themeState,
+		hydrateResultsWithInputCode,
 		type TaskInfo,
 		type TaskResult,
 		type ManualEvaluationResponse,
-		type ChartDescriptionEntry
+		type ChartDescriptionEntry,
+		type AnalysisResult
 	} from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
+	import EChart from '$lib/components/EChart.svelte';
+	import type { EChartsOption } from 'echarts';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartId = $derived(page.params.chart_id ?? '');
@@ -113,7 +122,11 @@
 			);
 			if (!response.ok) throw new Error('Failed to load run history');
 			const data = await response.json();
-			historyRuns = data.runs ?? [];
+			const runs: HistoryRun[] = data.runs ?? [];
+			for (const run of runs) {
+				run.task_results = await hydrateResultsWithInputCode(run.task_results);
+			}
+			historyRuns = runs;
 		} catch (e) {
 			historyError = e instanceof Error ? e.message : 'Unknown error';
 			historyRuns = [];
@@ -262,6 +275,445 @@
 			? orderedChartIds[currentChartIndex + 1]
 			: null
 	);
+
+	// ── Analysis: load results for visualizations ────────────────────
+	$effect(() => {
+		if (chartId && datasetId && analysisState.results.length === 0 && !analysisState.loading) {
+			loadAnalysisResults();
+		}
+	});
+
+	const chartAnalysisResults = $derived(
+		analysisState.results.filter((r) => r.chart_id === chartId && r.dataset_id === datasetId)
+	);
+
+	// ── Theme-aware chart colors ─────────────────────────────────────
+	const isDark = $derived(themeState.value === 'dark');
+	const chartColorPalette = $derived({
+		textPrimary: isDark ? '#e2e8f0' : '#1e293b',
+		textSecondary: isDark ? 'rgba(255,255,255,0.75)' : '#475569',
+		textMuted: isDark ? 'rgba(255,255,255,0.45)' : '#94a3b8',
+		gridLine: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+		axisLine: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+		tooltipBg: isDark ? 'rgba(15,15,25,0.95)' : 'rgba(255,255,255,0.97)',
+		tooltipBorder: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+		tooltipText: isDark ? '#e2e8f0' : '#1e293b'
+	});
+
+	// ── Dimension & VLM selector ─────────────────────────────────────
+	type DimensionKey = 'input_types' | 'output_type' | 'input_output' | 'prompt_level' | 'description_level';
+	let selectedDimension = $state<DimensionKey>('input_output');
+	let selectedVlmJudge = $state<string>('');
+
+	const DIMENSION_LABELS: Record<DimensionKey, string> = {
+		input_types: 'Input Types',
+		output_type: 'Output Type',
+		input_output: 'Input + Output',
+		prompt_level: 'Prompt Level',
+		description_level: 'Description Level'
+	};
+
+	const RUBRIC_COLORS = ['#00d4ff', '#a855f7', '#10b981', '#f59e0b', '#ec4899', '#6366f1'];
+	const ANNOTATION_RUBRICS = ['Presence', 'Placement', 'Clarity', 'Preservation', 'Stylistically Consistent'];
+	const QA_RUBRICS = ['Score'];
+
+	// ── Statistics ────────────────────────────────────────────────────
+	function mean(arr: number[]): number {
+		if (arr.length === 0) return 0;
+		return arr.reduce((s, v) => s + v, 0) / arr.length;
+	}
+
+	function stddev(arr: number[]): number {
+		if (arr.length <= 1) return 0;
+		const m = mean(arr);
+		return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / (arr.length - 1));
+	}
+
+	function ci95(arr: number[]): number {
+		if (arr.length <= 1) return 0;
+		return 1.96 * (stddev(arr) / Math.sqrt(arr.length));
+	}
+
+	// ── Score extractors ─────────────────────────────────────────────
+	function getManualScores(r: AnalysisResult): Record<string, number> | null {
+		if (!r.manual_evaluation?.manual_evaluation_result) return null;
+		const mer = r.manual_evaluation.manual_evaluation_result as Record<string, { score: number }>;
+		const scores: Record<string, number> = {};
+		for (const [key, val] of Object.entries(mer)) {
+			if (typeof val === 'object' && val && 'score' in val) scores[key] = val.score;
+		}
+		return Object.keys(scores).length > 0 ? scores : null;
+	}
+
+	function getVlmScores(r: AnalysisResult, vlmJudgeModel: string): Record<string, number> | null {
+		if (!r.vlm_evaluations || r.vlm_evaluations.length === 0) return null;
+		if (!vlmJudgeModel) return r.vlm_evaluations[r.vlm_evaluations.length - 1].scores;
+		const ev = r.vlm_evaluations.find((e) => e.judge_model.model_name === vlmJudgeModel);
+		return ev?.scores ?? null;
+	}
+
+	function getRubricsForResults(results: AnalysisResult[]): string[] {
+		const hasAnnotation = results.some((r) => r.task_type === 'annotation');
+		const hasQA = results.some((r) => r.task_type === 'qa');
+		const rubrics: string[] = [];
+		if (hasAnnotation) rubrics.push(...ANNOTATION_RUBRICS);
+		if (hasQA) rubrics.push(...QA_RUBRICS);
+		return rubrics;
+	}
+
+	function descLevelKey(r: AnalysisResult): string {
+		if (!r.chart_description_levels || r.chart_description_levels.length === 0) return 'none';
+		return `level ${r.chart_description_levels.length}`;
+	}
+
+	function getDimensionValue(r: AnalysisResult, dim: DimensionKey): string {
+		switch (dim) {
+			case 'input_types': return r.inputs_used.slice().sort().join('+') || 'unknown';
+			case 'output_type': return r.output_type || 'unknown';
+			case 'input_output': return `[${r.inputs_used.slice().sort().join('+')}]->${r.output_type || '?'}`;
+			case 'prompt_level': return r.prompt_level || 'unknown';
+			case 'description_level': return descLevelKey(r);
+		}
+	}
+
+	// ── Available VLM judges for this chart ──────────────────────────
+	const chartVlmJudges = $derived.by(() => {
+		const judges = new Set<string>();
+		for (const r of chartAnalysisResults) {
+			for (const ev of r.vlm_evaluations ?? []) judges.add(ev.judge_model.model_name);
+		}
+		return [...judges].sort();
+	});
+
+	// ── Chart builders ───────────────────────────────────────────────
+	type ScoreExtractor = (r: AnalysisResult) => Record<string, number> | null;
+
+	function emptyChartOption(message: string): EChartsOption {
+		return {
+			backgroundColor: 'transparent',
+			title: {
+				text: message,
+				left: 'center',
+				top: 'center',
+				textStyle: { color: chartColorPalette.textMuted, fontSize: 14, fontWeight: 'normal' }
+			}
+		};
+	}
+
+	function buildDimensionImpactOption(
+		results: AnalysisResult[],
+		scoreExtractor: ScoreExtractor,
+		emptyMsg: string
+	): EChartsOption {
+		const rubrics = getRubricsForResults(results);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+		const dimValues = [...new Set(results.map((r) => getDimensionValue(r, selectedDimension)))].sort();
+		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
+		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))];
+		const series: EChartsOption['series'] = [];
+		const errorSeries: EChartsOption['series'] = [];
+		const barCatGap = 0.3;
+		const barGapRatio = 0;
+		for (let ri = 0; ri < rubrics.length; ri++) {
+			const rubric = rubrics[ri];
+			const barData: number[] = [];
+			const errorLow: number[] = [];
+			const errorHigh: number[] = [];
+			for (const dimVal of dimValues) {
+				const modelMeans: number[] = [];
+				for (const model of modelNames) {
+					const scores = scorableResults
+						.filter((r) => r.model_name === model && getDimensionValue(r, selectedDimension) === dimVal)
+						.map((r) => scoreExtractor(r)?.[rubric])
+						.filter((s): s is number => s !== undefined && s !== null);
+					if (scores.length > 0) modelMeans.push(mean(scores));
+				}
+				const avg = mean(modelMeans);
+				const err = ci95(modelMeans);
+				barData.push(Number(avg.toFixed(2)));
+				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
+				errorHigh.push(Number(Math.min(10, avg + err).toFixed(2)));
+			}
+			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
+			series.push({
+				name: rubric,
+				type: 'bar',
+				data: barData,
+				barGap: `${barGapRatio * 100}%`,
+				barCategoryGap: `${barCatGap * 100}%`,
+				itemStyle: { color, borderRadius: [3, 3, 0, 0], opacity: 0.85 },
+				emphasis: { focus: 'series', itemStyle: { opacity: 1 } }
+			});
+			const errorBarData = dimValues.map((_, i) => [i, errorLow[i], errorHigh[i]]);
+			const barCount = rubrics.length;
+			const seriesIdx = ri;
+			errorSeries.push({
+				name: `${rubric} CI`,
+				type: 'custom',
+				renderItem: (_params: unknown, api: any) => {
+					const xValue = api.value(0);
+					const low = api.value(1);
+					const high = api.value(2);
+					const bandWidth = api.size([1, 0])[0];
+					const usable = bandWidth * (1 - barCatGap);
+					const barWidth = usable / barCount;
+					const cx = api.coord([xValue, 0])[0] - usable / 2 + (seriesIdx + 0.5) * barWidth;
+					const highY = api.coord([0, high])[1];
+					const lowY = api.coord([0, low])[1];
+					const capW = Math.min(barWidth * 0.3, 6);
+					const ciColor = RUBRIC_COLORS[seriesIdx % RUBRIC_COLORS.length];
+					return {
+						type: 'group',
+						children: [
+							{ type: 'line', shape: { x1: cx, y1: highY, x2: cx, y2: lowY }, style: { stroke: ciColor, lineWidth: 1.5, opacity: 0.7 } },
+							{ type: 'line', shape: { x1: cx - capW, y1: highY, x2: cx + capW, y2: highY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } },
+							{ type: 'line', shape: { x1: cx - capW, y1: lowY, x2: cx + capW, y2: lowY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } }
+						]
+					};
+				},
+				data: errorBarData,
+				z: 10,
+				silent: true
+			});
+		}
+		const cc = chartColorPalette;
+		return {
+			backgroundColor: 'transparent',
+			tooltip: {
+				trigger: 'axis',
+				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
+				backgroundColor: cc.tooltipBg,
+				borderColor: cc.tooltipBorder,
+				textStyle: { color: cc.tooltipText, fontSize: 12 },
+				formatter: (params: any) => {
+					if (!Array.isArray(params)) return '';
+					const barParams = params.filter((p: any) => p.seriesType === 'bar');
+					if (barParams.length === 0) return '';
+					let html = `<strong style="color:${cc.textPrimary}">${barParams[0].axisValueLabel}</strong><br/>`;
+					for (const p of barParams) html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong><br/>`;
+					return html;
+				}
+			},
+			legend: {
+				data: rubrics,
+				textStyle: { color: cc.textSecondary, fontSize: 12 },
+				top: 4, itemGap: 16, itemWidth: 14, itemHeight: 10
+			},
+			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
+			xAxis: {
+				type: 'category',
+				data: dimValues,
+				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: dimValues.some((v) => v.length > 12) ? 30 : 0 },
+				axisLine: { lineStyle: { color: cc.axisLine } },
+				axisTick: { lineStyle: { color: cc.axisLine } },
+				name: DIMENSION_LABELS[selectedDimension],
+				nameLocation: 'middle',
+				nameGap: 50,
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
+			},
+			yAxis: {
+				type: 'value', min: 0, max: 10,
+				name: 'Score (0-10)',
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
+				axisLabel: { color: cc.textMuted, fontSize: 11 },
+				axisLine: { show: false }, axisTick: { show: false },
+				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
+			},
+			animationDuration: 600,
+			animationEasing: 'cubicOut',
+			series: [...(series as any[]), ...(errorSeries as any[])]
+		};
+	}
+
+	function buildModelComparisonOption(
+		results: AnalysisResult[],
+		scoreExtractor: ScoreExtractor,
+		emptyMsg: string
+	): EChartsOption {
+		const rubrics = getRubricsForResults(results);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))].sort();
+		if (modelNames.length === 0) return emptyChartOption('No models found');
+		const series: EChartsOption['series'] = [];
+		const errorSeries: EChartsOption['series'] = [];
+		const barCatGap = 0.3;
+		const barGapRatio = 0;
+		for (let ri = 0; ri < rubrics.length; ri++) {
+			const rubric = rubrics[ri];
+			const barData: number[] = [];
+			const errorLow: number[] = [];
+			const errorHigh: number[] = [];
+			for (const model of modelNames) {
+				const scores = scorableResults
+					.filter((r) => r.model_name === model)
+					.map((r) => scoreExtractor(r)?.[rubric])
+					.filter((s): s is number => s !== undefined && s !== null);
+				const avg = mean(scores);
+				const err = ci95(scores);
+				barData.push(Number(avg.toFixed(2)));
+				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
+				errorHigh.push(Number(Math.min(10, avg + err).toFixed(2)));
+			}
+			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
+			series.push({
+				name: rubric,
+				type: 'bar',
+				data: barData,
+				barGap: `${barGapRatio * 100}%`,
+				barCategoryGap: `${barCatGap * 100}%`,
+				itemStyle: { color, borderRadius: [3, 3, 0, 0], opacity: 0.85 },
+				emphasis: { focus: 'series', itemStyle: { opacity: 1 } }
+			});
+			const errorBarData = modelNames.map((_, i) => [i, errorLow[i], errorHigh[i]]);
+			const barCount = rubrics.length;
+			const seriesIdx = ri;
+			errorSeries.push({
+				name: `${rubric} CI`,
+				type: 'custom',
+				renderItem: (_params: unknown, api: any) => {
+					const xValue = api.value(0);
+					const low = api.value(1);
+					const high = api.value(2);
+					const bandWidth = api.size([1, 0])[0];
+					const usable = bandWidth * (1 - barCatGap);
+					const barWidth = usable / barCount;
+					const cx = api.coord([xValue, 0])[0] - usable / 2 + (seriesIdx + 0.5) * barWidth;
+					const highY = api.coord([0, high])[1];
+					const lowY = api.coord([0, low])[1];
+					const capW = Math.min(barWidth * 0.3, 6);
+					const ciColor = RUBRIC_COLORS[seriesIdx % RUBRIC_COLORS.length];
+					return {
+						type: 'group',
+						children: [
+							{ type: 'line', shape: { x1: cx, y1: highY, x2: cx, y2: lowY }, style: { stroke: ciColor, lineWidth: 1.5, opacity: 0.7 } },
+							{ type: 'line', shape: { x1: cx - capW, y1: highY, x2: cx + capW, y2: highY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } },
+							{ type: 'line', shape: { x1: cx - capW, y1: lowY, x2: cx + capW, y2: lowY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } }
+						]
+					};
+				},
+				data: errorBarData,
+				z: 10,
+				silent: true
+			});
+		}
+		const cc = chartColorPalette;
+		return {
+			backgroundColor: 'transparent',
+			tooltip: {
+				trigger: 'axis',
+				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
+				backgroundColor: cc.tooltipBg,
+				borderColor: cc.tooltipBorder,
+				textStyle: { color: cc.tooltipText, fontSize: 12 },
+				formatter: (params: any) => {
+					if (!Array.isArray(params)) return '';
+					const barParams = params.filter((p: any) => p.seriesType === 'bar');
+					if (barParams.length === 0) return '';
+					let html = `<strong style="color:${cc.textPrimary}">${barParams[0].axisValueLabel}</strong><br/>`;
+					for (const p of barParams) html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong><br/>`;
+					return html;
+				}
+			},
+			legend: {
+				data: rubrics,
+				textStyle: { color: cc.textSecondary, fontSize: 12 },
+				top: 4, itemGap: 16, itemWidth: 14, itemHeight: 10
+			},
+			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
+			xAxis: {
+				type: 'category',
+				data: modelNames,
+				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: modelNames.some((v) => v.length > 15) ? 20 : 0 },
+				axisLine: { lineStyle: { color: cc.axisLine } },
+				axisTick: { lineStyle: { color: cc.axisLine } },
+				name: 'Model',
+				nameLocation: 'middle',
+				nameGap: 50,
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
+			},
+			yAxis: {
+				type: 'value', min: 0, max: 10,
+				name: 'Score (0-10)',
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
+				axisLabel: { color: cc.textMuted, fontSize: 11 },
+				axisLine: { show: false }, axisTick: { show: false },
+				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
+			},
+			animationDuration: 600,
+			animationEasing: 'cubicOut',
+			series: [...(series as any[]), ...(errorSeries as any[])]
+		};
+	}
+
+	// ── Chart options for this chart ─────────────────────────────────
+	const dimImpactManualOption = $derived.by((): EChartsOption =>
+		buildDimensionImpactOption(chartAnalysisResults, getManualScores, 'No manual evaluations for this chart')
+	);
+	const dimImpactVlmOption = $derived.by((): EChartsOption =>
+		buildDimensionImpactOption(chartAnalysisResults, (r) => getVlmScores(r, selectedVlmJudge), 'No VLM-Judge evaluations for this chart')
+	);
+	const modelCompManualOption = $derived.by((): EChartsOption =>
+		buildModelComparisonOption(chartAnalysisResults, getManualScores, 'No manual evaluations for this chart')
+	);
+	const modelCompVlmOption = $derived.by((): EChartsOption =>
+		buildModelComparisonOption(chartAnalysisResults, (r) => getVlmScores(r, selectedVlmJudge), 'No VLM-Judge evaluations for this chart')
+	);
+
+	// ── All results for this chart (loaded directly from results files) ──
+	type ChartResultEntry = TaskResult & {
+		model_name: string;
+		model_info: Record<string, unknown>;
+		benchmark_config: Record<string, unknown>;
+	};
+	let chartResults = $state<ChartResultEntry[]>([]);
+	let chartResultsLoading = $state(false);
+
+	$effect(() => {
+		if (chartId && datasetId) {
+			loadChartResults();
+		}
+	});
+
+	async function loadChartResults() {
+		if (!chartId || !datasetId) return;
+		chartResultsLoading = true;
+		try {
+			const res = await fetch(
+				`${API_BASE}/benchmark/results/by-chart?dataset_id=${encodeURIComponent(datasetId)}&chart_id=${encodeURIComponent(chartId)}`
+			);
+			if (!res.ok) throw new Error('Failed to load chart results');
+			const data = await res.json();
+			const raw = (data.results ?? []) as ChartResultEntry[];
+			chartResults = (await hydrateResultsWithInputCode(raw)) as ChartResultEntry[];
+		} catch {
+			chartResults = [];
+		} finally {
+			chartResultsLoading = false;
+		}
+	}
+
+	interface TaskResultGroup { task_id: string; task_type: string; entries: ChartResultEntry[] }
+
+	const allResultsByTask = $derived.by((): TaskResultGroup[] => {
+		const taskMap = new Map<string, TaskResultGroup>();
+		for (const entry of chartResults) {
+			const tid = entry.task_id;
+			if (!taskMap.has(tid)) {
+				taskMap.set(tid, { task_id: tid, task_type: entry.task_type, entries: [] });
+			}
+			taskMap.get(tid)!.entries.push(entry);
+		}
+		for (const group of taskMap.values()) {
+			group.entries.sort((a, b) => a.model_name.localeCompare(b.model_name));
+		}
+		return [...taskMap.values()].sort((a, b) => a.task_id.localeCompare(b.task_id));
+	});
+
+	const totalResultCount = $derived(chartResults.length);
 </script>
 
 <div class="space-y-6">
@@ -743,6 +1195,187 @@
 				</div>
 			{/if}
 		</div>
+
+		<!-- ══════════════════════════════════════════════════════════════ -->
+		<!-- Performance Analysis (Dimension Impact + Model Comparison)   -->
+		<!-- ══════════════════════════════════════════════════════════════ -->
+		{#if chartAnalysisResults.length > 0}
+			<div class="space-y-6">
+				<div class="flex items-center justify-between">
+					<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
+						<BarChart3 class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+						Performance Analysis
+					</h2>
+					<span class="text-sm text-[var(--text-muted)]">
+						{chartAnalysisResults.length} result{chartAnalysisResults.length !== 1 ? 's' : ''} across {new Set(chartAnalysisResults.map(r => r.model_name)).size} model(s)
+					</span>
+				</div>
+
+				{#if chartVlmJudges.length > 0}
+					<div class="flex items-center gap-3">
+						<label for="chart-vlm-judge" class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">VLM Judge</label>
+						<select
+							id="chart-vlm-judge"
+							bind:value={selectedVlmJudge}
+							class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
+						>
+							<option value="">Latest available</option>
+							{#each chartVlmJudges as judge}
+								<option value={judge}>{judge}</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
+
+				<!-- Dimension Impact -->
+				<div class="glass rounded-xl p-6">
+					<div class="mb-4 flex flex-col gap-3">
+						<div class="flex items-center justify-between">
+							<div>
+								<h3 class="text-base font-semibold text-[var(--text-primary)]">Dimension Impact</h3>
+								<p class="text-xs text-[var(--text-muted)]">
+									Mean-of-model-means per rubric with 95% CI across models
+								</p>
+							</div>
+							<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">X-axis</span>
+						</div>
+						<div class="flex flex-wrap gap-1.5">
+							{#each Object.entries(DIMENSION_LABELS) as [key, label]}
+								{@const active = selectedDimension === key}
+								<button
+									onclick={() => (selectedDimension = key as DimensionKey)}
+									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
+										{active
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
+								>
+									{label}
+								</button>
+							{/each}
+						</div>
+					</div>
+					<div class="grid gap-4 md:grid-cols-2">
+						<div>
+							<h4 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h4>
+							<EChart option={dimImpactManualOption} height="380px" />
+						</div>
+						<div>
+							<h4 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h4>
+							<EChart option={dimImpactVlmOption} height="380px" />
+						</div>
+					</div>
+				</div>
+
+				<!-- Model Performance Comparison -->
+				<div class="glass rounded-xl p-6">
+					<div class="mb-4">
+						<h3 class="text-base font-semibold text-[var(--text-primary)]">Model Performance Comparison</h3>
+						<p class="text-xs text-[var(--text-muted)]">
+							Per-model rubric scores with 95% CI across tasks
+						</p>
+					</div>
+					<div class="grid gap-4 md:grid-cols-2">
+						<div>
+							<h4 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h4>
+							<EChart option={modelCompManualOption} height="380px" />
+						</div>
+						<div>
+							<h4 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h4>
+							<EChart option={modelCompVlmOption} height="380px" />
+						</div>
+					</div>
+				</div>
+			</div>
+		{:else if !analysisState.loading && historyRuns.length > 0}
+			<div class="glass rounded-xl p-8 text-center text-[var(--text-muted)]">
+				<BarChart3 class="h-10 w-10 mx-auto mb-3 opacity-40" />
+				<p class="text-sm">No analysis data available for this chart yet</p>
+			</div>
+		{/if}
+
+		<!-- ══════════════════════════════════════════════════════════════ -->
+		<!-- All Results (grouped by task, detailed TaskResultRow)        -->
+		<!-- ══════════════════════════════════════════════════════════════ -->
+		{#if chartResultsLoading}
+			<div class="flex items-center justify-center py-8">
+				<Loader2 class="h-6 w-6 animate-spin text-[var(--text-muted)]" />
+			</div>
+		{:else if allResultsByTask.length > 0}
+			<div class="space-y-6">
+				<div class="flex items-center justify-between">
+					<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
+						<Users class="h-5 w-5 text-[var(--color-aurora-green)]" />
+						All Results
+					</h2>
+					<span class="text-sm text-[var(--text-muted)]">
+						{totalResultCount} result{totalResultCount !== 1 ? 's' : ''} across {allResultsByTask.length} task(s)
+					</span>
+				</div>
+
+				<div class="space-y-4">
+					{#each allResultsByTask as group (group.task_id)}
+						<div class="glass rounded-xl overflow-hidden">
+							<!-- Task group header -->
+							<div class="border-b border-[var(--border-strong)] px-5 py-3 flex items-center justify-between gap-4">
+								<div class="flex items-center gap-3">
+									{#if group.task_type === 'annotation'}
+										<Sparkles class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+									{:else}
+										<FileQuestionMark class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+									{/if}
+									<span class="font-semibold text-[var(--text-primary)]">{group.task_id}</span>
+									<span class="rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-[10px] text-[var(--text-muted)]">
+										{group.task_type}
+									</span>
+								</div>
+								<span class="text-xs text-[var(--text-muted)]">
+									{group.entries.length} result{group.entries.length !== 1 ? 's' : ''} from {new Set(group.entries.map(r => r.model_name)).size} model(s)
+								</span>
+							</div>
+
+							<!-- Results for this task -->
+							<div class="divide-y divide-white/5">
+								{#each group.entries as entry, i (`${entry.model_name}::${(entry.inputs_used ?? []).join('+')}::${entry.output_type ?? ''}::${i}`)}
+									<div>
+										<div class="flex items-center gap-3 px-5 py-2 bg-[var(--bg-input)]/50 flex-wrap">
+											<span class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium bg-blue-500/15 text-blue-400 ring-1 ring-inset ring-blue-500/25">
+												{entry.model_name}
+											</span>
+											<span class="inline-flex items-center gap-1 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+												<span class="text-[var(--text-primary)]/30">in:</span>
+												<span class="text-[var(--color-aurora-cyan)]">{(entry.inputs_used ?? []).join(', ')}</span>
+											</span>
+											{#if entry.output_type}
+												<span class="inline-flex items-center gap-1 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+													<span class="text-[var(--text-primary)]/30">out:</span>
+													<span class="text-[var(--color-aurora-purple)]">{entry.output_type}</span>
+												</span>
+											{/if}
+											{#if entry.benchmark_config?.prompt_level}
+												<span class="inline-flex items-center gap-1 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+													<span class="text-[var(--text-primary)]/30">prompt:</span>
+													<span class="text-[var(--color-aurora-amber)]">{entry.benchmark_config.prompt_level}</span>
+												</span>
+											{/if}
+											{#if entry.duration_seconds}
+												<span class="text-[10px] text-[var(--text-muted)]">{entry.duration_seconds.toFixed(1)}s</span>
+											{/if}
+										</div>
+										<TaskResultRow
+											result={entry}
+											runId=""
+											chartApiBase={chartApiBase}
+											showChartId={false}
+											onOpenManualEval={(r) => openManualEval(r, '')}
+										/>
+									</div>
+								{/each}
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		<!-- Run history: results from past runs that included this chart -->
 		<div class="space-y-6">

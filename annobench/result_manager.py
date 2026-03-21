@@ -412,6 +412,20 @@ class ResultManager:
     def _get_task_results_path(self, dataset_id: str, chart_id: str, task_id: str) -> Path:
         return self.get_task_dir(dataset_id, chart_id, task_id) / "results.json"
 
+    def get_chart_task_data(self, dataset_id: str, chart_id: str) -> list[dict[str, Any]]:
+        """Return all task_data dicts for a chart by reading results.json files directly."""
+        chart_dir = self.results_dir / dataset_id / chart_id
+        if not chart_dir.is_dir():
+            return []
+        result = []
+        for task_dir in sorted(chart_dir.iterdir()):
+            if not task_dir.is_dir():
+                continue
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_dir.name)
+            if task_data.get("task_results"):
+                result.append(task_data)
+        return result
+
     def _sanitize_model_name(self, model_name: str) -> str:
         sanitized = re.sub(r'[/\\:*?"<>|]', '_', model_name)
         sanitized = re.sub(r'_+', '_', sanitized)
@@ -1057,6 +1071,60 @@ class ResultManager:
             summary=summary,
             chart_results=chart_results,
         )
+
+    def find_error_results(self) -> list[dict[str, Any]]:
+        """Scan all task results.json files and return entries that contain errors."""
+        errors: list[dict[str, Any]] = []
+        for results_file in self.results_dir.rglob("results.json"):
+            if "runs" in results_file.parts:
+                continue
+            try:
+                task_data = load_json_file(results_file)
+            except (JSONParseError, OSError):
+                continue
+            dataset_id = task_data.get("dataset_id", "")
+            chart_id = task_data.get("chart_id", "")
+            task_id = task_data.get("task_id", "")
+            for idx, entry in enumerate(task_data.get("task_results", [])):
+                result = entry.get("result", {})
+                evaluation = result.get("evaluation", {})
+                metadata = result.get("metadata", {})
+                eval_error = evaluation.get("error", "")
+                meta_error = metadata.get("error", "")
+                if eval_error or meta_error:
+                    mi = entry.get("model_info", {})
+                    bc = entry.get("benchmark_config", {})
+                    errors.append({
+                        "dataset_id": dataset_id,
+                        "chart_id": chart_id,
+                        "task_id": task_id,
+                        "index": idx,
+                        "model_name": mi.get("model_name", "unknown"),
+                        "model_type": mi.get("model_type", ""),
+                        "input_types": bc.get("input_types", []),
+                        "output_type": bc.get("output_type", ""),
+                        "prompt_level": bc.get("prompt_level", ""),
+                        "eval_error": eval_error,
+                        "meta_error": meta_error,
+                        "duration_seconds": result.get("duration_seconds", 0),
+                    })
+        return errors
+
+    def remove_error_result(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        index: int,
+    ) -> bool:
+        """Remove a specific task result entry by index. Returns True if removed."""
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        entries = task_data.get("task_results", [])
+        if index < 0 or index >= len(entries):
+            return False
+        entries.pop(index)
+        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        return True
 
     def compute_summary(self, chart_results: list[ChartResult]) -> BenchmarkSummary:
         total_tasks = 0

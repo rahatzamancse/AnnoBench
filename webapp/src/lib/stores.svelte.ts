@@ -534,7 +534,7 @@ async function buildInputCodeEntriesForResult(
 	return entries.length > 0 ? entries : undefined;
 }
 
-async function hydrateResultsWithInputCode(
+export async function hydrateResultsWithInputCode(
 	results: TaskResult[]
 ): Promise<TaskResult[]> {
 	return await Promise.all(

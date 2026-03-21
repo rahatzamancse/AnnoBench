@@ -15,7 +15,8 @@
 		ChevronRight,
 		ChevronsLeft,
 		ChevronsRight,
-		AlertTriangle
+		AlertTriangle,
+		Bug
 	} from 'lucide-svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
 	import { goto } from '$app/navigation';
@@ -37,6 +38,7 @@
 		{ href: chartsHref, label: 'Charts', icon: ChartColumn },
 		{ href: '/benchmark', label: 'Benchmark', icon: Play },
 		{ href: '/analysis', label: 'Analysis', icon: TrendingUp },
+		{ href: '/errors', label: 'Errors', icon: Bug },
 		{ href: '/revisit-export', label: 'Revisit Export', icon: Package },
 		{ href: '/settings', label: 'Settings', icon: Settings }
 	]);

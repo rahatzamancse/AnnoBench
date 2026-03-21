@@ -9,7 +9,8 @@
 		ListChecks,
 		ChevronDown,
 		ChevronRight,
-		Play
+		Play,
+		History
 	} from 'lucide-svelte';
 	import { goto } from '$app/navigation';
 	import {
@@ -18,13 +19,18 @@
 		loadScoringRubrics,
 		loadDatasets,
 		loadTasksPreview,
+		loadRunsList,
+		runsState,
+		datasetsState,
 		setAnalysisTaskTransfer,
 		themeState,
 		type AnalysisResult,
 		type PreviewTaskItem,
+		type RunSummary,
 		type StoredVLMEvaluation
 	} from '$lib/stores.svelte';
 	import EChart from '$lib/components/EChart.svelte';
+	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 	import type { EChartsOption } from 'echarts';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
@@ -50,13 +56,15 @@
 	// ── Selection state ───────────────────────────────────────────────
 	let selectedKeys = $state<Set<string>>(new Set());
 	let selectionMode = $state<'all' | 'manual'>('all');
+	let selectedRunIds = $state<Set<string>>(new Set());
+	let runHistoryExpanded = $state(true);
 
 	// ── VLM Judge model selector ──────────────────────────────────────
 	let selectedVlmJudge = $state<string>('');
 
 	// ── Viz dimension selector ────────────────────────────────────────
 	type DimensionKey = 'input_types' | 'output_type' | 'input_output' | 'prompt_level' | 'description_level';
-	let selectedDimension = $state<DimensionKey>('input_types');
+	let selectedDimension = $state<DimensionKey>('input_output');
 
 	// ── Collapsible sections ──────────────────────────────────────────
 	let filtersExpanded = $state(true);
@@ -103,10 +111,59 @@
 		});
 	});
 
+	// ── Unique benchmark runs from filtered results (full RunSummary) ─
+	const filteredRunIds = $derived(new Set(filteredResults.map((r) => r.run_id)));
+
+	const availableRuns = $derived.by((): (RunSummary & { filteredResultCount: number })[] => {
+		const countMap = new Map<string, number>();
+		for (const r of filteredResults) {
+			countMap.set(r.run_id, (countMap.get(r.run_id) ?? 0) + 1);
+		}
+		return runsState.runs
+			.filter((run) => filteredRunIds.has(run.run_id))
+			.map((run) => ({ ...run, filteredResultCount: countMap.get(run.run_id) ?? 0 }));
+	});
+
+	const runFilteredResults = $derived.by(() => {
+		if (selectedRunIds.size === 0) return filteredResults;
+		return filteredResults.filter((r) => selectedRunIds.has(r.run_id));
+	});
+
+	function toggleRunId(runId: string) {
+		const next = new Set(selectedRunIds);
+		if (next.has(runId)) next.delete(runId);
+		else next.add(runId);
+		selectedRunIds = next;
+	}
+
+	function selectAllRuns() {
+		selectedRunIds = new Set(availableRuns.map((r) => r.run_id));
+	}
+
+	function clearRuns() {
+		selectedRunIds = new Set();
+	}
+
+	function formatTimestamp(ts: string): string {
+		try {
+			const d = new Date(ts);
+			return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
+				d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+		} catch {
+			return ts;
+		}
+	}
+
+	function formatSeconds(s: number): string {
+		if (s < 60) return `${Math.round(s)}s`;
+		if (s < 3600) return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+		return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+	}
+
 	// ── Selected results ──────────────────────────────────────────────
 	const selectedResults = $derived.by(() => {
-		if (selectionMode === 'all') return filteredResults;
-		return filteredResults.filter((r) => selectedKeys.has(resultKey(r)));
+		if (selectionMode === 'all') return runFilteredResults;
+		return runFilteredResults.filter((r) => selectedKeys.has(resultKey(r)));
 	});
 
 	// ── Split selected results into three sections ────────────────────
@@ -691,7 +748,7 @@
 
 	// ── Selection helpers ─────────────────────────────────────────────
 	function selectAll() {
-		selectedKeys = new Set(filteredResults.map(resultKey));
+		selectedKeys = new Set(runFilteredResults.map(resultKey));
 	}
 
 	function deselectAll() {
@@ -700,7 +757,7 @@
 
 	function invertSelection() {
 		const next = new Set<string>();
-		for (const r of filteredResults) {
+		for (const r of runFilteredResults) {
 			const k = resultKey(r);
 			if (!selectedKeys.has(k)) next.add(k);
 		}
@@ -746,6 +803,7 @@
 	onMount(async () => {
 		loadScoringRubrics();
 		loadDatasets();
+		loadRunsList();
 		await loadAnalysisResults();
 		await loadAllTasks();
 	});
@@ -763,7 +821,7 @@
 		{#if analysisState.loading}
 			<div class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
 				<Loader2 class="h-4 w-4 animate-spin" />
-				Loading results...
+				Loading results{runsState.runs.length > 0 ? ` from ${runsState.runs.length} run${runsState.runs.length !== 1 ? 's' : ''}` : ''}...
 			</div>
 		{:else}
 			<div class="text-sm text-[var(--text-muted)]">
@@ -775,6 +833,116 @@
 	{#if analysisState.error}
 		<div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
 			{analysisState.error}
+		</div>
+	{/if}
+
+	{#if analysisState.loading}
+		<!-- ═══ Full-page loading skeleton ═══ -->
+		<div class="space-y-6 animate-in">
+			<!-- Loading hero -->
+			<div class="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-8 py-16 text-center">
+				<div class="absolute inset-0 bg-gradient-to-r from-transparent via-[var(--color-aurora-cyan)]/[0.03] to-transparent skeleton-shimmer"></div>
+				<div class="relative">
+					<div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-aurora-cyan)]/10 ring-1 ring-[var(--color-aurora-cyan)]/20">
+						<Loader2 class="h-8 w-8 animate-spin text-[var(--color-aurora-cyan)]" />
+					</div>
+					<h2 class="text-lg font-semibold text-[var(--text-primary)]">Loading Analysis Data</h2>
+					<p class="mx-auto mt-2 max-w-md text-sm text-[var(--text-muted)]">
+						{#if runsState.runs.length > 0}
+							Processing <span class="font-medium text-[var(--color-aurora-cyan)]">{runsState.runs.length}</span> benchmark run{runsState.runs.length !== 1 ? 's' : ''}
+							with <span class="font-medium text-[var(--color-aurora-cyan)]">{runsState.runs.reduce((s, r) => s + r.total_tasks, 0)}</span> total tasks.
+							This may take a moment for large result sets.
+						{:else}
+							Fetching benchmark runs and aggregating results across all tasks...
+						{/if}
+					</p>
+					{#if runsState.runs.length > 0}
+						<div class="mx-auto mt-5 flex max-w-xs flex-wrap justify-center gap-1.5">
+							{#each runsState.runs.slice(0, 6) as run, i}
+								<span
+									class="inline-flex items-center rounded-md px-2 py-1 text-[10px] font-medium ring-1 ring-inset opacity-0"
+									style="background: var(--color-aurora-cyan)08; color: var(--color-aurora-cyan); ring-color: var(--color-aurora-cyan)25; animation: fadeInUp 0.4s ease-out {0.2 + i * 0.1}s forwards;"
+								>
+									{run.model_name}
+								</span>
+							{/each}
+							{#if runsState.runs.length > 6}
+								<span class="inline-flex items-center rounded-md px-2 py-1 text-[10px] text-[var(--text-muted)] opacity-0" style="animation: fadeInUp 0.4s ease-out 0.8s forwards;">
+									+{runsState.runs.length - 6} more
+								</span>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			</div>
+
+			<!-- Skeleton: Filters section -->
+			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+				<div class="flex items-center gap-3 mb-5">
+					<div class="h-4 w-4 rounded bg-[var(--text-muted)]/10 skeleton-pulse"></div>
+					<div class="h-4 w-28 rounded bg-[var(--text-muted)]/10 skeleton-pulse"></div>
+					<div class="h-5 w-16 rounded-full bg-[var(--text-muted)]/8 skeleton-pulse"></div>
+				</div>
+				<div class="space-y-4">
+					{#each [1, 2, 3] as _, row}
+						<div>
+							<div class="mb-2 h-3 w-20 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="animation-delay: {row * 150}ms"></div>
+							<div class="flex flex-wrap gap-1.5">
+								{#each Array(4 + row * 2) as _, j}
+									<div
+										class="h-7 rounded-md bg-[var(--text-muted)]/6 skeleton-pulse"
+										style="width: {48 + Math.sin(row * 3 + j * 7) * 24}px; animation-delay: {row * 150 + j * 50}ms"
+									></div>
+								{/each}
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Skeleton: Task coverage grid -->
+			<div class="grid gap-4 md:grid-cols-2">
+				{#each [1, 2] as box}
+					<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+						<div class="mb-3 flex items-center gap-2">
+							<div class="h-7 w-7 rounded-lg bg-[var(--text-muted)]/10 skeleton-pulse"></div>
+							<div class="flex-1 space-y-1.5">
+								<div class="h-4 w-32 rounded bg-[var(--text-muted)]/10 skeleton-pulse" style="animation-delay: {box * 100}ms"></div>
+								<div class="h-3 w-48 rounded bg-[var(--text-muted)]/6 skeleton-pulse" style="animation-delay: {box * 100 + 50}ms"></div>
+							</div>
+						</div>
+						<div class="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+							{#each [1, 2, 3] as line}
+								<div class="flex items-center gap-2 px-2 py-1.5">
+									<div class="h-3 w-3 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="animation-delay: {box * 100 + line * 80}ms"></div>
+									<div class="h-3 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="width: {60 + line * 20}px; animation-delay: {box * 100 + line * 80}ms"></div>
+									<div class="ml-auto h-3 w-20 rounded bg-[var(--text-muted)]/6 skeleton-pulse" style="animation-delay: {box * 100 + line * 80 + 30}ms"></div>
+								</div>
+							{/each}
+						</div>
+					</div>
+				{/each}
+			</div>
+
+			<!-- Skeleton: Charts area -->
+			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+				<div class="mb-4 space-y-2">
+					<div class="h-5 w-40 rounded bg-[var(--text-muted)]/10 skeleton-pulse"></div>
+					<div class="h-3 w-72 rounded bg-[var(--text-muted)]/6 skeleton-pulse" style="animation-delay: 100ms"></div>
+				</div>
+				<div class="grid gap-4 md:grid-cols-2">
+					{#each [1, 2] as chart}
+						<div class="space-y-2">
+							<div class="mx-auto h-3 w-28 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="animation-delay: {chart * 120}ms"></div>
+							<div class="flex h-[320px] items-end gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+								{#each Array(7) as _, bar}
+									<div class="flex-1 rounded-t bg-[var(--text-muted)]/6 skeleton-pulse" style="height: {20 + Math.sin(chart * 5 + bar * 2.5) * 30 + 30}%; animation-delay: {chart * 120 + bar * 60}ms"></div>
+								{/each}
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
 		</div>
 	{/if}
 
@@ -943,7 +1111,7 @@
 									</button>
 								</div>
 								<span class="text-xs text-[var(--text-muted)]">
-									{selectedResults.length} of {filteredResults.length} selected
+									{selectedResults.length} of {runFilteredResults.length} selected{selectedRunIds.size > 0 ? ` (${selectedRunIds.size} run${selectedRunIds.size !== 1 ? 's' : ''})` : ''}
 								</span>
 							</div>
 							{#if selectionMode === 'manual'}
@@ -955,6 +1123,104 @@
 							{/if}
 						</div>
 					</div>
+
+					<!-- Benchmark run history selector -->
+					{#if selectionMode === 'manual'}
+						<div class="border-t border-[var(--border-subtle)] pt-4">
+								<div class="mb-3 flex w-full items-center justify-between">
+								<button
+									onclick={() => (runHistoryExpanded = !runHistoryExpanded)}
+									class="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]"
+								>
+									{#if runHistoryExpanded}<ChevronDown class="h-3 w-3" />{:else}<ChevronRight class="h-3 w-3" />{/if}
+									<History class="h-3.5 w-3.5" />
+									Benchmark Runs ({availableRuns.length})
+									{#if selectedRunIds.size > 0}
+										<span class="ml-1 rounded-full bg-[var(--color-aurora-cyan)]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[var(--color-aurora-cyan)]">
+											{selectedRunIds.size} selected
+										</span>
+									{/if}
+								</button>
+								<div class="flex gap-2">
+									<button onclick={selectAllRuns} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/10">All</button>
+									<button onclick={clearRuns} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Clear</button>
+								</div>
+							</div>
+							{#if runHistoryExpanded}
+								<div class="max-h-80 space-y-2 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+									{#each availableRuns as run (run.run_id)}
+										{@const active = selectedRunIds.has(run.run_id)}
+										<button
+											onclick={() => toggleRunId(run.run_id)}
+											class="flex w-full items-center gap-3 rounded-lg p-3 text-left transition-all
+												{active
+												? 'bg-[var(--color-aurora-cyan)]/5 ring-1 ring-[var(--color-aurora-cyan)]/20'
+												: 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
+										>
+											<div class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all
+												{active
+												? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]/20'
+												: 'border-[var(--border-strong)]'}"
+											>
+												{#if active}
+													<Check class="h-2.5 w-2.5 text-[var(--color-aurora-cyan)]" />
+												{/if}
+											</div>
+											<div class="flex flex-row items-end gap-2 shrink-0">
+												<div class="flex flex-col items-center gap-0.5">
+													<div
+														class="flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-semibold"
+														style="background: var(--color-aurora-cyan)20; color: var(--color-aurora-cyan)"
+													>
+														{run.score_percentage.toFixed(0)}%
+													</div>
+													<span class="text-[8px] text-[var(--text-muted)]">Run</span>
+												</div>
+												{#if run.vlm_judges && run.vlm_judges.length > 0}
+													{#each run.vlm_judges as judge}
+														<div class="flex flex-col items-center gap-0.5">
+															<div
+																class="flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-semibold"
+																style="background: var(--color-aurora-purple)20; color: var(--color-aurora-purple)"
+															>
+																{Math.round(((judge.average_score ?? 0) * 100))}%
+															</div>
+															<span class="text-[8px] text-[var(--text-muted)] truncate max-w-16" title={judge.model_name ?? 'Unknown'}>{judge.model_name ?? 'Unknown'}</span>
+														</div>
+													{/each}
+												{/if}
+											</div>
+											<div class="min-w-0 flex-1">
+												<p class="text-xs font-medium text-[var(--text-primary)] truncate">
+													{run.model_name}
+													{#if run.dataset_ids?.length}
+														<span class="font-normal text-[var(--text-muted)]">
+															· {run.dataset_ids.map((id) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
+														</span>
+													{/if}
+												</p>
+												<div class="mt-0.5 flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
+													<span>{formatTimestamp(run.timestamp)}</span>
+													<span>•</span>
+													<span>{run.total_tasks} tasks</span>
+													<span>•</span>
+													<span>{formatSeconds(run.duration_seconds)}</span>
+													<span>•</span>
+													<span>{run.filteredResultCount} in filter</span>
+												</div>
+												<RunConfigTags {run} />
+											</div>
+											<div class="shrink-0 text-right">
+												<p class="text-[10px] text-[var(--text-muted)]">
+													{run.total_correct}/{run.total_tasks}
+												</p>
+											</div>
+										</button>
+									{/each}
+								</div>
+							{/if}
+						</div>
+					{/if}
 
 					<!-- Manual selection result list -->
 					{#if selectionMode === 'manual'}
@@ -968,11 +1234,11 @@
 								{:else}
 									<ChevronRight class="h-3 w-3" />
 								{/if}
-								Results List ({filteredResults.length})
+								Results List ({runFilteredResults.length})
 							</button>
 							{#if resultsListExpanded}
 								<div class="max-h-80 space-y-1 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-									{#each filteredResults as r (resultKey(r))}
+									{#each runFilteredResults as r (resultKey(r))}
 										{@const isSelected = selectedKeys.has(resultKey(r))}
 										<button
 											onclick={() => toggleResult(r)}
@@ -1383,26 +1649,29 @@
 			<div class="space-y-6">
 				<!-- Chart 1: Dimension Impact -->
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-					<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-						<div>
-							<h2 class="text-base font-semibold text-[var(--text-primary)]">Dimension Impact</h2>
-							<p class="text-xs text-[var(--text-muted)]">
-								Mean-of-model-means per rubric with 95% CI across models
-							</p>
+					<div class="mb-4 flex flex-col gap-3">
+						<div class="flex items-center justify-between">
+							<div>
+								<h2 class="text-base font-semibold text-[var(--text-primary)]">Dimension Impact</h2>
+								<p class="text-xs text-[var(--text-muted)]">
+									Mean-of-model-means per rubric with 95% CI across models
+								</p>
+							</div>
+							<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">X-axis</span>
 						</div>
-						<div class="flex items-center gap-2">
-							<label for="dimension-select" class="text-xs text-[var(--text-muted)]">X-axis:</label>
-							<select
-								id="dimension-select"
-								bind:value={selectedDimension}
-								class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
-							>
-								<option value="input_types">Input Types</option>
-								<option value="output_type">Output Type</option>
-								<option value="input_output">Input Types + Output Type</option>
-								<option value="prompt_level">Prompt Level</option>
-								<option value="description_level">Chart Description Level</option>
-							</select>
+						<div class="flex flex-wrap gap-1.5">
+							{#each Object.entries(DIMENSION_LABELS) as [key, label]}
+								{@const active = selectedDimension === key}
+								<button
+									onclick={() => (selectedDimension = key as DimensionKey)}
+									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
+										{active
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
+								>
+									{label}
+								</button>
+							{/each}
 						</div>
 					</div>
 					<div class="grid gap-4 md:grid-cols-2">
