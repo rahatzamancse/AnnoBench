@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Warming Stripes Chart. Originally designed by Ed Hawkins.\",\n  \"usermeta\": {\n    \"Author\": \"Andrzej Leszkiewicz\",\n    \"Github\": \"https://github.com/avatorl/Deneb-Vega/\",\n    \"License\": \"CC BY 4.0 (Share and Adapt with Attribution)\",\n    \"Original Idea Author\": \"Ed Hawkins\",\n    \"Original Idea URL\": \"https://www.climate-lab-book.ac.uk/2018/warming-stripes/\",\n    \"Read More URL\": \"https://en.wikipedia.org/wiki/Warming_stripes\",\n    \"Data Source URL\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n  },\n  \"background\": \"white\",\n  \"width\": 650,\n  \"height\": 200,\n  \"padding\": 10,\n  \"autosize\": \"pad\",\n  \"config\": {},\n  \"signals\": [\n    {\"name\": \"fontMain\", \"value\": \"Tahoma\"},\n    {\"name\": \"labelColor\", \"value\": \"#808080\"},\n    {\"name\": \"labelDataSrcColor\", \"value\": \"#CCCCCC\"},\n    {\"name\": \"basePeriodColor\", \"value\": \"black\"},\n    {\"name\": \"titleFontSize\", \"value\": \"16\"},\n    {\"name\": \"labelFontSizeMajor\", \"value\": \"20\"},\n    {\"name\": \"labelFontSizeMinor\", \"value\": \"14\"},\n    {\"name\": \"legendFontSize\", \"value\": \"12\"},\n    {\"name\": \"labelDataSrcFontSize\", \"value\": \"12\"},\n    {\"name\": \"basePeriodS\", \"value\": \"1951\"},\n    {\"name\": \"basePeriodE\", \"value\": \"1980\"},\n    {\n      \"name\": \"selectedStripeTemp\",\n      \"description\": \"Temperature in the selected year (stripe). To dispaly as a tick on the legend.\",\n      \"value\": \"0\",\n      \"on\": [\n        {\"events\": \"@stripe:pointerover\", \"update\": \"datum.temp\"},\n        {\"events\": \"@stripe:pointerout\", \"update\": \"0\"}\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset\",\n      \"url\": \"data/global-temp.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\", \"delimiter\": \",\"}\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleX\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"year\"},\n      \"range\": [0, {\"signal\": \"width\"}],\n      \"zero\": false\n    },\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"point\",\n      \"domain\": [1],\n      \"range\": [0, {\"signal\": \"height\"}]\n    },\n    {\n      \"name\": \"scaleYForLegendTick\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"temp\"},\n      \"range\": [0, {\"signal\": \"height\"}],\n      \"zero\": false,\n      \"reverse\": true\n    },\n    {\n      \"name\": \"colorHawkins\",\n      \"type\": \"linear\",\n      \"range\": {\n        \"scheme\": [\n          \"#67000D\",\n          \"#A50F15\",\n          \"#CB181D\",\n          \"#EF3B2C\",\n          \"#FB6A4A\",\n          \"#FC9272\",\n          \"#FCBBA1\",\n          \"#FEE0D2\",\n          \"#FFFFFF\",\n          \"#DEEBF7\",\n          \"#C6DBEF\",\n          \"#9ECAE1\",\n          \"#6BAED6\",\n          \"#4292C6\",\n          \"#2171B5\",\n          \"#08519C\",\n          \"#08306B\"\n        ]\n      },\n      \"domain\": {\"data\": \"dataset\", \"field\": \"temp\"},\n      \"reverse\": true,\n      \"domainMid\": 0\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Global Temperature in 1880-2021 (compared to '+ basePeriodS+'-'+basePeriodE+' average)'\"\n    },\n    \"anchor\": \"start\",\n    \"font\": {\"signal\": \"fontMain\"},\n    \"fontSize\": {\"signal\": \"titleFontSize\"},\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Reproduction of 'warming stripes' chart originally designed by Ed Hawkins\",\n    \"subtitlePadding\": 5\n  },\n  \"axes\": [\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"bottom\",\n      \"domain\": false,\n      \"tickCount\": {\"signal\": \"5\"},\n      \"labelColor\": {\"signal\": \"labelColor\"},\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\"update\": {\"y\": {\"value\": -3}}},\n        \"labels\": {\n          \"update\": {\n            \"y\": {\"value\": 8},\n            \"fontSize\": {\n              \"signal\": \"(datum.value==1900||datum.value==2000)?labelFontSizeMajor:labelFontSizeMinor\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"top\",\n      \"domain\": true,\n      \"tickCount\": {\"signal\": \"length(data('dataset'))\"},\n      \"labelFontSize\": {\"signal\": \"0\"},\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\n          \"enter\": {\n            \"stroke\": {\"signal\": \"basePeriodColor\"},\n            \"strokeWidth\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?1:0\"\n            }\n          }\n        },\n        \"labels\": {\n          \"enter\": {\"fill\": {\"signal\": \"basePeriodColor\"}},\n          \"update\": {\n            \"fontSize\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?labelFontSizeMinor:0\"\n            }\n          }\n        },\n        \"domain\": {\n          \"enter\": {\"stroke\": {\"signal\": \"basePeriodColor\"}},\n          \"update\": {\n            \"x\": {\"scale\": \"scaleX\", \"signal\": \"basePeriodS\"},\n            \"x2\": {\"scale\": \"scaleX\", \"signal\": \"basePeriodE\"},\n            \"strokeWidth\": {\"signal\": \"0.9\"}\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleYForLegendTick\",\n      \"orient\": \"right\",\n      \"domain\": false,\n      \"labels\": false,\n      \"ticks\": true,\n      \"tickColor\": \"black\",\n      \"offset\": 45,\n      \"encode\": {\n        \"ticks\": {\n          \"update\": {\n            \"x\": {\"value\": -7},\n            \"x2\": {\"value\": 13},\n            \"y\": {\n              \"scale\": \"scaleYForLegendTick\",\n              \"signal\": \"selectedStripeTemp\"\n            },\n            \"strokeWidth\": {\"signal\": \"datum.value==0?0.5:0\"}\n          }\n        }\n      }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"colorHawkins\",\n      \"orient\": \"none\",\n      \"legendX\": {\"signal\": \"width+40\"},\n      \"legendY\": -40,\n      \"padding\": 20,\n      \"title\": \"\u00b0C\",\n      \"titleColor\": \"gray\",\n      \"tickCount\": 10,\n      \"tickMinStep\": 0.2,\n      \"titleFontSize\": {\"signal\": \"labelFontSizeMinor\"},\n      \"encode\": {\n        \"labels\": {\n          \"enter\": {\n            \"dx\": {\"value\": 3},\n            \"fontSize\": {\"signal\": \"legendFontSize\"},\n            \"fill\": {\"signal\": \"labelColor\"}\n          },\n          \"update\": {\n            \"text\": {\n              \"signal\": \"(datum.value>0?'+':datum.value==0?'':'')+datum.label\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"stripe\",\n      \"type\": \"rect\",\n      \"interactive\": true,\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"scale\": \"colorHawkins\", \"field\": \"temp\"},\n          \"opacity\": {\"value\": 1},\n          \"height\": {\"signal\": \"height*0.92\"},\n          \"width\": {\"signal\": \"4.0\"},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 0},\n          \"xc\": {\"scale\": \"scaleX\", \"field\": \"year\"},\n          \"yc\": {\"scale\": \"scaleY\", \"value\": 1},\n          \"tooltip\": {\n            \"signal\": \"datum.year+': '+(datum.temp>0?'+':'')+datum.temp+'\u00b0C'\"\n          }\n        },\n        \"hover\": {\n          \"y\": {\"value\": 3},\n          \"height\": {\"signal\": \"height*0.92+10\"},\n          \"width\": {\"signal\": \"4.2\"},\n          \"strokeWidth\": {\"value\": 0.05}\n        }\n      }\n    },\n    {\n      \"name\": \"labelDataSource\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"signal\": \"labelDataSrcColor\"},\n          \"text\": {\"value\": \"Data Source: NASA \ud83d\udd17\"},\n          \"href\": {\n            \"value\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n          },\n          \"cursor\": {\"value\": \"pointer\"}\n        },\n        \"update\": {\n          \"opacity\": {\"value\": 1},\n          \"x\": {\"signal\": \"width\"},\n          \"y\": {\"signal\": \"height+50\"},\n          \"fontSize\": {\"signal\": \"labelDataSrcFontSize\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add a vertical marker or bracket around the approximate transition zone where the stripes shift from mostly blue to mostly red (roughly the 1970s-1980s), and label it as the period when global warming became clearly evident in the temperature record.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Warming Stripes Chart. Originally designed by Ed Hawkins.\",\n  \"usermeta\": {\n    \"Author\": \"Andrzej Leszkiewicz\",\n    \"Github\": \"https://github.com/avatorl/Deneb-Vega/\",\n    \"License\": \"CC BY 4.0 (Share and Adapt with Attribution)\",\n    \"Original Idea Author\": \"Ed Hawkins\",\n    \"Original Idea URL\": \"https://www.climate-lab-book.org/2018/warming-stripes/\",\n    \"Read More URL\": \"https://en.wikipedia.org/wiki/Warming_stripes\",\n    \"Data Source URL\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n  },\n  \"background\": \"white\",\n  \"width\": 650,\n  \"height\": 200,\n  \"padding\": 10,\n  \"autosize\": \"pad\",\n  \"config\": {},\n  \"signals\": [\n    {\"name\": \"fontMain\", \"value\": \"Tahoma\"},\n    {\"name\": \"labelColor\", \"value\": \"#808080\"},\n    {\"name\": \"labelDataSrcColor\", \"value\": \"#CCCCCC\"},\n    {\"name\": \"basePeriodColor\", \"value\": \"black\"},\n    {\"name\": \"titleFontSize\", \"value\": \"16\"},\n    {\"name\": \"labelFontSizeMajor\", \"value\": \"20\"},\n    {\"name\": \"labelFontSizeMinor\", \"value\": \"14\"},\n    {\"name\": \"legendFontSize\", \"value\": \"12\"},\n    {\"name\": \"labelDataSrcFontSize\", \"value\": \"12\"},\n    {\"name\": \"basePeriodS\", \"value\": \"1951\"},\n    {\"name\": \"basePeriodE\", \"value\": \"1980\"},\n    {\n      \"name\": \"selectedStripeTemp\",\n      \"description\": \"Temperature in the selected year (stripe). To dispaly as a tick on the legend.\",\n      \"value\": \"0\",\n      \"on\": [\n        {\"events\": \"@stripe:pointerover\", \"update\": \"datum.temp\"},\n        {\"events\": \"@stripe:pointerout\", \"update\": \"0\"}\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset\",\n      \"url\": \"data/global-temp.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\", \"delimiter\": \",\"}\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleX\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"year\"},\n      \"range\": [0, {\"signal\": \"width\"}],\n      \"zero\": false\n    },\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"point\",\n      \"domain\": [1],\n      \"range\": [0, {\"signal\": \"height\"}]\n    },\n    {\n      \"name\": \"scaleYForLegendTick\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"temp\"},\n      \"range\": [0, {\"signal\": \"height\"}],\n      \"zero\": false,\n      \"reverse\": true\n    },\n    {\n      \"name\": \"colorHawkins\",\n      \"type\": \"linear\",\n      \"range\": {\n        \"scheme\": [\n          \"#67000D\",\n          \"#A50F15\",\n          \"#CB181D\",\n          \"#EF3B2C\",\n          \"#FB6A4A\",\n          \"#FC9272\",\n          \"#FCBBA1\",\n          \"#FEE0D2\",\n          \"#FFFFFF\",\n          \"#DEEBF7\",\n          \"#C6DBEF\",\n          \"#9ECAE1\",\n          \"#6BAED6\",\n          \"#4292C6\",\n          \"#2171B5\",\n          \"#08519C\",\n          \"#08306B\"\n        ]\n      },\n      \"domain\": {\"data\": \"dataset\", \"field\": \"temp\"},\n      \"reverse\": true,\n      \"domainMid\": 0\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Global Temperature in 1880-2021 (compared to '+ basePeriodS+'-'+basePeriodE+' average)'\"\n    },\n    \"anchor\": \"start\",\n    \"font\": {\"signal\": \"fontMain\"},\n    \"fontSize\": {\"signal\": \"titleFontSize\"},\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Reproduction of 'warming stripes' chart originally designed by Ed Hawkins\",\n    \"subtitlePadding\": 5\n  },\n  \"axes\": [\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"bottom\",\n      \"domain\": false,\n      \"tickCount\": {\"signal\": \"5\"},\n      \"labelColor\": {\"signal\": \"labelColor\"},\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\"update\": {\"y\": {\"value\": -3}}},\n        \"labels\": {\n          \"update\": {\n            \"y\": {\"value\": 8},\n            \"fontSize\": {\n              \"signal\": \"(datum.value==1900||datum.value==2000)?labelFontSizeMajor:labelFontSizeMinor\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"top\",\n      \"domain\": true,\n      \"tickCount\": {\"signal\": \"length(data('dataset'))\"},\n      \"labelFontSize\": {\"signal\": \"0\"},\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\n          \"enter\": {\n            \"stroke\": {\"signal\": \"basePeriodColor\"},\n            \"strokeWidth\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?1:0\"\n            }\n          }\n        },\n        \"labels\": {\n          \"enter\": {\"fill\": {\"signal\": \"basePeriodColor\"}},\n          \"update\": {\n            \"fontSize\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?labelFontSizeMinor:0\"\n            }\n          }\n        },\n        \"domain\": {\n          \"enter\": {\"stroke\": {\"signal\": \"basePeriodColor\"}},\n          \"update\": {\n            \"x\": {\"scale\": \"scaleX\", \"signal\": \"basePeriodS\"},\n            \"x2\": {\"scale\": \"scaleX\", \"signal\": \"basePeriodE\"},\n            \"strokeWidth\": {\"signal\": \"0.9\"}\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleYForLegendTick\",\n      \"orient\": \"right\",\n      \"domain\": false,\n      \"labels\": false,\n      \"ticks\": true,\n      \"tickColor\": \"black\",\n      \"offset\": 45,\n      \"encode\": {\n        \"ticks\": {\n          \"update\": {\n            \"x\": {\"value\": -7},\n            \"x2\": {\"value\": 13},\n            \"y\": {\n              \"scale\": \"scaleYForLegendTick\",\n              \"signal\": \"selectedStripeTemp\"\n            },\n            \"strokeWidth\": {\"signal\": \"datum.value==0?0.5:0\"}\n          }\n        }\n      }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"colorHawkins\",\n      \"orient\": \"none\",\n      \"legendX\": {\"signal\": \"width+40\"},\n      \"legendY\": -40,\n      \"padding\": 20,\n      \"title\": \"\u00b0C\",\n      \"titleColor\": \"gray\",\n      \"tickCount\": 10,\n      \"tickMinStep\": 0.2,\n      \"titleFontSize\": {\"signal\": \"labelFontSizeMinor\"},\n      \"encode\": {\n        \"labels\": {\n          \"enter\": {\n            \"dx\": {\"value\": 3},\n            \"fontSize\": {\"signal\": \"legendFontSize\"},\n            \"fill\": {\"signal\": \"labelColor\"}\n          },\n          \"update\": {\n            \"text\": {\n              \"signal\": \"(datum.value>0?'+':datum.value==0?'':'')+datum.label\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"stripe\",\n      \"type\": \"rect\",\n      \"interactive\": true,\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"scale\": \"colorHawkins\", \"field\": \"temp\"},\n          \"opacity\": {\"value\": 1},\n          \"height\": {\"signal\": \"height*0.92\"},\n          \"width\": {\"signal\": \"4.0\"},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 0},\n          \"xc\": {\"scale\": \"scaleX\", \"field\": \"year\"},\n          \"yc\": {\"scale\": \"scaleY\", \"value\": 1},\n          \"tooltip\": {\n            \"signal\": \"datum.year+': '+(datum.temp>0?'+':'')+datum.temp+'\u00b0C'\"\n          }\n        },\n        \"hover\": {\n          \"y\": {\"value\": 3},\n          \"height\": {\"signal\": \"height*0.92+10\"},\n          \"width\": {\"signal\": \"4.2\"},\n          \"strokeWidth\": {\"value\": 0.05}\n        }\n      }\n    },\n    {\n      \"name\": \"transitionZoneLeft\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"scaleX\", \"value\": 1975},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"value\": \"purple\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      }\n    },\n    {\n      \"name\": \"transitionZoneRight\",\n      \"type\": \"rule\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"scaleX\", \"value\": 1990},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"value\": \"purple\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      }\n    },\n    {\n      \"name\": \"transitionZoneLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Global warming clearly evident\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fill\": {\"value\": \"purple\"},\n          \"fontSize\": {\"signal\": \"labelFontSizeMinor\"},\n          \"angle\": {\"value\": -90}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"scaleX\", \"value\": 1982.5},\n          \"y\": {\"signal\": \"height / 2\"}\n        }\n      }\n    },\n    {\n      \"name\": \"labelDataSource\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"signal\": \"labelDataSrcColor\"},\n          \"text\": {\"value\": \"Data Source: NASA \ud83d\udd17\"},\n          \"href\": {\n            \"value\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n          },\n          \"cursor\": {\"value\": \"pointer\"}\n        },\n        \"update\": {\n          \"opacity\": {\"value\": 1},\n          \"x\": {\"signal\": \"width\"},\n          \"y\": {\"signal\": \"height+50\"},\n          \"fontSize\": {\"signal\": \"labelDataSrcFontSize\"}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 25.170510053634644,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "cc267ea8c69e/annotated.png",
             "diff": "cc267ea8c69e/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Warming Stripes Chart. Originally designed by Ed Hawkins.\",\n  \"usermeta\": {\n    \"Author\": \"Andrzej Leszkiewicz\",\n    \"Github\": \"https://github.com/avatorl/Deneb-Vega/\",\n    \"License\": \"CC BY 4.0 (Share and Adapt with Attribution)\",\n    \"Original Idea Author\": \"Ed Hawkins\",\n    \"Original Idea URL\": \"https://www.climate-lab-book.ac.uk/2018/warming-stripes/\",\n    \"Read More URL\": \"https://en.wikipedia.org/wiki/Warming_stripes\",\n    \"Data Source URL\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n  },\n  \"background\": \"white\",\n  \"width\": 650,\n  \"height\": 200,\n  \"padding\": 10,\n  \"autosize\": \"pad\",\n  \"config\": {},\n  \"signals\": [\n    {\"name\": \"fontMain\", \"value\": \"Tahoma\"},\n    {\"name\": \"labelColor\", \"value\": \"#808080\"},\n    {\"name\": \"labelDataSrcColor\", \"value\": \"#CCCCCC\"},\n    {\"name\": \"basePeriodColor\", \"value\": \"black\"},\n    {\"name\": \"titleFontSize\", \"value\": \"16\"},\n    {\"name\": \"labelFontSizeMajor\", \"value\": \"20\"},\n    {\"name\": \"labelFontSizeMinor\", \"value\": \"14\"},\n    {\"name\": \"legendFontSize\", \"value\": \"12\"},\n    {\"name\": \"labelDataSrcFontSize\", \"value\": \"12\"},\n    {\"name\": \"basePeriodS\", \"value\": \"1951\"},\n    {\"name\": \"basePeriodE\", \"value\": \"1980\"},\n    {\n      \"name\": \"selectedStripeTemp\",\n      \"description\": \"Temperature in the selected year (stripe). To dispaly as a tick on the legend.\",\n      \"value\": \"0\",\n      \"on\": [\n        {\"events\": \"@stripe:pointerover\", \"update\": \"datum.temp\"},\n        {\"events\": \"@stripe:pointerout\", \"update\": \"0\"}\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset\",\n      \"url\": \"data/global-temp.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": \"auto\", \"delimiter\": \",\"}\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleX\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"year\"},\n      \"range\": [0, {\"signal\": \"width\"}],\n      \"zero\": false\n    },\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"point\",\n      \"domain\": [1],\n      \"range\": [0, {\"signal\": \"height\"}]\n    },\n    {\n      \"name\": \"scaleYForLegendTick\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"dataset\", \"field\": \"temp\"},\n      \"range\": [0, {\"signal\": \"height\"}],\n      \"zero\": false,\n      \"reverse\": true\n    },\n    {\n      \"name\": \"colorHawkins\",\n      \"type\": \"linear\",\n      \"range\": {\n        \"scheme\": [\n          \"#67000D\",\n          \"#A50F15\",\n          \"#CB181D\",\n          \"#EF3B2C\",\n          \"#FB6A4A\",\n          \"#FC9272\",\n          \"#FCBBA1\",\n          \"#FEE0D2\",\n          \"#FFFFFF\",\n          \"#DEEBF7\",\n          \"#C6DBEF\",\n          \"#9ECAE1\",\n          \"#6BAED6\",\n          \"#4292C6\",\n          \"#2171B5\",\n          \"#08519C\",\n          \"#08306B\"\n        ]\n      },\n      \"domain\": {\"data\": \"dataset\", \"field\": \"temp\"},\n      \"reverse\": true,\n      \"domainMid\": 0\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Global Temperature in 1880-2021 (compared to '+ basePeriodS+'-'+basePeriodE+' average)'\"\n    },\n    \"anchor\": \"start\",\n    \"font\": {\"signal\": \"fontMain\"},\n    \"fontSize\": {\"signal\": \"titleFontSize\"},\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Reproduction of 'warming stripes' chart originally designed by Ed Hawkins\",\n    \"subtitlePadding\": 5\n  },\n  \"axes\": [\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"bottom\",\n      \"domain\": false,\n      \"tickCount\": {\"signal\": \"5\"},\n      \"labelColor\": {\"signal\": \"labelColor\"},\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\"update\": {\"y\": {\"value\": -3}}},\n        \"labels\": {\n          \"update\": {\n            \"y\": {\"value\": 8},\n            \"fontSize\": {\n              \"signal\": \"(datum.value==1900||datum.value==2000)?labelFontSizeMajor:labelFontSizeMinor\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"top\",\n      \"domain\": true,\n      \"tickCount\": {\"signal\": \"length(data('dataset'))\"},\n      \"labelFontSize\": {\"signal\": \"0\"},\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\n          \"enter\": {\n            \"stroke\": {\"signal\": \"basePeriodColor\"},\n            \"strokeWidth\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?1:0\"\n            }\n          }\n        },\n        \"labels\": {\n          \"enter\": {\"fill\": {\"signal\": \"basePeriodColor\"}},\n          \"update\": {\n            \"fontSize\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?labelFontSizeMinor:0\"\n            }\n          }\n        },\n        \"domain\": {\n          \"enter\": {\"stroke\": {\"signal\": \"basePeriodColor\"}},\n          \"update\": {\n            \"x\": {\"scale\": \"scaleX\", \"signal\": \"basePeriodS\"},\n            \"x2\": {\"scale\": \"scaleX\", \"signal\": \"basePeriodE\"},\n            \"strokeWidth\": {\"signal\": \"0.9\"}\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleYForLegendTick\",\n      \"orient\": \"right\",\n      \"domain\": false,\n      \"labels\": false,\n      \"ticks\": true,\n      \"tickColor\": \"black\",\n      \"offset\": 45,\n      \"encode\": {\n        \"ticks\": {\n          \"update\": {\n            \"x\": {\"value\": -7},\n            \"x2\": {\"value\": 13},\n            \"y\": {\n              \"scale\": \"scaleYForLegendTick\",\n              \"signal\": \"selectedStripeTemp\"\n            },\n            \"strokeWidth\": {\"signal\": \"datum.value==0?0.5:0\"}\n          }\n        }\n      }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"colorHawkins\",\n      \"orient\": \"none\",\n      \"legendX\": {\"signal\": \"width+40\"},\n      \"legendY\": -40,\n      \"padding\": 20,\n      \"title\": \"\u00b0C\",\n      \"titleColor\": \"gray\",\n      \"tickCount\": 10,\n      \"tickMinStep\": 0.2,\n      \"titleFontSize\": {\"signal\": \"labelFontSizeMinor\"},\n      \"encode\": {\n        \"labels\": {\n          \"enter\": {\n            \"dx\": {\"value\": 3},\n            \"fontSize\": {\"signal\": \"legendFontSize\"},\n            \"fill\": {\"signal\": \"labelColor\"}\n          },\n          \"update\": {\n            \"text\": {\n              \"signal\": \"(datum.value>0?'+':datum.value==0?'':'')+datum.label\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"stripe\",\n      \"type\": \"rect\",\n      \"interactive\": true,\n      \"from\": {\"data\": \"dataset\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"scale\": \"colorHawkins\", \"field\": \"temp\"},\n          \"opacity\": {\"value\": 1},\n          \"height\": {\"signal\": \"height*0.92\"},\n          \"width\": {\"signal\": \"4.0\"},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeWidth\": {\"value\": 0},\n          \"xc\": {\"scale\": \"scaleX\", \"field\": \"year\"},\n          \"yc\": {\"scale\": \"scaleY\", \"value\": 1},\n          \"tooltip\": {\n            \"signal\": \"datum.year+': '+(datum.temp>0?'+':'')+datum.temp+'\u00b0C'\"\n          }\n        },\n        \"hover\": {\n          \"y\": {\"value\": 3},\n          \"height\": {\"signal\": \"height*0.92+10\"},\n          \"width\": {\"signal\": \"4.2\"},\n          \"strokeWidth\": {\"value\": 0.05}\n        }\n      }\n    },\n    {\n      \"name\": \"labelDataSource\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"signal\": \"labelDataSrcColor\"},\n          \"text\": {\"value\": \"Data Source: NASA \ud83d\udd17\"},\n          \"href\": {\n            \"value\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n          },\n          \"cursor\": {\"value\": \"pointer\"}\n        },\n        \"update\": {\n          \"opacity\": {\"value\": 1},\n          \"x\": {\"signal\": \"width\"},\n          \"y\": {\"signal\": \"height+50\"},\n          \"fontSize\": {\"signal\": \"labelDataSrcFontSize\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add a vertical marker or bracket around the approximate transition zone where the stripes shift from mostly blue to mostly red (roughly the 1970s-1980s), and label it as the period when global warming became clearly evident in the temperature record.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Warming Stripes Chart. Originally designed by Ed Hawkins.\",\n  \"usermeta\": {\n    \"Author\": \"Andrzej Leszkiewicz\",\n    \"Github\": \"https://github.com/avatorl/Deneb-Vega/\",\n    \"License\": \"CC BY 4.0 (Share and Adapt with Attribution)\",\n    \"Original Idea Author\": \"Ed Hawkins\",\n    \"Original Idea URL\": \"https://www.climate-lab-book.ac.uk/2018/warming-stripes/\",\n    \"Read More URL\": \"https://en.wikipedia.org/wiki/Warming_stripes\",\n    \"Data Source URL\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n  },\n  \"background\": \"white\",\n  \"width\": 650,\n  \"height\": 200,\n  \"padding\": 10,\n  \"autosize\": \"pad\",\n  \"config\": {},\n  \"signals\": [\n    { \"name\": \"fontMain\", \"value\": \"Tahoma\" },\n    { \"name\": \"labelColor\", \"value\": \"#808080\" },\n    { \"name\": \"labelDataSrcColor\", \"value\": \"#CCCCCC\" },\n    { \"name\": \"basePeriodColor\", \"value\": \"black\" },\n    { \"name\": \"titleFontSize\", \"value\": \"16\" },\n    { \"name\": \"labelFontSizeMajor\", \"value\": \"20\" },\n    { \"name\": \"labelFontSizeMinor\", \"value\": \"14\" },\n    { \"name\": \"legendFontSize\", \"value\": \"12\" },\n    { \"name\": \"labelDataSrcFontSize\", \"value\": \"12\" },\n    { \"name\": \"basePeriodS\", \"value\": \"1951\" },\n    { \"name\": \"basePeriodE\", \"value\": \"1980\" },\n\n    {\n      \"name\": \"transitionStart\",\n      \"description\": \"Approximate start of transition from mostly blue to mostly red stripes.\",\n      \"value\": 1975\n    },\n    {\n      \"name\": \"transitionEnd\",\n      \"description\": \"Approximate end of transition from mostly blue to mostly red stripes.\",\n      \"value\": 1985\n    },\n    {\n      \"name\": \"transitionLabel\",\n      \"value\": \"Global warming becomes clearly evident in the temperature record\"\n    },\n\n    {\n      \"name\": \"selectedStripeTemp\",\n      \"description\": \"Temperature in the selected year (stripe). To dispaly as a tick on the legend.\",\n      \"value\": \"0\",\n      \"on\": [\n        { \"events\": \"@stripe:pointerover\", \"update\": \"datum.temp\" },\n        { \"events\": \"@stripe:pointerout\", \"update\": \"0\" }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset\",\n      \"url\": \"data/global-temp.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": \"auto\", \"delimiter\": \",\" }\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleX\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"dataset\", \"field\": \"year\" },\n      \"range\": [0, { \"signal\": \"width\" }],\n      \"zero\": false\n    },\n    {\n      \"name\": \"scaleY\",\n      \"type\": \"point\",\n      \"domain\": [1],\n      \"range\": [0, { \"signal\": \"height\" }]\n    },\n    {\n      \"name\": \"scaleYForLegendTick\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"dataset\", \"field\": \"temp\" },\n      \"range\": [0, { \"signal\": \"height\" }],\n      \"zero\": false,\n      \"reverse\": true\n    },\n    {\n      \"name\": \"colorHawkins\",\n      \"type\": \"linear\",\n      \"range\": {\n        \"scheme\": [\n          \"#67000D\",\n          \"#A50F15\",\n          \"#CB181D\",\n          \"#EF3B2C\",\n          \"#FB6A4A\",\n          \"#FC9272\",\n          \"#FCBBA1\",\n          \"#FEE0D2\",\n          \"#FFFFFF\",\n          \"#DEEBF7\",\n          \"#C6DBEF\",\n          \"#9ECAE1\",\n          \"#6BAED6\",\n          \"#4292C6\",\n          \"#2171B5\",\n          \"#08519C\",\n          \"#08306B\"\n        ]\n      },\n      \"domain\": { \"data\": \"dataset\", \"field\": \"temp\" },\n      \"reverse\": true,\n      \"domainMid\": 0\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Global Temperature in 1880-2021 (compared to ' + basePeriodS + '-' + basePeriodE + ' average)'\"\n    },\n    \"anchor\": \"start\",\n    \"font\": { \"signal\": \"fontMain\" },\n    \"fontSize\": { \"signal\": \"titleFontSize\" },\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Reproduction of 'warming stripes' chart originally designed by Ed Hawkins\",\n    \"subtitlePadding\": 5\n  },\n  \"axes\": [\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"bottom\",\n      \"domain\": false,\n      \"tickCount\": { \"signal\": \"5\" },\n      \"labelColor\": { \"signal\": \"labelColor\" },\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": { \"update\": { \"y\": { \"value\": -3 } } },\n        \"labels\": {\n          \"update\": {\n            \"y\": { \"value\": 8 },\n            \"fontSize\": {\n              \"signal\": \"(datum.value==1900||datum.value==2000)?labelFontSizeMajor:labelFontSizeMinor\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleX\",\n      \"orient\": \"top\",\n      \"domain\": true,\n      \"tickCount\": { \"signal\": \"length(data('dataset'))\" },\n      \"labelFontSize\": { \"signal\": \"0\" },\n      \"format\": \".4\",\n      \"encode\": {\n        \"ticks\": {\n          \"enter\": {\n            \"stroke\": { \"signal\": \"basePeriodColor\" },\n            \"strokeWidth\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?1:0\"\n            }\n          }\n        },\n        \"labels\": {\n          \"enter\": { \"fill\": { \"signal\": \"basePeriodColor\" } },\n          \"update\": {\n            \"fontSize\": {\n              \"signal\": \"(datum.value==basePeriodS||datum.value==basePeriodE)?labelFontSizeMinor:0\"\n            }\n          }\n        },\n        \"domain\": {\n          \"enter\": { \"stroke\": { \"signal\": \"basePeriodColor\" } },\n          \"update\": {\n            \"x\": { \"scale\": \"scaleX\", \"signal\": \"basePeriodS\" },\n            \"x2\": { \"scale\": \"scaleX\", \"signal\": \"basePeriodE\" },\n            \"strokeWidth\": { \"signal\": \"0.9\" }\n          }\n        }\n      }\n    },\n    {\n      \"scale\": \"scaleYForLegendTick\",\n      \"orient\": \"right\",\n      \"domain\": false,\n      \"labels\": false,\n      \"ticks\": true,\n      \"tickColor\": \"black\",\n      \"offset\": 45,\n      \"encode\": {\n        \"ticks\": {\n          \"update\": {\n            \"x\": { \"value\": -7 },\n            \"x2\": { \"value\": 13 },\n            \"y\": {\n              \"scale\": \"scaleYForLegendTick\",\n              \"signal\": \"selectedStripeTemp\"\n            },\n            \"strokeWidth\": { \"signal\": \"datum.value==0?0.5:0\" }\n          }\n        }\n      }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"colorHawkins\",\n      \"orient\": \"none\",\n      \"legendX\": { \"signal\": \"width+40\" },\n      \"legendY\": -40,\n      \"padding\": 20,\n      \"title\": \"\u00b0C\",\n      \"titleColor\": \"gray\",\n      \"tickCount\": 10,\n      \"tickMinStep\": 0.2,\n      \"titleFontSize\": { \"signal\": \"labelFontSizeMinor\" },\n      \"encode\": {\n        \"labels\": {\n          \"enter\": {\n            \"dx\": { \"value\": 3 },\n            \"fontSize\": { \"signal\": \"legendFontSize\" },\n            \"fill\": { \"signal\": \"labelColor\" }\n          },\n          \"update\": {\n            \"text\": {\n              \"signal\": \"(datum.value>0?'+':datum.value==0?'':'')+datum.label\"\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"stripe\",\n      \"type\": \"rect\",\n      \"interactive\": true,\n      \"from\": { \"data\": \"dataset\" },\n      \"encode\": {\n        \"update\": {\n          \"fill\": { \"scale\": \"colorHawkins\", \"field\": \"temp\" },\n          \"opacity\": { \"value\": 1 },\n          \"height\": { \"signal\": \"height*0.92\" },\n          \"width\": { \"signal\": \"4.0\" },\n          \"stroke\": { \"value\": \"gray\" },\n          \"strokeWidth\": { \"value\": 0 },\n          \"xc\": { \"scale\": \"scaleX\", \"field\": \"year\" },\n          \"yc\": { \"scale\": \"scaleY\", \"value\": 1 },\n          \"tooltip\": {\n            \"signal\": \"datum.year+': '+(datum.temp>0?'+':'')+datum.temp+'\u00b0C'\"\n          }\n        },\n        \"hover\": {\n          \"y\": { \"value\": 3 },\n          \"height\": { \"signal\": \"height*0.92+10\" },\n          \"width\": { \"signal\": \"4.2\" },\n          \"strokeWidth\": { \"value\": 0.05 }\n        }\n      }\n    },\n\n    {\n      \"name\": \"transitionZone\",\n      \"type\": \"rect\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"scaleX\", \"signal\": \"transitionStart\" },\n          \"x2\": { \"scale\": \"scaleX\", \"signal\": \"transitionEnd\" },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height*0.92\" },\n          \"fill\": { \"value\": \"#000000\" },\n          \"fillOpacity\": { \"value\": 0.06 },\n          \"stroke\": { \"value\": \"#000000\" },\n          \"strokeOpacity\": { \"value\": 0.55 },\n          \"strokeWidth\": { \"value\": 1 },\n          \"strokeDash\": { \"value\": [4, 3] }\n        }\n      }\n    },\n    {\n      \"name\": \"transitionBracketTop\",\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"scaleX\", \"signal\": \"transitionStart\" },\n          \"x2\": { \"scale\": \"scaleX\", \"signal\": \"transitionEnd\" },\n          \"y\": { \"value\": -2 },\n          \"stroke\": { \"value\": \"#000000\" },\n          \"strokeOpacity\": { \"value\": 0.7 },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"name\": \"transitionBracketLeft\",\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"scaleX\", \"signal\": \"transitionStart\" },\n          \"y\": { \"value\": -2 },\n          \"y2\": { \"value\": 10 },\n          \"stroke\": { \"value\": \"#000000\" },\n          \"strokeOpacity\": { \"value\": 0.7 },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"name\": \"transitionBracketRight\",\n      \"type\": \"rule\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"scaleX\", \"signal\": \"transitionEnd\" },\n          \"y\": { \"value\": -2 },\n          \"y2\": { \"value\": 10 },\n          \"stroke\": { \"value\": \"#000000\" },\n          \"strokeOpacity\": { \"value\": 0.7 },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"name\": \"transitionLabelMark\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"(scale('scaleX', transitionStart) + scale('scaleX', transitionEnd)) / 2\"\n          },\n          \"y\": { \"value\": -10 },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"text\": { \"signal\": \"transitionLabel\" },\n          \"font\": { \"signal\": \"fontMain\" },\n          \"fontSize\": { \"signal\": \"labelFontSizeMinor\" },\n          \"fill\": { \"value\": \"#000000\" },\n          \"fillOpacity\": { \"value\": 0.75 }\n        }\n      }\n    },\n\n    {\n      \"name\": \"labelDataSource\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"signal\": \"labelDataSrcColor\" },\n          \"text\": { \"value\": \"Data Source: NASA \ud83d\udd17\" },\n          \"href\": {\n            \"value\": \"https://climate.nasa.gov/vital-signs/global-temperature/\"\n          },\n          \"cursor\": { \"value\": \"pointer\" }\n        },\n        \"update\": {\n          \"opacity\": { \"value\": 1 },\n          \"x\": { \"signal\": \"width\" },\n          \"y\": { \"signal\": \"height+50\" },\n          \"fontSize\": { \"signal\": \"labelDataSrcFontSize\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 27.22903561592102,
         "metadata": {
@@ -227,7 +263,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "e0546adee415/annotated.png",
             "diff": "e0546adee415/diff.png",

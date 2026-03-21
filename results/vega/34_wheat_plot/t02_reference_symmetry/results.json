@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A wheat plot example, which combines elements of dot plots and histograms.\",\n  \"width\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"symbolDiameter\", \"value\": 4,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 8, \"step\": 0.25} },\n    { \"name\": \"binOffset\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -0.1, \"max\": 0.1} },\n    { \"name\": \"binStep\", \"value\": 0.075,\n      \"bind\": {\"input\": \"range\", \"min\": 0.001, \"max\": 0.2, \"step\": 0.001} },\n    { \"name\": \"height\", \"update\": \"extent[1] * (1 + symbolDiameter)\" }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\",\n      \"transform\": [\n        {\n          \"type\": \"bin\", \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": {\"signal\": \"binOffset\"},\n          \"step\": {\"signal\": \"binStep\"},\n          \"nice\": false,\n          \"signal\": \"bins\"\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin0\"],\n          \"sort\": {\"field\": \"u\"}\n        },\n        {\n          \"type\": \"extent\", \"signal\": \"extent\",\n          \"field\": \"y1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": [0, {\"signal\": \"extent[1]\"}]\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\",\n      \"values\": {\"signal\": \"sequence(bins.start, bins.stop + bins.step, bins.step)\"},\n      \"domain\": false, \"ticks\": false, \"labels\": false, \"grid\": true,\n      \"zindex\": 0 },\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"transparent\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"y0\"},\n          \"size\": {\"signal\": \"symbolDiameter * symbolDiameter\"},\n          \"stroke\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"firebrick\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Draw a vertical reference line at x = 0.0 (center) and two additional reference lines at x = -0.3 and x = 0.3. Label the center line 'Mean = 0' and annotate the shape as 'Approximately normal distribution'. Note how the column heights taper symmetrically on both sides.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A wheat plot example, which combines elements of dot plots and histograms.\",\n  \"width\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"symbolDiameter\", \"value\": 4,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 8, \"step\": 0.25} },\n    { \"name\": \"binOffset\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -0.1, \"max\": 0.1} },\n    { \"name\": \"binStep\", \"value\": 0.075,\n      \"bind\": {\"input\": \"range\", \"min\": 0.001, \"max\": 0.2, \"step\": 0.001} },\n    { \"name\": \"height\", \"update\": \"extent[1] * (1 + symbolDiameter)\" }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\",\n      \"transform\": [\n        {\n          \"type\": \"bin\", \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": {\"signal\": \"binOffset\"},\n          \"step\": {\"signal\": \"binStep\"},\n          \"nice\": false,\n          \"signal\": \"bins\"\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin0\"],\n          \"sort\": {\"field\": \"u\"}\n        },\n        {\n          \"type\": \"extent\", \"signal\": \"extent\",\n          \"field\": \"y1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": [0, {\"signal\": \"extent[1]\"}]\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\",\n      \"values\": {\"signal\": \"sequence(bins.start, bins.stop + bins.step, bins.step)\"},\n      \"domain\": false, \"ticks\": false, \"labels\": false, \"grid\": true,\n      \"zindex\": 0 },\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rule\",\n      \"name\": \"ref_line_center\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"extent[1]\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"strokeWidth\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 0.0},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"ref_line_left\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"extent[1]\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"strokeWidth\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": -0.3},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeDash\": {\"value\": [2, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"ref_line_right\",\n      \"encode\": {\n        \"enter\": {\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"extent[1]\"},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"strokeWidth\": {\"value\": 1}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 0.3},\n          \"stroke\": {\"value\": \"gray\"},\n          \"strokeDash\": {\"value\": [2, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"transparent\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"y0\"},\n          \"size\": {\"signal\": \"symbolDiameter * symbolDiameter\"},\n          \"stroke\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"firebrick\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"mean_label\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Mean = 0\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontSize\": {\"value\": 11}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 0.0},\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"extent[1]\"},\n          \"dy\": {\"value\": -10}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"distribution_annotation\",\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"Approximately normal distribution.\\nNote how the column heights taper symmetrically on both sides.\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 10}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"value\": 0.95},\n          \"y\": {\"scale\": \"yscale\", \"signal\": \"extent[1]\"},\n          \"dy\": {\"value\": 10}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 27.423080444335938,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "input_render_errors": {
             "vega": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at mr._render (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52128)\n    at n._call (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35479)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35745\n    at eventLoopTick (ext:core/01_core.js:214:9)"
           },
@@ -204,14 +244,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A wheat plot example, which combines elements of dot plots and histograms.\",\n  \"width\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    { \"name\": \"symbolDiameter\", \"value\": 4,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 8, \"step\": 0.25} },\n    { \"name\": \"binOffset\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -0.1, \"max\": 0.1} },\n    { \"name\": \"binStep\", \"value\": 0.075,\n      \"bind\": {\"input\": \"range\", \"min\": 0.001, \"max\": 0.2, \"step\": 0.001} },\n    { \"name\": \"height\", \"update\": \"extent[1] * (1 + symbolDiameter)\" }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\",\n      \"transform\": [\n        {\n          \"type\": \"bin\", \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": {\"signal\": \"binOffset\"},\n          \"step\": {\"signal\": \"binStep\"},\n          \"nice\": false,\n          \"signal\": \"bins\"\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin0\"],\n          \"sort\": {\"field\": \"u\"}\n        },\n        {\n          \"type\": \"extent\", \"signal\": \"extent\",\n          \"field\": \"y1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [-1, 1]\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": [0, {\"signal\": \"extent[1]\"}]\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\",\n      \"values\": {\"signal\": \"sequence(bins.start, bins.stop + bins.step, bins.step)\"},\n      \"domain\": false, \"ticks\": false, \"labels\": false, \"grid\": true,\n      \"zindex\": 0 },\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"points\"},\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"transparent\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"u\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"y0\"},\n          \"size\": {\"signal\": \"symbolDiameter * symbolDiameter\"},\n          \"stroke\": {\"value\": \"steelblue\"}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"firebrick\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Draw a vertical reference line at x = 0.0 (center) and two additional reference lines at x = -0.3 and x = 0.3. Label the center line 'Mean = 0' and annotate the shape as 'Approximately normal distribution'. Note how the column heights taper symmetrically on both sides.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A wheat plot example, which combines elements of dot plots and histograms.\",\n  \"width\": 500,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"symbolDiameter\",\n      \"value\": 4,\n      \"bind\": { \"input\": \"range\", \"min\": 1, \"max\": 8, \"step\": 0.25 }\n    },\n    {\n      \"name\": \"binOffset\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -0.1, \"max\": 0.1 }\n    },\n    {\n      \"name\": \"binStep\",\n      \"value\": 0.075,\n      \"bind\": { \"input\": \"range\", \"min\": 0.001, \"max\": 0.2, \"step\": 0.001 }\n    },\n    { \"name\": \"height\", \"update\": \"extent[1] * (1 + symbolDiameter)\" }\n  ],\n  \"data\": [\n    {\n      \"name\": \"points\",\n      \"url\": \"data/normal-2d.json\",\n      \"transform\": [\n        {\n          \"type\": \"bin\",\n          \"field\": \"u\",\n          \"extent\": [-1, 1],\n          \"anchor\": { \"signal\": \"binOffset\" },\n          \"step\": { \"signal\": \"binStep\" },\n          \"nice\": false,\n          \"signal\": \"bins\"\n        },\n        {\n          \"type\": \"stack\",\n          \"groupby\": [\"bin0\"],\n          \"sort\": { \"field\": \"u\" }\n        },\n        { \"type\": \"extent\", \"signal\": \"extent\", \"field\": \"y1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    { \"name\": \"xscale\", \"type\": \"linear\", \"range\": \"width\", \"domain\": [-1, 1] },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": [0, { \"signal\": \"extent[1]\" }]\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"xscale\",\n      \"values\": {\n        \"signal\": \"sequence(bins.start, bins.stop + bins.step, bins.step)\"\n      },\n      \"domain\": false,\n      \"ticks\": false,\n      \"labels\": false,\n      \"grid\": true,\n      \"zindex\": 0\n    },\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"zindex\": 1 }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rule\",\n      \"name\": \"refLineLeft\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"value\": -0.3 },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height\" },\n          \"stroke\": { \"value\": \"#666\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"strokeDash\": { \"value\": [4, 4] },\n          \"opacity\": { \"value\": 0.9 }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"refLineCenter\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"value\": 0.0 },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height\" },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"opacity\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"refLineRight\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"value\": 0.3 },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height\" },\n          \"stroke\": { \"value\": \"#666\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"strokeDash\": { \"value\": [4, 4] },\n          \"opacity\": { \"value\": 0.9 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"meanLabel\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"value\": 0.0 },\n          \"y\": { \"value\": 12 },\n          \"text\": { \"value\": \"Mean = 0\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fill\": { \"value\": \"#333\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"normalAnnotation\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"signal\": \"width * 0.02\" },\n          \"y\": { \"signal\": \"height * 0.08\" },\n          \"text\": {\n            \"value\": \"Approximately normal distribution.\\nNote how the column heights taper symmetrically on both sides.\"\n          },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fill\": { \"value\": \"#444\" },\n          \"fontSize\": { \"value\": 12 },\n          \"lineHeight\": { \"value\": 16 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"points\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": \"transparent\" },\n          \"strokeWidth\": { \"value\": 0.5 }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"u\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"y0\" },\n          \"size\": { \"signal\": \"symbolDiameter * symbolDiameter\" },\n          \"stroke\": { \"value\": \"steelblue\" }\n        },\n        \"hover\": { \"stroke\": { \"value\": \"firebrick\" } }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 13.118172883987427,
         "metadata": {
@@ -222,7 +258,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "input_render_errors": {
             "vega": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: Cannot read properties of undefined (reading 'marktype')\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52213)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52827\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at o (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52813)\n    at Se (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:18636)\n    at mr.mark (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:53097)\n    at mr._render (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:52128)\n    at n._call (https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35479)\n    at https://cdn.jsdelivr.net/npm/vega-scenegraph@5.1.0/+esm:7:35745\n    at eventLoopTick (ext:core/01_core.js:214:9)"
           },

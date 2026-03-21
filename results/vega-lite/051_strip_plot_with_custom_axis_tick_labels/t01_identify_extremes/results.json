@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -148,14 +193,10 @@
         "full_prompt": "Provide the vegalite specification with the changes asked. Use vegalite specification, not vega specification.\nReturn the COMPLETE modified Vega-Lite specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega-Lite Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"data\": {\n    \"url\": \"data/movies.json\"\n  },\n  \"mark\": {\"size\": 80, \"type\": \"circle\"},\n  \"encoding\": {\n    \"x\": {\n      \"aggregate\": \"mean\",\n      \"axis\": {\n        \"labelExpr\": \"datum.label == 0 ? 'Poor' : datum.label == 5 ? 'Neutral' : 'Great'\",\n        \"labelFlush\": false,\n        \"values\": [0, 5, 10]\n      },\n      \"field\": \"IMDB Rating\",\n      \"scale\": {\"domain\": [0, 10]},\n      \"title\": null\n    },\n    \"y\": {\"field\": \"Major Genre\", \"sort\": \"x\", \"title\": null}\n  }\n}\n\n```\n\n\nChart Description: This dot plot shows the mean IMDB rating for each major movie genre, with a custom axis ranging from 'Poor' (0) to 'Neutral' (5) to 'Great' (10).\n\nTask: Film critics and audiences often debate which genres produce the best-rated movies. Annotate the chart by: (1) Adding a text label next to the highest-rated genre (Documentary, near the rightmost dot) marking it as the top-rated genre, and (2) Adding a text label next to the lowest-rated genre (Horror, near the leftmost dot) marking it as the lowest-rated genre. Use arrows from labels to the respective dots.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"data\": {\n    \"url\": \"data/movies.json\"\n  },\n  \"layer\": [\n    {\n      \"name\": \"base_chart\",\n      \"mark\": {\"size\": 80, \"type\": \"circle\"},\n      \"encoding\": {\n        \"x\": {\n          \"aggregate\": \"mean\",\n          \"axis\": {\n            \"labelExpr\": \"datum.label == 0 ? 'Poor' : datum.label == 5 ? 'Neutral' : 'Great'\",\n            \"labelFlush\": false,\n            \"values\": [0, 5, 10]\n          },\n          \"field\": \"IMDB Rating\",\n          \"scale\": {\"domain\": [0, 10]},\n          \"title\": null\n        },\n        \"y\": {\"field\": \"Major Genre\", \"sort\": \"x\", \"title\": null}\n      }\n    },\n    {\n      \"name\": \"top_rated_text\",\n      \"data\": {\n        \"values\": [\n          {\"Major Genre\": \"Documentary\", \"text_label\": \"Top-rated genre\", \"text_x\": 9}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"baseline\": \"middle\",\n        \"dx\": 5,\n        \"color\": \"darkgreen\",\n        \"fontWeight\": \"bold\"\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"text_x\", \"type\": \"quantitative\", \"axis\": null},\n        \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\", \"title\": null},\n        \"text\": {\"field\": \"text_label\"}\n      }\n    },\n    {\n      \"name\": \"top_rated_arrow\",\n      \"data\": {\n        \"values\": [\n          {\"Major Genre\": \"Documentary\", \"arrow_x_start\": 8.5, \"arrow_x_end\": 7.8}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"rule\",\n        \"stroke\": \"darkgreen\",\n        \"strokeWidth\": 1,\n        \"strokeDash\": [2, 2]\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"arrow_x_start\", \"type\": \"quantitative\"},\n        \"x2\": {\"field\": \"arrow_x_end\", \"type\": \"quantitative\"},\n        \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\"}\n      }\n    },\n    {\n      \"name\": \"lowest_rated_text\",\n      \"data\": {\n        \"values\": [\n          {\"Major Genre\": \"Horror\", \"text_label\": \"Lowest-rated genre\", \"text_x\": 2}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"right\",\n        \"baseline\": \"middle\",\n        \"dx\": -5,\n        \"color\": \"darkred\",\n        \"fontWeight\": \"bold\"\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"text_x\", \"type\": \"quantitative\", \"axis\": null},\n        \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\", \"title\": null},\n        \"text\": {\"field\": \"text_label\"}\n      }\n    },\n    {\n      \"name\": \"lowest_rated_arrow\",\n      \"data\": {\n        \"values\": [\n          {\"Major Genre\": \"Horror\", \"arrow_x_start\": 2.5, \"arrow_x_end\": 3.5}\n        ]\n      },\n      \"mark\": {\n        \"type\": \"rule\",\n        \"stroke\": \"darkred\",\n        \"strokeWidth\": 1,\n        \"strokeDash\": [2, 2]\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"arrow_x_start\", \"type\": \"quantitative\"},\n        \"x2\": {\"field\": \"arrow_x_end\", \"type\": \"quantitative\"},\n        \"y\": {\"field\": \"Major Genre\", \"type\": \"nominal\"}\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 20,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 23.28200912475586,
         "metadata": {
@@ -166,7 +207,6 @@
           "inputs_used": [
             "vegalite"
           ],
-          "points": 20,
           "annotation_images": {
             "annotated": "6b4fbce195ea/annotated.png",
             "input_images": {

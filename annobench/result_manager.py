@@ -326,6 +326,12 @@ def _ensure_root_fields(task_data: dict[str, Any], task_result: TaskResult) -> N
         task_data["expected_annotations"] = task_result.expected_annotations
     if "tags" not in task_data:
         task_data["tags"] = task_result.metadata.get("tags", [])
+    if "manual_evaluation_questions" not in task_data:
+        from annobench.evaluators import ManualEvaluator
+        evaluator = ManualEvaluator.from_task_metadata(
+            task_result.metadata, task_result.evaluation, task_result.task_type,
+        )
+        task_data["manual_evaluation_questions"] = evaluator.get_questions()
 
 
 def _strip_root_fields_from_result_dict(result_dict: dict[str, Any]) -> dict[str, Any]:

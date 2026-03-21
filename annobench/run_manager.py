@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 from annobench.dataset_manager import DatasetManager
-from annobench.evaluators import ManualEvaluator
 from annobench.evaluators.diff_processor import DiffProcessor, sanitize_for_json
 from annobench.result_manager import (
     ChartResult,
@@ -409,8 +408,8 @@ def _run_benchmark_thread(
                 input_code_entries = _build_input_code_entries(dm, chart_id, inputs_used)
                 annotation_images = task_result.metadata.get("annotation_images") or {}
 
-                manual_evaluator = ManualEvaluator.from_task_metadata(task_result.metadata, evaluation, task_type)
-                manual_questions = manual_evaluator.get_questions()
+                task_data = result_manager._load_task_results_file(dataset_id, chart_id, task_id)
+                manual_questions = task_data.get("manual_evaluation_questions", [])
 
                 if has_error:
                     error_msg = evaluation.get("error", "Unknown error")

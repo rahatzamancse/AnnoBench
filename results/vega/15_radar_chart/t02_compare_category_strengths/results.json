@@ -15,99 +15,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -140,14 +185,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A radar chart example, showing multiple dimensions in a radial layout.\",\n  \"width\": 400,\n  \"height\": 400,\n  \"padding\": 40,\n  \"autosize\": {\"type\": \"none\", \"contains\": \"padding\"},\n\n  \"signals\": [\n    {\"name\": \"radius\", \"update\": \"width / 2\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"key\": \"key-0\", \"value\": 19, \"category\": 0},\n        {\"key\": \"key-1\", \"value\": 22, \"category\": 0},\n        {\"key\": \"key-2\", \"value\": 14, \"category\": 0},\n        {\"key\": \"key-3\", \"value\": 38, \"category\": 0},\n        {\"key\": \"key-4\", \"value\": 23, \"category\": 0},\n        {\"key\": \"key-5\", \"value\": 5, \"category\": 0},\n        {\"key\": \"key-6\", \"value\": 27, \"category\": 0},\n        {\"key\": \"key-0\", \"value\": 13, \"category\": 1},\n        {\"key\": \"key-1\", \"value\": 12, \"category\": 1},\n        {\"key\": \"key-2\", \"value\": 42, \"category\": 1},\n        {\"key\": \"key-3\", \"value\": 13, \"category\": 1},\n        {\"key\": \"key-4\", \"value\": 6, \"category\": 1},\n        {\"key\": \"key-5\", \"value\": 15, \"category\": 1},\n        {\"key\": \"key-6\", \"value\": 8, \"category\": 1}\n      ]\n    },\n    {\n      \"name\": \"keys\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"key\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"angular\",\n      \"type\": \"point\",\n      \"range\": {\"signal\": \"[-PI, PI]\"},\n      \"padding\": 0.5,\n      \"domain\": {\"data\": \"table\", \"field\": \"key\"}\n    },\n    {\n      \"name\": \"radial\",\n      \"type\": \"linear\",\n      \"range\": {\"signal\": \"[0, radius]\"},\n      \"zero\": true,\n      \"nice\": false,\n      \"domain\": {\"data\": \"table\", \"field\": \"value\"},\n      \"domainMin\": 0\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": {\"scheme\": \"category10\"}\n    }\n  ],\n\n  \"encode\": {\n    \"enter\": {\n      \"x\": {\"signal\": \"radius\"},\n      \"y\": {\"signal\": \"radius\"}\n    }\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"categories\",\n      \"zindex\": 1,\n      \"from\": {\n        \"facet\": {\"data\": \"table\", \"name\": \"facet\", \"groupby\": [\"category\"]}\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"name\": \"category-line\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"linear-closed\"},\n              \"x\": {\"signal\": \"scale('radial', datum.value) * cos(scale('angular', datum.key))\"},\n              \"y\": {\"signal\": \"scale('radial', datum.value) * sin(scale('angular', datum.key))\"},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"category\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n              \"fillOpacity\": {\"value\": 0.1}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"value-text\",\n          \"from\": {\"data\": \"category-line\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"datum.x\"},\n              \"y\": {\"signal\": \"datum.y\"},\n              \"text\": {\"signal\": \"datum.datum.value\"},\n              \"align\": {\"value\": \"center\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"radial-grid\",\n      \"from\": {\"data\": \"keys\"},\n      \"zindex\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 0},\n          \"x2\": {\"signal\": \"radius * cos(scale('angular', datum.key))\"},\n          \"y2\": {\"signal\": \"radius * sin(scale('angular', datum.key))\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"key-label\",\n      \"from\": {\"data\": \"keys\"},\n      \"zindex\": 1,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"(radius + 5) * cos(scale('angular', datum.key))\"},\n          \"y\": {\"signal\": \"(radius + 5) * sin(scale('angular', datum.key))\"},\n          \"text\": {\"field\": \"key\"},\n          \"align\": [\n            {\n              \"test\": \"abs(scale('angular', datum.key)) > PI / 2\",\n              \"value\": \"right\"\n            },\n            {\n              \"value\": \"left\"\n            }\n          ],\n          \"baseline\": [\n            {\n              \"test\": \"scale('angular', datum.key) > 0\", \"value\": \"top\"\n            },\n            {\n              \"test\": \"scale('angular', datum.key) == 0\", \"value\": \"middle\"\n            },\n            {\n              \"value\": \"bottom\"\n            }\n          ],\n          \"fill\": {\"value\": \"black\"},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"name\": \"outer-line\",\n      \"from\": {\"data\": \"radial-grid\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"linear-closed\"},\n          \"x\": {\"field\": \"x2\"},\n          \"y\": {\"field\": \"y2\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Category 0 (blue) dominates on key-3 (38 vs 13), key-4 (23 vs 6), and key-6 (27 vs 8), while Category 1 (orange) dominates on key-2 (42 vs 14) and key-5 (15 vs 5). Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A radar chart example, showing multiple dimensions in a radial layout.\",\n  \"width\": 400,\n  \"height\": 400,\n  \"padding\": 40,\n  \"autosize\": {\"type\": \"none\", \"contains\": \"padding\"},\n\n  \"signals\": [\n    {\"name\": \"radius\", \"update\": \"width / 2\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"key\": \"key-0\", \"value\": 19, \"category\": 0},\n        {\"key\": \"key-1\", \"value\": 22, \"category\": 0},\n        {\"key\": \"key-2\", \"value\": 14, \"category\": 0},\n        {\"key\": \"key-3\", \"value\": 38, \"category\": 0},\n        {\"key\": \"key-4\", \"value\": 23, \"category\": 0},\n        {\"key\": \"key-5\", \"value\": 5, \"category\": 0},\n        {\"key\": \"key-6\", \"value\": 27, \"category\": 0},\n        {\"key\": \"key-0\", \"value\": 13, \"category\": 1},\n        {\"key\": \"key-1\", \"value\": 12, \"category\": 1},\n        {\"key\": \"key-2\", \"value\": 42, \"category\": 1},\n        {\"key\": \"key-3\", \"value\": 13, \"category\": 1},\n        {\"key\": \"key-4\", \"value\": 6, \"category\": 1},\n        {\"key\": \"key-5\", \"value\": 15, \"category\": 1},\n        {\"key\": \"key-6\", \"value\": 8, \"category\": 1}\n      ]\n    },\n    {\n      \"name\": \"keys\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"key\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"advantage_labels\",\n      \"values\": [\n        {\"key\": \"key-3\", \"category\": 0, \"advantage\": 25, \"text\": \"Cat 0 +25\"},\n        {\"key\": \"key-4\", \"category\": 0, \"advantage\": 17, \"text\": \"Cat 0 +17\"},\n        {\"key\": \"key-6\", \"category\": 0, \"advantage\": 19, \"text\": \"Cat 0 +19\"},\n        {\"key\": \"key-2\", \"category\": 1, \"advantage\": 28, \"text\": \"Cat 1 +28\"},\n        {\"key\": \"key-5\", \"category\": 1, \"advantage\": 10, \"text\": \"Cat 1 +10\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"angular\",\n      \"type\": \"point\",\n      \"range\": {\"signal\": \"[-PI, PI]\"},\n      \"padding\": 0.5,\n      \"domain\": {\"data\": \"table\", \"field\": \"key\"}\n    },\n    {\n      \"name\": \"radial\",\n      \"type\": \"linear\",\n      \"range\": {\"signal\": \"[0, radius]\"},\n      \"zero\": true,\n      \"nice\": false,\n      \"domain\": {\"data\": \"table\", \"field\": \"value\"},\n      \"domainMin\": 0\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": {\"scheme\": \"category10\"}\n    }\n  ],\n\n  \"encode\": {\n    \"enter\": {\n      \"x\": {\"signal\": \"radius\"},\n      \"y\": {\"signal\": \"radius\"}\n    }\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"categories\",\n      \"zindex\": 1,\n      \"from\": {\n        \"facet\": {\"data\": \"table\", \"name\": \"facet\", \"groupby\": [\"category\"]}\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"name\": \"category-line\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"linear-closed\"},\n              \"x\": {\"signal\": \"scale('radial', datum.value) * cos(scale('angular', datum.key))\"},\n              \"y\": {\"signal\": \"scale('radial', datum.value) * sin(scale('angular', datum.key))\"},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"category\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n              \"fillOpacity\": {\"value\": 0.1}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"value-text\",\n          \"from\": {\"data\": \"category-line\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"datum.x\"},\n              \"y\": {\"signal\": \"datum.y\"},\n              \"text\": {\"signal\": \"datum.datum.value\"},\n              \"align\": {\"value\": \"center\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"radial-grid\",\n      \"from\": {\"data\": \"keys\"},\n      \"zindex\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 0},\n          \"x2\": {\"signal\": \"radius * cos(scale('angular', datum.key))\"},\n          \"y2\": {\"signal\": \"radius * sin(scale('angular', datum.key))\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"key-label\",\n      \"from\": {\"data\": \"keys\"},\n      \"zindex\": 1,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"(radius + 5) * cos(scale('angular', datum.key))\"},\n          \"y\": {\"signal\": \"(radius + 5) * sin(scale('angular', datum.key))\"},\n          \"text\": {\"field\": \"key\"},\n          \"align\": [\n            {\n              \"test\": \"abs(scale('angular', datum.key)) > PI / 2\",\n              \"value\": \"right\"\n            },\n            {\n              \"value\": \"left\"\n            }\n          ],\n          \"baseline\": [\n            {\n              \"test\": \"scale('angular', datum.key) > 0\", \"value\": \"top\"\n            },\n            {\n              \"test\": \"scale('angular', datum.key) == 0\", \"value\": \"middle\"\n            },\n            {\n              \"value\": \"bottom\"\n            }\n          ],\n          \"fill\": {\"value\": \"black\"},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"advantage-label\",\n      \"from\": {\"data\": \"advantage_labels\"},\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"(radius + 20) * cos(scale('angular', datum.key))\"},\n          \"y\": {\"signal\": \"(radius + 20) * sin(scale('angular', datum.key))\"},\n          \"text\": {\"field\": \"text\"},\n          \"align\": [\n            {\n              \"test\": \"abs(scale('angular', datum.key)) > PI / 2\",\n              \"value\": \"right\"\n            },\n            {\n              \"value\": \"left\"\n            }\n          ],\n          \"baseline\": [\n            {\n              \"test\": \"scale('angular', datum.key) > 0\", \"value\": \"top\"\n            },\n            {\n              \"test\": \"scale('angular', datum.key) == 0\", \"value\": \"middle\"\n            },\n            {\n              \"value\": \"bottom\"\n            }\n          ],\n          \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n          \"fontWeight\": {\"value\": \"normal\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"name\": \"outer-line\",\n      \"from\": {\"data\": \"radial-grid\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"linear-closed\"},\n          \"x\": {\"field\": \"x2\"},\n          \"y\": {\"field\": \"y2\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 14.254146337509155,
         "metadata": {
@@ -158,7 +199,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "ec2b2712d46f/annotated.png",
             "diff": "ec2b2712d46f/diff.png",
@@ -207,14 +247,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A radar chart example, showing multiple dimensions in a radial layout.\",\n  \"width\": 400,\n  \"height\": 400,\n  \"padding\": 40,\n  \"autosize\": {\"type\": \"none\", \"contains\": \"padding\"},\n\n  \"signals\": [\n    {\"name\": \"radius\", \"update\": \"width / 2\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"key\": \"key-0\", \"value\": 19, \"category\": 0},\n        {\"key\": \"key-1\", \"value\": 22, \"category\": 0},\n        {\"key\": \"key-2\", \"value\": 14, \"category\": 0},\n        {\"key\": \"key-3\", \"value\": 38, \"category\": 0},\n        {\"key\": \"key-4\", \"value\": 23, \"category\": 0},\n        {\"key\": \"key-5\", \"value\": 5, \"category\": 0},\n        {\"key\": \"key-6\", \"value\": 27, \"category\": 0},\n        {\"key\": \"key-0\", \"value\": 13, \"category\": 1},\n        {\"key\": \"key-1\", \"value\": 12, \"category\": 1},\n        {\"key\": \"key-2\", \"value\": 42, \"category\": 1},\n        {\"key\": \"key-3\", \"value\": 13, \"category\": 1},\n        {\"key\": \"key-4\", \"value\": 6, \"category\": 1},\n        {\"key\": \"key-5\", \"value\": 15, \"category\": 1},\n        {\"key\": \"key-6\", \"value\": 8, \"category\": 1}\n      ]\n    },\n    {\n      \"name\": \"keys\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"key\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"angular\",\n      \"type\": \"point\",\n      \"range\": {\"signal\": \"[-PI, PI]\"},\n      \"padding\": 0.5,\n      \"domain\": {\"data\": \"table\", \"field\": \"key\"}\n    },\n    {\n      \"name\": \"radial\",\n      \"type\": \"linear\",\n      \"range\": {\"signal\": \"[0, radius]\"},\n      \"zero\": true,\n      \"nice\": false,\n      \"domain\": {\"data\": \"table\", \"field\": \"value\"},\n      \"domainMin\": 0\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"table\", \"field\": \"category\"},\n      \"range\": {\"scheme\": \"category10\"}\n    }\n  ],\n\n  \"encode\": {\n    \"enter\": {\n      \"x\": {\"signal\": \"radius\"},\n      \"y\": {\"signal\": \"radius\"}\n    }\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"categories\",\n      \"zindex\": 1,\n      \"from\": {\n        \"facet\": {\"data\": \"table\", \"name\": \"facet\", \"groupby\": [\"category\"]}\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"name\": \"category-line\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": {\"value\": \"linear-closed\"},\n              \"x\": {\"signal\": \"scale('radial', datum.value) * cos(scale('angular', datum.key))\"},\n              \"y\": {\"signal\": \"scale('radial', datum.value) * sin(scale('angular', datum.key))\"},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"category\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"fill\": {\"scale\": \"color\", \"field\": \"category\"},\n              \"fillOpacity\": {\"value\": 0.1}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"value-text\",\n          \"from\": {\"data\": \"category-line\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"datum.x\"},\n              \"y\": {\"signal\": \"datum.y\"},\n              \"text\": {\"signal\": \"datum.datum.value\"},\n              \"align\": {\"value\": \"center\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"radial-grid\",\n      \"from\": {\"data\": \"keys\"},\n      \"zindex\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"value\": 0},\n          \"y\": {\"value\": 0},\n          \"x2\": {\"signal\": \"radius * cos(scale('angular', datum.key))\"},\n          \"y2\": {\"signal\": \"radius * sin(scale('angular', datum.key))\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"key-label\",\n      \"from\": {\"data\": \"keys\"},\n      \"zindex\": 1,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"(radius + 5) * cos(scale('angular', datum.key))\"},\n          \"y\": {\"signal\": \"(radius + 5) * sin(scale('angular', datum.key))\"},\n          \"text\": {\"field\": \"key\"},\n          \"align\": [\n            {\n              \"test\": \"abs(scale('angular', datum.key)) > PI / 2\",\n              \"value\": \"right\"\n            },\n            {\n              \"value\": \"left\"\n            }\n          ],\n          \"baseline\": [\n            {\n              \"test\": \"scale('angular', datum.key) > 0\", \"value\": \"top\"\n            },\n            {\n              \"test\": \"scale('angular', datum.key) == 0\", \"value\": \"middle\"\n            },\n            {\n              \"value\": \"bottom\"\n            }\n          ],\n          \"fill\": {\"value\": \"black\"},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"name\": \"outer-line\",\n      \"from\": {\"data\": \"radial-grid\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"linear-closed\"},\n          \"x\": {\"field\": \"x2\"},\n          \"y\": {\"field\": \"y2\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Category 0 (blue) dominates on key-3 (38 vs 13), key-4 (23 vs 6), and key-6 (27 vs 8), while Category 1 (orange) dominates on key-2 (42 vs 14) and key-5 (15 vs 5). Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A radar chart example, showing multiple dimensions in a radial layout.\",\n  \"width\": 400,\n  \"height\": 400,\n  \"padding\": 40,\n  \"autosize\": { \"type\": \"none\", \"contains\": \"padding\" },\n  \"signals\": [\n    { \"name\": \"radius\", \"update\": \"width / 2\" }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"key\": \"key-0\", \"value\": 19, \"category\": 0 },\n        { \"key\": \"key-1\", \"value\": 22, \"category\": 0 },\n        { \"key\": \"key-2\", \"value\": 14, \"category\": 0 },\n        { \"key\": \"key-3\", \"value\": 38, \"category\": 0 },\n        { \"key\": \"key-4\", \"value\": 23, \"category\": 0 },\n        { \"key\": \"key-5\", \"value\": 5, \"category\": 0 },\n        { \"key\": \"key-6\", \"value\": 27, \"category\": 0 },\n        { \"key\": \"key-0\", \"value\": 13, \"category\": 1 },\n        { \"key\": \"key-1\", \"value\": 12, \"category\": 1 },\n        { \"key\": \"key-2\", \"value\": 42, \"category\": 1 },\n        { \"key\": \"key-3\", \"value\": 13, \"category\": 1 },\n        { \"key\": \"key-4\", \"value\": 6, \"category\": 1 },\n        { \"key\": \"key-5\", \"value\": 15, \"category\": 1 },\n        { \"key\": \"key-6\", \"value\": 8, \"category\": 1 }\n      ]\n    },\n    {\n      \"name\": \"keys\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"key\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"advantages\",\n      \"values\": [\n        { \"key\": \"key-3\", \"winner\": 0, \"loser\": 1, \"winnerValue\": 38, \"loserValue\": 13, \"diff\": 25, \"label\": \"Cat 0 +25\" },\n        { \"key\": \"key-4\", \"winner\": 0, \"loser\": 1, \"winnerValue\": 23, \"loserValue\": 6, \"diff\": 17, \"label\": \"Cat 0 +17\" },\n        { \"key\": \"key-6\", \"winner\": 0, \"loser\": 1, \"winnerValue\": 27, \"loserValue\": 8, \"diff\": 19, \"label\": \"Cat 0 +19\" },\n        { \"key\": \"key-2\", \"winner\": 1, \"loser\": 0, \"winnerValue\": 42, \"loserValue\": 14, \"diff\": 28, \"label\": \"Cat 1 +28\" },\n        { \"key\": \"key-5\", \"winner\": 1, \"loser\": 0, \"winnerValue\": 15, \"loserValue\": 5, \"diff\": 10, \"label\": \"Cat 1 +10\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"angular\",\n      \"type\": \"point\",\n      \"range\": { \"signal\": \"[-PI, PI]\" },\n      \"padding\": 0.5,\n      \"domain\": { \"data\": \"table\", \"field\": \"key\" }\n    },\n    {\n      \"name\": \"radial\",\n      \"type\": \"linear\",\n      \"range\": { \"signal\": \"[0, radius]\" },\n      \"zero\": true,\n      \"nice\": false,\n      \"domain\": { \"data\": \"table\", \"field\": \"value\" },\n      \"domainMin\": 0\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"table\", \"field\": \"category\" },\n      \"range\": { \"scheme\": \"category10\" }\n    }\n  ],\n  \"encode\": {\n    \"enter\": {\n      \"x\": { \"signal\": \"radius\" },\n      \"y\": { \"signal\": \"radius\" }\n    }\n  },\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"categories\",\n      \"zindex\": 1,\n      \"from\": {\n        \"facet\": { \"data\": \"table\", \"name\": \"facet\", \"groupby\": [\"category\"] }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"name\": \"category-line\",\n          \"from\": { \"data\": \"facet\" },\n          \"encode\": {\n            \"enter\": {\n              \"interpolate\": { \"value\": \"linear-closed\" },\n              \"x\": { \"signal\": \"scale('radial', datum.value) * cos(scale('angular', datum.key))\" },\n              \"y\": { \"signal\": \"scale('radial', datum.value) * sin(scale('angular', datum.key))\" },\n              \"stroke\": { \"scale\": \"color\", \"field\": \"category\" },\n              \"strokeWidth\": { \"value\": 1 },\n              \"fill\": { \"scale\": \"color\", \"field\": \"category\" },\n              \"fillOpacity\": { \"value\": 0.1 }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"value-text\",\n          \"from\": { \"data\": \"category-line\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"signal\": \"datum.x\" },\n              \"y\": { \"signal\": \"datum.y\" },\n              \"text\": { \"signal\": \"datum.datum.value\" },\n              \"align\": { \"value\": \"center\" },\n              \"baseline\": { \"value\": \"middle\" },\n              \"fill\": { \"value\": \"black\" }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"radial-grid\",\n      \"from\": { \"data\": \"keys\" },\n      \"zindex\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 0 },\n          \"y\": { \"value\": 0 },\n          \"x2\": { \"signal\": \"radius * cos(scale('angular', datum.key))\" },\n          \"y2\": { \"signal\": \"radius * sin(scale('angular', datum.key))\" },\n          \"stroke\": { \"value\": \"lightgray\" },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"key-label\",\n      \"from\": { \"data\": \"keys\" },\n      \"zindex\": 1,\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"(radius + 5) * cos(scale('angular', datum.key))\" },\n          \"y\": { \"signal\": \"(radius + 5) * sin(scale('angular', datum.key))\" },\n          \"text\": { \"field\": \"key\" },\n          \"align\": [\n            { \"test\": \"abs(scale('angular', datum.key)) > PI / 2\", \"value\": \"right\" },\n            { \"value\": \"left\" }\n          ],\n          \"baseline\": [\n            { \"test\": \"scale('angular', datum.key) > 0\", \"value\": \"top\" },\n            { \"test\": \"scale('angular', datum.key) == 0\", \"value\": \"middle\" },\n            { \"value\": \"bottom\" }\n          ],\n          \"fill\": { \"value\": \"black\" },\n          \"fontWeight\": { \"value\": \"bold\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"advantage-label\",\n      \"from\": { \"data\": \"advantages\" },\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"(radius + 22) * cos(scale('angular', datum.key))\" },\n          \"y\": { \"signal\": \"(radius + 22) * sin(scale('angular', datum.key))\" },\n          \"text\": { \"field\": \"label\" },\n          \"align\": [\n            { \"test\": \"abs(scale('angular', datum.key)) > PI / 2\", \"value\": \"right\" },\n            { \"value\": \"left\" }\n          ],\n          \"baseline\": [\n            { \"test\": \"scale('angular', datum.key) > 0\", \"value\": \"top\" },\n            { \"test\": \"scale('angular', datum.key) == 0\", \"value\": \"middle\" },\n            { \"value\": \"bottom\" }\n          ],\n          \"fill\": { \"scale\": \"color\", \"field\": \"winner\" },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fontSize\": { \"value\": 11 }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"name\": \"outer-line\",\n      \"from\": { \"data\": \"radial-grid\" },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": { \"value\": \"linear-closed\" },\n          \"x\": { \"field\": \"x2\" },\n          \"y\": { \"field\": \"y2\" },\n          \"stroke\": { \"value\": \"lightgray\" },\n          \"strokeWidth\": { \"value\": 1 }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 17.913778066635132,
         "metadata": {
@@ -225,7 +261,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "20dc8e37af55/annotated.png",
             "diff": "20dc8e37af55/diff.png",

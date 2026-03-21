@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An arc diagram depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 770,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    },\n    {\n      \"name\": \"sourceDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"source\"]}\n      ]\n    },\n    {\n      \"name\": \"targetDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"target\"]}\n      ]\n    },\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"},\n      \"transform\": [\n        { \"type\": \"window\", \"ops\": [\"rank\"], \"as\": [\"order\"] },\n        {\n          \"type\": \"lookup\", \"from\": \"sourceDegree\", \"key\": \"source\",\n          \"fields\": [\"index\"], \"as\": [\"sourceDegree\"],\n          \"default\": {\"count\": 0}\n        },\n        {\n          \"type\": \"lookup\", \"from\": \"targetDegree\", \"key\": \"target\",\n          \"fields\": [\"index\"], \"as\": [\"targetDegree\"],\n          \"default\": {\"count\": 0}\n        },\n        {\n          \"type\": \"formula\", \"as\": \"degree\",\n          \"expr\": \"datum.sourceDegree.count + datum.targetDegree.count\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"order\", \"sort\": true},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"group\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"name\": \"layout\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"enter\": {\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\"},\n          \"y\": {\"value\": 0},\n          \"size\": {\"field\": \"degree\", \"mult\": 5, \"offset\": 10},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeOpacity\": {\"value\": 0.2},\n          \"strokeWidth\": {\"field\": \"value\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\", \"from\": \"layout\", \"key\": \"datum.index\",\n          \"fields\": [\"datum.source\", \"datum.target\"],\n          \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"linkpath\",\n          \"sourceX\": {\"expr\": \"min(datum.sourceNode.x, datum.targetNode.x)\"},\n          \"targetX\": {\"expr\": \"max(datum.sourceNode.x, datum.targetNode.x)\"},\n          \"sourceY\": {\"expr\": \"0\"},\n          \"targetY\": {\"expr\": \"0\"},\n          \"shape\": \"arc\"\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"layout\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"fill\": {\"field\": \"fill\"},\n          \"size\": {\"field\": \"size\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\"},\n          \"y\": {\"value\": 7},\n          \"fontSize\": {\"value\": 9},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"angle\": {\"value\": -90},\n          \"text\": {\"field\": \"name\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In this arc diagram of Les Miserables character connections, find the node that has the tallest and most numerous arcs extending from it \u2014 this is Valjean, the central character. Circle his node and label it.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An arc diagram depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 770,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    },\n    {\n      \"name\": \"sourceDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"source\"]}\n      ]\n    },\n    {\n      \"name\": \"targetDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"target\"]}\n      ]\n    },\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"},\n      \"transform\": [\n        { \"type\": \"window\", \"ops\": [\"rank\"], \"as\": [\"order\"] },\n        {\n          \"type\": \"lookup\", \"from\": \"sourceDegree\", \"key\": \"source\",\n          \"fields\": [\"index\"], \"as\": [\"sourceDegree\"],\n          \"default\": {\"count\": 0}\n        },\n        {\n          \"type\": \"lookup\", \"from\": \"targetDegree\", \"key\": \"target\",\n          \"fields\": [\"index\"], \"as\": [\"targetDegree\"],\n          \"default\": {\"count\": 0}\n        },\n        {\n          \"type\": \"formula\", \"as\": \"degree\",\n          \"expr\": \"datum.sourceDegree.count + datum.targetDegree.count\"\n        }\n      ]\n    },\n    {\n      \"name\": \"valjeanLayout\",\n      \"source\": \"layout\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.name == 'Valjean'\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"order\", \"sort\": true},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"group\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"name\": \"layout\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"enter\": {\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\"},\n          \"y\": {\"value\": 0},\n          \"size\": {\"field\": \"degree\", \"mult\": 5, \"offset\": 10},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeOpacity\": {\"value\": 0.2},\n          \"strokeWidth\": {\"field\": \"value\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\", \"from\": \"layout\", \"key\": \"datum.index\",\n          \"fields\": [\"datum.source\", \"datum.target\"],\n          \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"linkpath\",\n          \"sourceX\": {\"expr\": \"min(datum.sourceNode.x, datum.targetNode.x)\"},\n          \"targetX\": {\"expr\": \"max(datum.sourceNode.x, datum.targetNode.x)\"},\n          \"sourceY\": {\"expr\": \"0\"},\n          \"targetY\": {\"expr\": \"0\"},\n          \"shape\": \"arc\"\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"layout\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"fill\": {\"field\": \"fill\"},\n          \"size\": {\"field\": \"size\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\"},\n          \"y\": {\"value\": 7},\n          \"fontSize\": {\"value\": 9},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"angle\": {\"value\": -90},\n          \"text\": {\"field\": \"name\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"valjeanCircle\",\n      \"from\": {\"data\": \"valjeanLayout\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"size\": {\"field\": \"size\", \"mult\": 1.8},\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"value\": \"none\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"valjeanLabel\",\n      \"from\": {\"data\": \"valjeanLayout\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\", \"offset\": -15},\n          \"text\": {\"value\": \"Valjean\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 12.509098052978516,
         "metadata": {
@@ -161,7 +202,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Undefined data set name: \"layout\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hi.getData (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:46962)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28808\n    at Array.map (<anonymous>)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28795\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:29124)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)",
-          "points": 15,
           "annotation_images": {
             "input_images": {
               "vega": "d04df5dbe676/input_vega.png"
@@ -206,14 +246,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An arc diagram depicting character co-occurrence in the novel Les Mis\u00e9rables.\",\n  \"width\": 770,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"links\"}\n    },\n    {\n      \"name\": \"sourceDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"source\"]}\n      ]\n    },\n    {\n      \"name\": \"targetDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        {\"type\": \"aggregate\", \"groupby\": [\"target\"]}\n      ]\n    },\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"nodes\"},\n      \"transform\": [\n        { \"type\": \"window\", \"ops\": [\"rank\"], \"as\": [\"order\"] },\n        {\n          \"type\": \"lookup\", \"from\": \"sourceDegree\", \"key\": \"source\",\n          \"fields\": [\"index\"], \"as\": [\"sourceDegree\"],\n          \"default\": {\"count\": 0}\n        },\n        {\n          \"type\": \"lookup\", \"from\": \"targetDegree\", \"key\": \"target\",\n          \"fields\": [\"index\"], \"as\": [\"targetDegree\"],\n          \"default\": {\"count\": 0}\n        },\n        {\n          \"type\": \"formula\", \"as\": \"degree\",\n          \"expr\": \"datum.sourceDegree.count + datum.targetDegree.count\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"order\", \"sort\": true},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"nodes\", \"field\": \"group\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"name\": \"layout\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"enter\": {\n          \"opacity\": {\"value\": 0}\n        },\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\"},\n          \"y\": {\"value\": 0},\n          \"size\": {\"field\": \"degree\", \"mult\": 5, \"offset\": 10},\n          \"fill\": {\"scale\": \"color\", \"field\": \"group\"}\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"edges\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeOpacity\": {\"value\": 0.2},\n          \"strokeWidth\": {\"field\": \"value\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\", \"from\": \"layout\", \"key\": \"datum.index\",\n          \"fields\": [\"datum.source\", \"datum.target\"],\n          \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"linkpath\",\n          \"sourceX\": {\"expr\": \"min(datum.sourceNode.x, datum.targetNode.x)\"},\n          \"targetX\": {\"expr\": \"max(datum.sourceNode.x, datum.targetNode.x)\"},\n          \"sourceY\": {\"expr\": \"0\"},\n          \"targetY\": {\"expr\": \"0\"},\n          \"shape\": \"arc\"\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"layout\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"fill\": {\"field\": \"fill\"},\n          \"size\": {\"field\": \"size\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"nodes\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"position\", \"field\": \"order\"},\n          \"y\": {\"value\": 7},\n          \"fontSize\": {\"value\": 9},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"angle\": {\"value\": -90},\n          \"text\": {\"field\": \"name\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In this arc diagram of Les Miserables character connections, find the node that has the tallest and most numerous arcs extending from it \u2014 this is Valjean, the central character. Circle his node and label it.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An arc diagram depicting character co-occurrence in the novel Les Mis\u00e9rables. Valjean (highest degree) is circled and labeled.\",\n  \"width\": 770,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"edges\",\n      \"url\": \"data/miserables.json\",\n      \"format\": { \"type\": \"json\", \"property\": \"links\" }\n    },\n    {\n      \"name\": \"sourceDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"source\"] }\n      ]\n    },\n    {\n      \"name\": \"targetDegree\",\n      \"source\": \"edges\",\n      \"transform\": [\n        { \"type\": \"aggregate\", \"groupby\": [\"target\"] }\n      ]\n    },\n    {\n      \"name\": \"nodes\",\n      \"url\": \"data/miserables.json\",\n      \"format\": { \"type\": \"json\", \"property\": \"nodes\" },\n      \"transform\": [\n        { \"type\": \"window\", \"ops\": [\"rank\"], \"as\": [\"order\"] },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"sourceDegree\",\n          \"key\": \"source\",\n          \"fields\": [\"index\"],\n          \"as\": [\"sourceDegree\"],\n          \"default\": { \"count\": 0 }\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"targetDegree\",\n          \"key\": \"target\",\n          \"fields\": [\"index\"],\n          \"as\": [\"targetDegree\"],\n          \"default\": { \"count\": 0 }\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"degree\",\n          \"expr\": \"datum.sourceDegree.count + datum.targetDegree.count\"\n        }\n      ]\n    },\n    {\n      \"name\": \"valjean\",\n      \"source\": \"nodes\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.name === 'Valjean'\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"position\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"nodes\", \"field\": \"order\", \"sort\": true },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": { \"data\": \"nodes\", \"field\": \"group\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"name\": \"layout\",\n      \"interactive\": false,\n      \"from\": { \"data\": \"nodes\" },\n      \"encode\": {\n        \"enter\": { \"opacity\": { \"value\": 0 } },\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"order\" },\n          \"y\": { \"value\": 0 },\n          \"size\": { \"field\": \"degree\", \"mult\": 5, \"offset\": 10 },\n          \"fill\": { \"scale\": \"color\", \"field\": \"group\" }\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"from\": { \"data\": \"edges\" },\n      \"encode\": {\n        \"update\": {\n          \"stroke\": { \"value\": \"#000\" },\n          \"strokeOpacity\": { \"value\": 0.2 },\n          \"strokeWidth\": { \"field\": \"value\" }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"layout\",\n          \"key\": \"datum.index\",\n          \"fields\": [\"datum.source\", \"datum.target\"],\n          \"as\": [\"sourceNode\", \"targetNode\"]\n        },\n        {\n          \"type\": \"linkpath\",\n          \"sourceX\": { \"expr\": \"min(datum.sourceNode.x, datum.targetNode.x)\" },\n          \"targetX\": { \"expr\": \"max(datum.sourceNode.x, datum.targetNode.x)\" },\n          \"sourceY\": { \"expr\": \"0\" },\n          \"targetY\": { \"expr\": \"0\" },\n          \"shape\": \"arc\"\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"layout\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"fill\": { \"field\": \"fill\" },\n          \"size\": { \"field\": \"size\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"nodes\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"order\" },\n          \"y\": { \"value\": 7 },\n          \"fontSize\": { \"value\": 9 },\n          \"align\": { \"value\": \"right\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"angle\": { \"value\": -90 },\n          \"text\": { \"field\": \"name\" }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"valjeanCircle\",\n      \"from\": { \"data\": \"valjean\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"order\" },\n          \"y\": { \"value\": 0 },\n          \"shape\": { \"value\": \"circle\" },\n          \"size\": { \"expr\": \"(datum.degree * 5 + 10) + 600\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"opacity\": { \"value\": 1 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"valjeanLabel\",\n      \"from\": { \"data\": \"valjean\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"position\", \"field\": \"order\" },\n          \"y\": { \"value\": -14 },\n          \"text\": { \"value\": \"Valjean\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fill\": { \"value\": \"#d62728\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 14.315853357315063,
         "metadata": {
@@ -224,7 +260,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 15,
           "annotation_images": {
             "annotated": "0998cc5a2b6e/annotated.png",
             "diff": "0998cc5a2b6e/diff.png",

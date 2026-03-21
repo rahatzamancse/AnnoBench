@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A timeline visualization of the lives of the first five U.S. presidents.\",\n  \"width\": 500,\n  \"height\": 80,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"people\",\n      \"values\": [\n        {\n          \"label\": \"Washington\",\n          \"born\": -7506057600000,\n          \"died\": -5366196000000,\n          \"enter\": -5701424400000,\n          \"leave\": -5453884800000\n        },\n        {\n          \"label\": \"Adams\",\n          \"born\": -7389766800000,\n          \"died\": -4528285200000,\n          \"enter\": -5453884800000,\n          \"leave\": -5327740800000\n        },\n        {\n          \"label\": \"Jefferson\",\n          \"born\": -7154586000000,\n          \"died\": -4528285200000,\n          \"enter\": -5327740800000,\n          \"leave\": -5075280000000\n        },\n        {\n          \"label\": \"Madison\",\n          \"born\": -6904544400000,\n          \"died\": -4213184400000,\n          \"enter\": -5075280000000,\n          \"leave\": -4822819200000\n        },\n        {\n          \"label\": \"Monroe\",\n          \"born\": -6679904400000,\n          \"died\": -4370518800000,\n          \"enter\": -4822819200000,\n          \"leave\": -4570358400000\n        }\n      ]\n    },\n    {\n      \"name\": \"events\",\n      \"format\": {\"type\":\"json\", \"parse\":{\"when\":\"date\"}},\n      \"values\": [\n        { \"name\":\"Decl. of Independence\", \"when\":\"July 4, 1776\" },\n        { \"name\":\"U.S. Constitution\",     \"when\":\"3/4/1789\" },\n        { \"name\":\"Louisiana Purchase\",    \"when\":\"April 30, 1803\" },\n        { \"name\":\"Monroe Doctrine\",       \"when\":\"Dec 2, 1823\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"range\": [0, {\"signal\": \"height\"}],\n      \"domain\": {\"data\": \"people\", \"field\": \"label\"}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"time\",\n      \"range\": \"width\",\n      \"round\": true,\n      \"domain\": {\"data\": \"people\", \"fields\": [\"born\", \"died\"]}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"format\": \"%Y\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"events\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"when\"},\n          \"y\": {\"value\": -10},\n          \"angle\": {\"value\": -25},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"events\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"when\"},\n          \"y\": {\"value\": -8},\n          \"width\": {\"value\": 1},\n          \"height\": {\"field\": {\"group\": \"height\"}, \"offset\": 8},\n          \"fill\": {\"value\": \"#888\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"born\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\": -3},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"label\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"born\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"died\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\"},\n          \"height\": {\"value\": 2},\n          \"fill\": {\"value\": \"#557\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"enter\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"leave\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\":-1},\n          \"height\": {\"value\": 4},\n          \"fill\": {\"value\": \"#e44\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: The timeline shows the lifespans and presidencies of the first five U.S. presidents. Adams and Jefferson both died on the same day (July 4, 1826) and lived the longest. Highlight whichever president's lifespan bar extends furthest and add a text note about their remarkable longevity.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A timeline visualization of the lives of the first five U.S. presidents.\",\n  \"width\": 500,\n  \"height\": 80,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"longestLivedPresident\",\n      \"description\": \"Identifies the label of the president with the longest lifespan.\",\n      \"update\": \"data('people').reduce((max, d) => (d.died - d.born > (max ? max.died - max.born : -1)) ? d : max, null).label\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"people\",\n      \"values\": [\n        {\n          \"label\": \"Washington\",\n          \"born\": -7506057600000,\n          \"died\": -5366196000000,\n          \"enter\": -5701424400000,\n          \"leave\": -5453884800000\n        },\n        {\n          \"label\": \"Adams\",\n          \"born\": -7389766800000,\n          \"died\": -4528285200000,\n          \"enter\": -5453884800000,\n          \"leave\": -5327740800000\n        },\n        {\n          \"label\": \"Jefferson\",\n          \"born\": -7154586000000,\n          \"died\": -4528285200000,\n          \"enter\": -5327740800000,\n          \"leave\": -5075280000000\n        },\n        {\n          \"label\": \"Madison\",\n          \"born\": -6904544400000,\n          \"died\": -4213184400000,\n          \"enter\": -5075280000000,\n          \"leave\": -4822819200000\n        },\n        {\n          \"label\": \"Monroe\",\n          \"born\": -6679904400000,\n          \"died\": -4370518800000,\n          \"enter\": -4822819200000,\n          \"leave\": -4570358400000\n        }\n      ]\n    },\n    {\n      \"name\": \"events\",\n      \"format\": {\"type\":\"json\", \"parse\":{\"when\":\"date\"}},\n      \"values\": [\n        { \"name\":\"Decl. of Independence\", \"when\":\"July 4, 1776\" },\n        { \"name\":\"U.S. Constitution\",     \"when\":\"3/4/1789\" },\n        { \"name\":\"Louisiana Purchase\",    \"when\":\"April 30, 1803\" },\n        { \"name\":\"Monroe Doctrine\",       \"when\":\"Dec 2, 1823\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"range\": [0, {\"signal\": \"height\"}],\n      \"domain\": {\"data\": \"people\", \"field\": \"label\"}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"time\",\n      \"range\": \"width\",\n      \"round\": true,\n      \"domain\": {\"data\": \"people\", \"fields\": [\"born\", \"died\"]}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"format\": \"%Y\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"events\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"when\"},\n          \"y\": {\"value\": -10},\n          \"angle\": {\"value\": -25},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"events\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"when\"},\n          \"y\": {\"value\": -8},\n          \"width\": {\"value\": 1},\n          \"height\": {\"field\": {\"group\": \"height\"}, \"offset\": 8},\n          \"fill\": {\"value\": \"#888\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"born\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\": -3},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"label\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"born\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"died\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\"},\n          \"height\": {\"value\": 2},\n          \"fill\": [\n            {\"test\": \"datum.label === longestLivedPresident\", \"value\": \"orange\"},\n            {\"value\": \"#557\"}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"enter\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"leave\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\":-1},\n          \"height\": {\"value\": 4},\n          \"fill\": {\"value\": \"#e44\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"longest_lifespan_note\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"died\", \"offset\": 5},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\": 1},\n          \"fill\": {\"value\": \"orange\"},\n          \"text\": {\"value\": \"Longest lifespan\"},\n          \"fontSize\": {\"value\": 9},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"opacity\": [\n            {\"test\": \"datum.label === longestLivedPresident\", \"value\": 1},\n            {\"value\": 0}\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 22.838868379592896,
         "metadata": {
@@ -161,7 +202,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: data('people').reduce((max, d) => (d.died - d.born > (max ? max.died - max.born : -1)) ? d : max, null).label\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Oe (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:7229)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38301\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38289)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)\n    at vegaToSvg (ext:<anon>:33:16)",
-          "points": 15,
           "annotation_images": {
             "input_images": {
               "vega": "176191d30767/input_vega.png"
@@ -206,14 +246,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A timeline visualization of the lives of the first five U.S. presidents.\",\n  \"width\": 500,\n  \"height\": 80,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"people\",\n      \"values\": [\n        {\n          \"label\": \"Washington\",\n          \"born\": -7506057600000,\n          \"died\": -5366196000000,\n          \"enter\": -5701424400000,\n          \"leave\": -5453884800000\n        },\n        {\n          \"label\": \"Adams\",\n          \"born\": -7389766800000,\n          \"died\": -4528285200000,\n          \"enter\": -5453884800000,\n          \"leave\": -5327740800000\n        },\n        {\n          \"label\": \"Jefferson\",\n          \"born\": -7154586000000,\n          \"died\": -4528285200000,\n          \"enter\": -5327740800000,\n          \"leave\": -5075280000000\n        },\n        {\n          \"label\": \"Madison\",\n          \"born\": -6904544400000,\n          \"died\": -4213184400000,\n          \"enter\": -5075280000000,\n          \"leave\": -4822819200000\n        },\n        {\n          \"label\": \"Monroe\",\n          \"born\": -6679904400000,\n          \"died\": -4370518800000,\n          \"enter\": -4822819200000,\n          \"leave\": -4570358400000\n        }\n      ]\n    },\n    {\n      \"name\": \"events\",\n      \"format\": {\"type\":\"json\", \"parse\":{\"when\":\"date\"}},\n      \"values\": [\n        { \"name\":\"Decl. of Independence\", \"when\":\"July 4, 1776\" },\n        { \"name\":\"U.S. Constitution\",     \"when\":\"3/4/1789\" },\n        { \"name\":\"Louisiana Purchase\",    \"when\":\"April 30, 1803\" },\n        { \"name\":\"Monroe Doctrine\",       \"when\":\"Dec 2, 1823\" }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"range\": [0, {\"signal\": \"height\"}],\n      \"domain\": {\"data\": \"people\", \"field\": \"label\"}\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"time\",\n      \"range\": \"width\",\n      \"round\": true,\n      \"domain\": {\"data\": \"people\", \"fields\": [\"born\", \"died\"]}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"xscale\", \"format\": \"%Y\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"events\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"when\"},\n          \"y\": {\"value\": -10},\n          \"angle\": {\"value\": -25},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"events\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"when\"},\n          \"y\": {\"value\": -8},\n          \"width\": {\"value\": 1},\n          \"height\": {\"field\": {\"group\": \"height\"}, \"offset\": 8},\n          \"fill\": {\"value\": \"#888\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"born\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\": -3},\n          \"fill\": {\"value\": \"#000\"},\n          \"text\": {\"field\": \"label\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"born\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"died\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\"},\n          \"height\": {\"value\": 2},\n          \"fill\": {\"value\": \"#557\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"people\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"enter\"},\n          \"x2\": {\"scale\": \"xscale\", \"field\": \"leave\"},\n          \"y\": {\"scale\": \"yscale\", \"field\": \"label\", \"offset\":-1},\n          \"height\": {\"value\": 4},\n          \"fill\": {\"value\": \"#e44\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: The timeline shows the lifespans and presidencies of the first five U.S. presidents. Adams and Jefferson both died on the same day (July 4, 1826) and lived the longest. Highlight whichever president's lifespan bar extends furthest and add a text note about their remarkable longevity.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A timeline visualization of the lives of the first five U.S. presidents, highlighting the longest-lived president(s).\",\n  \"width\": 500,\n  \"height\": 80,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"people\",\n      \"values\": [\n        {\n          \"label\": \"Washington\",\n          \"born\": -7506057600000,\n          \"died\": -5366196000000,\n          \"enter\": -5701424400000,\n          \"leave\": -5453884800000\n        },\n        {\n          \"label\": \"Adams\",\n          \"born\": -7389766800000,\n          \"died\": -4528285200000,\n          \"enter\": -5453884800000,\n          \"leave\": -5327740800000\n        },\n        {\n          \"label\": \"Jefferson\",\n          \"born\": -7154586000000,\n          \"died\": -4528285200000,\n          \"enter\": -5327740800000,\n          \"leave\": -5075280000000\n        },\n        {\n          \"label\": \"Madison\",\n          \"born\": -6904544400000,\n          \"died\": -4213184400000,\n          \"enter\": -5075280000000,\n          \"leave\": -4822819200000\n        },\n        {\n          \"label\": \"Monroe\",\n          \"born\": -6679904400000,\n          \"died\": -4370518800000,\n          \"enter\": -4822819200000,\n          \"leave\": -4570358400000\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"lifespan\",\n          \"expr\": \"datum.died - datum.born\"\n        },\n        {\n          \"type\": \"joinaggregate\",\n          \"fields\": [\"lifespan\"],\n          \"ops\": [\"max\"],\n          \"as\": [\"maxLifespan\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"isLongest\",\n          \"expr\": \"datum.lifespan === datum.maxLifespan\"\n        }\n      ]\n    },\n    {\n      \"name\": \"events\",\n      \"format\": { \"type\": \"json\", \"parse\": { \"when\": \"date\" } },\n      \"values\": [\n        { \"name\": \"Decl. of Independence\", \"when\": \"July 4, 1776\" },\n        { \"name\": \"U.S. Constitution\", \"when\": \"3/4/1789\" },\n        { \"name\": \"Louisiana Purchase\", \"when\": \"April 30, 1803\" },\n        { \"name\": \"Monroe Doctrine\", \"when\": \"Dec 2, 1823\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"yscale\",\n      \"type\": \"band\",\n      \"range\": [0, { \"signal\": \"height\" }],\n      \"domain\": { \"data\": \"people\", \"field\": \"label\" }\n    },\n    {\n      \"name\": \"xscale\",\n      \"type\": \"time\",\n      \"range\": \"width\",\n      \"round\": true,\n      \"domain\": { \"data\": \"people\", \"fields\": [\"born\", \"died\"] }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\", \"format\": \"%Y\" }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"events\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"when\" },\n          \"y\": { \"value\": -10 },\n          \"angle\": { \"value\": -25 },\n          \"fill\": { \"value\": \"#000\" },\n          \"text\": { \"field\": \"name\" },\n          \"fontSize\": { \"value\": 10 }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"events\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"when\" },\n          \"y\": { \"value\": -8 },\n          \"width\": { \"value\": 1 },\n          \"height\": { \"field\": { \"group\": \"height\" }, \"offset\": 8 },\n          \"fill\": { \"value\": \"#888\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"people\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"born\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"label\", \"offset\": -3 },\n          \"fill\": { \"value\": \"#000\" },\n          \"text\": { \"field\": \"label\" },\n          \"fontSize\": { \"value\": 10 }\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"people\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"born\" },\n          \"x2\": { \"scale\": \"xscale\", \"field\": \"died\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"label\" },\n          \"height\": { \"value\": 2 }\n        },\n        \"update\": {\n          \"fill\": [\n            { \"test\": \"datum.isLongest\", \"value\": \"#f2b01e\" },\n            { \"value\": \"#557\" }\n          ],\n          \"stroke\": [\n            { \"test\": \"datum.isLongest\", \"value\": \"#8a5a00\" },\n            { \"value\": null }\n          ],\n          \"strokeWidth\": [\n            { \"test\": \"datum.isLongest\", \"value\": 1 },\n            { \"value\": 0 }\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"people\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"enter\" },\n          \"x2\": { \"scale\": \"xscale\", \"field\": \"leave\" },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"label\", \"offset\": -1 },\n          \"height\": { \"value\": 4 },\n          \"fill\": { \"value\": \"#e44\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"people\" },\n      \"encode\": {\n        \"enter\": {\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 10 },\n          \"fill\": { \"value\": \"#8a5a00\" }\n        },\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"died\", \"offset\": 6 },\n          \"y\": { \"scale\": \"yscale\", \"field\": \"label\" },\n          \"text\": [\n            {\n              \"test\": \"datum.isLongest\",\n              \"value\": \"Longest-lived (remarkable longevity)\"\n            },\n            { \"value\": \"\" }\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 15.494665384292603,
         "metadata": {
@@ -224,7 +260,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 15,
           "annotation_images": {
             "annotated": "47f9fc60ff83/annotated.png",
             "diff": "47f9fc60ff83/diff.png",

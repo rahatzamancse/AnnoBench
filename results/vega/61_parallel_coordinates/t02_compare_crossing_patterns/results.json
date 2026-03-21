@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Parallel coordinates plot showing 7 dimensions of automobile statistics.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axisY\": {\n      \"titleX\": -2,\n      \"titleY\": 410,\n      \"titleAngle\": 0,\n      \"titleAlign\": \"right\",\n      \"titleBaseline\": \"top\"\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"cars\",\n      \"url\": \"data/cars.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"parse\": {\"Year\": \"date:%Y-%m-%d\"}\n      },\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.Horsepower && datum.Miles_per_Gallon\" },\n        { \"type\": \"formula\", \"as\": \"Year\",\n          \"expr\": \"isNumber(datum.year) ? datum.year : year(datum.Year)\" }\n      ]\n    },\n    {\n      \"name\": \"fields\",\n      \"values\": [\n        \"Cylinders\",\n        \"Displacement\",\n        \"Weight_in_lbs\",\n        \"Horsepower\",\n        \"Acceleration\",\n        \"Miles_per_Gallon\",\n        \"Year\"\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"ord\", \"type\": \"point\",\n      \"range\": \"width\", \"round\": true,\n      \"domain\": {\"data\": \"fields\", \"field\": \"data\"}\n    },\n    {\n      \"name\": \"Cylinders\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Cylinders\"}\n    },\n    {\n      \"name\": \"Displacement\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Displacement\"}\n    },\n    {\n      \"name\": \"Weight_in_lbs\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Weight_in_lbs\"}\n    },\n    {\n      \"name\": \"Horsepower\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Horsepower\"}\n    },\n    {\n      \"name\": \"Acceleration\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Acceleration\"}\n    },\n    {\n      \"name\": \"Miles_per_Gallon\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Miles_per_Gallon\"}\n    },\n    {\n      \"name\": \"Year\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Year\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Cylinders\", \"title\": \"Cylinders\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Cylinders\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Displacement\", \"title\": \"Displacement\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Displacement\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Weight_in_lbs\", \"title\": \"Weight_in_lbs\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Weight_in_lbs\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Horsepower\", \"title\": \"Horsepower\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Horsepower\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Acceleration\", \"title\": \"Acceleration\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Acceleration\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Miles_per_Gallon\", \"title\": \"Miles_per_Gallon\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Miles_per_Gallon\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Year\", \"title\": \"Year\", \"format\": \"d\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Year\", \"mult\": -1}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"cars\"},\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"fields\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"ord\", \"field\": \"data\"},\n              \"y\": {\n                \"scale\": {\"datum\": \"data\"},\n                \"field\": {\"parent\": {\"datum\": \"data\"}}\n              },\n              \"stroke\": {\"value\": \"steelblue\"},\n              \"strokeWidth\": {\"value\": 1.01},\n              \"strokeOpacity\": {\"value\": 0.3}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Notice the massive line crossings between the Horsepower and Miles_per_Gallon axes \u2014 lines that are high on Horsepower tend to be low on Miles_per_Gallon and vice versa. This indicates a strong negative correlation. Draw an 'X' pattern or two crossing arrows between these axes and add a text annotation explaining the negative correlation: 'Higher horsepower = Lower fuel efficiency'. Also note that the Acceleration axis shows a similar inverse pattern with Horsepower.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Parallel coordinates plot showing 7 dimensions of automobile statistics.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axisY\": {\n      \"titleX\": -2,\n      \"titleY\": 410,\n      \"titleAngle\": 0,\n      \"titleAlign\": \"right\",\n      \"titleBaseline\": \"top\"\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"cars\",\n      \"url\": \"data/cars.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"parse\": {\"Year\": \"date:%Y-%m-%d\"}\n      },\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.Horsepower && datum.Miles_per_Gallon\" },\n        { \"type\": \"formula\", \"as\": \"Year\",\n          \"expr\": \"isNumber(datum.year) ? datum.year : year(datum.Year)\" }\n      ]\n    },\n    {\n      \"name\": \"fields\",\n      \"values\": [\n        \"Cylinders\",\n        \"Displacement\",\n        \"Weight_in_lbs\",\n        \"Horsepower\",\n        \"Acceleration\",\n        \"Miles_per_Gallon\",\n        \"Year\"\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"ord\", \"type\": \"point\",\n      \"range\": \"width\", \"round\": true,\n      \"domain\": {\"data\": \"fields\", \"field\": \"data\"}\n    },\n    {\n      \"name\": \"Cylinders\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Cylinders\"}\n    },\n    {\n      \"name\": \"Displacement\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Displacement\"}\n    },\n    {\n      \"name\": \"Weight_in_lbs\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Weight_in_lbs\"}\n    },\n    {\n      \"name\": \"Horsepower\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Horsepower\"}\n    },\n    {\n      \"name\": \"Acceleration\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Acceleration\"}\n    },\n    {\n      \"name\": \"Miles_per_Gallon\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Miles_per_Gallon\"}\n    },\n    {\n      \"name\": \"Year\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Year\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Cylinders\", \"title\": \"Cylinders\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Cylinders\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Displacement\", \"title\": \"Displacement\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Displacement\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Weight_in_lbs\", \"title\": \"Weight_in_lbs\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Weight_in_lbs\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Horsepower\", \"title\": \"Horsepower\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Horsepower\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Acceleration\", \"title\": \"Acceleration\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Acceleration\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Miles_per_Gallon\", \"title\": \"Miles_per_Gallon\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Miles_per_Gallon\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Year\", \"title\": \"Year\", \"format\": \"d\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Year\", \"mult\": -1}\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"xHorsepower\",\n      \"update\": \"scale('ord', 'Horsepower')\"\n    },\n    {\n      \"name\": \"xMilesPerGallon\",\n      \"update\": \"scale('ord', 'Miles_per_Gallon')\"\n    },\n    {\n      \"name\": \"yMid\",\n      \"update\": \"height / 2\"\n    },\n    {\n      \"name\": \"yOffset\",\n      \"value\": 20\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"cars\"},\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"fields\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"ord\", \"field\": \"data\"},\n              \"y\": {\n                \"scale\": {\"datum\": \"data\"},\n                \"field\": {\"parent\": {\"datum\": \"data\"}}\n              },\n              \"stroke\": {\"value\": \"steelblue\"},\n              \"strokeWidth\": {\"value\": 1.01},\n              \"strokeOpacity\": {\"value\": 0.3}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"rule\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"xHorsepower\"},\n          \"y\": {\"signal\": \"yMid - yOffset\"},\n          \"x2\": {\"signal\": \"xMilesPerGallon\"},\n          \"y2\": {\"signal\": \"yMid + yOffset\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"xHorsepower\"},\n          \"y\": {\"signal\": \"yMid + yOffset\"},\n          \"x2\": {\"signal\": \"xMilesPerGallon\"},\n          \"y2\": {\"signal\": \"yMid - yOffset\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"zindex\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"(xHorsepower + xMilesPerGallon) / 2\"},\n          \"y\": {\"signal\": \"yMid - yOffset - 15\"},\n          \"text\": {\"value\": \"Higher horsepower = Lower fuel efficiency\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontWeight\": {\"value\": \"bold\"}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 40,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 25.558349609375,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 40,
           "annotation_images": {
             "annotated": "4cbd8292a1cc/annotated.png",
             "diff": "4cbd8292a1cc/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Parallel coordinates plot showing 7 dimensions of automobile statistics.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n\n  \"config\": {\n    \"axisY\": {\n      \"titleX\": -2,\n      \"titleY\": 410,\n      \"titleAngle\": 0,\n      \"titleAlign\": \"right\",\n      \"titleBaseline\": \"top\"\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"cars\",\n      \"url\": \"data/cars.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"parse\": {\"Year\": \"date:%Y-%m-%d\"}\n      },\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.Horsepower && datum.Miles_per_Gallon\" },\n        { \"type\": \"formula\", \"as\": \"Year\",\n          \"expr\": \"isNumber(datum.year) ? datum.year : year(datum.Year)\" }\n      ]\n    },\n    {\n      \"name\": \"fields\",\n      \"values\": [\n        \"Cylinders\",\n        \"Displacement\",\n        \"Weight_in_lbs\",\n        \"Horsepower\",\n        \"Acceleration\",\n        \"Miles_per_Gallon\",\n        \"Year\"\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"ord\", \"type\": \"point\",\n      \"range\": \"width\", \"round\": true,\n      \"domain\": {\"data\": \"fields\", \"field\": \"data\"}\n    },\n    {\n      \"name\": \"Cylinders\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Cylinders\"}\n    },\n    {\n      \"name\": \"Displacement\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Displacement\"}\n    },\n    {\n      \"name\": \"Weight_in_lbs\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Weight_in_lbs\"}\n    },\n    {\n      \"name\": \"Horsepower\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Horsepower\"}\n    },\n    {\n      \"name\": \"Acceleration\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Acceleration\"}\n    },\n    {\n      \"name\": \"Miles_per_Gallon\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Miles_per_Gallon\"}\n    },\n    {\n      \"name\": \"Year\", \"type\": \"linear\",\n      \"range\": \"height\", \"zero\": false, \"nice\": true,\n      \"domain\": {\"data\": \"cars\", \"field\": \"Year\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Cylinders\", \"title\": \"Cylinders\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Cylinders\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Displacement\", \"title\": \"Displacement\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Displacement\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Weight_in_lbs\", \"title\": \"Weight_in_lbs\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Weight_in_lbs\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Horsepower\", \"title\": \"Horsepower\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Horsepower\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Acceleration\", \"title\": \"Acceleration\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Acceleration\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Miles_per_Gallon\", \"title\": \"Miles_per_Gallon\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Miles_per_Gallon\", \"mult\": -1}\n    },\n    {\n      \"orient\": \"left\", \"zindex\": 1,\n      \"scale\": \"Year\", \"title\": \"Year\", \"format\": \"d\",\n      \"offset\": {\"scale\": \"ord\", \"value\": \"Year\", \"mult\": -1}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\"data\": \"cars\"},\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"fields\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"ord\", \"field\": \"data\"},\n              \"y\": {\n                \"scale\": {\"datum\": \"data\"},\n                \"field\": {\"parent\": {\"datum\": \"data\"}}\n              },\n              \"stroke\": {\"value\": \"steelblue\"},\n              \"strokeWidth\": {\"value\": 1.01},\n              \"strokeOpacity\": {\"value\": 0.3}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Notice the massive line crossings between the Horsepower and Miles_per_Gallon axes \u2014 lines that are high on Horsepower tend to be low on Miles_per_Gallon and vice versa. This indicates a strong negative correlation. Draw an 'X' pattern or two crossing arrows between these axes and add a text annotation explaining the negative correlation: 'Higher horsepower = Lower fuel efficiency'. Also note that the Acceleration axis shows a similar inverse pattern with Horsepower.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Parallel coordinates plot showing 7 dimensions of automobile statistics, with annotations highlighting negative correlations.\",\n  \"width\": 700,\n  \"height\": 400,\n  \"padding\": 5,\n  \"config\": {\n    \"axisY\": {\n      \"titleX\": -2,\n      \"titleY\": 410,\n      \"titleAngle\": 0,\n      \"titleAlign\": \"right\",\n      \"titleBaseline\": \"top\"\n    }\n  },\n  \"data\": [\n    {\n      \"name\": \"cars\",\n      \"url\": \"data/cars.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"parse\": {\n          \"Year\": \"date:%Y-%m-%d\"\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.Horsepower && datum.Miles_per_Gallon\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"Year\",\n          \"expr\": \"isNumber(datum.year) ? datum.year : year(datum.Year)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"fields\",\n      \"values\": [\n        \"Cylinders\",\n        \"Displacement\",\n        \"Weight_in_lbs\",\n        \"Horsepower\",\n        \"Acceleration\",\n        \"Miles_per_Gallon\",\n        \"Year\"\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"ord\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"round\": true,\n      \"domain\": {\n        \"data\": \"fields\",\n        \"field\": \"data\"\n      }\n    },\n    {\n      \"name\": \"Cylinders\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Cylinders\"\n      }\n    },\n    {\n      \"name\": \"Displacement\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Displacement\"\n      }\n    },\n    {\n      \"name\": \"Weight_in_lbs\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Weight_in_lbs\"\n      }\n    },\n    {\n      \"name\": \"Horsepower\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Horsepower\"\n      }\n    },\n    {\n      \"name\": \"Acceleration\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Acceleration\"\n      }\n    },\n    {\n      \"name\": \"Miles_per_Gallon\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Miles_per_Gallon\"\n      }\n    },\n    {\n      \"name\": \"Year\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": false,\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"cars\",\n        \"field\": \"Year\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Cylinders\",\n      \"title\": \"Cylinders\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Cylinders\",\n        \"mult\": -1\n      }\n    },\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Displacement\",\n      \"title\": \"Displacement\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Displacement\",\n        \"mult\": -1\n      }\n    },\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Weight_in_lbs\",\n      \"title\": \"Weight_in_lbs\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Weight_in_lbs\",\n        \"mult\": -1\n      }\n    },\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Horsepower\",\n      \"title\": \"Horsepower\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Horsepower\",\n        \"mult\": -1\n      }\n    },\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Acceleration\",\n      \"title\": \"Acceleration\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Acceleration\",\n        \"mult\": -1\n      }\n    },\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Miles_per_Gallon\",\n      \"title\": \"Miles_per_Gallon\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Miles_per_Gallon\",\n        \"mult\": -1\n      }\n    },\n    {\n      \"orient\": \"left\",\n      \"zindex\": 1,\n      \"scale\": \"Year\",\n      \"title\": \"Year\",\n      \"format\": \"d\",\n      \"offset\": {\n        \"scale\": \"ord\",\n        \"value\": \"Year\",\n        \"mult\": -1\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"cars\"\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\n            \"data\": \"fields\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\n                \"scale\": \"ord\",\n                \"field\": \"data\"\n              },\n              \"y\": {\n                \"scale\": {\n                  \"datum\": \"data\"\n                },\n                \"field\": {\n                  \"parent\": {\n                    \"datum\": \"data\"\n                  }\n                }\n              },\n              \"stroke\": {\n                \"value\": \"steelblue\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1.01\n              },\n              \"strokeOpacity\": {\n                \"value\": 0.3\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"annotations\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 0 },\n          \"y\": { \"value\": 0 },\n          \"width\": { \"signal\": \"width\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_mpg_x1\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"'M' + scale('ord','Horsepower') + ',' + 20 + 'L' + scale('ord','Miles_per_Gallon') + ',' + (height-20)\"\n              },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2 },\n              \"strokeOpacity\": { \"value\": 0.9 }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_mpg_x2\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"'M' + scale('ord','Horsepower') + ',' + (height-20) + 'L' + scale('ord','Miles_per_Gallon') + ',' + 20\"\n              },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2 },\n              \"strokeOpacity\": { \"value\": 0.9 }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_mpg_arrow1\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"'M' + scale('ord','Horsepower') + ',' + 35 + 'L' + scale('ord','Miles_per_Gallon') + ',' + (height-35)\"\n              },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2.5 },\n              \"strokeOpacity\": { \"value\": 0.95 },\n              \"strokeCap\": { \"value\": \"round\" },\n              \"strokeJoin\": { \"value\": \"round\" }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_mpg_arrow1_head\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"var x2=scale('ord','Miles_per_Gallon'); var y2=height-35; var x1=scale('ord','Horsepower'); var y1=35; var dx=x2-x1; var dy=y2-y1; var len=sqrt(dx*dx+dy*dy); var ux=dx/len; var uy=dy/len; var s=10; var w=6; var bx=x2-ux*s; var by=y2-uy*s; var px=-uy; var py=ux; 'M'+x2+','+y2+'L'+(bx+px*w)+','+(by+py*w)+'L'+(bx-px*w)+','+(by-py*w)+'Z'\"\n              },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"fillOpacity\": { \"value\": 0.95 }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_mpg_arrow2\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"'M' + scale('ord','Horsepower') + ',' + (height-35) + 'L' + scale('ord','Miles_per_Gallon') + ',' + 35\"\n              },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 2.5 },\n              \"strokeOpacity\": { \"value\": 0.95 },\n              \"strokeCap\": { \"value\": \"round\" },\n              \"strokeJoin\": { \"value\": \"round\" }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_mpg_arrow2_head\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"var x2=scale('ord','Miles_per_Gallon'); var y2=35; var x1=scale('ord','Horsepower'); var y1=height-35; var dx=x2-x1; var dy=y2-y1; var len=sqrt(dx*dx+dy*dy); var ux=dx/len; var uy=dy/len; var s=10; var w=6; var bx=x2-ux*s; var by=y2-uy*s; var px=-uy; var py=ux; 'M'+x2+','+y2+'L'+(bx+px*w)+','+(by+py*w)+'L'+(bx-px*w)+','+(by-py*w)+'Z'\"\n              },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"fillOpacity\": { \"value\": 0.95 }\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"name\": \"annotation_bg\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"signal\": \"(scale('ord','Horsepower') + scale('ord','Miles_per_Gallon'))/2 - 120\" },\n              \"y\": { \"signal\": \"height * 0.08\" },\n              \"width\": { \"value\": 240 },\n              \"height\": { \"value\": 44 },\n              \"fill\": { \"value\": \"white\" },\n              \"fillOpacity\": { \"value\": 0.85 },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 1 }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"annotation_text_main\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"signal\": \"(scale('ord','Horsepower') + scale('ord','Miles_per_Gallon'))/2\" },\n              \"y\": { \"signal\": \"height * 0.08 + 18\" },\n              \"align\": { \"value\": \"center\" },\n              \"baseline\": { \"value\": \"middle\" },\n              \"fontSize\": { \"value\": 13 },\n              \"fontWeight\": { \"value\": \"bold\" },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"text\": { \"value\": \"Higher horsepower = Lower fuel efficiency\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"name\": \"annotation_text_secondary\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"signal\": \"(scale('ord','Horsepower') + scale('ord','Miles_per_Gallon'))/2\" },\n              \"y\": { \"signal\": \"height * 0.08 + 34\" },\n              \"align\": { \"value\": \"center\" },\n              \"baseline\": { \"value\": \"middle\" },\n              \"fontSize\": { \"value\": 11 },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"text\": { \"value\": \"Acceleration also shows an inverse pattern with Horsepower\" }\n            }\n          }\n        },\n        {\n          \"type\": \"path\",\n          \"name\": \"hp_accel_inverse_hint\",\n          \"encode\": {\n            \"enter\": {\n              \"path\": {\n                \"signal\": \"'M' + scale('ord','Horsepower') + ',' + 60 + 'L' + scale('ord','Acceleration') + ',' + (height-60)\"\n              },\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 1.5 },\n              \"strokeOpacity\": { \"value\": 0.6 },\n              \"strokeDash\": { \"value\": [6, 4] }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 40,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 32.14119553565979,
         "metadata": {
@@ -228,7 +264,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: (var x2=scale('ord','Miles_per_Gallon'); var y2=height-35; var x1=scale('ord','Horsepower'); var y1=35; var dx=x2-x1; var dy=y2-y1; var len=sqrt(dx*dx+dy*dy); var ux=dx/len; var uy=dy/len; var s=10; var w=6; var bx=x2-ux*s; var by=y2-uy*s; var px=-uy; var py=ux; 'M'+x2+','+y2+'L'+(bx+px*w)+','+(by+py*w)+'L'+(bx-px*w)+','+(by-py*w)+'Z')\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)",
-          "points": 40,
           "annotation_images": {
             "input_images": {
               "vega": "a6e77edef727/input_vega.png"

@@ -19,99 +19,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -144,14 +189,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a custom tooltip (on a map)\",\n  \"width\": 960,\n  \"height\": 500,\n  \"padding\": {\"top\": 30},\n  \"background\": \"white\",\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\"name\": \"mapCenter\", \"description\": \"Map center\", \"value\": [-95, 38]},\n    {\"name\": \"scale\", \"description\": \"Map scale\", \"value\": 900},\n    {\n      \"name\": \"zoom\",\n      \"description\": \"Map scale multiplier for the tooltip\",\n      \"value\": 3\n    },\n    {\n      \"name\": \"tooltipSize\",\n      \"description\": \"Tooltip width/height\",\n      \"value\": 150\n    },\n    {\n      \"name\": \"tooltipStroke\",\n      \"description\": \"Tooltip outline color\",\n      \"value\": \"#BBBBBB\"\n    },\n    {\n      \"name\": \"tooltipCountyStroke\",\n      \"description\": \"Tooltip county outline color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipFill\",\n      \"description\": \"Tooltip fill color\",\n      \"value\": \"#FFFFFF\"\n    },\n    {\n      \"name\": \"tooltipTextFill\",\n      \"description\": \"Tooltip text fill color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipTextFontSize\",\n      \"description\": \"Tooltip text font size\",\n      \"value\": 16\n    },\n    {\n      \"name\": \"tooltipFillOpacity\",\n      \"description\": \"Tooltip fill opacity\",\n      \"value\": 0.7\n    },\n    {\n      \"name\": \"tooltipStrokeWidth\",\n      \"description\": \"Tooltip outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"tooltipCountyStrokeWidth\",\n      \"description\": \"Tooltip county outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"county\",\n      \"description\": \"County under cursor\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointerover\",\n          \"update\": \"datum.id\",\n          \"force\": true\n        },\n        {\"events\": \"@shapeMap:pointerout\", \"update\": \"null\", \"force\": true}\n      ]\n    },\n    {\n      \"name\": \"mousePositionXY\",\n      \"description\": \"Mouse [x,y] position over the map\",\n      \"value\": [null, null],\n      \"on\": [\n        {\"events\": \"@shapeMap:pointermove\", \"update\": \"xy()\"},\n        {\n          \"events\": \"@shapeMap:pointerout\",\n          \"update\": \"[null, null]\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"countyCentroid\",\n      \"description\": \"Centroid coordinates of the county under cursor\",\n      \"value\": [null, null],\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointermove\",\n          \"update\": \"data('data-county')[0]['centroid']\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": {\"type\": \"tsv\", \"parse\": \"auto\", \"delimiter\": \"\\t\"}\n    },\n    {\n      \"name\": \"counties-json\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"counties\"}\n    },\n    {\n      \"name\": \"data-counties\",\n      \"source\": [\"counties-json\"],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"invert('projection', geoCentroid('projection', datum))\",\n          \"as\": \"centroid\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"unemp\",\n          \"key\": \"id\",\n          \"fields\": [\"id\"],\n          \"values\": [\"rate\"]\n        },\n        {\"type\": \"filter\", \"expr\": \"datum.rate != null\"}\n      ]\n    },\n    {\n      \"name\": \"data-county\",\n      \"source\": \"data-counties\",\n      \"transform\": [{\"type\": \"filter\", \"expr\": \"datum.id==county\"}]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"center\": [{\"signal\": \"mapCenter[0]\"}, {\"signal\": \"mapCenter[1]\"}],\n      \"translate\": [{\"signal\": \"width/2\"}, {\"signal\": \"height/2\"}]\n    },\n    {\n      \"name\": \"projectionCounty\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale*zoom\"},\n      \"rotate\": [0, 0, 0],\n      \"center\": [\n        {\"signal\": \"countyCentroid[0]\"},\n        {\"signal\": \"countyCentroid[1]\"}\n      ],\n      \"translate\": [\n        {\"signal\": \"tooltipSize/2\"},\n        {\"signal\": \"tooltipSize/2*1.25\"}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": {\"scheme\": \"blues\", \"count\": 7}\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"shapeMap\",\n      \"interactive\": true,\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-counties\"},\n      \"encode\": {\"update\": {\"fill\": {\"scale\": \"color\", \"field\": \"rate\"}}},\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"grpTooltip\",\n      \"type\": \"group\",\n      \"zindex\": 1,\n      \"encode\": {\n        \"enter\": {\n          \"clip\": {\"signal\": \"true\"},\n          \"cornerRadius\": {\"signal\": \"100\"},\n          \"strokeWidth\": {\"signal\": \"tooltipStrokeWidth\"},\n          \"stroke\": {\"signal\": \"tooltipStroke\"},\n          \"fill\": {\"signal\": \"tooltipFill\"},\n          \"fillOpacity\": {\"signal\": \"tooltipFillOpacity\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"mousePositionXY[0]\"},\n          \"y\": {\"signal\": \"mousePositionXY[1]\"},\n          \"width\": {\"signal\": \"county==null ? 0 : tooltipSize\"},\n          \"height\": {\"signal\": \"county==null ? 0 : tooltipSize\"}\n        }\n      },\n      \"marks\": [\n        {\n          \"name\": \"shapeCountyInTooltip\",\n          \"type\": \"shape\",\n          \"from\": {\"data\": \"data-county\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"scale\": \"color\", \"field\": \"rate\"},\n              \"stroke\": {\"signal\": \"tooltipCountyStroke\"},\n              \"strokeWidth\": {\"signal\": \"tooltipCountyStrokeWidth\"}\n            }\n          },\n          \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projectionCounty\"}]\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"shapeCountyInTooltip\"},\n          \"encode\": {\n            \"enter\": {\n              \"fontSize\": {\"signal\": \"tooltipTextFontSize\"},\n              \"fontWeight\": {\"value\": \"bold\"},\n              \"align\": {\"value\": \"center\"},\n              \"fill\": {\"signal\": \"tooltipTextFill\"},\n              \"lineBreak\": {\"value\": \"/\"}\n            },\n            \"update\": {\n              \"text\": {\n                \"signal\": \"'County '+datum.datum.id+'/'+format(datum.datum.rate, '0.1%')\"\n              },\n              \"x\": {\"signal\": \"tooltipSize/2\"},\n              \"y\": {\"signal\": \"tooltipSize/4\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: The U.S. unemployment map reveals geographic patterns: high unemployment clusters appear in the rural South and Appalachia, parts of the Pacific Northwest, and some counties in California's Central Valley. Lower unemployment appears in the Great Plains and parts of the Mountain West. Add text labels identifying at least two of these regional patterns and draw arrows or enclosures around the relevant geographic areas.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a custom tooltip (on a map)\",\n  \"width\": 960,\n  \"height\": 500,\n  \"padding\": {\n    \"top\": 30\n  },\n  \"background\": \"white\",\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"mapCenter\",\n      \"description\": \"Map center\",\n      \"value\": [-95, 38]\n    },\n    {\n      \"name\": \"scale\",\n      \"description\": \"Map scale\",\n      \"value\": 900\n    },\n    {\n      \"name\": \"zoom\",\n      \"description\": \"Map scale multiplier for the tooltip\",\n      \"value\": 3\n    },\n    {\n      \"name\": \"tooltipSize\",\n      \"description\": \"Tooltip width/height\",\n      \"value\": 150\n    },\n    {\n      \"name\": \"tooltipStroke\",\n      \"description\": \"Tooltip outline color\",\n      \"value\": \"#BBBBBB\"\n    },\n    {\n      \"name\": \"tooltipCountyStroke\",\n      \"description\": \"Tooltip county outline color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipFill\",\n      \"description\": \"Tooltip fill color\",\n      \"value\": \"#FFFFFF\"\n    },\n    {\n      \"name\": \"tooltipTextFill\",\n      \"description\": \"Tooltip text fill color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipTextFontSize\",\n      \"description\": \"Tooltip text font size\",\n      \"value\": 16\n    },\n    {\n      \"name\": \"tooltipFillOpacity\",\n      \"description\": \"Tooltip fill opacity\",\n      \"value\": 0.7\n    },\n    {\n      \"name\": \"tooltipStrokeWidth\",\n      \"description\": \"Tooltip outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"tooltipCountyStrokeWidth\",\n      \"description\": \"Tooltip county outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"county\",\n      \"description\": \"County under cursor\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointerover\",\n          \"update\": \"datum.id\",\n          \"force\": true\n        },\n        {\n          \"events\": \"@shapeMap:pointerout\",\n          \"update\": \"null\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"mousePositionXY\",\n      \"description\": \"Mouse [x,y] position over the map\",\n      \"value\": [\n        null,\n        null\n      ],\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointermove\",\n          \"update\": \"xy()\"\n        },\n        {\n          \"events\": \"@shapeMap:pointerout\",\n          \"update\": \"[null, null]\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"countyCentroid\",\n      \"description\": \"Centroid coordinates of the county under cursor\",\n      \"value\": [\n        null,\n        null\n      ],\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointermove\",\n          \"update\": \"data('data-county')[0]['centroid']\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": {\n        \"type\": \"tsv\",\n        \"parse\": \"auto\",\n        \"delimiter\": \"\\t\"\n      }\n    },\n    {\n      \"name\": \"counties-json\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"counties\"\n      }\n    },\n    {\n      \"name\": \"data-counties\",\n      \"source\": [\n        \"counties-json\"\n      ],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"invert('projection', geoCentroid('projection', datum))\",\n          \"as\": \"centroid\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"unemp\",\n          \"key\": \"id\",\n          \"fields\": [\n            \"id\"\n          ],\n          \"values\": [\n            \"rate\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rate != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"data-county\",\n      \"source\": \"data-counties\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.id==county\"\n        }\n      ]\n    },\n    {\n      \"name\": \"annotations-data\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\n            \"name\": \"High Unemployment: Rural South & Appalachia\",\n            \"label_lon\": -84,\n            \"label_lat\": 34\n          },\n          \"geometry\": {\n            \"type\": \"Polygon\",\n            \"coordinates\": [\n              [\n                [-90, 30],\n                [-80, 30],\n                [-78, 35],\n                [-82, 39],\n                [-88, 38],\n                [-90, 35],\n                [-90, 30]\n              ]\n            ]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\n            \"name\": \"Low Unemployment: Great Plains & Mountain West\",\n            \"label_lon\": -100,\n            \"label_lat\": 39\n          },\n          \"geometry\": {\n            \"type\": \"Polygon\",\n            \"coordinates\": [\n              [\n                [-105, 30],\n                [-95, 30],\n                [-95, 48],\n                [-105, 48],\n                [-105, 30]\n              ]\n            ]\n          }\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"geoProject('projection', [datum.properties.label_lon, datum.properties.label_lat])[0]\",\n          \"as\": \"label_x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"geoProject('projection', [datum.properties.label_lon, datum.properties.label_lat])[1]\",\n          \"as\": \"label_y\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\n        \"signal\": \"scale\"\n      },\n      \"center\": [\n        {\n          \"signal\": \"mapCenter[0]\"\n        },\n        {\n          \"signal\": \"mapCenter[1]\"\n        }\n      ],\n      \"translate\": [\n        {\n          \"signal\": \"width/2\"\n        },\n        {\n          \"signal\": \"height/2\"\n        }\n      ]\n    },\n    {\n      \"name\": \"projectionCounty\",\n      \"type\": \"mercator\",\n      \"scale\": {\n        \"signal\": \"scale*zoom\"\n      },\n      \"rotate\": [\n        0,\n        0,\n        0\n      ],\n      \"center\": [\n        {\n          \"signal\": \"countyCentroid[0]\"\n        },\n        {\n          \"signal\": \"countyCentroid[1]\"\n        }\n      ],\n      \"translate\": [\n        {\n          \"signal\": \"tooltipSize/2\"\n        },\n        {\n          \"signal\": \"tooltipSize/2*1.25\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [\n        0,\n        0.15\n      ],\n      \"range\": {\n        \"scheme\": \"blues\",\n        \"count\": 7\n      }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"shapeMap\",\n      \"interactive\": true,\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"data-counties\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"rate\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"annotations-data\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\n            \"value\": \"red\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"fill\": {\n            \"value\": \"red\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.1\n          },\n          \"strokeDash\": {\n            \"value\": [\n              5,\n              5\n            ]\n          },\n          \"zindex\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"annotations-data\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"field\": \"label_x\"\n          },\n          \"y\": {\n            \"field\": \"label_y\"\n          },\n          \"text\": {\n            \"field\": \"properties.name\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 14\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"red\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"zindex\": {\n            \"value\": 2\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"grpTooltip\",\n      \"type\": \"group\",\n      \"zindex\": 3,\n      \"encode\": {\n        \"enter\": {\n          \"clip\": {\n            \"signal\": \"true\"\n          },\n          \"cornerRadius\": {\n            \"signal\": \"100\"\n          },\n          \"strokeWidth\": {\n            \"signal\": \"tooltipStrokeWidth\"\n          },\n          \"stroke\": {\n            \"signal\": \"tooltipStroke\"\n          },\n          \"fill\": {\n            \"signal\": \"tooltipFill\"\n          },\n          \"fillOpacity\": {\n            \"signal\": \"tooltipFillOpacity\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"signal\": \"mousePositionXY[0]\"\n          },\n          \"y\": {\n            \"signal\": \"mousePositionXY[1]\"\n          },\n          \"width\": {\n            \"signal\": \"county==null ? 0 : tooltipSize\"\n          },\n          \"height\": {\n            \"signal\": \"county==null ? 0 : tooltipSize\"\n          }\n        }\n      },\n      \"marks\": [\n        {\n          \"name\": \"shapeCountyInTooltip\",\n          \"type\": \"shape\",\n          \"from\": {\n            \"data\": \"data-county\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\n                \"scale\": \"color\",\n                \"field\": \"rate\"\n              },\n              \"stroke\": {\n                \"signal\": \"tooltipCountyStroke\"\n              },\n              \"strokeWidth\": {\n                \"signal\": \"tooltipCountyStrokeWidth\"\n              }\n            }\n          },\n          \"transform\": [\n            {\n              \"type\": \"geoshape\",\n              \"projection\": \"projectionCounty\"\n            }\n          ]\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"shapeCountyInTooltip\"\n          },\n          \"encode\": {\n            \"enter\": {\n              \"fontSize\": {\n                \"signal\": \"tooltipTextFontSize\"\n              },\n              \"fontWeight\": {\n                \"value\": \"bold\"\n              },\n              \"align\": {\n                \"value\": \"center\"\n              },\n              \"fill\": {\n                \"signal\": \"tooltipTextFill\"\n              },\n              \"lineBreak\": {\n                \"value\": \"/\"\n              }\n            },\n            \"update\": {\n              \"text\": {\n                \"signal\": \"'County '+datum.datum.id+'/'+format(datum.datum.rate, '0.1%')\"\n              },\n              \"x\": {\n                \"signal\": \"tooltipSize/2\"\n              },\n              \"y\": {\n                \"signal\": \"tooltipSize/4\"\n              }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 33.036699295043945,
         "metadata": {
@@ -163,7 +204,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: geoProject\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at MemberExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25113)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at xn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18407)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18060)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)",
-          "points": 30,
           "annotation_images": {
             "input_images": {
               "vega": "c438443518b8/input_vega.png"
@@ -208,14 +248,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a custom tooltip (on a map)\",\n  \"width\": 960,\n  \"height\": 500,\n  \"padding\": {\"top\": 30},\n  \"background\": \"white\",\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\"name\": \"mapCenter\", \"description\": \"Map center\", \"value\": [-95, 38]},\n    {\"name\": \"scale\", \"description\": \"Map scale\", \"value\": 900},\n    {\n      \"name\": \"zoom\",\n      \"description\": \"Map scale multiplier for the tooltip\",\n      \"value\": 3\n    },\n    {\n      \"name\": \"tooltipSize\",\n      \"description\": \"Tooltip width/height\",\n      \"value\": 150\n    },\n    {\n      \"name\": \"tooltipStroke\",\n      \"description\": \"Tooltip outline color\",\n      \"value\": \"#BBBBBB\"\n    },\n    {\n      \"name\": \"tooltipCountyStroke\",\n      \"description\": \"Tooltip county outline color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipFill\",\n      \"description\": \"Tooltip fill color\",\n      \"value\": \"#FFFFFF\"\n    },\n    {\n      \"name\": \"tooltipTextFill\",\n      \"description\": \"Tooltip text fill color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipTextFontSize\",\n      \"description\": \"Tooltip text font size\",\n      \"value\": 16\n    },\n    {\n      \"name\": \"tooltipFillOpacity\",\n      \"description\": \"Tooltip fill opacity\",\n      \"value\": 0.7\n    },\n    {\n      \"name\": \"tooltipStrokeWidth\",\n      \"description\": \"Tooltip outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"tooltipCountyStrokeWidth\",\n      \"description\": \"Tooltip county outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"county\",\n      \"description\": \"County under cursor\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointerover\",\n          \"update\": \"datum.id\",\n          \"force\": true\n        },\n        {\"events\": \"@shapeMap:pointerout\", \"update\": \"null\", \"force\": true}\n      ]\n    },\n    {\n      \"name\": \"mousePositionXY\",\n      \"description\": \"Mouse [x,y] position over the map\",\n      \"value\": [null, null],\n      \"on\": [\n        {\"events\": \"@shapeMap:pointermove\", \"update\": \"xy()\"},\n        {\n          \"events\": \"@shapeMap:pointerout\",\n          \"update\": \"[null, null]\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"countyCentroid\",\n      \"description\": \"Centroid coordinates of the county under cursor\",\n      \"value\": [null, null],\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointermove\",\n          \"update\": \"data('data-county')[0]['centroid']\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": {\"type\": \"tsv\", \"parse\": \"auto\", \"delimiter\": \"\\t\"}\n    },\n    {\n      \"name\": \"counties-json\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"counties\"}\n    },\n    {\n      \"name\": \"data-counties\",\n      \"source\": [\"counties-json\"],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"invert('projection', geoCentroid('projection', datum))\",\n          \"as\": \"centroid\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"unemp\",\n          \"key\": \"id\",\n          \"fields\": [\"id\"],\n          \"values\": [\"rate\"]\n        },\n        {\"type\": \"filter\", \"expr\": \"datum.rate != null\"}\n      ]\n    },\n    {\n      \"name\": \"data-county\",\n      \"source\": \"data-counties\",\n      \"transform\": [{\"type\": \"filter\", \"expr\": \"datum.id==county\"}]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"center\": [{\"signal\": \"mapCenter[0]\"}, {\"signal\": \"mapCenter[1]\"}],\n      \"translate\": [{\"signal\": \"width/2\"}, {\"signal\": \"height/2\"}]\n    },\n    {\n      \"name\": \"projectionCounty\",\n      \"type\": \"mercator\",\n      \"scale\": {\"signal\": \"scale*zoom\"},\n      \"rotate\": [0, 0, 0],\n      \"center\": [\n        {\"signal\": \"countyCentroid[0]\"},\n        {\"signal\": \"countyCentroid[1]\"}\n      ],\n      \"translate\": [\n        {\"signal\": \"tooltipSize/2\"},\n        {\"signal\": \"tooltipSize/2*1.25\"}\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": {\"scheme\": \"blues\", \"count\": 7}\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"shapeMap\",\n      \"interactive\": true,\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-counties\"},\n      \"encode\": {\"update\": {\"fill\": {\"scale\": \"color\", \"field\": \"rate\"}}},\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"grpTooltip\",\n      \"type\": \"group\",\n      \"zindex\": 1,\n      \"encode\": {\n        \"enter\": {\n          \"clip\": {\"signal\": \"true\"},\n          \"cornerRadius\": {\"signal\": \"100\"},\n          \"strokeWidth\": {\"signal\": \"tooltipStrokeWidth\"},\n          \"stroke\": {\"signal\": \"tooltipStroke\"},\n          \"fill\": {\"signal\": \"tooltipFill\"},\n          \"fillOpacity\": {\"signal\": \"tooltipFillOpacity\"}\n        },\n        \"update\": {\n          \"x\": {\"signal\": \"mousePositionXY[0]\"},\n          \"y\": {\"signal\": \"mousePositionXY[1]\"},\n          \"width\": {\"signal\": \"county==null ? 0 : tooltipSize\"},\n          \"height\": {\"signal\": \"county==null ? 0 : tooltipSize\"}\n        }\n      },\n      \"marks\": [\n        {\n          \"name\": \"shapeCountyInTooltip\",\n          \"type\": \"shape\",\n          \"from\": {\"data\": \"data-county\"},\n          \"encode\": {\n            \"enter\": {\n              \"fill\": {\"scale\": \"color\", \"field\": \"rate\"},\n              \"stroke\": {\"signal\": \"tooltipCountyStroke\"},\n              \"strokeWidth\": {\"signal\": \"tooltipCountyStrokeWidth\"}\n            }\n          },\n          \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projectionCounty\"}]\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"shapeCountyInTooltip\"},\n          \"encode\": {\n            \"enter\": {\n              \"fontSize\": {\"signal\": \"tooltipTextFontSize\"},\n              \"fontWeight\": {\"value\": \"bold\"},\n              \"align\": {\"value\": \"center\"},\n              \"fill\": {\"signal\": \"tooltipTextFill\"},\n              \"lineBreak\": {\"value\": \"/\"}\n            },\n            \"update\": {\n              \"text\": {\n                \"signal\": \"'County '+datum.datum.id+'/'+format(datum.datum.rate, '0.1%')\"\n              },\n              \"x\": {\"signal\": \"tooltipSize/2\"},\n              \"y\": {\"signal\": \"tooltipSize/4\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: The U.S. unemployment map reveals geographic patterns: high unemployment clusters appear in the rural South and Appalachia, parts of the Pacific Northwest, and some counties in California's Central Valley. Lower unemployment appears in the Great Plains and parts of the Mountain West. Add text labels identifying at least two of these regional patterns and draw arrows or enclosures around the relevant geographic areas.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a custom tooltip (on a map) with regional pattern annotations.\",\n  \"width\": 960,\n  \"height\": 500,\n  \"padding\": { \"top\": 30 },\n  \"background\": \"white\",\n  \"autosize\": \"none\",\n  \"signals\": [\n    { \"name\": \"mapCenter\", \"description\": \"Map center\", \"value\": [-95, 38] },\n    { \"name\": \"scale\", \"description\": \"Map scale\", \"value\": 900 },\n    {\n      \"name\": \"zoom\",\n      \"description\": \"Map scale multiplier for the tooltip\",\n      \"value\": 3\n    },\n    {\n      \"name\": \"tooltipSize\",\n      \"description\": \"Tooltip width/height\",\n      \"value\": 150\n    },\n    {\n      \"name\": \"tooltipStroke\",\n      \"description\": \"Tooltip outline color\",\n      \"value\": \"#BBBBBB\"\n    },\n    {\n      \"name\": \"tooltipCountyStroke\",\n      \"description\": \"Tooltip county outline color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipFill\",\n      \"description\": \"Tooltip fill color\",\n      \"value\": \"#FFFFFF\"\n    },\n    {\n      \"name\": \"tooltipTextFill\",\n      \"description\": \"Tooltip text fill color\",\n      \"value\": \"#000000\"\n    },\n    {\n      \"name\": \"tooltipTextFontSize\",\n      \"description\": \"Tooltip text font size\",\n      \"value\": 16\n    },\n    {\n      \"name\": \"tooltipFillOpacity\",\n      \"description\": \"Tooltip fill opacity\",\n      \"value\": 0.7\n    },\n    {\n      \"name\": \"tooltipStrokeWidth\",\n      \"description\": \"Tooltip outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"tooltipCountyStrokeWidth\",\n      \"description\": \"Tooltip county outline width\",\n      \"value\": 0.5\n    },\n    {\n      \"name\": \"county\",\n      \"description\": \"County under cursor\",\n      \"value\": null,\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointerover\",\n          \"update\": \"datum.id\",\n          \"force\": true\n        },\n        { \"events\": \"@shapeMap:pointerout\", \"update\": \"null\", \"force\": true }\n      ]\n    },\n    {\n      \"name\": \"mousePositionXY\",\n      \"description\": \"Mouse [x,y] position over the map\",\n      \"value\": [null, null],\n      \"on\": [\n        { \"events\": \"@shapeMap:pointermove\", \"update\": \"xy()\" },\n        {\n          \"events\": \"@shapeMap:pointerout\",\n          \"update\": \"[null, null]\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"countyCentroid\",\n      \"description\": \"Centroid coordinates of the county under cursor\",\n      \"value\": [null, null],\n      \"on\": [\n        {\n          \"events\": \"@shapeMap:pointermove\",\n          \"update\": \"data('data-county')[0]['centroid']\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"unemp\",\n      \"url\": \"data/unemployment.tsv\",\n      \"format\": { \"type\": \"tsv\", \"parse\": \"auto\", \"delimiter\": \"\\t\" }\n    },\n    {\n      \"name\": \"counties-json\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": { \"type\": \"topojson\", \"feature\": \"counties\" }\n    },\n    {\n      \"name\": \"data-counties\",\n      \"source\": [\"counties-json\"],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"invert('projection', geoCentroid('projection', datum))\",\n          \"as\": \"centroid\"\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"unemp\",\n          \"key\": \"id\",\n          \"fields\": [\"id\"],\n          \"values\": [\"rate\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.rate != null\" }\n      ]\n    },\n    {\n      \"name\": \"data-county\",\n      \"source\": \"data-counties\",\n      \"transform\": [{ \"type\": \"filter\", \"expr\": \"datum.id==county\" }]\n    },\n    {\n      \"name\": \"annotations\",\n      \"values\": [\n        {\n          \"id\": \"appalachia\",\n          \"label\": \"Higher unemployment\\n(Appalachia / rural South)\",\n          \"labelLon\": -86,\n          \"labelLat\": 44,\n          \"targetLon\": -83,\n          \"targetLat\": 36.5,\n          \"boxLon1\": -92,\n          \"boxLat1\": 33,\n          \"boxLon2\": -78,\n          \"boxLat2\": 41,\n          \"stroke\": \"#B30000\"\n        },\n        {\n          \"id\": \"greatplains\",\n          \"label\": \"Lower unemployment\\n(Great Plains)\",\n          \"labelLon\": -118,\n          \"labelLat\": 33,\n          \"targetLon\": -100,\n          \"targetLat\": 41,\n          \"boxLon1\": -106,\n          \"boxLat1\": 36,\n          \"boxLon2\": -94,\n          \"boxLat2\": 49,\n          \"stroke\": \"#1B6E1B\"\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelXY\",\n          \"expr\": \"projection('projection', [datum.labelLon, datum.labelLat])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"targetXY\",\n          \"expr\": \"projection('projection', [datum.targetLon, datum.targetLat])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"boxXY1\",\n          \"expr\": \"projection('projection', [datum.boxLon1, datum.boxLat1])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"boxXY2\",\n          \"expr\": \"projection('projection', [datum.boxLon2, datum.boxLat2])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"boxX\",\n          \"expr\": \"min(datum.boxXY1[0], datum.boxXY2[0])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"boxY\",\n          \"expr\": \"min(datum.boxXY1[1], datum.boxXY2[1])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"boxW\",\n          \"expr\": \"abs(datum.boxXY2[0] - datum.boxXY1[0])\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"boxH\",\n          \"expr\": \"abs(datum.boxXY2[1] - datum.boxXY1[1])\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"mercator\",\n      \"scale\": { \"signal\": \"scale\" },\n      \"center\": [{ \"signal\": \"mapCenter[0]\" }, { \"signal\": \"mapCenter[1]\" }],\n      \"translate\": [{ \"signal\": \"width/2\" }, { \"signal\": \"height/2\" }]\n    },\n    {\n      \"name\": \"projectionCounty\",\n      \"type\": \"mercator\",\n      \"scale\": { \"signal\": \"scale*zoom\" },\n      \"rotate\": [0, 0, 0],\n      \"center\": [\n        { \"signal\": \"countyCentroid[0]\" },\n        { \"signal\": \"countyCentroid[1]\" }\n      ],\n      \"translate\": [\n        { \"signal\": \"tooltipSize/2\" },\n        { \"signal\": \"tooltipSize/2*1.25\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"quantize\",\n      \"domain\": [0, 0.15],\n      \"range\": { \"scheme\": \"blues\", \"count\": 7 }\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"orient\": \"bottom-right\",\n      \"title\": \"Unemployment\",\n      \"format\": \"0.1%\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"shapeMap\",\n      \"interactive\": true,\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"data-counties\" },\n      \"encode\": { \"update\": { \"fill\": { \"scale\": \"color\", \"field\": \"rate\" } } },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"name\": \"annotationBoxes\",\n      \"type\": \"rect\",\n      \"zindex\": 2,\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": null },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeDash\": { \"value\": [6, 4] },\n          \"cornerRadius\": { \"value\": 6 }\n        },\n        \"update\": {\n          \"x\": { \"field\": \"boxX\" },\n          \"y\": { \"field\": \"boxY\" },\n          \"width\": { \"field\": \"boxW\" },\n          \"height\": { \"field\": \"boxH\" },\n          \"stroke\": { \"field\": \"stroke\" },\n          \"opacity\": { \"value\": 0.95 }\n        }\n      }\n    },\n    {\n      \"name\": \"annotationArrows\",\n      \"type\": \"path\",\n      \"zindex\": 3,\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"fill\": { \"value\": null },\n          \"strokeWidth\": { \"value\": 2 }\n        },\n        \"update\": {\n          \"stroke\": { \"field\": \"stroke\" },\n          \"path\": {\n            \"signal\": \"'M' + datum.labelXY[0] + ',' + datum.labelXY[1] + ' L' + datum.targetXY[0] + ',' + datum.targetXY[1]\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"annotationArrowHeads\",\n      \"type\": \"symbol\",\n      \"zindex\": 4,\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"shape\": { \"value\": \"triangle\" },\n          \"size\": { \"value\": 140 }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"datum.targetXY[0]\" },\n          \"y\": { \"signal\": \"datum.targetXY[1]\" },\n          \"fill\": { \"field\": \"stroke\" },\n          \"angle\": {\n            \"signal\": \"(atan2(datum.targetXY[1]-datum.labelXY[1], datum.targetXY[0]-datum.labelXY[0]) * 180 / PI) + 90\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"annotationLabels\",\n      \"type\": \"text\",\n      \"zindex\": 5,\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"fontSize\": { \"value\": 14 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"lineBreak\": { \"value\": \"\\n\" }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"datum.labelXY[0]\" },\n          \"y\": { \"signal\": \"datum.labelXY[1]\" },\n          \"text\": { \"field\": \"label\" },\n          \"fill\": { \"field\": \"stroke\" }\n        }\n      }\n    },\n    {\n      \"name\": \"grpTooltip\",\n      \"type\": \"group\",\n      \"zindex\": 10,\n      \"encode\": {\n        \"enter\": {\n          \"clip\": { \"signal\": \"true\" },\n          \"cornerRadius\": { \"signal\": \"100\" },\n          \"strokeWidth\": { \"signal\": \"tooltipStrokeWidth\" },\n          \"stroke\": { \"signal\": \"tooltipStroke\" },\n          \"fill\": { \"signal\": \"tooltipFill\" },\n          \"fillOpacity\": { \"signal\": \"tooltipFillOpacity\" }\n        },\n        \"update\": {\n          \"x\": { \"signal\": \"mousePositionXY[0]\" },\n          \"y\": { \"signal\": \"mousePositionXY[1]\" },\n          \"width\": { \"signal\": \"county==null ? 0 : tooltipSize\" },\n          \"height\": { \"signal\": \"county==null ? 0 : tooltipSize\" }\n        }\n      },\n      \"marks\": [\n        {\n          \"name\": \"shapeCountyInTooltip\",\n          \"type\": \"shape\",\n          \"from\": { \"data\": \"data-county\" },\n          \"encode\": {\n            \"enter\": {\n              \"fill\": { \"scale\": \"color\", \"field\": \"rate\" },\n              \"stroke\": { \"signal\": \"tooltipCountyStroke\" },\n              \"strokeWidth\": { \"signal\": \"tooltipCountyStrokeWidth\" }\n            }\n          },\n          \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projectionCounty\" }]\n        },\n        {\n          \"type\": \"text\",\n          \"from\": { \"data\": \"shapeCountyInTooltip\" },\n          \"encode\": {\n            \"enter\": {\n              \"fontSize\": { \"signal\": \"tooltipTextFontSize\" },\n              \"fontWeight\": { \"value\": \"bold\" },\n              \"align\": { \"value\": \"center\" },\n              \"fill\": { \"signal\": \"tooltipTextFill\" },\n              \"lineBreak\": { \"value\": \"/\" }\n            },\n            \"update\": {\n              \"text\": {\n                \"signal\": \"'County '+datum.datum.id+'/'+format(datum.datum.rate, '0.1%')\"\n              },\n              \"x\": { \"signal\": \"tooltipSize/2\" },\n              \"y\": { \"signal\": \"tooltipSize/4\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 28.741591215133667,
         "metadata": {
@@ -227,7 +263,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: projection\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at xn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18407)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18060)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401",
-          "points": 30,
           "annotation_images": {
             "input_images": {
               "vega": "0631e38593b6/input_vega.png"

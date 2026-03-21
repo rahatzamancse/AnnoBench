@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic line chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"linear\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 20, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 35, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 10, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 15, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 28, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 25, \"c\":1}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\"},\n    {\"orient\": \"left\", \"scale\": \"y\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y\"},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"c\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"interpolate\": {\"signal\": \"interpolate\"},\n              \"strokeOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"strokeOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: The blue and orange lines intersect at several points. Identify and mark the crossover points where the lines switch which is higher \u2014 around x=4-5 and x=7. Place small circle markers at the approximate crossing points and add a text note saying 'Series crossover'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic line chart example with crossover points marked.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"linear\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 20, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 35, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 10, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 15, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 28, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 25, \"c\":1}\n      ]\n    },\n    {\n      \"name\": \"series_c0\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.c == 0\"}\n      ]\n    },\n    {\n      \"name\": \"series_c1\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.c == 1\"}\n      ]\n    },\n    {\n      \"name\": \"crossover_points\",\n      \"source\": \"series_c0\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"series_c1\",\n          \"key\": \"x\",\n          \"fields\": [\"y\"],\n          \"as\": [\"y1\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"y0\",\n          \"expr\": \"datum.y\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"diff\",\n          \"expr\": \"datum.y0 - datum.y1\"\n        },\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"x\"},\n          \"ops\": [\"lag\", \"lag\", \"lag\", \"lag\"],\n          \"fields\": [\"diff\", \"y0\", \"y1\", \"x\"],\n          \"as\": [\"prev_diff\", \"prev_y0\", \"prev_y1\", \"prev_x\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.prev_diff != null && datum.diff * datum.prev_diff < 0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"x_int_offset_ratio\",\n          \"expr\": \"datum.prev_diff / (datum.prev_diff - datum.diff)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"crossover_x\",\n          \"expr\": \"datum.prev_x + datum.x_int_offset_ratio\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"crossover_y\",\n          \"expr\": \"datum.prev_y0 + (datum.y0 - datum.prev_y0) * datum.x_int_offset_ratio\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\"},\n    {\"orient\": \"left\", \"scale\": \"y\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y\"},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"c\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"interpolate\": {\"signal\": \"interpolate\"},\n              \"strokeOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"strokeOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"crossover_points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"crossover_x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"crossover_y\"},\n          \"size\": {\"value\": 50},\n          \"shape\": {\"value\": \"circle\"},\n          \"fill\": {\"value\": \"black\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"crossover_points\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"crossover_x\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"crossover_y\"},\n          \"text\": {\"value\": \"Series crossover\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"dx\": {\"value\": 8},\n          \"dy\": {\"value\": -8},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 37.038543939590454,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "82baa5558ec1/annotated.png",
             "diff": "82baa5558ec1/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic line chart example.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"linear\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        {\"x\": 0, \"y\": 28, \"c\":0}, {\"x\": 0, \"y\": 20, \"c\":1},\n        {\"x\": 1, \"y\": 43, \"c\":0}, {\"x\": 1, \"y\": 35, \"c\":1},\n        {\"x\": 2, \"y\": 81, \"c\":0}, {\"x\": 2, \"y\": 10, \"c\":1},\n        {\"x\": 3, \"y\": 19, \"c\":0}, {\"x\": 3, \"y\": 15, \"c\":1},\n        {\"x\": 4, \"y\": 52, \"c\":0}, {\"x\": 4, \"y\": 48, \"c\":1},\n        {\"x\": 5, \"y\": 24, \"c\":0}, {\"x\": 5, \"y\": 28, \"c\":1},\n        {\"x\": 6, \"y\": 87, \"c\":0}, {\"x\": 6, \"y\": 66, \"c\":1},\n        {\"x\": 7, \"y\": 17, \"c\":0}, {\"x\": 7, \"y\": 27, \"c\":1},\n        {\"x\": 8, \"y\": 68, \"c\":0}, {\"x\": 8, \"y\": 16, \"c\":1},\n        {\"x\": 9, \"y\": 49, \"c\":0}, {\"x\": 9, \"y\": 25, \"c\":1}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": {\"data\": \"table\", \"field\": \"x\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": {\"data\": \"table\", \"field\": \"y\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": {\"data\": \"table\", \"field\": \"c\"}\n    }\n  ],\n\n  \"axes\": [\n    {\"orient\": \"bottom\", \"scale\": \"x\"},\n    {\"orient\": \"left\", \"scale\": \"y\"}\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"series\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y\"},\n              \"stroke\": {\"scale\": \"color\", \"field\": \"c\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"interpolate\": {\"signal\": \"interpolate\"},\n              \"strokeOpacity\": {\"value\": 1}\n            },\n            \"hover\": {\n              \"strokeOpacity\": {\"value\": 0.5}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: The blue and orange lines intersect at several points. Identify and mark the crossover points where the lines switch which is higher \u2014 around x=4-5 and x=7. Place small circle markers at the approximate crossing points and add a text note saying 'Series crossover'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic line chart example with marked series crossover points.\",\n  \"width\": 500,\n  \"height\": 200,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"interpolate\",\n      \"value\": \"linear\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"basis\",\n          \"cardinal\",\n          \"catmull-rom\",\n          \"linear\",\n          \"monotone\",\n          \"natural\",\n          \"step\",\n          \"step-after\",\n          \"step-before\"\n        ]\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [\n        { \"x\": 0, \"y\": 28, \"c\": 0 },\n        { \"x\": 0, \"y\": 20, \"c\": 1 },\n        { \"x\": 1, \"y\": 43, \"c\": 0 },\n        { \"x\": 1, \"y\": 35, \"c\": 1 },\n        { \"x\": 2, \"y\": 81, \"c\": 0 },\n        { \"x\": 2, \"y\": 10, \"c\": 1 },\n        { \"x\": 3, \"y\": 19, \"c\": 0 },\n        { \"x\": 3, \"y\": 15, \"c\": 1 },\n        { \"x\": 4, \"y\": 52, \"c\": 0 },\n        { \"x\": 4, \"y\": 48, \"c\": 1 },\n        { \"x\": 5, \"y\": 24, \"c\": 0 },\n        { \"x\": 5, \"y\": 28, \"c\": 1 },\n        { \"x\": 6, \"y\": 87, \"c\": 0 },\n        { \"x\": 6, \"y\": 66, \"c\": 1 },\n        { \"x\": 7, \"y\": 17, \"c\": 0 },\n        { \"x\": 7, \"y\": 27, \"c\": 1 },\n        { \"x\": 8, \"y\": 68, \"c\": 0 },\n        { \"x\": 8, \"y\": 16, \"c\": 1 },\n        { \"x\": 9, \"y\": 49, \"c\": 0 },\n        { \"x\": 9, \"y\": 25, \"c\": 1 }\n      ]\n    },\n    {\n      \"name\": \"crossovers\",\n      \"values\": [\n        { \"x\": 4.5, \"y\": 38, \"label\": \"Series crossover\" },\n        { \"x\": 6.7, \"y\": 33, \"label\": \"Series crossover\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"point\",\n      \"range\": \"width\",\n      \"domain\": { \"data\": \"table\", \"field\": \"x\" }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"table\", \"field\": \"y\" }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"range\": \"category\",\n      \"domain\": { \"data\": \"table\", \"field\": \"c\" }\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"x\" },\n    { \"orient\": \"left\", \"scale\": \"y\" }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"name\": \"series\",\n          \"data\": \"table\",\n          \"groupby\": \"c\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": { \"data\": \"series\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"y\" },\n              \"stroke\": { \"scale\": \"color\", \"field\": \"c\" },\n              \"strokeWidth\": { \"value\": 2 }\n            },\n            \"update\": {\n              \"interpolate\": { \"signal\": \"interpolate\" },\n              \"strokeOpacity\": { \"value\": 1 }\n            },\n            \"hover\": {\n              \"strokeOpacity\": { \"value\": 0.5 }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"crossovers\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"y\" },\n          \"size\": { \"value\": 80 },\n          \"shape\": { \"value\": \"circle\" },\n          \"fill\": { \"value\": \"white\" },\n          \"stroke\": { \"value\": \"black\" },\n          \"strokeWidth\": { \"value\": 1.5 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"crossovers\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"x\", \"offset\": 8 },\n          \"y\": { \"scale\": \"y\", \"field\": \"y\", \"offset\": -8 },\n          \"text\": { \"field\": \"label\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fill\": { \"value\": \"black\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 11.548369407653809,
         "metadata": {
@@ -227,7 +263,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "f0a996e9fb7c/annotated.png",
             "diff": "f0a996e9fb7c/diff.png",

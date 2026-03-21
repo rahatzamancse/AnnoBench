@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic radial plot that encodes two values as the angle and radius of an arc.\",\n  \"width\": 200,\n  \"height\": 200,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [12, 23, 47, 6, 52, 19],\n      \"transform\": [{\"type\": \"pie\", \"field\": \"data\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"r\",\n      \"type\": \"sqrt\",\n      \"domain\": {\"data\": \"table\", \"field\": \"data\"},\n      \"zero\": true,\n      \"range\": [20, 100]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"mult\": 0.5},\n          \"y\": {\"field\": {\"group\": \"height\"}, \"mult\": 0.5},\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"innerRadius\": {\"value\": 20},\n          \"outerRadius\": {\"scale\": \"r\", \"field\": \"data\"},\n          \"stroke\": {\"value\": \"#fff\"}\n        },\n        \"update\": {\n          \"fill\": {\"value\": \"#ccc\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"pink\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"mult\": 0.5},\n          \"y\": {\"field\": {\"group\": \"height\"}, \"mult\": 0.5},\n          \"radius\": {\"scale\": \"r\", \"field\": \"data\", \"offset\": 8},\n          \"theta\": {\"signal\": \"(datum.startAngle + datum.endAngle)/2\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"text\": {\"field\": \"data\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the contrast between the largest and smallest wedges in this radial plot.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic radial plot that encodes two values as the angle and radius of an arc, with an annotation highlighting the contrast between the largest and smallest wedges.\",\n  \"width\": 200,\n  \"height\": 200,\n\n  \"signals\": [\n    {\n      \"name\": \"dataExtent\",\n      \"update\": \"extent(data('table'), 'data')\"\n    },\n    {\n      \"name\": \"maxValue\",\n      \"update\": \"dataExtent[1]\"\n    },\n    {\n      \"name\": \"minValue\",\n      \"update\": \"dataExtent[0]\"\n    },\n    {\n      \"name\": \"centerX\",\n      \"update\": \"width / 2\"\n    },\n    {\n      \"name\": \"centerY\",\n      \"update\": \"height / 2\"\n    },\n    {\n      \"name\": \"annotationLabelX\",\n      \"update\": \"width - 10\"\n    },\n    {\n      \"name\": \"annotationLabelY\",\n      \"update\": \"10\"\n    },\n    {\n      \"name\": \"annotationRuleStartX\",\n      \"update\": \"annotationLabelX\"\n    },\n    {\n      \"name\": \"annotationRuleStartY\",\n      \"update\": \"annotationLabelY + 15\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [12, 23, 47, 6, 52, 19],\n      \"transform\": [{\"type\": \"pie\", \"field\": \"data\"}]\n    },\n    {\n      \"name\": \"max_wedge\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.data == maxValue\"},\n        {\"type\": \"collect\", \"sort\": {\"field\": \"data\", \"order\": \"desc\"}},\n        {\"type\": \"window\", \"ops\": [\"row_number\"], \"as\": [\"rank\"]},\n        {\"type\": \"filter\", \"expr\": \"datum.rank == 1\"}\n      ]\n    },\n    {\n      \"name\": \"min_wedge\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\"type\": \"filter\", \"expr\": \"datum.data == minValue\"},\n        {\"type\": \"collect\", \"sort\": {\"field\": \"data\", \"order\": \"asc\"}},\n        {\"type\": \"window\", \"ops\": [\"row_number\"], \"as\": [\"rank\"]},\n        {\"type\": \"filter\", \"expr\": \"datum.rank == 1\"}\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"r\",\n      \"type\": \"sqrt\",\n      \"domain\": {\"data\": \"table\", \"field\": \"data\"},\n      \"zero\": true,\n      \"range\": [20, 100]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"mult\": 0.5},\n          \"y\": {\"field\": {\"group\": \"height\"}, \"mult\": 0.5},\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"innerRadius\": {\"value\": 20},\n          \"outerRadius\": {\"scale\": \"r\", \"field\": \"data\"},\n          \"stroke\": {\"value\": \"#fff\"}\n        },\n        \"update\": {\n          \"fill\": {\"value\": \"#ccc\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"pink\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"mult\": 0.5},\n          \"y\": {\"field\": {\"group\": \"height\"}, \"mult\": 0.5},\n          \"radius\": {\"scale\": \"r\", \"field\": \"data\", \"offset\": 8},\n          \"theta\": {\"signal\": \"(datum.startAngle + datum.endAngle)/2\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"text\": {\"field\": \"data\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"name\": \"contrast_annotation_label\",\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"annotationLabelX\"},\n          \"y\": {\"signal\": \"annotationLabelY\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"signal\": \"'Contrast: Largest (' + maxValue + ') vs. Smallest (' + minValue + ')'\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"max_wedge\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"annotationRuleStartX\"},\n          \"y\": {\"signal\": \"annotationRuleStartY\"},\n          \"x2\": {\"signal\": \"centerX + scale('r', datum.data) * cos((datum.startAngle + datum.endAngle) / 2)\"},\n          \"y2\": {\"signal\": \"centerY + scale('r', datum.data) * sin((datum.startAngle + datum.endAngle) / 2)\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"min_wedge\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"annotationRuleStartX\"},\n          \"y\": {\"signal\": \"annotationRuleStartY\"},\n          \"x2\": {\"signal\": \"centerX + scale('r', datum.data) * cos((datum.startAngle + datum.endAngle) / 2)\"},\n          \"y2\": {\"signal\": \"centerY + scale('r', datum.data) * sin((datum.startAngle + datum.endAngle) / 2)\"},\n          \"stroke\": {\"value\": \"blue\"},\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 29.693076372146606,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "14ff7190bcce/annotated.png",
             "diff": "14ff7190bcce/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic radial plot that encodes two values as the angle and radius of an arc.\",\n  \"width\": 200,\n  \"height\": 200,\n\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [12, 23, 47, 6, 52, 19],\n      \"transform\": [{\"type\": \"pie\", \"field\": \"data\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"r\",\n      \"type\": \"sqrt\",\n      \"domain\": {\"data\": \"table\", \"field\": \"data\"},\n      \"zero\": true,\n      \"range\": [20, 100]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"mult\": 0.5},\n          \"y\": {\"field\": {\"group\": \"height\"}, \"mult\": 0.5},\n          \"startAngle\": {\"field\": \"startAngle\"},\n          \"endAngle\": {\"field\": \"endAngle\"},\n          \"innerRadius\": {\"value\": 20},\n          \"outerRadius\": {\"scale\": \"r\", \"field\": \"data\"},\n          \"stroke\": {\"value\": \"#fff\"}\n        },\n        \"update\": {\n          \"fill\": {\"value\": \"#ccc\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"pink\"}\n        }\n      }\n    },\n\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"table\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": {\"group\": \"width\"}, \"mult\": 0.5},\n          \"y\": {\"field\": {\"group\": \"height\"}, \"mult\": 0.5},\n          \"radius\": {\"scale\": \"r\", \"field\": \"data\", \"offset\": 8},\n          \"theta\": {\"signal\": \"(datum.startAngle + datum.endAngle)/2\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"text\": {\"field\": \"data\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the contrast between the largest and smallest wedges in this radial plot.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A basic radial plot that encodes two values as the angle and radius of an arc, annotated to contrast the largest and smallest wedges.\",\n  \"width\": 200,\n  \"height\": 200,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"table\",\n      \"values\": [12, 23, 47, 6, 52, 19],\n      \"transform\": [\n        { \"type\": \"pie\", \"field\": \"data\" }\n      ]\n    },\n    {\n      \"name\": \"extremes\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"data\", \"data\"],\n          \"ops\": [\"max\", \"min\"],\n          \"as\": [\"maxVal\", \"minVal\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"largest\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"extremes\",\n          \"key\": \"maxVal\",\n          \"fields\": [\"data\"],\n          \"values\": [\"maxVal\"],\n          \"as\": [\"maxVal\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.data === datum.maxVal\" }\n      ]\n    },\n    {\n      \"name\": \"smallest\",\n      \"source\": \"table\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"extremes\",\n          \"key\": \"minVal\",\n          \"fields\": [\"data\"],\n          \"values\": [\"minVal\"],\n          \"as\": [\"minVal\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.data === datum.minVal\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"r\",\n      \"type\": \"sqrt\",\n      \"domain\": { \"data\": \"table\", \"field\": \"data\" },\n      \"zero\": true,\n      \"range\": [20, 100]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": { \"group\": \"width\" }, \"mult\": 0.5 },\n          \"y\": { \"field\": { \"group\": \"height\" }, \"mult\": 0.5 },\n          \"startAngle\": { \"field\": \"startAngle\" },\n          \"endAngle\": { \"field\": \"endAngle\" },\n          \"innerRadius\": { \"value\": 20 },\n          \"outerRadius\": { \"scale\": \"r\", \"field\": \"data\" },\n          \"stroke\": { \"value\": \"#fff\" }\n        },\n        \"update\": {\n          \"fill\": { \"value\": \"#ccc\" }\n        },\n        \"hover\": {\n          \"fill\": { \"value\": \"pink\" }\n        }\n      }\n    },\n    {\n      \"type\": \"arc\",\n      \"name\": \"largestOutline\",\n      \"from\": { \"data\": \"largest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": { \"group\": \"width\" }, \"mult\": 0.5 },\n          \"y\": { \"field\": { \"group\": \"height\" }, \"mult\": 0.5 },\n          \"startAngle\": { \"field\": \"startAngle\" },\n          \"endAngle\": { \"field\": \"endAngle\" },\n          \"innerRadius\": { \"value\": 20 },\n          \"outerRadius\": { \"scale\": \"r\", \"field\": \"data\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#1f77b4\" },\n          \"strokeWidth\": { \"value\": 3 }\n        }\n      }\n    },\n    {\n      \"type\": \"arc\",\n      \"name\": \"smallestOutline\",\n      \"from\": { \"data\": \"smallest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": { \"group\": \"width\" }, \"mult\": 0.5 },\n          \"y\": { \"field\": { \"group\": \"height\" }, \"mult\": 0.5 },\n          \"startAngle\": { \"field\": \"startAngle\" },\n          \"endAngle\": { \"field\": \"endAngle\" },\n          \"innerRadius\": { \"value\": 20 },\n          \"outerRadius\": { \"scale\": \"r\", \"field\": \"data\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 3 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"table\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": { \"group\": \"width\" }, \"mult\": 0.5 },\n          \"y\": { \"field\": { \"group\": \"height\" }, \"mult\": 0.5 },\n          \"radius\": { \"scale\": \"r\", \"field\": \"data\", \"offset\": 8 },\n          \"theta\": { \"signal\": \"(datum.startAngle + datum.endAngle)/2\" },\n          \"fill\": { \"value\": \"#000\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"text\": { \"field\": \"data\" }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"largestLeader\",\n      \"from\": { \"data\": \"largest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": { \"group\": \"width\" }, \"mult\": 0.5 },\n          \"y\": { \"field\": { \"group\": \"height\" }, \"mult\": 0.5 },\n          \"x2\": {\n            \"signal\": \"width/2 + (scale('r', datum.data) + 18) * cos((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"y2\": {\n            \"signal\": \"height/2 + (scale('r', datum.data) + 18) * sin((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"stroke\": { \"value\": \"#1f77b4\" },\n          \"strokeWidth\": { \"value\": 1.5 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"largestLabel\",\n      \"from\": { \"data\": \"largest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"signal\": \"width/2 + (scale('r', datum.data) + 28) * cos((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"y\": {\n            \"signal\": \"height/2 + (scale('r', datum.data) + 28) * sin((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"text\": { \"signal\": \"'Largest: ' + datum.data\" },\n          \"fill\": { \"value\": \"#1f77b4\" },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": {\n            \"signal\": \"cos((datum.startAngle + datum.endAngle)/2 - PI/2) >= 0 ? 'left' : 'right'\"\n          },\n          \"baseline\": { \"value\": \"middle\" }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"name\": \"smallestLeader\",\n      \"from\": { \"data\": \"smallest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": { \"group\": \"width\" }, \"mult\": 0.5 },\n          \"y\": { \"field\": { \"group\": \"height\" }, \"mult\": 0.5 },\n          \"x2\": {\n            \"signal\": \"width/2 + (scale('r', datum.data) + 18) * cos((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"y2\": {\n            \"signal\": \"height/2 + (scale('r', datum.data) + 18) * sin((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"stroke\": { \"value\": \"#d62728\" },\n          \"strokeWidth\": { \"value\": 1.5 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"smallestLabel\",\n      \"from\": { \"data\": \"smallest\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"signal\": \"width/2 + (scale('r', datum.data) + 28) * cos((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"y\": {\n            \"signal\": \"height/2 + (scale('r', datum.data) + 28) * sin((datum.startAngle + datum.endAngle)/2 - PI/2)\"\n          },\n          \"text\": { \"signal\": \"'Smallest: ' + datum.data\" },\n          \"fill\": { \"value\": \"#d62728\" },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": {\n            \"signal\": \"cos((datum.startAngle + datum.endAngle)/2 - PI/2) >= 0 ? 'left' : 'right'\"\n          },\n          \"baseline\": { \"value\": \"middle\" }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"contrastNote\",\n      \"from\": { \"data\": \"extremes\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"value\": 5 },\n          \"y\": { \"value\": 5 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"fill\": { \"value\": \"#333\" },\n          \"fontSize\": { \"value\": 11 },\n          \"text\": { \"signal\": \"'Contrast: ' + datum.maxVal + ' vs ' + datum.minVal + ' (\u0394=' + (datum.maxVal - datum.minVal) + ')'\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 22.26048493385315,
         "metadata": {
@@ -227,7 +263,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "37ff3d259c2e/annotated.png",
             "diff": "37ff3d259c2e/diff.png",

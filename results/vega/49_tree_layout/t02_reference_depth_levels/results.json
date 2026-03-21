@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of Cartesian layouts for a node-link diagram of hierarchical data.\",\n  \"width\": 600,\n  \"height\": 1600,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"labels\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"layout\", \"value\": \"tidy\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"tidy\", \"cluster\"]}\n    },\n    {\n      \"name\": \"links\", \"value\": \"diagonal\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\"line\", \"curve\", \"diagonal\", \"orthogonal\"]\n      }\n    },\n    {\n      \"name\": \"separation\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\"signal\": \"layout\"},\n          \"size\": [{\"signal\": \"height\"}, {\"signal\": \"width - 100\"}],\n          \"separation\": {\"signal\": \"separation\"},\n          \"as\": [\"y\", \"x\", \"depth\", \"children\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"links\",\n      \"source\": \"tree\",\n      \"transform\": [\n        { \"type\": \"treelinks\" },\n        {\n          \"type\": \"linkpath\",\n          \"orient\": \"horizontal\",\n          \"shape\": {\"signal\": \"links\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\"scheme\": \"magma\"},\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"zero\": true\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"links\"},\n      \"encode\": {\n        \"update\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"value\": \"#ccc\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 100},\n          \"stroke\": {\"value\": \"#fff\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 9},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"dx\": {\"signal\": \"datum.children ? -7 : 7\"},\n          \"align\": {\"signal\": \"datum.children ? 'right' : 'left'\"},\n          \"opacity\": {\"signal\": \"labels ? 1 : 0\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add vertical reference lines to mark each depth level of this Flare package hierarchy tree. Label the root level (depth 0: 'flare'), the package level (depth 1: analytics, animate, data, etc.), the class level (depth 2), and the leaf level (depth 3). Use dashed vertical lines and text labels for each level.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of Cartesian layouts for a node-link diagram of hierarchical data.\",\n  \"width\": 600,\n  \"height\": 1600,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"labels\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"layout\", \"value\": \"tidy\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"tidy\", \"cluster\"]}\n    },\n    {\n      \"name\": \"links\", \"value\": \"diagonal\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\"line\", \"curve\", \"diagonal\", \"orthogonal\"]\n      }\n    },\n    {\n      \"name\": \"separation\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\"signal\": \"layout\"},\n          \"size\": [{\"signal\": \"height\"}, {\"signal\": \"width - 100\"}],\n          \"separation\": {\"signal\": \"separation\"},\n          \"as\": [\"y\", \"x\", \"depth\", \"children\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"links\",\n      \"source\": \"tree\",\n      \"transform\": [\n        { \"type\": \"treelinks\" },\n        {\n          \"type\": \"linkpath\",\n          \"orient\": \"horizontal\",\n          \"shape\": {\"signal\": \"links\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"depth_x_coords\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"depth\"],\n          \"fields\": [\"x\"],\n          \"ops\": [\"min\"],\n          \"as\": [\"x_coord\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.depth >= 0 && datum.depth <= 3\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"label\",\n          \"expr\": \"datum.depth == 0 ? 'Root (flare)' : \" +\n                  \"datum.depth == 1 ? 'Package Level' : \" +\n                  \"\" +\n                  \"datum.depth == 2 ? 'Class Level' : \" +\n                  \"datum.depth == 3 ? 'Leaf Level' : ''\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\"scheme\": \"magma\"},\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"zero\": true\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"links\"},\n      \"encode\": {\n        \"update\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"value\": \"#ccc\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 100},\n          \"stroke\": {\"value\": \"#fff\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 9},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"dx\": {\"signal\": \"datum.children ? -7 : 7\"},\n          \"align\": {\"signal\": \"datum.children ? 'right' : 'left'\"},\n          \"opacity\": {\"signal\": \"labels ? 1 : 0\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": {\"data\": \"depth_x_coords\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x_coord\"},\n          \"y\": {\"value\": 0},\n          \"y2\": {\"signal\": \"height\"},\n          \"stroke\": {\"value\": \"lightgray\"},\n          \"strokeDash\": {\"value\": [4, 2]}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"depth_x_coords\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x_coord\"},\n          \"y\": {\"value\": -10},\n          \"text\": {\"field\": \"label\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"gray\"},\n          \"fontSize\": {\"value\": 10}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 25.719194889068604,
         "metadata": {
@@ -161,7 +202,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "points": 30,
           "annotation_images": {
             "input_images": {
               "vega": "dd81df68d74f/input_vega.png"
@@ -206,14 +246,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of Cartesian layouts for a node-link diagram of hierarchical data.\",\n  \"width\": 600,\n  \"height\": 1600,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"labels\", \"value\": true,\n      \"bind\": {\"input\": \"checkbox\"}\n    },\n    {\n      \"name\": \"layout\", \"value\": \"tidy\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"tidy\", \"cluster\"]}\n    },\n    {\n      \"name\": \"links\", \"value\": \"diagonal\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\"line\", \"curve\", \"diagonal\", \"orthogonal\"]\n      }\n    },\n    {\n      \"name\": \"separation\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\"signal\": \"layout\"},\n          \"size\": [{\"signal\": \"height\"}, {\"signal\": \"width - 100\"}],\n          \"separation\": {\"signal\": \"separation\"},\n          \"as\": [\"y\", \"x\", \"depth\", \"children\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"links\",\n      \"source\": \"tree\",\n      \"transform\": [\n        { \"type\": \"treelinks\" },\n        {\n          \"type\": \"linkpath\",\n          \"orient\": \"horizontal\",\n          \"shape\": {\"signal\": \"links\"}\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\"scheme\": \"magma\"},\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"zero\": true\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"path\",\n      \"from\": {\"data\": \"links\"},\n      \"encode\": {\n        \"update\": {\n          \"path\": {\"field\": \"path\"},\n          \"stroke\": {\"value\": \"#ccc\"}\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"value\": 100},\n          \"stroke\": {\"value\": \"#fff\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"field\": \"name\"},\n          \"fontSize\": {\"value\": 9},\n          \"baseline\": {\"value\": \"middle\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"dx\": {\"signal\": \"datum.children ? -7 : 7\"},\n          \"align\": {\"signal\": \"datum.children ? 'right' : 'left'\"},\n          \"opacity\": {\"signal\": \"labels ? 1 : 0\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add vertical reference lines to mark each depth level of this Flare package hierarchy tree. Label the root level (depth 0: 'flare'), the package level (depth 1: analytics, animate, data, etc.), the class level (depth 2), and the leaf level (depth 3). Use dashed vertical lines and text labels for each level.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of Cartesian layouts for a node-link diagram of hierarchical data, with vertical reference lines and labels for depth levels.\",\n  \"width\": 600,\n  \"height\": 1600,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"labels\",\n      \"value\": true,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    },\n    {\n      \"name\": \"layout\",\n      \"value\": \"tidy\",\n      \"bind\": {\n        \"input\": \"radio\",\n        \"options\": [\n          \"tidy\",\n          \"cluster\"\n        ]\n      }\n    },\n    {\n      \"name\": \"links\",\n      \"value\": \"diagonal\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"line\",\n          \"curve\",\n          \"diagonal\",\n          \"orthogonal\"\n        ]\n      }\n    },\n    {\n      \"name\": \"separation\",\n      \"value\": false,\n      \"bind\": {\n        \"input\": \"checkbox\"\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"tree\",\n          \"method\": {\n            \"signal\": \"layout\"\n          },\n          \"size\": [\n            {\n              \"signal\": \"height\"\n            },\n            {\n              \"signal\": \"width - 100\"\n            }\n          ],\n          \"separation\": {\n            \"signal\": \"separation\"\n          },\n          \"as\": [\n            \"y\",\n            \"x\",\n            \"depth\",\n            \"children\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"links\",\n      \"source\": \"tree\",\n      \"transform\": [\n        {\n          \"type\": \"treelinks\"\n        },\n        {\n          \"type\": \"linkpath\",\n          \"orient\": \"horizontal\",\n          \"shape\": {\n            \"signal\": \"links\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"depthLevels\",\n      \"values\": [\n        {\n          \"depth\": 0,\n          \"label\": \"Root (depth 0): flare\"\n        },\n        {\n          \"depth\": 1,\n          \"label\": \"Package (depth 1)\"\n        },\n        {\n          \"depth\": 2,\n          \"label\": \"Class (depth 2)\"\n        },\n        {\n          \"depth\": 3,\n          \"label\": \"Leaf (depth 3)\"\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\n            \"depth\",\n            \"label\"\n          ],\n          \"fields\": [\n            \"depth\"\n          ],\n          \"ops\": [\n            \"min\"\n          ],\n          \"as\": [\n            \"depthMin\"\n          ]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"tree\",\n          \"key\": \"depth\",\n          \"fields\": [\n            \"depth\"\n          ],\n          \"values\": [\n            \"x\"\n          ],\n          \"as\": [\n            \"xPos\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"range\": {\n        \"scheme\": \"magma\"\n      },\n      \"domain\": {\n        \"data\": \"tree\",\n        \"field\": \"depth\"\n      },\n      \"zero\": true\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"depthLevels\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"field\": \"xPos\"\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"y2\": {\n            \"signal\": \"height\"\n          },\n          \"stroke\": {\n            \"value\": \"#999\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          },\n          \"strokeDash\": {\n            \"value\": [\n              4,\n              4\n            ]\n          },\n          \"opacity\": {\n            \"value\": 0.7\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"depthLevels\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"field\": \"xPos\"\n          },\n          \"y\": {\n            \"value\": 12\n          },\n          \"text\": {\n            \"field\": \"label\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"fill\": {\n            \"value\": \"#555\"\n          },\n          \"background\": {\n            \"value\": \"white\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"path\",\n      \"from\": {\n        \"data\": \"links\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"path\": {\n            \"field\": \"path\"\n          },\n          \"stroke\": {\n            \"value\": \"#ccc\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"tree\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\n            \"value\": 100\n          },\n          \"stroke\": {\n            \"value\": \"#fff\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"y\": {\n            \"field\": \"y\"\n          },\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"depth\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"tree\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\n            \"field\": \"name\"\n          },\n          \"fontSize\": {\n            \"value\": 9\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"y\": {\n            \"field\": \"y\"\n          },\n          \"dx\": {\n            \"signal\": \"datum.children ? -7 : 7\"\n          },\n          \"align\": {\n            \"signal\": \"datum.children ? 'right' : 'left'\"\n          },\n          \"opacity\": {\n            \"signal\": \"labels ? 1 : 0\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 14.526760816574097,
         "metadata": {
@@ -224,7 +260,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "570c47059bd7/annotated.png",
             "diff": "570c47059bd7/diff.png",

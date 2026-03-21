@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"2 * PI\"}, {\"signal\": \"width / 2\"}],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"tableau20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"tooltip\": {\"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"a0\"},\n          \"endAngle\": {\"field\": \"a1\"},\n          \"innerRadius\": {\"field\": \"r0\"},\n          \"outerRadius\": {\"field\": \"r1\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\"name\": \"PI\", \"value\": \"Math.PI\"},\n    {\"name\": \"cx\", \"update\": \"width / 2\"},\n    {\"name\": \"cy\", \"update\": \"height / 2\"},\n    {\"name\": \"targetAngle\", \"value\": \"PI / 4\"},\n    {\"name\": \"r_depth0\", \"value\": 20},\n    {\"name\": \"r_depth1\", \"update\": \"width / 2 * 0.3\"},\n    {\"name\": \"r_depth2\", \"update\": \"width / 2 * 0.6\"},\n    {\"name\": \"r_depth3\", \"update\": \"width / 2 * 0.9\"}\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"2 * PI\"}, {\"signal\": \"width / 2\"}],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"tableau20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"tooltip\": {\"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"a0\"},\n          \"endAngle\": {\"field\": \"a1\"},\n          \"innerRadius\": {\"field\": \"r0\"},\n          \"outerRadius\": {\"field\": \"r1\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"zindex\": 2,\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 100\"},\n              \"y\": {\"signal\": \"cy - 100\"},\n              \"text\": {\"value\": \"flare (root)\"},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 100\"},\n              \"y\": {\"signal\": \"cy - 100\"},\n              \"x2\": {\"signal\": \"cx + r_depth0 * cos(targetAngle)\"},\n              \"y2\": {\"signal\": \"cy + r_depth0 * sin(targetAngle)\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [4, 2]},\n              \"opacity\": {\"value\": 0.7}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"zindex\": 2,\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 150\"},\n              \"y\": {\"signal\": \"cy - 50\"},\n              \"text\": {\"value\": \"top-level packages (depth 1)\"},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 150\"},\n              \"y\": {\"signal\": \"cy - 50\"},\n              \"x2\": {\"signal\": \"cx + r_depth1 * cos(targetAngle)\"},\n              \"y2\": {\"signal\": \"cy + r_depth1 * sin(targetAngle)\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [4, 2]},\n              \"opacity\": {\"value\": 0.7}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"zindex\": 2,\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 180\"},\n              \"y\": {\"signal\": \"cy + 50\"},\n              \"text\": {\"value\": \"sub-packages (depth 2)\"},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 180\"},\n              \"y\": {\"signal\": \"cy + 50\"},\n              \"x2\": {\"signal\": \"cx + r_depth2 * cos(targetAngle)\"},\n              \"y2\": {\"signal\": \"cy + r_depth2 * sin(targetAngle)\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [4, 2]},\n              \"opacity\": {\"value\": 0.7}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"zindex\": 2,\n      \"marks\": [\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 200\"},\n              \"y\": {\"signal\": \"cy + 150\"},\n              \"text\": {\"value\": \"individual classes (depth 3)\"},\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"middle\"},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 12},\n              \"fontWeight\": {\"value\": \"bold\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"signal\": \"cx + 200\"},\n              \"y\": {\"signal\": \"cy + 150\"},\n              \"x2\": {\"signal\": \"cx + r_depth3 * cos(targetAngle)\"},\n              \"y2\": {\"signal\": \"cy + r_depth3 * sin(targetAngle)\"},\n              \"stroke\": {\"value\": \"black\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"strokeDash\": {\"value\": [4, 2]},\n              \"opacity\": {\"value\": 0.7}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 35,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 33.16894817352295,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 35,
           "annotation_images": {
             "annotated": "64091ae45c64/annotated.png",
             "diff": "64091ae45c64/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": {\"field\": \"value\"},\n          \"size\": [{\"signal\": \"2 * PI\"}, {\"signal\": \"width / 2\"}],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"data\": \"tree\", \"field\": \"depth\"},\n      \"range\": {\"scheme\": \"tableau20\"}\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": {\"data\": \"tree\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"signal\": \"width / 2\"},\n          \"y\": {\"signal\": \"height / 2\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"depth\"},\n          \"tooltip\": {\"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"}\n        },\n        \"update\": {\n          \"startAngle\": {\"field\": \"a0\"},\n          \"endAngle\": {\"field\": \"a1\"},\n          \"innerRadius\": {\"field\": \"r0\"},\n          \"outerRadius\": {\"field\": \"r1\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An example of a space-fulling radial layout for hierarchical data with annotations explaining the concentric ring structure.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    { \"name\": \"cx\", \"update\": \"width / 2\" },\n    { \"name\": \"cy\", \"update\": \"height / 2\" },\n\n    {\n      \"name\": \"rRoot\",\n      \"update\": \"data('tree').length ? (data('tree')[0].r1) : 0\"\n    },\n    {\n      \"name\": \"rDepth1Inner\",\n      \"update\": \"data('tree').length ? (data('tree')[1].r0) : 0\"\n    },\n    {\n      \"name\": \"rDepth1Outer\",\n      \"update\": \"data('tree').length ? (data('tree')[1].r1) : 0\"\n    },\n    {\n      \"name\": \"rDepth2Inner\",\n      \"update\": \"data('tree').length ? (data('tree')[2].r0) : 0\"\n    },\n    {\n      \"name\": \"rDepth2Outer\",\n      \"update\": \"data('tree').length ? (data('tree')[2].r1) : 0\"\n    },\n    {\n      \"name\": \"rDepth3Inner\",\n      \"update\": \"data('tree').length ? (data('tree')[3].r0) : 0\"\n    },\n    {\n      \"name\": \"rDepth3Outer\",\n      \"update\": \"data('tree').length ? (data('tree')[3].r1) : 0\"\n    },\n\n    { \"name\": \"rDepth1Mid\", \"update\": \"(rDepth1Inner + rDepth1Outer) / 2\" },\n    { \"name\": \"rDepth2Mid\", \"update\": \"(rDepth2Inner + rDepth2Outer) / 2\" },\n    { \"name\": \"rDepth3Mid\", \"update\": \"(rDepth3Inner + rDepth3Outer) / 2\" },\n\n    { \"name\": \"aRoot\", \"value\": -1.2 },\n    { \"name\": \"aDepth1\", \"value\": -0.55 },\n    { \"name\": \"aDepth2\", \"value\": 0.15 },\n    { \"name\": \"aDepth3\", \"value\": 0.85 },\n\n    { \"name\": \"labelPad\", \"value\": 28 },\n    { \"name\": \"arrowPad\", \"value\": 6 }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"tree\",\n      \"url\": \"data/flare.json\",\n      \"transform\": [\n        {\n          \"type\": \"stratify\",\n          \"key\": \"id\",\n          \"parentKey\": \"parent\"\n        },\n        {\n          \"type\": \"partition\",\n          \"field\": \"size\",\n          \"sort\": { \"field\": \"value\" },\n          \"size\": [{ \"signal\": \"2 * PI\" }, { \"signal\": \"width / 2\" }],\n          \"as\": [\"a0\", \"r0\", \"a1\", \"r1\", \"depth\", \"children\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"annotations\",\n      \"values\": [\n        {\n          \"key\": \"root\",\n          \"label\": \"Root: flare\",\n          \"angleSignal\": \"aRoot\",\n          \"radiusSignal\": \"rRoot * 0.55\"\n        },\n        {\n          \"key\": \"depth1\",\n          \"label\": \"Top-level packages (depth 1)\",\n          \"angleSignal\": \"aDepth1\",\n          \"radiusSignal\": \"rDepth1Mid\"\n        },\n        {\n          \"key\": \"depth2\",\n          \"label\": \"Sub-packages (depth 2)\",\n          \"angleSignal\": \"aDepth2\",\n          \"radiusSignal\": \"rDepth2Mid\"\n        },\n        {\n          \"key\": \"depth3\",\n          \"label\": \"Individual classes (depth 3)\",\n          \"angleSignal\": \"aDepth3\",\n          \"radiusSignal\": \"rDepth3Mid\"\n        }\n      ],\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"angle\",\n          \"expr\": \"signal(datum.angleSignal)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"radius\",\n          \"expr\": \"signal(datum.radiusSignal)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"xTarget\",\n          \"expr\": \"cx + datum.radius * cos(datum.angle)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"yTarget\",\n          \"expr\": \"cy + datum.radius * sin(datum.angle)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"xLabel\",\n          \"expr\": \"cx + (datum.radius + labelPad) * cos(datum.angle)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"yLabel\",\n          \"expr\": \"cy + (datum.radius + labelPad) * sin(datum.angle)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"xArrowEnd\",\n          \"expr\": \"cx + (datum.radius + arrowPad) * cos(datum.angle)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"yArrowEnd\",\n          \"expr\": \"cy + (datum.radius + arrowPad) * sin(datum.angle)\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"align\",\n          \"expr\": \"cos(datum.angle) >= 0 ? 'left' : 'right'\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"baseline\",\n          \"expr\": \"sin(datum.angle) >= 0 ? 'top' : 'bottom'\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": { \"data\": \"tree\", \"field\": \"depth\" },\n      \"range\": { \"scheme\": \"tableau20\" }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"arc\",\n      \"from\": { \"data\": \"tree\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"signal\": \"cx\" },\n          \"y\": { \"signal\": \"cy\" },\n          \"fill\": { \"scale\": \"color\", \"field\": \"depth\" },\n          \"tooltip\": {\n            \"signal\": \"datum.name + (datum.size ? ', ' + datum.size + ' bytes' : '')\"\n          }\n        },\n        \"update\": {\n          \"startAngle\": { \"field\": \"a0\" },\n          \"endAngle\": { \"field\": \"a1\" },\n          \"innerRadius\": { \"field\": \"r0\" },\n          \"outerRadius\": { \"field\": \"r1\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 0.5 },\n          \"zindex\": { \"value\": 0 }\n        },\n        \"hover\": {\n          \"stroke\": { \"value\": \"red\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"zindex\": { \"value\": 1 }\n        }\n      }\n    },\n\n    {\n      \"type\": \"rule\",\n      \"name\": \"annotation-arrows\",\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"xLabel\" },\n          \"y\": { \"field\": \"yLabel\" },\n          \"x2\": { \"field\": \"xArrowEnd\" },\n          \"y2\": { \"field\": \"yArrowEnd\" },\n          \"stroke\": { \"value\": \"#333\" },\n          \"strokeWidth\": { \"value\": 1.5 },\n          \"opacity\": { \"value\": 0.95 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"name\": \"annotation-arrowheads\",\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"xTarget\" },\n          \"y\": { \"field\": \"yTarget\" },\n          \"shape\": { \"value\": \"triangle\" },\n          \"size\": { \"value\": 90 },\n          \"angle\": { \"signal\": \"datum.angle * 180 / PI + 90\" },\n          \"fill\": { \"value\": \"#333\" },\n          \"opacity\": { \"value\": 0.95 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"name\": \"annotation-labels\",\n      \"from\": { \"data\": \"annotations\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"field\": \"xLabel\" },\n          \"y\": { \"field\": \"yLabel\" },\n          \"text\": { \"field\": \"label\" },\n          \"fontSize\": { \"value\": 13 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#111\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" },\n          \"align\": { \"field\": \"align\" },\n          \"baseline\": { \"field\": \"baseline\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 35,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 19.825265645980835,
         "metadata": {
@@ -228,7 +264,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: signal\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at xn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18407)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18060)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401",
-          "points": 35,
           "annotation_images": {
             "input_images": {
               "vega": "1d4ec2a5f989/input_vega.png"

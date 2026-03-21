@@ -19,99 +19,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -144,14 +189,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Rotating globe animation depicting earthquake locations. Background - pseudorandomly distributed 'stars'.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"background\": \"#000000\",\n  \"signals\": [\n    {\"name\": \"scale\", \"description\": \"globe scale\", \"value\": 225},\n    {\n      \"name\": \"circleSize\",\n      \"description\": \"Earthquaqe circle size\",\n      \"value\": 1.8\n    },\n    {\"name\": \"textColorMain\", \"value\": \"#dddddd\"},\n    {\"name\": \"textColorSubtitle\", \"value\": \"#888888\"},\n    {\"name\": \"backSideColor\", \"value\": \"#aaaaaa\"},\n    {\n      \"name\": \"pauseClicked\",\n      \"description\": \"rotation pause\",\n      \"value\": false,\n      \"on\": [{\"events\": \"view:click\", \"update\": \"!pauseClicked\", \"force\": true}]\n    },\n    {\n      \"name\": \"globeRotationAngle\",\n      \"description\": \"globe position: changes from 0 to -180 and then from 180 to 0\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"timer{100}\",\n          \"update\": \"pauseClicked ? globeRotationAngle : (globeRotationAngle<=-180?180:globeRotationAngle-1)\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\"name\": \"data-sphere\", \"values\": [{\"type\": \"Sphere\"}]},\n    {\n      \"name\": \"data-json-world-map\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"countries\"}\n    },\n    {\n      \"name\": \"data-earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"features\"}\n    },\n    {\n      \"name\": \"stars\",\n      \"transform\": [\n        {\"type\": \"sequence\", \"start\": 1, \"step\": 1, \"stop\": 201, \"as\": \"star\"},\n        {\"type\": \"formula\", \"expr\": \"ceil(random()*width)\", \"as\": \"x\"},\n        {\"type\": \"formula\", \"expr\": \"ceil(random()*height)\", \"as\": \"y\"},\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.x<60 && datum.y<200 ? 0 : ceil(random()*1.5)\",\n          \"as\": \"size\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"-globeRotationAngle\"}, 0, 0]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleColor\",\n      \"type\": \"linear\",\n      \"domain\": [1.9, 2.9, 3.9, 4.9, 5.9, 6.9, 7.9, 8.9, 9.9],\n      \"range\": [\n        \"#afeeee\",\n        \"#98fb98\",\n        \"#adff2f\",\n        \"#ffff00\",\n        \"#ffd700\",\n        \"#ff8c00\",\n        \"#ff0000\",\n        \"#800000\"\n      ]\n    },\n    {\n      \"name\": \"scaleSize\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"circleSize\"}]\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Earthquakes with magnitude 2.5+, last 30 days (live feed)'\"\n    },\n    \"dy\": -10,\n    \"anchor\": \"start\",\n    \"color\": {\"signal\": \"textColorMain\"},\n    \"font\": {\"value\": \"Tahoma\"},\n    \"fontSize\": {\"value\": 18},\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Click anywhere to pause/resume rotation\",\n\n    \"subtitleColor\": {\"signal\": \"textColorSubtitle\"},\n    \"subtitlePadding\": 5,\n    \"subtitleFont\": {\"value\": \"Tahoma\"}\n  },\n  \"legends\": [\n    {\n      \"type\": \"symbol\",\n      \"fill\": \"scaleColor\",\n      \"orient\": \"left\",\n      \"offset\": -50,\n      \"tickCount\": 8,\n      \"title\": \"Magnitude\",\n      \"titleColor\": {\"signal\": \"textColorMain\"},\n      \"titleFont\": \"Tahoma\",\n      \"titleFontSize\": 14,\n      \"titleFontWeight\": \"lighter\",\n      \"titleAlign\": \"center\",\n      \"titleOrient\": \"top\",\n      \"labelColor\": {\"signal\": \"'#DDDDDD'\"},\n      \"labelAlign\": \"right\",\n      \"labelFontSize\": 13,\n      \"format\": \".4\",\n      \"encode\": {\n        \"symbols\": {\n          \"update\": {\n            \"size\": {\n              \"signal\": \"datum.value<1?0:3.14*scale('scaleSize', exp(datum.value))*scale('scaleSize', exp(datum.value))\"\n            },\n            \"strokeOpacity\": {\"value\": 1},\n            \"fillOpacity\": {\"value\": 0},\n            \"strokeWidth\": {\n              \"signal\": \"1+scale('scaleSize', exp(datum.value))*0.15\"\n            },\n            \"stroke\": {\"signal\": \"scale('scaleColor', datum.value)\"}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"signal\": \"datum.value<1?'':datum.label\"},\n            \"dx\": {\"value\": 25}\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"symbol-circle-stars\",\n      \"type\": \"symbol\",\n      \"shape\": \"circle\",\n      \"from\": {\"data\": \"stars\"},\n      \"index\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"xc\": {\"signal\": \"datum.x\"},\n          \"yc\": {\"signal\": \"datum.y\"},\n          \"size\": {\"signal\": \"datum.size\"},\n          \"fill\": {\"signal\": \"'white'\"},\n          \"opacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"globe-with-blue-sky\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-sphere\"},\n      \"index\": 5,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#000022\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"stroke\": {\n            \"value\": {\n              \"x1\": 1,\n              \"y1\": 1,\n              \"x2\": 0,\n              \"y2\": 0,\n              \"gradient\": \"linear\",\n              \"stops\": [\n                {\"offset\": 0, \"color\": \"#6666FF\"},\n                {\"offset\": 1, \"color\": \"#0000FF\"}\n              ]\n            }\n          },\n          \"strokeWidth\": {\"value\": 8},\n          \"strokeOpacity\": {\"value\": 0.3}\n        }\n      },\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"shape-continets-and-countries\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-json-world-map\"},\n      \"index\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"white\"},\n          \"fillOpacity\": {\"value\": 0.1},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.2}\n        }\n      },\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"shape-circle-earthquakes\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-earthquakes\"},\n      \"index\": 3,\n      \"encode\": {\n        \"update\": {\n          \"strokeOpacity\": {\"value\": 1},\n          \"fillOpacity\": {\"value\": 0},\n          \"strokeWidth\": {\n            \"signal\": \"1+scale('scaleSize', exp(datum.properties.mag))*0.15\"\n          },\n          \"stroke\": {\"signal\": \"scale('scaleColor', datum.properties.mag)\"},\n          \"fill\": {\"signal\": \"scale('scaleColor', datum.properties.mag)\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('scaleSize', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: On the visible face of the globe, identify and label at least three distinct earthquake clusters: (1) the Mid-Atlantic Ridge visible as scattered dots in the Atlantic Ocean, (2) the Mediterranean-Himalayan belt with earthquakes across southern Europe and the Middle East, and (3) the western Americas subduction zone along the coast of South and Central America. Add text labels for each region and brief notes about the tectonic plate interaction causing the earthquakes.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Rotating globe animation depicting earthquake locations. Background - pseudorandomly distributed 'stars'.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"background\": \"#000000\",\n  \"signals\": [\n    {\"name\": \"scale\", \"description\": \"globe scale\", \"value\": 225},\n    {\n      \"name\": \"circleSize\",\n      \"description\": \"Earthquaqe circle size\",\n      \"value\": 1.8\n    },\n    {\"name\": \"textColorMain\", \"value\": \"#dddddd\"},\n    {\"name\": \"textColorSubtitle\", \"value\": \"#888888\"},\n    {\"name\": \"backSideColor\", \"value\": \"#aaaaaa\"},\n    {\n      \"name\": \"pauseClicked\",\n      \"description\": \"rotation pause\",\n      \"value\": false,\n      \"on\": [{\"events\": \"view:click\", \"update\": \"!pauseClicked\", \"force\": true}]\n    },\n    {\n      \"name\": \"globeRotationAngle\",\n      \"description\": \"globe position: changes from 0 to -180 and then from 180 to 0\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"timer{100}\",\n          \"update\": \"pauseClicked ? globeRotationAngle : (globeRotationAngle<=-180?180:globeRotationAngle-1)\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\"name\": \"data-sphere\", \"values\": [{\"type\": \"Sphere\"}]},\n    {\n      \"name\": \"data-json-world-map\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"countries\"}\n    },\n    {\n      \"name\": \"data-earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"features\"}\n    },\n    {\n      \"name\": \"stars\",\n      \"transform\": [\n        {\"type\": \"sequence\", \"start\": 1, \"step\": 1, \"stop\": 201, \"as\": \"star\"},\n        {\"type\": \"formula\", \"expr\": \"ceil(random()*width)\", \"as\": \"x\"},\n        {\"type\": \"formula\", \"expr\": \"ceil(random()*height)\", \"as\": \"y\"},\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.x<60 && datum.y<200 ? 0 : ceil(random()*1.5)\",\n          \"as\": \"size\"\n        }\n      ]\n    },\n    {\n      \"name\": \"earthquake_labels\",\n      \"values\": [\n        {\n          \"name\": \"Mid-Atlantic Ridge\",\n          \"longitude\": -30,\n          \"latitude\": 0,\n          \"label\": \"Mid-Atlantic Ridge\",\n          \"note\": \"Divergent plate boundary\"\n        },\n        {\n          \"name\": \"Mediterranean-Himalayan Belt\",\n          \"longitude\": 30,\n          \"latitude\": 35,\n          \"label\": \"Mediterranean-Himalayan Belt\",\n          \"note\": \"Convergent plate boundary\"\n        },\n        {\n          \"name\": \"Western Americas Subduction Zone\",\n          \"longitude\": -80,\n          \"latitude\": -10,\n          \"label\": \"Western Americas Subduction Zone\",\n          \"note\": \"Convergent plate boundary\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"-globeRotationAngle\"}, 0, 0]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleColor\",\n      \"type\": \"linear\",\n      \"domain\": [1.9, 2.9, 3.9, 4.9, 5.9, 6.9, 7.9, 8.9, 9.9],\n      \"range\": [\n        \"#afeeee\",\n        \"#98fb98\",\n        \"#adff2f\",\n        \"#ffff00\",\n        \"#ffd700\",\n        \"#ff8c00\",\n        \"#ff0000\",\n        \"#800000\"\n      ]\n    },\n    {\n      \"name\": \"scaleSize\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"circleSize\"}]\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Earthquakes with magnitude 2.5+, last 30 days (live feed)'\"\n    },\n    \"dy\": -10,\n    \"anchor\": \"start\",\n    \"color\": {\"signal\": \"textColorMain\"},\n    \"font\": {\"value\": \"Tahoma\"},\n    \"fontSize\": {\"value\": 18},\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Click anywhere to pause/resume rotation\",\n    \"subtitleColor\": {\"signal\": \"textColorSubtitle\"},\n    \"subtitlePadding\": 5,\n    \"subtitleFont\": {\"value\": \"Tahoma\"}\n  },\n  \"legends\": [\n    {\n      \"type\": \"symbol\",\n      \"fill\": \"scaleColor\",\n      \"orient\": \"left\",\n      \"offset\": -50,\n      \"tickCount\": 8,\n      \"title\": \"Magnitude\",\n      \"titleColor\": {\"signal\": \"textColorMain\"},\n      \"titleFont\": \"Tahoma\",\n      \"titleFontSize\": 14,\n      \"titleFontWeight\": \"lighter\",\n      \"titleAlign\": \"center\",\n      \"titleOrient\": \"top\",\n      \"labelColor\": {\"signal\": \"'#DDDDDD'\"},\n      \"labelAlign\": \"right\",\n      \"labelFontSize\": 13,\n      \"format\": \".4\",\n      \"encode\": {\n        \"symbols\": {\n          \"update\": {\n            \"size\": {\n              \"signal\": \"datum.value<1?0:3.14*scale('scaleSize', exp(datum.value))*scale('scaleSize', exp(datum.value))\"\n            },\n            \"strokeOpacity\": {\"value\": 1},\n            \"fillOpacity\": {\"value\": 0},\n            \"strokeWidth\": {\n              \"signal\": \"1+scale('scaleSize', exp(datum.value))*0.15\"\n            },\n            \"stroke\": {\"signal\": \"scale('scaleColor', datum.value)\"}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"signal\": \"datum.value<1?'':datum.label\"},\n            \"dx\": {\"value\": 25}\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"symbol-circle-stars\",\n      \"type\": \"symbol\",\n      \"shape\": \"circle\",\n      \"from\": {\"data\": \"stars\"},\n      \"index\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"xc\": {\"signal\": \"datum.x\"},\n          \"yc\": {\"signal\": \"datum.y\"},\n          \"size\": {\"signal\": \"datum.size\"},\n          \"fill\": {\"signal\": \"'white'\"},\n          \"opacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"globe-with-blue-sky\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-sphere\"},\n      \"index\": 5,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#000022\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"stroke\": {\n            \"value\": {\n              \"x1\": 1,\n              \"y1\": 1,\n              \"x2\": 0,\n              \"y2\": 0,\n              \"gradient\": \"linear\",\n              \"stops\": [\n                {\"offset\": 0, \"color\": \"#6666FF\"},\n                {\"offset\": 1, \"color\": \"#0000FF\"}\n              ]\n            }\n          },\n          \"strokeWidth\": {\"value\": 8},\n          \"strokeOpacity\": {\"value\": 0.3}\n        }\n      },\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"shape-continets-and-countries\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-json-world-map\"},\n      \"index\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"white\"},\n          \"fillOpacity\": {\"value\": 0.1},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.2}\n        }\n      },\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"shape-circle-earthquakes\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-earthquakes\"},\n      \"index\": 3,\n      \"encode\": {\n        \"update\": {\n          \"strokeOpacity\": {\"value\": 1},\n          \"fillOpacity\": {\"value\": 0},\n          \"strokeWidth\": {\n            \"signal\": \"1+scale('scaleSize', exp(datum.properties.mag))*0.15\"\n          },\n          \"stroke\": {\"signal\": \"scale('scaleColor', datum.properties.mag)\"},\n          \"fill\": {\"signal\": \"scale('scaleColor', datum.properties.mag)\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('scaleSize', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"earthquake-cluster-labels\",\n      \"type\": \"text\",\n      \"from\": {\"data\": \"earthquake_labels\"},\n      \"index\": 6,\n      \"transform\": [\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"fields\": [\"longitude\", \"latitude\"]\n        },\n        {\"type\": \"filter\", \"expr\": \"datum.projected\"}\n      ],\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#FFFFFF\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"stroke\": {\"value\": \"#000000\"},\n          \"strokeWidth\": {\"value\": 0.5}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"text\": {\"signal\": \"datum.label + '\\\\n' + datum.note\"},\n          \"opacity\": {\"value\": 1}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 45,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 26.994921684265137,
         "metadata": {
@@ -163,7 +204,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)",
-          "points": 45,
           "annotation_images": {
             "input_images": {
               "vega": "6b3e00abc8b9/input_vega.png"
@@ -208,14 +248,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Rotating globe animation depicting earthquake locations. Background - pseudorandomly distributed 'stars'.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"background\": \"#000000\",\n  \"signals\": [\n    {\"name\": \"scale\", \"description\": \"globe scale\", \"value\": 225},\n    {\n      \"name\": \"circleSize\",\n      \"description\": \"Earthquaqe circle size\",\n      \"value\": 1.8\n    },\n    {\"name\": \"textColorMain\", \"value\": \"#dddddd\"},\n    {\"name\": \"textColorSubtitle\", \"value\": \"#888888\"},\n    {\"name\": \"backSideColor\", \"value\": \"#aaaaaa\"},\n    {\n      \"name\": \"pauseClicked\",\n      \"description\": \"rotation pause\",\n      \"value\": false,\n      \"on\": [{\"events\": \"view:click\", \"update\": \"!pauseClicked\", \"force\": true}]\n    },\n    {\n      \"name\": \"globeRotationAngle\",\n      \"description\": \"globe position: changes from 0 to -180 and then from 180 to 0\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"timer{100}\",\n          \"update\": \"pauseClicked ? globeRotationAngle : (globeRotationAngle<=-180?180:globeRotationAngle-1)\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\"name\": \"data-sphere\", \"values\": [{\"type\": \"Sphere\"}]},\n    {\n      \"name\": \"data-json-world-map\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"countries\"}\n    },\n    {\n      \"name\": \"data-earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\"type\": \"json\", \"property\": \"features\"}\n    },\n    {\n      \"name\": \"stars\",\n      \"transform\": [\n        {\"type\": \"sequence\", \"start\": 1, \"step\": 1, \"stop\": 201, \"as\": \"star\"},\n        {\"type\": \"formula\", \"expr\": \"ceil(random()*width)\", \"as\": \"x\"},\n        {\"type\": \"formula\", \"expr\": \"ceil(random()*height)\", \"as\": \"y\"},\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.x<60 && datum.y<200 ? 0 : ceil(random()*1.5)\",\n          \"as\": \"size\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": {\"signal\": \"scale\"},\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"-globeRotationAngle\"}, 0, 0]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleColor\",\n      \"type\": \"linear\",\n      \"domain\": [1.9, 2.9, 3.9, 4.9, 5.9, 6.9, 7.9, 8.9, 9.9],\n      \"range\": [\n        \"#afeeee\",\n        \"#98fb98\",\n        \"#adff2f\",\n        \"#ffff00\",\n        \"#ffd700\",\n        \"#ff8c00\",\n        \"#ff0000\",\n        \"#800000\"\n      ]\n    },\n    {\n      \"name\": \"scaleSize\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"circleSize\"}]\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Earthquakes with magnitude 2.5+, last 30 days (live feed)'\"\n    },\n    \"dy\": -10,\n    \"anchor\": \"start\",\n    \"color\": {\"signal\": \"textColorMain\"},\n    \"font\": {\"value\": \"Tahoma\"},\n    \"fontSize\": {\"value\": 18},\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Click anywhere to pause/resume rotation\",\n\n    \"subtitleColor\": {\"signal\": \"textColorSubtitle\"},\n    \"subtitlePadding\": 5,\n    \"subtitleFont\": {\"value\": \"Tahoma\"}\n  },\n  \"legends\": [\n    {\n      \"type\": \"symbol\",\n      \"fill\": \"scaleColor\",\n      \"orient\": \"left\",\n      \"offset\": -50,\n      \"tickCount\": 8,\n      \"title\": \"Magnitude\",\n      \"titleColor\": {\"signal\": \"textColorMain\"},\n      \"titleFont\": \"Tahoma\",\n      \"titleFontSize\": 14,\n      \"titleFontWeight\": \"lighter\",\n      \"titleAlign\": \"center\",\n      \"titleOrient\": \"top\",\n      \"labelColor\": {\"signal\": \"'#DDDDDD'\"},\n      \"labelAlign\": \"right\",\n      \"labelFontSize\": 13,\n      \"format\": \".4\",\n      \"encode\": {\n        \"symbols\": {\n          \"update\": {\n            \"size\": {\n              \"signal\": \"datum.value<1?0:3.14*scale('scaleSize', exp(datum.value))*scale('scaleSize', exp(datum.value))\"\n            },\n            \"strokeOpacity\": {\"value\": 1},\n            \"fillOpacity\": {\"value\": 0},\n            \"strokeWidth\": {\n              \"signal\": \"1+scale('scaleSize', exp(datum.value))*0.15\"\n            },\n            \"stroke\": {\"signal\": \"scale('scaleColor', datum.value)\"}\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\"signal\": \"datum.value<1?'':datum.label\"},\n            \"dx\": {\"value\": 25}\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"symbol-circle-stars\",\n      \"type\": \"symbol\",\n      \"shape\": \"circle\",\n      \"from\": {\"data\": \"stars\"},\n      \"index\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"xc\": {\"signal\": \"datum.x\"},\n          \"yc\": {\"signal\": \"datum.y\"},\n          \"size\": {\"signal\": \"datum.size\"},\n          \"fill\": {\"signal\": \"'white'\"},\n          \"opacity\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"globe-with-blue-sky\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-sphere\"},\n      \"index\": 5,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"#000022\"},\n          \"fillOpacity\": {\"value\": 1},\n          \"stroke\": {\n            \"value\": {\n              \"x1\": 1,\n              \"y1\": 1,\n              \"x2\": 0,\n              \"y2\": 0,\n              \"gradient\": \"linear\",\n              \"stops\": [\n                {\"offset\": 0, \"color\": \"#6666FF\"},\n                {\"offset\": 1, \"color\": \"#0000FF\"}\n              ]\n            }\n          },\n          \"strokeWidth\": {\"value\": 8},\n          \"strokeOpacity\": {\"value\": 0.3}\n        }\n      },\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"shape-continets-and-countries\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-json-world-map\"},\n      \"index\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\"value\": \"white\"},\n          \"fillOpacity\": {\"value\": 0.1},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.2}\n        }\n      },\n      \"transform\": [{\"type\": \"geoshape\", \"projection\": \"projection\"}]\n    },\n    {\n      \"name\": \"shape-circle-earthquakes\",\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"data-earthquakes\"},\n      \"index\": 3,\n      \"encode\": {\n        \"update\": {\n          \"strokeOpacity\": {\"value\": 1},\n          \"fillOpacity\": {\"value\": 0},\n          \"strokeWidth\": {\n            \"signal\": \"1+scale('scaleSize', exp(datum.properties.mag))*0.15\"\n          },\n          \"stroke\": {\"signal\": \"scale('scaleColor', datum.properties.mag)\"},\n          \"fill\": {\"signal\": \"scale('scaleColor', datum.properties.mag)\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('scaleSize', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: On the visible face of the globe, identify and label at least three distinct earthquake clusters: (1) the Mid-Atlantic Ridge visible as scattered dots in the Atlantic Ocean, (2) the Mediterranean-Himalayan belt with earthquakes across southern Europe and the Middle East, and (3) the western Americas subduction zone along the coast of South and Central America. Add text labels for each region and brief notes about the tectonic plate interaction causing the earthquakes.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Rotating globe animation depicting earthquake locations. Background - pseudorandomly distributed 'stars'. Adds labels for three visible earthquake clusters with brief tectonic notes.\",\n  \"width\": 600,\n  \"height\": 600,\n  \"padding\": 5,\n  \"autosize\": \"pad\",\n  \"background\": \"#000000\",\n  \"signals\": [\n    {\n      \"name\": \"scale\",\n      \"description\": \"globe scale\",\n      \"value\": 225\n    },\n    {\n      \"name\": \"circleSize\",\n      \"description\": \"Earthquaqe circle size\",\n      \"value\": 1.8\n    },\n    {\n      \"name\": \"textColorMain\",\n      \"value\": \"#dddddd\"\n    },\n    {\n      \"name\": \"textColorSubtitle\",\n      \"value\": \"#888888\"\n    },\n    {\n      \"name\": \"backSideColor\",\n      \"value\": \"#aaaaaa\"\n    },\n    {\n      \"name\": \"pauseClicked\",\n      \"description\": \"rotation pause\",\n      \"value\": false,\n      \"on\": [\n        {\n          \"events\": \"view:click\",\n          \"update\": \"!pauseClicked\",\n          \"force\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"globeRotationAngle\",\n      \"description\": \"globe position: changes from 0 to -180 and then from 180 to 0\",\n      \"init\": \"0\",\n      \"on\": [\n        {\n          \"events\": \"timer{100}\",\n          \"update\": \"pauseClicked ? globeRotationAngle : (globeRotationAngle<=-180?180:globeRotationAngle-1)\"\n        }\n      ]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"data-sphere\",\n      \"values\": [\n        {\n          \"type\": \"Sphere\"\n        }\n      ]\n    },\n    {\n      \"name\": \"data-json-world-map\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"data-earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    },\n    {\n      \"name\": \"stars\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": 1,\n          \"step\": 1,\n          \"stop\": 201,\n          \"as\": \"star\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"ceil(random()*width)\",\n          \"as\": \"x\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"ceil(random()*height)\",\n          \"as\": \"y\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.x<60 && datum.y<200 ? 0 : ceil(random()*1.5)\",\n          \"as\": \"size\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cluster-labels\",\n      \"values\": [\n        {\n          \"id\": \"mid_atlantic\",\n          \"name\": \"Mid-Atlantic Ridge\",\n          \"note\": \"Divergent boundary: seafloor spreading creates frequent shallow quakes.\",\n          \"lon\": -30,\n          \"lat\": 10,\n          \"dx\": 0,\n          \"dy\": -10\n        },\n        {\n          \"id\": \"med_himalayan\",\n          \"name\": \"Mediterranean\u2013Himalayan belt\",\n          \"note\": \"Convergence/collision: Africa/Arabia push into Eurasia, uplifting and faulting.\",\n          \"lon\": 35,\n          \"lat\": 38,\n          \"dx\": 0,\n          \"dy\": -10\n        },\n        {\n          \"id\": \"west_americas\",\n          \"name\": \"Western Americas subduction zone\",\n          \"note\": \"Subduction: oceanic plates dive beneath the Americas, producing large quakes.\",\n          \"lon\": -78,\n          \"lat\": -10,\n          \"dx\": 0,\n          \"dy\": -10\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": {\n        \"signal\": \"scale\"\n      },\n      \"type\": \"orthographic\",\n      \"translate\": {\n        \"signal\": \"[width/2, height/2]\"\n      },\n      \"rotate\": [\n        {\n          \"signal\": \"-globeRotationAngle\"\n        },\n        0,\n        0\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"scaleColor\",\n      \"type\": \"linear\",\n      \"domain\": [\n        1.9,\n        2.9,\n        3.9,\n        4.9,\n        5.9,\n        6.9,\n        7.9,\n        8.9,\n        9.9\n      ],\n      \"range\": [\n        \"#afeeee\",\n        \"#98fb98\",\n        \"#adff2f\",\n        \"#ffff00\",\n        \"#ffd700\",\n        \"#ff8c00\",\n        \"#ff0000\",\n        \"#800000\"\n      ]\n    },\n    {\n      \"name\": \"scaleSize\",\n      \"type\": \"sqrt\",\n      \"domain\": [\n        0,\n        100\n      ],\n      \"range\": [\n        0,\n        {\n          \"signal\": \"circleSize\"\n        }\n      ]\n    }\n  ],\n  \"title\": {\n    \"text\": {\n      \"signal\": \"'Earthquakes with magnitude 2.5+, last 30 days (live feed)'\"\n    },\n    \"dy\": -10,\n    \"anchor\": \"start\",\n    \"color\": {\n      \"signal\": \"textColorMain\"\n    },\n    \"font\": {\n      \"value\": \"Tahoma\"\n    },\n    \"fontSize\": {\n      \"value\": 18\n    },\n    \"fontWeight\": \"lighter\",\n    \"subtitle\": \"Click anywhere to pause/resume rotation\",\n    \"subtitleColor\": {\n      \"signal\": \"textColorSubtitle\"\n    },\n    \"subtitlePadding\": 5,\n    \"subtitleFont\": {\n      \"value\": \"Tahoma\"\n    }\n  },\n  \"legends\": [\n    {\n      \"type\": \"symbol\",\n      \"fill\": \"scaleColor\",\n      \"orient\": \"left\",\n      \"offset\": -50,\n      \"tickCount\": 8,\n      \"title\": \"Magnitude\",\n      \"titleColor\": {\n        \"signal\": \"textColorMain\"\n      },\n      \"titleFont\": \"Tahoma\",\n      \"titleFontSize\": 14,\n      \"titleFontWeight\": \"lighter\",\n      \"titleAlign\": \"center\",\n      \"titleOrient\": \"top\",\n      \"labelColor\": {\n        \"signal\": \"'#DDDDDD'\"\n      },\n      \"labelAlign\": \"right\",\n      \"labelFontSize\": 13,\n      \"format\": \".4\",\n      \"encode\": {\n        \"symbols\": {\n          \"update\": {\n            \"size\": {\n              \"signal\": \"datum.value<1?0:3.14*scale('scaleSize', exp(datum.value))*scale('scaleSize', exp(datum.value))\"\n            },\n            \"strokeOpacity\": {\n              \"value\": 1\n            },\n            \"fillOpacity\": {\n              \"value\": 0\n            },\n            \"strokeWidth\": {\n              \"signal\": \"1+scale('scaleSize', exp(datum.value))*0.15\"\n            },\n            \"stroke\": {\n              \"signal\": \"scale('scaleColor', datum.value)\"\n            }\n          }\n        },\n        \"labels\": {\n          \"update\": {\n            \"text\": {\n              \"signal\": \"datum.value<1?'':datum.label\"\n            },\n            \"dx\": {\n              \"value\": 25\n            }\n          }\n        }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"symbol-circle-stars\",\n      \"type\": \"symbol\",\n      \"shape\": \"circle\",\n      \"from\": {\n        \"data\": \"stars\"\n      },\n      \"index\": 0,\n      \"encode\": {\n        \"enter\": {\n          \"xc\": {\n            \"signal\": \"datum.x\"\n          },\n          \"yc\": {\n            \"signal\": \"datum.y\"\n          },\n          \"size\": {\n            \"signal\": \"datum.size\"\n          },\n          \"fill\": {\n            \"signal\": \"'white'\"\n          },\n          \"opacity\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"globe-with-blue-sky\",\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"data-sphere\"\n      },\n      \"index\": 5,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\n            \"value\": \"#000022\"\n          },\n          \"fillOpacity\": {\n            \"value\": 1\n          },\n          \"stroke\": {\n            \"value\": {\n              \"x1\": 1,\n              \"y1\": 1,\n              \"x2\": 0,\n              \"y2\": 0,\n              \"gradient\": \"linear\",\n              \"stops\": [\n                {\n                  \"offset\": 0,\n                  \"color\": \"#6666FF\"\n                },\n                {\n                  \"offset\": 1,\n                  \"color\": \"#0000FF\"\n                }\n              ]\n            }\n          },\n          \"strokeWidth\": {\n            \"value\": 8\n          },\n          \"strokeOpacity\": {\n            \"value\": 0.3\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"shape-continets-and-countries\",\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"data-json-world-map\"\n      },\n      \"index\": 2,\n      \"encode\": {\n        \"enter\": {\n          \"fill\": {\n            \"value\": \"white\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.1\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.2\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"name\": \"shape-circle-earthquakes\",\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"data-earthquakes\"\n      },\n      \"index\": 3,\n      \"encode\": {\n        \"update\": {\n          \"strokeOpacity\": {\n            \"value\": 1\n          },\n          \"fillOpacity\": {\n            \"value\": 0\n          },\n          \"strokeWidth\": {\n            \"signal\": \"1+scale('scaleSize', exp(datum.properties.mag))*0.15\"\n          },\n          \"stroke\": {\n            \"signal\": \"scale('scaleColor', datum.properties.mag)\"\n          },\n          \"fill\": {\n            \"signal\": \"scale('scaleColor', datum.properties.mag)\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('scaleSize', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"cluster-label-leaders\",\n      \"type\": \"path\",\n      \"from\": {\n        \"data\": \"cluster-labels\"\n      },\n      \"index\": 4,\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\n            \"value\": \"#DDDDDD\"\n          },\n          \"strokeOpacity\": {\n            \"value\": 0.65\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geopath\",\n          \"projection\": \"projection\",\n          \"field\": \"geo\"\n        }\n      ]\n    },\n    {\n      \"name\": \"cluster-label-title\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"cluster-labels\"\n      },\n      \"index\": 6,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection('projection', [datum.lon, datum.lat])[0] + datum.dx\"\n          },\n          \"y\": {\n            \"signal\": \"projection('projection', [datum.lon, datum.lat])[1] + datum.dy\"\n          },\n          \"text\": {\n            \"signal\": \"datum.name\"\n          },\n          \"fill\": {\n            \"value\": \"#DDDDDD\"\n          },\n          \"font\": {\n            \"value\": \"Tahoma\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"bottom\"\n          },\n          \"opacity\": {\n            \"signal\": \"projection('projection', [datum.lon, datum.lat]) ? (projection('projection', [datum.lon, datum.lat])[2] > 0 ? 1 : 0) : 0\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"cluster-label-note\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"cluster-labels\"\n      },\n      \"index\": 6,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection('projection', [datum.lon, datum.lat])[0] + datum.dx\"\n          },\n          \"y\": {\n            \"signal\": \"projection('projection', [datum.lon, datum.lat])[1] + datum.dy + 4\"\n          },\n          \"text\": {\n            \"signal\": \"datum.note\"\n          },\n          \"fill\": {\n            \"value\": \"#AAAAAA\"\n          },\n          \"font\": {\n            \"value\": \"Tahoma\"\n          },\n          \"fontSize\": {\n            \"value\": 10\n          },\n          \"fontWeight\": {\n            \"value\": \"normal\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"top\"\n          },\n          \"lineBreak\": {\n            \"value\": \"\\n\"\n          },\n          \"limit\": {\n            \"value\": 220\n          },\n          \"opacity\": {\n            \"signal\": \"projection('projection', [datum.lon, datum.lat]) ? (projection('projection', [datum.lon, datum.lat])[2] > 0 ? 1 : 0) : 0\"\n          }\n        }\n      }\n    }\n  ],\n  \"transform\": [\n    {\n      \"type\": \"formula\",\n      \"expr\": \"{'type':'LineString','coordinates':[[datum.lon, datum.lat],[datum.lon, datum.lat]]}\",\n      \"as\": \"geo\"\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 45,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 27.979283094406128,
         "metadata": {
@@ -227,7 +263,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: projection\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at MemberExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25113)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at BinaryExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25625)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)",
-          "points": 45,
           "annotation_images": {
             "input_images": {
               "vega": "dbaa7ab54daa/input_vega.png"

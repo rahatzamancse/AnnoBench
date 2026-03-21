@@ -19,99 +19,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -144,14 +189,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the following: (1) Circle the Alaska/Aleutian cluster at the top and label 'North American-Pacific plate boundary \u2014 Aleutian subduction zone', (2) Circle the earthquake chain along the west coast of Central and South America and label 'Nazca-South American plate convergence', (3) Point to the cluster of quakes in the Caribbean region and label 'Caribbean plate boundary', (4) Note the largest magnitude dots visible and label one 'Largest quake this week'. The earthquake sizes encode magnitude via circle area.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes, with added annotations.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    },\n    {\n      \"name\": \"annotations\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"aleutian_circle\", \"type\": \"circle\"},\n          \"geometry\": {\n            \"type\": \"Point\",\n            \"coordinates\": [-170, 55]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"aleutian_label\", \"type\": \"label\", \"text\": \"North American-Pacific plate boundary \u2014 Aleutian subduction zone\"},\n          \"geometry\": {\n            \"type\": \"Point\",\n            \"coordinates\": [-150, 60]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"nazca_circle\", \"type\": \"circle\"},\n          \"geometry\": {\n            \"type\": \"Point\",\n            \"coordinates\": [-75, -20]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"nazca_label\", \"type\": \"label\", \"text\": \"Nazca-South American plate convergence\"},\n          \"geometry\": {\n            \"type\": \"Point\",\n            \"coordinates\": [-65, -30]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"caribbean_arrow\", \"type\": \"arrow\"},\n          \"geometry\": {\n            \"type\": \"LineString\",\n            \"coordinates\": [\n              [-60, 25],\n              [-70, 15]\n            ]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"caribbean_label\", \"type\": \"label\", \"text\": \"Caribbean plate boundary\"},\n          \"geometry\": {\n            \"type\": \"Point\",\n            \"coordinates\": [-60, 25]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"largest_quake_arrow\", \"type\": \"arrow\"},\n          \"geometry\": {\n            \"type\": \"LineString\",\n            \"coordinates\": [\n              [-140, 40],\n              [-150, 50]\n            ]\n          }\n        },\n        {\n          \"type\": \"Feature\",\n          \"properties\": {\"id\": \"largest_quake_label\", \"type\": \"label\", \"text\": \"Largest quake this week\"},\n          \"geometry\": {\n            \"type\": \"Point\",\n            \"coordinates\": [-140, 40]\n          }\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"annotations\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"orange\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"fill\": {\"value\": null}\n        },\n        \"enter\": {\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.properties.type == 'circle'\"\n        },\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"value\": 30}\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"annotations\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"orange\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.properties.type == 'arrow'\"\n        },\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"annotations\"},\n      \"encode\": {\n        \"update\": {\n          \"text\": {\"field\": \"properties.text\"},\n          \"fill\": {\"value\": \"orange\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"dx\": {\"value\": 10},\n          \"dy\": {\"value\": -10}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.properties.type == 'label'\"\n        },\n        {\n          \"type\": \"geopoint\",\n          \"projection\": \"projection\",\n          \"field\": \"geometry.coordinates\"\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 50,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 27.687681674957275,
         "metadata": {
@@ -163,7 +204,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)",
-          "points": 50,
           "annotation_images": {
             "input_images": {
               "vega": "46a4825cd216/input_vega.png"
@@ -208,14 +248,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\", \"value\": 6,\n      \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 12}\n    },\n    {\n      \"name\": \"rotate0\", \"value\": 90,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    },\n    {\n      \"name\": \"rotate1\", \"value\": -5,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\"type\": \"Sphere\"}\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\"signal\": \"[width/2, height/2]\"},\n      \"rotate\": [{\"signal\": \"rotate0\"}, {\"signal\": \"rotate1\"}, 0]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [0, 100],\n      \"range\": [0, {\"signal\": \"quakeSize\"}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"sphere\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"aliceblue\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 1.5}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\"value\": \"mintcream\"},\n          \"stroke\": {\"value\": \"black\"},\n          \"strokeWidth\": {\"value\": 0.35}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"earthquakes\"},\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\"value\": 0.25},\n          \"fill\": {\"value\": \"red\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\"expr\": \"scale('size', exp(datum.properties.mag))\"}\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the following: (1) Circle the Alaska/Aleutian cluster at the top and label 'North American-Pacific plate boundary \u2014 Aleutian subduction zone', (2) Circle the earthquake chain along the west coast of Central and South America and label 'Nazca-South American plate convergence', (3) Point to the cluster of quakes in the Caribbean region and label 'Caribbean plate boundary', (4) Note the largest magnitude dots visible and label one 'Largest quake this week'. The earthquake sizes encode magnitude via circle area.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"An interactive globe depicting earthquake locations and magnitudes, annotated with major plate-boundary clusters and the largest visible quake.\",\n  \"padding\": 10,\n  \"width\": 450,\n  \"height\": 450,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"quakeSize\",\n      \"value\": 6,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": 0,\n        \"max\": 12\n      }\n    },\n    {\n      \"name\": \"rotate0\",\n      \"value\": 90,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -180,\n        \"max\": 180\n      }\n    },\n    {\n      \"name\": \"rotate1\",\n      \"value\": -5,\n      \"bind\": {\n        \"input\": \"range\",\n        \"min\": -180,\n        \"max\": 180\n      }\n    },\n    {\n      \"name\": \"alaskaLon\",\n      \"value\": -170\n    },\n    {\n      \"name\": \"alaskaLat\",\n      \"value\": 55\n    },\n    {\n      \"name\": \"nazcaLon\",\n      \"value\": -75\n    },\n    {\n      \"name\": \"nazcaLat\",\n      \"value\": -15\n    },\n    {\n      \"name\": \"caribLon\",\n      \"value\": -70\n    },\n    {\n      \"name\": \"caribLat\",\n      \"value\": 18\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"sphere\",\n      \"values\": [\n        {\n          \"type\": \"Sphere\"\n        }\n      ]\n    },\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"earthquakes\",\n      \"url\": \"data/earthquakes.json\",\n      \"format\": {\n        \"type\": \"json\",\n        \"property\": \"features\"\n      }\n    },\n    {\n      \"name\": \"largestQuake\",\n      \"source\": \"earthquakes\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"mag\",\n          \"expr\": \"datum.properties && isValid(datum.properties.mag) ? datum.properties.mag : null\"\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.mag)\"\n        },\n        {\n          \"type\": \"collect\",\n          \"sort\": {\n            \"field\": \"mag\",\n            \"order\": \"descending\"\n          }\n        },\n        {\n          \"type\": \"window\",\n          \"ops\": [\n            \"row_number\"\n          ],\n          \"as\": [\n            \"rank\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank === 1\"\n        }\n      ]\n    },\n    {\n      \"name\": \"annotationPoints\",\n      \"values\": [\n        {\n          \"id\": \"alaska\",\n          \"lon\": -170,\n          \"lat\": 55,\n          \"label\": \"North American-Pacific plate boundary \u2014 Aleutian subduction zone\",\n          \"dx\": 18,\n          \"dy\": -18\n        },\n        {\n          \"id\": \"nazca\",\n          \"lon\": -75,\n          \"lat\": -15,\n          \"label\": \"Nazca-South American plate convergence\",\n          \"dx\": 18,\n          \"dy\": 18\n        },\n        {\n          \"id\": \"caribbean\",\n          \"lon\": -70,\n          \"lat\": 18,\n          \"label\": \"Caribbean plate boundary\",\n          \"dx\": 18,\n          \"dy\": -18\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"scale\": 225,\n      \"type\": \"orthographic\",\n      \"translate\": {\n        \"signal\": \"[width/2, height/2]\"\n      },\n      \"rotate\": [\n        {\n          \"signal\": \"rotate0\"\n        },\n        {\n          \"signal\": \"rotate1\"\n        },\n        0\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"type\": \"sqrt\",\n      \"domain\": [\n        0,\n        100\n      ],\n      \"range\": [\n        0,\n        {\n          \"signal\": \"quakeSize\"\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"sphere\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"value\": \"aliceblue\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1.5\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"world\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"fill\": {\n            \"value\": \"mintcream\"\n          },\n          \"stroke\": {\n            \"value\": \"black\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.35\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\"\n        }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\n        \"data\": \"earthquakes\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"opacity\": {\n            \"value\": 0.25\n          },\n          \"fill\": {\n            \"value\": \"red\"\n          }\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"geoshape\",\n          \"projection\": \"projection\",\n          \"pointRadius\": {\n            \"expr\": \"scale('size', exp(datum.properties.mag))\"\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"alaskaCircle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([alaskaLon, alaskaLat])[0]\"\n          },\n          \"y\": {\n            \"signal\": \"projection([alaskaLon, alaskaLat])[1]\"\n          },\n          \"size\": {\n            \"value\": 5200\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"stroke\": {\n            \"value\": \"#1f2937\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"alaskaLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([alaskaLon, alaskaLat])[0] + 18\"\n          },\n          \"y\": {\n            \"signal\": \"projection([alaskaLon, alaskaLat])[1] - 18\"\n          },\n          \"text\": {\n            \"value\": \"North American-Pacific plate boundary \u2014 Aleutian subduction zone\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#111827\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          },\n          \"paintOrder\": {\n            \"value\": \"stroke\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"limit\": {\n            \"value\": 220\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"nazcaCircle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([nazcaLon, nazcaLat])[0]\"\n          },\n          \"y\": {\n            \"signal\": \"projection([nazcaLon, nazcaLat])[1]\"\n          },\n          \"size\": {\n            \"value\": 9000\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"stroke\": {\n            \"value\": \"#1f2937\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"nazcaLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([nazcaLon, nazcaLat])[0] + 18\"\n          },\n          \"y\": {\n            \"signal\": \"projection([nazcaLon, nazcaLat])[1] + 18\"\n          },\n          \"text\": {\n            \"value\": \"Nazca-South American plate convergence\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#111827\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          },\n          \"paintOrder\": {\n            \"value\": \"stroke\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"limit\": {\n            \"value\": 220\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"caribbeanCircle\",\n      \"type\": \"symbol\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([caribLon, caribLat])[0]\"\n          },\n          \"y\": {\n            \"signal\": \"projection([caribLon, caribLat])[1]\"\n          },\n          \"size\": {\n            \"value\": 4200\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"stroke\": {\n            \"value\": \"#1f2937\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"caribbeanLabel\",\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([caribLon, caribLat])[0] + 18\"\n          },\n          \"y\": {\n            \"signal\": \"projection([caribLon, caribLat])[1] - 18\"\n          },\n          \"text\": {\n            \"value\": \"Caribbean plate boundary\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#111827\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          },\n          \"paintOrder\": {\n            \"value\": \"stroke\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"limit\": {\n            \"value\": 220\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"largestQuakePointer\",\n      \"type\": \"rule\",\n      \"from\": {\n        \"data\": \"largestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[0] + 10\"\n          },\n          \"y\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[1] - 10\"\n          },\n          \"x2\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[0]\"\n          },\n          \"y2\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[1]\"\n          },\n          \"stroke\": {\n            \"value\": \"#111827\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"largestQuakeDotOutline\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"largestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[0]\"\n          },\n          \"y\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[1]\"\n          },\n          \"size\": {\n            \"signal\": \"pow(scale('size', exp(datum.properties.mag)) + 6, 2)\"\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"stroke\": {\n            \"value\": \"#111827\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          },\n          \"opacity\": {\n            \"value\": 0.95\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"largestQuakeLabel\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"largestQuake\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[0] + 14\"\n          },\n          \"y\": {\n            \"signal\": \"projection([datum.geometry.coordinates[0], datum.geometry.coordinates[1]])[1] - 14\"\n          },\n          \"text\": {\n            \"value\": \"Largest quake this week\"\n          },\n          \"font\": {\n            \"value\": \"sans-serif\"\n          },\n          \"fontSize\": {\n            \"value\": 11\n          },\n          \"fill\": {\n            \"value\": \"#111827\"\n          },\n          \"stroke\": {\n            \"value\": \"white\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          },\n          \"paintOrder\": {\n            \"value\": \"stroke\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"limit\": {\n            \"value\": 180\n          }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 50,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 38.977402448654175,
         "metadata": {
@@ -227,7 +263,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: projection\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at MemberExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25113)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)",
-          "points": 50,
           "annotation_images": {
             "input_images": {
               "vega": "dd3da788e408/input_vega.png"

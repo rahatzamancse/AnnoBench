@@ -39,7 +39,6 @@ from annobench.dataset_manager import (
 from annobench.result_manager import (
     ResultManager,
     BenchmarkRun,
-    ChartResult,
     TaskResult as TaskResultData,
     RunNotFoundError,
     _merge_root_into_result,
@@ -783,20 +782,10 @@ async def get_manual_evaluation_questions(
 
     result_dict = dict(entry.get("result", {}))
     _merge_root_into_result(task_data, result_dict)
-    md = dict(result_dict.get("metadata", {}))
-    images = entry.get("images", {})
-    vlm_evals = entry.get("vlm_evaluations", [])
-    if images:
-        md["annotation_images"] = images
-    if vlm_evals:
-        md["vlm_evaluations"] = vlm_evals
-    result_dict["metadata"] = md
     task = TaskResultData.from_dict(result_dict)
 
-    manual_evaluator = ManualEvaluator.from_task_metadata(task.metadata, task.evaluation, task.task_type)
-
     return {
-        "questions": manual_evaluator.get_questions(),
+        "questions": _get_manual_evaluation_questions(task_data),
         "has_existing_evaluation": task.manual_evaluation is not None,
         "existing_evaluation": task.manual_evaluation,
     }
@@ -1438,10 +1427,15 @@ def _format_task_results_from_chart_result(
 ) -> List[Dict[str, Any]]:
     chart_id = chart_result_data.get("chart_id", "")
     task_results = []
+    questions_by_task: Dict[str, List[Dict[str, Any]]] = {}
     for task_data in chart_result_data.get("task_results", []):
         task = TaskResultData.from_dict(task_data)
         effective_rubric_scores, score_source = task.get_effective_rubric_scores()
-        manual_evaluator = ManualEvaluator.from_task_metadata(task.metadata, task.evaluation, task.task_type)
+
+        if task.task_id not in questions_by_task and dataset_id:
+            stored_task_data = result_manager._load_task_results_file(dataset_id, chart_id, task.task_id)
+            questions_by_task[task.task_id] = _get_manual_evaluation_questions(stored_task_data)
+
         task_results.append({
             "chart_id": chart_id,
             "task_id": task.task_id,
@@ -1462,13 +1456,18 @@ def _format_task_results_from_chart_result(
             "output_render_error": task.metadata.get("output_render_error"),
             "input_render_errors": task.metadata.get("input_render_errors"),
             "manual_evaluation": task.manual_evaluation,
-            "manual_evaluation_questions": manual_evaluator.get_questions(),
+            "manual_evaluation_questions": questions_by_task.get(task.task_id, []),
             "effective_rubric_scores": effective_rubric_scores,
             "score_source": score_source,
             "reused": task.metadata.get("reused", False),
             "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
         })
     return task_results
+
+
+def _get_manual_evaluation_questions(task_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Get manual evaluation questions from root of task_data."""
+    return task_data.get("manual_evaluation_questions", [])
 
 
 def _format_entries_from_task_data(
@@ -1483,6 +1482,8 @@ def _format_entries_from_task_data(
     """
     chart_id = task_data.get("chart_id", "")
     results: List[Dict[str, Any]] = []
+
+    manual_questions: List[Dict[str, Any]] | None = None
 
     for entry in task_data.get("task_results", []):
         result_dict = dict(entry.get("result", {}))
@@ -1499,7 +1500,9 @@ def _format_entries_from_task_data(
 
         task = TaskResultData.from_dict(result_dict)
         effective_rubric_scores, score_source = task.get_effective_rubric_scores()
-        manual_evaluator = ManualEvaluator.from_task_metadata(task.metadata, task.evaluation, task.task_type)
+
+        if manual_questions is None:
+            manual_questions = _get_manual_evaluation_questions(task_data)
 
         model_info = entry.get("model_info", {})
         benchmark_config = entry.get("benchmark_config", {})
@@ -1527,7 +1530,7 @@ def _format_entries_from_task_data(
             "output_render_error": task.metadata.get("output_render_error"),
             "input_render_errors": task.metadata.get("input_render_errors"),
             "manual_evaluation": task.manual_evaluation,
-            "manual_evaluation_questions": manual_evaluator.get_questions(),
+            "manual_evaluation_questions": manual_questions,
             "effective_rubric_scores": effective_rubric_scores,
             "score_source": score_source,
             "reused": task.metadata.get("reused", False),

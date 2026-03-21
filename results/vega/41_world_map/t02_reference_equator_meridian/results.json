@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A configurable map of countries of the world.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"type\",\n      \"value\": \"mercator\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"albers\",\n          \"albersUsa\",\n          \"azimuthalEqualArea\",\n          \"azimuthalEquidistant\",\n          \"conicConformal\",\n          \"conicEqualArea\",\n          \"conicEquidistant\",\n          \"equalEarth\",\n          \"equirectangular\",\n          \"gnomonic\",\n          \"mercator\",\n          \"naturalEarth1\",\n          \"orthographic\",\n          \"stereographic\",\n          \"transverseMercator\"\n        ]\n      }\n    },\n    { \"name\": \"scale\", \"value\": 150,\n      \"bind\": {\"input\": \"range\", \"min\": 50, \"max\": 2000, \"step\": 1} },\n    { \"name\": \"rotate0\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"rotate1\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1} },\n    { \"name\": \"rotate2\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"center0\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"center1\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1} },\n    { \"name\": \"translate0\", \"update\": \"width / 2\" },\n    { \"name\": \"translate1\", \"update\": \"height / 2\" },\n\n    { \"name\": \"graticuleDash\", \"value\": 0,\n      \"bind\": {\"input\": \"radio\", \"options\": [0, 3, 5, 10]} },\n    { \"name\": \"borderWidth\", \"value\": 1,\n      \"bind\": {\"input\": \"text\"} },\n    { \"name\": \"background\", \"value\": \"#ffffff\",\n      \"bind\": {\"input\": \"color\"} },\n    { \"name\": \"invert\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"} }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": {\"signal\": \"type\"},\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [\n        {\"signal\": \"rotate0\"},\n        {\"signal\": \"rotate1\"},\n        {\"signal\": \"rotate2\"}\n      ],\n      \"center\": [\n        {\"signal\": \"center0\"},\n        {\"signal\": \"center1\"}\n      ],\n      \"translate\": [\n        {\"signal\": \"translate0\"},\n        {\"signal\": \"translate1\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\" }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"signal\": \"[+graticuleDash, +graticuleDash]\"},\n          \"stroke\": {\"signal\": \"invert ? '#444' : '#ddd'\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"signal\": \"+borderWidth\"},\n          \"stroke\": {\"signal\": \"invert ? '#777' : '#bbb'\"},\n          \"fill\": {\"signal\": \"invert ? '#fff' : '#000'\"},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"strokeWidth\": {\"signal\": \"+borderWidth + 1\"},\n          \"stroke\": {\"value\": \"firebrick\"},\n          \"zindex\": {\"value\": 1}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: On this Mercator projection, add two reference lines: (1) A horizontal line across the middle of the map marking the Equator, labeled 'Equator (0\u00b0 latitude)', and (2) A vertical line near the center-left marking the Prime Meridian, labeled 'Prime Meridian (0\u00b0 longitude)'. Note in a brief text annotation that the Mercator projection distorts area near the poles, making Greenland appear larger than it actually is.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A configurable map of countries of the world.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"type\",\n      \"value\": \"mercator\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"albers\",\n          \"albersUsa\",\n          \"azimuthalEqualArea\",\n          \"azimuthalEquidistant\",\n          \"conicConformal\",\n          \"conicEqualArea\",\n          \"conicEquidistant\",\n          \"equalEarth\",\n          \"equirectangular\",\n          \"gnomonic\",\n          \"mercator\",\n          \"naturalEarth1\",\n          \"orthographic\",\n          \"stereographic\",\n          \"transverseMercator\"\n        ]\n      }\n    },\n    { \"name\": \"scale\", \"value\": 150,\n      \"bind\": {\"input\": \"range\", \"min\": 50, \"max\": 2000, \"step\": 1} },\n    { \"name\": \"rotate0\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"rotate1\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1} },\n    { \"name\": \"rotate2\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"center0\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"center1\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1} },\n    { \"name\": \"translate0\", \"update\": \"width / 2\" },\n    { \"name\": \"translate1\", \"update\": \"height / 2\" },\n\n    { \"name\": \"graticuleDash\", \"value\": 0,\n      \"bind\": {\"input\": \"radio\", \"options\": [0, 3, 5, 10]} },\n    { \"name\": \"borderWidth\", \"value\": 1,\n      \"bind\": {\"input\": \"text\"} },\n    { \"name\": \"background\", \"value\": \"#ffffff\",\n      \"bind\": {\"input\": \"color\"} },\n    { \"name\": \"invert\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"} }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": {\"signal\": \"type\"},\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [\n        {\"signal\": \"rotate0\"},\n        {\"signal\": \"rotate1\"},\n        {\"signal\": \"rotate2\"}\n      ],\n      \"center\": [\n        {\"signal\": \"center0\"},\n        {\"signal\": \"center1\"}\n      ],\n      \"translate\": [\n        {\"signal\": \"translate0\"},\n        {\"signal\": \"translate1\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\" }\n      ]\n    },\n    {\n      \"name\": \"equator\",\n      \"values\": [\n        {\n          \"type\": \"LineString\",\n          \"coordinates\": [[-180, 0], [180, 0]]\n        }\n      ]\n    },\n    {\n      \"name\": \"primeMeridian\",\n      \"values\": [\n        {\n          \"type\": \"LineString\",\n          \"coordinates\": [[0, -90], [0, 90]]\n        }\n      ]\n    },\n    {\n      \"name\": \"equatorLabelPoint\",\n      \"values\": [{\"lon\": 0, \"lat\": 0}]\n    },\n    {\n      \"name\": \"primeMeridianLabelPoint\",\n      \"values\": [{\"lon\": 0, \"lat\": 30}]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"signal\": \"[+graticuleDash, +graticuleDash]\"},\n          \"stroke\": {\"signal\": \"invert ? '#444' : '#ddd'\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"signal\": \"+borderWidth\"},\n          \"stroke\": {\"signal\": \"invert ? '#777' : '#bbb'\"},\n          \"fill\": {\"signal\": \"invert ? '#fff' : '#000'\"},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"strokeWidth\": {\"signal\": \"+borderWidth + 1\"},\n          \"stroke\": {\"value\": \"firebrick\"},\n          \"zindex\": {\"value\": 1}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"equator\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      },\n      \"transform\": [\n        {\"type\": \"geoshape\", \"projection\": \"projection\"}\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"primeMeridian\"},\n      \"encode\": {\n        \"update\": {\n          \"stroke\": {\"value\": \"blue\"},\n          \"strokeWidth\": {\"value\": 2},\n          \"strokeDash\": {\"value\": [5, 5]}\n        }\n      },\n      \"transform\": [\n        {\"type\": \"geoshape\", \"projection\": \"projection\"}\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"equatorLabelPoint\"},\n      \"transform\": [\n        {\"type\": \"geopoint\", \"projection\": \"projection\", \"field\": [\"lon\", \"lat\"]}\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"text\": {\"value\": \"Equator (0\u00b0 latitude)\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"dy\": {\"value\": 5}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"primeMeridianLabelPoint\"},\n      \"transform\": [\n        {\"type\": \"geopoint\", \"projection\": \"projection\", \"field\": [\"lon\", \"lat\"]}\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"text\": {\"value\": \"Prime Meridian (0\u00b0 longitude)\"},\n          \"align\": {\"value\": \"left\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"blue\"},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"dx\": {\"value\": 5},\n          \"dy\": {\"value\": -5}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"signal\": \"width - 10\"},\n          \"y\": {\"signal\": \"10\"},\n          \"text\": {\"value\": \"Note: Mercator projection distorts area near the poles, making Greenland appear larger than it actually is.\"},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fill\": {\"value\": \"#333\"},\n          \"fontSize\": {\"value\": 12},\n          \"fontStyle\": {\"value\": \"italic\"},\n          \"limit\": {\"value\": 200}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 22.828635454177856,
         "metadata": {
@@ -161,7 +202,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Missing required \"geopoint\" parameter: \"fields\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18087)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20968\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)",
-          "points": 30,
           "annotation_images": {
             "input_images": {
               "vega": "bf0b958e97f1/input_vega.png"
@@ -206,14 +246,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A configurable map of countries of the world.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n\n  \"signals\": [\n    {\n      \"name\": \"type\",\n      \"value\": \"mercator\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"albers\",\n          \"albersUsa\",\n          \"azimuthalEqualArea\",\n          \"azimuthalEquidistant\",\n          \"conicConformal\",\n          \"conicEqualArea\",\n          \"conicEquidistant\",\n          \"equalEarth\",\n          \"equirectangular\",\n          \"gnomonic\",\n          \"mercator\",\n          \"naturalEarth1\",\n          \"orthographic\",\n          \"stereographic\",\n          \"transverseMercator\"\n        ]\n      }\n    },\n    { \"name\": \"scale\", \"value\": 150,\n      \"bind\": {\"input\": \"range\", \"min\": 50, \"max\": 2000, \"step\": 1} },\n    { \"name\": \"rotate0\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"rotate1\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1} },\n    { \"name\": \"rotate2\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"center0\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1} },\n    { \"name\": \"center1\", \"value\": 0,\n      \"bind\": {\"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1} },\n    { \"name\": \"translate0\", \"update\": \"width / 2\" },\n    { \"name\": \"translate1\", \"update\": \"height / 2\" },\n\n    { \"name\": \"graticuleDash\", \"value\": 0,\n      \"bind\": {\"input\": \"radio\", \"options\": [0, 3, 5, 10]} },\n    { \"name\": \"borderWidth\", \"value\": 1,\n      \"bind\": {\"input\": \"text\"} },\n    { \"name\": \"background\", \"value\": \"#ffffff\",\n      \"bind\": {\"input\": \"color\"} },\n    { \"name\": \"invert\", \"value\": false,\n      \"bind\": {\"input\": \"checkbox\"} }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": {\"signal\": \"type\"},\n      \"scale\": {\"signal\": \"scale\"},\n      \"rotate\": [\n        {\"signal\": \"rotate0\"},\n        {\"signal\": \"rotate1\"},\n        {\"signal\": \"rotate2\"}\n      ],\n      \"center\": [\n        {\"signal\": \"center0\"},\n        {\"signal\": \"center1\"}\n      ],\n      \"translate\": [\n        {\"signal\": \"translate0\"},\n        {\"signal\": \"translate1\"}\n      ]\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"countries\"\n      }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [\n        { \"type\": \"graticule\" }\n      ]\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"graticule\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"value\": 1},\n          \"strokeDash\": {\"signal\": \"[+graticuleDash, +graticuleDash]\"},\n          \"stroke\": {\"signal\": \"invert ? '#444' : '#ddd'\"},\n          \"fill\": {\"value\": null}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": {\"data\": \"world\"},\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": {\"signal\": \"+borderWidth\"},\n          \"stroke\": {\"signal\": \"invert ? '#777' : '#bbb'\"},\n          \"fill\": {\"signal\": \"invert ? '#fff' : '#000'\"},\n          \"zindex\": {\"value\": 0}\n        },\n        \"hover\": {\n          \"strokeWidth\": {\"signal\": \"+borderWidth + 1\"},\n          \"stroke\": {\"value\": \"firebrick\"},\n          \"zindex\": {\"value\": 1}\n        }\n      },\n      \"transform\": [\n        { \"type\": \"geoshape\", \"projection\": \"projection\" }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: On this Mercator projection, add two reference lines: (1) A horizontal line across the middle of the map marking the Equator, labeled 'Equator (0\u00b0 latitude)', and (2) A vertical line near the center-left marking the Prime Meridian, labeled 'Prime Meridian (0\u00b0 longitude)'. Note in a brief text annotation that the Mercator projection distorts area near the poles, making Greenland appear larger than it actually is.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A configurable map of countries of the world with Equator and Prime Meridian reference lines and a Mercator distortion note.\",\n  \"width\": 900,\n  \"height\": 500,\n  \"autosize\": \"none\",\n  \"signals\": [\n    {\n      \"name\": \"type\",\n      \"value\": \"mercator\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"albers\",\n          \"albersUsa\",\n          \"azimuthalEqualArea\",\n          \"azimuthalEquidistant\",\n          \"conicConformal\",\n          \"conicEqualArea\",\n          \"conicEquidistant\",\n          \"equalEarth\",\n          \"equirectangular\",\n          \"gnomonic\",\n          \"mercator\",\n          \"naturalEarth1\",\n          \"orthographic\",\n          \"stereographic\",\n          \"transverseMercator\"\n        ]\n      }\n    },\n    {\n      \"name\": \"scale\",\n      \"value\": 150,\n      \"bind\": { \"input\": \"range\", \"min\": 50, \"max\": 2000, \"step\": 1 }\n    },\n    {\n      \"name\": \"rotate0\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1 }\n    },\n    {\n      \"name\": \"rotate1\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1 }\n    },\n    {\n      \"name\": \"rotate2\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1 }\n    },\n    {\n      \"name\": \"center0\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -180, \"max\": 180, \"step\": 1 }\n    },\n    {\n      \"name\": \"center1\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"range\", \"min\": -90, \"max\": 90, \"step\": 1 }\n    },\n    { \"name\": \"translate0\", \"update\": \"width / 2\" },\n    { \"name\": \"translate1\", \"update\": \"height / 2\" },\n    {\n      \"name\": \"graticuleDash\",\n      \"value\": 0,\n      \"bind\": { \"input\": \"radio\", \"options\": [0, 3, 5, 10] }\n    },\n    {\n      \"name\": \"borderWidth\",\n      \"value\": 1,\n      \"bind\": { \"input\": \"text\" }\n    },\n    {\n      \"name\": \"background\",\n      \"value\": \"#ffffff\",\n      \"bind\": { \"input\": \"color\" }\n    },\n    {\n      \"name\": \"invert\",\n      \"value\": false,\n      \"bind\": { \"input\": \"checkbox\" }\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": { \"signal\": \"type\" },\n      \"scale\": { \"signal\": \"scale\" },\n      \"rotate\": [{ \"signal\": \"rotate0\" }, { \"signal\": \"rotate1\" }, { \"signal\": \"rotate2\" }],\n      \"center\": [{ \"signal\": \"center0\" }, { \"signal\": \"center1\" }],\n      \"translate\": [{ \"signal\": \"translate0\" }, { \"signal\": \"translate1\" }]\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"world\",\n      \"url\": \"data/world-110m.json\",\n      \"format\": { \"type\": \"topojson\", \"feature\": \"countries\" }\n    },\n    {\n      \"name\": \"graticule\",\n      \"transform\": [{ \"type\": \"graticule\" }]\n    },\n    {\n      \"name\": \"equatorLine\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"geometry\": {\n            \"type\": \"LineString\",\n            \"coordinates\": [\n              [-180, 0],\n              [180, 0]\n            ]\n          },\n          \"properties\": { \"label\": \"Equator (0\u00b0 latitude)\" }\n        }\n      ]\n    },\n    {\n      \"name\": \"primeMeridianLine\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"geometry\": {\n            \"type\": \"LineString\",\n            \"coordinates\": [\n              [0, -85],\n              [0, 85]\n            ]\n          },\n          \"properties\": { \"label\": \"Prime Meridian (0\u00b0 longitude)\" }\n        }\n      ]\n    },\n    {\n      \"name\": \"equatorLabelPoint\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"geometry\": { \"type\": \"Point\", \"coordinates\": [10, 0] },\n          \"properties\": { \"label\": \"Equator (0\u00b0 latitude)\" }\n        }\n      ]\n    },\n    {\n      \"name\": \"primeMeridianLabelPoint\",\n      \"values\": [\n        {\n          \"type\": \"Feature\",\n          \"geometry\": { \"type\": \"Point\", \"coordinates\": [-20, 10] },\n          \"properties\": { \"label\": \"Prime Meridian (0\u00b0 longitude)\" }\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"value\": 0 },\n          \"y\": { \"value\": 0 },\n          \"width\": { \"signal\": \"width\" },\n          \"height\": { \"signal\": \"height\" },\n          \"fill\": { \"signal\": \"background\" }\n        }\n      }\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"graticule\" },\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": { \"value\": 1 },\n          \"strokeDash\": { \"signal\": \"[+graticuleDash, +graticuleDash]\" },\n          \"stroke\": { \"signal\": \"invert ? '#444' : '#ddd'\" },\n          \"fill\": { \"value\": null }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"world\" },\n      \"encode\": {\n        \"update\": {\n          \"strokeWidth\": { \"signal\": \"+borderWidth\" },\n          \"stroke\": { \"signal\": \"invert ? '#777' : '#bbb'\" },\n          \"fill\": { \"signal\": \"invert ? '#fff' : '#000'\" },\n          \"zindex\": { \"value\": 0 }\n        },\n        \"hover\": {\n          \"strokeWidth\": { \"signal\": \"+borderWidth + 1\" },\n          \"stroke\": { \"value\": \"firebrick\" },\n          \"zindex\": { \"value\": 1 }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"equatorLine\" },\n      \"encode\": {\n        \"update\": {\n          \"stroke\": { \"signal\": \"invert ? '#ffcc66' : '#1f77b4'\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeOpacity\": { \"value\": 0.9 },\n          \"fill\": { \"value\": null },\n          \"zindex\": { \"value\": 2 }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"shape\",\n      \"from\": { \"data\": \"primeMeridianLine\" },\n      \"encode\": {\n        \"update\": {\n          \"stroke\": { \"signal\": \"invert ? '#ffcc66' : '#2ca02c'\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"strokeOpacity\": { \"value\": 0.9 },\n          \"fill\": { \"value\": null },\n          \"zindex\": { \"value\": 2 }\n        }\n      },\n      \"transform\": [{ \"type\": \"geoshape\", \"projection\": \"projection\" }]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"equatorLabelPoint\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"field\": \"properties.label\" },\n          \"fill\": { \"signal\": \"invert ? '#ffcc66' : '#1f77b4'\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": -6 },\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"zindex\": { \"value\": 3 }\n        }\n      },\n      \"transform\": [{ \"type\": \"geopoint\", \"projection\": \"projection\", \"fields\": [\"geometry.coordinates[0]\", \"geometry.coordinates[1]\"] }]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"primeMeridianLabelPoint\" },\n      \"encode\": {\n        \"update\": {\n          \"text\": { \"field\": \"properties.label\" },\n          \"fill\": { \"signal\": \"invert ? '#ffcc66' : '#2ca02c'\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"top\" },\n          \"dx\": { \"value\": 6 },\n          \"dy\": { \"value\": 6 },\n          \"x\": { \"field\": \"x\" },\n          \"y\": { \"field\": \"y\" },\n          \"zindex\": { \"value\": 3 }\n        }\n      },\n      \"transform\": [{ \"type\": \"geopoint\", \"projection\": \"projection\", \"fields\": [\"geometry.coordinates[0]\", \"geometry.coordinates[1]\"] }]\n    },\n    {\n      \"type\": \"text\",\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"value\": 10 },\n          \"y\": { \"signal\": \"height - 12\" },\n          \"text\": {\n            \"value\": \"Note: The Mercator projection distorts area near the poles, making Greenland appear larger than it actually is.\"\n          },\n          \"fill\": { \"signal\": \"invert ? '#ddd' : '#333'\" },\n          \"fontSize\": { \"value\": 12 },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"zindex\": { \"value\": 4 }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 20.573070287704468,
         "metadata": {
@@ -224,7 +260,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "d35c009649de/annotated.png",
             "diff": "d35c009649de/diff.png",

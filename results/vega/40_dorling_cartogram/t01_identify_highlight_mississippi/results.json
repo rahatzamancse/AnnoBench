@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A Dorling cartogram depicting U.S. state obesity rates.\",\n  \"width\": 900,\n  \"height\": 520,\n  \"autosize\": \"none\",\n\n  \"config\": {\n    \"legend\": {\n      \"gradientDirection\": \"horizontal\",\n      \"gradientLength\": 120,\n      \"gradientThickness\": 10\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"states\"}\n    },\n    {\n      \"name\": \"obesity\",\n      \"url\": \"data/obesity.json\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"states\", \"key\": \"id\",\n          \"fields\": [\"id\"], \"as\": [\"geo\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.geo\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"centroid\",\n          \"expr\": \"geoCentroid('projection', datum.geo)\"\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": 1100,\n      \"translate\": [{\"signal\": \"width / 2\"}, {\"signal\": \"height / 2\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"obesity\", \"field\": \"rate\"},\n      \"zero\": false,\n      \"range\": [1000, 5000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"nice\": true,\n      \"domain\": {\"data\": \"obesity\", \"field\": \"rate\"},\n      \"range\": \"ramp\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"title\": \"% of Obese Adults\",\n      \"orient\": \"bottom-right\",\n      \"type\": \"symbol\",\n      \"size\": \"size\",\n      \"fill\": \"color\",\n      \"format\": \".1%\",\n      \"clipHeight\": 16\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"circles\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"obesity\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"scale\": \"size\", \"field\": \"rate\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"rate\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"x\": {\"field\": \"centroid[0]\"},\n          \"y\": {\"field\": \"centroid[1]\"},\n          \"tooltip\": {\"signal\": \"'Obesity Rate: ' + format(datum.rate, '.1%')\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"static\": true,\n          \"forces\": [\n            {\"force\": \"collide\", \"radius\": {\"expr\": \"1 + sqrt(datum.size) / 2\"}},\n            {\"force\": \"x\", \"x\": \"datum.centroid[0]\"},\n            {\"force\": \"y\", \"y\": \"datum.centroid[1]\"}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"circles\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 13},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"field\": \"datum.state\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the Mississippi (MS) circle, which appears as one of the largest and darkest circles in the southeastern region, indicating it has the highest obesity rate. Add a text annotation with its approximate rate (~20%).",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A Dorling cartogram depicting U.S. state obesity rates.\",\n  \"width\": 900,\n  \"height\": 520,\n  \"autosize\": \"none\",\n\n  \"config\": {\n    \"legend\": {\n      \"gradientDirection\": \"horizontal\",\n      \"gradientLength\": 120,\n      \"gradientThickness\": 10\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"states\"}\n    },\n    {\n      \"name\": \"obesity\",\n      \"url\": \"data/obesity.json\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"states\", \"key\": \"id\",\n          \"fields\": [\"id\"], \"as\": [\"geo\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.geo\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"centroid\",\n          \"expr\": \"geoCentroid('projection', datum.geo)\"\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": 1100,\n      \"translate\": [{\"signal\": \"width / 2\"}, {\"signal\": \"height / 2\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"obesity\", \"field\": \"rate\"},\n      \"zero\": false,\n      \"range\": [1000, 5000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"nice\": true,\n      \"domain\": {\"data\": \"obesity\", \"field\": \"rate\"},\n      \"range\": \"ramp\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"title\": \"% of Obese Adults\",\n      \"orient\": \"bottom-right\",\n      \"type\": \"symbol\",\n      \"size\": \"size\",\n      \"fill\": \"color\",\n      \"format\": \".1%\",\n      \"clipHeight\": 16\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"circles\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"obesity\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"scale\": \"size\", \"field\": \"rate\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"rate\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"x\": {\"field\": \"centroid[0]\"},\n          \"y\": {\"field\": \"centroid[1]\"},\n          \"tooltip\": {\"signal\": \"'Obesity Rate: ' + format(datum.rate, '.1%')\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"static\": true,\n          \"forces\": [\n            {\"force\": \"collide\", \"radius\": {\"expr\": \"1 + sqrt(datum.size) / 2\"}},\n            {\"force\": \"x\", \"x\": \"datum.centroid[0]\"},\n            {\"force\": \"y\", \"y\": \"datum.centroid[1]\"}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"circles\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 13},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"field\": \"datum.state\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"}\n        }\n      }\n    },\n    {\n      \"name\": \"msHighlight\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"circles\", \"filter\": \"datum.state === 'MS'\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"field\": \"size\"},\n          \"fill\": {\"field\": \"fill\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 3},\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\": \"msAnnotation\",\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"circles\", \"filter\": \"datum.state === 'MS'\"},\n      \"encode\": {\n        \"enter\": {\n          \"text\": {\"value\": \"~20%\"},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"top\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"fill\": {\"value\": \"red\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 0.5},\n          \"zindex\": {\"value\": 2}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"signal\": \"datum.y + sqrt(datum.size) / 2 + 5\"}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 16.86835765838623,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 15,
           "annotation_images": {
             "annotated": "b4f0c3efd768/annotated.png",
             "diff": "b4f0c3efd768/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A Dorling cartogram depicting U.S. state obesity rates.\",\n  \"width\": 900,\n  \"height\": 520,\n  \"autosize\": \"none\",\n\n  \"config\": {\n    \"legend\": {\n      \"gradientDirection\": \"horizontal\",\n      \"gradientLength\": 120,\n      \"gradientThickness\": 10\n    }\n  },\n\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\"type\": \"topojson\", \"feature\": \"states\"}\n    },\n    {\n      \"name\": \"obesity\",\n      \"url\": \"data/obesity.json\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"states\", \"key\": \"id\",\n          \"fields\": [\"id\"], \"as\": [\"geo\"]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.geo\"\n        },\n        {\n          \"type\": \"formula\", \"as\": \"centroid\",\n          \"expr\": \"geoCentroid('projection', datum.geo)\"\n        }\n      ]\n    }\n  ],\n\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": 1100,\n      \"translate\": [{\"signal\": \"width / 2\"}, {\"signal\": \"height / 2\"}]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\"data\": \"obesity\", \"field\": \"rate\"},\n      \"zero\": false,\n      \"range\": [1000, 5000]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"nice\": true,\n      \"domain\": {\"data\": \"obesity\", \"field\": \"rate\"},\n      \"range\": \"ramp\"\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"title\": \"% of Obese Adults\",\n      \"orient\": \"bottom-right\",\n      \"type\": \"symbol\",\n      \"size\": \"size\",\n      \"fill\": \"color\",\n      \"format\": \".1%\",\n      \"clipHeight\": 16\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"name\": \"circles\",\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"obesity\"},\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\"scale\": \"size\", \"field\": \"rate\"},\n          \"fill\": {\"scale\": \"color\", \"field\": \"rate\"},\n          \"stroke\": {\"value\": \"white\"},\n          \"strokeWidth\": {\"value\": 1.5},\n          \"x\": {\"field\": \"centroid[0]\"},\n          \"y\": {\"field\": \"centroid[1]\"},\n          \"tooltip\": {\"signal\": \"'Obesity Rate: ' + format(datum.rate, '.1%')\"}\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"static\": true,\n          \"forces\": [\n            {\"force\": \"collide\", \"radius\": {\"expr\": \"1 + sqrt(datum.size) / 2\"}},\n            {\"force\": \"x\", \"x\": \"datum.centroid[0]\"},\n            {\"force\": \"y\", \"y\": \"datum.centroid[1]\"}\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\"data\": \"circles\"},\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"middle\"},\n          \"fontSize\": {\"value\": 13},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"field\": \"datum.state\"}\n        },\n        \"update\": {\n          \"x\": {\"field\": \"x\"},\n          \"y\": {\"field\": \"y\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the Mississippi (MS) circle, which appears as one of the largest and darkest circles in the southeastern region, indicating it has the highest obesity rate. Add a text annotation with its approximate rate (~20%).",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A Dorling cartogram depicting U.S. state obesity rates, with Mississippi highlighted and annotated.\",\n  \"width\": 900,\n  \"height\": 520,\n  \"autosize\": \"none\",\n  \"config\": {\n    \"legend\": {\n      \"gradientDirection\": \"horizontal\",\n      \"gradientLength\": 120,\n      \"gradientThickness\": 10\n    }\n  },\n  \"data\": [\n    {\n      \"name\": \"states\",\n      \"url\": \"data/us-10m.json\",\n      \"format\": {\n        \"type\": \"topojson\",\n        \"feature\": \"states\"\n      }\n    },\n    {\n      \"name\": \"obesity\",\n      \"url\": \"data/obesity.json\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"states\",\n          \"key\": \"id\",\n          \"fields\": [\n            \"id\"\n          ],\n          \"as\": [\n            \"geo\"\n          ]\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.geo\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"centroid\",\n          \"expr\": \"geoCentroid('projection', datum.geo)\"\n        }\n      ]\n    }\n  ],\n  \"projections\": [\n    {\n      \"name\": \"projection\",\n      \"type\": \"albersUsa\",\n      \"scale\": 1100,\n      \"translate\": [\n        {\n          \"signal\": \"width / 2\"\n        },\n        {\n          \"signal\": \"height / 2\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"size\",\n      \"domain\": {\n        \"data\": \"obesity\",\n        \"field\": \"rate\"\n      },\n      \"zero\": false,\n      \"range\": [\n        1000,\n        5000\n      ]\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"nice\": true,\n      \"domain\": {\n        \"data\": \"obesity\",\n        \"field\": \"rate\"\n      },\n      \"range\": \"ramp\"\n    }\n  ],\n  \"legends\": [\n    {\n      \"title\": \"% of Obese Adults\",\n      \"orient\": \"bottom-right\",\n      \"type\": \"symbol\",\n      \"size\": \"size\",\n      \"fill\": \"color\",\n      \"format\": \".1%\",\n      \"clipHeight\": 16\n    }\n  ],\n  \"marks\": [\n    {\n      \"name\": \"circles\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"obesity\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"size\": {\n            \"scale\": \"size\",\n            \"field\": \"rate\"\n          },\n          \"fill\": {\n            \"scale\": \"color\",\n            \"field\": \"rate\"\n          },\n          \"stroke\": [\n            {\n              \"test\": \"datum.state === 'MS' || datum.state === 'Mississippi'\",\n              \"value\": \"#000000\"\n            },\n            {\n              \"value\": \"white\"\n            }\n          ],\n          \"strokeWidth\": [\n            {\n              \"test\": \"datum.state === 'MS' || datum.state === 'Mississippi'\",\n              \"value\": 4\n            },\n            {\n              \"value\": 1.5\n            }\n          ],\n          \"opacity\": [\n            {\n              \"test\": \"datum.state === 'MS' || datum.state === 'Mississippi'\",\n              \"value\": 1\n            },\n            {\n              \"value\": 0.95\n            }\n          ],\n          \"tooltip\": {\n            \"signal\": \"'Obesity Rate: ' + format(datum.rate, '.1%')\"\n          },\n          \"zindex\": [\n            {\n              \"test\": \"datum.state === 'MS' || datum.state === 'Mississippi'\",\n              \"value\": 2\n            },\n            {\n              \"value\": 0\n            }\n          ]\n        }\n      },\n      \"transform\": [\n        {\n          \"type\": \"force\",\n          \"static\": true,\n          \"forces\": [\n            {\n              \"force\": \"collide\",\n              \"radius\": {\n                \"expr\": \"1 + sqrt(datum.size) / 2\"\n              }\n            },\n            {\n              \"force\": \"x\",\n              \"x\": \"datum.centroid[0]\"\n            },\n            {\n              \"force\": \"y\",\n              \"y\": \"datum.centroid[1]\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"from\": {\n        \"data\": \"circles\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fontSize\": {\n            \"value\": 13\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          },\n          \"text\": {\n            \"field\": \"datum.state\"\n          }\n        },\n        \"update\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"y\": {\n            \"field\": \"y\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"ms-annotation\",\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"circles\"\n      },\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.datum && (datum.datum.state === 'MS' || datum.datum.state === 'Mississippi')\"\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rule\",\n          \"interactive\": false,\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": {\n                \"value\": \"#111\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1.5\n              }\n            },\n            \"update\": {\n              \"x\": {\n                \"field\": \"x\"\n              },\n              \"y\": {\n                \"field\": \"y\"\n              },\n              \"x2\": {\n                \"signal\": \"datum.x + 70\"\n              },\n              \"y2\": {\n                \"signal\": \"datum.y - 55\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"interactive\": false,\n          \"encode\": {\n            \"enter\": {\n              \"align\": {\n                \"value\": \"left\"\n              },\n              \"baseline\": {\n                \"value\": \"middle\"\n              },\n              \"fontSize\": {\n                \"value\": 14\n              },\n              \"fontWeight\": {\n                \"value\": \"bold\"\n              },\n              \"fill\": {\n                \"value\": \"#111\"\n              }\n            },\n            \"update\": {\n              \"x\": {\n                \"signal\": \"datum.x + 75\"\n              },\n              \"y\": {\n                \"signal\": \"datum.y - 55\"\n              },\n              \"text\": {\n                \"signal\": \"'Mississippi (~20%)'\"\n              }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 14.724555015563965,
         "metadata": {
@@ -228,7 +264,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)",
-          "points": 15,
           "annotation_images": {
             "input_images": {
               "vega": "13a1c1abbead/input_vega.png"

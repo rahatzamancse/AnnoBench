@@ -15,99 +15,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -140,14 +185,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot with trend line calculated via user-configurable regression methods.\",\n  \"padding\": 5,\n  \"width\": 500,\n  \"height\": 500,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"method\", \"value\": \"linear\",\n      \"bind\": {\"input\": \"select\", \"options\": [\n        \"linear\", \"log\", \"exp\", \"pow\", \"quad\", \"poly\"\n      ]}\n    },\n    {\n      \"name\": \"polyOrder\", \"value\": 3,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 10, \"step\": 1}\n    },\n    {\n      \"name\": \"groupby\", \"value\": \"none\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"none\", \"genre\"]}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trend\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"groupby\": [{\"signal\": \"groupby === 'genre' ? 'Major Genre' : 'foo'\"}],\n          \"method\": {\"signal\": \"method\"},\n          \"order\": {\"signal\": \"polyOrder\"},\n          \"extent\": {\"signal\": \"domain('x')\"},\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"IMDB Rating\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"movies\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"IMDB Rating\"},\n          \"fillOpacity\": {\"value\": 0.5},\n          \"size\": {\"value\": 16}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"trend\",\n          \"name\": \"curve\",\n          \"groupby\": \"Major Genre\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"curve\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"u\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"v\"},\n              \"stroke\": {\"value\": \"firebrick\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the group of data points that deviate most from the regression trend in this scatter plot.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot with trend line calculated via user-configurable regression methods, highlighting the group of data points that deviate most from their respective regression trend.\",\n  \"padding\": 5,\n  \"width\": 500,\n  \"height\": 500,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"method\", \"value\": \"linear\",\n      \"bind\": {\"input\": \"select\", \"options\": [\n        \"linear\", \"log\", \"exp\", \"pow\", \"quad\", \"poly\"\n      ]}\n    },\n    {\n      \"name\": \"polyOrder\", \"value\": 3,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 10, \"step\": 1}\n    },\n    {\n      \"name\": \"groupby\", \"value\": \"none\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"none\", \"genre\"]}\n    },\n    {\n      \"name\": \"groupbyField\",\n      \"update\": \"groupby === 'genre' ? 'Major Genre' : 'dummy_group'\"\n    },\n    {\n      \"name\": \"highlightGroupValue\",\n      \"update\": \"data('max_deviation_group')[0] ? data('max_deviation_group')[0][groupbyField] : null\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"dummy_group\",\n          \"expr\": \"'all_movies'\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trend_lines\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"groupby\": [{\"signal\": \"groupbyField\"}],\n          \"method\": {\"signal\": \"method\"},\n          \"order\": {\"signal\": \"polyOrder\"},\n          \"extent\": {\"signal\": \"domain('x')\"},\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"trend_models\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"groupby\": [{\"signal\": \"groupbyField\"}],\n          \"method\": {\"signal\": \"method\"},\n          \"order\": {\"signal\": \"polyOrder\"},\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"output\": {\"model\": \"model_params\"}\n        }\n      ]\n    },\n    {\n      \"name\": \"movies_with_predictions\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"trend_models\",\n          \"key\": {\"signal\": \"groupbyField\"},\n          \"fields\": [{\"signal\": \"groupbyField\"}],\n          \"as\": [\"trend_model_data\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"predicted_y\",\n          \"expr\": \"var model = datum.trend_model_data.model_params; \" +\n                  \"var x = datum['Rotten Tomatoes Rating']; \" +\n                  \"var y_pred; \" +\n                  \"if (model && model.length > 0) { \" +\n                    \"if (method === 'linear' || method === 'quad' || method === 'poly') { \" +\n                      \"y_pred = model[0]; \" +\n                      \"for (var i = 1; i < model.length; ++i) { y_pred += model[i] * pow(x, i); } \" +\n                    \"} \" +\n                    \"else if (method === 'log') { y_pred = model[0] + model[1] * log(x); } \" +\n                    \"else if (method === 'exp') { y_pred = exp(model[0]) * exp(model[1] * x); } \" +\n                    \"else if (method === 'pow') { y_pred = exp(model[0]) * pow(x, model[1]); } \" +\n                    \"else { y_pred = null; } \" +\n                  \"} else { y_pred = null; } \" +\n                  \"y_pred\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"residual\",\n          \"expr\": \"abs(datum['IMDB Rating'] - datum.predicted_y)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"group_deviations\",\n      \"source\": \"movies_with_predictions\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [{\"signal\": \"groupbyField\"}],\n          \"fields\": [\"residual\"],\n          \"ops\": [\"mean\"],\n          \"as\": [\"mean_abs_residual\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"max_deviation_group\",\n      \"source\": \"group_deviations\",\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"ops\": [\"rank\"],\n          \"as\": [\"rank_deviation\"],\n          \"sort\": {\"field\": \"mean_abs_residual\", \"order\": \"descending\"}\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.rank_deviation === 1\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"IMDB Rating\"},\n      \"range\": \"height\"\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": {\"signal\": \"groupby === 'genre' ? data('movies', 'Major Genre') : []\"},\n      \"range\": \"category\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"movies_with_predictions\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"IMDB Rating\"},\n          \"fillOpacity\": {\"value\": 0.5},\n          \"size\": {\"value\": 16}\n        },\n        \"update\": {\n          \"fill\": [\n            {\n              \"test\": \"datum[groupbyField] === highlightGroupValue && groupby === 'genre'\",\n              \"value\": \"orange\"\n            },\n            {\"value\": \"steelblue\"}\n          ],\n          \"stroke\": [\n            {\n              \"test\": \"datum[groupbyField] === highlightGroupValue && groupby === 'genre'\",\n              \"value\": \"darkorange\"\n            },\n            {\"value\": \"transparent\"}\n          ],\n          \"strokeWidth\": [\n            {\n              \"test\": \"datum[groupbyField] === highlightGroupValue && groupby === 'genre'\",\n              \"value\": 2\n            },\n            {\"value\": 0}\n          ]\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"trend_lines\",\n          \"name\": \"curve\",\n          \"groupby\": {\"signal\": \"groupbyField\"}\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"curve\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"u\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"v\"},\n              \"strokeWidth\": {\"value\": 2}\n            },\n            \"update\": {\n              \"stroke\": [\n                {\n                  \"test\": \"groupby === 'genre'\",\n                  \"scale\": \"color\", \"field\": \"Major Genre\"\n                },\n                {\"value\": \"firebrick\"}\n              ],\n              \"strokeOpacity\": [\n                {\n                  \"test\": \"groupby === 'genre' && datum[groupbyField] !== highlightGroupValue\",\n                  \"value\": 0.3\n                },\n                {\"value\": 1}\n              ]\n            }\n          }\n        }\n      ]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Major Genre\",\n      \"orient\": \"right\",\n      \"encode\": {\n        \"legend\": {\n          \"update\": {\n            \"opacity\": {\"signal\": \"groupby === 'genre' ? 1 : 0\"}\n          }\n        },\n        \"symbols\": {\n          \"enter\": {\n            \"fillOpacity\": {\"value\": 0.5}\n          }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 50.6073899269104,
         "metadata": {
@@ -159,7 +200,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "points": 15,
           "annotation_images": {
             "input_images": {
               "vega": "6a5f0c3c3aea/input_vega.png"
@@ -204,14 +244,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot with trend line calculated via user-configurable regression methods.\",\n  \"padding\": 5,\n  \"width\": 500,\n  \"height\": 500,\n  \"autosize\": \"pad\",\n\n  \"signals\": [\n    {\n      \"name\": \"method\", \"value\": \"linear\",\n      \"bind\": {\"input\": \"select\", \"options\": [\n        \"linear\", \"log\", \"exp\", \"pow\", \"quad\", \"poly\"\n      ]}\n    },\n    {\n      \"name\": \"polyOrder\", \"value\": 3,\n      \"bind\": {\"input\": \"range\", \"min\": 1, \"max\": 10, \"step\": 1}\n    },\n    {\n      \"name\": \"groupby\", \"value\": \"none\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"none\", \"genre\"]}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trend\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"groupby\": [{\"signal\": \"groupby === 'genre' ? 'Major Genre' : 'foo'\"}],\n          \"method\": {\"signal\": \"method\"},\n          \"order\": {\"signal\": \"polyOrder\"},\n          \"extent\": {\"signal\": \"domain('x')\"},\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\"},\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": {\"data\": \"movies\", \"field\": \"IMDB Rating\"},\n      \"range\": \"height\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": {\"data\": \"movies\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"IMDB Rating\"},\n          \"fillOpacity\": {\"value\": 0.5},\n          \"size\": {\"value\": 16}\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"trend\",\n          \"name\": \"curve\",\n          \"groupby\": \"Major Genre\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": {\"data\": \"curve\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"u\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"v\"},\n              \"stroke\": {\"value\": \"firebrick\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the group of data points that deviate most from the regression trend in this scatter plot.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A scatter plot with trend line calculated via user-configurable regression methods, annotated with the point that deviates most from the regression trend.\",\n  \"padding\": 5,\n  \"width\": 500,\n  \"height\": 500,\n  \"autosize\": \"pad\",\n  \"signals\": [\n    {\n      \"name\": \"method\",\n      \"value\": \"linear\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\"linear\", \"log\", \"exp\", \"pow\", \"quad\", \"poly\"]\n      }\n    },\n    {\n      \"name\": \"polyOrder\",\n      \"value\": 3,\n      \"bind\": { \"input\": \"range\", \"min\": 1, \"max\": 10, \"step\": 1 }\n    },\n    {\n      \"name\": \"groupby\",\n      \"value\": \"none\",\n      \"bind\": { \"input\": \"select\", \"options\": [\"none\", \"genre\"] }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"movies\",\n      \"url\": \"data/movies.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum['Rotten Tomatoes Rating'] != null && datum['IMDB Rating'] != null\"\n        }\n      ]\n    },\n    {\n      \"name\": \"trend\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"regression\",\n          \"groupby\": [{ \"signal\": \"groupby === 'genre' ? 'Major Genre' : 'foo'\" }],\n          \"method\": { \"signal\": \"method\" },\n          \"order\": { \"signal\": \"polyOrder\" },\n          \"extent\": { \"signal\": \"domain('x')\" },\n          \"x\": \"Rotten Tomatoes Rating\",\n          \"y\": \"IMDB Rating\",\n          \"as\": [\"u\", \"v\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"moviesWithPred\",\n      \"source\": \"movies\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"trend\",\n          \"key\": \"u\",\n          \"fields\": [\"Rotten Tomatoes Rating\"],\n          \"values\": [\"v\"],\n          \"as\": [\"pred\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"residual\",\n          \"expr\": \"isValid(datum.pred) ? (datum['IMDB Rating'] - datum.pred) : null\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"absResidual\",\n          \"expr\": \"isValid(datum.residual) ? abs(datum.residual) : null\"\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.absResidual)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"maxDeviation\",\n      \"source\": \"moviesWithPred\",\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": \"absResidual\", \"order\": \"descending\" },\n          \"ops\": [\"row_number\"],\n          \"as\": [\"rank\"]\n        },\n        { \"type\": \"filter\", \"expr\": \"datum.rank === 1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"movies\", \"field\": \"Rotten Tomatoes Rating\" },\n      \"range\": \"width\"\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"movies\", \"field\": \"IMDB Rating\" },\n      \"range\": \"height\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"movies\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"IMDB Rating\" },\n          \"fillOpacity\": { \"value\": 0.5 },\n          \"size\": { \"value\": 16 }\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"trend\",\n          \"name\": \"curve\",\n          \"groupby\": \"Major Genre\"\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"line\",\n          \"from\": { \"data\": \"curve\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"u\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"v\" },\n              \"stroke\": { \"value\": \"firebrick\" }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"maxDeviation\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\" },\n          \"y\": { \"scale\": \"y\", \"field\": \"IMDB Rating\" },\n          \"size\": { \"value\": 220 },\n          \"stroke\": { \"value\": \"black\" },\n          \"strokeWidth\": { \"value\": 2 },\n          \"fill\": { \"value\": \"gold\" },\n          \"fillOpacity\": { \"value\": 0.9 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"maxDeviation\" },\n      \"encode\": {\n        \"enter\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"Rotten Tomatoes Rating\", \"offset\": 8 },\n          \"y\": { \"scale\": \"y\", \"field\": \"IMDB Rating\", \"offset\": -8 },\n          \"text\": {\n            \"signal\": \"'Max deviation (|residual|=' + format(datum.absResidual, '.2f') + ')'\"\n          },\n          \"fontSize\": { \"value\": 12 },\n          \"fill\": { \"value\": \"black\" },\n          \"stroke\": { \"value\": \"white\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"bottom\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 14.414204120635986,
         "metadata": {
@@ -222,7 +258,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 15,
           "annotation_images": {
             "annotated": "ba9603280537/annotated.png",
             "diff": "ba9603280537/diff.png",

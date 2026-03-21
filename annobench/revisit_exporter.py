@@ -129,7 +129,7 @@ def _build_revisit_config(
                     "prompt": "Rate the Annotation Quality based on each of the following categories.",
                     "location": "sidebar",
                     "type": "matrix-radio",
-                    "answerOptions": ["0 - N/A / Missing", "1 - Poor", "2 - Acceptable", "3 - Excellent"],
+                    "answerOptions": ["0", "1", "2", "3"],
                     "excludeFromRandomization": True,
                     "withDivider": False,
                     "questionOptions": [q["question"] for q in annotation_rubric],

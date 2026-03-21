@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A calendar visualization of daily changes to the S&P 500 since 2000.\",\n  \"padding\": 5,\n\n  \"signals\": [\n    {\"name\": \"step\", \"value\": 16},\n    {\"name\": \"offset\", \"value\": 10},\n    {\"name\": \"width\", \"update\": \"step * 52 + offset * 11\"},\n    {\"name\": \"height\", \"update\": \"step * 5\"},\n    {\n      \"name\": \"scheme\", \"value\": \"pinkyellowgreen\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"pinkyellowgreen\",\n          \"blueorange\",\n          \"brownbluegreen\",\n          \"purplegreen\",\n          \"purpleorange\",\n          \"redblue\",\n          \"redgrey\",\n          \"redyellowblue\",\n          \"redyellowgreen\",\n          \"spectral\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sp500\",\n      \"url\": \"data/sp500-2000.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": {\"close\": \"number\", \"date\": \"date\"}},\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"date\", \"order\": \"ascending\"},\n          \"ops\": [\"lag\"],\n          \"fields\": [\"close\"],\n          \"as\": [\"prev\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.prev ? (datum.close - datum.prev) / datum.prev : 0\",\n          \"as\": \"value\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"year(datum.date)\",\n          \"as\": \"year\"\n        },\n        {\n          \"type\": \"timeunit\", \"field\": \"date\",\n          \"units\": [\"year\", \"week\"],\n          \"as\": [\"w0\", \"w1\"]\n        },\n        {\"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\"},\n        {\n          \"type\": \"timeunit\", \"field\": \"date\",\n          \"units\": [\"day\"],\n          \"as\": [\"d0\", \"d1\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"sp500\", \"field\": \"d0\", \"sort\": true},\n      \"range\": {\"step\": {\"signal\": \"step\"}}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"clamp\": true,\n      \"range\": {\"scheme\": {\"signal\": \"scheme\"}},\n      \"domain\": [-0.06, 0, 0.06]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Daily Change, S&P 500\",\n      \"titleFontSize\": 12,\n      \"titleOrient\": \"left\",\n      \"titlePadding\": 20,\n      \"offset\": 15,\n      \"orient\": \"top\",\n      \"type\": \"gradient\",\n      \"direction\": \"horizontal\",\n      \"gradientLength\": 250,\n      \"gradientThickness\": 10,\n      \"format\": \"%\"\n    }\n  ],\n\n  \"layout\": {\n    \"columns\": 1,\n    \"padding\": 15\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"facet\": {\n          \"data\": \"sp500\",\n          \"name\": \"values\",\n          \"groupby\": \"year\"\n        }\n      },\n\n      \"sort\": {\n        \"field\": \"datum.year\",\n        \"order\": \"descending\"\n      },\n\n      \"data\": [\n        {\n          \"name\": \"max\",\n          \"source\": \"values\",\n          \"transform\": [\n            {\"type\": \"aggregate\", \"ops\": [\"max\"], \"fields\": [\"date\"]}\n          ]\n        },\n        {\n          \"name\": \"weeks\",\n          \"transform\": [\n            {\"type\": \"sequence\", \"start\": 0, \"stop\": 53, \"as\": \"weeknum\"},\n            {\"type\": \"formula\", \"expr\": \"datetime(parent.year, 0, 1 + datum.weeknum * 7)\", \"as\": \"date\"},\n            {\"type\": \"timeunit\", \"units\": [\"year\", \"week\"], \"field\": \"date\", \"as\": [\"w0\", \"w1\"]},\n            {\"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\"},\n            {\"type\": \"filter\", \"expr\": \"datum.date < data('max')[0].max_date\"}\n          ]\n        }\n      ],\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"band\",\n          \"domain\": {\"data\": \"weeks\", \"field\": \"w0\", \"sort\": true},\n          \"range\": {\"step\": {\"signal\": \"step\"}}\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"orient\": \"left\", \"scale\": \"y\",\n          \"ticks\": false, \"domain\": false, \"labelPadding\": 8,\n          \"format\": \"%a\", \"formatType\": \"time\",\n          \"title\": {\"signal\": \"parent.year\"},\n          \"titleAngle\": 0, \"titleAlign\": \"right\",\n          \"titleX\": -8, \"titleY\": -2,  \"titleFontSize\": 10\n        },\n        {\n          \"orient\": \"top\", \"scale\": \"x\",\n          \"ticks\": false, \"domain\": false,\n          \"format\": \"%b\", \"formatType\": \"time\",\n          \"labelAlign\": \"left\",\n          \"encode\": {\n            \"labels\": {\n              \"update\": {\n                \"x\": {\n                  \"scale\": \"x\", \"field\": \"value\", \"band\": 0,\n                  \"offset\": {\"signal\": \"month(datum.value) * offset\"}\n                },\n                \"opacity\": {\"signal\": \"date(datum.value) < 8 ? 1 : 0\"}\n              }\n            }\n          }\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"values\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"w0\", \"offset\": {\"signal\": \"month(datum.date) * offset\"}},\n              \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n              \"y\": {\"scale\": \"y\", \"field\": \"d0\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"cornerRadius\": {\"value\": 2},\n              \"tooltip\": {\"signal\": \"timeFormat(datum.date, '%a %b %d, %Y') + '\\\\n' + format(datum.value, '+.2%')\"}\n            },\n            \"update\": {\n              \"fill\": {\"scale\": \"color\", \"field\": \"value\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Find the intense magenta/dark cells in March 2020 in this S&P 500 calendar view, representing the COVID-19 market crash. Draw an enclosure around March 2020 and add a text annotation: 'COVID-19 crash \u2014 Market fell ~34% in 23 trading days'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A calendar visualization of daily changes to the S&P 500 since 2000.\",\n  \"padding\": 5,\n\n  \"signals\": [\n    {\"name\": \"step\", \"value\": 16},\n    {\"name\": \"offset\", \"value\": 10},\n    {\"name\": \"width\", \"update\": \"step * 52 + offset * 11\"},\n    {\"name\": \"height\", \"update\": \"step * 5\"},\n    {\n      \"name\": \"scheme\", \"value\": \"pinkyellowgreen\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"pinkyellowgreen\",\n          \"blueorange\",\n          \"brownbluegreen\",\n          \"purplegreen\",\n          \"purpleorange\",\n          \"redblue\",\n          \"redgrey\",\n          \"redyellowblue\",\n          \"redyellowgreen\",\n          \"spectral\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sp500\",\n      \"url\": \"data/sp500-2000.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": {\"close\": \"number\", \"date\": \"date\"}},\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"date\", \"order\": \"ascending\"},\n          \"ops\": [\"lag\"],\n          \"fields\": [\"close\"],\n          \"as\": [\"prev\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.prev ? (datum.close - datum.prev) / datum.prev : 0\",\n          \"as\": \"value\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"year(datum.date)\",\n          \"as\": \"year\"\n        },\n        {\n          \"type\": \"timeunit\", \"field\": \"date\",\n          \"units\": [\"year\", \"week\"],\n          \"as\": [\"w0\", \"w1\"]\n        },\n        {\"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\"},\n        {\n          \"type\": \"timeunit\", \"field\": \"date\",\n          \"units\": [\"day\"],\n          \"as\": [\"d0\", \"d1\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"sp500\", \"field\": \"d0\", \"sort\": true},\n      \"range\": {\"step\": {\"signal\": \"step\"}}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"clamp\": true,\n      \"range\": {\"scheme\": {\"signal\": \"scheme\"}},\n      \"domain\": [-0.06, 0, 0.06]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Daily Change, S&P 500\",\n      \"titleFontSize\": 12,\n      \"titleOrient\": \"left\",\n      \"titlePadding\": 20,\n      \"offset\": 15,\n      \"orient\": \"top\",\n      \"type\": \"gradient\",\n      \"direction\": \"horizontal\",\n      \"gradientLength\": 250,\n      \"gradientThickness\": 10,\n      \"format\": \"%\"\n    }\n  ],\n\n  \"layout\": {\n    \"columns\": 1,\n    \"padding\": 15\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"facet\": {\n          \"data\": \"sp500\",\n          \"name\": \"values\",\n          \"groupby\": \"year\"\n        }\n      },\n\n      \"sort\": {\n        \"field\": \"datum.year\",\n        \"order\": \"descending\"\n      },\n\n      \"data\": [\n        {\n          \"name\": \"max\",\n          \"source\": \"values\",\n          \"transform\": [\n            {\"type\": \"aggregate\", \"ops\": [\"max\"], \"fields\": [\"date\"]}\n          ]\n        },\n        {\n          \"name\": \"weeks\",\n          \"transform\": [\n            {\"type\": \"sequence\", \"start\": 0, \"stop\": 53, \"as\": \"weeknum\"},\n            {\"type\": \"formula\", \"expr\": \"datetime(parent.year, 0, 1 + datum.weeknum * 7)\", \"as\": \"date\"},\n            {\"type\": \"timeunit\", \"units\": [\"year\", \"week\"], \"field\": \"date\", \"as\": [\"w0\", \"w1\"]},\n            {\"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\"},\n            {\"type\": \"filter\", \"expr\": \"datum.date < data('max')[0].max_date\"}\n          ]\n        }\n      ],\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"band\",\n          \"domain\": {\"data\": \"weeks\", \"field\": \"w0\", \"sort\": true},\n          \"range\": {\"step\": {\"signal\": \"step\"}}\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"orient\": \"left\", \"scale\": \"y\",\n          \"ticks\": false, \"domain\": false, \"labelPadding\": 8,\n          \"format\": \"%a\", \"formatType\": \"time\",\n          \"title\": {\"signal\": \"parent.year\"},\n          \"titleAngle\": 0, \"titleAlign\": \"right\",\n          \"titleX\": -8, \"titleY\": -2,  \"titleFontSize\": 10\n        },\n        {\n          \"orient\": \"top\", \"scale\": \"x\",\n          \"ticks\": false, \"domain\": false,\n          \"format\": \"%b\", \"formatType\": \"time\",\n          \"labelAlign\": \"left\",\n          \"encode\": {\n            \"labels\": {\n              \"update\": {\n                \"x\": {\n                  \"scale\": \"x\", \"field\": \"value\", \"band\": 0,\n                  \"offset\": {\"signal\": \"month(datum.value) * offset\"}\n                },\n                \"opacity\": {\"signal\": \"date(datum.value) < 8 ? 1 : 0\"}\n              }\n            }\n          }\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"values\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"w0\", \"offset\": {\"signal\": \"month(datum.date) * offset\"}},\n              \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n              \"y\": {\"scale\": \"y\", \"field\": \"d0\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"cornerRadius\": {\"value\": 2},\n              \"tooltip\": {\"signal\": \"timeFormat(datum.date, '%a %b %d, %Y') + '\\\\n' + format(datum.value, '+.2%')\"}\n            },\n            \"update\": {\n              \"fill\": {\"scale\": \"color\", \"field\": \"value\"}\n            }\n          }\n        },\n        {\n          \"type\": \"group\",\n          \"name\": \"covid_annotation_group\",\n          \"encode\": {\n            \"enter\": {\n              \"opacity\": {\"signal\": \"parent.year == 2020 ? 1 : 0\"}\n            }\n          },\n          \"marks\": [\n            {\n              \"type\": \"rect\",\n              \"encode\": {\n                \"enter\": {\n                  \"x\": {\n                    \"signal\": \"scale('x', timeOffset('day', timeunit('yearweek', datetime(parent.year, 2, 1)))) + 2 * offset - 2\"\n                  },\n                  \"y\": {\"scale\": \"y\", \"value\": \"datetime(1900, 0, 0)\", \"offset\": -2},\n                  \"x2\": {\n                    \"signal\": \"scale('x', timeOffset('day', timeunit('yearweek', datetime(parent.year, 2, 31)))) + 2 * offset + scale('x', band: 1) + 2\"\n                  },\n                  \"y2\": {\"scale\": \"y\", \"value\": \"datetime(1900, 0, 6)\", \"offset\": 2 + scale('y', band: 1)},\n                  \"fill\": {\"value\": null},\n                  \"stroke\": {\"value\": \"red\"},\n                  \"strokeWidth\": {\"value\": 2},\n                  \"strokeDash\": {\"value\": [4, 2]},\n                  \"cornerRadius\": {\"value\": 4}\n                }\n              }\n            },\n            {\n              \"type\": \"text\",\n              \"encode\": {\n                \"enter\": {\n                  \"x\": {\n                    \"signal\": \"(scale('x', timeOffset('day', timeunit('yearweek', datetime(parent.year, 2, 1)))) + 2 * offset + scale('x', timeOffset('day', timeunit('yearweek', datetime(parent.year, 2, 31)))) + 2 * offset + scale('x', band: 1)) / 2\"\n                  },\n                  \"y\": {\"scale\": \"y\", \"value\": \"datetime(1900, 0, 0)\", \"offset\": -20},\n                  \"align\": {\"value\": \"center\"},\n                  \"baseline\": {\"value\": \"bottom\"},\n                  \"text\": {\"value\": \"COVID-19 crash \u2014 Market fell ~34% in 23 trading days\"},\n                  \"fill\": {\"value\": \"white\"},\n                  \"fontWeight\": {\"value\": \"bold\"},\n                  \"fontSize\": {\"value\": 12},\n                  \"stroke\": {\"value\": \"black\"},\n                  \"strokeWidth\": {\"value\": 3},\n                  \"strokeOpacity\": {\"value\": 0.7}\n                }\n              }\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 54.40329432487488,
         "metadata": {
@@ -161,7 +202,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "points": 25,
           "annotation_images": {
             "input_images": {
               "vega": "d51bf3f9516b/input_vega.png"
@@ -206,14 +246,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A calendar visualization of daily changes to the S&P 500 since 2000.\",\n  \"padding\": 5,\n\n  \"signals\": [\n    {\"name\": \"step\", \"value\": 16},\n    {\"name\": \"offset\", \"value\": 10},\n    {\"name\": \"width\", \"update\": \"step * 52 + offset * 11\"},\n    {\"name\": \"height\", \"update\": \"step * 5\"},\n    {\n      \"name\": \"scheme\", \"value\": \"pinkyellowgreen\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"pinkyellowgreen\",\n          \"blueorange\",\n          \"brownbluegreen\",\n          \"purplegreen\",\n          \"purpleorange\",\n          \"redblue\",\n          \"redgrey\",\n          \"redyellowblue\",\n          \"redyellowgreen\",\n          \"spectral\"\n        ]\n      }\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"sp500\",\n      \"url\": \"data/sp500-2000.csv\",\n      \"format\": {\"type\": \"csv\", \"parse\": {\"close\": \"number\", \"date\": \"date\"}},\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"sort\": {\"field\": \"date\", \"order\": \"ascending\"},\n          \"ops\": [\"lag\"],\n          \"fields\": [\"close\"],\n          \"as\": [\"prev\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.prev ? (datum.close - datum.prev) / datum.prev : 0\",\n          \"as\": \"value\"\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"year(datum.date)\",\n          \"as\": \"year\"\n        },\n        {\n          \"type\": \"timeunit\", \"field\": \"date\",\n          \"units\": [\"year\", \"week\"],\n          \"as\": [\"w0\", \"w1\"]\n        },\n        {\"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\"},\n        {\n          \"type\": \"timeunit\", \"field\": \"date\",\n          \"units\": [\"day\"],\n          \"as\": [\"d0\", \"d1\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": {\"data\": \"sp500\", \"field\": \"d0\", \"sort\": true},\n      \"range\": {\"step\": {\"signal\": \"step\"}}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"clamp\": true,\n      \"range\": {\"scheme\": {\"signal\": \"scheme\"}},\n      \"domain\": [-0.06, 0, 0.06]\n    }\n  ],\n\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Daily Change, S&P 500\",\n      \"titleFontSize\": 12,\n      \"titleOrient\": \"left\",\n      \"titlePadding\": 20,\n      \"offset\": 15,\n      \"orient\": \"top\",\n      \"type\": \"gradient\",\n      \"direction\": \"horizontal\",\n      \"gradientLength\": 250,\n      \"gradientThickness\": 10,\n      \"format\": \"%\"\n    }\n  ],\n\n  \"layout\": {\n    \"columns\": 1,\n    \"padding\": 15\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n\n      \"from\": {\n        \"facet\": {\n          \"data\": \"sp500\",\n          \"name\": \"values\",\n          \"groupby\": \"year\"\n        }\n      },\n\n      \"sort\": {\n        \"field\": \"datum.year\",\n        \"order\": \"descending\"\n      },\n\n      \"data\": [\n        {\n          \"name\": \"max\",\n          \"source\": \"values\",\n          \"transform\": [\n            {\"type\": \"aggregate\", \"ops\": [\"max\"], \"fields\": [\"date\"]}\n          ]\n        },\n        {\n          \"name\": \"weeks\",\n          \"transform\": [\n            {\"type\": \"sequence\", \"start\": 0, \"stop\": 53, \"as\": \"weeknum\"},\n            {\"type\": \"formula\", \"expr\": \"datetime(parent.year, 0, 1 + datum.weeknum * 7)\", \"as\": \"date\"},\n            {\"type\": \"timeunit\", \"units\": [\"year\", \"week\"], \"field\": \"date\", \"as\": [\"w0\", \"w1\"]},\n            {\"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\"},\n            {\"type\": \"filter\", \"expr\": \"datum.date < data('max')[0].max_date\"}\n          ]\n        }\n      ],\n\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"band\",\n          \"domain\": {\"data\": \"weeks\", \"field\": \"w0\", \"sort\": true},\n          \"range\": {\"step\": {\"signal\": \"step\"}}\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"orient\": \"left\", \"scale\": \"y\",\n          \"ticks\": false, \"domain\": false, \"labelPadding\": 8,\n          \"format\": \"%a\", \"formatType\": \"time\",\n          \"title\": {\"signal\": \"parent.year\"},\n          \"titleAngle\": 0, \"titleAlign\": \"right\",\n          \"titleX\": -8, \"titleY\": -2,  \"titleFontSize\": 10\n        },\n        {\n          \"orient\": \"top\", \"scale\": \"x\",\n          \"ticks\": false, \"domain\": false,\n          \"format\": \"%b\", \"formatType\": \"time\",\n          \"labelAlign\": \"left\",\n          \"encode\": {\n            \"labels\": {\n              \"update\": {\n                \"x\": {\n                  \"scale\": \"x\", \"field\": \"value\", \"band\": 0,\n                  \"offset\": {\"signal\": \"month(datum.value) * offset\"}\n                },\n                \"opacity\": {\"signal\": \"date(datum.value) < 8 ? 1 : 0\"}\n              }\n            }\n          }\n        }\n      ],\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": {\"data\": \"values\"},\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"w0\", \"offset\": {\"signal\": \"month(datum.date) * offset\"}},\n              \"width\": {\"scale\": \"x\", \"band\": 1, \"offset\": -1},\n              \"y\": {\"scale\": \"y\", \"field\": \"d0\"},\n              \"height\": {\"scale\": \"y\", \"band\": 1, \"offset\": -1},\n              \"cornerRadius\": {\"value\": 2},\n              \"tooltip\": {\"signal\": \"timeFormat(datum.date, '%a %b %d, %Y') + '\\\\n' + format(datum.value, '+.2%')\"}\n            },\n            \"update\": {\n              \"fill\": {\"scale\": \"color\", \"field\": \"value\"}\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n\n```\n\n\nTask: Find the intense magenta/dark cells in March 2020 in this S&P 500 calendar view, representing the COVID-19 market crash. Draw an enclosure around March 2020 and add a text annotation: 'COVID-19 crash \u2014 Market fell ~34% in 23 trading days'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A calendar visualization of daily changes to the S&P 500 since 2000, with an annotation highlighting the COVID-19 crash in March 2020.\",\n  \"padding\": 5,\n  \"signals\": [\n    { \"name\": \"step\", \"value\": 16 },\n    { \"name\": \"offset\", \"value\": 10 },\n    { \"name\": \"width\", \"update\": \"step * 52 + offset * 11\" },\n    { \"name\": \"height\", \"update\": \"step * 5\" },\n    {\n      \"name\": \"scheme\",\n      \"value\": \"pinkyellowgreen\",\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [\n          \"pinkyellowgreen\",\n          \"blueorange\",\n          \"brownbluegreen\",\n          \"purplegreen\",\n          \"purpleorange\",\n          \"redblue\",\n          \"redgrey\",\n          \"redyellowblue\",\n          \"redyellowgreen\",\n          \"spectral\"\n        ]\n      }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"sp500\",\n      \"url\": \"data/sp500-2000.csv\",\n      \"format\": { \"type\": \"csv\", \"parse\": { \"close\": \"number\", \"date\": \"date\" } },\n      \"transform\": [\n        {\n          \"type\": \"window\",\n          \"sort\": { \"field\": \"date\", \"order\": \"ascending\" },\n          \"ops\": [\"lag\"],\n          \"fields\": [\"close\"],\n          \"as\": [\"prev\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"expr\": \"datum.prev ? (datum.close - datum.prev) / datum.prev : 0\",\n          \"as\": \"value\"\n        },\n        { \"type\": \"formula\", \"expr\": \"year(datum.date)\", \"as\": \"year\" },\n        { \"type\": \"timeunit\", \"field\": \"date\", \"units\": [\"year\", \"week\"], \"as\": [\"w0\", \"w1\"] },\n        { \"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\" },\n        { \"type\": \"timeunit\", \"field\": \"date\", \"units\": [\"day\"], \"as\": [\"d0\", \"d1\"] }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"y\",\n      \"type\": \"band\",\n      \"domain\": { \"data\": \"sp500\", \"field\": \"d0\", \"sort\": true },\n      \"range\": { \"step\": { \"signal\": \"step\" } }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"linear\",\n      \"clamp\": true,\n      \"range\": { \"scheme\": { \"signal\": \"scheme\" } },\n      \"domain\": [-0.06, 0, 0.06]\n    }\n  ],\n  \"legends\": [\n    {\n      \"fill\": \"color\",\n      \"title\": \"Daily Change, S&P 500\",\n      \"titleFontSize\": 12,\n      \"titleOrient\": \"left\",\n      \"titlePadding\": 20,\n      \"offset\": 15,\n      \"orient\": \"top\",\n      \"type\": \"gradient\",\n      \"direction\": \"horizontal\",\n      \"gradientLength\": 250,\n      \"gradientThickness\": 10,\n      \"format\": \"%\"\n    }\n  ],\n  \"layout\": { \"columns\": 1, \"padding\": 15 },\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"facet\": {\n          \"data\": \"sp500\",\n          \"name\": \"values\",\n          \"groupby\": \"year\"\n        }\n      },\n      \"sort\": { \"field\": \"datum.year\", \"order\": \"descending\" },\n      \"data\": [\n        {\n          \"name\": \"max\",\n          \"source\": \"values\",\n          \"transform\": [\n            { \"type\": \"aggregate\", \"ops\": [\"max\"], \"fields\": [\"date\"] }\n          ]\n        },\n        {\n          \"name\": \"weeks\",\n          \"transform\": [\n            { \"type\": \"sequence\", \"start\": 0, \"stop\": 53, \"as\": \"weeknum\" },\n            { \"type\": \"formula\", \"expr\": \"datetime(parent.year, 0, 1 + datum.weeknum * 7)\", \"as\": \"date\" },\n            { \"type\": \"timeunit\", \"units\": [\"year\", \"week\"], \"field\": \"date\", \"as\": [\"w0\", \"w1\"] },\n            { \"type\": \"formula\", \"expr\": \"timeOffset('day', datum.w0)\", \"as\": \"w0\" },\n            { \"type\": \"filter\", \"expr\": \"datum.date < data('max')[0].max_date\" }\n          ]\n        },\n        {\n          \"name\": \"covid_march_2020\",\n          \"source\": \"values\",\n          \"transform\": [\n            {\n              \"type\": \"filter\",\n              \"expr\": \"parent.year === 2020 && month(datum.date) === 2\"\n            },\n            {\n              \"type\": \"aggregate\",\n              \"fields\": [\"w0\", \"w0\", \"d0\", \"d0\"],\n              \"ops\": [\"min\", \"max\", \"min\", \"max\"],\n              \"as\": [\"minW0\", \"maxW0\", \"minD0\", \"maxD0\"]\n            }\n          ]\n        }\n      ],\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"band\",\n          \"domain\": { \"data\": \"weeks\", \"field\": \"w0\", \"sort\": true },\n          \"range\": { \"step\": { \"signal\": \"step\" } }\n        }\n      ],\n      \"axes\": [\n        {\n          \"orient\": \"left\",\n          \"scale\": \"y\",\n          \"ticks\": false,\n          \"domain\": false,\n          \"labelPadding\": 8,\n          \"format\": \"%a\",\n          \"formatType\": \"time\",\n          \"title\": { \"signal\": \"parent.year\" },\n          \"titleAngle\": 0,\n          \"titleAlign\": \"right\",\n          \"titleX\": -8,\n          \"titleY\": -2,\n          \"titleFontSize\": 10\n        },\n        {\n          \"orient\": \"top\",\n          \"scale\": \"x\",\n          \"ticks\": false,\n          \"domain\": false,\n          \"format\": \"%b\",\n          \"formatType\": \"time\",\n          \"labelAlign\": \"left\",\n          \"encode\": {\n            \"labels\": {\n              \"update\": {\n                \"x\": {\n                  \"scale\": \"x\",\n                  \"field\": \"value\",\n                  \"band\": 0,\n                  \"offset\": { \"signal\": \"month(datum.value) * offset\" }\n                },\n                \"opacity\": { \"signal\": \"date(datum.value) < 8 ? 1 : 0\" }\n              }\n            }\n          }\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"values\" },\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"w0\",\n                \"offset\": { \"signal\": \"month(datum.date) * offset\" }\n              },\n              \"width\": { \"scale\": \"x\", \"band\": 1, \"offset\": -1 },\n              \"y\": { \"scale\": \"y\", \"field\": \"d0\" },\n              \"height\": { \"scale\": \"y\", \"band\": 1, \"offset\": -1 },\n              \"cornerRadius\": { \"value\": 2 },\n              \"tooltip\": {\n                \"signal\": \"timeFormat(datum.date, '%a %b %d, %Y') + '\\\\n' + format(datum.value, '+.2%')\"\n              }\n            },\n            \"update\": {\n              \"fill\": { \"scale\": \"color\", \"field\": \"value\" }\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": { \"data\": \"covid_march_2020\" },\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": { \"value\": \"#111\" },\n              \"strokeWidth\": { \"value\": 2 },\n              \"fill\": { \"value\": null },\n              \"cornerRadius\": { \"value\": 4 }\n            },\n            \"update\": {\n              \"x\": {\n                \"signal\": \"scale('x', datum.minW0) + month(datum.minW0) * offset - 3\"\n              },\n              \"x2\": {\n                \"signal\": \"scale('x', datum.maxW0) + month(datum.maxW0) * offset + bandwidth('x') + 3\"\n              },\n              \"y\": { \"signal\": \"scale('y', datum.minD0) - 3\" },\n              \"y2\": { \"signal\": \"scale('y', datum.maxD0) + bandwidth('y') + 3\" },\n              \"opacity\": { \"signal\": \"parent.year === 2020 ? 1 : 0\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": { \"data\": \"covid_march_2020\" },\n          \"encode\": {\n            \"enter\": {\n              \"text\": { \"value\": \"COVID-19 crash \u2014 Market fell ~34% in 23 trading days\" },\n              \"fontSize\": { \"value\": 11 },\n              \"fontWeight\": { \"value\": \"bold\" },\n              \"fill\": { \"value\": \"#111\" },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"bottom\" }\n            },\n            \"update\": {\n              \"x\": {\n                \"signal\": \"scale('x', datum.minW0) + month(datum.minW0) * offset\"\n              },\n              \"y\": { \"signal\": \"scale('y', datum.minD0) - 8\" },\n              \"opacity\": { \"signal\": \"parent.year === 2020 ? 1 : 0\" }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 20.88695454597473,
         "metadata": {
@@ -224,7 +260,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "5a74c7f3d60f/annotated.png",
             "diff": "5a74c7f3d60f/diff.png",

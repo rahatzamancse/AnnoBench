@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"sex\", \"value\": \"all\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"]}\n    },\n    {\n      \"name\": \"query\", \"value\": \"\",\n      \"on\": [\n        {\"events\": \"area:click!\", \"update\": \"datum.job\"},\n        {\"events\": \"dblclick!\", \"update\": \"''\"}\n      ],\n      \"bind\": {\"input\": \"text\", \"placeholder\": \"search\", \"autocomplete\": \"off\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false, \"round\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"year\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"sum\"},\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20], \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1.0],\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"], \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6], \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\", \"format\": \"%\",\n      \"grid\": true, \"domain\": false, \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}},\n        \"ticks\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"sex\"},\n              \"fillOpacity\": {\"scale\": \"alpha\", \"field\": {\"parent\": \"sum\"}}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.2}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"series\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmax.year\"},\n          \"dx\": {\"scale\": \"offset\", \"field\": \"argmax.year\"},\n          \"y\": {\"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"fillOpacity\": {\"scale\": \"opacity\", \"field\": \"argmax.perc\"},\n          \"fontSize\": {\"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5},\n          \"text\": {\"field\": \"job\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"argmax.year\"},\n          \"baseline\": {\"value\": \"middle\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the growth of female-dominated occupations visible in this chart.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"sex\", \"value\": \"all\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"]}\n    },\n    {\n      \"name\": \"query\", \"value\": \"\",\n      \"on\": [\n        {\"events\": \"area:click!\", \"update\": \"datum.job\"},\n        {\"events\": \"dblclick!\", \"update\": \"''\"}\n      ],\n      \"bind\": {\"input\": \"text\", \"placeholder\": \"search\", \"autocomplete\": \"off\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false, \"round\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"year\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"sum\"},\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20], \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1.0],\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"], \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6], \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\", \"format\": \"%\",\n      \"grid\": true, \"domain\": false, \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}},\n        \"ticks\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"sex\"},\n              \"fillOpacity\": {\"scale\": \"alpha\", \"field\": {\"parent\": \"sum\"}}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.2}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"series\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmax.year\"},\n          \"dx\": {\"scale\": \"offset\", \"field\": \"argmax.year\"},\n          \"y\": {\"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"fillOpacity\": {\"scale\": \"opacity\", \"field\": \"argmax.perc\"},\n          \"fontSize\": {\"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5},\n          \"text\": {\"field\": \"job\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"argmax.year\"},\n          \"baseline\": {\"value\": \"middle\"}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"interactive\": false,\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"value\": 1980},\n          \"y\": {\"scale\": \"y\", \"value\": 1.05},\n          \"align\": {\"value\": \"right\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"fill\": {\"value\": \"black\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"text\": {\"value\": \"Increased female participation in the workforce\"}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 14.570905447006226,
         "metadata": {
@@ -160,7 +201,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "5e32bd55d9d7/annotated.png",
             "diff": "5e32bd55d9d7/diff.png",
@@ -209,14 +249,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n\n  \"signals\": [\n    {\n      \"name\": \"sex\", \"value\": \"all\",\n      \"bind\": {\"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"]}\n    },\n    {\n      \"name\": \"query\", \"value\": \"\",\n      \"on\": [\n        {\"events\": \"area:click!\", \"update\": \"datum.job\"},\n        {\"events\": \"dblclick!\", \"update\": \"''\"}\n      ],\n      \"bind\": {\"input\": \"text\", \"placeholder\": \"search\", \"autocomplete\": \"off\"}\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false, \"round\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"year\"}\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\", \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"jobs\", \"field\": \"y1\"}\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\", \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"sum\"},\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20], \"round\": true, \"zero\": true,\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1.0],\n      \"domain\": {\"data\": \"series\", \"field\": \"argmax.perc\"}\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"], \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6], \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15\n    },\n    {\n      \"orient\": \"right\", \"scale\": \"y\", \"format\": \"%\",\n      \"grid\": true, \"domain\": false, \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}},\n        \"ticks\": {\"enter\": {\"stroke\": {\"value\": \"#ccc\"}}}\n      }\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": {\"data\": \"facet\"},\n          \"encode\": {\n            \"update\": {\n              \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n              \"y\": {\"scale\": \"y\", \"field\": \"y0\"},\n              \"y2\": {\"scale\": \"y\", \"field\": \"y1\"},\n              \"fill\": {\"scale\": \"color\", \"field\": \"sex\"},\n              \"fillOpacity\": {\"scale\": \"alpha\", \"field\": {\"parent\": \"sum\"}}\n            },\n            \"hover\": {\n              \"fillOpacity\": {\"value\": 0.2}\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"series\"},\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"argmax.year\"},\n          \"dx\": {\"scale\": \"offset\", \"field\": \"argmax.year\"},\n          \"y\": {\"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"},\n          \"fill\": {\"value\": \"#000\"},\n          \"fillOpacity\": {\"scale\": \"opacity\", \"field\": \"argmax.perc\"},\n          \"fontSize\": {\"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5},\n          \"text\": {\"field\": \"job\"},\n          \"align\": {\"scale\": \"align\", \"field\": \"argmax.year\"},\n          \"baseline\": {\"value\": \"middle\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Annotate the growth of female-dominated occupations visible in this chart.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A searchable, stacked area chart of U.S. occupations from 1850 to 2000, annotated to highlight the growth of female-dominated occupations.\",\n  \"width\": 800,\n  \"height\": 500,\n  \"padding\": 5,\n  \"signals\": [\n    {\n      \"name\": \"sex\",\n      \"value\": \"all\",\n      \"bind\": { \"input\": \"radio\", \"options\": [\"men\", \"women\", \"all\"] }\n    },\n    {\n      \"name\": \"query\",\n      \"value\": \"\",\n      \"on\": [\n        { \"events\": \"area:click!\", \"update\": \"datum.job\" },\n        { \"events\": \"dblclick!\", \"update\": \"''\" }\n      ],\n      \"bind\": {\n        \"input\": \"text\",\n        \"placeholder\": \"search\",\n        \"autocomplete\": \"off\"\n      }\n    },\n    {\n      \"name\": \"femaleDominatedThreshold\",\n      \"value\": 0.6,\n      \"bind\": { \"input\": \"range\", \"min\": 0.5, \"max\": 0.9, \"step\": 0.05 }\n    },\n    {\n      \"name\": \"femaleGrowthMinDelta\",\n      \"value\": 0.05,\n      \"bind\": { \"input\": \"range\", \"min\": 0, \"max\": 0.2, \"step\": 0.01 }\n    },\n    {\n      \"name\": \"femaleGrowthStartYear\",\n      \"value\": 1900,\n      \"bind\": { \"input\": \"range\", \"min\": 1850, \"max\": 1990, \"step\": 10 }\n    },\n    {\n      \"name\": \"femaleGrowthEndYear\",\n      \"value\": 2000,\n      \"bind\": { \"input\": \"range\", \"min\": 1860, \"max\": 2000, \"step\": 10 }\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"jobs\",\n      \"url\": \"data/jobs.json\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"(sex === 'all' || datum.sex === sex) && (!query || test(regexp(query,'i'), datum.job))\"\n        },\n        {\n          \"type\": \"stack\",\n          \"field\": \"perc\",\n          \"groupby\": [\"year\"],\n          \"sort\": {\n            \"field\": [\"job\", \"sex\"],\n            \"order\": [\"descending\", \"descending\"]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"series\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"sex\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"argmax\"],\n          \"as\": [\"sum\", \"argmax\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"female_jobs\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.sex === 'women'\" }\n      ]\n    },\n    {\n      \"name\": \"female_share_by_job_year\",\n      \"source\": \"jobs\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\", \"year\"],\n          \"fields\": [\"perc\", \"perc\"],\n          \"ops\": [\"sum\", \"sum\"],\n          \"as\": [\"totalPerc\", \"totalPerc2\"]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"female_jobs\",\n          \"key\": \"job\",\n          \"fields\": [\"job\"],\n          \"values\": [\"perc\"],\n          \"as\": [\"femalePercRaw\"],\n          \"default\": 0\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"femalePerc\",\n          \"expr\": \"isValid(datum.femalePercRaw) ? datum.femalePercRaw : 0\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"femaleShare\",\n          \"expr\": \"datum.totalPerc > 0 ? datum.femalePerc / datum.totalPerc : 0\"\n        }\n      ]\n    },\n    {\n      \"name\": \"female_growth_candidates\",\n      \"source\": \"female_share_by_job_year\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.year === femaleGrowthStartYear || datum.year === femaleGrowthEndYear\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"job\"],\n          \"fields\": [\"femaleShare\", \"femaleShare\", \"femalePerc\", \"femalePerc\"],\n          \"ops\": [\"min\", \"max\", \"min\", \"max\"],\n          \"as\": [\"shareStart\", \"shareEnd\", \"femalePercStart\", \"femalePercEnd\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"shareDelta\",\n          \"expr\": \"datum.shareEnd - datum.shareStart\"\n        },\n        {\n          \"type\": \"filter\",\n          \"expr\": \"datum.shareEnd >= femaleDominatedThreshold && datum.shareDelta >= femaleGrowthMinDelta\"\n        },\n        { \"type\": \"collect\", \"sort\": { \"field\": \"shareDelta\", \"order\": \"descending\" } },\n        { \"type\": \"window\", \"ops\": [\"rank\"], \"as\": [\"rank\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.rank <= 6\" }\n      ]\n    },\n    {\n      \"name\": \"female_growth_labels\",\n      \"source\": \"female_growth_candidates\",\n      \"transform\": [\n        {\n          \"type\": \"lookup\",\n          \"from\": \"series\",\n          \"key\": \"job\",\n          \"fields\": [\"job\"],\n          \"values\": [\"argmax\", \"sum\"],\n          \"as\": [\"seriesArgmax\", \"seriesSum\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelYear\",\n          \"expr\": \"femaleGrowthEndYear\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"labelText\",\n          \"expr\": \"datum.job + ' (women: ' + format(datum.shareEnd, '.0%') + ', +' + format(datum.shareDelta, '.0%') + ')'\"\n        }\n      ]\n    },\n    {\n      \"name\": \"female_growth_callout\",\n      \"values\": [\n        {\n          \"xYear\": 1975,\n          \"yPerc\": 0.92,\n          \"title\": \"Growth of female-dominated occupations\",\n          \"body\": \"Labels highlight jobs where women are the majority by the end year and their share increased over the selected period.\"\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"zero\": false,\n      \"round\": true,\n      \"domain\": { \"data\": \"jobs\", \"field\": \"year\" }\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"round\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"jobs\", \"field\": \"y1\" }\n    },\n    {\n      \"name\": \"color\",\n      \"type\": \"ordinal\",\n      \"domain\": [\"men\", \"women\"],\n      \"range\": [\"#33f\", \"#f33\"]\n    },\n    {\n      \"name\": \"alpha\",\n      \"type\": \"linear\",\n      \"zero\": true,\n      \"domain\": { \"data\": \"series\", \"field\": \"sum\" },\n      \"range\": [0.4, 0.8]\n    },\n    {\n      \"name\": \"font\",\n      \"type\": \"sqrt\",\n      \"range\": [0, 20],\n      \"round\": true,\n      \"zero\": true,\n      \"domain\": { \"data\": \"series\", \"field\": \"argmax.perc\" }\n    },\n    {\n      \"name\": \"opacity\",\n      \"type\": \"quantile\",\n      \"range\": [0, 0, 0, 0, 0, 0.1, 0.2, 0.4, 0.7, 1],\n      \"domain\": { \"data\": \"series\", \"field\": \"argmax.perc\" }\n    },\n    {\n      \"name\": \"align\",\n      \"type\": \"quantize\",\n      \"range\": [\"left\", \"center\", \"right\"],\n      \"zero\": false,\n      \"domain\": [1730, 2130]\n    },\n    {\n      \"name\": \"offset\",\n      \"type\": \"quantize\",\n      \"range\": [6, 0, -6],\n      \"zero\": false,\n      \"domain\": [1730, 2130]\n    }\n  ],\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"x\", \"format\": \"d\", \"tickCount\": 15 },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"format\": \"%\",\n      \"grid\": true,\n      \"domain\": false,\n      \"tickSize\": 12,\n      \"encode\": {\n        \"grid\": { \"enter\": { \"stroke\": { \"value\": \"#ccc\" } } },\n        \"ticks\": { \"enter\": { \"stroke\": { \"value\": \"#ccc\" } } }\n      }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"from\": {\n        \"data\": \"series\",\n        \"facet\": {\n          \"name\": \"facet\",\n          \"data\": \"jobs\",\n          \"groupby\": [\"job\", \"sex\"]\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"area\",\n          \"from\": { \"data\": \"facet\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"year\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"y0\" },\n              \"y2\": { \"scale\": \"y\", \"field\": \"y1\" },\n              \"fill\": { \"scale\": \"color\", \"field\": \"sex\" },\n              \"fillOpacity\": { \"scale\": \"alpha\", \"field\": { \"parent\": \"sum\" } }\n            },\n            \"hover\": { \"fillOpacity\": { \"value\": 0.2 } }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"series\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"field\": \"argmax.year\" },\n          \"dx\": { \"scale\": \"offset\", \"field\": \"argmax.year\" },\n          \"y\": {\n            \"signal\": \"scale('y', 0.5 * (datum.argmax.y0 + datum.argmax.y1))\"\n          },\n          \"fill\": { \"value\": \"#000\" },\n          \"fillOpacity\": { \"scale\": \"opacity\", \"field\": \"argmax.perc\" },\n          \"fontSize\": { \"scale\": \"font\", \"field\": \"argmax.perc\", \"offset\": 5 },\n          \"text\": { \"field\": \"job\" },\n          \"align\": { \"scale\": \"align\", \"field\": \"argmax.year\" },\n          \"baseline\": { \"value\": \"middle\" }\n        }\n      }\n    },\n    {\n      \"type\": \"rule\",\n      \"from\": { \"data\": \"female_growth_labels\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"signal\": \"datum.seriesArgmax ? datum.seriesArgmax.year : femaleGrowthEndYear\" },\n          \"y\": {\n            \"signal\": \"datum.seriesArgmax ? scale('y', 0.5 * (datum.seriesArgmax.y0 + datum.seriesArgmax.y1)) : 0\"\n          },\n          \"x2\": { \"scale\": \"x\", \"signal\": \"femaleGrowthEndYear\" },\n          \"y2\": {\n            \"signal\": \"datum.seriesArgmax ? scale('y', 0.5 * (datum.seriesArgmax.y0 + datum.seriesArgmax.y1)) : 0\"\n          },\n          \"stroke\": { \"value\": \"#f33\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"strokeDash\": { \"value\": [4, 3] },\n          \"opacity\": { \"value\": 0.9 }\n        }\n      }\n    },\n    {\n      \"type\": \"symbol\",\n      \"from\": { \"data\": \"female_growth_labels\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"signal\": \"femaleGrowthEndYear\" },\n          \"y\": {\n            \"signal\": \"datum.seriesArgmax ? scale('y', 0.5 * (datum.seriesArgmax.y0 + datum.seriesArgmax.y1)) : 0\"\n          },\n          \"size\": { \"value\": 60 },\n          \"shape\": { \"value\": \"triangle-right\" },\n          \"fill\": { \"value\": \"#f33\" },\n          \"stroke\": { \"value\": \"#fff\" },\n          \"strokeWidth\": { \"value\": 1 },\n          \"opacity\": { \"value\": 0.95 }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": { \"data\": \"female_growth_labels\" },\n      \"interactive\": false,\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"x\", \"signal\": \"femaleGrowthEndYear\" },\n          \"dx\": { \"value\": 10 },\n          \"y\": {\n            \"signal\": \"datum.seriesArgmax ? scale('y', 0.5 * (datum.seriesArgmax.y0 + datum.seriesArgmax.y1)) : 0\"\n          },\n          \"text\": { \"field\": \"labelText\" },\n          \"align\": { \"value\": \"left\" },\n          \"baseline\": { \"value\": \"middle\" },\n          \"fontSize\": { \"value\": 11 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"#f33\" },\n          \"stroke\": { \"value\": \"#fff\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"paintOrder\": { \"value\": \"stroke\" },\n          \"opacity\": { \"value\": 0.95 }\n        }\n      }\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"female_growth_callout_group\",\n      \"from\": { \"data\": \"female_growth_callout\" },\n      \"interactive\": false,\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"xYear\" },\n              \"y\": { \"scale\": \"y\", \"field\": \"yPerc\" },\n              \"x2\": { \"signal\": \"scale('x', 2000)\" },\n              \"y2\": { \"signal\": \"scale('y', 0.78)\" },\n              \"fill\": { \"value\": \"#fff\" },\n              \"fillOpacity\": { \"value\": 0.75 },\n              \"stroke\": { \"value\": \"#f33\" },\n              \"strokeWidth\": { \"value\": 1 },\n              \"cornerRadius\": { \"value\": 4 }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"xYear\", \"offset\": 8 },\n              \"y\": { \"scale\": \"y\", \"field\": \"yPerc\", \"offset\": 16 },\n              \"text\": { \"field\": \"title\" },\n              \"fontSize\": { \"value\": 12 },\n              \"fontWeight\": { \"value\": \"bold\" },\n              \"fill\": { \"value\": \"#f33\" },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"top\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"x\", \"field\": \"xYear\", \"offset\": 8 },\n              \"y\": { \"scale\": \"y\", \"field\": \"yPerc\", \"offset\": 34 },\n              \"text\": { \"field\": \"body\" },\n              \"fontSize\": { \"value\": 11 },\n              \"fill\": { \"value\": \"#111\" },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"top\" },\n              \"limit\": { \"signal\": \"scale('x', 2000) - scale('x', datum.xYear) - 16\" },\n              \"lineHeight\": { \"value\": 14 }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 25,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 33.77601337432861,
         "metadata": {
@@ -227,7 +263,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 25,
           "annotation_images": {
             "annotated": "e63205069bb5/annotated.png",
             "diff": "e63205069bb5/diff.png",

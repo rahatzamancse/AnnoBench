@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -148,14 +193,10 @@
         "full_prompt": "Provide the vegalite specification with the changes asked. Use vegalite specification, not vega specification.\nReturn the COMPLETE modified Vega-Lite specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega-Lite Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"description\": \"A bar chart with negative values. We can hide the axis domain line, and instead use a conditional grid color to draw a zero baseline.\",\n  \"data\": {\n    \"values\": [\n      {\"a\": \"A\", \"b\": -28},\n      {\"a\": \"B\", \"b\": 55},\n      {\"a\": \"C\", \"b\": -33},\n      {\"a\": \"D\", \"b\": 91},\n      {\"a\": \"E\", \"b\": 81},\n      {\"a\": \"F\", \"b\": 53},\n      {\"a\": \"G\", \"b\": -19},\n      {\"a\": \"H\", \"b\": 87},\n      {\"a\": \"I\", \"b\": 52}\n    ]\n  },\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"a\",\n      \"type\": \"nominal\",\n      \"axis\": {\n        \"domain\": false,\n        \"ticks\": false,\n        \"labelAngle\": 0,\n        \"labelPadding\": 4\n      }\n    },\n    \"x\": {\n      \"field\": \"b\",\n      \"type\": \"quantitative\",\n      \"scale\": {\"padding\": 20},\n      \"axis\": {\n        \"gridColor\": {\n          \"condition\": {\"test\": \"datum.value === 0\", \"value\": \"black\"},\n          \"value\": \"#ddd\"\n        }\n      }\n    }\n  },\n  \"layer\": [\n    {\"mark\": \"bar\"},\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": {\"expr\": \"datum.b < 0 ? 'right' : 'left'\"},\n        \"dx\": {\"expr\": \"datum.b < 0 ? -2 : 2\"}\n      },\n      \"encoding\": {\"text\": {\"field\": \"b\", \"type\": \"quantitative\"}}\n    }\n  ]\n}\n\n```\n\n\nChart Description: A horizontal bar chart showing positive and negative values with labels at the end of each bar.\n\nTask: Identify the category with the highest value (D = 91) and the most negative value (C = -33). Add arrows pointing to each and add text annotations labeling them as 'Maximum' and 'Minimum' respectively.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"description\": \"A bar chart with negative values. We can hide the axis domain line, and instead use a conditional grid color to draw a zero baseline. Added annotations for maximum and minimum values.\",\n  \"data\": {\n    \"values\": [\n      {\"a\": \"A\", \"b\": -28},\n      {\"a\": \"B\", \"b\": 55},\n      {\"a\": \"C\", \"b\": -33},\n      {\"a\": \"D\", \"b\": 91},\n      {\"a\": \"E\", \"b\": 81},\n      {\"a\": \"F\", \"b\": 53},\n      {\"a\": \"G\", \"b\": -19},\n      {\"a\": \"H\", \"b\": 87},\n      {\"a\": \"I\", \"b\": 52}\n    ]\n  },\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"a\",\n      \"type\": \"nominal\",\n      \"axis\": {\n        \"domain\": false,\n        \"ticks\": false,\n        \"labelAngle\": 0,\n        \"labelPadding\": 4\n      }\n    },\n    \"x\": {\n      \"field\": \"b\",\n      \"type\": \"quantitative\",\n      \"scale\": {\"padding\": 20},\n      \"axis\": {\n        \"gridColor\": {\n          \"condition\": {\"test\": \"datum.value === 0\", \"value\": \"black\"},\n          \"value\": \"#ddd\"\n        }\n      }\n    }\n  },\n  \"layer\": [\n    {\"mark\": \"bar\"},\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": {\"expr\": \"datum.b < 0 ? 'right' : 'left'\"},\n        \"dx\": {\"expr\": \"datum.b < 0 ? -2 : 2\"}\n      },\n      \"encoding\": {\"text\": {\"field\": \"b\", \"type\": \"quantitative\"}}\n    },\n    {\n      \"name\": \"Maximum Annotation\",\n      \"data\": {\n        \"values\": [\n          {\n            \"a\": \"D\",\n            \"b\": 91,\n            \"label\": \"Maximum\",\n            \"arrow_char\": \"\u25b6\",\n            \"line_start_offset\": 20,\n            \"line_end_offset\": 5,\n            \"label_offset\": 25,\n            \"text_align\": \"left\"\n          }\n        ]\n      },\n      \"layer\": [\n        {\n          \"mark\": {\"type\": \"rule\", \"color\": \"red\", \"strokeWidth\": 1},\n          \"encoding\": {\n            \"y\": {\"field\": \"a\", \"type\": \"nominal\"},\n            \"x\": {\"expr\": \"datum.b + datum.line_start_offset\"},\n            \"x2\": {\"expr\": \"datum.b + datum.line_end_offset\"}\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"color\": \"red\",\n            \"align\": \"center\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 14\n          },\n          \"encoding\": {\n            \"y\": {\"field\": \"a\", \"type\": \"nominal\"},\n            \"x\": {\"expr\": \"datum.b + datum.line_end_offset\"},\n            \"text\": {\"field\": \"arrow_char\"}\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"color\": \"red\",\n            \"baseline\": \"middle\",\n            \"fontWeight\": \"bold\"\n          },\n          \"encoding\": {\n            \"y\": {\"field\": \"a\", \"type\": \"nominal\"},\n            \"x\": {\"expr\": \"datum.b + datum.label_offset\"},\n            \"text\": {\"field\": \"label\"},\n            \"align\": {\"field\": \"text_align\"}\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"Minimum Annotation\",\n      \"data\": {\n        \"values\": [\n          {\n            \"a\": \"C\",\n            \"b\": -33,\n            \"label\": \"Minimum\",\n            \"arrow_char\": \"\u25c0\",\n            \"line_start_offset\": -20,\n            \"line_end_offset\": -5,\n            \"label_offset\": -25,\n            \"text_align\": \"right\"\n          }\n        ]\n      },\n      \"layer\": [\n        {\n          \"mark\": {\"type\": \"rule\", \"color\": \"blue\", \"strokeWidth\": 1},\n          \"encoding\": {\n            \"y\": {\"field\": \"a\", \"type\": \"nominal\"},\n            \"x\": {\"expr\": \"datum.b + datum.line_start_offset\"},\n            \"x2\": {\"expr\": \"datum.b + datum.line_end_offset\"}\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"color\": \"blue\",\n            \"align\": \"center\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 14\n          },\n          \"encoding\": {\n            \"y\": {\"field\": \"a\", \"type\": \"nominal\"},\n            \"x\": {\"expr\": \"datum.b + datum.line_end_offset\"},\n            \"text\": {\"field\": \"arrow_char\"}\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"color\": \"blue\",\n            \"baseline\": \"middle\",\n            \"fontWeight\": \"bold\"\n          },\n          \"encoding\": {\n            \"y\": {\"field\": \"a\", \"type\": \"nominal\"},\n            \"x\": {\"expr\": \"datum.b + datum.label_offset\"},\n            \"text\": {\"field\": \"label\"},\n            \"align\": {\"field\": \"text_align\"}\n          }\n        }\n      ]\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 35.20748543739319,
         "metadata": {
@@ -166,7 +207,6 @@
           "inputs_used": [
             "vegalite"
           ],
-          "points": 15,
           "annotation_images": {
             "annotated": "ca75542a3658/annotated.png",
             "input_images": {

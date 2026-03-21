@@ -17,99 +17,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -142,14 +187,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A bar chart of flight statistics, aggregated by the selected time unit.\",\n  \"width\": 600,\n  \"height\": 300,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"fit\", \"resize\": true, \"contains\": \"padding\"},\n\n  \"title\": {\n    \"text\": \"U.S. Flight Statistics\",\n    \"subtitle\": \"20k Sample, January - March 2001\",\n    \"subtitleFontStyle\": \"italic\",\n    \"frame\": \"group\",\n    \"anchor\": \"start\",\n    \"offset\": 10\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"timeunit\", \"value\": [\"day\"],\n      \"bind\": {\"input\": \"select\", \"options\": [\n        [\"year\"], [\"month\"], [\"date\"], [\"day\"], [\"hours\"]\n      ]}\n    },\n    {\n      \"name\": \"measure\", \"value\": \"delay\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"count\", \"delay\"]}\n    },\n    {\n      \"name\": \"title\",\n      \"update\": \"measure == 'delay' ? 'Average Delay (min)' : 'Number of Flights'\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"flights\",\n      \"url\": \"data/flights-20k.json\",\n      \"format\": {\"type\": \"json\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"timeunit\",\n          \"field\": \"date\",\n          \"units\": {\"signal\": \"timeunit\"},\n          \"signal\": \"tbin\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"unit0\"],\n          \"ops\": [\"count\", \"average\"],\n          \"fields\": [null, \"delay\"],\n          \"as\": [\"count\", \"delay\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true,\n      \"domain\": {\"signal\": \"timeSequence(tbin.unit, tbin.start, tbin.stop)\"}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": {\"data\": \"flights\", \"field\": {\"signal\": \"measure\"}},\n      \"zero\": true,\n      \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\",\n      \"formatType\": \"time\", \"format\": {\"signal\": \"timeUnitSpecifier(tbin.units, {hours: '%H'})\"} },\n    { \"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 7,\n      \"title\": {\"signal\": \"title\"} }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"flights\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"unit0\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"measure\"}},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"tooltip\": {\"signal\": \"{timeunit: timeFormat(datum.unit0, timeUnitSpecifier(tbin.units)), count: format(datum.count, ',') + ' flights', delay: format(datum.delay, '.1f') + ' min (avg)'}\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the Friday bar, which shows the highest average delay at nearly 12 minutes. Add a red highlight or enclosure around it and label it 'Worst delay day: ~12 min avg'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A bar chart of flight statistics, aggregated by the selected time unit.\",\n  \"width\": 600,\n  \"height\": 300,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"fit\", \"resize\": true, \"contains\": \"padding\"},\n\n  \"title\": {\n    \"text\": \"U.S. Flight Statistics\",\n    \"subtitle\": \"20k Sample, January - March 2001\",\n    \"subtitleFontStyle\": \"italic\",\n    \"frame\": \"group\",\n    \"anchor\": \"start\",\n    \"offset\": 10\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"timeunit\", \"value\": [\"day\"],\n      \"bind\": {\"input\": \"select\", \"options\": [\n        [\"year\"], [\"month\"], [\"date\"], [\"day\"], [\"hours\"]\n      ]}\n    },\n    {\n      \"name\": \"measure\", \"value\": \"delay\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"count\", \"delay\"]}\n    },\n    {\n      \"name\": \"title\",\n      \"update\": \"measure == 'delay' ? 'Average Delay (min)' : 'Number of Flights'\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"flights\",\n      \"url\": \"data/flights-20k.json\",\n      \"format\": {\"type\": \"json\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"timeunit\",\n          \"field\": \"date\",\n          \"units\": {\"signal\": \"timeunit\"},\n          \"signal\": \"tbin\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"unit0\"],\n          \"ops\": [\"count\", \"average\"],\n          \"fields\": [null, \"delay\"],\n          \"as\": [\"count\", \"delay\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true,\n      \"domain\": {\"signal\": \"timeSequence(tbin.unit, tbin.start, tbin.stop)\"}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": {\"data\": \"flights\", \"field\": {\"signal\": \"measure\"}},\n      \"zero\": true,\n      \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\",\n      \"formatType\": \"time\", \"format\": {\"signal\": \"timeUnitSpecifier(tbin.units, {hours: '%H'})\"} },\n    { \"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 7,\n      \"title\": {\"signal\": \"title\"} }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"flights\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"unit0\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"measure\"}},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"tooltip\": {\"signal\": \"{timeunit: timeFormat(datum.unit0, timeUnitSpecifier(tbin.units)), count: format(datum.count, ',') + ' flights', delay: format(datum.delay, '.1f') + ' min (avg)'}\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"}\n        }\n      }\n    },\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"flights\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"dayofweek(datum.unit0) == 5 && timeunit[0] == 'day' && measure == 'delay'\"\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"unit0\", \"offset\": -2},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1, \"offset\": 4},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"measure\"}, \"offset\": -2},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0, \"offset\": 2},\n          \"fill\": {\"value\": \"transparent\"},\n          \"stroke\": {\"value\": \"red\"},\n          \"strokeWidth\": {\"value\": 3},\n          \"zindex\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"flights\"},\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"dayofweek(datum.unit0) == 5 && timeunit[0] == 'day' && measure == 'delay'\"\n        }\n      ],\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"unit0\", \"band\": 0.5},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"measure\"}, \"offset\": -15},\n          \"align\": {\"value\": \"center\"},\n          \"baseline\": {\"value\": \"bottom\"},\n          \"text\": {\"value\": \"Worst delay day: ~12 min avg\"},\n          \"fill\": {\"value\": \"red\"},\n          \"fontSize\": {\"value\": 14},\n          \"fontWeight\": {\"value\": \"bold\"},\n          \"zindex\": {\"value\": 2}\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 18.644325733184814,
         "metadata": {
@@ -161,7 +202,6 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: dayofweek\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at BinaryExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25625)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at LogicalExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25828)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at LogicalExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25828)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)",
-          "points": 15,
           "annotation_images": {
             "input_images": {
               "vega": "4e9221cd96b5/input_vega.png"
@@ -206,14 +246,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A bar chart of flight statistics, aggregated by the selected time unit.\",\n  \"width\": 600,\n  \"height\": 300,\n  \"padding\": 5,\n  \"autosize\": {\"type\": \"fit\", \"resize\": true, \"contains\": \"padding\"},\n\n  \"title\": {\n    \"text\": \"U.S. Flight Statistics\",\n    \"subtitle\": \"20k Sample, January - March 2001\",\n    \"subtitleFontStyle\": \"italic\",\n    \"frame\": \"group\",\n    \"anchor\": \"start\",\n    \"offset\": 10\n  },\n\n  \"signals\": [\n    {\n      \"name\": \"timeunit\", \"value\": [\"day\"],\n      \"bind\": {\"input\": \"select\", \"options\": [\n        [\"year\"], [\"month\"], [\"date\"], [\"day\"], [\"hours\"]\n      ]}\n    },\n    {\n      \"name\": \"measure\", \"value\": \"delay\",\n      \"bind\": {\"input\": \"select\", \"options\": [\"count\", \"delay\"]}\n    },\n    {\n      \"name\": \"title\",\n      \"update\": \"measure == 'delay' ? 'Average Delay (min)' : 'Number of Flights'\"\n    }\n  ],\n\n  \"data\": [\n    {\n      \"name\": \"flights\",\n      \"url\": \"data/flights-20k.json\",\n      \"format\": {\"type\": \"json\", \"parse\": \"auto\"},\n      \"transform\": [\n        {\n          \"type\": \"timeunit\",\n          \"field\": \"date\",\n          \"units\": {\"signal\": \"timeunit\"},\n          \"signal\": \"tbin\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"unit0\"],\n          \"ops\": [\"count\", \"average\"],\n          \"fields\": [null, \"delay\"],\n          \"as\": [\"count\", \"delay\"]\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true,\n      \"domain\": {\"signal\": \"timeSequence(tbin.unit, tbin.start, tbin.stop)\"}\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": {\"data\": \"flights\", \"field\": {\"signal\": \"measure\"}},\n      \"zero\": true,\n      \"nice\": true\n    }\n  ],\n\n  \"axes\": [\n    { \"orient\": \"bottom\", \"scale\": \"xscale\",\n      \"formatType\": \"time\", \"format\": {\"signal\": \"timeUnitSpecifier(tbin.units, {hours: '%H'})\"} },\n    { \"orient\": \"left\", \"scale\": \"yscale\", \"tickCount\": 7,\n      \"title\": {\"signal\": \"title\"} }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"flights\"},\n      \"encode\": {\n        \"update\": {\n          \"x\": {\"scale\": \"xscale\", \"field\": \"unit0\"},\n          \"width\": {\"scale\": \"xscale\", \"band\": 1},\n          \"y\": {\"scale\": \"yscale\", \"field\": {\"signal\": \"measure\"}},\n          \"y2\": {\"scale\": \"yscale\", \"value\": 0},\n          \"fill\": {\"value\": \"steelblue\"},\n          \"tooltip\": {\"signal\": \"{timeunit: timeFormat(datum.unit0, timeUnitSpecifier(tbin.units)), count: format(datum.count, ',') + ' flights', delay: format(datum.delay, '.1f') + ' min (avg)'}\"}\n        },\n        \"hover\": {\n          \"fill\": {\"value\": \"firebrick\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: Highlight the Friday bar, which shows the highest average delay at nearly 12 minutes. Add a red highlight or enclosure around it and label it 'Worst delay day: ~12 min avg'.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A bar chart of flight statistics, aggregated by the selected time unit.\",\n  \"width\": 600,\n  \"height\": 300,\n  \"padding\": 5,\n  \"autosize\": { \"type\": \"fit\", \"resize\": true, \"contains\": \"padding\" },\n  \"title\": {\n    \"text\": \"U.S. Flight Statistics\",\n    \"subtitle\": \"20k Sample, January - March 2001\",\n    \"subtitleFontStyle\": \"italic\",\n    \"frame\": \"group\",\n    \"anchor\": \"start\",\n    \"offset\": 10\n  },\n  \"signals\": [\n    {\n      \"name\": \"timeunit\",\n      \"value\": [\"day\"],\n      \"bind\": {\n        \"input\": \"select\",\n        \"options\": [[\"year\"], [\"month\"], [\"date\"], [\"day\"], [\"hours\"]]\n      }\n    },\n    {\n      \"name\": \"measure\",\n      \"value\": \"delay\",\n      \"bind\": { \"input\": \"select\", \"options\": [\"count\", \"delay\"] }\n    },\n    {\n      \"name\": \"title\",\n      \"update\": \"measure == 'delay' ? 'Average Delay (min)' : 'Number of Flights'\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"flights\",\n      \"url\": \"data/flights-20k.json\",\n      \"format\": { \"type\": \"json\", \"parse\": \"auto\" },\n      \"transform\": [\n        {\n          \"type\": \"timeunit\",\n          \"field\": \"date\",\n          \"units\": { \"signal\": \"timeunit\" },\n          \"signal\": \"tbin\"\n        },\n        {\n          \"type\": \"aggregate\",\n          \"groupby\": [\"unit0\"],\n          \"ops\": [\"count\", \"average\"],\n          \"fields\": [null, \"delay\"],\n          \"as\": [\"count\", \"delay\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"worstDay\",\n      \"source\": \"flights\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"timeunit[0] === 'day'\" },\n        { \"type\": \"collect\", \"sort\": { \"field\": \"delay\", \"order\": \"descending\" } },\n        { \"type\": \"window\", \"ops\": [\"row_number\"], \"as\": [\"rank\"] },\n        { \"type\": \"filter\", \"expr\": \"datum.rank === 1\" }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"xscale\",\n      \"type\": \"band\",\n      \"range\": \"width\",\n      \"padding\": 0.05,\n      \"round\": true,\n      \"domain\": { \"signal\": \"timeSequence(tbin.unit, tbin.start, tbin.stop)\" }\n    },\n    {\n      \"name\": \"yscale\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"domain\": { \"data\": \"flights\", \"field\": { \"signal\": \"measure\" } },\n      \"zero\": true,\n      \"nice\": true\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"xscale\",\n      \"formatType\": \"time\",\n      \"format\": { \"signal\": \"timeUnitSpecifier(tbin.units, {hours: '%H'})\" }\n    },\n    {\n      \"orient\": \"left\",\n      \"scale\": \"yscale\",\n      \"tickCount\": 7,\n      \"title\": { \"signal\": \"title\" }\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"flights\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"unit0\" },\n          \"width\": { \"scale\": \"xscale\", \"band\": 1 },\n          \"y\": { \"scale\": \"yscale\", \"field\": { \"signal\": \"measure\" } },\n          \"y2\": { \"scale\": \"yscale\", \"value\": 0 },\n          \"fill\": { \"value\": \"steelblue\" },\n          \"tooltip\": {\n            \"signal\": \"{timeunit: timeFormat(datum.unit0, timeUnitSpecifier(tbin.units)), count: format(datum.count, ',') + ' flights', delay: format(datum.delay, '.1f') + ' min (avg)'}\"\n          }\n        },\n        \"hover\": { \"fill\": { \"value\": \"firebrick\" } }\n      }\n    },\n    {\n      \"name\": \"worstDelayEnclosure\",\n      \"type\": \"rect\",\n      \"from\": { \"data\": \"worstDay\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"unit0\" },\n          \"width\": { \"scale\": \"xscale\", \"band\": 1 },\n          \"y\": { \"value\": 0 },\n          \"y2\": { \"signal\": \"height\" },\n          \"fill\": { \"value\": null },\n          \"stroke\": { \"value\": \"red\" },\n          \"strokeWidth\": { \"value\": 3 },\n          \"cornerRadius\": { \"value\": 2 },\n          \"opacity\": { \"signal\": \"timeunit[0] === 'day' ? 1 : 0\" }\n        }\n      }\n    },\n    {\n      \"name\": \"worstDelayLabel\",\n      \"type\": \"text\",\n      \"from\": { \"data\": \"worstDay\" },\n      \"encode\": {\n        \"update\": {\n          \"x\": { \"scale\": \"xscale\", \"field\": \"unit0\", \"band\": 0.5 },\n          \"y\": { \"value\": -8 },\n          \"text\": { \"value\": \"Worst delay day: ~12 min avg\" },\n          \"align\": { \"value\": \"center\" },\n          \"baseline\": { \"value\": \"bottom\" },\n          \"fontSize\": { \"value\": 12 },\n          \"fontWeight\": { \"value\": \"bold\" },\n          \"fill\": { \"value\": \"red\" },\n          \"opacity\": { \"signal\": \"timeunit[0] === 'day' ? 1 : 0\" }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 15,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 15.58784794807434,
         "metadata": {
@@ -224,7 +260,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 15,
           "annotation_images": {
             "annotated": "92dc2d177b4f/annotated.png",
             "diff": "92dc2d177b4f/diff.png",

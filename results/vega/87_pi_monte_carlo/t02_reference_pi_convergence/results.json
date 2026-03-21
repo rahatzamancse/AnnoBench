@@ -19,99 +19,144 @@
   ],
   "manual_evaluation_questions": [
     {
-      "id": "presence",
-      "label": "Is the expected annotation present?",
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Presence"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
     },
     {
-      "id": "placement",
-      "label": "Is the expected annotation accurately placed?",
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Placement"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
     },
     {
-      "id": "clarity",
-      "label": "Is the expected clearly visible without overlap or blurriness?",
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Clarity"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
     },
     {
-      "id": "preservation",
+      "id": "preservant",
       "label": "Is the original chart preserved while adding these annotations?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Preservation"
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
-      "id": "stylistically_consistent",
+      "id": "consistent",
       "label": "Are the annotations stylistically consistent with the original chart design?",
       "config": {
-        "type": "slider",
-        "min_value": 0.0,
-        "max_value": 10.0,
-        "step": 1.0,
-        "default_value": 5.0,
-        "labels": {
-          "0": "Poor",
-          "5.0": "Average",
-          "10": "Excellent"
-        },
-        "show_value": true
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default_value": null,
+        "required": true
       },
-      "weight": 1.0,
-      "help_text": "Score for: Stylistically Consistent"
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
     }
   ],
   "task_results": [
@@ -144,14 +189,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Estimating the value of \u03c0 via random sampling methods.\",\n  \"autosize\": \"pad\",\n  \"padding\": 5,\n  \"height\": 380,\n\n  \"data\": [\n    {\n      \"name\": \"random_data\",\n      \"transform\": [\n        { \"type\": \"sequence\", \"start\": 1, \"stop\": 5001 },\n        { \"type\": \"formula\", \"as\": \"x\", \"expr\": \"random()\" },\n        { \"type\": \"formula\", \"as\": \"y\", \"expr\": \"random()\" },\n        { \"type\": \"filter\", \"expr\": \"datum.data <= num_points\" }\n      ]\n    },\n    {\n      \"name\": \"pi_estimates\",\n      \"source\": \"random_data\",\n      \"transform\": [\n        {\n          \"type\": \"formula\", \"as\": \"is_inside\",\n          \"expr\": \"(datum.x * datum.x + datum.y * datum.y) < 1\"\n        },\n        {\n          \"type\": \"window\",\n          \"fields\": [\"is_inside\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"num_inside\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"estimate\",\n          \"expr\": \"4 * datum.num_inside / datum.data\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pi_estimate\",\n      \"source\": \"pi_estimates\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.data == num_points\" },\n        { \"type\": \"formula\", \"as\": \"value\", \"expr\": \"datum.estimate\" }\n      ]\n    },\n    {\n      \"name\": \"pi\",\n      \"values\": [{ \"value\": 3.141592653589793 }]\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"num_points\",\n      \"value\": 1000,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 5000, \"step\": 1, \"debounce\": 10}\n    }\n  ],\n\n  \"layout\": {\n    \"padding\": 70,\n    \"bounds\": \"flush\",\n    \"align\": \"none\"\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"In Points and Out Points\",\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"height\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"arc\",\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": {\"value\": \"#888\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"startAngle\": {\"signal\": \"1.570796\"},\n              \"endAngle\": {\"value\": 0},\n              \"x\": {\"value\": 0.5},\n              \"y\": {\"signal\": \"height + 0.5\"},\n              \"innerRadius\": {\"signal\": \"height\"},\n              \"outerRadius\": {\"signal\": \"height\"}\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": {\"data\": \"random_data\"},\n          \"encode\": {\n            \"update\": {\n              \"opacity\": {\"value\": 0.6},\n              \"fill\": [\n                {\n                  \"test\": \"hypot(datum.x, datum.y) <= 1\",\n                  \"value\": \"#003f5c\"\n                },\n                { \"value\": \"#ffa600\" }\n              ],\n              \"x\": {\"scale\": \"x_scale\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y_scale\", \"field\": \"y\"},\n              \"shape\": {\"value\": \"circle\"}\n            }\n          }\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"x\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"y_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"title\": \"y\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"x_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"concat_1_group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"\u03c0 Estimate\",\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"height\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": {\"data\": \"pi_estimates\"},\n          \"encode\": {\n            \"update\": {\n              \"opacity\": {\"value\": 0.7},\n              \"fill\": {\"value\": \"#4c78a8\"},\n              \"x\": {\"scale\": \"data_point_scale\", \"field\": \"data\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"estimate\"},\n              \"size\": {\"value\": 8},\n              \"shape\": {\"value\": \"circle\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"from\": {\"data\": \"pi\"},\n          \"encode\": {\n            \"update\": {\n              \"stroke\": {\"value\": \"darkgrey\"},\n              \"x\": {\"value\": 0},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\"},\n              \"x2\": {\"field\": {\"group\": \"width\"}}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"left\"},\n              \"x\": {\"value\": 10},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\", \"offset\": -5},\n              \"text\": {\"value\": \"Real PI: 3.1415...\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi_estimate\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"right\"},\n              \"x\": {\"signal\": \"height\", \"offset\": -5},\n              \"dy\": {\"value\": -5},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\"},\n              \"text\": {\"signal\": \"'Estimate: ' + format(datum.estimate, ',.3f')\"}\n            }\n          }\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"Number of Points\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"pi_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"title\": \"Estimated \u03c0 Value\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"data_point_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"y_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"data_point_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"pi_estimates\",\n        \"field\": \"data\"\n      },\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": false,\n      \"zero\": true\n    },\n    {\n      \"name\": \"pi_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"fields\": [\n          [2, 4],\n          {\"data\": \"pi\", \"field\": \"value\"},\n          {\"data\": \"pi_estimates\", \"field\": \"estimate\"}\n        ]\n      },\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false\n    }\n  ],\n\n  \"config\": {\n    \"axisY\": {\"minExtent\": 30}\n  }\n}\n\n```\n\n\nTask: In the right panel showing the pi estimate convergence, the true value of pi (3.14159...) is already indicated. The estimate starts volatile for small sample sizes and gradually converges. Add text noting how the estimate at 1,000 points (shown as 'Estimate: 3.128') compares to the true value, computing the error. Also highlight the initial volatile region (0-100 points) where the estimate swings wildly, and add text explaining that Monte Carlo methods need large sample sizes for accuracy.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Estimating the value of \u03c0 via random sampling methods.\",\n  \"autosize\": \"pad\",\n  \"padding\": 5,\n  \"height\": 380,\n\n  \"data\": [\n    {\n      \"name\": \"random_data\",\n      \"transform\": [\n        { \"type\": \"sequence\", \"start\": 1, \"stop\": 5001 },\n        { \"type\": \"formula\", \"as\": \"x\", \"expr\": \"random()\" },\n        { \"type\": \"formula\", \"as\": \"y\", \"expr\": \"random()\" },\n        { \"type\": \"filter\", \"expr\": \"datum.data <= num_points\" }\n      ]\n    },\n    {\n      \"name\": \"pi_estimates\",\n      \"source\": \"random_data\",\n      \"transform\": [\n        {\n          \"type\": \"formula\", \"as\": \"is_inside\",\n          \"expr\": \"(datum.x * datum.x + datum.y * datum.y) < 1\"\n        },\n        {\n          \"type\": \"window\",\n          \"fields\": [\"is_inside\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"num_inside\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"estimate\",\n          \"expr\": \"4 * datum.num_inside / datum.data\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pi_estimate\",\n      \"source\": \"pi_estimates\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.data == num_points\" },\n        { \"type\": \"formula\", \"as\": \"value\", \"expr\": \"datum.estimate\" }\n      ]\n    },\n    {\n      \"name\": \"pi\",\n      \"values\": [{ \"value\": 3.141592653589793 }]\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"num_points\",\n      \"value\": 1000,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 5000, \"step\": 1, \"debounce\": 10}\n    },\n    {\n      \"name\": \"pi_value\",\n      \"update\": \"data('pi')[0].value\"\n    }\n  ],\n\n  \"layout\": {\n    \"padding\": 70,\n    \"bounds\": \"flush\",\n    \"align\": \"none\"\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"In Points and Out Points\",\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"height\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"arc\",\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": {\"value\": \"#888\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"startAngle\": {\"signal\": \"1.570796\"},\n              \"endAngle\": {\"value\": 0},\n              \"x\": {\"value\": 0.5},\n              \"y\": {\"signal\": \"height + 0.5\"},\n              \"innerRadius\": {\"signal\": \"height\"},\n              \"outerRadius\": {\"signal\": \"height\"}\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": {\"data\": \"random_data\"},\n          \"encode\": {\n            \"update\": {\n              \"opacity\": {\"value\": 0.6},\n              \"fill\": [\n                {\n                  \"test\": \"hypot(datum.x, datum.y) <= 1\",\n                  \"value\": \"#003f5c\"\n                },\n                { \"value\": \"#ffa600\" }\n              ],\n              \"x\": {\"scale\": \"x_scale\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y_scale\", \"field\": \"y\"},\n              \"shape\": {\"value\": \"circle\"}\n            }\n          }\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"x\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"y_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"title\": \"y\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"x_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"concat_1_group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"\u03c0 Estimate\",\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"height\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"x\": {\"scale\": \"data_point_scale\", \"value\": 100},\n              \"x2\": {\"scale\": \"data_point_scale\", \"value\": 0},\n              \"y\": {\"value\": 0},\n              \"y2\": {\"field\": {\"group\": \"height\"}},\n              \"fill\": {\"value\": \"#e0e0e0\"},\n              \"opacity\": {\"value\": 0.4},\n              \"zindex\": {\"value\": 0}\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": {\"data\": \"pi_estimates\"},\n          \"encode\": {\n            \"update\": {\n              \"opacity\": {\"value\": 0.7},\n              \"fill\": {\"value\": \"#4c78a8\"},\n              \"x\": {\"scale\": \"data_point_scale\", \"field\": \"data\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"estimate\"},\n              \"size\": {\"value\": 8},\n              \"shape\": {\"value\": \"circle\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"from\": {\"data\": \"pi\"},\n          \"encode\": {\n            \"update\": {\n              \"stroke\": {\"value\": \"darkgrey\"},\n              \"x\": {\"value\": 0},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\"},\n              \"x2\": {\"field\": {\"group\": \"width\"}}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"left\"},\n              \"x\": {\"value\": 10},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\", \"offset\": -5},\n              \"text\": {\"value\": \"Real PI: 3.1415...\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi_estimate\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"right\"},\n              \"x\": {\"signal\": \"height\", \"offset\": -5},\n              \"dy\": {\"value\": -5},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\"},\n              \"text\": {\"signal\": \"'Estimate: ' + format(datum.estimate, ',.3f')\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi_estimate\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"right\"},\n              \"x\": {\"signal\": \"height\", \"offset\": -5},\n              \"dy\": {\"value\": 10},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"estimate\"},\n              \"text\": {\"signal\": \"'Error: ' + format(abs(datum.estimate - pi_value), ',.4f')\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"enter\": {\n              \"align\": {\"value\": \"left\"},\n              \"baseline\": {\"value\": \"top\"},\n              \"x\": {\"scale\": \"data_point_scale\", \"value\": 100, \"offset\": 5},\n              \"y\": {\"value\": 5},\n              \"fill\": {\"value\": \"black\"},\n              \"fontSize\": {\"value\": 11},\n              \"text\": {\"value\": \"Monte Carlo methods need large sample sizes for accuracy.\"}\n            }\n          }\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"Number of Points\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"pi_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"title\": \"Estimated \u03c0 Value\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"data_point_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"y_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"data_point_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"pi_estimates\",\n        \"field\": \"data\"\n      },\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": false,\n      \"zero\": true\n    },\n    {\n      \"name\": \"pi_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"fields\": [\n          [2, 4],\n          {\"data\": \"pi\", \"field\": \"value\"},\n          {\"data\": \"pi_estimates\", \"field\": \"estimate\"}\n        ]\n      },\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false\n    }\n  ],\n\n  \"config\": {\n    \"axisY\": {\"minExtent\": 30}\n  }\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 37.235031843185425,
         "metadata": {
@@ -162,7 +203,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "061ef12ee61b/annotated.png",
             "diff": "061ef12ee61b/diff.png",
@@ -211,14 +251,10 @@
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Estimating the value of \u03c0 via random sampling methods.\",\n  \"autosize\": \"pad\",\n  \"padding\": 5,\n  \"height\": 380,\n\n  \"data\": [\n    {\n      \"name\": \"random_data\",\n      \"transform\": [\n        { \"type\": \"sequence\", \"start\": 1, \"stop\": 5001 },\n        { \"type\": \"formula\", \"as\": \"x\", \"expr\": \"random()\" },\n        { \"type\": \"formula\", \"as\": \"y\", \"expr\": \"random()\" },\n        { \"type\": \"filter\", \"expr\": \"datum.data <= num_points\" }\n      ]\n    },\n    {\n      \"name\": \"pi_estimates\",\n      \"source\": \"random_data\",\n      \"transform\": [\n        {\n          \"type\": \"formula\", \"as\": \"is_inside\",\n          \"expr\": \"(datum.x * datum.x + datum.y * datum.y) < 1\"\n        },\n        {\n          \"type\": \"window\",\n          \"fields\": [\"is_inside\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"num_inside\"]\n        },\n        {\n          \"type\": \"formula\", \"as\": \"estimate\",\n          \"expr\": \"4 * datum.num_inside / datum.data\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pi_estimate\",\n      \"source\": \"pi_estimates\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.data == num_points\" },\n        { \"type\": \"formula\", \"as\": \"value\", \"expr\": \"datum.estimate\" }\n      ]\n    },\n    {\n      \"name\": \"pi\",\n      \"values\": [{ \"value\": 3.141592653589793 }]\n    }\n  ],\n\n  \"signals\": [\n    {\n      \"name\": \"num_points\",\n      \"value\": 1000,\n      \"bind\": {\"input\": \"range\", \"min\": 10, \"max\": 5000, \"step\": 1, \"debounce\": 10}\n    }\n  ],\n\n  \"layout\": {\n    \"padding\": 70,\n    \"bounds\": \"flush\",\n    \"align\": \"none\"\n  },\n\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"In Points and Out Points\",\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"height\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"arc\",\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": {\"value\": \"#888\"},\n              \"strokeWidth\": {\"value\": 1},\n              \"startAngle\": {\"signal\": \"1.570796\"},\n              \"endAngle\": {\"value\": 0},\n              \"x\": {\"value\": 0.5},\n              \"y\": {\"signal\": \"height + 0.5\"},\n              \"innerRadius\": {\"signal\": \"height\"},\n              \"outerRadius\": {\"signal\": \"height\"}\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": {\"data\": \"random_data\"},\n          \"encode\": {\n            \"update\": {\n              \"opacity\": {\"value\": 0.6},\n              \"fill\": [\n                {\n                  \"test\": \"hypot(datum.x, datum.y) <= 1\",\n                  \"value\": \"#003f5c\"\n                },\n                { \"value\": \"#ffa600\" }\n              ],\n              \"x\": {\"scale\": \"x_scale\", \"field\": \"x\"},\n              \"y\": {\"scale\": \"y_scale\", \"field\": \"y\"},\n              \"shape\": {\"value\": \"circle\"}\n            }\n          }\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"x\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"y_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"title\": \"y\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"x_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"concat_1_group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"\u03c0 Estimate\",\n        \"frame\": \"group\"\n      },\n\n      \"encode\": {\n        \"update\": {\n          \"width\": {\"signal\": \"height\"},\n          \"height\": {\"signal\": \"height\"}\n        }\n      },\n\n      \"marks\": [\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": {\"data\": \"pi_estimates\"},\n          \"encode\": {\n            \"update\": {\n              \"opacity\": {\"value\": 0.7},\n              \"fill\": {\"value\": \"#4c78a8\"},\n              \"x\": {\"scale\": \"data_point_scale\", \"field\": \"data\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"estimate\"},\n              \"size\": {\"value\": 8},\n              \"shape\": {\"value\": \"circle\"}\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"from\": {\"data\": \"pi\"},\n          \"encode\": {\n            \"update\": {\n              \"stroke\": {\"value\": \"darkgrey\"},\n              \"x\": {\"value\": 0},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\"},\n              \"x2\": {\"field\": {\"group\": \"width\"}}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"left\"},\n              \"x\": {\"value\": 10},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\", \"offset\": -5},\n              \"text\": {\"value\": \"Real PI: 3.1415...\"}\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\"data\": \"pi_estimate\"},\n          \"encode\": {\n            \"update\": {\n              \"align\": {\"value\": \"right\"},\n              \"x\": {\"signal\": \"height\", \"offset\": -5},\n              \"dy\": {\"value\": -5},\n              \"fill\": {\"value\": \"black\"},\n              \"y\": {\"scale\": \"pi_scale\", \"field\": \"value\"},\n              \"text\": {\"signal\": \"'Estimate: ' + format(datum.estimate, ',.3f')\"}\n            }\n          }\n        }\n      ],\n\n      \"axes\": [\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"Number of Points\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"pi_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"title\": \"Estimated \u03c0 Value\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"data_point_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"y_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"data_point_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"data\": \"pi_estimates\",\n        \"field\": \"data\"\n      },\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": false,\n      \"zero\": true\n    },\n    {\n      \"name\": \"pi_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"fields\": [\n          [2, 4],\n          {\"data\": \"pi\", \"field\": \"value\"},\n          {\"data\": \"pi_estimates\", \"field\": \"estimate\"}\n        ]\n      },\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false\n    }\n  ],\n\n  \"config\": {\n    \"axisY\": {\"minExtent\": 30}\n  }\n}\n\n```\n\n\nTask: In the right panel showing the pi estimate convergence, the true value of pi (3.14159...) is already indicated. The estimate starts volatile for small sample sizes and gradually converges. Add text noting how the estimate at 1,000 points (shown as 'Estimate: 3.128') compares to the true value, computing the error. Also highlight the initial volatile region (0-100 points) where the estimate swings wildly, and add text explaining that Monte Carlo methods need large sample sizes for accuracy.",
         "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"Estimating the value of \u03c0 via random sampling methods.\",\n  \"autosize\": \"pad\",\n  \"padding\": 5,\n  \"height\": 380,\n  \"data\": [\n    {\n      \"name\": \"random_data\",\n      \"transform\": [\n        { \"type\": \"sequence\", \"start\": 1, \"stop\": 5001 },\n        { \"type\": \"formula\", \"as\": \"x\", \"expr\": \"random()\" },\n        { \"type\": \"formula\", \"as\": \"y\", \"expr\": \"random()\" },\n        { \"type\": \"filter\", \"expr\": \"datum.data <= num_points\" }\n      ]\n    },\n    {\n      \"name\": \"pi_estimates\",\n      \"source\": \"random_data\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"as\": \"is_inside\",\n          \"expr\": \"(datum.x * datum.x + datum.y * datum.y) < 1\"\n        },\n        {\n          \"type\": \"window\",\n          \"fields\": [\"is_inside\"],\n          \"ops\": [\"sum\"],\n          \"as\": [\"num_inside\"]\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"estimate\",\n          \"expr\": \"4 * datum.num_inside / datum.data\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pi_estimate\",\n      \"source\": \"pi_estimates\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.data == num_points\" },\n        { \"type\": \"formula\", \"as\": \"value\", \"expr\": \"datum.estimate\" }\n      ]\n    },\n    {\n      \"name\": \"pi\",\n      \"values\": [{ \"value\": 3.141592653589793 }]\n    },\n    {\n      \"name\": \"pi_estimate_1000\",\n      \"source\": \"pi_estimates\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"datum.data == 1000\" },\n        {\n          \"type\": \"formula\",\n          \"as\": \"true_pi\",\n          \"expr\": \"data('pi')[0].value\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"error\",\n          \"expr\": \"datum.estimate - datum.true_pi\"\n        },\n        {\n          \"type\": \"formula\",\n          \"as\": \"abs_error\",\n          \"expr\": \"abs(datum.error)\"\n        }\n      ]\n    }\n  ],\n  \"signals\": [\n    {\n      \"name\": \"num_points\",\n      \"value\": 1000,\n      \"bind\": { \"input\": \"range\", \"min\": 10, \"max\": 5000, \"step\": 1, \"debounce\": 10 }\n    }\n  ],\n  \"layout\": {\n    \"padding\": 70,\n    \"bounds\": \"flush\",\n    \"align\": \"none\"\n  },\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"In Points and Out Points\",\n        \"frame\": \"group\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"width\": { \"signal\": \"height\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"arc\",\n          \"encode\": {\n            \"enter\": {\n              \"stroke\": { \"value\": \"#888\" },\n              \"strokeWidth\": { \"value\": 1 },\n              \"startAngle\": { \"signal\": \"1.570796\" },\n              \"endAngle\": { \"value\": 0 },\n              \"x\": { \"value\": 0.5 },\n              \"y\": { \"signal\": \"height + 0.5\" },\n              \"innerRadius\": { \"signal\": \"height\" },\n              \"outerRadius\": { \"signal\": \"height\" }\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": { \"data\": \"random_data\" },\n          \"encode\": {\n            \"update\": {\n              \"opacity\": { \"value\": 0.6 },\n              \"fill\": [\n                {\n                  \"test\": \"hypot(datum.x, datum.y) <= 1\",\n                  \"value\": \"#003f5c\"\n                },\n                { \"value\": \"#ffa600\" }\n              ],\n              \"x\": { \"scale\": \"x_scale\", \"field\": \"x\" },\n              \"y\": { \"scale\": \"y_scale\", \"field\": \"y\" },\n              \"shape\": { \"value\": \"circle\" }\n            }\n          }\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"x\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"x_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"y_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"title\": \"y\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"y_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"x_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"concat_1_group\",\n      \"style\": \"cell\",\n      \"title\": {\n        \"text\": \"\u03c0 Estimate\",\n        \"frame\": \"group\"\n      },\n      \"encode\": {\n        \"update\": {\n          \"width\": { \"signal\": \"height\" },\n          \"height\": { \"signal\": \"height\" }\n        }\n      },\n      \"marks\": [\n        {\n          \"type\": \"rect\",\n          \"encode\": {\n            \"enter\": {\n              \"fill\": { \"value\": \"#f2f2f2\" },\n              \"fillOpacity\": { \"value\": 0.7 },\n              \"stroke\": { \"value\": \"#bdbdbd\" },\n              \"strokeDash\": { \"value\": [4, 3] }\n            },\n            \"update\": {\n              \"x\": { \"scale\": \"data_point_scale\", \"value\": 0 },\n              \"x2\": { \"scale\": \"data_point_scale\", \"value\": 100 },\n              \"y\": { \"value\": 0 },\n              \"y2\": { \"field\": { \"group\": \"height\" } }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"data_point_scale\", \"value\": 95 },\n              \"y\": { \"value\": 12 },\n              \"align\": { \"value\": \"right\" },\n              \"baseline\": { \"value\": \"top\" },\n              \"fill\": { \"value\": \"#555\" },\n              \"fontSize\": { \"value\": 11 },\n              \"text\": { \"value\": \"Volatile region (0\u2013100 points)\" }\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"style\": [\"circle\"],\n          \"from\": { \"data\": \"pi_estimates\" },\n          \"encode\": {\n            \"update\": {\n              \"opacity\": { \"value\": 0.7 },\n              \"fill\": { \"value\": \"#4c78a8\" },\n              \"x\": { \"scale\": \"data_point_scale\", \"field\": \"data\" },\n              \"y\": { \"scale\": \"pi_scale\", \"field\": \"estimate\" },\n              \"size\": { \"value\": 8 },\n              \"shape\": { \"value\": \"circle\" }\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"from\": { \"data\": \"pi\" },\n          \"encode\": {\n            \"update\": {\n              \"stroke\": { \"value\": \"darkgrey\" },\n              \"x\": { \"value\": 0 },\n              \"y\": { \"scale\": \"pi_scale\", \"field\": \"value\" },\n              \"x2\": { \"field\": { \"group\": \"width\" } }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": { \"data\": \"pi\" },\n          \"encode\": {\n            \"update\": {\n              \"align\": { \"value\": \"left\" },\n              \"x\": { \"value\": 10 },\n              \"fill\": { \"value\": \"black\" },\n              \"y\": { \"scale\": \"pi_scale\", \"field\": \"value\", \"offset\": -5 },\n              \"text\": { \"value\": \"Real PI: 3.1415...\" }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": { \"data\": \"pi_estimate\" },\n          \"encode\": {\n            \"update\": {\n              \"align\": { \"value\": \"right\" },\n              \"x\": { \"signal\": \"height\", \"offset\": -5 },\n              \"dy\": { \"value\": -5 },\n              \"fill\": { \"value\": \"black\" },\n              \"y\": { \"scale\": \"pi_scale\", \"field\": \"value\" },\n              \"text\": { \"signal\": \"'Estimate: ' + format(datum.estimate, ',.3f')\" }\n            }\n          }\n        },\n        {\n          \"type\": \"rule\",\n          \"from\": { \"data\": \"pi_estimate_1000\" },\n          \"encode\": {\n            \"update\": {\n              \"stroke\": { \"value\": \"#d62728\" },\n              \"strokeWidth\": { \"value\": 1.5 },\n              \"x\": { \"scale\": \"data_point_scale\", \"field\": \"data\" },\n              \"y\": { \"value\": 0 },\n              \"y2\": { \"field\": { \"group\": \"height\" } },\n              \"opacity\": { \"value\": 0.6 }\n            }\n          }\n        },\n        {\n          \"type\": \"symbol\",\n          \"from\": { \"data\": \"pi_estimate_1000\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"data_point_scale\", \"field\": \"data\" },\n              \"y\": { \"scale\": \"pi_scale\", \"field\": \"estimate\" },\n              \"size\": { \"value\": 120 },\n              \"fill\": { \"value\": \"#d62728\" },\n              \"stroke\": { \"value\": \"white\" },\n              \"strokeWidth\": { \"value\": 1.5 },\n              \"opacity\": { \"value\": 0.9 }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": { \"data\": \"pi_estimate_1000\" },\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"scale\": \"data_point_scale\", \"field\": \"data\", \"offset\": 8 },\n              \"y\": { \"scale\": \"pi_scale\", \"field\": \"estimate\", \"offset\": -10 },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"bottom\" },\n              \"fill\": { \"value\": \"#111\" },\n              \"fontSize\": { \"value\": 11 },\n              \"text\": {\n                \"signal\": \"'At 1,000 points: ' + format(datum.estimate, '.3f') + ' (error ' + (datum.error < 0 ? '\u2212' : '+') + format(abs(datum.error), '.3f') + ' vs \u03c0)'\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"encode\": {\n            \"update\": {\n              \"x\": { \"value\": 10 },\n              \"y\": { \"signal\": \"height - 10\" },\n              \"align\": { \"value\": \"left\" },\n              \"baseline\": { \"value\": \"bottom\" },\n              \"fill\": { \"value\": \"#444\" },\n              \"fontSize\": { \"value\": 11 },\n              \"text\": { \"value\": \"Monte Carlo estimates are noisy at small n; accuracy improves with large sample sizes.\" }\n            }\n          }\n        }\n      ],\n      \"axes\": [\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"title\": \"Number of Points\",\n          \"labelFlush\": true,\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"data_point_scale\",\n          \"orient\": \"bottom\",\n          \"grid\": true,\n          \"gridScale\": \"pi_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"title\": \"Estimated \u03c0 Value\",\n          \"labelOverlap\": true,\n          \"zindex\": 1\n        },\n        {\n          \"scale\": \"pi_scale\",\n          \"orient\": \"left\",\n          \"grid\": true,\n          \"gridScale\": \"data_point_scale\",\n          \"domain\": false,\n          \"labels\": false,\n          \"maxExtent\": 0,\n          \"minExtent\": 0,\n          \"ticks\": false,\n          \"zindex\": 0\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"y_scale\",\n      \"type\": \"linear\",\n      \"domain\": [0, 1],\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": true\n    },\n    {\n      \"name\": \"data_point_scale\",\n      \"type\": \"linear\",\n      \"domain\": { \"data\": \"pi_estimates\", \"field\": \"data\" },\n      \"range\": \"height\",\n      \"reverse\": true,\n      \"nice\": false,\n      \"zero\": true\n    },\n    {\n      \"name\": \"pi_scale\",\n      \"type\": \"linear\",\n      \"domain\": {\n        \"fields\": [\n          [2, 4],\n          { \"data\": \"pi\", \"field\": \"value\" },\n          { \"data\": \"pi_estimates\", \"field\": \"estimate\" }\n        ]\n      },\n      \"range\": \"height\",\n      \"nice\": true,\n      \"zero\": false\n    }\n  ],\n  \"config\": {\n    \"axisY\": { \"minExtent\": 30 }\n  }\n}\n```",
         "evaluation": {
-          "correct": false,
           "score": 0,
-          "max_score": 30,
-          "partial_credit": 0.0,
           "explanation": "Manual evaluation pending",
           "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_result": null
+          "manual_evaluation_required": true
         },
         "duration_seconds": 31.400771379470825,
         "metadata": {
@@ -229,7 +265,6 @@
           "inputs_used": [
             "vega"
           ],
-          "points": 30,
           "annotation_images": {
             "annotated": "fad9c7d55916/annotated.png",
             "diff": "fad9c7d55916/diff.png",
