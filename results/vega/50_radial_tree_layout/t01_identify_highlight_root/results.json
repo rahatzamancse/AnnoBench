@@ -278,6 +278,64 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the central starting point of this radial tree hierarchy.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 720;\nconst height = 720;\nconst padding = 5;\nconst radius = 280;\nconst originX = width / 2;\nconst originY = height / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData);\n\n  d3.tree().size([2 * Math.PI, radius])(root);\n\n  const maxDepth = d3.max(root.descendants(), d => d.depth);\n  const color = d3.scaleSequential(d3.interpolateMagma).domain([0, maxDepth]);\n\n  function project(node) {\n    const angle = node.x;\n    const r = node.y;\n    return [originX + r * Math.sin(angle), originY - r * Math.cos(angle)];\n  }\n\n  svg.selectAll(\"line.link\")\n    .data(root.links())\n    .join(\"line\")\n    .attr(\"x1\", d => project(d.source)[0])\n    .attr(\"y1\", d => project(d.source)[1])\n    .attr(\"x2\", d => project(d.target)[0])\n    .attr(\"y2\", d => project(d.target)[1])\n    .attr(\"stroke\", \"#ccc\");\n\n  const nodeRadius = Math.sqrt(100 / Math.PI);\n\n  svg.selectAll(\"circle.node\")\n    .data(root.descendants())\n    .join(\"circle\")\n    .attr(\"cx\", d => project(d)[0])\n    .attr(\"cy\", d => project(d)[1])\n    .attr(\"r\", nodeRadius)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"#fff\");\n\n  svg.selectAll(\"text.label\")\n    .data(root.descendants())\n    .join(\"text\")\n    .each(function(d) {\n      const [px, py] = project(d);\n      const angleDeg = d.x * 180 / Math.PI - 90;\n      const leftside = d.x >= Math.PI;\n      const rotation = leftside ? angleDeg + 180 : angleDeg;\n      d3.select(this)\n        .attr(\"transform\", `translate(${px},${py}) rotate(${rotation})`)\n        .attr(\"dx\", (leftside ? -1 : 1) * 6)\n        .attr(\"text-anchor\", leftside ? \"end\" : \"start\")\n        .attr(\"dominant-baseline\", \"middle\")\n        .attr(\"font-size\", 9)\n        .text(d.data.name);\n    });\n})();\n\n```\n\n\nChart Description: A node-link tree diagram of classes in a software package hierarchy, positioned in polar coordinates using Vega's tree transform. Adjust the parameters to see layouts suitable for general trees or cluster dendrograms.\n\nTask: Annotate the central starting point of this radial tree hierarchy.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 720;\nconst height = 720;\nconst padding = 5;\nconst radius = 280;\nconst originX = width / 2;\nconst originY = height / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData);\n\n  d3.tree().size([2 * Math.PI, radius])(root);\n\n  const maxDepth = d3.max(root.descendants(), d => d.depth);\n  const color = d3.scaleSequential(d3.interpolateMagma).domain([0, maxDepth]);\n\n  function project(node) {\n    const angle = node.x;\n    const r = node.y;\n    return [originX + r * Math.sin(angle), originY - r * Math.cos(angle)];\n  }\n\n  svg.selectAll(\"line.link\")\n    .data(root.links())\n    .join(\"line\")\n    .attr(\"x1\", d => project(d.source)[0])\n    .attr(\"y1\", d => project(d.source)[1])\n    .attr(\"x2\", d => project(d.target)[0])\n    .attr(\"y2\", d => project(d.target)[1])\n    .attr(\"stroke\", \"#ccc\");\n\n  const nodeRadius = Math.sqrt(100 / Math.PI);\n\n  svg.selectAll(\"circle.node\")\n    .data(root.descendants())\n    .join(\"circle\")\n    .attr(\"cx\", d => project(d)[0])\n    .attr(\"cy\", d => project(d)[1])\n    .attr(\"r\", nodeRadius)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"#fff\");\n\n  svg.selectAll(\"text.label\")\n    .data(root.descendants())\n    .join(\"text\")\n    .each(function(d) {\n      const [px, py] = project(d);\n      const angleDeg = d.x * 180 / Math.PI - 90;\n      const leftside = d.x >= Math.PI;\n      const rotation = leftside ? angleDeg + 180 : angleDeg;\n      d3.select(this)\n        .attr(\"transform\", `translate(${px},${py}) rotate(${rotation})`)\n        .attr(\"dx\", (leftside ? -1 : 1) * 6)\n        .attr(\"text-anchor\", leftside ? \"end\" : \"start\")\n        .attr(\"dominant-baseline\", \"middle\")\n        .attr(\"font-size\", 9)\n        .text(d.data.name);\n    });\n\n  // Annotate the central starting point (root node)\n  svg.append(\"text\")\n    .attr(\"x\", originX)\n    .attr(\"y\", originY)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"black\")\n    .text(\"Hierarchy Root\");\n\n  // Optionally, add a small circle to highlight the exact center\n  svg.append(\"circle\")\n    .attr(\"cx\", originX)\n    .attr(\"cy\", originY)\n    .attr(\"r\", 5) // A small radius\n    .attr(\"fill\", \"red\")\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 1);\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 5.248621225357056,
+        "metadata": {
+          "input_tokens": 834,
+          "output_tokens": 922,
+          "total_tokens": 2160,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "output_render_error": "Failed to render d3: Code contains potentially unsafe operation: Function(",
+          "input_render_errors": {
+            "d3": "Failed to render d3: Code contains potentially unsafe operation: Function("
+          },
+          "chart_description": "A node-link tree diagram of classes in a software package hierarchy, positioned in polar coordinates using Vega's tree transform. Adjust the parameters to see layouts suitable for general trees or cluster dendrograms."
+        },
+        "manual_evaluations": null
+      },
+      "images": {},
+      "vlm_evaluations": []
     }
   ]
 }

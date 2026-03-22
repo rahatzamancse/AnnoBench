@@ -1,0 +1,249 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "026_histogram_from_binned_data",
+  "task_id": "t02_summarize_shape",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Draw a vertical reference line at approximately 15 (the center of the distribution) and label it 'Approx. Mean'. (2) Add a text note near the top summarizing the distribution as approximately normal with a slight right tail.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {bin_start: 8, bin_end: 10, count: 7},\n  {bin_start: 10, bin_end: 12, count: 29},\n  {bin_start: 12, bin_end: 14, count: 71},\n  {bin_start: 14, bin_end: 16, count: 127},\n  {bin_start: 16, bin_end: 18, count: 94},\n  {bin_start: 18, bin_end: 20, count: 54},\n  {bin_start: 20, bin_end: 22, count: 17},\n  {bin_start: 22, bin_end: 24, count: 5}\n];\n\nconst width = 300, height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 50};\n\nconst x = d3.scaleLinear()\n  .domain([d3.min(data, d => d.bin_start), d3.max(data, d => d.bin_end)])\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.count)]).nice()\n  .range([height, 0]);\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\ng.append(\"g\")\n  .attr(\"class\", \"grid\")\n  .call(d3.axisLeft(y)\n    .ticks(Math.ceil(height / 40))\n    .tickSize(-width)\n    .tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", d => x(d.bin_start) + 0.5)\n  .attr(\"y\", d => y(d.count))\n  .attr(\"width\", d => Math.max(0, x(d.bin_end) - x(d.bin_start) - 1))\n  .attr(\"height\", d => height - y(d.count))\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"bin_start, bin_end\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -35)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"count\");\n\n```\n\n\nChart Description: A histogram from pre-binned data showing a roughly bell-shaped distribution.\n\nTask: Add annotations: (1) Draw a vertical reference line at approximately 15 (the center of the distribution) and label it 'Approx. Mean'. (2) Add a text note near the top summarizing the distribution as approximately normal with a slight right tail.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {bin_start: 8, bin_end: 10, count: 7},\n  {bin_start: 10, bin_end: 12, count: 29},\n  {bin_start: 12, bin_end: 14, count: 71},\n  {bin_start: 14, bin_end: 16, count: 127},\n  {bin_start: 16, bin_end: 18, count: 94},\n  {bin_start: 18, bin_end: 20, count: 54},\n  {bin_start: 20, bin_end: 22, count: 17},\n  {bin_start: 22, bin_end: 24, count: 5}\n];\n\nconst width = 300, height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 50};\n\nconst x = d3.scaleLinear()\n  .domain([d3.min(data, d => d.bin_start), d3.max(data, d => d.bin_end)])\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.count)]).nice()\n  .range([height, 0]);\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\ng.append(\"g\")\n  .attr(\"class\", \"grid\")\n  .call(d3.axisLeft(y)\n    .ticks(Math.ceil(height / 40))\n    .tickSize(-width)\n    .tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", d => x(d.bin_start) + 0.5)\n  .attr(\"y\", d => y(d.count))\n  .attr(\"width\", d => Math.max(0, x(d.bin_end) - x(d.bin_start) - 1))\n  .attr(\"height\", d => height - y(d.count))\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"bin_start, bin_end\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -35)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"count\");\n\n// (1) Add a vertical reference line at approximately 15 and label it 'Approx. Mean'\ng.append(\"line\")\n  .attr(\"x1\", x(15))\n  .attr(\"y1\", 0)\n  .attr(\"x2\", x(15))\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-dasharray\", \"4 4\") // Dashed line\n  .attr(\"stroke-width\", 1.5);\n\ng.append(\"text\")\n  .attr(\"x\", x(15) + 5) // Offset to the right of the line\n  .attr(\"y\", 25) // Position near the top\n  .attr(\"fill\", \"red\")\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(\"Approx. Mean\");\n\n// (2) Add a text note near the top summarizing the distribution\ng.append(\"text\")\n  .attr(\"x\", width / 2) // Centered horizontally\n  .attr(\"y\", 15) // Position near the top\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(\"Approximately normal distribution with a slight right tail.\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 15.10240364074707,
+        "metadata": {
+          "input_tokens": 1115,
+          "output_tokens": 1335,
+          "total_tokens": 3956,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "47aaae3f340e/annotated.png",
+            "input_images": {
+              "d3": "47aaae3f340e/input_d3.png"
+            },
+            "diff": "47aaae3f340e/diff.png"
+          },
+          "chart_description": "A histogram from pre-binned data showing a roughly bell-shaped distribution."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "47aaae3f340e/annotated.png",
+        "diff": "47aaae3f340e/diff.png",
+        "input_images": {
+          "d3": "47aaae3f340e/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "reference_line"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-indicator",
+    "annotation_ensemble-3",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

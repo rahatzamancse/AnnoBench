@@ -1,0 +1,249 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "015_diverging_stacked_bar_chart_population_pyramid",
+  "task_id": "t01_identify_widest",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Identify the age group that forms the widest point of the pyramid (approximately age 35\u201340) and add a text label and arrow pointing to it. This bulge corresponds to the late Baby Boom generation and early Gen X cohorts, who were at peak working age in 2000.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst padding = 5;\nconst width = 300;\nconst height = 200;\nconst margin = { top: 30, right: 20, bottom: 40, left: 40 };\n\n(async () => {\n  const raw = await d3.json(\"../../data/population.json\");\n\n  const filtered = raw.filter(d => d.year === 2000);\n  const withGender = filtered.map(d => ({\n    ...d,\n    gender: d.sex === 2 ? \"Female\" : \"Male\",\n    signed_people: d.sex === 2 ? -d.people : d.people\n  }));\n\n  const rolled = d3.rollups(withGender, v => d3.sum(v, d => d.signed_people), d => d.age, d => d.gender);\n  const data = rolled.flatMap(([age, genders]) =>\n    genders.map(([gender, sum]) => ({ age, gender, sum_signed_people: sum }))\n  ).filter(d => d.sum_signed_people != null && isFinite(d.sum_signed_people));\n\n  const ageDomain = [...new Set(withGender.map(d => d.age))].sort((a, b) => b - a);\n\n  const stacked = [];\n  const ageGroups = d3.groups(data, d => d.age);\n  ageGroups.forEach(([age, items]) => {\n    items.sort((a, b) => a.gender.localeCompare(b.gender));\n    let pos = 0, neg = 0;\n    items.forEach(d => {\n      const start = d.sum_signed_people >= 0 ? pos : neg;\n      const end = start + d.sum_signed_people;\n      if (d.sum_signed_people >= 0) pos = end; else neg = end;\n      stacked.push({ ...d, start, end });\n    });\n  });\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([d3.min(stacked, d => d.start), d3.max(stacked, d => d.end)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(ageDomain)\n    .range([0, height])\n    .paddingInner(0.1)\n    .paddingOuter(0.05);\n\n  const color = d3.scaleOrdinal()\n    .domain([\"Female\", \"Male\"])\n    .range([\"#675193\", \"#ca8861\"]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickFormat(d3.format(\"~s\")));\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height + 5})`)\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 28)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"population\");\n\n  g.selectAll(\"rect\")\n    .data(stacked)\n    .join(\"rect\")\n    .attr(\"x\", d => x(Math.min(d.start, d.end)))\n    .attr(\"width\", d => Math.abs(x(d.end) - x(d.start)))\n    .attr(\"y\", d => y(d.age))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", d => color(d.gender));\n\n  const legend = g.append(\"g\")\n    .attr(\"transform\", `translate(${width / 2 - 80}, -20)`);\n\n  [\"Female\", \"Male\"].forEach((label, i) => {\n    const lg = legend.append(\"g\")\n      .attr(\"transform\", `translate(${i * 90}, 0)`);\n    lg.append(\"rect\")\n      .attr(\"width\", 12)\n      .attr(\"height\", 12)\n      .attr(\"fill\", color(label));\n    lg.append(\"text\")\n      .attr(\"x\", 16)\n      .attr(\"y\", 10)\n      .attr(\"font-size\", \"11px\")\n      .text(label);\n  });\n})();\n\n```\n\n\nChart Description: A population pyramid showing the US age-sex distribution in 2000 as a diverging stacked bar chart, with females extending left and males extending right.\n\nTask: Identify the age group that forms the widest point of the pyramid (approximately age 35\u201340) and add a text label and arrow pointing to it. This bulge corresponds to the late Baby Boom generation and early Gen X cohorts, who were at peak working age in 2000.",
+        "model_output": "```javascript\nconst padding = 5;\nconst width = 300;\nconst height = 200;\nconst margin = { top: 30, right: 20, bottom: 40, left: 40 };\nconst labelExtraWidth = 160; // Extra space for the label and arrow\n\n(async () => {\n  const raw = await d3.json(\"../../data/population.json\");\n\n  const filtered = raw.filter(d => d.year === 2000);\n  const withGender = filtered.map(d => ({\n    ...d,\n    gender: d.sex === 2 ? \"Female\" : \"Male\",\n    signed_people: d.sex === 2 ? -d.people : d.people\n  }));\n\n  const rolled = d3.rollups(withGender, v => d3.sum(v, d => d.signed_people), d => d.age, d => d.gender);\n  const data = rolled.flatMap(([age, genders]) =>\n    genders.map(([gender, sum]) => ({ age, gender, sum_signed_people: sum }))\n  ).filter(d => d.sum_signed_people != null && isFinite(d.sum_signed_people));\n\n  const ageDomain = [...new Set(withGender.map(d => d.age))].sort((a, b) => b - a);\n\n  const stacked = [];\n  const ageGroups = d3.groups(data, d => d.age);\n  ageGroups.forEach(([age, items]) => {\n    items.sort((a, b) => a.gender.localeCompare(b.gender));\n    let pos = 0, neg = 0;\n    items.forEach(d => {\n      const start = d.sum_signed_people >= 0 ? pos : neg;\n      const end = start + d.sum_signed_people;\n      if (d.sum_signed_people >= 0) pos = end; else neg = end;\n      stacked.push({ ...d, start, end });\n    });\n  });\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right + labelExtraWidth) // Increased width for label\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([d3.min(stacked, d => d.start), d3.max(stacked, d => d.end)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(ageDomain)\n    .range([0, height])\n    .paddingInner(0.1)\n    .paddingOuter(0.05);\n\n  const color = d3.scaleOrdinal()\n    .domain([\"Female\", \"Male\"])\n    .range([\"#675193\", \"#ca8861\"]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickFormat(d3.format(\"~s\")));\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height + 5})`)\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 28)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"population\");\n\n  g.selectAll(\"rect\")\n    .data(stacked)\n    .join(\"rect\")\n    .attr(\"x\", d => x(Math.min(d.start, d.end)))\n    .attr(\"width\", d => Math.abs(x(d.end) - x(d.start)))\n    .attr(\"y\", d => y(d.age))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", d => color(d.gender));\n\n  const legend = g.append(\"g\")\n    .attr(\"transform\", `translate(${width / 2 - 80}, -20)`);\n\n  [\"Female\", \"Male\"].forEach((label, i) => {\n    const lg = legend.append(\"g\")\n      .attr(\"transform\", `translate(${i * 90}, 0)`);\n    lg.append(\"rect\")\n      .attr(\"width\", 12)\n      .attr(\"height\", 12)\n      .attr(\"fill\", color(label));\n    lg.append(\"text\")\n      .attr(\"x\", 16)\n      .attr(\"y\", 10)\n      .attr(\"font-size\", \"11px\")\n      .text(label);\n  });\n\n  // --- Start of new code for label and arrow ---\n\n  // 1. Find the widest age group\n  let widestAge = null;\n  let maxWidth = -Infinity;\n\n  const groupedByAge = d3.group(stacked, d => d.age);\n\n  groupedByAge.forEach((items, age) => {\n    const minStart = d3.min(items, d => d.start);\n    const maxEnd = d3.max(items, d => d.end);\n    const currentWidth = maxEnd - minStart;\n\n    if (currentWidth > maxWidth) {\n      maxWidth = currentWidth;\n      widestAge = age;\n    }\n  });\n\n  // Ensure widestAge is found and valid for the y scale\n  if (widestAge !== null && y.domain().includes(widestAge)) {\n    const yPosWidest = y(widestAge) + y.bandwidth() / 2;\n    const xBarEnd = x(d3.max(groupedByAge.get(widestAge), d => d.end));\n\n    // Define label and arrow positions\n    const labelX = width + 20; // X position for the start of the text label (relative to g)\n    const labelY = yPosWidest - 30; // Y position for the top of the text label (relative to g)\n\n    const arrowEndX = labelX - 2; // X position where the arrow points to (just before text)\n    const arrowEndY = labelY + 2; // Y position where the arrow points to (aligned with text)\n\n    // Add arrowhead marker definition to SVG defs\n    svg.append(\"defs\").append(\"marker\")\n      .attr(\"id\", \"arrowhead\")\n      .attr(\"viewBox\", \"0 -5 10 10\")\n      .attr(\"refX\", 5) // Point of the arrow\n      .attr(\"refY\", 0)\n      .attr(\"markerWidth\", 6)\n      .attr(\"markerHeight\", 6)\n      .attr(\"orient\", \"auto\") // Orient arrow correctly\n      .append(\"path\")\n      .attr(\"d\", \"M0,-5L10,0L0,5\")\n      .attr(\"fill\", \"black\");\n\n    // Add the arrow line\n    g.append(\"line\")\n      .attr(\"x1\", xBarEnd)\n      .attr(\"y1\", yPosWidest)\n      .attr(\"x2\", arrowEndX)\n      .attr(\"y2\", arrowEndY)\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Add the text label\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"black\")\n      .attr(\"text-anchor\", \"start\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"bold\")\n      .text(\"Late Baby Boom / Early Gen X\")\n      .append(\"tspan\")\n      .attr(\"x\", labelX)\n      .attr(\"dy\", \"1.2em\")\n      .style(\"font-weight\", \"normal\")\n      .text(\"\u2014 Widest point of the pyramid\");\n  }\n\n  // --- End of new code for label and arrow ---\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 36.45865297317505,
+        "metadata": {
+          "input_tokens": 1310,
+          "output_tokens": 1959,
+          "total_tokens": 10152,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "a13ffd9447b8/annotated.png",
+            "input_images": {
+              "d3": "a13ffd9447b8/input_d3.png"
+            },
+            "diff": "a13ffd9447b8/diff.png"
+          },
+          "chart_description": "A population pyramid showing the US age-sex distribution in 2000 as a diverging stacked bar chart, with females extending left and males extending right."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "a13ffd9447b8/annotated.png",
+        "diff": "a13ffd9447b8/diff.png",
+        "input_images": {
+          "d3": "a13ffd9447b8/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-2",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

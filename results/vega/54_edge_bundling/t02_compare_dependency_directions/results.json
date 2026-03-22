@@ -281,6 +281,73 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "The edge bundling diagram uses two colors for dependency edges: one for 'depends on' and one for 'imported by' relationships. Add text annotations near two example dense bundles of edges, labeling one cluster showing primarily outgoing dependencies and another showing primarily incoming imports. Reference the legend in the bottom-right corner.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 720;\nconst height = 720;\nconst padding = 5;\nconst radius = 280;\nconst tension = 0.85;\nconst textSize = 8;\nconst textOffset = 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .attr(\"height\", height + padding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2 + padding},${height / 2 + padding})`);\n\n(async () => {\n  const flareData = await d3.json(\"../../data/flare.json\");\n  const depData = await d3.json(\"../../data/flare-dependencies.json\");\n\n  const stratify = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent);\n\n  const root = stratify(flareData);\n\n  const cluster = d3.cluster()\n    .size([360, radius]);\n\n  cluster(root);\n\n  const leaves = root.leaves();\n  const idToNode = new Map();\n  leaves.forEach(d => {\n    idToNode.set(d.data.id, d);\n  });\n  root.descendants().forEach(d => {\n    idToNode.set(d.data.id, d);\n  });\n\n  function nodeAngle(d) {\n    return (d.x + 270) % 360;\n  }\n  function nodeX(d) {\n    const angle = nodeAngle(d) * Math.PI / 180;\n    return d.y * Math.cos(angle);\n  }\n  function nodeY(d) {\n    const angle = nodeAngle(d) * Math.PI / 180;\n    return d.y * Math.sin(angle);\n  }\n\n  const line = d3.lineRadial()\n    .curve(d3.curveBundle.beta(tension))\n    .radius(d => d.y)\n    .angle(d => (d.x + 270) % 360 * Math.PI / 180);\n\n  depData.forEach(dep => {\n    const source = idToNode.get(dep.source);\n    const target = idToNode.get(dep.target);\n    if (!source || !target) return;\n    const path = source.path(target);\n    g.append(\"path\")\n      .datum(path)\n      .attr(\"d\", line)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", 1.5);\n  });\n\n  leaves.forEach(d => {\n    const angle = nodeAngle(d);\n    const leftside = angle >= 90 && angle <= 270;\n    const x = nodeX(d);\n    const y = nodeY(d);\n    const textAngle = leftside ? angle - 180 : angle;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", y)\n      .attr(\"dx\", textOffset * (leftside ? -1 : 1))\n      .attr(\"text-anchor\", leftside ? \"end\" : \"start\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"font-size\", textSize)\n      .attr(\"fill\", \"black\")\n      .attr(\"transform\", `rotate(${textAngle},${x},${y})`)\n      .text(d.data.name);\n  });\n\n  const legendG = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width - 100 + padding},${height - 30 + padding})`);\n  legendG.append(\"text\").attr(\"font-size\", 12).attr(\"font-weight\", \"bold\").text(\"Dependencies\");\n  const items = [\n    { label: \"depends on\", color: \"firebrick\" },\n    { label: \"imported by\", color: \"forestgreen\" }\n  ];\n  items.forEach((item, i) => {\n    const row = legendG.append(\"g\").attr(\"transform\", `translate(0,${15 + i * 15})`);\n    row.append(\"line\").attr(\"x1\", 0).attr(\"x2\", 15).attr(\"y1\", 0).attr(\"y2\", 0)\n      .attr(\"stroke\", item.color).attr(\"stroke-width\", 2);\n    row.append(\"text\").attr(\"x\", 20).attr(\"y\", 4).attr(\"font-size\", 10).text(item.label);\n  });\n})();\n\n```\n\n\nChart Description: Visualizes dependencies between classes in a software class hierarchy using hierarchical edge bundling. Dependency curves are routed along the tree path between source and targets nodes in the package hierarchy. This example uses Vega's tree transform to layout the nodes, and a line mark with `bundle` interpolation to draw dependencies. Hover over a node to highlight specific linkages.\n\nTask: The edge bundling diagram uses two colors for dependency edges: one for 'depends on' and one for 'imported by' relationships. Add text annotations near two example dense bundles of edges, labeling one cluster showing primarily outgoing dependencies and another showing primarily incoming imports. Reference the legend in the bottom-right corner.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 720;\nconst height = 720;\nconst padding = 5;\nconst radius = 280;\nconst tension = 0.85;\nconst textSize = 8;\nconst textOffset = 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .attr(\"height\", height + padding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2 + padding},${height / 2 + padding})`);\n\n(async () => {\n  const flareData = await d3.json(\"../../data/flare.json\");\n  const depData = await d3.json(\"../../data/flare-dependencies.json\");\n\n  const stratify = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent);\n\n  const root = stratify(flareData);\n\n  const cluster = d3.cluster()\n    .size([360, radius]);\n\n  cluster(root);\n\n  const leaves = root.leaves();\n  const idToNode = new Map();\n  leaves.forEach(d => {\n    idToNode.set(d.data.id, d);\n  });\n  // Ensure all nodes are in idToNode for path finding, not just leaves\n  root.descendants().forEach(d => {\n    idToNode.set(d.data.id, d);\n  });\n\n  function nodeAngle(d) {\n    return (d.x + 270) % 360;\n  }\n  function nodeX(d) {\n    const angle = nodeAngle(d) * Math.PI / 180;\n    return d.y * Math.cos(angle);\n  }\n  function nodeY(d) {\n    const angle = nodeAngle(d) * Math.PI / 180;\n    return d.y * Math.sin(angle);\n  }\n\n  const line = d3.lineRadial()\n    .curve(d3.curveBundle.beta(tension))\n    .radius(d => d.y)\n    .angle(d => (d.x + 270) % 360 * Math.PI / 180);\n\n  depData.forEach(dep => {\n    const source = idToNode.get(dep.source);\n    const target = idToNode.get(dep.target);\n    if (!source || !target) return;\n    const path = source.path(target);\n    g.append(\"path\")\n      .datum(path)\n      .attr(\"d\", line)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\") // Keeping stroke as steelblue as per original code\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", 1.5);\n  });\n\n  leaves.forEach(d => {\n    const angle = nodeAngle(d);\n    const leftside = angle >= 90 && angle <= 270;\n    const x = nodeX(d);\n    const y = nodeY(d);\n    const textAngle = leftside ? angle - 180 : angle;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", y)\n      .attr(\"dx\", textOffset * (leftside ? -1 : 1))\n      .attr(\"text-anchor\", leftside ? \"end\" : \"start\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"font-size\", textSize)\n      .attr(\"fill\", \"black\")\n      .attr(\"transform\", `rotate(${textAngle},${x},${y})`)\n      .text(d.data.name);\n  });\n\n  // Add text annotations for dependency bundles\n  // These coordinates are chosen to be illustrative for typical flare data distribution.\n  // For precise placement, one would analyze the actual bundle density.\n\n  // Annotation for outgoing dependencies\n  g.append(\"text\")\n    .attr(\"x\", 150) // Example x coordinate (relative to g's center)\n    .attr(\"y\", -150) // Example y coordinate (relative to g's center)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"firebrick\") // Using the color from the legend for emphasis\n    .attr(\"font-weight\", \"bold\")\n    .text(\"Outgoing dependencies\")\n    .append(\"tspan\") // Add a second line for legend reference\n    .attr(\"x\", 150) // Align with the first line's x\n    .attr(\"dy\", \"1.2em\") // Offset for the second line\n    .attr(\"font-size\", 10)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"normal\")\n    .text(\"(e.g., 'depends on' in legend)\");\n\n  // Annotation for incoming imports\n  g.append(\"text\")\n    .attr(\"x\", -150) // Example x coordinate (relative to g's center)\n    .attr(\"y\", 150) // Example y coordinate (relative to g's center)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"forestgreen\") // Using the color from the legend for emphasis\n    .attr(\"font-weight\", \"bold\")\n    .text(\"Incoming imports\")\n    .append(\"tspan\") // Add a second line for legend reference\n    .attr(\"x\", -150) // Align with the first line's x\n    .attr(\"dy\", \"1.2em\") // Offset for the second line\n    .attr(\"font-size\", 10)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"normal\")\n    .text(\"(e.g., 'imported by' in legend)\");\n\n\n  const legendG = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width - 100 + padding},${height - 30 + padding})`);\n  legendG.append(\"text\").attr(\"font-size\", 12).attr(\"font-weight\", \"bold\").text(\"Dependencies\");\n  const items = [\n    { label: \"depends on\", color: \"firebrick\" },\n    { label: \"imported by\", color: \"forestgreen\" }\n  ];\n  items.forEach((item, i) => {\n    const row = legendG.append(\"g\").attr(\"transform\", `translate(0,${15 + i * 15})`);\n    row.append(\"line\").attr(\"x1\", 0).attr(\"x2\", 15).attr(\"y1\", 0).attr(\"y2\", 0)\n      .attr(\"stroke\", item.color).attr(\"stroke-width\", 2);\n    row.append(\"text\").attr(\"x\", 20).attr(\"y\", 4).attr(\"font-size\", 10).text(item.label);\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 26.197389602661133,
+        "metadata": {
+          "input_tokens": 1339,
+          "output_tokens": 1717,
+          "total_tokens": 6743,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "6540668988e4/annotated.png",
+            "input_images": {
+              "d3": "6540668988e4/input_d3.png"
+            },
+            "diff": "6540668988e4/diff.png"
+          },
+          "chart_description": "Visualizes dependencies between classes in a software class hierarchy using hierarchical edge bundling. Dependency curves are routed along the tree path between source and targets nodes in the package hierarchy. This example uses Vega's tree transform to layout the nodes, and a line mark with `bundle` interpolation to draw dependencies. Hover over a node to highlight specific linkages."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "6540668988e4/annotated.png",
+        "diff": "6540668988e4/diff.png",
+        "input_images": {
+          "d3": "6540668988e4/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

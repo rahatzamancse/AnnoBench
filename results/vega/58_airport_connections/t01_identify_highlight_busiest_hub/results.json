@@ -281,6 +281,73 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the busiest airport hub visible in this connections map.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n(async () => {\nconst width = 900;\nconst height = 560;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height + 25)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", \"translate(0,25)\");\n\nconst us = await d3.json(\"../../data/us-10m.json\");\nconst states = topojson.feature(us, us.objects.states);\nconst airports = await d3.csv(\"../../data/airports.csv\", d3.autoType);\nconst flights = await d3.csv(\"../../data/flights-airport.csv\", d3.autoType);\n\nconst projection = d3.geoAlbersUsa()\n  .scale(1200)\n  .translate([450, 260]);\n\nconst path = d3.geoPath(projection);\n\nconst traffic = d3.rollup(flights, v => d3.sum(v, d => d.count), d => d.origin);\n\nconst airportsWithTraffic = airports\n  .filter(d => traffic.has(d.iata))\n  .map(d => {\n    const projected = projection([d.longitude, d.latitude]);\n    if (!projected) return null;\n    return { ...d, x: projected[0], y: projected[1], flights: traffic.get(d.iata) };\n  })\n  .filter(d => d !== null)\n  .sort((a, b) => b.flights - a.flights);\n\nconst sizeScale = d3.scaleLinear()\n  .domain(d3.extent(airportsWithTraffic, d => d.flights))\n  .range([16, 1000]);\n\ng.append(\"g\")\n  .selectAll(\"path\")\n  .data(states.features)\n  .join(\"path\")\n    .attr(\"d\", path)\n    .attr(\"fill\", \"#dedede\")\n    .attr(\"stroke\", \"white\");\n\ng.append(\"g\")\n  .selectAll(\"circle\")\n  .data(airportsWithTraffic)\n  .join(\"circle\")\n    .attr(\"cx\", d => d.x)\n    .attr(\"cy\", d => d.y)\n    .attr(\"r\", d => Math.sqrt(sizeScale(d.flights) / Math.PI))\n    .attr(\"fill\", \"steelblue\")\n    .attr(\"fill-opacity\", 0.8)\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 1.5);\n\nsvg.append(\"text\")\n  .attr(\"x\", 895)\n  .attr(\"y\", 20)\n  .attr(\"text-anchor\", \"end\")\n  .attr(\"font-size\", \"20px\")\n  .attr(\"fill\", \"black\")\n  .text(\"U.S. Airports, 2008\");\n})();\n\n```\n\n\nChart Description: An interactive visualization of connections among major U.S. airports in 2008. Based on a U.S. airports example by Mike Bostock. For a step-by-step guide to building this visualization, see the Mapping Airport Connections tutorial.\n\nTask: Annotate the busiest airport hub visible in this connections map.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n(async () => {\nconst width = 900;\nconst height = 560;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height + 25)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", \"translate(0,25)\");\n\nconst us = await d3.json(\"../../data/us-10m.json\");\nconst states = topojson.feature(us, us.objects.states);\nconst airports = await d3.csv(\"../../data/airports.csv\", d3.autoType);\nconst flights = await d3.csv(\"../../data/flights-airport.csv\", d3.autoType);\n\nconst projection = d3.geoAlbersUsa()\n  .scale(1200)\n  .translate([450, 260]);\n\nconst path = d3.geoPath(projection);\n\nconst traffic = d3.rollup(flights, v => d3.sum(v, d => d.count), d => d.origin);\n\nconst airportsWithTraffic = airports\n  .filter(d => traffic.has(d.iata))\n  .map(d => {\n    const projected = projection([d.longitude, d.latitude]);\n    if (!projected) return null;\n    return { ...d, x: projected[0], y: projected[1], flights: traffic.get(d.iata) };\n  })\n  .filter(d => d !== null)\n  .sort((a, b) => b.flights - a.flights); // Sort to find the busiest airport easily\n\nconst sizeScale = d3.scaleLinear()\n  .domain(d3.extent(airportsWithTraffic, d => d.flights))\n  .range([16, 1000]);\n\ng.append(\"g\")\n  .selectAll(\"path\")\n  .data(states.features)\n  .join(\"path\")\n    .attr(\"d\", path)\n    .attr(\"fill\", \"#dedede\")\n    .attr(\"stroke\", \"white\");\n\ng.append(\"g\")\n  .selectAll(\"circle\")\n  .data(airportsWithTraffic)\n  .join(\"circle\")\n    .attr(\"cx\", d => d.x)\n    .attr(\"cy\", d => d.y)\n    .attr(\"r\", d => Math.sqrt(sizeScale(d.flights) / Math.PI))\n    .attr(\"fill\", \"steelblue\")\n    .attr(\"fill-opacity\", 0.8)\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 1.5);\n\n// --- Start of changes for annotation ---\n\n// Find the busiest airport (it's the first one after sorting)\nconst busiestAirport = airportsWithTraffic[0];\nconst busiestAirportRadius = Math.sqrt(sizeScale(busiestAirport.flights) / Math.PI);\n\n// Define the annotation\n// Note: This code assumes the d3-annotation library is loaded (e.g., via a <script> tag in HTML).\n// Example: <script src=\"https://rawcdn.githack.com/susielu/d3-annotation/v2.5.1/d3-annotation.min.js\"></script>\nconst annotations = [{\n  note: {\n    label: `Busiest Airport: ${busiestAirport.name} (${busiestAirport.iata})`,\n    title: \"Top Hub\",\n    wrap: 150 // Wrap text after 150 pixels\n  },\n  x: busiestAirport.x,\n  y: busiestAirport.y,\n  dx: 80, // Horizontal offset for the note from the subject\n  dy: -80, // Vertical offset for the note from the subject\n  subject: {\n    radius: busiestAirportRadius + 5 // A slightly larger circle around the airport dot\n  },\n  connector: {\n    end: \"arrow\" // Add an arrow to the connector line\n  },\n  type: d3.annotationCalloutCircle // Use a callout with a circle subject\n}];\n\n// Create the annotation generator\nconst makeAnnotations = d3.annotation()\n  .annotations(annotations);\n\n// Append an annotation group and call the generator\ng.append(\"g\")\n  .attr(\"class\", \"annotation-group\")\n  .call(makeAnnotations);\n\n// --- End of changes for annotation ---\n\nsvg.append(\"text\")\n  .attr(\"x\", 895)\n  .attr(\"y\", 20)\n  .attr(\"text-anchor\", \"end\")\n  .attr(\"font-size\", \"20px\")\n  .attr(\"fill\", \"black\")\n  .text(\"U.S. Airports, 2008\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 15.319683074951172,
+        "metadata": {
+          "input_tokens": 834,
+          "output_tokens": 1121,
+          "total_tokens": 3333,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "99ba0279b04d/annotated.png",
+            "input_images": {
+              "d3": "99ba0279b04d/input_d3.png"
+            },
+            "diff": "99ba0279b04d/diff.png"
+          },
+          "chart_description": "An interactive visualization of connections among major U.S. airports in 2008. Based on a U.S. airports example by Mike Bostock. For a step-by-step guide to building this visualization, see the Mapping Airport Connections tutorial."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "99ba0279b04d/annotated.png",
+        "diff": "99ba0279b04d/diff.png",
+        "input_images": {
+          "d3": "99ba0279b04d/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

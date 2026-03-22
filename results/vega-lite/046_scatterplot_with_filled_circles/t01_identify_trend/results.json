@@ -1,0 +1,249 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "046_scatterplot_with_filled_circles",
+  "task_id": "t01_identify_trend",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\n// Define arrowhead marker for reuse\nsvg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 10) // Position the tip of the arrow at refX (end of the line)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5Z\")\n    .attr(\"fill\", \"black\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // --- Start of requested changes ---\n\n  // 1. Add a downward-sloping trend arrow and label\n  // Coordinates for the trend line (from upper-left to lower-right of the plot area)\n  // Using fixed values within the typical domain range for visual placement\n  const trendLineX1 = x(50);  // Low Horsepower\n  const trendLineY1 = y(40);  // High Miles_per_Gallon\n  const trendLineX2 = x(250); // High Horsepower\n  const trendLineY2 = y(10);  // Low Miles_per_Gallon\n\n  g.append(\"line\")\n    .attr(\"x1\", trendLineX1)\n    .attr(\"y1\", trendLineY1)\n    .attr(\"x2\", trendLineX2)\n    .attr(\"y2\", trendLineY2)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach arrowhead\n\n  g.append(\"text\")\n    .attr(\"x\", x(150)) // Position roughly in the middle of the trend line\n    .attr(\"y\", y(25))\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Negative correlation: more HP = less MPG\");\n\n  // 2. Label the most fuel-efficient outlier\n  const mostEfficientCar = data.reduce((max, d) => (+d.Miles_per_Gallon > +max.Miles_per_Gallon ? d : max), data[0]);\n\n  const outlierX = x(+mostEfficientCar.Horsepower);\n  const outlierY = y(+mostEfficientCar.Miles_per_Gallon);\n\n  // Arrow pointing to the outlier\n  g.append(\"line\")\n    .attr(\"x1\", outlierX + 40) // Start point for arrow (offset from outlier)\n    .attr(\"y1\", outlierY - 25)\n    .attr(\"x2\", outlierX)     // End point for arrow (exactly at the outlier's x-coordinate)\n    .attr(\"y2\", outlierY)     // End point for arrow (exactly at the outlier's y-coordinate)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach arrowhead\n\n  // Label for the outlier\n  g.append(\"text\")\n    .attr(\"x\", outlierX + 45) // Position near the start of the arrow\n    .attr(\"y\", outlierY - 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"start\")\n    .style(\"font-size\", \"10px\")\n    .text(`Most efficient: ~${Math.round(+mostEfficientCar.Miles_per_Gallon)} MPG`);\n\n  // --- End of requested changes ---\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 30.60670757293701,
+        "metadata": {
+          "input_tokens": 950,
+          "output_tokens": 1682,
+          "total_tokens": 7640,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "012a271e0bc1/annotated.png",
+            "input_images": {
+              "d3": "012a271e0bc1/input_d3.png"
+            },
+            "diff": "012a271e0bc1/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "012a271e0bc1/annotated.png",
+        "diff": "012a271e0bc1/diff.png",
+        "input_images": {
+          "d3": "012a271e0bc1/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-4",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

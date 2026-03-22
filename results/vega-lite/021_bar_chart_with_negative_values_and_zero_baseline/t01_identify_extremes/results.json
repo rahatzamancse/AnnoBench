@@ -223,6 +223,73 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Identify the bar with the highest positive value (D = 91) and the bar with the most negative value (C = -33). Add text labels and arrows pointing to each. The zero baseline clearly divides the chart into gains (above) and losses (below).",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: -28}, {a: \"B\", b: 55}, {a: \"C\", b: -33},\n  {a: \"D\", b: 91}, {a: \"E\", b: 81}, {a: \"F\", b: 53},\n  {a: \"G\", b: -19}, {a: \"H\", b: 87}, {a: \"I\", b: 52}\n];\n\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst height = 300;\nconst n = data.length;\nconst width = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, width])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\nconst y = d3.scaleLinear()\n  .domain([d3.min(data, d => d.b), d3.max(data, d => d.b)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisLeft(y)\n    .ticks(Math.ceil(height / 40))\n    .tickSize(-width)\n    .tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", d => d === 0 ? \"black\" : \"#ddd\"));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", d => x(d.a))\n  .attr(\"y\", d => d.b >= 0 ? y(d.b) : y(0))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"height\", d => Math.abs(y(0) - y(d.b)))\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).tickSizeOuter(0))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").remove())\n  .call(g => g.selectAll(\"text\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\n```\n\n\nChart Description: A bar chart displaying both positive and negative values with a zero baseline.\n\nTask: Identify the bar with the highest positive value (D = 91) and the bar with the most negative value (C = -33). Add text labels and arrows pointing to each. The zero baseline clearly divides the chart into gains (above) and losses (below).",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: -28}, {a: \"B\", b: 55}, {a: \"C\", b: -33},\n  {a: \"D\", b: 91}, {a: \"E\", b: 81}, {a: \"F\", b: 53},\n  {a: \"G\", b: -19}, {a: \"H\", b: 87}, {a: \"I\", b: 52}\n];\n\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst height = 300;\nconst n = data.length;\nconst width = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\n// Define arrow marker for pointing\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\") // Defines the coordinate system for the marker\n  .attr(\"refX\", 10) // X coordinate of the reference point (tip of the arrow)\n  .attr(\"refY\", 0)  // Y coordinate of the reference point\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\") // Automatically orient the arrow along the path\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\") // Path for a simple triangle arrow\n  .attr(\"fill\", \"currentColor\"); // Inherit stroke color from the line\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, width])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\nconst y = d3.scaleLinear()\n  .domain([d3.min(data, d => d.b), d3.max(data, d => d.b)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisLeft(y)\n    .ticks(Math.ceil(height / 40))\n    .tickSize(-width)\n    .tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", d => d === 0 ? \"black\" : \"#ddd\"));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", d => x(d.a))\n  .attr(\"y\", d => d.b >= 0 ? y(d.b) : y(0))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"height\", d => Math.abs(y(0) - y(d.b)))\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).tickSizeOuter(0))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").remove())\n  .call(g => g.selectAll(\"text\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\n// --- Start of changes for labels and arrows ---\n\n// Find the highest positive and most negative data points\nconst highestPositive = data.find(d => d.a === 'D'); // {a: \"D\", b: 91}\nconst mostNegative = data.find(d => d.a === 'C');   // {a: \"C\", b: -33}\n\n// Add label and arrow for Highest Positive\nif (highestPositive) {\n  const barX = x(highestPositive.a);\n  const barY = y(highestPositive.b);\n  const barWidth = x.bandwidth();\n\n  // Text label\n  g.append(\"text\")\n    .attr(\"x\", barX + barWidth / 2)\n    .attr(\"y\", barY - 15) // Position above the bar\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"green\")\n    .style(\"font-size\", \"10px\")\n    .style(\"font-weight\", \"bold\")\n    .text(`Highest Positive: ${highestPositive.a} (${highestPositive.b})`);\n\n  // Arrow line pointing down to the bar\n  g.append(\"line\")\n    .attr(\"x1\", barX + barWidth / 2)\n    .attr(\"y1\", barY - 10) // Start slightly below text\n    .attr(\"x2\", barX + barWidth / 2)\n    .attr(\"y2\", barY + 2)  // End slightly above the bar\n    .attr(\"stroke\", \"green\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n}\n\n// Add label and arrow for Most Negative\nif (mostNegative) {\n  const barX = x(mostNegative.a);\n  const barY = y(mostNegative.b);\n  const barWidth = x.bandwidth();\n\n  // Text label\n  g.append(\"text\")\n    .attr(\"x\", barX + barWidth / 2)\n    .attr(\"y\", barY + 25) // Position below the bar\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"red\")\n    .style(\"font-size\", \"10px\")\n    .style(\"font-weight\", \"bold\")\n    .text(`Most Negative: ${mostNegative.a} (${mostNegative.b})`);\n\n  // Arrow line pointing up to the bar\n  g.append(\"line\")\n    .attr(\"x1\", barX + barWidth / 2)\n    .attr(\"y1\", barY + 20) // Start slightly above text\n    .attr(\"x2\", barX + barWidth / 2)\n    .attr(\"y2\", barY - 2)  // End slightly below the bar\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n}\n\n// --- End of changes for labels and arrows ---\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 30.188371181488037,
+        "metadata": {
+          "input_tokens": 1095,
+          "output_tokens": 1866,
+          "total_tokens": 8121,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "d40fe96c3dec/annotated.png",
+            "input_images": {
+              "d3": "d40fe96c3dec/input_d3.png"
+            },
+            "diff": "d40fe96c3dec/diff.png"
+          },
+          "chart_description": "A bar chart displaying both positive and negative values with a zero baseline."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "d40fe96c3dec/annotated.png",
+        "diff": "d40fe96c3dec/diff.png",
+        "input_images": {
+          "d3": "d40fe96c3dec/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

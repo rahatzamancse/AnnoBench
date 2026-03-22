@@ -278,6 +278,70 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the most dominant sector visible in this sunburst diagram.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Annotate the most dominant sector visible in this sunburst diagram.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // --- Start of changes for annotation ---\n\n  // Find the most dominant sector among the direct children of the root.\n  // This is typically the sector with the largest 'value' in the first ring.\n  const dominantNode = root.children.reduce((max, current) => \n    (current.value > max.value ? current : max), root.children[0]);\n\n  // Add text annotation for the dominant sector\n  g.append(\"text\")\n    .datum(dominantNode)\n    .attr(\"transform\", function(d) {\n      // Calculate the centroid of the arc for text positioning\n      const [x, y] = arc.centroid(d);\n      // Calculate the middle angle of the arc in radians\n      const midAngle = (d.x0 + d.x1) / 2;\n      // Convert angle to degrees and adjust so 0 degrees points upwards\n      let angle = (midAngle * 180 / Math.PI) - 90;\n\n      // If the text is on the left side of the circle, flip it by 180 degrees\n      // to ensure it's always readable from the outside.\n      if (midAngle > Math.PI / 2 && midAngle < 3 * Math.PI / 2) {\n        angle += 180;\n      }\n      return `translate(${x},${y}) rotate(${angle})`;\n    })\n    .attr(\"dy\", \"0.35em\") // Vertically center the text\n    .attr(\"text-anchor\", \"middle\") // Horizontally center the text\n    .style(\"font-size\", \"12px\")\n    .style(\"font-weight\", \"bold\")\n    .style(\"fill\", \"black\")\n    .style(\"pointer-events\", \"none\") // Prevent text from interfering with mouse events on paths\n    .text(d => d.id.split('.').pop()); // Display the last part of the ID (e.g., \"analytics\" from \"flare.analytics\")\n\n  // --- End of changes for annotation ---\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 15.053497314453125,
+        "metadata": {
+          "input_tokens": 733,
+          "output_tokens": 1048,
+          "total_tokens": 3886,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "output_render_error": "Failed to render d3: Code contains potentially unsafe operation: Function(",
+          "annotation_images": {
+            "input_images": {
+              "d3": "67c19026642d/input_d3.png"
+            }
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "input_images": {
+          "d3": "67c19026642d/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

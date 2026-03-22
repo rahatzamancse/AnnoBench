@@ -1,0 +1,251 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "017_bar_chart_with_labels",
+  "task_id": "t01_identify_max",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 30, right: 60, bottom: 40, left: 30}; // Increased top and right margin for annotations\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\n// Define arrowhead marker for the max value annotation\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 5) // Position the tip of the arrow at (refX, refY)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"red\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60]) // Adjusted domain to accommodate max value and annotations\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n// --- START OF ASKED CHANGES ---\n\n// 1. Identify the category with the highest value\nconst max_data = data.reduce((prev, current) => (prev.b > current.b) ? prev : current);\n\n// 2. Add an arrow pointing to the highest value bar with text annotation\nconst max_x_pos = x(max_data.b);\nconst max_y_pos = y(max_data.a) + y.bandwidth() / 2;\n\n// Arrow line\ng.append(\"line\")\n  .attr(\"x1\", max_x_pos + 35) // Start further right from the bar's end\n  .attr(\"y1\", max_y_pos)\n  .attr(\"x2\", max_x_pos + 5) // End closer to the bar, where the arrow tip will be\n  .attr(\"y2\", max_y_pos)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach the arrowhead\n\n// Text annotation for max value\ng.append(\"text\")\n  .attr(\"x\", max_x_pos + 40) // Position text slightly to the right of the arrow start\n  .attr(\"y\", max_y_pos)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"11px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Max\");\n\n// 3. Draw a reference line at the average value across all three categories\nconst average_value = d3.mean(data, d => d.b);\n\n// Average reference line\ng.append(\"line\")\n  .attr(\"x1\", x(average_value))\n  .attr(\"y1\", 0)\n  .attr(\"x2\", x(average_value))\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"orange\")\n  .attr(\"stroke-dasharray\", \"4,4\") // Dashed line\n  .attr(\"stroke-width\", 1.5);\n\n// Text label for average line\ng.append(\"text\")\n  .attr(\"x\", x(average_value))\n  .attr(\"y\", -10) // Position above the line, within the top margin\n  .attr(\"dominant-baseline\", \"auto\")\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"orange\")\n  .style(\"font-size\", \"11px\")\n  .style(\"font-weight\", \"bold\")\n  .text(`Avg: ${average_value.toFixed(1)}`); // Display average value, rounded to 1 decimal place\n\n// --- END OF ASKED CHANGES ---\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 24.870110511779785,
+        "metadata": {
+          "input_tokens": 1064,
+          "output_tokens": 1771,
+          "total_tokens": 6372,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "1bcc3f48e826/annotated.png",
+            "input_images": {
+              "d3": "1bcc3f48e826/input_d3.png"
+            },
+            "diff": "1bcc3f48e826/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "1bcc3f48e826/annotated.png",
+        "diff": "1bcc3f48e826/diff.png",
+        "input_images": {
+          "d3": "1bcc3f48e826/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow",
+    "reference_line"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_type-indicator",
+    "annotation_ensemble-3",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

@@ -281,6 +281,73 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare the 'animate' package (orange region, center-left) and the 'vis' package (blue region, center-right) in this Flare treemap. Draw enclosures around each and add text labels noting which occupies more area, indicating a larger total code size.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 960;\nconst height = 500;\nconst padding = 2.5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst treemapColors = [\n  \"#3182bd\", \"#6baed6\", \"#9ecae1\", \"#c6dbef\", \"#e6550d\",\n  \"#fd8d3c\", \"#fdae6b\", \"#fdd0a2\", \"#31a354\", \"#74c476\",\n  \"#a1d99b\", \"#c7e9c0\", \"#756bb1\", \"#9e9ac8\", \"#bcbddc\",\n  \"#dadaeb\", \"#636363\", \"#969696\", \"#bdbdbd\", \"#d9d9d9\"\n];\n\nconst fontSizeByDepth = [256, 28, 20, 14];\nconst opacityByDepth = [0.15, 0.5, 0.8, 1.0];\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.treemap()\n    .size([width, height])\n    .tile(d3.treemapSquarify.ratio(1.6))\n    (root);\n\n  const internalNodes = root.descendants().filter(d => d.children);\n  const leaves = root.leaves();\n\n  const color = d3.scaleOrdinal()\n    .domain(internalNodes.map(d => d.data.name))\n    .range(treemapColors);\n\n  svg.selectAll(\"rect.node\")\n    .data(internalNodes)\n    .join(\"rect\")\n    .attr(\"x\", d => d.x0)\n    .attr(\"y\", d => d.y0)\n    .attr(\"width\", d => d.x1 - d.x0)\n    .attr(\"height\", d => d.y1 - d.y0)\n    .attr(\"fill\", d => color(d.data.name));\n\n  svg.selectAll(\"rect.leaf\")\n    .data(leaves)\n    .join(\"rect\")\n    .attr(\"x\", d => d.x0)\n    .attr(\"y\", d => d.y0)\n    .attr(\"width\", d => d.x1 - d.x0)\n    .attr(\"height\", d => d.y1 - d.y0)\n    .attr(\"fill\", \"transparent\")\n    .attr(\"stroke\", \"#fff\");\n\n  svg.selectAll(\"text.label\")\n    .data(internalNodes)\n    .join(\"text\")\n    .attr(\"x\", d => (d.x0 + d.x1) / 2)\n    .attr(\"y\", d => (d.y0 + d.y1) / 2)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-family\", \"Helvetica Neue, Arial\")\n    .attr(\"fill\", \"#000\")\n    .attr(\"font-size\", d => fontSizeByDepth[d.depth] || 14)\n    .attr(\"fill-opacity\", d => opacityByDepth[d.depth] || 1.0)\n    .text(d => d.data.name);\n})();\n\n```\n\n\nChart Description: Treemaps display hierarchical data as a set of nested rectangles. This example shows the software class hierarchy of the Flare visualization toolkit (a precursor to D3 and Vega). Node areas are proportional to the file size in bytes of each source code file.\n\nTask: Compare the 'animate' package (orange region, center-left) and the 'vis' package (blue region, center-right) in this Flare treemap. Draw enclosures around each and add text labels noting which occupies more area, indicating a larger total code size.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 960;\nconst height = 500;\nconst padding = 2.5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst treemapColors = [\n  \"#3182bd\", \"#6baed6\", \"#9ecae1\", \"#c6dbef\", \"#e6550d\",\n  \"#fd8d3c\", \"#fdae6b\", \"#fdd0a2\", \"#31a354\", \"#74c476\",\n  \"#a1d99b\", \"#c7e9c0\", \"#756bb1\", \"#9e9ac8\", \"#bcbddc\",\n  \"#dadaeb\", \"#636363\", \"#969696\", \"#bdbdbd\", \"#d9d9d9\"\n];\n\nconst fontSizeByDepth = [256, 28, 20, 14];\nconst opacityByDepth = [0.15, 0.5, 0.8, 1.0];\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.treemap()\n    .size([width, height])\n    .tile(d3.treemapSquarify.ratio(1.6))\n    (root);\n\n  const internalNodes = root.descendants().filter(d => d.children);\n  const leaves = root.leaves();\n\n  const color = d3.scaleOrdinal()\n    .domain(internalNodes.map(d => d.data.name))\n    .range(treemapColors);\n\n  svg.selectAll(\"rect.node\")\n    .data(internalNodes)\n    .join(\"rect\")\n    .attr(\"x\", d => d.x0)\n    .attr(\"y\", d => d.y0)\n    .attr(\"width\", d => d.x1 - d.x0)\n    .attr(\"height\", d => d.y1 - d.y0)\n    .attr(\"fill\", d => color(d.data.name));\n\n  svg.selectAll(\"rect.leaf\")\n    .data(leaves)\n    .join(\"rect\")\n    .attr(\"x\", d => d.x0)\n    .attr(\"y\", d => d.y0)\n    .attr(\"width\", d => d.x1 - d.x0)\n    .attr(\"height\", d => d.y1 - d.y0)\n    .attr(\"fill\", \"transparent\")\n    .attr(\"stroke\", \"#fff\");\n\n  svg.selectAll(\"text.label\")\n    .data(internalNodes)\n    .join(\"text\")\n    .attr(\"x\", d => (d.x0 + d.x1) / 2)\n    .attr(\"y\", d => (d.y0 + d.y1) / 2)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-family\", \"Helvetica Neue, Arial\")\n    .attr(\"fill\", \"#000\")\n    .attr(\"font-size\", d => fontSizeByDepth[d.depth] || 14)\n    .attr(\"fill-opacity\", d => opacityByDepth[d.depth] || 1.0)\n    .text(d => d.data.name);\n\n  // --- Start of requested changes ---\n\n  // Find the 'animate' and 'vis' nodes\n  const animateNode = root.descendants().find(d => d.data.name === \"animate\");\n  const visNode = root.descendants().find(d => d.data.name === \"vis\");\n\n  if (animateNode && visNode) {\n    // Draw enclosure for 'animate' package\n    svg.append(\"rect\")\n      .attr(\"x\", animateNode.x0)\n      .attr(\"y\", animateNode.y0)\n      .attr(\"width\", animateNode.x1 - animateNode.x0)\n      .attr(\"height\", animateNode.y1 - animateNode.y0)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"red\")\n      .attr(\"stroke-width\", 3)\n      .attr(\"stroke-dasharray\", \"6,3\")\n      .attr(\"pointer-events\", \"none\"); // Prevent it from interfering with interactions\n\n    // Draw enclosure for 'vis' package\n    svg.append(\"rect\")\n      .attr(\"x\", visNode.x0)\n      .attr(\"y\", visNode.y0)\n      .attr(\"width\", visNode.x1 - visNode.x0)\n      .attr(\"height\", visNode.y1 - visNode.y0)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"blue\")\n      .attr(\"stroke-width\", 3)\n      .attr(\"stroke-dasharray\", \"6,3\")\n      .attr(\"pointer-events\", \"none\"); // Prevent it from interfering with interactions\n\n    // Compare areas and prepare labels\n    const animateArea = animateNode.value;\n    const visArea = visNode.value;\n\n    let animateLabelText = \"Animate package\";\n    let visLabelText = \"Vis package\";\n\n    if (animateArea > visArea) {\n      animateLabelText += \" (Larger code size)\";\n      visLabelText += \" (Smaller code size)\";\n    } else if (visArea > animateArea) {\n      visLabelText += \" (Larger code size)\";\n      animateLabelText += \" (Smaller code size)\";\n    } else {\n      animateLabelText += \" (Equal code size)\";\n      visLabelText += \" (Equal code size)\";\n    }\n\n    // Add text label for 'animate' package\n    svg.append(\"text\")\n      .attr(\"x\", animateNode.x0 + (animateNode.x1 - animateNode.x0) / 2)\n      .attr(\"y\", animateNode.y0 - 10) // Position slightly above the enclosure\n      .attr(\"text-anchor\", \"middle\")\n      .attr(\"font-family\", \"sans-serif\")\n      .attr(\"font-size\", \"14px\")\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"red\")\n      .attr(\"pointer-events\", \"none\")\n      .text(animateLabelText);\n\n    // Add text label for 'vis' package\n    svg.append(\"text\")\n      .attr(\"x\", visNode.x0 + (visNode.x1 - visNode.x0) / 2)\n      .attr(\"y\", visNode.y0 - 10) // Position slightly above the enclosure\n      .attr(\"text-anchor\", \"middle\")\n      .attr(\"font-family\", \"sans-serif\")\n      .attr(\"font-size\", \"14px\")\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"blue\")\n      .attr(\"pointer-events\", \"none\")\n      .text(visLabelText);\n  }\n  // --- End of requested changes ---\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.70472502708435,
+        "metadata": {
+          "input_tokens": 1052,
+          "output_tokens": 1750,
+          "total_tokens": 5176,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "9075169f042f/annotated.png",
+            "input_images": {
+              "d3": "9075169f042f/input_d3.png"
+            },
+            "diff": "9075169f042f/diff.png"
+          },
+          "chart_description": "Treemaps display hierarchical data as a set of nested rectangles. This example shows the software class hierarchy of the Flare visualization toolkit (a precursor to D3 and Vega). Node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "9075169f042f/annotated.png",
+        "diff": "9075169f042f/diff.png",
+        "input_images": {
+          "d3": "9075169f042f/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

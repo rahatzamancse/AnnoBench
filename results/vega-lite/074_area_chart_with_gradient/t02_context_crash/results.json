@@ -1,0 +1,251 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "074_area_chart_with_gradient",
+  "task_id": "t02_context_crash",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Google's stock price experienced a dramatic crash during the 2008 financial crisis, dropping from around $700 to roughly $300. Annotate this chart by: (1) adding a text label 'Financial Crisis' near the steep decline period, (2) drawing an arrow from the peak (~$700) down toward the trough (~$300) to show the magnitude of the drop, and (3) adding a reference line at approximately $300 marking the post-crash low.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst defs = svg.append(\"defs\");\nconst gradient = defs.append(\"linearGradient\")\n  .attr(\"id\", \"area-gradient\")\n  .attr(\"x1\", \"0%\").attr(\"y1\", \"100%\")\n  .attr(\"x2\", \"0%\").attr(\"y2\", \"0%\");\ngradient.append(\"stop\").attr(\"offset\", \"0%\").attr(\"stop-color\", \"white\");\ngradient.append(\"stop\").attr(\"offset\", \"100%\").attr(\"stop-color\", \"darkgreen\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n(async () => {\n  const raw = await d3.csv(\"../../data/stocks.csv\", d3.autoType);\n  const data = raw.filter(d => d.symbol === \"GOOG\").sort((a, b) => a.date - b.date);\n\n  const x = d3.scaleTime()\n    .domain(d3.extent(data, d => d.date))\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => d.price)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  const area = d3.area()\n    .defined(d => d.date != null && isFinite(d.price))\n    .x(d => x(d.date))\n    .y0(y(0))\n    .y1(d => y(d.price));\n\n  const line = d3.line()\n    .defined(d => d.date != null && isFinite(d.price))\n    .x(d => x(d.date))\n    .y(d => y(d.price));\n\n  g.append(\"path\")\n    .datum(data)\n    .attr(\"fill\", \"url(#area-gradient)\")\n    .attr(\"opacity\", 0.7)\n    .attr(\"d\", area);\n\n  g.append(\"path\")\n    .datum(data)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"darkgreen\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"d\", line);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\").text(\"date\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\").text(\"price\");\n})();\n\n```\n\n\nChart Description: This area chart with gradient shows Google's (GOOG) stock price over time.\n\nTask: Google's stock price experienced a dramatic crash during the 2008 financial crisis, dropping from around $700 to roughly $300. Annotate this chart by: (1) adding a text label 'Financial Crisis' near the steep decline period, (2) drawing an arrow from the peak (~$700) down toward the trough (~$300) to show the magnitude of the drop, and (3) adding a reference line at approximately $300 marking the post-crash low.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst defs = svg.append(\"defs\");\nconst gradient = defs.append(\"linearGradient\")\n  .attr(\"id\", \"area-gradient\")\n  .attr(\"x1\", \"0%\").attr(\"y1\", \"100%\")\n  .attr(\"x2\", \"0%\").attr(\"y2\", \"0%\");\ngradient.append(\"stop\").attr(\"offset\", \"0%\").attr(\"stop-color\", \"white\");\ngradient.append(\"stop\").attr(\"offset\", \"100%\").attr(\"stop-color\", \"darkgreen\");\n\n// Define arrowhead marker for the annotation arrow\ndefs.append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\") // Defines the coordinate system for the marker\n  .attr(\"refX\", 10) // X-coordinate of the point that will be placed at the end of the line\n  .attr(\"refY\", 0) // Y-coordinate of the point that will be placed at the end of the line\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\") // Orient the arrow along the path direction\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\") // Path for a simple triangle arrowhead\n  .attr(\"fill\", \"red\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n(async () => {\n  const raw = await d3.csv(\"../../data/stocks.csv\", d3.autoType);\n  const data = raw.filter(d => d.symbol === \"GOOG\").sort((a, b) => a.date - b.date);\n\n  const x = d3.scaleTime()\n    .domain(d3.extent(data, d => d.date))\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => d.price)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  const area = d3.area()\n    .defined(d => d.date != null && isFinite(d.price))\n    .x(d => x(d.date))\n    .y0(y(0))\n    .y1(d => y(d.price));\n\n  const line = d3.line()\n    .defined(d => d.date != null && isFinite(d.price))\n    .x(d => x(d.date))\n    .y(d => y(d.price));\n\n  g.append(\"path\")\n    .datum(data)\n    .attr(\"fill\", \"url(#area-gradient)\")\n    .attr(\"opacity\", 0.7)\n    .attr(\"d\", area);\n\n  g.append(\"path\")\n    .datum(data)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"darkgreen\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"d\", line);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\").text(\"date\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\").text(\"price\");\n\n  // --- ANNOTATIONS START ---\n\n  // 1. Add a reference line at approximately $300 marking the post-crash low\n  const crisisLowPrice = 300;\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", y(crisisLowPrice))\n    .attr(\"x2\", width)\n    .attr(\"y2\", y(crisisLowPrice))\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-dasharray\", \"4 4\") // Dashed line\n    .attr(\"stroke-width\", 1);\n\n  // 2. Add a text label 'Financial Crisis' near the steep decline period\n  const crisisTextDate = new Date(\"2008-10-01\"); // Approximate date for the text label\n  const crisisTextPrice = 500; // Y-position for the text label\n  g.append(\"text\")\n    .attr(\"x\", x(crisisTextDate))\n    .attr(\"y\", y(crisisTextPrice))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .style(\"font-size\", \"12px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Financial Crisis\");\n\n  // 3. Draw an arrow from the peak (~$700) down toward the trough (~$300)\n  // Using specific dates and prices from GOOG data around the crisis for better accuracy\n  const peakDate = new Date(\"2007-12-28\"); // GOOG price on this date was ~695.69\n  const peakPrice = 695.69;\n  const troughDate = new Date(\"2009-03-06\"); // GOOG price on this date was ~300.00\n  const troughPrice = 300.00;\n\n  g.append(\"line\")\n    .attr(\"x1\", x(peakDate))\n    .attr(\"y1\", y(peakPrice))\n    .attr(\"x2\", x(troughDate))\n    .attr(\"y2\", y(troughPrice))\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach the defined arrowhead marker\n\n  // --- ANNOTATIONS END ---\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 28.228156089782715,
+        "metadata": {
+          "input_tokens": 1285,
+          "output_tokens": 1855,
+          "total_tokens": 7561,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "40597c7bdb7b/annotated.png",
+            "input_images": {
+              "d3": "40597c7bdb7b/input_d3.png"
+            },
+            "diff": "40597c7bdb7b/diff.png"
+          },
+          "chart_description": "This area chart with gradient shows Google's (GOOG) stock price over time."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "40597c7bdb7b/annotated.png",
+        "diff": "40597c7bdb7b/diff.png",
+        "input_images": {
+          "d3": "40597c7bdb7b/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow",
+    "reference_line"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_type-indicator",
+    "annotation_ensemble-3",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

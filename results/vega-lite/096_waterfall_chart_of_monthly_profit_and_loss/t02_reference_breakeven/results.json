@@ -1,0 +1,251 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "096_waterfall_chart_of_monthly_profit_and_loss",
+  "task_id": "t02_reference_breakeven",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Draw a horizontal reference line at the starting amount of $4,000, labeled 'Starting balance: $4,000', (2) Add a text annotation at the End bar reading 'Net yearly gain: +$3,375', (3) Highlight the low point of the year (the minimum running total occurs in June at $2,516) with an arrow and text label 'Annual low: $2,516'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst padding = 5;\nconst width = 800;\nconst height = 450;\nconst margin = { top: 20, right: 20, bottom: 40, left: 60 };\n\nconst sourceData = [\n  { label: \"Begin\", amount: 4000 },\n  { label: \"Jan\", amount: 1707 },\n  { label: \"Feb\", amount: -1425 },\n  { label: \"Mar\", amount: -1030 },\n  { label: \"Apr\", amount: 1812 },\n  { label: \"May\", amount: -1067 },\n  { label: \"Jun\", amount: -1481 },\n  { label: \"Jul\", amount: 1228 },\n  { label: \"Aug\", amount: 1176 },\n  { label: \"Sep\", amount: 1146 },\n  { label: \"Oct\", amount: 1205 },\n  { label: \"Nov\", amount: -1388 },\n  { label: \"Dec\", amount: 1492 },\n  { label: \"End\", amount: 0 }\n];\n\nlet runningSum = 0;\nconst data = sourceData.map((d, i) => {\n  runningSum += d.amount;\n  return { ...d, sum: runningSum, index: i };\n});\n\ndata.forEach((d, i) => {\n  d.lead = i < data.length - 1 ? data[i + 1].label : d.label;\n  d.previous_sum = d.label === \"End\" ? 0 : d.sum - d.amount;\n  d.displayAmount = d.label === \"End\" ? d.sum : d.amount;\n  d.text_amount = (d.label !== \"Begin\" && d.label !== \"End\" && d.displayAmount > 0 ? \"+\" : \"\") + d.displayAmount;\n  d.center = (d.sum + d.previous_sum) / 2;\n});\n\nconst labels = data.map(d => d.label);\nconst allLeads = data.map(d => d.lead);\nconst xDomain = [...new Set([...labels, ...allLeads])];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleBand()\n  .domain(xDomain)\n  .range([0, width])\n  .paddingInner(0.1)\n  .paddingOuter(0.05);\n\nconst allYVals = data.flatMap(d => [d.previous_sum, d.sum, d.center]);\nconst y = d3.scaleLinear()\n  .domain([d3.min(allYVals), d3.max(allYVals)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .selectAll(\"line\")\n  .data(y.ticks(Math.ceil(height / 40)))\n  .join(\"line\")\n  .attr(\"x1\", 0).attr(\"x2\", width)\n  .attr(\"y1\", d => y(d)).attr(\"y2\", d => y(d))\n  .attr(\"stroke\", \"#ddd\");\n\ng.selectAll(\".bar\")\n  .data(data.filter(d => d.previous_sum != null && isFinite(d.previous_sum)))\n  .join(\"rect\")\n  .attr(\"class\", \"bar\")\n  .attr(\"x\", d => x(d.label) + x.bandwidth() / 2 - 22.5)\n  .attr(\"width\", 45)\n  .attr(\"y\", d => y(Math.max(d.previous_sum, d.sum)))\n  .attr(\"height\", d => Math.abs(y(d.previous_sum) - y(d.sum)))\n  .attr(\"fill\", d => {\n    if (d.label === \"Begin\" || d.label === \"End\") return \"#f7e0b6\";\n    if (d.sum < d.previous_sum) return \"#f78a64\";\n    return \"#93c4aa\";\n  });\n\ng.selectAll(\".connector\")\n  .data(data.filter(d => d.sum != null && isFinite(d.sum)))\n  .join(\"line\")\n  .attr(\"class\", \"connector\")\n  .attr(\"x1\", d => x(d.label) + x.bandwidth() / 2 + 22.5)\n  .attr(\"x2\", d => x(d.lead) + x.bandwidth() / 2 - 22.5)\n  .attr(\"y1\", d => y(d.sum))\n  .attr(\"y2\", d => y(d.sum))\n  .attr(\"stroke\", \"#404040\")\n  .attr(\"stroke-width\", 2);\n\ng.selectAll(\".sum-label\")\n  .data(data.filter(d => d.sum != null && isFinite(d.sum)))\n  .join(\"text\")\n  .attr(\"class\", \"sum-label\")\n  .attr(\"x\", d => x(d.label) + x.bandwidth() / 2)\n  .attr(\"y\", d => y(d.sum))\n  .attr(\"dy\", d => d.displayAmount >= 0 ? -4 : 14)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#404040\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.sum);\n\ng.selectAll(\".amount-label\")\n  .data(data.filter(d => d.center != null && isFinite(d.center)))\n  .join(\"text\")\n  .attr(\"class\", \"amount-label\")\n  .attr(\"x\", d => x(d.label) + x.bandwidth() / 2)\n  .attr(\"y\", d => y(d.center))\n  .attr(\"dy\", \"0.35em\")\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", d => (d.label === \"Begin\" || d.label === \"End\") ? \"#725a30\" : \"white\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.text_amount);\n\nconst xAxis = g.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).tickSizeOuter(0));\n\nxAxis.append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"Months\");\n\nconst yAxis = g.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)));\n\nyAxis.append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -45)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"Amount\");\n\n```\n\n\nChart Description: This waterfall chart tracks monthly profit and loss, starting at $4,000 and ending at $7,375.\n\nTask: Add annotations: (1) Draw a horizontal reference line at the starting amount of $4,000, labeled 'Starting balance: $4,000', (2) Add a text annotation at the End bar reading 'Net yearly gain: +$3,375', (3) Highlight the low point of the year (the minimum running total occurs in June at $2,516) with an arrow and text label 'Annual low: $2,516'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst padding = 5;\nconst width = 800;\nconst height = 450;\nconst margin = { top: 20, right: 20, bottom: 40, left: 60 };\n\nconst sourceData = [\n  { label: \"Begin\", amount: 4000 },\n  { label: \"Jan\", amount: 1707 },\n  { label: \"Feb\", amount: -1425 },\n  { label: \"Mar\", amount: -1030 },\n  { label: \"Apr\", amount: 1812 },\n  { label: \"May\", amount: -1067 },\n  { label: \"Jun\", amount: -1481 },\n  { label: \"Jul\", amount: 1228 },\n  { label: \"Aug\", amount: 1176 },\n  { label: \"Sep\", amount: 1146 },\n  { label: \"Oct\", amount: 1205 },\n  { label: \"Nov\", amount: -1388 },\n  { label: \"Dec\", amount: 1492 },\n  { label: \"End\", amount: 0 }\n];\n\nlet runningSum = 0;\nconst data = sourceData.map((d, i) => {\n  runningSum += d.amount;\n  return { ...d, sum: runningSum, index: i };\n});\n\ndata.forEach((d, i) => {\n  d.lead = i < data.length - 1 ? data[i + 1].label : d.label;\n  d.previous_sum = d.label === \"End\" ? 0 : d.sum - d.amount;\n  d.displayAmount = d.label === \"End\" ? d.sum : d.amount;\n  d.text_amount = (d.label !== \"Begin\" && d.label !== \"End\" && d.displayAmount > 0 ? \"+\" : \"\") + d.displayAmount;\n  d.center = (d.sum + d.previous_sum) / 2;\n});\n\nconst labels = data.map(d => d.label);\nconst allLeads = data.map(d => d.lead);\nconst xDomain = [...new Set([...labels, ...allLeads])];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\n// Define arrowhead marker for annotations\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"-0 -5 10 10\")\n  .attr(\"refX\", 5)\n  .attr(\"refY\", 0)\n  .attr(\"orient\", \"auto\")\n  .attr(\"markerWidth\", 5)\n  .attr(\"markerHeight\", 5)\n  .append(\"path\")\n  .attr(\"d\", \"M 0 -5 L 10 0 L 0 5 z\")\n  .attr(\"fill\", \"#d62728\"); // Match arrow color\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleBand()\n  .domain(xDomain)\n  .range([0, width])\n  .paddingInner(0.1)\n  .paddingOuter(0.05);\n\nconst allYVals = data.flatMap(d => [d.previous_sum, d.sum, d.center]);\nconst y = d3.scaleLinear()\n  .domain([d3.min(allYVals), d3.max(allYVals)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .selectAll(\"line\")\n  .data(y.ticks(Math.ceil(height / 40)))\n  .join(\"line\")\n  .attr(\"x1\", 0).attr(\"x2\", width)\n  .attr(\"y1\", d => y(d)).attr(\"y2\", d => y(d))\n  .attr(\"stroke\", \"#ddd\");\n\ng.selectAll(\".bar\")\n  .data(data.filter(d => d.previous_sum != null && isFinite(d.previous_sum)))\n  .join(\"rect\")\n  .attr(\"class\", \"bar\")\n  .attr(\"x\", d => x(d.label) + x.bandwidth() / 2 - 22.5)\n  .attr(\"width\", 45)\n  .attr(\"y\", d => y(Math.max(d.previous_sum, d.sum)))\n  .attr(\"height\", d => Math.abs(y(d.previous_sum) - y(d.sum)))\n  .attr(\"fill\", d => {\n    if (d.label === \"Begin\" || d.label === \"End\") return \"#f7e0b6\";\n    if (d.sum < d.previous_sum) return \"#f78a64\";\n    return \"#93c4aa\";\n  });\n\ng.selectAll(\".connector\")\n  .data(data.filter(d => d.sum != null && isFinite(d.sum)))\n  .join(\"line\")\n  .attr(\"class\", \"connector\")\n  .attr(\"x1\", d => x(d.label) + x.bandwidth() / 2 + 22.5)\n  .attr(\"x2\", d => x(d.lead) + x.bandwidth() / 2 - 22.5)\n  .attr(\"y1\", d => y(d.sum))\n  .attr(\"y2\", d => y(d.sum))\n  .attr(\"stroke\", \"#404040\")\n  .attr(\"stroke-width\", 2);\n\ng.selectAll(\".sum-label\")\n  .data(data.filter(d => d.sum != null && isFinite(d.sum)))\n  .join(\"text\")\n  .attr(\"class\", \"sum-label\")\n  .attr(\"x\", d => x(d.label) + x.bandwidth() / 2)\n  .attr(\"y\", d => y(d.sum))\n  .attr(\"dy\", d => d.displayAmount >= 0 ? -4 : 14)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#404040\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.sum);\n\ng.selectAll(\".amount-label\")\n  .data(data.filter(d => d.center != null && isFinite(d.center)))\n  .join(\"text\")\n  .attr(\"class\", \"amount-label\")\n  .attr(\"x\", d => x(d.label) + x.bandwidth() / 2)\n  .attr(\"y\", d => y(d.center))\n  .attr(\"dy\", \"0.35em\")\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", d => (d.label === \"Begin\" || d.label === \"End\") ? \"#725a30\" : \"white\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.text_amount);\n\n// --- ANNOTATIONS START ---\n\n// (1) Draw a horizontal reference line at the starting amount of $4,000, labeled 'Starting balance: $4,000'\ng.append(\"line\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", y(4000))\n  .attr(\"y2\", y(4000))\n  .attr(\"stroke\", \"#888\")\n  .attr(\"stroke-dasharray\", \"4 4\")\n  .attr(\"stroke-width\", 1);\n\ng.append(\"text\")\n  .attr(\"x\", width - 10) // Position near the right edge\n  .attr(\"y\", y(4000) - 5) // Slightly above the line\n  .attr(\"text-anchor\", \"end\")\n  .attr(\"fill\", \"#888\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Starting balance: $4,000\");\n\n// (2) Add a text annotation at the End bar reading 'Net yearly gain: +$3,375'\nconst endData = data[data.length - 1];\nconst netGain = endData.sum - data[0].amount; // 7375 (End sum) - 4000 (Begin amount) = 3375\nconst netGainText = (netGain > 0 ? \"+\" : \"\") + `$${netGain}`;\n\ng.append(\"text\")\n  .attr(\"x\", x(endData.label) + x.bandwidth() / 2) // Center of the End bar\n  .attr(\"y\", y(endData.sum) - 30) // Above the End bar\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#404040\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"12px\")\n  .text(`Net yearly gain: ${netGainText}`);\n\n// (3) Highlight the low point of the year (the minimum running total occurs in June at $2,516) with an arrow and text label 'Annual low: $2,516'\nconst juneData = data.find(d => d.label === \"Jun\");\nconst lowPointSum = juneData.sum; // 2516\n\n// Arrow line\ng.append(\"line\")\n  .attr(\"x1\", x(juneData.label) + x.bandwidth() / 2 - 50) // Start point x (left of bar)\n  .attr(\"y1\", y(lowPointSum) - 40) // Start point y (above bar)\n  .attr(\"x2\", x(juneData.label) + x.bandwidth() / 2 - 10) // End point x (closer to bar)\n  .attr(\"y2\", y(lowPointSum) + 5) // End point y (pointing to the top of the bar)\n  .attr(\"stroke\", \"#d62728\") // Red color for emphasis\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"marker-end\", \"url(#arrowhead)\");\n\n// Text label\ng.append(\"text\")\n  .attr(\"x\", x(juneData.label) + x.bandwidth() / 2 - 55) // Position text near arrow start\n  .attr(\"y\", y(lowPointSum) - 45) // Slightly above arrow start\n  .attr(\"text-anchor\", \"end\")\n  .attr(\"fill\", \"#d62728\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"11px\")\n  .text(`Annual low: $${lowPointSum}`);\n\n// --- ANNOTATIONS END ---\n\nconst xAxis = g.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).tickSizeOuter(0));\n\nxAxis.append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"Months\");\n\nconst yAxis = g.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)));\n\nyAxis.append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -45)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"Amount\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 35.87719535827637,
+        "metadata": {
+          "input_tokens": 2041,
+          "output_tokens": 2900,
+          "total_tokens": 10923,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "2995fae22804/annotated.png",
+            "input_images": {
+              "d3": "2995fae22804/input_d3.png"
+            },
+            "diff": "2995fae22804/diff.png"
+          },
+          "chart_description": "This waterfall chart tracks monthly profit and loss, starting at $4,000 and ending at $7,375."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "2995fae22804/annotated.png",
+        "diff": "2995fae22804/diff.png",
+        "input_images": {
+          "d3": "2995fae22804/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "reference_line",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-indicator",
+    "annotation_type-connector",
+    "annotation_ensemble-5",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

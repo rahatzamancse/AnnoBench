@@ -1,0 +1,249 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "088_pie_chart_with_percentage_tooltip",
+  "task_id": "t01_identify_largest",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Category 3 has the largest value (10) and thus the largest slice. Annotate the largest slice by adding a text label showing 'Category 3: 26.3%' (10 out of 38 total) with an arrow pointing to the corresponding slice.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2 + 110)\n  .attr(\"height\", height + padding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2 + padding},${height / 2 + padding})`);\n\nconst data = [\n  {category: 1, value: 4},\n  {category: 2, value: 6},\n  {category: 3, value: 10},\n  {category: 4, value: 3},\n  {category: 5, value: 7},\n  {category: 6, value: 8}\n];\n\nconst vegaCategory = [\"#4c78a8\", \"#f58518\", \"#e45756\", \"#72b7b2\", \"#54a24b\", \"#eeca3b\"];\n\nconst color = d3.scaleOrdinal()\n  .domain([1, 2, 3, 4, 5, 6])\n  .range(vegaCategory);\n\nconst pie = d3.pie()\n  .sort((a, b) => d3.ascending(a.category, b.category))\n  .value(d => d.value);\n\nconst arc = d3.arc()\n  .innerRadius(0)\n  .outerRadius(Math.min(width, height) / 2);\n\ng.selectAll(\"path\")\n  .data(pie(data))\n  .join(\"path\")\n  .attr(\"d\", arc)\n  .attr(\"fill\", d => color(d.data.category));\n\nconst legendG = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width + padding + 15}, ${height / 2 + padding - 60})`);\n\nlegendG.append(\"text\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(\"category\");\n\n[1, 2, 3, 4, 5, 6].forEach((cat, i) => {\n  const row = legendG.append(\"g\")\n    .attr(\"transform\", `translate(0, ${18 + i * 18})`);\n  row.append(\"circle\")\n    .attr(\"r\", 5)\n    .attr(\"cx\", 5)\n    .attr(\"fill\", color(cat));\n  row.append(\"text\")\n    .attr(\"x\", 15)\n    .attr(\"y\", 4)\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(cat);\n});\n\n```\n\n\nChart Description: This pie chart shows 6 categories with different values.\n\nTask: Category 3 has the largest value (10) and thus the largest slice. Annotate the largest slice by adding a text label showing 'Category 3: 26.3%' (10 out of 38 total) with an arrow pointing to the corresponding slice.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst padding = 5;\n\n// Increase SVG width to accommodate the annotation\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2 + 150) // Increased from 110 to 150 for more space\n  .attr(\"height\", height + padding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2 + padding},${height / 2 + padding})`);\n\nconst data = [\n  {category: 1, value: 4},\n  {category: 2, value: 6},\n  {category: 3, value: 10},\n  {category: 4, value: 3},\n  {category: 5, value: 7},\n  {category: 6, value: 8}\n];\n\nconst vegaCategory = [\"#4c78a8\", \"#f58518\", \"#e45756\", \"#72b7b2\", \"#54a24b\", \"#eeca3b\"];\n\nconst color = d3.scaleOrdinal()\n  .domain([1, 2, 3, 4, 5, 6])\n  .range(vegaCategory);\n\nconst pie = d3.pie()\n  .sort((a, b) => d3.ascending(a.category, b.category))\n  .value(d => d.value);\n\nconst arc = d3.arc()\n  .innerRadius(0)\n  .outerRadius(Math.min(width, height) / 2);\n\ng.selectAll(\"path\")\n  .data(pie(data))\n  .join(\"path\")\n  .attr(\"d\", arc)\n  .attr(\"fill\", d => color(d.data.category));\n\nconst legendG = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width + padding + 15}, ${height / 2 + padding - 60})`);\n\nlegendG.append(\"text\")\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(\"category\");\n\n[1, 2, 3, 4, 5, 6].forEach((cat, i) => {\n  const row = legendG.append(\"g\")\n    .attr(\"transform\", `translate(0, ${18 + i * 18})`);\n  row.append(\"circle\")\n    .attr(\"r\", 5)\n    .attr(\"cx\", 5)\n    .attr(\"fill\", color(cat));\n  row.append(\"text\")\n    .attr(\"x\", 15)\n    .attr(\"y\", 4)\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(cat);\n});\n\n// --- Annotation for the largest slice (Category 3) ---\n\n// 1. Find the data for the largest slice (Category 3)\nconst largestSliceData = pie(data).find(d => d.data.category === 3);\n\n// 2. Calculate total value and percentage for Category 3\nconst totalValue = d3.sum(data, d => d.value);\nconst category3Value = largestSliceData.value;\nconst category3Percentage = ((category3Value / totalValue) * 100).toFixed(1); // One decimal place\n\n// Annotation text content\nconst annotationTextContent = `Category 3: ${category3Percentage}%`;\n\n// 3. Get the centroid of the largest slice\n// The centroid is relative to the pie chart's center (g's origin)\nconst centroid = arc.centroid(largestSliceData);\n\n// Convert centroid coordinates to be absolute relative to the SVG's top-left corner\n// The 'g' element is translated by (width / 2 + padding, height / 2 + padding)\nconst absoluteCentroidX = centroid[0] + width / 2 + padding;\nconst absoluteCentroidY = centroid[1] + height / 2 + padding;\n\n// 4. Define positions for the annotation text and the leader line\n// We'll place the text to the right of the pie chart, above the legend.\n// Define an anchor point for the leader line, and position the text relative to it.\nconst leaderLineAnchorX = width + padding * 2 + 15 + 100; // X-coordinate for the line's start point\nconst leaderLineAnchorY = height / 2 + padding - 90 + 5;  // Y-coordinate for the line's start point\n\n// Position the text slightly to the left and above the line's anchor point\nconst annotationTextX = leaderLineAnchorX - 105; // Adjust based on estimated text width\nconst annotationTextY = leaderLineAnchorY - 5;   // Adjust for vertical alignment\n\n// Line start and end points\nconst lineStartX = leaderLineAnchorX;\nconst lineStartY = leaderLineAnchorY;\nconst lineEndX = absoluteCentroidX;\nconst lineEndY = absoluteCentroidY;\n\n// 5. Add an SVG group for the annotation elements\nconst annotationG = svg.append(\"g\");\n\n// 6. Add the text label\nannotationG.append(\"text\")\n  .attr(\"x\", annotationTextX)\n  .attr(\"y\", annotationTextY)\n  .attr(\"font-weight\", \"bold\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(annotationTextContent);\n\n// 7. Define an arrowhead marker for the line\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\") // Defines the coordinate system for the marker\n  .attr(\"refX\", 10)              // X-coordinate of the point that should be at the line's end\n  .attr(\"refY\", 0)               // Y-coordinate of the point that should be at the line's end\n  .attr(\"markerWidth\", 6)        // Width of the marker\n  .attr(\"markerHeight\", 6)       // Height of the marker\n  .attr(\"orient\", \"auto\")        // Automatically orient the arrow along the path\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5Z\")  // Path for a simple triangle arrow\n  .attr(\"fill\", \"black\");\n\n// 8. Add the arrow line\nannotationG.append(\"line\")\n  .attr(\"x1\", lineStartX)\n  .attr(\"y1\", lineStartY)\n  .attr(\"x2\", lineEndX)\n  .attr(\"y2\", lineEndY)\n  .attr(\"stroke\", \"black\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach the arrowhead marker to the end of the line\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 37.50476932525635,
+        "metadata": {
+          "input_tokens": 828,
+          "output_tokens": 1668,
+          "total_tokens": 9399,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "ab304b058804/annotated.png",
+            "input_images": {
+              "d3": "ab304b058804/input_d3.png"
+            },
+            "diff": "ab304b058804/diff.png"
+          },
+          "chart_description": "This pie chart shows 6 categories with different values."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "ab304b058804/annotated.png",
+        "diff": "ab304b058804/diff.png",
+        "input_images": {
+          "d3": "ab304b058804/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

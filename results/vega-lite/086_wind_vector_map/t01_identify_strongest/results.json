@@ -1,0 +1,249 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "086_wind_vector_map",
+  "task_id": "t01_identify_strongest",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Identify and annotate the region with the strongest wind speeds (the largest wedges, appearing in the upper-right portion of the map). Add a text label 'Strongest winds' with an arrow pointing to the cluster of largest wedges.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 615;\nconst height = 560;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .attr(\"height\", height + padding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${padding},${padding})`);\n\ng.append(\"rect\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .attr(\"fill\", \"black\");\n\n(async () => {\n  const raw = await d3.csv(\"../../data/windvectors.csv\", d => ({\n    longitude: +d.longitude,\n    latitude: +d.latitude,\n    dir: +d.dir,\n    speed: +d.speed\n  }));\n\n  const data = raw.filter(d => isFinite(d.dir) && isFinite(d.speed));\n\n  const projection = d3.geoEqualEarth()\n    .fitSize([width, height], {\n      type: \"FeatureCollection\",\n      features: data.map(d => ({\n        type: \"Feature\",\n        geometry: { type: \"Point\", coordinates: [d.longitude, d.latitude] }\n      }))\n    });\n\n  const colorScale = d3.scaleSequential()\n    .domain([0, 360])\n    .interpolator(d3.interpolateRainbow);\n\n  const sizeScale = d3.scaleLinear()\n    .domain([0, d3.max(data, d => d.speed)])\n    .range([4, 500]);\n\n  const angleScale = d3.scaleLinear()\n    .domain([0, 360])\n    .range([180, 540]);\n\n  const wedge = d3.symbol().type(d3.symbolTriangle);\n\n  g.selectAll(\"path.wind\")\n    .data(data)\n    .join(\"path\")\n    .attr(\"class\", \"wind\")\n    .attr(\"d\", d => wedge.size(sizeScale(d.speed))())\n    .attr(\"transform\", d => {\n      const [x, y] = projection([d.longitude, d.latitude]);\n      const angle = angleScale(d.dir);\n      return `translate(${x},${y}) rotate(${angle})`;\n    })\n    .attr(\"fill\", d => colorScale(d.dir))\n    .attr(\"opacity\", 0.7);\n\n  const legendG = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width - 60},${padding + 20})`);\n\n  legendG.append(\"text\")\n    .attr(\"font-size\", \"11px\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"white\")\n    .text(\"speed\");\n\n  const speedExtent = d3.extent(data, d => d.speed);\n  const legendValues = d3.ticks(0, speedExtent[1], 4);\n  legendValues.forEach((v, i) => {\n    const r = Math.sqrt(sizeScale(v) / Math.PI);\n    legendG.append(\"path\")\n      .attr(\"d\", wedge.size(sizeScale(v))())\n      .attr(\"transform\", `translate(10,${25 + i * 25})`)\n      .attr(\"fill\", \"black\")\n      .attr(\"opacity\", 0.7);\n\n    legendG.append(\"text\")\n      .attr(\"x\", 25)\n      .attr(\"y\", 25 + i * 25 + 4)\n      .attr(\"font-size\", \"10px\")\n      .attr(\"fill\", \"white\")\n      .text(v);\n  });\n})();\n\n```\n\n\nChart Description: This wind vector map encodes both wind direction (via wedge angle and color, with the rainbow scale representing 0-360 degrees) and speed (via wedge size).\n\nTask: Identify and annotate the region with the strongest wind speeds (the largest wedges, appearing in the upper-right portion of the map). Add a text label 'Strongest winds' with an arrow pointing to the cluster of largest wedges.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 615;\nconst height = 560;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .attr(\"height\", height + padding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${padding},${padding})`);\n\ng.append(\"rect\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .attr(\"fill\", \"black\");\n\n(async () => {\n  const raw = await d3.csv(\"../../data/windvectors.csv\", d => ({\n    longitude: +d.longitude,\n    latitude: +d.latitude,\n    dir: +d.dir,\n    speed: +d.speed\n  }));\n\n  const data = raw.filter(d => isFinite(d.dir) && isFinite(d.speed));\n\n  const projection = d3.geoEqualEarth()\n    .fitSize([width, height], {\n      type: \"FeatureCollection\",\n      features: data.map(d => ({\n        type: \"Feature\",\n        geometry: { type: \"Point\", coordinates: [d.longitude, d.latitude] }\n      }))\n    });\n\n  const colorScale = d3.scaleSequential()\n    .domain([0, 360])\n    .interpolator(d3.interpolateRainbow);\n\n  const sizeScale = d3.scaleLinear()\n    .domain([0, d3.max(data, d => d.speed)])\n    .range([4, 500]);\n\n  const angleScale = d3.scaleLinear()\n    .domain([0, 360])\n    .range([180, 540]);\n\n  const wedge = d3.symbol().type(d3.symbolTriangle);\n\n  g.selectAll(\"path.wind\")\n    .data(data)\n    .join(\"path\")\n    .attr(\"class\", \"wind\")\n    .attr(\"d\", d => wedge.size(sizeScale(d.speed))())\n    .attr(\"transform\", d => {\n      const [x, y] = projection([d.longitude, d.latitude]);\n      const angle = angleScale(d.dir);\n      return `translate(${x},${y}) rotate(${angle})`;\n    })\n    .attr(\"fill\", d => colorScale(d.dir))\n    .attr(\"opacity\", 0.7);\n\n  // --- Start of changes for annotation ---\n\n  // Find the data point with the strongest wind speed to point the arrow to\n  const strongestWindPoint = data.reduce((max, current) => (current.speed > max.speed ? current : max), data[0]);\n  const [strongestX, strongestY] = projection([strongestWindPoint.longitude, strongestWindPoint.latitude]);\n\n  // Define annotation coordinates relative to the 'g' element\n  const labelX = width - 180; // X position for the text label\n  const labelY = 50;          // Y position for the text label\n  const arrowStartX = labelX + 50; // X position for the start of the arrow line\n  const arrowStartY = labelY + 15; // Y position for the start of the arrow line\n  const arrowEndX = strongestX;    // X position for the end of the arrow line (pointing to the strongest wind)\n  const arrowEndY = strongestY;    // Y position for the end of the arrow line\n\n  // Add a definition for the arrow marker to the SVG's defs section\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 5) // Position of the tip of the arrow relative to the end of the line\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"white\"); // Arrowhead color\n\n  // Add the text label to the main 'g' group\n  g.append(\"text\")\n    .attr(\"x\", labelX)\n    .attr(\"y\", labelY)\n    .attr(\"font-family\", \"sans-serif\")\n    .attr(\"font-size\", \"14px\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"white\")\n    .text(\"Strongest winds\");\n\n  // Add the arrow line to the main 'g' group\n  g.append(\"line\")\n    .attr(\"x1\", arrowStartX)\n    .attr(\"y1\", arrowStartY)\n    .attr(\"x2\", arrowEndX)\n    .attr(\"y2\", arrowEndY)\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Apply the arrow marker\n\n  // --- End of changes for annotation ---\n\n  const legendG = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width - 60},${padding + 20})`);\n\n  legendG.append(\"text\")\n    .attr(\"font-size\", \"11px\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"white\")\n    .text(\"speed\");\n\n  const speedExtent = d3.extent(data, d => d.speed);\n  const legendValues = d3.ticks(0, speedExtent[1], 4);\n  legendValues.forEach((v, i) => {\n    const r = Math.sqrt(sizeScale(v) / Math.PI);\n    legendG.append(\"path\")\n      .attr(\"d\", wedge.size(sizeScale(v))())\n      .attr(\"transform\", `translate(10,${25 + i * 25})`)\n      .attr(\"fill\", \"black\")\n      .attr(\"opacity\", 0.7);\n\n    legendG.append(\"text\")\n      .attr(\"x\", 25)\n      .attr(\"y\", 25 + i * 25 + 4)\n      .attr(\"font-size\", \"10px\")\n      .attr(\"fill\", \"white\")\n      .text(v);\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 21.635906219482422,
+        "metadata": {
+          "input_tokens": 1044,
+          "output_tokens": 1530,
+          "total_tokens": 5412,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "990abb1a29bd/annotated.png",
+            "input_images": {
+              "d3": "990abb1a29bd/input_d3.png"
+            },
+            "diff": "990abb1a29bd/diff.png"
+          },
+          "chart_description": "This wind vector map encodes both wind direction (via wedge angle and color, with the rainbow scale representing 0-360 degrees) and speed (via wedge size)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "990abb1a29bd/annotated.png",
+        "diff": "990abb1a29bd/diff.png",
+        "input_images": {
+          "d3": "990abb1a29bd/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

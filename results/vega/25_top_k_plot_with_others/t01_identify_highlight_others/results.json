@@ -278,6 +278,73 @@
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the 'All Others' bar at the bottom of the chart, which shows a significantly lower average gross compared to the top-20 directors. Add a label noting that this represents all remaining directors aggregated together.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n(async () => {\n  const movies = await d3.json(\"../../data/movies.json\");\n\n  const k = 20;\n\n  const filtered = movies.filter(d => d.Director != null && d[\"Worldwide Gross\"] != null);\n\n  const ranks = d3.rollups(filtered, v => d3.mean(v, d => d[\"Worldwide Gross\"]), d => d.Director)\n    .map(([Director, Gross]) => ({ Director, Gross }))\n    .sort((a, b) => d3.descending(a.Gross, b.Gross))\n    .map((d, i) => ({ ...d, rank: i + 1 }));\n\n  const rankMap = new Map(ranks.map(d => [d.Director, d.rank]));\n\n  const withCategory = filtered.map(d => ({\n    ...d,\n    Category: (rankMap.get(d.Director) || Infinity) < k ? d.Director : \"All Others\"\n  }));\n\n  const directors = d3.rollups(withCategory, v => d3.mean(v, d => d[\"Worldwide Gross\"]), d => d.Category)\n    .map(([Category, Gross]) => ({ Category, Gross }))\n    .sort((a, b) => d3.descending(a.Gross, b.Gross));\n\n  const width = 500;\n  const height = 410;\n  const margin = { top: 30, right: 10, bottom: 30, left: 150 };\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  svg.append(\"text\")\n    .attr(\"x\", margin.left)\n    .attr(\"y\", 20)\n    .attr(\"font-size\", \"13px\")\n    .attr(\"font-weight\", \"bold\")\n    .text(\"Top Directors by Average Worldwide Gross\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(directors, d => d.Gross)])\n    .nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(directors.map(d => d.Category))\n    .range([0, height])\n    .padding(0.1);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).tickFormat(d3.format(\"$,d\")).ticks(5));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y));\n\n  g.selectAll(\"rect\")\n    .data(directors)\n    .join(\"rect\")\n    .attr(\"x\", 0)\n    .attr(\"y\", d => y(d.Category))\n    .attr(\"width\", d => x(d.Gross))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", \"#4c78a8\");\n})();\n\n```\n\n\nChart Description: A plot of the top-k film directors, plus all other directors, by aggregate worldwide gross. Unlike the Top-K Plot example, this chart includes a category of all other directors aggregated together. The visualization spec first computes aggregates for all directors and ranks them. It then copies these ranks back to the source data using a `lookup` transform, and determines which directors belong in the \"other\" category before performing a final aggregation.\n\nTask: Highlight the 'All Others' bar at the bottom of the chart, which shows a significantly lower average gross compared to the top-20 directors. Add a label noting that this represents all remaining directors aggregated together.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n(async () => {\n  const movies = await d3.json(\"../../data/movies.json\");\n\n  const k = 20;\n\n  const filtered = movies.filter(d => d.Director != null && d[\"Worldwide Gross\"] != null);\n\n  const ranks = d3.rollups(filtered, v => d3.mean(v, d => d[\"Worldwide Gross\"]), d => d.Director)\n    .map(([Director, Gross]) => ({ Director, Gross }))\n    .sort((a, b) => d3.descending(a.Gross, b.Gross))\n    .map((d, i) => ({ ...d, rank: i + 1 }));\n\n  const rankMap = new Map(ranks.map(d => [d.Director, d.rank]));\n\n  const withCategory = filtered.map(d => ({\n    ...d,\n    Category: (rankMap.get(d.Director) || Infinity) < k ? d.Director : \"All Others\"\n  }));\n\n  const directors = d3.rollups(withCategory, v => d3.mean(v, d => d[\"Worldwide Gross\"]), d => d.Category)\n    .map(([Category, Gross]) => ({ Category, Gross }))\n    .sort((a, b) => d3.descending(a.Gross, b.Gross));\n\n  const width = 500;\n  const height = 410;\n  const margin = { top: 30, right: 10, bottom: 30, left: 150 };\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  svg.append(\"text\")\n    .attr(\"x\", margin.left)\n    .attr(\"y\", 20)\n    .attr(\"font-size\", \"13px\")\n    .attr(\"font-weight\", \"bold\")\n    .text(\"Top Directors by Average Worldwide Gross\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(directors, d => d.Gross)])\n    .nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(directors.map(d => d.Category))\n    .range([0, height])\n    .padding(0.1);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).tickFormat(d3.format(\"$,d\")).ticks(5));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y));\n\n  g.selectAll(\"rect\")\n    .data(directors)\n    .join(\"rect\")\n    .attr(\"x\", 0)\n    .attr(\"y\", d => y(d.Category))\n    .attr(\"width\", d => x(d.Gross))\n    .attr(\"height\", y.bandwidth())\n    // Highlight the 'All Others' bar with a distinct color\n    .attr(\"fill\", d => d.Category === \"All Others\" ? \"#ff7f0e\" : \"#4c78a8\"); // Orange for highlight\n\n  // Find the data for the 'All Others' category\n  const allOthersData = directors.find(d => d.Category === \"All Others\");\n\n  // Add a label for the 'All Others' bar if it exists\n  if (allOthersData) {\n    g.append(\"text\")\n      .attr(\"x\", x(allOthersData.Gross) + 5) // Position to the right of the bar\n      .attr(\"y\", y(allOthersData.Category) + y.bandwidth() / 2) // Vertically center the text within the bar\n      .attr(\"dy\", \"0.35em\") // Fine-tune vertical alignment\n      .attr(\"font-size\", \"10px\")\n      .attr(\"fill\", \"black\")\n      .text(\"All remaining directors aggregated together\");\n  }\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 14.119188785552979,
+        "metadata": {
+          "input_tokens": 965,
+          "output_tokens": 1002,
+          "total_tokens": 3151,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "69884ca90a6c/annotated.png",
+            "input_images": {
+              "d3": "69884ca90a6c/input_d3.png"
+            },
+            "diff": "69884ca90a6c/diff.png"
+          },
+          "chart_description": "A plot of the top-k film directors, plus all other directors, by aggregate worldwide gross. Unlike the Top-K Plot example, this chart includes a category of all other directors aggregated together. The visualization spec first computes aggregates for all directors and ranks them. It then copies these ranks back to the source data using a `lookup` transform, and determines which directors belong in the \"other\" category before performing a final aggregation."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "69884ca90a6c/annotated.png",
+        "diff": "69884ca90a6c/diff.png",
+        "input_images": {
+          "d3": "69884ca90a6c/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }
