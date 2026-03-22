@@ -40,6 +40,7 @@
 		loadRun,
 		rerunTask,
 		submitManualEvaluation,
+		deleteManualEvaluation,
 		estimateBenchmarkCost,
 		loadActiveRuns,
 		loadActiveRunDetail,
@@ -61,7 +62,9 @@
 		type ManualEvaluationResponse,
 		type CostEstimate,
 		type LLMConfig,
-		type PreviewTaskItem
+		type PreviewTaskItem,
+		participantState,
+		initParticipantId
 	} from '$lib/stores.svelte';
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox, formatSeconds, formatTimestamp } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
@@ -74,7 +77,7 @@
 	let selectedDatasetIds = $state<string[]>([]);
 	let inputTypes = $state<string[]>(['vegalite']);
 	let outputType = $state<string>('d3');
-	let promptLevel = $state<string>('detailed');
+	let promptLevel = $state<string>('Execution');
 
 	// Run mode & sampling state
 	let runMode = $state<'all' | 'stratified' | 'manual'>('all');
@@ -163,6 +166,7 @@
 	onMount(async () => {
 		loadProviders();
 		loadScoringRubrics();
+		initParticipantId();
 		await Promise.all([loadRunsList(), loadActiveRuns()]);
 
 		if (activeRunsState.runs.length > 0) {
@@ -579,6 +583,7 @@
 				result.task_id,
 				benchmarkState.modelInfo,
 				benchmarkState.benchmarkConfig,
+				participantState.participantId,
 				responses,
 				undefined,
 				notes
@@ -592,6 +597,19 @@
 		} finally {
 			submittingManualEval = null;
 		}
+	}
+
+	async function handleDeleteManualEval(result: TaskResult) {
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
+		if (!participantState.participantId) return;
+		await deleteManualEvaluation(
+			result.dataset_id ?? 'unknown',
+			result.chart_id,
+			result.task_id,
+			benchmarkState.modelInfo,
+			benchmarkState.benchmarkConfig,
+			participantState.participantId
+		);
 	}
 
 	function syncRunUrl(runId: string | null) {
@@ -617,7 +635,7 @@
 		const dsIds = (cfg.dataset_ids as string[]) ?? [];
 		const inTypes = (cfg.input_types as string[]) ?? ['vegalite'];
 		const outType = (cfg.output_type as string) ?? 'd3';
-		const pLevel = (cfg.prompt_level as string) ?? 'detailed';
+		const pLevel = (cfg.prompt_level as string) ?? 'Execution';
 		const descLevels = (cfg.chart_description_levels as string[]) ?? [];
 
 		handleReset();
@@ -1026,7 +1044,7 @@
 			<div>
 				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Prompt Level</h3>
 				<div class="flex flex-wrap gap-2">
-					{#each ['simple', 'detailed'] as level}
+					{#each ['Intent', 'Execution'] as level}
 						<button
 							onclick={() => promptLevel = level}
 							class="rounded-lg border px-4 py-2 text-sm transition-all
@@ -1508,6 +1526,7 @@
 						chartApiBase={result.dataset_id ? datasetApiBase(result.dataset_id) : ''}
 						showChartId={true}
 						onOpenManualEval={openManualEvalModal}
+						onDeleteManualEval={handleDeleteManualEval}
 						onOpenFullPrompt={openFullPromptModal}
 						onRerunTask={handleRerunTask}
 						isRerunning={
@@ -1558,8 +1577,8 @@
 	{@const modalKey = `${modalTask.chart_id}-${modalTask.task_id}`}
 	<ManualEvaluator
 		questions={modalTask.manual_evaluation_questions || []}
-		existingResponses={modalTask.manual_evaluation?.manual_evaluation_result?.responses || null}
-		existingNotes={modalTask.manual_evaluation?.manual_evaluation_result?.notes || ''}
+		allEvaluations={modalTask.manual_evaluations ?? {}}
+		currentParticipantId={participantState.participantId}
 		onSubmit={(responses, notes) => handleManualEvalSubmit(modalTask, responses, notes)}
 		onCancel={closeManualEvalModal}
 		disabled={submittingManualEval === modalKey}

@@ -48,7 +48,7 @@
 
 	const formatOrder = ['raster', 'svg', 'd3', 'vega', 'vegalite', 'ggplot2', 'other'] as const;
 	const formatLabels: Record<string, string> = { vegalite: 'Vega-Lite', ggplot2: 'ggplot2' };
-	const promptLevelOrder = ['basic', 'simple', 'detailed'] as const;
+	const promptLevelOrder = ['Intent', 'Execution'] as const;
 	const totalTasks = $derived(datasetStats?.total_tasks ?? 0);
 	const totalCharts = $derived(datasetStats?.total_charts ?? 0);
 	const chartTypeDistributionEntries = $derived(
@@ -277,7 +277,7 @@
 									<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
 									<div
 										class="h-full rounded-full transition-all"
-										style="width: {maxPromptLevelCount ? (100 * count / maxPromptLevelCount) : 0}%; background: {level === 'basic' ? 'var(--color-aurora-green)' : level === 'simple' ? 'var(--color-aurora-amber)' : 'var(--color-aurora-purple)'}"
+										style="width: {maxPromptLevelCount ? (100 * count / maxPromptLevelCount) : 0}%; background: {level === 'Intent' ? 'var(--color-aurora-green)' : 'var(--color-aurora-purple)'}"
 									></div>
 									</div>
 									<span class="text-sm font-medium text-[var(--text-primary)] w-8">{count}</span>

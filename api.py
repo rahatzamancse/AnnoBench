@@ -136,13 +136,14 @@ class BenchmarkRequest(BaseModel):
     task_ids_by_dataset: Optional[Dict[str, List[List[str]]]] = None
     input_types: List[str] = ["vegalite"]
     output_type: str = "d3"
-    prompt_level: str = "detailed"
+    prompt_level: str = "Execution"
     chart_description_levels: Optional[List[str]] = None
 
 
 class ManualEvaluationSubmission(BaseModel):
     model_info: Dict[str, Any]
     benchmark_config: Dict[str, Any]
+    participant_id: str
     responses: List[Dict[str, Any]]
     evaluator_id: Optional[str] = None
     notes: Optional[str] = None
@@ -170,6 +171,12 @@ class TaskConfigRequest(BaseModel):
     """Identifies a task result entry by model_info + benchmark_config."""
     model_info: Dict[str, Any]
     benchmark_config: Dict[str, Any]
+
+
+class DeleteManualEvaluationRequest(BaseModel):
+    model_info: Dict[str, Any]
+    benchmark_config: Dict[str, Any]
+    participant_id: str
 
 
 class VLMJudgeRequest(BaseModel):
@@ -408,7 +415,7 @@ async def get_dataset_stats(dataset_id: str):
                 format_counts["other"] += 1
 
     tag_counts: Dict[str, int] = {}
-    prompt_level_counts: Dict[str, int] = {"basic": 0, "simple": 0, "detailed": 0}
+    prompt_level_counts: Dict[str, int] = {"Intent": 0, "Execution": 0}
     chart_type_counts: Dict[str, int] = {}
 
     for _chart_id, task in all_tasks:
@@ -416,15 +423,11 @@ async def get_dataset_stats(dataset_id: str):
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
         levels_in_task = set()
         for p in task.prompts or []:
-            level = (p.get("level") or "detailed").lower()
-            if level in ("basic", "simple", "detailed"):
+            level = (p.get("level") or "Execution")
+            if level in ("Intent", "Execution"):
                 levels_in_task.add(level)
-            elif "basic" in level:
-                levels_in_task.add("basic")
-            elif "simple" in level:
-                levels_in_task.add("simple")
             else:
-                levels_in_task.add("detailed")
+                levels_in_task.add("Execution")
         for lev in levels_in_task:
             prompt_level_counts[lev] += 1
 
@@ -554,7 +557,7 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
 class PreviewTasksRequest(BaseModel):
     dataset_ids: List[str]
     input_types: List[str] = ["vegalite"]
-    prompt_level: str = "detailed"
+    prompt_level: str = "Execution"
     chart_description_levels: Optional[List[str]] = None
 
 
@@ -786,8 +789,7 @@ async def get_manual_evaluation_questions(
 
     return {
         "questions": _get_manual_evaluation_questions(task_data),
-        "has_existing_evaluation": task.manual_evaluation is not None,
-        "existing_evaluation": task.manual_evaluation,
+        "all_evaluations": task.manual_evaluations or {},
     }
 
 
@@ -835,6 +837,7 @@ async def submit_manual_evaluation_direct(
     saved_task = result_manager.save_manual_evaluation_direct(
         dataset_id, chart_id, task_id,
         submission.model_info, submission.benchmark_config,
+        submission.participant_id,
         evaluation_result,
     )
     if saved_task is None:
@@ -846,8 +849,34 @@ async def submit_manual_evaluation_direct(
         "status": "success",
         "chart_id": chart_id,
         "task_id": task_id,
-        "manual_evaluation": evaluation_result,
+        "manual_evaluations": saved_task.manual_evaluations or {},
         "effective_rubric_scores": effective_rubric_scores,
+    }
+
+
+@router.post("/benchmark/tasks/{dataset_id}/{chart_id}/{task_id}/manual-evaluation/delete")
+async def delete_manual_evaluation(
+    dataset_id: str,
+    chart_id: str,
+    task_id: str,
+    body: DeleteManualEvaluationRequest,
+):
+    """Delete a participant's manual evaluation from a task entry."""
+    updated_task = result_manager.delete_manual_evaluation(
+        dataset_id, chart_id, task_id,
+        body.model_info, body.benchmark_config,
+        body.participant_id,
+    )
+    if updated_task is None:
+        raise HTTPException(status_code=404, detail="Evaluation not found")
+
+    effective_rubric_scores, score_source = updated_task.get_effective_rubric_scores()
+
+    return {
+        "status": "success",
+        "manual_evaluations": updated_task.manual_evaluations or {},
+        "effective_rubric_scores": effective_rubric_scores,
+        "score_source": score_source,
     }
 
 
@@ -909,7 +938,7 @@ def _execute_rerun_sync(
         chart_description_levels = benchmark_config.get("chart_description_levels")
         input_types = benchmark_config.get("input_types") or ["vegalite"]
         output_type = benchmark_config.get("output_type") or "d3"
-        prompt_level = benchmark_config.get("prompt_level") or "detailed"
+        prompt_level = benchmark_config.get("prompt_level") or "Execution"
 
         runner = LLMRunner.from_config(runner_config)
         executor_config = TaskExecutorConfig(
@@ -1069,6 +1098,8 @@ async def post_revisit_study(request: RevisitStudyRequest):
                 task_id=task_id,
                 task_result=task_result,
                 result_manager=result_manager,
+                model_info=sel.model_info,
+                benchmark_config=sel.benchmark_config,
             ))
 
     if not entries:
@@ -1404,7 +1435,7 @@ async def get_analysis_results():
             "effective_rubric_scores": effective_rubric_scores,
             "score_source": score_source,
             "evaluation": task.evaluation,
-            "manual_evaluation": task.manual_evaluation,
+            "manual_evaluations": task.manual_evaluations or {},
             "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
             "status": "error" if task.evaluation.get("error") else "completed",
         })
@@ -1455,7 +1486,7 @@ def _format_task_results_from_chart_result(
             "annotation_images": task.metadata.get("annotation_images"),
             "output_render_error": task.metadata.get("output_render_error"),
             "input_render_errors": task.metadata.get("input_render_errors"),
-            "manual_evaluation": task.manual_evaluation,
+            "manual_evaluations": task.manual_evaluations or {},
             "manual_evaluation_questions": questions_by_task.get(task.task_id, []),
             "effective_rubric_scores": effective_rubric_scores,
             "score_source": score_source,
@@ -1529,7 +1560,7 @@ def _format_entries_from_task_data(
             "annotation_images": task.metadata.get("annotation_images"),
             "output_render_error": task.metadata.get("output_render_error"),
             "input_render_errors": task.metadata.get("input_render_errors"),
-            "manual_evaluation": task.manual_evaluation,
+            "manual_evaluations": task.manual_evaluations or {},
             "manual_evaluation_questions": manual_questions,
             "effective_rubric_scores": effective_rubric_scores,
             "score_source": score_source,

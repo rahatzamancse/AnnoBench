@@ -19,6 +19,50 @@ export function toggleTheme() {
 	setTheme(next);
 }
 
+// Participant Identity
+const BASE62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function base62Encode(bytes: Uint8Array): string {
+	let num = 0n;
+	for (const b of bytes) num = (num << 8n) | BigInt(b);
+	if (num === 0n) return BASE62[0];
+	const base = BigInt(BASE62.length);
+	const chars: string[] = [];
+	while (num > 0n) {
+		chars.push(BASE62[Number(num % base)]);
+		num /= base;
+	}
+	return chars.reverse().join('');
+}
+
+async function computeParticipantId(userKey: string): Promise<string> {
+	const normalized = userKey.trim().toLowerCase();
+	if (!normalized) return '';
+	const data = new TextEncoder().encode(normalized);
+	const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+	const encoded = base62Encode(new Uint8Array(hashBuffer));
+	return encoded.slice(0, 8);
+}
+
+export const participantState = $state<{ userKey: string; participantId: string }>({
+	userKey: typeof document !== 'undefined' ? (localStorage.getItem('participant_user_key') ?? '') : '',
+	participantId: ''
+});
+
+export async function setUserKey(key: string) {
+	participantState.userKey = key;
+	if (typeof document !== 'undefined') {
+		localStorage.setItem('participant_user_key', key);
+	}
+	participantState.participantId = await computeParticipantId(key);
+}
+
+export async function initParticipantId() {
+	if (participantState.userKey) {
+		participantState.participantId = await computeParticipantId(participantState.userKey);
+	}
+}
+
 // Scoring Rubrics
 export interface ScoringQuestion {
 	question: string;
@@ -265,10 +309,10 @@ export interface TaskResult {
 	output_render_error?: string;
 	input_render_errors?: Record<string, string>;
 	duration_seconds?: number;
-	manual_evaluation?: {
+	manual_evaluations?: Record<string, {
 		manual_evaluation_result?: ManualEvaluationResult;
 		[key: string]: unknown;
-	};
+	}>;
 	manual_evaluation_questions?: ManualQuestion[];
 	effective_rubric_scores?: Record<string, number>;
 	score_source?: 'manual' | 'automatic' | 'vlm_judge' | 'none';
@@ -585,7 +629,7 @@ export async function startBenchmark(
 	taskIdsByDataset?: Record<string, [string, string][]>,
 	inputTypes: string[] = ['vegalite'],
 	outputType: string = 'd3',
-	promptLevel: string = 'detailed',
+	promptLevel: string = 'Execution',
 	chartDescriptionLevels: string[] = []
 ): Promise<string | null> {
 	if (datasetIds.length === 0) {
@@ -817,6 +861,7 @@ export async function submitManualEvaluation(
 	taskId: string,
 	modelInfo: Record<string, unknown>,
 	benchmarkConfig: Record<string, unknown>,
+	participantId: string,
 	responses: ManualEvaluationResponse[],
 	evaluatorId?: string,
 	notes?: string
@@ -830,6 +875,7 @@ export async function submitManualEvaluation(
 				body: JSON.stringify({
 					model_info: modelInfo,
 					benchmark_config: benchmarkConfig,
+					participant_id: participantId,
 					responses,
 					evaluator_id: evaluatorId,
 					notes
@@ -844,13 +890,12 @@ export async function submitManualEvaluation(
 
 		const data = await response.json();
 
-		// Update local benchmark state if the current run matches
 		benchmarkState.results = benchmarkState.results.map((result) => {
 			if (result.chart_id === chartId && result.task_id === taskId) {
 				const rubricScores = data.effective_rubric_scores ?? result.effective_rubric_scores;
 				return {
 					...result,
-					manual_evaluation: data.manual_evaluation,
+					manual_evaluations: data.manual_evaluations,
 					effective_rubric_scores: rubricScores,
 					score_source: 'manual' as const
 				};
@@ -862,6 +907,55 @@ export async function submitManualEvaluation(
 		return { success: true, result: data };
 	} catch (e) {
 		console.error('Failed to submit manual evaluation:', e);
+		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
+	}
+}
+
+export async function deleteManualEvaluation(
+	datasetId: string,
+	chartId: string,
+	taskId: string,
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
+	participantId: string
+): Promise<{ success: boolean; error?: string }> {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/manual-evaluation/delete`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					model_info: modelInfo,
+					benchmark_config: benchmarkConfig,
+					participant_id: participantId
+				})
+			}
+		);
+
+		if (!response.ok) {
+			const error = await response.json().catch(() => ({ detail: 'Failed to delete evaluation' }));
+			return { success: false, error: typeof error.detail === 'string' ? error.detail : 'Failed to delete evaluation' };
+		}
+
+		const data = await response.json();
+
+		benchmarkState.results = benchmarkState.results.map((result) => {
+			if (result.chart_id === chartId && result.task_id === taskId) {
+				return {
+					...result,
+					manual_evaluations: data.manual_evaluations,
+					effective_rubric_scores: data.effective_rubric_scores ?? result.effective_rubric_scores,
+					score_source: data.score_source ?? result.score_source
+				};
+			}
+			return result;
+		});
+		recomputeSummary();
+
+		return { success: true };
+	} catch (e) {
+		console.error('Failed to delete manual evaluation:', e);
 		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
 	}
 }
@@ -934,7 +1028,7 @@ export async function estimateBenchmarkCost(
 	taskIdsByDataset?: Record<string, [string, string][]>,
 	inputTypes: string[] = ['vegalite'],
 	outputType: string = 'd3',
-	promptLevel: string = 'detailed',
+	promptLevel: string = 'Execution',
 	chartDescriptionLevels: string[] = []
 ): Promise<CostEstimate | null> {
 	if (datasetIds.length === 0) return null;
@@ -984,7 +1078,7 @@ export interface PreviewTaskItem {
 export async function loadTasksPreview(
 	datasetIds: string[],
 	inputTypes: string[] = ['vegalite'],
-	promptLevel: string = 'detailed',
+	promptLevel: string = 'Execution',
 	chartDescriptionLevels: string[] = []
 ): Promise<PreviewTaskItem[]> {
 	if (datasetIds.length === 0) return [];
@@ -1236,7 +1330,7 @@ export interface AnalysisResult {
 	effective_rubric_scores: Record<string, number>;
 	score_source: 'manual' | 'automatic' | 'vlm_judge' | 'none';
 	evaluation: Record<string, unknown>;
-	manual_evaluation: {
+	manual_evaluations: Record<string, {
 		manual_evaluation_result?: {
 			responses: ManualEvaluationResponse[];
 			submitted_at?: string;
@@ -1244,7 +1338,7 @@ export interface AnalysisResult {
 			notes?: string;
 		};
 		[key: string]: unknown;
-	} | null;
+	}>;
 	vlm_evaluations: StoredVLMEvaluation[];
 	status: string;
 }

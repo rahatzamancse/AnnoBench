@@ -14,7 +14,7 @@ import zipfile
 from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from annobench.result_manager import TaskResult
@@ -194,10 +194,13 @@ def _build_revisit_config(
         },
     }
     for tc in task_components:
-        components[tc["key"]] = {
+        comp: dict = {
             "baseComponent": tc["base"],
             "parameters": tc["parameters"],
         }
+        if "meta" in tc:
+            comp["meta"] = tc["meta"]
+        components[tc["key"]] = comp
 
     trials_for_sequence = sequence_components_only if sequence_components_only is not None else task_components
 
@@ -257,6 +260,8 @@ class TaskEntry:
     task_id: str
     task_result: TaskResult
     result_manager: "ResultManager"
+    model_info: dict = field(default_factory=dict)
+    benchmark_config: dict = field(default_factory=dict)
 
 
 def export_revisit_study(
@@ -324,6 +329,14 @@ def export_revisit_study(
 
             output_image = images["output"]
 
+            meta = {
+                "datasetId": entry.dataset_id,
+                "chartId": chart_id,
+                "taskId": task_id,
+                "modelInfo": entry.model_info,
+                "benchmarkConfig": entry.benchmark_config,
+            }
+
             if output_image is not None:
                 output_zip_path = f"{assets_prefix}/{rel_dir}/output.png"
                 zf.write(output_image, output_zip_path)
@@ -332,6 +345,7 @@ def export_revisit_study(
                     "key": component_key,
                     "task_key": task_key,
                     "base": "image-output-base",
+                    "meta": meta,
                     "parameters": {
                         "taskPrompt": task_result.prompt,
                         "taskType": task_type,
@@ -352,6 +366,7 @@ def export_revisit_study(
                     "key": component_key,
                     "task_key": task_key,
                     "base": "text-output-base",
+                    "meta": meta,
                     "parameters": {
                         "taskPrompt": task_result.prompt,
                         "taskType": task_type,

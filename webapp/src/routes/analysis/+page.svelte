@@ -375,20 +375,30 @@
 
 	// ── Extract per-rubric scores (strict separation) ────────────────
 	function getManualScores(r: AnalysisResult): Record<string, number> | null {
-		const responses = r.manual_evaluation?.manual_evaluation_result?.responses;
-		if (!responses || !Array.isArray(responses) || responses.length === 0) return null;
+		const evals = r.manual_evaluations;
+		if (!evals || Object.keys(evals).length === 0) return null;
 		const taskType = r.task_type ?? 'qa';
 		const rubric = scoringRubricsState.rubrics?.[taskType];
 		const kwById: Record<string, string> = {};
 		if (rubric) {
 			for (const q of rubric) kwById[q.keyword.toLowerCase().replace(/ /g, '_')] = q.keyword;
 		}
-		const scores: Record<string, number> = {};
-		for (const resp of responses) {
-			const kw = kwById[resp.question_id] ?? resp.question_id;
-			if (resp.value != null) {
-				scores[kw] = Number(resp.value);
+		const sums: Record<string, number> = {};
+		const counts: Record<string, number> = {};
+		for (const participantEval of Object.values(evals)) {
+			const responses = participantEval.manual_evaluation_result?.responses;
+			if (!responses || !Array.isArray(responses)) continue;
+			for (const resp of responses) {
+				const kw = kwById[resp.question_id] ?? resp.question_id;
+				if (resp.value != null) {
+					sums[kw] = (sums[kw] ?? 0) + Number(resp.value);
+					counts[kw] = (counts[kw] ?? 0) + 1;
+				}
 			}
+		}
+		const scores: Record<string, number> = {};
+		for (const kw of Object.keys(sums)) {
+			scores[kw] = sums[kw] / counts[kw];
 		}
 		return Object.keys(scores).length > 0 ? scores : null;
 	}

@@ -27,6 +27,7 @@
 		loadCharts,
 		selectDataset,
 		submitManualEvaluation,
+		deleteManualEvaluation,
 		loadAnalysisResults,
 		analysisState,
 		themeState,
@@ -36,7 +37,9 @@
 		type ManualEvaluationResponse,
 		type ChartDescriptionEntry,
 		type AnalysisResult,
-		scoringRubricsState
+		scoringRubricsState,
+		participantState,
+		initParticipantId
 	} from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
@@ -84,6 +87,8 @@
 	function isRenderable(format: string): format is RenderableFormat {
 		return renderableFormats.includes(format as RenderableFormat);
 	}
+
+	initParticipantId();
 
 	// Sync global state when datasetId from URL changes (ChartRenderer uses datasetsState)
 	$effect(() => {
@@ -164,6 +169,7 @@
 				result.task_id,
 				modelInfo,
 				benchmarkConfig,
+				participantState.participantId,
 				responses,
 				undefined,
 				notes
@@ -175,6 +181,26 @@
 			}
 		} finally {
 			submittingManualEval = null;
+		}
+	}
+
+	async function handleDeleteManualEval(
+		result: TaskResult,
+		modelInfo: Record<string, unknown>,
+		benchmarkConfig: Record<string, unknown>
+	) {
+		if (!participantState.participantId) return;
+		const res = await deleteManualEvaluation(
+			result.dataset_id ?? datasetId ?? 'unknown',
+			result.chart_id,
+			result.task_id,
+			modelInfo,
+			benchmarkConfig,
+			participantState.participantId
+		);
+		if (res.success) {
+			await loadHistoryRuns();
+			await loadChartResults();
 		}
 	}
 
@@ -343,20 +369,30 @@
 
 	// ── Score extractors ─────────────────────────────────────────────
 	function getManualScores(r: AnalysisResult): Record<string, number> | null {
-		const responses = r.manual_evaluation?.manual_evaluation_result?.responses;
-		if (!responses || !Array.isArray(responses) || responses.length === 0) return null;
+		const evals = r.manual_evaluations;
+		if (!evals || Object.keys(evals).length === 0) return null;
 		const taskType = r.task_type ?? 'qa';
 		const rubric = scoringRubricsState.rubrics?.[taskType];
 		const kwById: Record<string, string> = {};
 		if (rubric) {
 			for (const q of rubric) kwById[q.keyword.toLowerCase().replace(/ /g, '_')] = q.keyword;
 		}
-		const scores: Record<string, number> = {};
-		for (const resp of responses) {
-			const kw = kwById[resp.question_id] ?? resp.question_id;
-			if (resp.value != null) {
-				scores[kw] = Number(resp.value);
+		const sums: Record<string, number> = {};
+		const counts: Record<string, number> = {};
+		for (const participantEval of Object.values(evals)) {
+			const responses = participantEval.manual_evaluation_result?.responses;
+			if (!responses || !Array.isArray(responses)) continue;
+			for (const resp of responses) {
+				const kw = kwById[resp.question_id] ?? resp.question_id;
+				if (resp.value != null) {
+					sums[kw] = (sums[kw] ?? 0) + Number(resp.value);
+					counts[kw] = (counts[kw] ?? 0) + 1;
+				}
 			}
+		}
+		const scores: Record<string, number> = {};
+		for (const kw of Object.keys(sums)) {
+			scores[kw] = sums[kw] / counts[kw];
 		}
 		return Object.keys(scores).length > 0 ? scores : null;
 	}
@@ -1357,6 +1393,7 @@
 											chartApiBase={chartApiBase}
 											showChartId={false}
 											onOpenManualEval={(r) => openManualEval(r, entry.model_info, entry.benchmark_config)}
+											onDeleteManualEval={(r) => handleDeleteManualEval(r, entry.model_info, entry.benchmark_config)}
 										/>
 									</div>
 								{/each}
@@ -1443,6 +1480,7 @@
 										chartApiBase={chartApiBase}
 										showChartId={false}
 										onOpenManualEval={(r) => openManualEval(r, run.model_info, run.benchmark_config)}
+										onDeleteManualEval={(r) => handleDeleteManualEval(r, run.model_info, run.benchmark_config)}
 									/>
 								{/each}
 							</div>
@@ -1462,8 +1500,8 @@
 	{@const modalKey = `${modalTask.chart_id}-${modalTask.task_id}`}
 	<ManualEvaluator
 		questions={modalTask.manual_evaluation_questions || []}
-		existingResponses={modalTask.manual_evaluation?.manual_evaluation_result?.responses || null}
-		existingNotes={modalTask.manual_evaluation?.manual_evaluation_result?.notes || ''}
+		allEvaluations={modalTask.manual_evaluations ?? {}}
+		currentParticipantId={participantState.participantId}
 		onSubmit={(responses, notes) => handleManualEvalSubmit(modalTask, modalModelInfo, modalBenchmarkConfig, responses, notes)}
 		onCancel={closeManualEvalModal}
 		disabled={submittingManualEval === modalKey}

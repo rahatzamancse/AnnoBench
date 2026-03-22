@@ -15,10 +15,11 @@
 		ScrollText,
 		RotateCcw,
 		Repeat2,
-		Play
+		Play,
+		Trash2
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
-	import { scoringRubricsState } from '$lib/stores.svelte';
+	import { scoringRubricsState, participantState } from '$lib/stores.svelte';
 	import type { TaskResult, StoredVLMEvaluation } from '$lib/stores.svelte';
 
 	interface Props {
@@ -26,6 +27,7 @@
 		runId: string;
 		chartApiBase?: string;
 		onOpenManualEval?: (result: TaskResult) => void;
+		onDeleteManualEval?: (result: TaskResult) => Promise<void>;
 		onOpenFullPrompt?: (result: TaskResult) => void;
 		onRerunTask?: (result: TaskResult) => void;
 		isRerunning?: boolean;
@@ -36,7 +38,7 @@
 		vlmJudgeRunning?: boolean;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onOpenFullPrompt, onRerunTask, isRerunning = false, showChartId = true, selectedVlmModel, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onDeleteManualEval, onOpenFullPrompt, onRerunTask, isRerunning = false, showChartId = true, selectedVlmModel, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
 
 	const vlmEvals = $derived(result.vlm_evaluations ?? []);
 
@@ -115,8 +117,12 @@ function hasOutputVisual(r: TaskResult): boolean {
 
 
 	function hasManualEvaluation(r: TaskResult): boolean {
-		return !!r.manual_evaluation?.manual_evaluation_result;
+		return Object.keys(r.manual_evaluations ?? {}).length > 0;
 	}
+
+	const manualEvalCount = $derived(Object.keys(result.manual_evaluations ?? {}).length);
+	const manualEvalEntries = $derived(Object.entries(result.manual_evaluations ?? {}));
+	let deletingEval = $state(false);
 
 	function getScoreSourceLabel(source: string | undefined): string {
 		switch (source) {
@@ -280,7 +286,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 						<div class="flex items-center gap-2">
 							{#if hasManualEval}
 								<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-green)]">
-									Submitted
+									{manualEvalCount} {manualEvalCount === 1 ? 'evaluator' : 'evaluators'}
 								</span>
 							{:else}
 								<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-amber)]">
@@ -290,6 +296,50 @@ function hasOutputVisual(r: TaskResult): boolean {
 							<ChevronRight class="h-5 w-5 text-[var(--text-muted)]" />
 						</div>
 					</button>
+					{#if manualEvalEntries.length > 0}
+						<div class="mt-2 grid grid-cols-2 gap-1.5">
+							{#each manualEvalEntries as [pid, evalData]}
+								{@const mer = evalData.manual_evaluation_result}
+								{@const isCurrent = pid === participantState.participantId}
+								<div class="flex items-center gap-2 overflow-hidden rounded-md px-2.5 py-1.5 text-xs {isCurrent ? 'bg-[var(--color-aurora-green)]/15 ring-1 ring-[var(--color-aurora-green)]/40' : 'bg-[var(--bg-hover)]'}">
+									<span class="shrink-0 font-mono font-semibold {isCurrent ? 'text-[var(--color-aurora-green)]' : 'text-[var(--color-aurora-cyan)]'}">{pid}</span>
+									{#if mer?.responses}
+										<span class="shrink-0 text-[var(--text-primary)]/20">|</span>
+										<div class="flex flex-wrap gap-x-2.5 gap-y-0.5 overflow-hidden">
+											{#each mer.responses as resp}
+												{#if resp.value != null}
+													<span class="whitespace-nowrap text-[var(--text-muted)]">{resp.question_id}:<span class="ml-0.5 text-[var(--text-primary)]">{resp.value}</span></span>
+												{/if}
+											{/each}
+										</div>
+									{/if}
+									{#if isCurrent && onDeleteManualEval}
+										<button
+											type="button"
+											class="ml-auto shrink-0 rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-red-500/20 hover:text-red-400"
+											title="Remove my evaluation"
+											disabled={deletingEval}
+											onclick={async (e: MouseEvent) => {
+												e.stopPropagation();
+												deletingEval = true;
+												try {
+													await onDeleteManualEval(result);
+												} finally {
+													deletingEval = false;
+												}
+											}}
+										>
+											{#if deletingEval}
+												<Loader2 class="h-3.5 w-3.5 animate-spin" />
+											{:else}
+												<Trash2 class="h-3.5 w-3.5" />
+											{/if}
+										</button>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{/if}
 				</div>
 			{/if}
 

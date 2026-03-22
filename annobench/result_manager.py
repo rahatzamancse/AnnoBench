@@ -46,7 +46,7 @@ class TaskResult:
     evaluation: dict[str, Any]
     duration_seconds: float
     metadata: dict[str, Any] = field(default_factory=dict)
-    manual_evaluation: dict[str, Any] | None = None
+    manual_evaluations: dict[str, dict[str, Any]] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -60,7 +60,7 @@ class TaskResult:
             "evaluation": self.evaluation,
             "duration_seconds": self.duration_seconds,
             "metadata": self.metadata,
-            "manual_evaluation": self.manual_evaluation,
+            "manual_evaluations": self.manual_evaluations,
         }
 
     @classmethod
@@ -76,37 +76,47 @@ class TaskResult:
             evaluation=data.get("evaluation", {}),
             duration_seconds=data.get("duration_seconds", 0.0),
             metadata=data.get("metadata", {}),
-            manual_evaluation=data.get("manual_evaluation"),
+            manual_evaluations=data.get("manual_evaluations"),
         )
 
     def get_effective_rubric_scores(self) -> tuple[dict[str, float], str]:
         """
         Return per-rubric-dimension normalized (0-1) scores and their source.
         Priority: manual > VLM judge > automatic > none.
+        For manual evaluations, scores are averaged across all participants.
         Returns ({keyword: normalized_score, ...}, source).
         """
         from annobench.scoring_rubrics import get_max_scores_by_keyword, get_keywords
 
         max_by_kw = get_max_scores_by_keyword(self.task_type)
 
-        # 1. Manual evaluation
-        if self.manual_evaluation and self.manual_evaluation.get("manual_evaluation_result"):
-            mer = self.manual_evaluation["manual_evaluation_result"]
-            responses = mer.get("responses", [])
-            scores: dict[str, float] = {}
-            for resp in responses:
-                qid = resp.get("question_id", "")
-                raw_val = resp.get("value")
-                if raw_val is None:
+        # 1. Manual evaluations (averaged across all participants)
+        if self.manual_evaluations:
+            kw_sums: dict[str, float] = {}
+            kw_counts: dict[str, int] = {}
+            for participant_eval in self.manual_evaluations.values():
+                mer = participant_eval.get("manual_evaluation_result")
+                if not mer:
                     continue
-                for kw, max_s in max_by_kw.items():
-                    if qid == kw.lower().replace(" ", "_"):
-                        try:
-                            scores[kw] = float(raw_val) / max_s if max_s > 0 else 0.0
-                        except (TypeError, ValueError):
-                            pass
-                        break
-            if scores:
+                responses = mer.get("responses", [])
+                for resp in responses:
+                    qid = resp.get("question_id", "")
+                    raw_val = resp.get("value")
+                    if raw_val is None:
+                        continue
+                    for kw, max_s in max_by_kw.items():
+                        if qid == kw.lower().replace(" ", "_"):
+                            try:
+                                normalized = float(raw_val) / max_s if max_s > 0 else 0.0
+                                kw_sums[kw] = kw_sums.get(kw, 0.0) + normalized
+                                kw_counts[kw] = kw_counts.get(kw, 0) + 1
+                            except (TypeError, ValueError):
+                                pass
+                            break
+            if kw_sums:
+                scores: dict[str, float] = {
+                    kw: kw_sums[kw] / kw_counts[kw] for kw in kw_sums
+                }
                 return scores, "manual"
 
         # 2. VLM judge (first available evaluation)
@@ -288,7 +298,7 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
         config.get("image_generation_model", ""),
         tuple(sorted(bc.get("input_types") or ["vegalite"])),
         bc.get("output_type", "d3"),
-        bc.get("prompt_level", "detailed"),
+        bc.get("prompt_level", "Execution"),
         tuple(sorted(bc.get("chart_description_levels") or [])),
     )
 
@@ -916,15 +926,52 @@ class ResultManager:
         task_id: str,
         model_info: dict[str, Any],
         benchmark_config: dict[str, Any],
+        participant_id: str,
         manual_evaluation: dict[str, Any],
-    ) -> TaskResultData | None:
-        """Save manual evaluation directly to a task entry identified by config key."""
+    ) -> TaskResult | None:
+        """Save a participant's manual evaluation to a task entry identified by config key."""
         task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
         entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
         if entry is None:
             return None
         result_dict = entry.get("result", {})
-        result_dict["manual_evaluation"] = manual_evaluation
+        evaluations = result_dict.get("manual_evaluations") or {}
+        evaluations[participant_id] = manual_evaluation
+        result_dict["manual_evaluations"] = evaluations
+        entry["result"] = result_dict
+        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+
+        md = dict(result_dict.get("metadata", {}))
+        images = entry.get("images", {})
+        vlm_evals = entry.get("vlm_evaluations", [])
+        if images:
+            md["annotation_images"] = images
+        if vlm_evals:
+            md["vlm_evaluations"] = vlm_evals
+        result_dict["metadata"] = md
+        _merge_root_into_result(task_data, result_dict)
+        return TaskResult.from_dict(result_dict)
+
+    def delete_manual_evaluation(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        model_info: dict[str, Any],
+        benchmark_config: dict[str, Any],
+        participant_id: str,
+    ) -> TaskResult | None:
+        """Remove a single participant's manual evaluation from a task entry."""
+        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+        entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+        if entry is None:
+            return None
+        result_dict = entry.get("result", {})
+        evaluations = result_dict.get("manual_evaluations") or {}
+        if participant_id not in evaluations:
+            return None
+        del evaluations[participant_id]
+        result_dict["manual_evaluations"] = evaluations if evaluations else None
         entry["result"] = result_dict
         self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 

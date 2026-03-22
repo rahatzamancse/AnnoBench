@@ -14,6 +14,7 @@
 	import type {
 		ManualQuestion,
 		ManualEvaluationResponse,
+		ManualEvaluationResult,
 		QuestionConfig,
 		SliderConfig,
 		TextConfig,
@@ -28,11 +29,15 @@
 	import { API_BASE, datasetApiBase, lightbox, getCodeLanguage } from '$lib/utils';
 	import { datasetsState } from '$lib/stores.svelte';
 
-	// Props
+	type ParticipantEvaluation = {
+		manual_evaluation_result?: ManualEvaluationResult;
+		[key: string]: unknown;
+	};
+
 	let {
 		questions,
-		existingResponses = null,
-		existingNotes = '',
+		allEvaluations = {},
+		currentParticipantId = '',
 		onSubmit,
 		onCancel,
 		disabled = false,
@@ -40,8 +45,8 @@
 		taskResult = null
 	}: {
 		questions: ManualQuestion[];
-		existingResponses?: ManualEvaluationResponse[] | null;
-		existingNotes?: string;
+		allEvaluations?: Record<string, ParticipantEvaluation>;
+		currentParticipantId?: string;
 		onSubmit: (responses: ManualEvaluationResponse[], notes?: string) => Promise<void>;
 		onCancel: () => void;
 		disabled?: boolean;
@@ -49,6 +54,9 @@
 		taskResult?: TaskResult | null;
 	} = $props();
 
+	const currentEval = $derived(currentParticipantId ? allEvaluations[currentParticipantId] : undefined);
+	const existingResponses = $derived(currentEval?.manual_evaluation_result?.responses ?? null);
+	const existingNotes = $derived(currentEval?.manual_evaluation_result?.notes ?? '');
 	// Input format data fetching
 	let inputFormatData = $state<{ format: string; content: string } | null>(null);
 	let loadingInput = $state(false);
@@ -675,10 +683,17 @@
 				</div>
 				</div>
 			</div>
+
 		</div>
 
 		<!-- Modal Footer -->
 		<div class="modal-footer">
+			{#if !currentParticipantId}
+				<div class="no-participant-warning">
+					<AlertCircle class="h-4 w-4" />
+					<span>Set a User Key in Settings to submit evaluations</span>
+				</div>
+			{/if}
 			<button type="button" class="btn btn-secondary" onclick={onCancel} disabled={submitting}>
 				Cancel
 			</button>
@@ -686,14 +701,14 @@
 				type="button"
 				class="btn btn-primary"
 				onclick={handleSubmit}
-				disabled={disabled || submitting}
+				disabled={disabled || submitting || !currentParticipantId}
 			>
 				{#if submitting}
 					<Loader2 class="h-4 w-4 animate-spin" />
 					Submitting...
 				{:else}
 					<Send class="h-4 w-4" />
-					Submit
+					{currentEval ? 'Update' : 'Submit'}
 				{/if}
 			</button>
 		</div>
@@ -1372,5 +1387,14 @@
 		height: 0.625rem;
 		border-radius: 50%;
 		background: var(--color-aurora-purple, #a855f7);
+	}
+
+	.no-participant-warning {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-size: 0.8125rem;
+		color: var(--color-aurora-amber, #fbbf24);
+		margin-right: auto;
 	}
 </style>

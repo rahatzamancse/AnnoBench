@@ -173,7 +173,7 @@ def process_task_result_after_run(
 ) -> TaskResultData:
     """
     Copy images into task_dir/<images_id>/, attach annotation_images and
-    chart_description to task metadata, preserve manual_evaluation from
+    chart_description to task metadata, preserve manual_evaluations from
     old_task_result, and return the task result.
 
     Image paths stored in annotation_images are relative to task_dir,
@@ -182,7 +182,7 @@ def process_task_result_after_run(
     """
     task_result = exec_result.task_result
     if old_task_result is not None:
-        task_result.manual_evaluation = old_task_result.manual_evaluation
+        task_result.manual_evaluations = old_task_result.manual_evaluations
 
     images_id = uuid.uuid4().hex[:12]
     annotation_images: dict[str, Any] = {}
@@ -287,7 +287,7 @@ def _run_benchmark_thread(
 
         input_types = request_config.get("input_types", ["vegalite"])
         output_type = request_config.get("output_type", "d3")
-        prompt_level = request_config.get("prompt_level", "detailed")
+        prompt_level = request_config.get("prompt_level", "Execution")
         chart_description_levels = request_config.get("chart_description_levels")
 
         executor_config = TaskExecutorConfig(
@@ -437,7 +437,7 @@ def _run_benchmark_thread(
                     "annotation_images": annotation_images or None,
                     "output_render_error": task_result.metadata.get("output_render_error"),
                     "input_render_errors": task_result.metadata.get("input_render_errors"),
-                    "manual_evaluation": None if has_error else task_result.manual_evaluation,
+                    "manual_evaluations": {} if has_error else (task_result.manual_evaluations or {}),
                     "manual_evaluation_questions": manual_questions,
                     "effective_rubric_scores": effective_rubric_scores,
                     "score_source": score_source,
@@ -506,7 +506,7 @@ class RunManager:
         task_ids_by_dataset: dict[str, list[list[str]]] | None = None,
         input_types: list[str] | None = None,
         output_type: str = "d3",
-        prompt_level: str = "detailed",
+        prompt_level: str = "Execution",
         chart_description_levels: list[str] | None = None,
     ) -> str:
         """Start a benchmark run in a background thread. Returns the run_id."""

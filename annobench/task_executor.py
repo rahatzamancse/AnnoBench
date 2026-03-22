@@ -98,7 +98,7 @@ class TaskExecutorConfig:
     system_prompt: str | None = None
     
     # Which prompt level to use from the prompts array
-    prompt_level: str = "detailed"
+    prompt_level: str = "Execution"
     
     # Which chart_description levels to include (None/empty = don't include)
     # When multiple levels are selected, descriptions are concatenated sorted by
