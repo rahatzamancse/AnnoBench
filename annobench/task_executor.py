@@ -198,13 +198,16 @@ class TaskExecutor:
         else:
             logger.error(message)
     
-    def _render_code_to_raster(self, input_type: str, content: str) -> tuple[str | None, str | None]:
+    def _render_code_to_raster(
+        self, input_type: str, content: str, base_dir: str | None = None
+    ) -> tuple[str | None, str | None]:
         """
         Render code content to a raster image file.
         
         Args:
             input_type: Type of input (svg, vegalite, vega, d3, ggplot2).
             content: The code content to render.
+            base_dir: Directory for the temp HTML so relative data paths resolve.
         
         Returns:
             Tuple of (path_to_png | None, error_message | None).
@@ -221,7 +224,7 @@ class TaskExecutor:
                 )
             
             renderer = RendererFactory.get_renderer(renderer_format)
-            result = run_async(renderer.render(content))
+            result = run_async(renderer.render(content, base_dir=base_dir))
             
             if not result.success or not result.image_data:
                 return None, f"Failed to render {input_type}: {result.error}"
@@ -322,11 +325,13 @@ class TaskExecutor:
                     self._log_warning(f"Could not read {input_type} file: {e}")
         
         # Render each text input to a raster image for display
+        chart_dir = str(self.dataset.charts_dir / chart_id)
         input_render_errors: dict[str, str] = {}
         for text_input in text_inputs:
             rendered_path, render_err = self._render_code_to_raster(
                 text_input["type"],
-                text_input["content"]
+                text_input["content"],
+                base_dir=chart_dir,
             )
             if rendered_path:
                 rendered_input_images[text_input["type"]] = rendered_path
@@ -541,7 +546,10 @@ class TaskExecutor:
             elif effective_output_type and effective_output_type in INPUT_TYPE_TO_RENDERER:
                 # Extract raw code from model response (strip markdown fences)
                 raw_code = extract_code_from_response(model_output)
-                rendered_path, render_err = self._render_code_to_raster(effective_output_type, raw_code)
+                output_base_dir = str(self.dataset.charts_dir / chart_id)
+                rendered_path, render_err = self._render_code_to_raster(
+                    effective_output_type, raw_code, base_dir=output_base_dir
+                )
                 if rendered_path:
                     rendered_output_image = rendered_path
                 elif render_err:

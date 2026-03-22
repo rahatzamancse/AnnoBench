@@ -1,0 +1,235 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "077_normalized_stacked_area_chart",
+  "task_id": "t01_identify_shift",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "During the 2008-2010 Great Recession, Construction's proportional share of unemployment grew significantly. Annotate the chart by: (1) adding an arrow pointing to the Construction band where it visibly widens around 2008-2010, and (2) adding a text label such as 'Construction share grew during recession' near that region.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\n\nChart Description: This normalized stacked area chart shows the proportional share of unemployment across industries from 2000 to 2010.\n\nTask: During the 2008-2010 Great Recession, Construction's proportional share of unemployment grew significantly. Annotate the chart by: (1) adding an arrow pointing to the Construction band where it visibly widens around 2008-2010, and (2) adding a text label such as 'Construction share grew during recession' near that region.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n\n// Set up dimensions\nconst margin = { top: 20, right: 100, bottom: 30, left: 50 };\nconst width = 960 - margin.left - margin.right;\nconst height = 500 - margin.top - margin.bottom;\n\n// Append SVG to the body\nconst svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n// Data generation function to simulate unemployment shares\nfunction generateData() {\n    const years = d3.range(2000, 2011); // Years from 2000 to 2010\n    const industries = [\"Manufacturing\", \"Services\", \"Construction\", \"Retail\", \"Other\"];\n    const data = [];\n\n    years.forEach(year => {\n        const row = { year: new Date(year, 0, 1) }; // January 1st of the year\n        let totalShare = 0;\n\n        industries.forEach(industry => {\n            let share;\n            if (industry === \"Construction\") {\n                // Simulate Construction share growth during 2008-2010 recession\n                if (year === 2000) share = 0.10;\n                else if (year === 2001) share = 0.11;\n                else if (year === 2002) share = 0.10;\n                else if (year === 2003) share = 0.11;\n                else if (year === 2004) share = 0.12;\n                else if (year === 2005) share = 0.13;\n                else if (year === 2006) share = 0.14;\n                else if (year === 2007) share = 0.15;\n                else if (year === 2008) share = 0.20; // Start of significant growth\n                else if (year === 2009) share = 0.28; // Peak growth\n                else if (year === 2010) share = 0.25; // Slightly down but still high\n            } else if (industry === \"Manufacturing\") {\n                // Simulate Manufacturing share decrease\n                if (year >= 2008 && year <= 2010) {\n                    if (year === 2008) share = 0.15;\n                    else if (year === 2009) share = 0.12;\n                    else if (year === 2010) share = 0.13;\n                } else {\n                    share = 0.20 + (Math.random() - 0.5) * 0.02;\n                }\n            } else if (industry === \"Services\") {\n                share = 0.35 + (Math.random() - 0.5) * 0.05; // Relatively stable\n            } else if (industry === \"Retail\") {\n                share = 0.15 + (Math.random() - 0.5) * 0.03; // Relatively stable\n            } else { // Other\n                share = 0.15 + (Math.random() - 0.5) * 0.04; // Relatively stable\n            }\n            row[industry] = Math.max(0, share); // Ensure non-negative\n            totalShare += row[industry];\n        });\n\n        // Normalize shares to sum to 1 for each year\n        industries.forEach(industry => {\n            row[industry] /= totalShare;\n        });\n        data.push(row);\n    });\n    return data;\n}\n\nconst data = generateData();\n\n// Define stack keys (industries)\nconst keys = Object.keys(data[0]).filter(key => key !== \"year\");\n\n// Define scales\nconst xScale = d3.scaleTime()\n    .domain(d3.extent(data, d => d.year))\n    .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n    .domain([0, 1]) // Normalized stacked area goes from 0 to 1 (0% to 100%)\n    .range([height, 0]);\n\nconst colorScale = d3.scaleOrdinal(d3.schemeCategory10)\n    .domain(keys);\n\n// Define stack generator for normalized data\nconst stack = d3.stack()\n    .keys(keys)\n    .order(d3.stackOrderNone) // Keep original order of industries\n    .offset(d3.stackOffsetExpand); // For normalized stacked area\n\nconst stackedData = stack(data);\n\n// Define area generator\nconst area = d3.area()\n    .x(d => xScale(d.data.year))\n    .y0(d => yScale(d[0]))\n    .y1(d => yScale(d[1]));\n\n// Draw the areas\nsvg.selectAll(\".layer\")\n    .data(stackedData)\n    .enter().append(\"path\")\n    .attr(\"class\", \"layer\")\n    .attr(\"d\", area)\n    .attr(\"fill\", d => colorScale(d.key));\n\n// Add X axis\nsvg.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(xScale).tickFormat(d3.timeFormat(\"%Y\")));\n\n// Add Y axis\nsvg.append(\"g\")\n    .call(d3.axisLeft(yScale).tickFormat(d3.format(\".0%\")));\n\n// Add legend\nconst legend = svg.append(\"g\")\n    .attr(\"font-family\", \"sans-serif\")\n    .attr(\"font-size\", 10)\n    .attr(\"text-anchor\", \"end\")\n    .selectAll(\"g\")\n    .data(keys.slice().reverse()) // Reverse to match stack order visually (top to bottom)\n    .enter().append(\"g\")\n    .attr(\"transform\", (d, i) => `translate(0,${i * 20})`);\n\nlegend.append(\"rect\")\n    .attr(\"x\", width + 19)\n    .attr(\"width\", 19)\n    .attr(\"height\", 19)\n    .attr(\"fill\", colorScale);\n\nlegend.append(\"text\")\n    .attr(\"x\", width + 10)\n    .attr(\"y\", 9.5)\n    .attr(\"dy\", \"0.32em\")\n    .text(d => d);\n\n// --- Annotation for Construction's share during the recession ---\n\n// 1. Define arrowhead marker\nsvg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"-0 -5 10 10\") // Viewbox for the marker\n    .attr(\"refX\", 5) // Point where the arrow will be positioned on the line\n    .attr(\"refY\", 0)\n    .attr(\"orient\", \"auto\") // Orient the arrow along the path\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .append(\"path\")\n    .attr(\"d\", \"M 0 -5 L 10 0 L 0 5 z\") // Path for a simple triangle\n    .attr(\"fill\", \"black\");\n\n// 2. Calculate annotation coordinates\nconst annotationYear = new Date(\"2009-01-01\"); // Target year for annotation\nconst targetIndustry = \"Construction\";\n\n// Find the data point for the annotation year\nconst dataPointForAnnotation = data.find(d => d.year.getFullYear() === annotationYear.getFullYear());\n\nlet targetY1 = 0; // This will store the y1 (top) value of the Construction band\n\nif (dataPointForAnnotation) {\n    // Apply the stack generator to this single data point to get its stacked values\n    const stackedDataForPoint = stack([dataPointForAnnotation]);\n    const constructionLayer = stackedDataForPoint.find(layer => layer.key === targetIndustry);\n\n    if (constructionLayer && constructionLayer[0]) {\n        // constructionLayer[0] refers to the first (and only) data point in this layer\n        targetY1 = constructionLayer[0][1]; // The y1 value (top edge) for Construction\n    }\n}\n\nconst xCoord = xScale(annotationYear);\nconst yCoord = yScale(targetY1); // This is the pixel coordinate of the top edge of the Construction band\n\n// Define arrow start and end points\nconst arrowStartX = xCoord + 100;\nconst arrowStartY = yCoord - 50;\nconst arrowEndX = xCoord + 10; // Slightly offset from the exact point for better visibility\nconst arrowEndY = yCoord - 10; // Slightly offset from the exact point for better visibility\n\n// 3. Add the arrow line\nsvg.append(\"line\")\n    .attr(\"x1\", arrowStartX)\n    .attr(\"y1\", arrowStartY)\n    .attr(\"x2\", arrowEndX)\n    .attr(\"y2\", arrowEndY)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach the custom arrowhead\n\n// 4. Add the text label\nsvg.append(\"text\")\n    .attr(\"x\", arrowStartX)\n    .attr(\"y\", arrowStartY - 10) // Position above the arrow start point\n    .attr(\"font-family\", \"sans-serif\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"start\")\n    .text(\"Construction share grew during recession\")\n    .call(wrap, 120); // Wrap text if it's too long\n\n// Helper function to wrap text (optional, but good for annotations)\nfunction wrap(text, width) {\n    text.each(function() {\n        let text = d3.select(this),\n            words = text.text().split(/\\s+/).reverse(),\n            word,\n            line = [],\n            lineNumber = 0,\n            lineHeight = 1.1, // ems\n            y = text.attr(\"y\"),\n            x = text.attr(\"x\"),\n            dy = parseFloat(text.attr(\"dy\") || 0),\n            tspan = text.text(null).append(\"tspan\").attr(\"x\", x).attr(\"y\", y).attr(\"dy\", dy + \"em\");\n        while (word = words.pop()) {\n            line.push(word);\n            tspan.text(line.join(\" \"));\n            if (tspan.node().getComputedTextLength() > width) {\n                line.pop();\n                tspan.text(line.join(\" \"));\n                line = [word];\n                tspan = text.append(\"tspan\").attr(\"x\", x).attr(\"y\", y).attr(\"dy\", ++lineNumber * lineHeight + dy + \"em\").text(word);\n            }\n        }\n    });\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 28.407101154327393,
+        "metadata": {
+          "input_tokens": 166,
+          "output_tokens": 2633,
+          "total_tokens": 7606,
+          "output_type": "d3",
+          "inputs_used": [],
+          "output_render_error": "Failed to render d3: Code contains potentially unsafe operation: Function(",
+          "chart_description": "This normalized stacked area chart shows the proportional share of unemployment across industries from 2000 to 2010."
+        },
+        "manual_evaluations": null
+      },
+      "images": {},
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-2",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

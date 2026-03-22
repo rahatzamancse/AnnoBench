@@ -240,6 +240,7 @@
 		} else {
 			inputTypes = [...inputTypes, type];
 		}
+		refreshPreview();
 	}
 
 	async function refreshPreview() {
@@ -1055,7 +1056,7 @@
 				<div class="flex flex-wrap gap-2">
 					{#each configState.config?.prompt_levels ?? [] as level}
 						<button
-							onclick={() => promptLevel = level}
+							onclick={() => { promptLevel = level; refreshPreview(); }}
 							class="rounded-lg border px-4 py-2 text-sm transition-all
 								{promptLevel === level
 								? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)]'

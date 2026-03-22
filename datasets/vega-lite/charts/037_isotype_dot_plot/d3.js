@@ -1,0 +1,114 @@
+const sourceData = [
+  {"country": "Great Britain", "animal": "cattle", "col": 3},
+  {"country": "Great Britain", "animal": "cattle", "col": 2},
+  {"country": "Great Britain", "animal": "cattle", "col": 1},
+  {"country": "Great Britain", "animal": "pigs", "col": 2},
+  {"country": "Great Britain", "animal": "pigs", "col": 1},
+  {"country": "Great Britain", "animal": "sheep", "col": 10},
+  {"country": "Great Britain", "animal": "sheep", "col": 9},
+  {"country": "Great Britain", "animal": "sheep", "col": 8},
+  {"country": "Great Britain", "animal": "sheep", "col": 7},
+  {"country": "Great Britain", "animal": "sheep", "col": 6},
+  {"country": "Great Britain", "animal": "sheep", "col": 5},
+  {"country": "Great Britain", "animal": "sheep", "col": 4},
+  {"country": "Great Britain", "animal": "sheep", "col": 3},
+  {"country": "Great Britain", "animal": "sheep", "col": 2},
+  {"country": "Great Britain", "animal": "sheep", "col": 1},
+  {"country": "United States", "animal": "cattle", "col": 9},
+  {"country": "United States", "animal": "cattle", "col": 8},
+  {"country": "United States", "animal": "cattle", "col": 7},
+  {"country": "United States", "animal": "cattle", "col": 6},
+  {"country": "United States", "animal": "cattle", "col": 5},
+  {"country": "United States", "animal": "cattle", "col": 4},
+  {"country": "United States", "animal": "cattle", "col": 3},
+  {"country": "United States", "animal": "cattle", "col": 2},
+  {"country": "United States", "animal": "cattle", "col": 1},
+  {"country": "United States", "animal": "pigs", "col": 6},
+  {"country": "United States", "animal": "pigs", "col": 5},
+  {"country": "United States", "animal": "pigs", "col": 4},
+  {"country": "United States", "animal": "pigs", "col": 3},
+  {"country": "United States", "animal": "pigs", "col": 2},
+  {"country": "United States", "animal": "pigs", "col": 1},
+  {"country": "United States", "animal": "sheep", "col": 7},
+  {"country": "United States", "animal": "sheep", "col": 6},
+  {"country": "United States", "animal": "sheep", "col": 5},
+  {"country": "United States", "animal": "sheep", "col": 4},
+  {"country": "United States", "animal": "sheep", "col": 3},
+  {"country": "United States", "animal": "sheep", "col": 2},
+  {"country": "United States", "animal": "sheep", "col": 1}
+];
+
+const shapePaths = {
+  cattle: "M4 -2c0 0 0.9 -0.7 1.1 -0.8c0.1 -0.1 -0.1 0.5 -0.3 0.7c-0.2 0.2 1.1 1.1 1.1 1.2c0 0.2 -0.2 0.8 -0.4 0.7c-0.1 0 -0.8 -0.3 -1.3 -0.2c-0.5 0.1 -1.3 1.6 -1.5 2c-0.3 0.4 -0.6 0.4 -0.6 0.4c0 0.1 0.3 1.7 0.4 1.8c0.1 0.1 -0.4 0.1 -0.5 0c0 0 -0.6 -1.9 -0.6 -1.9c-0.1 0 -0.3 -0.1 -0.3 -0.1c0 0.1 -0.5 1.4 -0.4 1.6c0.1 0.2 0.1 0.3 0.1 0.3c0 0 -0.4 0 -0.4 0c0 0 -0.2 -0.1 -0.1 -0.3c0 -0.2 0.3 -1.7 0.3 -1.7c0 0 -2.8 -0.9 -2.9 -0.8c-0.2 0.1 -0.4 0.6 -0.4 1c0 0.4 0.5 1.9 0.5 1.9l-0.5 0l-0.6 -2l0 -0.6c0 0 -1 0.8 -1 1c0 0.2 -0.2 1.3 -0.2 1.3c0 0 0.3 0.3 0.2 0.3c0 0 -0.5 0 -0.5 0c0 0 -0.2 -0.2 -0.1 -0.4c0 -0.1 0.2 -1.6 0.2 -1.6c0 0 0.5 -0.4 0.5 -0.5c0 -0.1 0 -2.7 -0.2 -2.7c-0.1 0 -0.4 2 -0.4 2c0 0 0 0.2 -0.2 0.5c-0.1 0.4 -0.2 1.1 -0.2 1.1c0 0 -0.2 -0.1 -0.2 -0.2c0 -0.1 -0.1 -0.7 0 -0.7c0.1 -0.1 0.3 -0.8 0.4 -1.4c0 -0.6 0.2 -1.3 0.4 -1.5c0.1 -0.2 0.6 -0.4 0.6 -0.4z",
+  pigs: "M1.2 -2c0 0 0.7 0 1.2 0.5c0.5 0.5 0.4 0.6 0.5 0.6c0.1 0 0.7 0 0.8 0.1c0.1 0 0.2 0.2 0.2 0.2c0 0 -0.6 0.2 -0.6 0.3c0 0.1 0.4 0.9 0.6 0.9c0.1 0 0.6 0 0.6 0.1c0 0.1 0 0.7 -0.1 0.7c-0.1 0 -1.2 0.4 -1.5 0.5c-0.3 0.1 -1.1 0.5 -1.1 0.7c-0.1 0.2 0.4 1.2 0.4 1.2l-0.4 0c0 0 -0.4 -0.8 -0.4 -0.9c0 -0.1 -0.1 -0.3 -0.1 -0.3l-0.2 0l-0.5 1.3l-0.4 0c0 0 -0.1 -0.4 0 -0.6c0.1 -0.1 0.3 -0.6 0.3 -0.7c0 0 -0.8 0 -1.5 -0.1c-0.7 -0.1 -1.2 -0.3 -1.2 -0.2c0 0.1 -0.4 0.6 -0.5 0.6c0 0 0.3 0.9 0.3 0.9l-0.4 0c0 0 -0.4 -0.5 -0.4 -0.6c0 -0.1 -0.2 -0.6 -0.2 -0.5c0 0 -0.4 0.4 -0.6 0.4c-0.2 0.1 -0.4 0.1 -0.4 0.1c0 0 -0.1 0.6 -0.1 0.6l-0.5 0l0 -1c0 0 0.5 -0.4 0.5 -0.5c0 -0.1 -0.7 -1.2 -0.6 -1.4c0.1 -0.1 0.1 -1.1 0.1 -1.1c0 0 -0.2 0.1 -0.2 0.1c0 0 0 0.9 0 1c0 0.1 -0.2 0.3 -0.3 0.3c-0.1 0 0 -0.5 0 -0.9c0 -0.4 0 -0.4 0.2 -0.6c0.2 -0.2 0.6 -0.3 0.8 -0.8c0.3 -0.5 1 -0.6 1 -0.6z",
+  sheep: "M-4.1 -0.5c0.2 0 0.2 0.2 0.5 0.2c0.3 0 0.3 -0.2 0.5 -0.2c0.2 0 0.2 0.2 0.4 0.2c0.2 0 0.2 -0.2 0.5 -0.2c0.2 0 0.2 0.2 0.4 0.2c0.2 0 0.2 -0.2 0.4 -0.2c0.1 0 0.2 0.2 0.4 0.1c0.2 0 0.2 -0.2 0.4 -0.3c0.1 0 0.1 -0.1 0.4 0c0.3 0 0.3 -0.4 0.6 -0.4c0.3 0 0.6 -0.3 0.7 -0.2c0.1 0.1 1.4 1 1.3 1.4c-0.1 0.4 -0.3 0.3 -0.4 0.3c-0.1 0 -0.5 -0.4 -0.7 -0.2c-0.3 0.2 -0.1 0.4 -0.2 0.6c-0.1 0.1 -0.2 0.2 -0.3 0.4c0 0.2 0.1 0.3 0 0.5c-0.1 0.2 -0.3 0.2 -0.3 0.5c0 0.3 -0.2 0.3 -0.3 0.6c-0.1 0.2 0 0.3 -0.1 0.5c-0.1 0.2 -0.1 0.2 -0.2 0.3c-0.1 0.1 0.3 1.1 0.3 1.1l-0.3 0c0 0 -0.3 -0.9 -0.3 -1c0 -0.1 -0.1 -0.2 -0.3 -0.2c-0.2 0 -0.3 0.1 -0.4 0.4c0 0.3 -0.2 0.8 -0.2 0.8l-0.3 0l0.3 -1c0 0 0.1 -0.6 -0.2 -0.5c-0.3 0.1 -0.2 -0.1 -0.4 -0.1c-0.2 -0.1 -0.3 0.1 -0.4 0c-0.2 -0.1 -0.3 0.1 -0.5 0c-0.2 -0.1 -0.1 0 -0.3 0.3c-0.2 0.3 -0.4 0.3 -0.4 0.3l0.2 1.1l-0.3 0l-0.2 -1.1c0 0 -0.4 -0.6 -0.5 -0.4c-0.1 0.3 -0.1 0.4 -0.3 0.4c-0.1 -0.1 -0.2 1.1 -0.2 1.1l-0.3 0l0.2 -1.1c0 0 -0.3 -0.1 -0.3 -0.5c0 -0.3 0.1 -0.5 0.1 -0.7c0.1 -0.2 -0.1 -1 -0.2 -1.1c-0.1 -0.2 -0.2 -0.8 -0.2 -0.8c0 0 -0.1 -0.5 0.4 -0.8z"
+};
+
+const shapeInfo = {
+  cattle: { cx: -0.5, cy: 1, maxDim: 9 },
+  pigs:   { cx: -0.5, cy: 0.75, maxDim: 5.5 },
+  sheep:  { cx: -1.25, cy: 1.1, maxDim: 6.5 }
+};
+
+const colorScale = { cattle: "rgb(194,81,64)", pigs: "rgb(93,93,93)", sheep: "rgb(91,131,149)" };
+
+const childWidth = 800;
+const childHeight = 200;
+const padding = 5;
+const facetGap = 20;
+const countries = ["Great Britain", "United States"];
+const animals = ["cattle", "pigs", "sheep"];
+
+const colDomain = [...new Set(sourceData.map(d => d.col))].sort((a, b) => a - b);
+
+const x = d3.scalePoint()
+  .domain(colDomain)
+  .range([0, childWidth])
+  .padding(0.5);
+
+const y = d3.scalePoint()
+  .domain(animals)
+  .range([0, childHeight])
+  .padding(0.5);
+
+const labelWidth = 100;
+const totalWidth = labelWidth + childWidth;
+const totalHeight = countries.length * childHeight + (countries.length - 1) * facetGap;
+
+const svg = d3.select("body").append("svg")
+  .attr("width", totalWidth + padding * 2)
+  .attr("height", totalHeight + padding * 2)
+  .style("background", "white");
+
+const root = svg.append("g")
+  .attr("transform", `translate(${padding},${padding})`);
+
+countries.forEach((country, i) => {
+  const yOff = i * (childHeight + facetGap);
+  const facetData = sourceData.filter(d => d.country === country);
+
+  root.append("text")
+    .attr("x", labelWidth - 10)
+    .attr("y", yOff + childHeight / 2)
+    .attr("text-anchor", "end")
+    .attr("dominant-baseline", "central")
+    .style("font-size", "11px")
+    .style("font-family", "sans-serif")
+    .text(country);
+
+  const panel = root.append("g")
+    .attr("transform", `translate(${labelWidth},${yOff})`);
+
+  const symbolSize = 200;
+  panel.selectAll("path")
+    .data(facetData)
+    .join("path")
+    .attr("d", d => shapePaths[d.animal])
+    .attr("fill", d => colorScale[d.animal])
+    .attr("opacity", 1)
+    .attr("transform", d => {
+      const info = shapeInfo[d.animal];
+      const scale = Math.sqrt(symbolSize) / info.maxDim;
+      return `translate(${x(d.col)},${y(d.animal)}) scale(${scale}) translate(${-info.cx},${-info.cy})`;
+    });
+});

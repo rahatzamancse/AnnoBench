@@ -373,7 +373,7 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_image_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
@@ -381,7 +381,7 @@
           "image_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
-          "timeout": 600
+          "timeout": 1800
         }
       },
       "benchmark_config": {
@@ -389,13 +389,13 @@
           "d3"
         ],
         "output_type": "d3",
+        "prompt_level": "Execution",
         "chart_description_levels": [
           "basic-description",
           "elemental-and-encoding",
-          "perceptual-cognitive",
-          "statistical-and-relational"
-        ],
-        "prompt_level": "Execution"
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
       },
       "result": {
         "prompt": "Add the following annotations: (1) Label the disease data points: 'Bird flu' at top-left (highest fatality ~60%), 'Ebola' next to it, 'MERS' and 'SARS' in the upper area, 'Smallpox' in the middle-top, 'Spanish flu' around 5% fatality, 'Seasonal flu' and '2009 flu' in the lower-left, 'Polio' and 'Common cold' at the bottom, 'Chickenpox' at bottom-center, and 'Measles' at far right (most infectious), (2) Add a highlighted shaded region around coordinates (2-4 infected, 2-3% fatality) with a callout box labeled 'New coronavirus' containing text explaining the estimated transmission and fatality rates, (3) Add axis direction indicators: 'More deadly' with an upward arrow on the left, 'Spreads faster' with a rightward arrow at the bottom-right. Return the annotated image.",
@@ -423,9 +423,10 @@
               "d3": "a0f84b524d6b/input_d3.png"
             }
           },
-          "chart_description": "A scatter plot comparing infectious diseases by average number of people infected by each sick person versus fatality rate on a logarithmic scale\n\nThe x-axis shows the average number of people infected by each sick person (R0, 0\u201316) and the y-axis shows fatality rate on a logarithmic scale (0.01%\u2013100%). Each disease appears as a gold/amber circle.\n\nDiseases vary widely in both contagiousness and lethality with no strong linear relationship. Highly fatal diseases (above 10%) tend to have lower transmissibility, while the most contagious diseases cluster at lower fatality rates, revealing an apparent trade-off.\n\nThis NYT chart was created to contextualize COVID-19 among known infectious diseases. The log-scale layout reveals that diseases like Ebola have high fatality but low spread, while measles spreads easily at lower mortality, illustrating the epidemiological trade-off between virulence and transmissibility."
+          "chart_description": "A scatter plot comparing infectious diseases by average number of people infected by each sick person versus fatality rate on a logarithmic scale\n\nThe x-axis shows the average number of people infected by each sick person (R0, 0\u201316) and the y-axis shows fatality rate on a logarithmic scale (0.01%\u2013100%). Each disease appears as a gold/amber circle.\n\nDiseases vary widely in both contagiousness and lethality with no strong linear relationship. Highly fatal diseases (above 10%) tend to have lower transmissibility, while the most contagious diseases cluster at lower fatality rates, revealing an apparent trade-off.\n\nThis NYT chart was created to contextualize COVID-19 among known infectious diseases. The log-scale layout reveals that diseases like Ebola have high fatality but low spread, while measles spreads easily at lower mortality, illustrating the epidemiological trade-off between virulence and transmissibility.",
+          "reused": true
         },
-        "manual_evaluation": null
+        "manual_evaluations": null
       },
       "images": {
         "annotated": "a0f84b524d6b/annotated.png",

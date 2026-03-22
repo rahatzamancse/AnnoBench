@@ -1,0 +1,239 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "084_lasagna_plot_dense_time_series_heatmap",
+  "task_id": "t01_identify_growth",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "AAPL (Apple) shows a distinctly darker band toward the right side of the chart, indicating significant price growth in the late 2000s as the company launched the iPhone and iPod. Annotate AAPL's price growth by adding a text label 'AAPL: Strongest growth' with an arrow pointing to the darkest cells in the AAPL row.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\n\nChart Description: This lasagna plot compares stock prices for four major tech companies (AAPL, AMZN, IBM, MSFT) from 2000 to 2010.\n\nTask: AAPL (Apple) shows a distinctly darker band toward the right side of the chart, indicating significant price growth in the late 2000s as the company launched the iPhone and iPod. Annotate AAPL's price growth by adding a text label 'AAPL: Strongest growth' with an arrow pointing to the darkest cells in the AAPL row.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n\n// Set up dimensions and margins\nconst margin = { top: 50, right: 100, bottom: 50, left: 80 };\nconst width = 960 - margin.left - margin.right;\nconst height = 500 - margin.top - margin.bottom;\n\n// Append SVG to the body\nconst svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n  .append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n// Title\nsvg.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", -margin.top / 2)\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"20px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Tech Stock Prices: 2000-2010 (Lasagna Plot)\");\n\n// Mock Data Generation\nconst companies = [\"AAPL\", \"AMZN\", \"IBM\", \"MSFT\"];\nconst startDate = new Date(\"2000-01-01\");\nconst endDate = new Date(\"2010-12-31\");\n\nconst data = [];\ncompanies.forEach(company => {\n    let currentDate = new Date(startDate);\n    let monthIndex = 0;\n    while (currentDate <= endDate) {\n        let price;\n        // Simulate different price behaviors\n        if (company === \"AAPL\") {\n            // Strong exponential growth, especially in later years (post-2007 iPhone launch)\n            price = 10 * Math.exp(0.025 * monthIndex) + (Math.random() - 0.5) * 5;\n            if (currentDate.getFullYear() >= 2007) {\n                price *= 1 + (currentDate.getFullYear() - 2007) * 0.15; // Accelerate growth\n            }\n        } else if (company === \"AMZN\") {\n            // Moderate linear growth\n            price = 80 + monthIndex * 0.4 + (Math.random() - 0.5) * 10;\n        } else if (company === \"IBM\") {\n            // Relatively stable with some fluctuations\n            price = 100 + Math.sin(monthIndex / 10) * 15 + (Math.random() - 0.5) * 5;\n        } else if (company === \"MSFT\") {\n            // Initial dip, then recovery/stability\n            price = 40 - monthIndex * 0.1 + Math.cos(monthIndex / 5) * 8 + (Math.random() - 0.5) * 5;\n            if (price < 15) price = 15; // Prevent price from going too low\n        }\n        \n        data.push({\n            company: company,\n            date: new Date(currentDate),\n            price: Math.max(0, price) // Ensure price is not negative\n        });\n\n        currentDate.setMonth(currentDate.getMonth() + 1);\n        monthIndex++;\n    }\n});\n\n// Group data by company for easier processing\nconst dataByCompany = d3.group(data, d => d.company);\n\n// Define scales\nconst xScale = d3.scaleTime()\n    .domain([startDate, endDate])\n    .range([0, width]);\n\nconst yScale = d3.scaleBand()\n    .domain(companies)\n    .range([0, height])\n    .paddingInner(0.05); // Small padding between company bands\n\n// Determine the min/max price for the color scale\nconst minPrice = d3.min(data, d => d.price);\nconst maxPrice = d3.max(data, d => d.price);\n\n// Color scale: higher price = darker color (using d3.interpolateGreys)\nconst colorScale = d3.scaleSequential(d3.interpolateGreys)\n    .domain([minPrice, maxPrice]);\n\n// Add X-axis\nsvg.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(xScale).ticks(d3.timeYear.every(1)).tickFormat(d3.timeFormat(\"%Y\")));\n\n// Add Y-axis (company labels)\nsvg.append(\"g\")\n    .call(d3.axisLeft(yScale));\n\n// Draw the lasagna plot (rectangles)\ndataByCompany.forEach((values, company) => {\n    svg.selectAll(`.rect-${company}`)\n        .data(values)\n        .enter()\n        .append(\"rect\")\n        .attr(\"class\", `rect-${company}`)\n        .attr(\"x\", d => xScale(d.date))\n        .attr(\"y\", yScale(company))\n        .attr(\"width\", d => {\n            // Calculate width for each month.\n            // Assuming monthly data, calculate the width of one month interval.\n            const nextMonth = new Date(d.date);\n            nextMonth.setMonth(nextMonth.getMonth() + 1);\n            return xScale(nextMonth) - xScale(d.date);\n        })\n        .attr(\"height\", yScale.bandwidth())\n        .attr(\"fill\", d => colorScale(d.price));\n});\n\n// --- Annotation for AAPL's strong growth ---\nconst aaplY = yScale(\"AAPL\");\nconst aaplBandHeight = yScale.bandwidth();\n\n// Text label\nconst annotationText = \"AAPL: Strongest growth\";\nconst textX = xScale(new Date(\"2002-01-01\")); // Start text earlier on the left\nconst textY = aaplY - 15; // Slightly above the AAPL row\n\nsvg.append(\"text\")\n    .attr(\"x\", textX)\n    .attr(\"y\", textY)\n    .attr(\"font-family\", \"sans-serif\")\n    .attr(\"font-size\", \"14px\")\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(annotationText);\n\n// Define arrowhead marker\nsvg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 5) // Position of the tip of the arrow\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\") // Orient the arrow along the path\n  .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5Z\") // Path for a simple triangle\n    .attr(\"fill\", \"black\");\n\n// Arrow line\nconst arrowTipX = xScale(new Date(\"2009-06-01\")); // Point to mid-2009, where growth is strong\nconst arrowTipY = aaplY + aaplBandHeight / 2; // Center of AAPL row\n\n// Estimate text width for better arrow starting point\n// This is a heuristic; for precise placement, measure text after rendering.\nconst estimatedTextWidth = annotationText.length * 7; // Approx 7px per char for 14px font\n\nconst arrowStartX = textX + estimatedTextWidth / 2; // Start arrow from middle-ish of text\nconst arrowStartY = textY + 5; // Start arrow slightly below text\n\nsvg.append(\"line\")\n    .attr(\"x1\", arrowStartX)\n    .attr(\"y1\", arrowStartY)\n    .attr(\"x2\", arrowTipX)\n    .attr(\"y2\", arrowTipY)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Reference the arrowhead marker\n\n// Add a legend for the color scale\nconst legendWidth = 20;\nconst legendHeight = height / 3;\nconst legendX = width + margin.right / 2 - legendWidth / 2;\nconst legendY = height / 2 - legendHeight / 2;\n\nconst legendSvg = svg.append(\"g\")\n    .attr(\"transform\", `translate(${legendX},${legendY})`);\n\nconst legendScale = d3.scaleLinear()\n    .domain([minPrice, maxPrice])\n    .range([legendHeight, 0]); // Inverted for vertical legend (higher price at top)\n\nconst legendAxis = d3.axisRight(legendScale)\n    .ticks(5);\n\nlegendSvg.append(\"g\")\n    .call(legendAxis);\n\n// Create a gradient for the legend\nconst legendColors = d3.range(0, legendHeight).map(i => {\n    const value = legendScale.invert(i);\n    return { y: i, color: colorScale(value) };\n});\n\nlegendSvg.selectAll(\".legend-rect\")\n    .data(legendColors)\n    .enter()\n    .append(\"rect\")\n    .attr(\"x\", 0)\n    .attr(\"y\", d => d.y)\n    .attr(\"width\", legendWidth)\n    .attr(\"height\", 1) // Each rect is 1px high to create a gradient\n    .attr(\"fill\", d => d.color);\n\nlegendSvg.append(\"text\")\n    .attr(\"x\", legendWidth / 2)\n    .attr(\"y\", -20)\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"12px\")\n    .text(\"Price\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 30.425859451293945,
+        "metadata": {
+          "input_tokens": 169,
+          "output_tokens": 2268,
+          "total_tokens": 7158,
+          "output_type": "d3",
+          "inputs_used": [],
+          "annotation_images": {
+            "annotated": "d21e4424c94c/annotated.png"
+          },
+          "chart_description": "This lasagna plot compares stock prices for four major tech companies (AAPL, AMZN, IBM, MSFT) from 2000 to 2010."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "d21e4424c94c/annotated.png"
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

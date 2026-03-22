@@ -478,9 +478,18 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
         charts = dm.list_charts()
         tasks_by_chart: Dict[str, list] = {}
         for chart in charts:
+            chart_inputs = dm.get_chart_inputs(chart.chart_id, effective_input_types)
+            if not chart_inputs:
+                continue
+
             chart_tasks = dm.list_tasks(chart.chart_id)
             if allowed_pairs is not None:
                 chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
+            if request.prompt_level:
+                chart_tasks = [
+                    t for t in chart_tasks
+                    if any(p.get("level") == request.prompt_level for p in t.prompts)
+                ]
             if chart_tasks:
                 tasks_by_chart[chart.chart_id] = chart_tasks
 
@@ -580,12 +589,23 @@ class PreviewTaskItem(BaseModel):
 @router.post("/benchmark/preview-tasks")
 async def preview_tasks(request: PreviewTasksRequest):
     items: List[Dict[str, Any]] = []
+    effective_input_types = request.input_types or None
+
     for dataset_id in request.dataset_ids:
         dm = _get_dataset_manager(dataset_id)
         charts = dm.list_charts()
         for chart in charts:
+            chart_inputs = dm.get_chart_inputs(chart.chart_id, effective_input_types)
+            if not chart_inputs:
+                continue
+
             chart_tasks = dm.list_tasks(chart.chart_id)
             for task in chart_tasks:
+                if request.prompt_level and not any(
+                    p.get("level") == request.prompt_level for p in task.prompts
+                ):
+                    continue
+
                 items.append({
                     "dataset_id": dataset_id,
                     "chart_id": chart.chart_id,
@@ -1923,7 +1943,7 @@ async def render_chart_by_id(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to read chart code: {str(e)}")
 
-    result = await renderer.render(code=code, width=width, height=height)
+    result = await renderer.render(code=code, width=width, height=height, base_dir=chart_info.chart_dir)
 
     if not result.success:
         raise HTTPException(status_code=400, detail=result.error or "Rendering failed")

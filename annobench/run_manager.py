@@ -313,9 +313,18 @@ def _run_benchmark_thread(
             charts = dm.list_charts()
 
             for chart in charts:
+                chart_inputs = dm.get_chart_inputs(chart.chart_id, input_types if input_types else None)
+                if not chart_inputs:
+                    continue
+
                 chart_tasks = dm.list_tasks(chart.chart_id)
                 if allowed_pairs is not None:
                     chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
+                if prompt_level:
+                    chart_tasks = [
+                        t for t in chart_tasks
+                        if any(p.get("level") == prompt_level for p in t.prompts)
+                    ]
                 if chart_tasks:
                     work_items.append((dataset_id, dm, task_executor, chart.chart_id, chart, chart_tasks))
                     total_tasks += len(chart_tasks)

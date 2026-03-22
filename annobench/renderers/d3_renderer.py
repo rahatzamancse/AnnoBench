@@ -9,9 +9,13 @@ Requirements:
 """
 
 import asyncio
+import functools
+import http.server
 import os
+import socketserver
 import tempfile
 import threading
+from pathlib import Path
 from typing import List, Optional
 
 import requests
@@ -19,21 +23,42 @@ import requests
 from . import RendererFactory
 from .base_renderer import BaseRenderer, RendererResult
 
+
+class _QuietHTTPHandler(http.server.SimpleHTTPRequestHandler):
+    """HTTP handler that suppresses all request logging."""
+    def log_message(self, format, *args):
+        pass
+
+
 D3_V7_URL = "https://d3js.org/d3.v7.min.js"
+TOPOJSON_URL = "https://cdn.jsdelivr.net/npm/topojson-client@3"
 _d3_library_cache: Optional[str] = None
-_d3_library_lock = threading.Lock()
+_topojson_library_cache: Optional[str] = None
+_library_lock = threading.Lock()
 
 
 def _fetch_d3_library() -> str:
     """Fetch D3 v7 library (cached per process). Inlining avoids file:// CDN load failures."""
     global _d3_library_cache
-    with _d3_library_lock:
+    with _library_lock:
         if _d3_library_cache is not None:
             return _d3_library_cache
         resp = requests.get(D3_V7_URL, timeout=30)
         resp.raise_for_status()
         _d3_library_cache = resp.text
         return _d3_library_cache
+
+
+def _fetch_topojson_library() -> str:
+    """Fetch topojson-client library (cached per process)."""
+    global _topojson_library_cache
+    with _library_lock:
+        if _topojson_library_cache is not None:
+            return _topojson_library_cache
+        resp = requests.get(TOPOJSON_URL, timeout=30)
+        resp.raise_for_status()
+        _topojson_library_cache = resp.text
+        return _topojson_library_cache
 
 
 @RendererFactory.register("d3")
@@ -78,6 +103,8 @@ class D3Renderer(BaseRenderer):
         code: str,
         width: int = 800,
         height: int = 600,
+        *,
+        base_dir: Path | str | None = None,
         **kwargs
     ) -> RendererResult:
         """
@@ -87,11 +114,15 @@ class D3Renderer(BaseRenderer):
             code: D3.js JavaScript code.
             width: Output width in pixels.
             height: Output height in pixels.
+            base_dir: Directory to write the temp HTML into so that relative
+                      data paths (e.g. ``data/cars.json``) resolve correctly.
+                      When provided, a temporary HTTP server serves the directory
+                      so that ``fetch()`` / ``d3.json()`` etc. work.
+                      Falls back to the system temp directory when *None*.
 
         Returns:
             RendererResult with PNG data or error.
         """
-        # Validate
         validation_error = self.validate_code(code)
         if validation_error:
             return RendererResult.from_error(validation_error)
@@ -104,28 +135,54 @@ class D3Renderer(BaseRenderer):
         try:
             from playwright.async_api import async_playwright
 
-            # Inline D3 so it works when loading from file:// (CDN is often blocked)
             d3_source = await asyncio.to_thread(_fetch_d3_library)
-            html_content = self._create_html_page(code, width, height, d3_source=d3_source)
+            topojson_source = None
+            if "topojson." in code:
+                topojson_source = await asyncio.to_thread(_fetch_topojson_library)
+            html_content = self._create_html_page(code, width, height, d3_source=d3_source, topojson_source=topojson_source)
 
-            # Create temp file for HTML
+            # Write temp HTML in base_dir when provided so relative data
+            # paths in the D3 code resolve against the chart's directory.
+            temp_dir: str | None = None
+            if base_dir is not None:
+                bd = Path(base_dir)
+                if bd.is_dir():
+                    temp_dir = str(bd)
+
             with tempfile.NamedTemporaryFile(
                 mode='w', 
                 suffix='.html', 
                 delete=False,
-                encoding='utf-8'
+                encoding='utf-8',
+                dir=temp_dir,
             ) as f:
                 f.write(html_content)
                 html_path = f.name
 
+            # Chromium's Fetch API does not support file:// URLs, so when
+            # serving from a chart directory we spin up a temporary HTTP
+            # server so that relative data paths (d3.json, d3.csv, …) work.
+            use_http = temp_dir is not None
+            httpd = None
+            http_thread = None
+
             try:
+                if use_http:
+                    handler_cls = functools.partial(
+                        _QuietHTTPHandler, directory=temp_dir,
+                    )
+                    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler_cls)
+                    port = httpd.server_address[1]
+                    http_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+                    http_thread.start()
+                    page_url = f"http://127.0.0.1:{port}/{os.path.basename(html_path)}"
+                else:
+                    page_url = f"file://{html_path}"
+
                 async with async_playwright() as p:
-                    # Launch browser
                     browser = await p.chromium.launch(headless=True)
                     
                     # Use a large viewport so D3 charts are never clipped.
-                    # D3 code defines its own SVG dimensions which can be
-                    # much larger than the requested width/height.
                     large_viewport = max(width, 4000)
                     context = await browser.new_context(
                         viewport={"width": large_viewport, "height": large_viewport},
@@ -134,11 +191,9 @@ class D3Renderer(BaseRenderer):
                     
                     page = await context.new_page()
                     
-                    # Load the HTML page
-                    await page.goto(f"file://{html_path}", wait_until="networkidle")
+                    await page.goto(page_url, wait_until="networkidle")
                     
                     # Wait for D3 to finish rendering
-                    # Give it some time for animations/transitions
                     await page.wait_for_timeout(1000)
                     
                     # Try to find the SVG - D3 code typically appends directly to body
@@ -147,10 +202,8 @@ class D3Renderer(BaseRenderer):
                         chart_element = await page.query_selector("svg")
                     
                     if chart_element:
-                        # Screenshot just the chart element at its full rendered size
                         png_bytes = await chart_element.screenshot(type="png")
                     else:
-                        # Fallback: screenshot the full body content
                         body = await page.query_selector("body")
                         if body:
                             png_bytes = await body.screenshot(type="png")
@@ -171,7 +224,10 @@ class D3Renderer(BaseRenderer):
                 )
 
             finally:
-                # Clean up temp file
+                if httpd is not None:
+                    httpd.shutdown()
+                if http_thread is not None:
+                    http_thread.join(timeout=5)
                 try:
                     os.unlink(html_path)
                 except Exception:
@@ -185,7 +241,7 @@ class D3Renderer(BaseRenderer):
                 )
             return RendererResult.from_error(f"D3 rendering failed: {error_msg}")
 
-    def _create_html_page(self, code: str, width: int, height: int, d3_source: Optional[str] = None) -> str:
+    def _create_html_page(self, code: str, width: int, height: int, d3_source: Optional[str] = None, topojson_source: Optional[str] = None) -> str:
         """Create an HTML page that renders the D3 code. If d3_source is provided, D3 is inlined (required for file://)."""
         escaped_code = code.replace("</script>", "<\\/script>")
         if d3_source:
@@ -193,6 +249,10 @@ class D3Renderer(BaseRenderer):
             d3_tag = f"<script>{escaped_d3}</script>"
         else:
             d3_tag = '<script src="https://d3js.org/d3.v7.min.js"></script>'
+        topojson_tag = ""
+        if topojson_source:
+            escaped_topo = topojson_source.replace("</script>", "<\\/script>")
+            topojson_tag = f"<script>{escaped_topo}</script>"
         return f'''<!DOCTYPE html>
 <html>
 <head>
@@ -208,6 +268,7 @@ class D3Renderer(BaseRenderer):
         }}
     </style>
     {d3_tag}
+    {topojson_tag}
 </head>
 <body>
     <script>
@@ -227,7 +288,6 @@ class D3Renderer(BaseRenderer):
         if base_error:
             return base_error
 
-        # Check for potentially dangerous operations
         dangerous_patterns = [
             "eval(",
             "Function(",
@@ -243,18 +303,14 @@ class D3Renderer(BaseRenderer):
         code_lower = code.lower()
         for pattern in dangerous_patterns:
             if pattern.lower() in code_lower:
-                # Allow fetch for D3 data loading but warn
                 if pattern == "fetch(":
-                    continue  # D3 often uses fetch for data
+                    continue  # D3 uses fetch for data loading
                 return f"Code contains potentially unsafe operation: {pattern}"
 
-        # Basic check for D3-like code
         d3_markers = ["d3.", "svg.", ".append(", ".attr(", ".select(", ".data("]
         has_d3 = any(marker in code for marker in d3_markers)
         
         if not has_d3:
-            # It might still be valid JS that creates a chart
-            # Just warn but don't block
             pass
 
         return None

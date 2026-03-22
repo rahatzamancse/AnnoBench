@@ -1,0 +1,241 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "085_mosaic_chart_with_labels",
+  "task_id": "t02_compare_origins",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Encircle or highlight USA's 8-cylinder block and label it 'USA unique: 8-cyl dominance', (2) Add a text note for Europe/Japan observing they lack significant 8-cylinder representation, and (3) Add an arrow pointing to Japan's small 3-cylinder segment noting it as a distinctive feature of Japanese fuel-efficient cars.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\n\nChart Description: This mosaic chart shows the distribution of cars by Origin (Europe, Japan, USA) and number of Cylinders. The width of each column represents the proportion of cars from that origin, and the height of each cell represents the cylinder distribution within that origin.\n\nTask: Add annotations: (1) Encircle or highlight USA's 8-cylinder block and label it 'USA unique: 8-cyl dominance', (2) Add a text note for Europe/Japan observing they lack significant 8-cylinder representation, and (3) Add an arrow pointing to Japan's small 3-cylinder segment noting it as a distinctive feature of Japanese fuel-efficient cars.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n\n// Set up dimensions\nconst margin = { top: 60, right: 120, bottom: 80, left: 60 }; // Increased right margin for legend and annotations\nconst width = 960 - margin.left - margin.right;\nconst height = 500 - margin.top - margin.bottom;\n\n// Append SVG to the body\nconst svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n// Title\nsvg.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", -margin.top / 2)\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"20px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Car Distribution by Origin and Cylinders\");\n\n// Load data\n// Assuming cars.csv has 'Origin' and 'Cylinders' columns.\n// Example cars.csv content:\n// Origin,Cylinders,Horsepower,Weight,Acceleration,ModelYear\n// USA,8,130,3504,12,70\n// Japan,4,97,2300,15,76\n// Europe,4,75,2120,16,74\n// USA,6,100,3200,15,75\n// Japan,3,48,1900,18,78\n// USA,8,150,4000,10,70\n// Europe,4,80,2200,17,73\n// Japan,4,65,1950,19,79\n// USA,6,110,3000,14,72\nd3.csv(\"cars.csv\").then(data => {\n    // Data preprocessing\n    // Ensure Cylinders are treated as numbers for sorting, but as strings for categories\n    data.forEach(d => {\n        d.Cylinders = +d.Cylinders; // Convert to number\n    });\n\n    // Get unique origins and cylinders\n    const origins = Array.from(new Set(data.map(d => d.Origin))).sort();\n    const cylinders = Array.from(new Set(data.map(d => d.Cylinders))).sort(d3.ascending); // Sort numerically\n\n    // Calculate total car count\n    const totalCars = data.length;\n\n    // Calculate origin proportions and counts\n    const originCounts = d3.rollup(data, v => v.length, d => d.Origin);\n    const originProportions = new Map();\n    origins.forEach(origin => {\n        originProportions.set(origin, originCounts.get(origin) / totalCars);\n    });\n\n    // Calculate cylinder proportions within each origin\n    const originCylinderCounts = d3.rollup(data, v => v.length, d => d.Origin, d => d.Cylinders);\n    const originCylinderProportions = new Map();\n\n    origins.forEach(origin => {\n        const cylinderMap = new Map();\n        const currentOriginTotal = originCounts.get(origin);\n        cylinders.forEach(cylinder => {\n            const count = originCylinderCounts.get(origin)?.get(cylinder) || 0;\n            cylinderMap.set(cylinder, count / currentOriginTotal);\n        });\n        originCylinderProportions.set(origin, cylinderMap);\n    });\n\n    // Prepare data for drawing rectangles\n    let xOffset = 0;\n    const rectData = [];\n\n    origins.forEach(origin => {\n        const originWidth = originProportions.get(origin) * width;\n        let yOffset = 0;\n\n        // Sort cylinders for consistent stacking\n        const sortedCylinders = Array.from(originCylinderProportions.get(origin).keys()).sort(d3.ascending);\n\n        sortedCylinders.forEach(cylinder => {\n            const cylinderHeight = originCylinderProportions.get(origin).get(cylinder) * height;\n            if (cylinderHeight > 0) { // Only add if there's a segment\n                rectData.push({\n                    origin: origin,\n                    cylinder: cylinder,\n                    x: xOffset,\n                    y: yOffset,\n                    width: originWidth,\n                    height: cylinderHeight\n                });\n                yOffset += cylinderHeight;\n            }\n        });\n        xOffset += originWidth;\n    });\n\n    // Color scale for cylinders\n    const color = d3.scaleOrdinal()\n        .domain(cylinders)\n        .range(d3.schemeCategory10); // Or a custom color scheme\n\n    // Draw the mosaic blocks\n    const blocks = svg.selectAll(\".mosaic-block\")\n        .data(rectData)\n        .enter().append(\"rect\")\n        .attr(\"class\", \"mosaic-block\")\n        .attr(\"x\", d => d.x)\n        .attr(\"y\", d => d.y)\n        .attr(\"width\", d => d.width)\n        .attr(\"height\", d => d.height)\n        .attr(\"fill\", d => color(d.cylinder))\n        .attr(\"stroke\", \"white\")\n        .attr(\"stroke-width\", 1);\n\n    // Add origin labels (at the bottom of each column)\n    let currentX = 0;\n    origins.forEach(origin => {\n        const originWidth = originProportions.get(origin) * width;\n        svg.append(\"text\")\n            .attr(\"x\", currentX + originWidth / 2)\n            .attr(\"y\", height + 20)\n            .attr(\"text-anchor\", \"middle\")\n            .style(\"font-size\", \"12px\")\n            .style(\"font-weight\", \"bold\")\n            .text(origin);\n        currentX += originWidth;\n    });\n\n    // Add cylinder labels (legend)\n    const legend = svg.append(\"g\")\n        .attr(\"class\", \"legend\")\n        .attr(\"transform\", `translate(${width + 10}, 0)`);\n\n    legend.append(\"text\")\n        .attr(\"x\", 0)\n        .attr(\"y\", -10)\n        .style(\"font-weight\", \"bold\")\n        .text(\"Cylinders\");\n\n    cylinders.forEach((cylinder, i) => {\n        legend.append(\"rect\")\n            .attr(\"x\", 0)\n            .attr(\"y\", i * 20)\n            .attr(\"width\", 18)\n            .attr(\"height\", 18)\n            .attr(\"fill\", color(cylinder));\n\n        legend.append(\"text\")\n            .attr(\"x\", 24)\n            .attr(\"y\", i * 20 + 9)\n            .attr(\"dy\", \"0.35em\")\n            .text(cylinder);\n    });\n\n    // --- ANNOTATIONS ---\n\n    // (1) Encircle/highlight USA's 8-cylinder block and label it 'USA unique: 8-cyl dominance'\n    const usa8CylBlock = rectData.find(d => d.origin === \"USA\" && d.cylinder === 8);\n\n    if (usa8CylBlock) {\n        // Add a rectangle around the block\n        svg.append(\"rect\")\n            .attr(\"x\", usa8CylBlock.x - 3) // Slightly expand the highlight rect\n            .attr(\"y\", usa8CylBlock.y - 3)\n            .attr(\"width\", usa8CylBlock.width + 6)\n            .attr(\"height\", usa8CylBlock.height + 6)\n            .attr(\"fill\", \"none\")\n            .attr(\"stroke\", \"red\")\n            .attr(\"stroke-width\", 3)\n            .attr(\"stroke-dasharray\", \"5,5\"); // Dashed border for highlight\n\n        // Add label\n        svg.append(\"text\")\n            .attr(\"x\", usa8CylBlock.x + usa8CylBlock.width + 10) // To the right of the block\n            .attr(\"y\", usa8CylBlock.y + usa8CylBlock.height / 2)\n            .attr(\"dy\", \"0.35em\") // Vertically center\n            .attr(\"text-anchor\", \"start\") // Align text to start from this point\n            .style(\"font-size\", \"14px\")\n            .style(\"font-weight\", \"bold\")\n            .style(\"fill\", \"red\")\n            .text(\"USA unique: 8-cyl dominance\");\n    }\n\n    // (2) Add a text note for Europe/Japan observing they lack significant 8-cylinder representation\n    // Find the first block for Europe and Japan to get their column positions\n    const europeOriginRect = rectData.find(d => d.origin === \"Europe\");\n    const japanOriginRect = rectData.find(d => d.origin === \"Japan\");\n\n    if (europeOriginRect && japanOriginRect) {\n        // Calculate the center point between Europe's start and Japan's end\n        const xPos = (europeOriginRect.x + japanOriginRect.x + japanOriginRect.width) / 2;\n        svg.append(\"text\")\n            .attr(\"x\", xPos)\n            .attr(\"y\", -30) // Further above the chart area\n            .attr(\"text-anchor\", \"middle\")\n            .style(\"font-size\", \"13px\")\n            .style(\"fill\", \"darkblue\")\n            .style(\"font-style\", \"italic\")\n            .text(\"Europe & Japan: Lack significant 8-cylinder representation\");\n    }\n\n\n    // (3) Add an arrow pointing to Japan's small 3-cylinder segment noting it as a distinctive feature of Japanese fuel-efficient cars.\n    const japan3CylBlock = rectData.find(d => d.origin === \"Japan\" && d.cylinder === 3);\n\n    if (japan3CylBlock) {\n        // Define arrow properties\n        const arrowHeadSize = 8;\n\n        // Calculate arrow start and end points\n        const blockCenterX = japan3CylBlock.x + japan3CylBlock.width / 2;\n        const blockCenterY = japan3CylBlock.y + japan3CylBlock.height / 2;\n\n        // Arrow points from a bit to the right and above the block\n        const arrowStartX = blockCenterX + japan3CylBlock.width / 2 + 40; // Further right\n        const arrowStartY = blockCenterY - japan3CylBlock.height / 2 - 30; // Further up\n        const arrowEndX = blockCenterX + japan3CylBlock.width / 2; // Point to the right edge of the block\n        const arrowEndY = blockCenterY;\n\n        // Add arrow definition to SVG (for reusability)\n        svg.append(\"defs\").append(\"marker\")\n            .attr(\"id\", \"arrowhead\")\n            .attr(\"viewBox\", \"-0 -5 10 10\")\n            .attr(\"refX\", 10) // Adjust refX to make the tip of the arrow touch the line end\n            .attr(\"refY\", 0)\n            .attr(\"orient\", \"auto\")\n            .attr(\"markerWidth\", arrowHeadSize)\n            .attr(\"markerHeight\", arrowHeadSize)\n            .append(\"path\")\n            .attr(\"d\", \"M 0 -5 L 10 0 L 0 5 z\")\n            .attr(\"fill\", \"green\");\n\n        // Draw the arrow line\n        svg.append(\"line\")\n            .attr(\"x1\", arrowStartX)\n            .attr(\"y1\", arrowStartY)\n            .attr(\"x2\", arrowEndX)\n            .attr(\"y2\", arrowEndY)\n            .attr(\"stroke\", \"green\")\n            .attr(\"stroke-width\", 2)\n            .attr(\"marker-end\", \"url(#arrowhead)\"); // Attach arrowhead\n\n        // Add text note\n        svg.append(\"text\")\n            .attr(\"x\", arrowStartX)\n            .attr(\"y\", arrowStartY - 5) // Slightly above arrow start\n            .attr(\"text-anchor\", \"start\")\n            .style(\"font-size\", \"13px\")\n            .style(\"fill\", \"green\")\n            .style(\"font-style\", \"italic\")\n            .text(\"Distinctive feature of Japanese fuel-efficient cars\");\n    }\n\n}).catch(error => {\n    console.error(\"Error loading the CSV data:\", error);\n    // Provide a fallback or message if data loading fails\n    svg.append(\"text\")\n        .attr(\"x\", width / 2)\n        .attr(\"y\", height / 2)\n        .attr(\"text-anchor\", \"middle\")\n        .style(\"font-size\", \"16px\")\n        .style(\"fill\", \"red\")\n        .text(\"Failed to load cars.csv. Please ensure it's in the correct directory.\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 36.2405788898468,
+        "metadata": {
+          "input_tokens": 194,
+          "output_tokens": 3057,
+          "total_tokens": 9541,
+          "output_type": "d3",
+          "inputs_used": [],
+          "annotation_images": {
+            "annotated": "6b9bc4cd1ab9/annotated.png"
+          },
+          "chart_description": "This mosaic chart shows the distribution of cars by Origin (Europe, Japan, USA) and number of Cylinders. The width of each column represents the proportion of cars from that origin, and the height of each cell represents the cylinder distribution within that origin."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "6b9bc4cd1ab9/annotated.png"
+      },
+      "vlm_evaluations": []
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow",
+    "enclosure"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_type-enclosure",
+    "annotation_ensemble-5",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}
