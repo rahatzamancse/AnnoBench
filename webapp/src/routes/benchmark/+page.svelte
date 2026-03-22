@@ -64,7 +64,9 @@
 		type LLMConfig,
 		type PreviewTaskItem,
 		participantState,
-		initParticipantId
+		initParticipantId,
+		configState,
+		loadConfig
 	} from '$lib/stores.svelte';
 	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox, formatSeconds, formatTimestamp } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
@@ -88,13 +90,19 @@
 	let previewTasks = $state<PreviewTaskItem[]>([]);
 	let previewLoading = $state(false);
 	let sampledTasks = $state<PreviewTaskItem[]>([]);
-	const DESCRIPTION_LEVELS = [
-		{ level: 'basic-description', name: 'Basic', description: 'General chart type and topic' },
-		{ level: 'elemental-and-encoding', name: 'Elemental & Encoding', description: 'Axes, encodings, and visual elements' },
-		{ level: 'statistical-and-relational', name: 'Statistical & Relational', description: 'Data patterns, trends, and relationships' },
-		{ level: 'perceptual-cognitive', name: 'Perceptual & Cognitive', description: 'Insights, context, and interpretation' },
-		{ level: 'contextual-domain', name: 'Contextual & Domain', description: 'Domain-specific context and implications' },
-	] as const;
+	function humanizeLevel(level: string): string {
+		return level
+			.split('-')
+			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+			.join(' ');
+	}
+
+	const DESCRIPTION_LEVELS = $derived(
+		(configState.config?.description_levels ?? []).map((dl) => ({
+			level: dl.level,
+			name: humanizeLevel(dl.level),
+		}))
+	);
 
 	let chartDescriptionSlider = $state(0);
 
@@ -160,12 +168,13 @@
 			benchmarkState.modelInfo, benchmarkState.benchmarkConfig, config,
 		);
 	}
-	const availableInputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
-	const availableOutputTypes = ['vegalite', 'vega', 'svg', 'd3', 'raster'];
+	const availableInputTypes = $derived(configState.config?.input_types ?? []);
+	const availableOutputTypes = $derived(configState.config?.input_types ?? []);
 
 	onMount(async () => {
 		loadProviders();
 		loadScoringRubrics();
+		loadConfig();
 		initParticipantId();
 		await Promise.all([loadRunsList(), loadActiveRuns()]);
 
@@ -1044,7 +1053,7 @@
 			<div>
 				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Prompt Level</h3>
 				<div class="flex flex-wrap gap-2">
-					{#each ['Intent', 'Execution'] as level}
+					{#each configState.config?.prompt_levels ?? [] as level}
 						<button
 							onclick={() => promptLevel = level}
 							class="rounded-lg border px-4 py-2 text-sm transition-all
@@ -1091,7 +1100,6 @@
 									>{i + 1}</span>
 									<div>
 										<span class="text-xs font-medium text-[var(--text-primary)]">{dl.name}</span>
-										<span class="ml-1.5 text-xs text-[var(--text-muted)]">{dl.description}</span>
 									</div>
 								</div>
 							{/each}

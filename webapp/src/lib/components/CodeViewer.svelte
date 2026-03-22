@@ -15,7 +15,7 @@
 
 	interface Props {
 		content: string;
-		language: 'javascript' | 'json' | 'r' | 'xml' | 'text';
+		language: string;
 		class?: string;
 	}
 

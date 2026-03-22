@@ -299,7 +299,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 					{#if manualEvalEntries.length > 0}
 						<div class="mt-2 grid grid-cols-2 gap-1.5">
 							{#each manualEvalEntries as [pid, evalData]}
-								{@const mer = evalData.manual_evaluation_result}
+								{@const mer = evalData.manual_evaluation_results}
 								{@const isCurrent = pid === participantState.participantId}
 								<div class="flex items-center gap-2 overflow-hidden rounded-md px-2.5 py-1.5 text-xs {isCurrent ? 'bg-[var(--color-aurora-green)]/15 ring-1 ring-[var(--color-aurora-green)]/40' : 'bg-[var(--bg-hover)]'}">
 									<span class="shrink-0 font-mono font-semibold {isCurrent ? 'text-[var(--color-aurora-green)]' : 'text-[var(--color-aurora-cyan)]'}">{pid}</span>

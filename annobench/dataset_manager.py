@@ -23,6 +23,16 @@ INPUT_TYPE_FILES: dict[str, list[str]] = {
     "ggplot2": ["ggplot2.r", "ggplot2.R", "code.ggplot2.r", "code.R", "code.r", "code.ggplot2.R"],
 }
 
+# Display metadata for each format type - labels and syntax highlighting languages
+FORMAT_METADATA: dict[str, dict[str, str | None]] = {
+    "raster":   {"label": "Raster",    "code_language": None},
+    "svg":      {"label": "SVG",       "code_language": "xml"},
+    "vegalite": {"label": "Vega-Lite", "code_language": "json"},
+    "vega":     {"label": "Vega",      "code_language": "json"},
+    "d3":       {"label": "D3",        "code_language": "javascript"},
+    "ggplot2":  {"label": "ggplot2",   "code_language": "r"},
+}
+
 
 class DatasetError(Exception):
     """Base exception for dataset-related errors."""

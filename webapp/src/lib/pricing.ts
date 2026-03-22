@@ -1,94 +1,25 @@
 /**
- * Default pricing (per 1M tokens) for OpenAI, Anthropic Claude, and Google Gemini.
- * Sources: platform.openai.com, docs.anthropic.com, ai.google.dev (Mar 2026).
- * For unknown models the user enters custom prices in the modal.
+ * Pricing utilities that read model pricing from the providers state
+ * (loaded from GET /providers). For unknown models the user enters
+ * custom prices in the cost confirmation modal.
  */
 
-export interface ModelPricing {
-	/** Cost per 1M input tokens (USD) */
-	input_per_1m: number;
-	/** Cost per 1M output tokens (USD) */
-	output_per_1m: number;
-	/**
-	 * Approximate token count when a 1024x1024 image is sent as vision input.
-	 * A value of 0 means the model does not support vision.
-	 */
-	image_input_tokens: number;
-}
-
-/** Text-token pricing for known models. Key = model id prefix for lookup. */
-const MODEL_PRICING: Record<string, ModelPricing> = {
-	// OpenAI (Standard tier)
-	'gpt-5.2': { input_per_1m: 1.75, output_per_1m: 14.0, image_input_tokens: 765 },
-	'gpt-5': { input_per_1m: 1.25, output_per_1m: 10.0, image_input_tokens: 765 },
-	'gpt-5-mini': { input_per_1m: 0.25, output_per_1m: 2.0, image_input_tokens: 765 },
-	'gpt-5-nano': { input_per_1m: 0.05, output_per_1m: 0.4, image_input_tokens: 765 },
-	'o3': { input_per_1m: 2.0, output_per_1m: 8.0, image_input_tokens: 765 },
-	'o4-mini': { input_per_1m: 1.1, output_per_1m: 4.4, image_input_tokens: 765 },
-	'gpt-4.1': { input_per_1m: 2.0, output_per_1m: 8.0, image_input_tokens: 765 },
-	'gpt-4.1-mini': { input_per_1m: 0.4, output_per_1m: 1.6, image_input_tokens: 1659 },
-	'gpt-4.1-nano': { input_per_1m: 0.1, output_per_1m: 0.4, image_input_tokens: 2519 },
-	'gpt-4o': { input_per_1m: 2.5, output_per_1m: 10.0, image_input_tokens: 765 },
-	'gpt-4o-mini': { input_per_1m: 0.15, output_per_1m: 0.6, image_input_tokens: 25501 },
-
-	// Anthropic Claude (base input/output, docs.anthropic.com)
-	'claude-opus-4': { input_per_1m: 15, output_per_1m: 75, image_input_tokens: 1000 },
-	'claude-sonnet-4': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
-	'claude-3.7-sonnet': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
-	'claude-3.5-sonnet': { input_per_1m: 3, output_per_1m: 15, image_input_tokens: 1000 },
-	'claude-3-opus': { input_per_1m: 15, output_per_1m: 75, image_input_tokens: 1000 },
-	'claude-3-haiku': { input_per_1m: 0.25, output_per_1m: 1.25, image_input_tokens: 1000 },
-
-	// Google Gemini (standard tier, ai.google.dev)
-	'gemini-2.5-pro': { input_per_1m: 1.25, output_per_1m: 10, image_input_tokens: 258 },
-	'gemini-2.5-flash': { input_per_1m: 0.30, output_per_1m: 2.50, image_input_tokens: 258 },
-	'gemini-2.0-flash': { input_per_1m: 0.10, output_per_1m: 0.40, image_input_tokens: 258 },
-	'gemini-1.5-pro': { input_per_1m: 1.25, output_per_1m: 5, image_input_tokens: 258 },
-	'gemini-1.5-flash': { input_per_1m: 0.075, output_per_1m: 0.30, image_input_tokens: 258 }
-};
+import { providersState, type ModelPricing, type ImageGenPricing } from './stores.svelte';
 
 /**
- * Per-image pricing for OpenAI image generation.
- * Prices vary by model, quality, and output size.
- */
-export const OPENAI_IMAGE_GEN_PRICING: Record<
-	string,
-	Record<'low' | 'medium' | 'high', Record<'1024x1024' | '1024x1536' | '1536x1024', number>>
-> = {
-	'gpt-image-1.5': {
-		low: { '1024x1024': 0.009, '1024x1536': 0.013, '1536x1024': 0.013 },
-		medium: { '1024x1024': 0.034, '1024x1536': 0.05, '1536x1024': 0.05 },
-		high: { '1024x1024': 0.133, '1024x1536': 0.2, '1536x1024': 0.2 }
-	},
-	'gpt-image-latest': {
-		low: { '1024x1024': 0.009, '1024x1536': 0.013, '1536x1024': 0.013 },
-		medium: { '1024x1024': 0.034, '1024x1536': 0.05, '1536x1024': 0.05 },
-		high: { '1024x1024': 0.133, '1024x1536': 0.2, '1536x1024': 0.2 }
-	},
-	'gpt-image-1': {
-		low: { '1024x1024': 0.011, '1024x1536': 0.016, '1536x1024': 0.016 },
-		medium: { '1024x1024': 0.042, '1024x1536': 0.063, '1536x1024': 0.063 },
-		high: { '1024x1024': 0.167, '1024x1536': 0.25, '1536x1024': 0.25 }
-	},
-	'gpt-image-1-mini': {
-		low: { '1024x1024': 0.005, '1024x1536': 0.006, '1536x1024': 0.006 },
-		medium: { '1024x1024': 0.011, '1024x1536': 0.015, '1536x1024': 0.015 },
-		high: { '1024x1024': 0.036, '1024x1536': 0.052, '1536x1024': 0.052 }
-	}
-};
-
-/**
- * Look up text-token pricing for a model name. Uses prefix matching so that
- * dated snapshots like "gpt-4o-2024-08-06" or "claude-sonnet-4-20250514" resolve correctly.
+ * Look up text-token pricing for a model name from the loaded providers.
+ * Uses prefix matching so dated snapshots like "claude-sonnet-4-20250514" resolve.
  */
 export function getModelPricing(modelName: string): ModelPricing | null {
-	if (MODEL_PRICING[modelName]) return MODEL_PRICING[modelName];
-
-	const candidates = Object.keys(MODEL_PRICING)
-		.filter((key) => modelName.startsWith(key))
-		.sort((a, b) => b.length - a.length);
-
-	return candidates.length > 0 ? MODEL_PRICING[candidates[0]] : null;
+	for (const provider of providersState.providers) {
+		for (const model of provider.models) {
+			if (!model.pricing) continue;
+			if (modelName === model.value || modelName.startsWith(model.value)) {
+				return model.pricing;
+			}
+		}
+	}
+	return null;
 }
 
 /**
@@ -97,14 +28,24 @@ export function getModelPricing(modelName: string): ModelPricing | null {
  */
 export function getImageGenPricing(
 	imageModelName: string,
-	quality: 'low' | 'medium' | 'high' = 'high',
-	sizeOrCounts: '1024x1024' | '1024x1536' | '1536x1024' | Record<string, number> = '1024x1024'
+	quality: string = 'high',
+	sizeOrCounts: string | Record<string, number> = '1024x1024'
 ): number | null {
-	const modelPricing = OPENAI_IMAGE_GEN_PRICING[imageModelName];
-	if (!modelPricing) {
-		return null;
+	let pricing: ImageGenPricing | undefined;
+	for (const provider of providersState.providers) {
+		for (const model of provider.image_generation_models ?? []) {
+			if (model.value === imageModelName && model.pricing) {
+				pricing = model.pricing;
+				break;
+			}
+		}
+		if (pricing) break;
 	}
-	const qualityPricing = modelPricing[quality];
+
+	if (!pricing) return null;
+
+	const qualityPricing = pricing[quality];
+	if (!qualityPricing) return null;
 
 	if (typeof sizeOrCounts === 'string') {
 		return qualityPricing[sizeOrCounts] ?? null;
@@ -112,18 +53,17 @@ export function getImageGenPricing(
 
 	const entries = Object.entries(sizeOrCounts).filter(([, count]) => count > 0);
 	if (entries.length === 0) {
-		return qualityPricing['1024x1024'];
+		return qualityPricing['1024x1024'] ?? null;
 	}
 
 	let weightedTotal = 0;
 	let totalImages = 0;
 	for (const [size, count] of entries) {
-		const typedSize = size as '1024x1024' | '1024x1536' | '1536x1024';
-		const unitPrice = qualityPricing[typedSize] ?? qualityPricing['1024x1024'];
+		const unitPrice = qualityPricing[size] ?? qualityPricing['1024x1024'] ?? 0;
 		weightedTotal += unitPrice * count;
 		totalImages += count;
 	}
-	return totalImages > 0 ? weightedTotal / totalImages : qualityPricing['1024x1024'];
+	return totalImages > 0 ? weightedTotal / totalImages : (qualityPricing['1024x1024'] ?? null);
 }
 
 export interface CostBreakdown {
@@ -133,9 +73,6 @@ export interface CostBreakdown {
 	totalCost: number;
 }
 
-/**
- * Calculate a full cost breakdown from an estimate and pricing info.
- */
 export function calculateCost(
 	estimatedPromptTokens: number,
 	estimatedCompletionTokens: number,
@@ -157,3 +94,5 @@ export function calculateCost(
 		totalCost: textInputCost + textOutputCost + imageGenCost
 	};
 }
+
+export type { ModelPricing };

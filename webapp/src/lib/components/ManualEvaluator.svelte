@@ -27,10 +27,10 @@
 	import ChartRenderer from './ChartRenderer.svelte';
 	import CodeViewer from './CodeViewer.svelte';
 	import { API_BASE, datasetApiBase, lightbox, getCodeLanguage } from '$lib/utils';
-	import { datasetsState } from '$lib/stores.svelte';
+	import { datasetsState, configState } from '$lib/stores.svelte';
 
 	type ParticipantEvaluation = {
-		manual_evaluation_result?: ManualEvaluationResult;
+		manual_evaluation_results?: ManualEvaluationResult;
 		[key: string]: unknown;
 	};
 
@@ -55,8 +55,8 @@
 	} = $props();
 
 	const currentEval = $derived(currentParticipantId ? allEvaluations[currentParticipantId] : undefined);
-	const existingResponses = $derived(currentEval?.manual_evaluation_result?.responses ?? null);
-	const existingNotes = $derived(currentEval?.manual_evaluation_result?.notes ?? '');
+	const existingResponses = $derived(currentEval?.manual_evaluation_results?.responses ?? null);
+	const existingNotes = $derived(currentEval?.manual_evaluation_results?.notes ?? '');
 	// Input format data fetching
 	let inputFormatData = $state<{ format: string; content: string } | null>(null);
 	let loadingInput = $state(false);
@@ -378,7 +378,7 @@
 										{/if}
 										<CodeViewer
 											content={inputFormatData.content}
-											language={getCodeLanguage(inputFormatData.format)}
+											language={getCodeLanguage(inputFormatData.format, configState.config?.format_metadata)}
 											class="viz-code"
 										/>
 									</div>
@@ -410,7 +410,7 @@
 									<div class="viz-code-container">
 										<CodeViewer
 											content={taskResult.model_output}
-											language={getCodeLanguage(outputFormat)}
+											language={getCodeLanguage(outputFormat, configState.config?.format_metadata)}
 											class="viz-code"
 										/>
 									</div>

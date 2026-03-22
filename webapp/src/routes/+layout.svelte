@@ -6,6 +6,7 @@
 		ClipboardList,
 		Database,
 		FileCode,
+		FileUp,
 		Moon,
 		Package,
 		Play,
@@ -42,6 +43,7 @@
 		{ href: '/rubrics', label: 'Rubrics', icon: ClipboardList },
 		{ href: '/errors', label: 'Errors', icon: Bug },
 		{ href: '/revisit-export', label: 'Revisit Export', icon: Package },
+		{ href: '/revisit-import', label: 'Revisit Import', icon: FileUp },
 		{ href: '/settings', label: 'Settings', icon: Settings }
 	]);
 

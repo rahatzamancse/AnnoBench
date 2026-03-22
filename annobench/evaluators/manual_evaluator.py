@@ -550,7 +550,7 @@ class ManualEvaluator(BaseEvaluator):
         return {
             "evaluation_method": "manual",
             "manual_evaluation_required": True,
-            "manual_evaluation_result": None,
+            "manual_evaluation_results": None,
         }
     
     def evaluate_with_responses(
@@ -571,7 +571,7 @@ class ManualEvaluator(BaseEvaluator):
             return {
                 "evaluation_method": "manual",
                 "manual_evaluation_required": True,
-                "manual_evaluation_result": None,
+                "manual_evaluation_results": None,
                 "validation_errors": errors,
             }
         
@@ -585,7 +585,7 @@ class ManualEvaluator(BaseEvaluator):
         return {
             "evaluation_method": "manual",
             "manual_evaluation_required": False,
-            "manual_evaluation_result": result.to_dict(),
+            "manual_evaluation_results": result.to_dict(),
         }
 
 

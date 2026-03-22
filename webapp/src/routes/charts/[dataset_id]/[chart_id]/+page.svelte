@@ -38,6 +38,9 @@
 		type ChartDescriptionEntry,
 		type AnalysisResult,
 		scoringRubricsState,
+		loadScoringRubrics,
+		configState,
+		loadConfig,
 		participantState,
 		initParticipantId
 	} from '$lib/stores.svelte';
@@ -47,6 +50,7 @@
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import EChart from '$lib/components/EChart.svelte';
 	import type { EChartsOption } from 'echarts';
+	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartId = $derived(page.params.chart_id ?? '');
@@ -89,6 +93,8 @@
 	}
 
 	initParticipantId();
+	loadScoringRubrics();
+	loadConfig();
 
 	// Sync global state when datasetId from URL changes (ChartRenderer uses datasetsState)
 	$effect(() => {
@@ -334,21 +340,10 @@
 	});
 
 	// ── Dimension & VLM selector ─────────────────────────────────────
-	type DimensionKey = 'input_types' | 'output_type' | 'input_output' | 'prompt_level' | 'description_level';
 	let selectedDimension = $state<DimensionKey>('input_output');
 	let selectedVlmJudge = $state<string>('');
 
-	const DIMENSION_LABELS: Record<DimensionKey, string> = {
-		input_types: 'Input Types',
-		output_type: 'Output Type',
-		input_output: 'Input + Output',
-		prompt_level: 'Prompt Level',
-		description_level: 'Description Level'
-	};
-
 	const RUBRIC_COLORS = ['#00d4ff', '#a855f7', '#10b981', '#f59e0b', '#ec4899', '#6366f1'];
-	const ANNOTATION_RUBRICS = ['Presence', 'Placement', 'Clarity', 'Preservation', 'Stylistically Consistent'];
-	const QA_RUBRICS = ['Score'];
 
 	// ── Statistics ────────────────────────────────────────────────────
 	function mean(arr: number[]): number {
@@ -380,7 +375,7 @@
 		const sums: Record<string, number> = {};
 		const counts: Record<string, number> = {};
 		for (const participantEval of Object.values(evals)) {
-			const responses = participantEval.manual_evaluation_result?.responses;
+			const responses = participantEval.manual_evaluation_results?.responses;
 			if (!responses || !Array.isArray(responses)) continue;
 			for (const resp of responses) {
 				const kw = kwById[resp.question_id] ?? resp.question_id;
@@ -405,11 +400,20 @@
 	}
 
 	function getRubricsForResults(results: AnalysisResult[]): string[] {
-		const hasAnnotation = results.some((r) => r.task_type === 'annotation');
-		const hasQA = results.some((r) => r.task_type === 'qa');
+		const taskTypes = new Set(results.map((r) => r.task_type).filter(Boolean));
 		const rubrics: string[] = [];
-		if (hasAnnotation) rubrics.push(...ANNOTATION_RUBRICS);
-		if (hasQA) rubrics.push(...QA_RUBRICS);
+		const seen = new Set<string>();
+		for (const tt of taskTypes) {
+			const rubric = scoringRubricsState.rubrics?.[tt];
+			if (rubric) {
+				for (const q of rubric) {
+					if (!seen.has(q.keyword)) {
+						seen.add(q.keyword);
+						rubrics.push(q.keyword);
+					}
+				}
+			}
+		}
 		return rubrics;
 	}
 
@@ -995,7 +999,7 @@
 						{#key selectedFormat}
 							<CodeViewer 
 								content={formatData.content} 
-								language={getCodeLanguage(selectedFormat)}
+								language={getCodeLanguage(selectedFormat, configState.config?.format_metadata)}
 							/>
 						{/key}
 					</div>
@@ -1006,7 +1010,7 @@
 					{#key selectedFormat}
 						<CodeViewer 
 							content={formatData.content} 
-							language={getCodeLanguage(selectedFormat)}
+							language={getCodeLanguage(selectedFormat, configState.config?.format_metadata)}
 						/>
 					{/key}
 				</div>

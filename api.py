@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import BackgroundTasks, APIRouter, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, APIRouter, FastAPI, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from PIL import Image
@@ -33,6 +33,8 @@ from annobench.models import ModelFactory, ProviderRegistry
 from annobench.dataset_manager import (
     ChartNotFoundError,
     DatasetNotFoundError,
+    FORMAT_METADATA,
+    INPUT_TYPE_FILES,
     MultiDatasetManager,
     TaskNotFoundError,
 )
@@ -404,7 +406,7 @@ async def get_dataset_stats(dataset_id: str):
     total_charts = len(charts)
     total_tasks = len(all_tasks)
 
-    known_formats = {"raster", "svg", "d3", "vega", "vegalite", "ggplot2"}
+    known_formats = set(INPUT_TYPE_FILES.keys())
     format_counts: Dict[str, int] = {f: 0 for f in known_formats}
     format_counts["other"] = 0
     for c in charts:
@@ -415,7 +417,7 @@ async def get_dataset_stats(dataset_id: str):
                 format_counts["other"] += 1
 
     tag_counts: Dict[str, int] = {}
-    prompt_level_counts: Dict[str, int] = {"Intent": 0, "Execution": 0}
+    prompt_level_counts: Dict[str, int] = {}
     chart_type_counts: Dict[str, int] = {}
 
     for _chart_id, task in all_tasks:
@@ -423,13 +425,11 @@ async def get_dataset_stats(dataset_id: str):
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
         levels_in_task = set()
         for p in task.prompts or []:
-            level = (p.get("level") or "Execution")
-            if level in ("Intent", "Execution"):
+            level = p.get("level")
+            if level:
                 levels_in_task.add(level)
-            else:
-                levels_in_task.add("Execution")
         for lev in levels_in_task:
-            prompt_level_counts[lev] += 1
+            prompt_level_counts[lev] = prompt_level_counts.get(lev, 0) + 1
 
     for c in charts:
         ct = c.chart_type or "unknown"
@@ -443,6 +443,12 @@ async def get_dataset_stats(dataset_id: str):
         "prompt_level_counts": prompt_level_counts,
         "chart_type_counts": chart_type_counts,
     }
+
+
+@router.get("/datasets/{dataset_id}/result-counts")
+async def get_dataset_result_counts(dataset_id: str):
+    """Return the number of result entries per chart for a dataset."""
+    return result_manager.get_result_counts_by_chart(dataset_id)
 
 
 # =============================================================================
@@ -1138,6 +1144,137 @@ async def post_revisit_study(request: RevisitStudyRequest):
 
 
 # =============================================================================
+# Revisit Import
+# =============================================================================
+
+_QUESTION_TEXT_TO_KEYWORD: dict[str, str] = {
+    q["question"]: q["keyword"].lower().replace(" ", "_")
+    for q in SCORING_RUBRICS["annotation"]
+}
+
+
+@router.post("/benchmark/revisit-import")
+async def import_revisit_results(file: UploadFile):
+    """Import manual evaluations from a Revisit study results JSON file."""
+    try:
+        raw = await file.read()
+        participants = json.loads(raw)
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise HTTPException(status_code=400, detail=f"Invalid JSON file: {e}")
+
+    if not isinstance(participants, list):
+        raise HTTPException(status_code=400, detail="Expected a JSON array of participant objects")
+
+    imported = 0
+    updated = 0
+    skipped = 0
+    errors: list[str] = []
+
+    for participant in participants:
+        participant_id = participant.get("participantId")
+        if not participant_id:
+            errors.append("Participant entry missing participantId")
+            continue
+
+        answers = participant.get("answers", {})
+        for identifier, answer_entry in answers.items():
+            params = answer_entry.get("parameters")
+            if not params:
+                skipped += 1
+                continue
+            meta = params.get("meta")
+            if not meta:
+                skipped += 1
+                continue
+            answer = answer_entry.get("answer")
+            if not answer or not isinstance(answer, dict):
+                skipped += 1
+                continue
+            ratings = answer.get("ratings")
+            if not ratings:
+                skipped += 1
+                continue
+
+            dataset_id = meta.get("datasetId")
+            chart_id = meta.get("chartId")
+            task_id = meta.get("taskId")
+            model_info = meta.get("modelInfo")
+            benchmark_config = meta.get("benchmarkConfig")
+
+            if not all([dataset_id, chart_id, task_id, model_info, benchmark_config]):
+                errors.append(f"{identifier}: incomplete meta fields")
+                continue
+
+            responses = []
+            for question_text, score_str in ratings.items():
+                question_id = _QUESTION_TEXT_TO_KEYWORD.get(question_text)
+                if question_id is None:
+                    continue
+                try:
+                    value = int(score_str)
+                except (TypeError, ValueError):
+                    value = 0
+                responses.append({
+                    "question_id": question_id,
+                    "value": value,
+                    "timestamp": None,
+                })
+
+            if not responses:
+                errors.append(f"{identifier}: no valid rating responses")
+                continue
+
+            end_time = answer_entry.get("endTime")
+            submitted_at = (
+                datetime.fromtimestamp(end_time / 1000).isoformat()
+                if end_time
+                else datetime.now().isoformat()
+            )
+
+            manual_evaluation = {
+                "evaluation_method": "manual",
+                "manual_evaluation_required": False,
+                "manual_evaluation_results": {
+                    "responses": responses,
+                    "submitted_at": submitted_at,
+                    "evaluator_id": None,
+                    "notes": answer.get("feedback"),
+                },
+            }
+
+            task_data = result_manager._load_task_results_file(dataset_id, chart_id, task_id)
+            entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+            if entry is None:
+                errors.append(f"{identifier}: task entry not found in results")
+                continue
+
+            existing_evals = entry.get("result", {}).get("manual_evaluations") or {}
+            is_update = participant_id in existing_evals
+
+            saved = result_manager.save_manual_evaluation_direct(
+                dataset_id, chart_id, task_id,
+                model_info, benchmark_config,
+                participant_id, manual_evaluation,
+            )
+            if saved is None:
+                errors.append(f"{identifier}: failed to save")
+                continue
+
+            if is_update:
+                updated += 1
+            else:
+                imported += 1
+
+    return {
+        "status": "success",
+        "imported": imported,
+        "updated": updated,
+        "skipped": skipped,
+        "errors": errors,
+    }
+
+
+# =============================================================================
 # VLM Judge API
 # =============================================================================
 
@@ -1450,6 +1587,66 @@ async def get_analysis_results():
 @router.get("/scoring-rubrics")
 async def get_scoring_rubrics():
     return SCORING_RUBRICS
+
+
+# =============================================================================
+# Config API (dynamically discovered from datasets, cached)
+# =============================================================================
+
+_config_cache: Dict[str, Any] | None = None
+
+
+def _build_config() -> Dict[str, Any]:
+    all_formats: set[str] = set()
+    all_prompt_levels: set[str] = set()
+    description_levels: dict[str, int | None] = {}
+
+    for ds_info in datasets.list_datasets():
+        dm = ds_info.manager
+        for chart in dm.list_charts():
+            all_formats.update(chart.available_formats)
+            for desc in chart.chart_descriptions:
+                lvl = desc.get("level")
+                if not lvl:
+                    continue
+                order = desc.get("order")
+                if lvl not in description_levels or (
+                    order is not None and description_levels[lvl] is None
+                ):
+                    description_levels[lvl] = order
+        for _cid, task in dm.get_all_tasks():
+            for p in task.prompts or []:
+                lvl = p.get("level")
+                if lvl:
+                    all_prompt_levels.add(lvl)
+
+    next_order = max((o for o in description_levels.values() if o is not None), default=-1) + 1
+    for lvl in description_levels:
+        if description_levels[lvl] is None:
+            description_levels[lvl] = next_order
+            next_order += 1
+
+    sorted_desc_levels = sorted(description_levels.items(), key=lambda x: x[1])
+
+    return {
+        "input_types": sorted(all_formats),
+        "format_metadata": {
+            fmt: FORMAT_METADATA.get(fmt, {"label": fmt, "code_language": None})
+            for fmt in sorted(all_formats)
+        },
+        "prompt_levels": sorted(all_prompt_levels),
+        "description_levels": [
+            {"level": lvl, "order": order} for lvl, order in sorted_desc_levels
+        ],
+    }
+
+
+@router.get("/config")
+async def get_config():
+    global _config_cache
+    if _config_cache is None:
+        _config_cache = _build_config()
+    return _config_cache
 
 
 def _format_task_results_from_chart_result(

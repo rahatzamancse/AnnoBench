@@ -194,13 +194,10 @@ def _build_revisit_config(
         },
     }
     for tc in task_components:
-        comp: dict = {
+        components[tc["key"]] = {
             "baseComponent": tc["base"],
             "parameters": tc["parameters"],
         }
-        if "meta" in tc:
-            comp["meta"] = tc["meta"]
-        components[tc["key"]] = comp
 
     trials_for_sequence = sequence_components_only if sequence_components_only is not None else task_components
 
@@ -345,7 +342,6 @@ def export_revisit_study(
                     "key": component_key,
                     "task_key": task_key,
                     "base": "image-output-base",
-                    "meta": meta,
                     "parameters": {
                         "taskPrompt": task_result.prompt,
                         "taskType": task_type,
@@ -354,6 +350,7 @@ def export_revisit_study(
                         "configGroup": entry.group_prefix,
                         "inputImage": f"{rel_dir}/input.png",
                         "outputImage": f"{rel_dir}/output.png",
+                        "meta": meta,
                     },
                 })
             else:
@@ -366,7 +363,6 @@ def export_revisit_study(
                     "key": component_key,
                     "task_key": task_key,
                     "base": "text-output-base",
-                    "meta": meta,
                     "parameters": {
                         "taskPrompt": task_result.prompt,
                         "taskType": task_type,
@@ -375,6 +371,7 @@ def export_revisit_study(
                         "configGroup": entry.group_prefix,
                         "inputImage": f"{rel_dir}/input.png",
                         "modelOutput": model_output,
+                        "meta": meta,
                     },
                 })
 

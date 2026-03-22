@@ -95,7 +95,7 @@ class TaskResult:
             kw_sums: dict[str, float] = {}
             kw_counts: dict[str, int] = {}
             for participant_eval in self.manual_evaluations.values():
-                mer = participant_eval.get("manual_evaluation_result")
+                mer = participant_eval.get("manual_evaluation_results")
                 if not mer:
                     continue
                 responses = mer.get("responses", [])
@@ -437,6 +437,37 @@ class ResultManager:
             if task_data.get("task_results"):
                 result.append(task_data)
         return result
+
+    def get_result_counts_by_chart(self, dataset_id: str) -> dict[str, dict[str, int]]:
+        """Return {chart_id: {results, manual_evaluations}} for every chart with results."""
+        ds_dir = self.results_dir / dataset_id
+        if not ds_dir.is_dir():
+            return {}
+        counts: dict[str, dict[str, int]] = {}
+        for chart_dir in ds_dir.iterdir():
+            if not chart_dir.is_dir():
+                continue
+            chart_id = chart_dir.name
+            total_results = 0
+            total_manual = 0
+            for task_dir in chart_dir.iterdir():
+                if not task_dir.is_dir():
+                    continue
+                results_file = task_dir / "results.json"
+                if not results_file.exists():
+                    continue
+                try:
+                    task_data = load_json_file(results_file)
+                    for entry in task_data.get("task_results", []):
+                        total_results += 1
+                        manual_evals = entry.get("result", {}).get("manual_evaluations")
+                        if manual_evals:
+                            total_manual += len(manual_evals)
+                except (JSONParseError, OSError):
+                    continue
+            if total_results > 0:
+                counts[chart_id] = {"results": total_results, "manual_evaluations": total_manual}
+        return counts
 
     def _sanitize_model_name(self, model_name: str) -> str:
         sanitized = re.sub(r'[/\\:*?"<>|]', '_', model_name)

@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark, BarChart3, Layers, ListChecks, Tag } from 'lucide-svelte';
-	import { chartsState, datasetsState, loadCharts, selectDataset } from '$lib/stores.svelte';
+	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark, BarChart3, Layers, ListChecks, Tag, FlaskConical, ClipboardCheck } from 'lucide-svelte';
+	import { chartsState, datasetsState, loadCharts, selectDataset, configState, loadConfig } from '$lib/stores.svelte';
 	import { datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, getTagDistributionGroups } from '$lib/utils';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
 
 	// Sync global state when datasetId from URL changes
+	loadConfig();
+
 	$effect(() => {
 		if (datasetId) {
 			selectDataset(datasetId);
@@ -46,9 +48,13 @@
 		}
 	}
 
-	const formatOrder = ['raster', 'svg', 'd3', 'vega', 'vegalite', 'ggplot2', 'other'] as const;
-	const formatLabels: Record<string, string> = { vegalite: 'Vega-Lite', ggplot2: 'ggplot2' };
-	const promptLevelOrder = ['Intent', 'Execution'] as const;
+	const formatOrder = $derived([...(configState.config?.input_types ?? []), 'other']);
+	const formatLabels = $derived(
+		Object.fromEntries(
+			Object.entries(configState.config?.format_metadata ?? {}).map(([k, v]) => [k, v.label])
+		) as Record<string, string>
+	);
+	const promptLevelOrder = $derived(configState.config?.prompt_levels ?? []);
 	const totalTasks = $derived(datasetStats?.total_tasks ?? 0);
 	const totalCharts = $derived(datasetStats?.total_charts ?? 0);
 	const chartTypeDistributionEntries = $derived(
@@ -124,6 +130,26 @@
 			} catch (e) {
 				console.error('Failed to load tasks for', chart.chart_id);
 			}
+		}
+	}
+
+	let resultCounts = $state<Record<string, { results: number; manual_evaluations: number }>>({});
+
+	$effect(() => {
+		if (chartApiBase) {
+			loadResultCounts();
+		}
+	});
+
+	async function loadResultCounts() {
+		if (!chartApiBase) return;
+		try {
+			const res = await fetch(`${chartApiBase}/result-counts`);
+			if (res.ok) {
+				resultCounts = await res.json();
+			}
+		} catch (e) {
+			console.error('Failed to load result counts', e);
 		}
 	}
 
@@ -517,23 +543,35 @@
 							{/each}
 						</div>
 
-						<!-- Task Counts & Tags -->
-						{#if tasksCache[chart.chart_id]}
-							{@const summary = tasksCache[chart.chart_id]}
-							<div class="flex items-center gap-3 text-xs text-[var(--text-primary)]/40">
-								{#if summary.qa > 0}
-									<span class="flex items-center gap-1">
-										<FileQuestionMark class="h-3.5 w-3.5 text-[var(--color-aurora-cyan)]" />
-										{summary.qa} Q&A
-									</span>
-								{/if}
-								{#if summary.annotation > 0}
-									<span class="flex items-center gap-1">
-										<Sparkles class="h-3.5 w-3.5 text-[var(--color-aurora-purple)]" />
-										{summary.annotation} Annotation
-									</span>
-								{/if}
-							</div>
+					<!-- Task Counts & Tags -->
+					{#if tasksCache[chart.chart_id]}
+						{@const summary = tasksCache[chart.chart_id]}
+						<div class="flex items-center gap-3 text-xs text-[var(--text-primary)]/40">
+							{#if summary.qa > 0}
+								<span class="flex items-center gap-1">
+									<FileQuestionMark class="h-3.5 w-3.5 text-[var(--color-aurora-cyan)]" />
+									{summary.qa} Q&A
+								</span>
+							{/if}
+							{#if summary.annotation > 0}
+								<span class="flex items-center gap-1">
+									<Sparkles class="h-3.5 w-3.5 text-[var(--color-aurora-purple)]" />
+									{summary.annotation} Annotation
+								</span>
+							{/if}
+							{#if resultCounts[chart.chart_id]?.results}
+								<span class="flex items-center gap-1">
+									<FlaskConical class="h-3.5 w-3.5 text-[var(--color-aurora-green)]" />
+									{resultCounts[chart.chart_id].results} Results
+								</span>
+							{/if}
+							{#if resultCounts[chart.chart_id]?.manual_evaluations}
+								<span class="flex items-center gap-1">
+									<ClipboardCheck class="h-3.5 w-3.5 text-[var(--color-aurora-amber)]" />
+									{resultCounts[chart.chart_id].manual_evaluations} Manual Evals
+								</span>
+							{/if}
+						</div>
 							<div class="mt-2 flex flex-wrap gap-1">
 								{#each summary.tags as tag}
 									<span

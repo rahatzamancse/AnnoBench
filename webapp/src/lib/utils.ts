@@ -157,20 +157,11 @@ export function formatSeconds(seconds: number | null | undefined): string {
 	return `${minutes}m ${secs.toFixed(0)}s`;
 }
 
-export function getCodeLanguage(format: string): 'javascript' | 'json' | 'r' | 'xml' | 'text' {
-	switch (format) {
-		case 'vegalite':
-		case 'vega':
-			return 'json';
-		case 'd3':
-			return 'javascript';
-		case 'ggplot2':
-			return 'r';
-		case 'svg':
-			return 'xml';
-		default:
-			return 'text';
+export function getCodeLanguage(format: string, formatMetadata?: Record<string, { code_language: string | null }>): string {
+	if (formatMetadata) {
+		return formatMetadata[format]?.code_language ?? 'text';
 	}
+	return 'text';
 }
 
 export type TagDistributionSingle = { tag: string; count: number };

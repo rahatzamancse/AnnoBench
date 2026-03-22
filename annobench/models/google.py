@@ -222,11 +222,11 @@ ProviderRegistry.register(
         "base_url_placeholder": "https://generativelanguage.googleapis.com",
         "api_key_docs_url": "https://aistudio.google.com/apikey",
         "models": [
-            {"value": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "vision": True},
-            {"value": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "vision": True},
-            {"value": "gemini-2.0-flash", "label": "Gemini 2.0 Flash", "vision": True},
-            {"value": "gemini-1.5-pro", "label": "Gemini 1.5 Pro", "vision": True},
-            {"value": "gemini-1.5-flash", "label": "Gemini 1.5 Flash", "vision": True},
+            {"value": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "vision": True, "pricing": {"input_per_1m": 0.30, "output_per_1m": 2.50, "image_input_tokens": 258}},
+            {"value": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 10, "image_input_tokens": 258}},
+            {"value": "gemini-2.0-flash", "label": "Gemini 2.0 Flash", "vision": True, "pricing": {"input_per_1m": 0.10, "output_per_1m": 0.40, "image_input_tokens": 258}},
+            {"value": "gemini-1.5-pro", "label": "Gemini 1.5 Pro", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 5, "image_input_tokens": 258}},
+            {"value": "gemini-1.5-flash", "label": "Gemini 1.5 Flash", "vision": True, "pricing": {"input_per_1m": 0.075, "output_per_1m": 0.30, "image_input_tokens": 258}},
         ],
         "image_generation_models": [
             {"value": "gemini-2.5-flash-image", "label": "Gemini 2.5 Flash Image (Recommended)"},

@@ -31,6 +31,7 @@
 	} from '$lib/stores.svelte';
 	import EChart from '$lib/components/EChart.svelte';
 	import type { EChartsOption } from 'echarts';
+	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');
@@ -62,7 +63,6 @@
 	let selectedVlmJudge = $state<string>('');
 
 	// ── Viz dimension selector ────────────────────────────────────────
-	type DimensionKey = 'input_types' | 'output_type' | 'input_output' | 'prompt_level' | 'description_level';
 	let selectedDimension = $state<DimensionKey>('input_output');
 
 	// ── Collapsible sections ──────────────────────────────────────────
@@ -360,16 +360,22 @@
 		return [...judges].sort();
 	});
 
-	// ── Rubric keywords ──────────────────────────────────────────────
-	const ANNOTATION_RUBRICS = ['Presence', 'Placement', 'Clarity', 'Preservation', 'Stylistically Consistent'];
-	const QA_RUBRICS = ['Score'];
-
+	// ── Rubric keywords (derived from backend scoring rubrics) ──────
 	function getRubricsForResults(results: AnalysisResult[]): string[] {
-		const hasAnnotation = results.some((r) => r.task_type === 'annotation');
-		const hasQA = results.some((r) => r.task_type === 'qa');
+		const taskTypes = new Set(results.map((r) => r.task_type).filter(Boolean));
 		const rubrics: string[] = [];
-		if (hasAnnotation) rubrics.push(...ANNOTATION_RUBRICS);
-		if (hasQA) rubrics.push(...QA_RUBRICS);
+		const seen = new Set<string>();
+		for (const tt of taskTypes) {
+			const rubric = scoringRubricsState.rubrics?.[tt];
+			if (rubric) {
+				for (const q of rubric) {
+					if (!seen.has(q.keyword)) {
+						seen.add(q.keyword);
+						rubrics.push(q.keyword);
+					}
+				}
+			}
+		}
 		return rubrics;
 	}
 
@@ -386,7 +392,7 @@
 		const sums: Record<string, number> = {};
 		const counts: Record<string, number> = {};
 		for (const participantEval of Object.values(evals)) {
-			const responses = participantEval.manual_evaluation_result?.responses;
+			const responses = participantEval.manual_evaluation_results?.responses;
 			if (!responses || !Array.isArray(responses)) continue;
 			for (const resp of responses) {
 				const kw = kwById[resp.question_id] ?? resp.question_id;
@@ -447,13 +453,6 @@
 		}
 	}
 
-	const DIMENSION_LABELS: Record<DimensionKey, string> = {
-		input_types: 'Input Types',
-		output_type: 'Output Type',
-		input_output: 'Input Types + Output Type',
-		prompt_level: 'Prompt Level',
-		description_level: 'Chart Description Level'
-	};
 
 	const RUBRIC_COLORS = [
 		'#00d4ff', '#a855f7', '#10b981', '#f59e0b', '#ec4899', '#6366f1'
@@ -470,11 +469,11 @@
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
 
-		const dimValues = [...new Set(results.map((r) => getDimensionValue(r, selectedDimension)))].sort();
-		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
-
 		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+
+		const dimValues = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))].sort();
+		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
 
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))];
 		const series: EChartsOption['series'] = [];

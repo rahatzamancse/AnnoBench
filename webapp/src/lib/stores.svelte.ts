@@ -88,6 +88,40 @@ export async function loadScoringRubrics() {
 	}
 }
 
+// App Config (dynamically discovered from backend)
+export interface FormatMetadata {
+	label: string;
+	code_language: string | null;
+}
+
+export interface DescriptionLevel {
+	level: string;
+	order: number;
+}
+
+export interface AppConfig {
+	input_types: string[];
+	format_metadata: Record<string, FormatMetadata>;
+	prompt_levels: string[];
+	description_levels: DescriptionLevel[];
+}
+
+export const configState = $state<{ config: AppConfig | null }>({
+	config: null
+});
+
+export async function loadConfig() {
+	if (configState.config) return;
+	try {
+		const res = await fetch(`${API_BASE}/config`);
+		if (res.ok) {
+			configState.config = await res.json();
+		}
+	} catch {
+		// non-critical
+	}
+}
+
 // Types
 export interface DatasetInfo {
 	dataset_id: string;
@@ -145,15 +179,25 @@ export interface LLMConfig {
 }
 
 // Provider metadata from backend (GET /providers)
+export interface ModelPricing {
+	input_per_1m: number;
+	output_per_1m: number;
+	image_input_tokens: number;
+}
+
+export type ImageGenPricing = Record<string, Record<string, number>>;
+
 export interface ProviderModel {
 	value: string;
 	label: string;
 	vision: boolean;
+	pricing?: ModelPricing;
 }
 
 export interface ProviderImageGenModel {
 	value: string;
 	label: string;
+	pricing?: ImageGenPricing;
 }
 
 export interface ProviderMeta {
@@ -310,7 +354,7 @@ export interface TaskResult {
 	input_render_errors?: Record<string, string>;
 	duration_seconds?: number;
 	manual_evaluations?: Record<string, {
-		manual_evaluation_result?: ManualEvaluationResult;
+		manual_evaluation_results?: ManualEvaluationResult;
 		[key: string]: unknown;
 	}>;
 	manual_evaluation_questions?: ManualQuestion[];
@@ -1331,7 +1375,7 @@ export interface AnalysisResult {
 	score_source: 'manual' | 'automatic' | 'vlm_judge' | 'none';
 	evaluation: Record<string, unknown>;
 	manual_evaluations: Record<string, {
-		manual_evaluation_result?: {
+		manual_evaluation_results?: {
 			responses: ManualEvaluationResponse[];
 			submitted_at?: string;
 			evaluator_id?: string;
