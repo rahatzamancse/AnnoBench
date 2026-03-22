@@ -283,9 +283,11 @@ class RunSummary:
 def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, Any]) -> tuple:
     """Build a hashable key from model and benchmark configuration for dedup matching.
 
-    Only includes fields that semantically affect the task output.
-    Excludes operational limits (max_tokens, image_generation_quality)
-    that don't change the question asked or the model used.
+    Only includes fields that semantically affect the task output:
+    model identity, generation parameters, and benchmark configuration.
+    Excludes model capability flags (supports_vision, supports_image_generation)
+    that may change between code versions without affecting the task,
+    and operational limits (max_tokens, image_generation_quality).
     """
     mi = model_info or {}
     config = mi.get("config") or {}
@@ -293,8 +295,6 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
     return (
         mi.get("model_name", ""),
         config.get("temperature"),
-        mi.get("supports_vision", False),
-        mi.get("supports_image_generation", False),
         config.get("image_generation_model", ""),
         tuple(sorted(bc.get("input_types") or ["vegalite"])),
         bc.get("output_type", "d3"),
