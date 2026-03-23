@@ -5,6 +5,7 @@ FastAPI backend for the annotation benchmark visualization webapp.
 """
 
 import asyncio
+import hashlib
 import json
 import os
 import threading
@@ -1205,7 +1206,9 @@ async def post_revisit_study(request: RevisitStudyRequest):
     entries: list[RevisitTaskEntry] = []
     for sel in request.selections:
         model_name = sel.model_info.get("model_name", "unknown")
-        group_prefix = model_name
+        cfg_key = _build_config_key(sel.model_info, sel.benchmark_config)
+        cfg_hash = hashlib.sha256(repr(cfg_key).encode()).hexdigest()[:8]
+        group_prefix = f"{model_name}_{cfg_hash}"
         for task_ref in sel.tasks:
             ds_id = task_ref["dataset_id"]
             chart_id = task_ref["chart_id"]

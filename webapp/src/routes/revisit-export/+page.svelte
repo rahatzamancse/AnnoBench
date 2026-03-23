@@ -114,8 +114,8 @@
 		return `${chart_id}/${task_id}`;
 	}
 
-	function taskDedupeKey(cfgKey: string, dataset_id: string, chart_id: string, task_id: string): string {
-		return `${cfgKey}::${dataset_id}::${chart_id}::${task_id}`;
+	function taskDedupeKey(cfgKey: string, chart_id: string, task_id: string): string {
+		return `${cfgKey}::${chart_id}::${task_id}`;
 	}
 
 	function formatDuration(totalSec: number): string {
@@ -277,7 +277,7 @@
 			if (!loaded) continue;
 			const ck = buildConfigKey(loaded.model_info, loaded.benchmark_config);
 			for (const t of loaded.tasks) {
-				const dk = taskDedupeKey(ck, t.dataset_id, t.chart_id, t.task_id);
+				const dk = taskDedupeKey(ck, t.chart_id, t.task_id);
 				if (!tasks.has(dk)) {
 					tasks.set(dk, {
 						model_info: loaded.model_info,
@@ -297,7 +297,7 @@
 			if (!group) continue;
 			for (const t of group.tasks) {
 				if (!sel.selectedKeys.has(taskKey(t.chart_id, t.task_id))) continue;
-				const dk = taskDedupeKey(cfgKey, t.dataset_id, t.chart_id, t.task_id);
+				const dk = taskDedupeKey(cfgKey, t.chart_id, t.task_id);
 				if (!tasks.has(dk)) {
 					tasks.set(dk, {
 						model_info: group.model_info,
@@ -318,6 +318,15 @@
 	const totalMergedTasks = $derived(mergedTasks.size);
 	const mergedConfigCount = $derived(
 		new Set([...mergedTasks.values()].map((t) => t.cfgKey)).size
+	);
+
+	const effectiveSelectedRunCount = $derived(
+		[...selectedRunIds].filter((id) => filteredRunIdSet.has(id)).length
+	);
+
+	const configGroupKeySet = $derived(new Set(configGroups.map((g) => g.key)));
+	const effectiveSelectedConfigCount = $derived(
+		Object.keys(selectedConfigs).filter((k) => configGroupKeySet.has(k)).length
 	);
 
 	const runsStillLoading = $derived(
@@ -1201,19 +1210,17 @@
 						{#if selectedRunIds.size > 0}
 							<p>
 								<span class="text-[var(--color-aurora-cyan)]"
-									>{[...selectedRunIds].filter((id) => filteredRunIdSet.has(id)).length}</span
+									>{effectiveSelectedRunCount}</span
 								>
-								run{[...selectedRunIds].filter((id) => filteredRunIdSet.has(id)).length !== 1
-									? 's'
-									: ''} selected
+								run{effectiveSelectedRunCount !== 1 ? 's' : ''} selected
 							</p>
 						{/if}
-						{#if Object.keys(selectedConfigs).length > 0}
+						{#if effectiveSelectedConfigCount > 0}
 							<p>
 								<span class="text-[var(--color-aurora-purple)]"
-									>{Object.keys(selectedConfigs).length}</span
+									>{effectiveSelectedConfigCount}</span
 								>
-								config{Object.keys(selectedConfigs).length !== 1 ? 's' : ''} selected
+								config{effectiveSelectedConfigCount !== 1 ? 's' : ''} selected
 							</p>
 						{/if}
 						<div class="mt-2 border-t border-[var(--color-aurora-purple)]/15 pt-2">
