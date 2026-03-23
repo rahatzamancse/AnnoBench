@@ -417,6 +417,20 @@
 		return rubrics;
 	}
 
+	function getMaxScoreForResults(results: AnalysisResult[]): number {
+		const taskTypes = new Set(results.map((r) => r.task_type).filter(Boolean));
+		let maxScore = 0;
+		for (const tt of taskTypes) {
+			const rubric = scoringRubricsState.rubrics?.[tt];
+			if (rubric) {
+				for (const q of rubric) {
+					if (q.total_score > maxScore) maxScore = q.total_score;
+				}
+			}
+		}
+		return maxScore || 10;
+	}
+
 	function descLevelKey(r: AnalysisResult): string {
 		if (!r.chart_description_levels || r.chart_description_levels.length === 0) return 'none';
 		return `level ${r.chart_description_levels.length}`;
@@ -467,6 +481,7 @@
 		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
 		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		const maxScore = getMaxScoreForResults(scorableResults);
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))];
 		const series: EChartsOption['series'] = [];
 		const errorSeries: EChartsOption['series'] = [];
@@ -490,7 +505,7 @@
 				const err = ci95(modelMeans);
 				barData.push(Number(avg.toFixed(2)));
 				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
-				errorHigh.push(Number(Math.min(10, avg + err).toFixed(2)));
+				errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 			}
 			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
 			series.push({
@@ -570,8 +585,8 @@
 				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
 			},
 			yAxis: {
-				type: 'value', min: 0, max: 10,
-				name: 'Score (0-10)',
+				type: 'value', min: 0, max: maxScore,
+				name: `Score (0-${maxScore})`,
 				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
 				axisLabel: { color: cc.textMuted, fontSize: 11 },
 				axisLine: { show: false }, axisTick: { show: false },
@@ -594,6 +609,7 @@
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))].sort();
 		if (modelNames.length === 0) return emptyChartOption('No models found');
+		const maxScore = getMaxScoreForResults(scorableResults);
 		const series: EChartsOption['series'] = [];
 		const errorSeries: EChartsOption['series'] = [];
 		const barCatGap = 0.3;
@@ -612,7 +628,7 @@
 				const err = ci95(scores);
 				barData.push(Number(avg.toFixed(2)));
 				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
-				errorHigh.push(Number(Math.min(10, avg + err).toFixed(2)));
+				errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 			}
 			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
 			series.push({
@@ -692,8 +708,8 @@
 				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
 			},
 			yAxis: {
-				type: 'value', min: 0, max: 10,
-				name: 'Score (0-10)',
+				type: 'value', min: 0, max: maxScore,
+				name: `Score (0-${maxScore})`,
 				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
 				axisLabel: { color: cc.textMuted, fontSize: 11 },
 				axisLine: { show: false }, axisTick: { show: false },

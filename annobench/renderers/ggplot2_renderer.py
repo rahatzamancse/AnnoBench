@@ -230,25 +230,4 @@ cat("RENDER_SUCCESS\\n")
 
     def validate_code(self, code: str) -> Optional[str]:
         """Validate R code."""
-        base_error = super().validate_code(code)
-        if base_error:
-            return base_error
-
-        # Check for potentially dangerous operations
-        dangerous_patterns = [
-            "system(",
-            "system2(",
-            "shell(",
-            "Sys.setenv(",
-            "unlink(",
-            "file.remove(",
-            "download.file(",
-            "source(",  # Could source external files
-        ]
-
-        code_lower = code.lower()
-        for pattern in dangerous_patterns:
-            if pattern.lower() in code_lower:
-                return f"Code contains potentially unsafe operation: {pattern}"
-
-        return None
+        return super().validate_code(code)

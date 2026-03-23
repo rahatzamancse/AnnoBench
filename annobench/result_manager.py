@@ -16,7 +16,10 @@ each entry identified by its (model_info, benchmark_config) pair.
 """
 
 import json
+import os
 import re
+import tempfile
+import threading
 import warnings
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
@@ -407,6 +410,31 @@ class ResultManager:
         self._summary_cache: dict[str, RunSummary] = {}
         self._cache_run_ids: set[str] | None = None
 
+        self._file_locks: dict[Path, threading.Lock] = {}
+        self._file_locks_guard = threading.Lock()
+
+    def _get_file_lock(self, path: Path) -> threading.Lock:
+        """Return a per-path lock, creating one on first access."""
+        with self._file_locks_guard:
+            if path not in self._file_locks:
+                self._file_locks[path] = threading.Lock()
+            return self._file_locks[path]
+
+    @staticmethod
+    def _atomic_json_write(path: Path, data: dict[str, Any]) -> None:
+        """Write JSON to *path* atomically via a temp file + os.replace."""
+        fd, tmp_path = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump(data, f, indent=2)
+            os.replace(tmp_path, path)
+        except BaseException:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
+
     # ------------------------------------------------------------------
     # Path helpers
     # ------------------------------------------------------------------
@@ -529,8 +557,7 @@ class ResultManager:
     def _save_task_results_file(self, dataset_id: str, chart_id: str, task_id: str, data: dict[str, Any]) -> None:
         path = self._get_task_results_path(dataset_id, chart_id, task_id)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2)
+        self._atomic_json_write(path, data)
 
     def _build_entry(
         self,
@@ -587,8 +614,7 @@ class ResultManager:
     def _save_run_index(self, run_id: str, data: dict[str, Any]) -> None:
         path = self._get_run_index_path(run_id)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2)
+        self._atomic_json_write(path, data)
 
     def _load_run_index(self, run_id: str) -> dict[str, Any]:
         path = self._get_run_index_path(run_id)
@@ -610,11 +636,13 @@ class ResultManager:
     ) -> None:
         """Save/update a single task result identified by config key (no run index)."""
         task_id = task_result.task_id
-        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-        _ensure_root_fields(task_data, task_result)
-        entry = self._build_entry(model_info, benchmark_config, task_result)
-        _upsert_entry(task_data, entry)
-        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            _ensure_root_fields(task_data, task_result)
+            entry = self._build_entry(model_info, benchmark_config, task_result)
+            _upsert_entry(task_data, entry)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
     # ------------------------------------------------------------------
     # Incremental save (used during benchmark runs)
@@ -653,11 +681,13 @@ class ResultManager:
     ) -> None:
         """Save a single task result to disk and register it in the run index."""
         task_id = task_result.task_id
-        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-        _ensure_root_fields(task_data, task_result)
-        entry = self._build_entry(model_info, benchmark_config, task_result)
-        _upsert_entry(task_data, entry)
-        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            _ensure_root_fields(task_data, task_result)
+            entry = self._build_entry(model_info, benchmark_config, task_result)
+            _upsert_entry(task_data, entry)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
         run_index = self._load_run_index(run_id)
         run_index.setdefault("tasks", []).append({
@@ -943,12 +973,14 @@ class ResultManager:
         vlm_eval: dict[str, Any],
     ) -> None:
         """Append a single VLM evaluation to a task's entry."""
-        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-        entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
-        if entry is None:
-            return
-        entry.setdefault("vlm_evaluations", []).append(vlm_eval)
-        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+            if entry is None:
+                return
+            entry.setdefault("vlm_evaluations", []).append(vlm_eval)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
     def save_manual_evaluation_direct(
         self,
@@ -961,16 +993,18 @@ class ResultManager:
         manual_evaluation: dict[str, Any],
     ) -> TaskResult | None:
         """Save a participant's manual evaluation to a task entry identified by config key."""
-        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-        entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
-        if entry is None:
-            return None
-        result_dict = entry.get("result", {})
-        evaluations = result_dict.get("manual_evaluations") or {}
-        evaluations[participant_id] = manual_evaluation
-        result_dict["manual_evaluations"] = evaluations
-        entry["result"] = result_dict
-        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+            if entry is None:
+                return None
+            result_dict = entry.get("result", {})
+            evaluations = result_dict.get("manual_evaluations") or {}
+            evaluations[participant_id] = manual_evaluation
+            result_dict["manual_evaluations"] = evaluations
+            entry["result"] = result_dict
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
         md = dict(result_dict.get("metadata", {}))
         images = entry.get("images", {})
@@ -993,18 +1027,20 @@ class ResultManager:
         participant_id: str,
     ) -> TaskResult | None:
         """Remove a single participant's manual evaluation from a task entry."""
-        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-        entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
-        if entry is None:
-            return None
-        result_dict = entry.get("result", {})
-        evaluations = result_dict.get("manual_evaluations") or {}
-        if participant_id not in evaluations:
-            return None
-        del evaluations[participant_id]
-        result_dict["manual_evaluations"] = evaluations if evaluations else None
-        entry["result"] = result_dict
-        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+            if entry is None:
+                return None
+            result_dict = entry.get("result", {})
+            evaluations = result_dict.get("manual_evaluations") or {}
+            if participant_id not in evaluations:
+                return None
+            del evaluations[participant_id]
+            result_dict["manual_evaluations"] = evaluations if evaluations else None
+            entry["result"] = result_dict
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
         md = dict(result_dict.get("metadata", {}))
         images = entry.get("images", {})
@@ -1031,6 +1067,29 @@ class ResultManager:
         if entry is None:
             return []
         return entry.get("vlm_evaluations", [])
+
+    def get_config_timestamps(self) -> dict[tuple, str]:
+        """Build a mapping from config_key -> latest run timestamp.
+
+        Scans all run index files and returns the most recent timestamp
+        for each unique (model_info, benchmark_config) combination.
+        """
+        self._refresh_cache()
+        timestamps: dict[tuple, str] = {}
+        for run_id in list(self._summary_cache):
+            try:
+                run_index = self._load_run_index(run_id)
+            except RunNotFoundError:
+                continue
+            mi = run_index.get("model_info", {})
+            bc = run_index.get("benchmark_config", {})
+            ts = run_index.get("timestamp", "")
+            if not ts:
+                continue
+            key = _build_config_key(mi, bc)
+            if key not in timestamps or ts > timestamps[key]:
+                timestamps[key] = ts
+        return timestamps
 
     def get_all_task_results(self) -> list[dict[str, Any]]:
         """Scan all task results.json files and return every non-error entry.
@@ -1105,6 +1164,8 @@ class ResultManager:
                         "eval_error": eval_error,
                         "meta_error": meta_error,
                         "duration_seconds": result.get("duration_seconds", 0),
+                        "model_info": mi,
+                        "benchmark_config": bc,
                     })
         return errors
 
@@ -1116,13 +1177,285 @@ class ResultManager:
         index: int,
     ) -> bool:
         """Remove a specific task result entry by index. Returns True if removed."""
-        task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-        entries = task_data.get("task_results", [])
-        if index < 0 or index >= len(entries):
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entries = task_data.get("task_results", [])
+            if index < 0 or index >= len(entries):
+                return False
+            entries.pop(index)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+            return True
+
+    _VLM_ERROR_ISSUES = frozenset({
+        "Could not parse VLM response",
+        "Invalid JSON in VLM response",
+        "Missing annotation images",
+        "Could not load input or output images for VLM evaluation.",
+    })
+
+    def find_vlm_judge_errors(self) -> list[dict[str, Any]]:
+        """Scan all task results and return VLM judge evaluation entries that contain errors."""
+        errors: list[dict[str, Any]] = []
+        for results_file in self.results_dir.rglob("results.json"):
+            if "runs" in results_file.parts:
+                continue
+            try:
+                task_data = load_json_file(results_file)
+            except (JSONParseError, OSError):
+                continue
+            dataset_id = task_data.get("dataset_id", "")
+            chart_id = task_data.get("chart_id", "")
+            task_id = task_data.get("task_id", "")
+            for idx, entry in enumerate(task_data.get("task_results", [])):
+                vlm_evals = entry.get("vlm_evaluations", [])
+                for vi, vlm_eval in enumerate(vlm_evals):
+                    issues = vlm_eval.get("issues", [])
+                    if not any(i in self._VLM_ERROR_ISSUES for i in issues):
+                        continue
+                    mi = entry.get("model_info", {})
+                    bc = entry.get("benchmark_config", {})
+                    judge = vlm_eval.get("judge_model", {})
+                    errors.append({
+                        "dataset_id": dataset_id,
+                        "chart_id": chart_id,
+                        "task_id": task_id,
+                        "entry_index": idx,
+                        "vlm_eval_index": vi,
+                        "model_name": mi.get("model_name", "unknown"),
+                        "model_type": mi.get("model_type", ""),
+                        "input_types": bc.get("input_types", []),
+                        "output_type": bc.get("output_type", ""),
+                        "prompt_level": bc.get("prompt_level", ""),
+                        "judge_provider": judge.get("provider", ""),
+                        "judge_model": judge.get("model_name", ""),
+                        "explanation": vlm_eval.get("explanation", ""),
+                        "issues": issues,
+                    })
+        return errors
+
+    def remove_vlm_judge_error(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        entry_index: int,
+        vlm_eval_index: int,
+    ) -> bool:
+        """Remove a specific VLM judge evaluation entry. Returns True if removed."""
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entries = task_data.get("task_results", [])
+            if entry_index < 0 or entry_index >= len(entries):
+                return False
+            vlm_evals = entries[entry_index].get("vlm_evaluations", [])
+            if vlm_eval_index < 0 or vlm_eval_index >= len(vlm_evals):
+                return False
+            vlm_evals.pop(vlm_eval_index)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+            return True
+
+    def delete_run(self, run_id: str, delete_results: bool = False) -> bool:
+        """Delete a run index file. If delete_results, also remove matching task entries."""
+        try:
+            run_index = self._load_run_index(run_id)
+        except RunNotFoundError:
             return False
-        entries.pop(index)
-        self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+
+        if delete_results:
+            import shutil
+            run_mi = run_index.get("model_info", {})
+            run_bc = run_index.get("benchmark_config", {})
+            for task_ref in run_index.get("tasks", []):
+                ds = task_ref["dataset_id"]
+                cid = task_ref["chart_id"]
+                tid = task_ref["task_id"]
+                path = self._get_task_results_path(ds, cid, tid)
+                with self._get_file_lock(path):
+                    task_data = self._load_task_results_file(ds, cid, tid)
+                    entry = _find_entry_by_config_key(task_data, run_mi, run_bc)
+                    if entry is None:
+                        continue
+                    self._cleanup_entry_images(ds, cid, tid, entry)
+                    task_data["task_results"].remove(entry)
+                    self._save_task_results_file(ds, cid, tid, task_data)
+
+        self._get_run_index_path(run_id).unlink(missing_ok=True)
+        self._invalidate_cache()
         return True
+
+    def clear_run_evaluations(
+        self,
+        run_id: str,
+        clear_vlm: bool = False,
+        clear_manual: bool = False,
+    ) -> int:
+        """Clear VLM and/or manual evaluations from task entries matching a run's config.
+
+        Returns the number of entries modified.
+        """
+        try:
+            run_index = self._load_run_index(run_id)
+        except RunNotFoundError:
+            return 0
+
+        run_mi = run_index.get("model_info", {})
+        run_bc = run_index.get("benchmark_config", {})
+        modified = 0
+
+        for task_ref in run_index.get("tasks", []):
+            ds = task_ref["dataset_id"]
+            cid = task_ref["chart_id"]
+            tid = task_ref["task_id"]
+            path = self._get_task_results_path(ds, cid, tid)
+            with self._get_file_lock(path):
+                task_data = self._load_task_results_file(ds, cid, tid)
+                entry = _find_entry_by_config_key(task_data, run_mi, run_bc)
+                if entry is None:
+                    continue
+                changed = False
+                if clear_vlm and entry.get("vlm_evaluations"):
+                    entry["vlm_evaluations"] = []
+                    changed = True
+                if clear_manual and entry.get("manual_evaluations"):
+                    entry["manual_evaluations"] = {}
+                    changed = True
+                if changed:
+                    self._save_task_results_file(ds, cid, tid, task_data)
+                    modified += 1
+
+        self._invalidate_cache()
+        return modified
+
+    def delete_task_result_entry(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        entry_index: int,
+    ) -> bool:
+        """Delete a specific task result entry by index, including its images."""
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entries = task_data.get("task_results", [])
+            if entry_index < 0 or entry_index >= len(entries):
+                return False
+            self._cleanup_entry_images(dataset_id, chart_id, task_id, entries[entry_index])
+            entries.pop(entry_index)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+            return True
+
+    def clear_task_evaluations(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        clear_vlm: bool = False,
+        clear_manual: bool = False,
+    ) -> int:
+        """Clear VLM and/or manual evaluations from all entries of a task.
+
+        Returns the number of entries modified.
+        """
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        modified = 0
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            for entry in task_data.get("task_results", []):
+                changed = False
+                if clear_vlm and entry.get("vlm_evaluations"):
+                    entry["vlm_evaluations"] = []
+                    changed = True
+                if clear_manual and entry.get("manual_evaluations"):
+                    entry["manual_evaluations"] = {}
+                    changed = True
+                if changed:
+                    modified += 1
+            if modified:
+                self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        self._invalidate_cache()
+        return modified
+
+    def clear_vlm_evaluations(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        entry_index: int,
+    ) -> bool:
+        """Clear all VLM evaluations for a specific entry."""
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entries = task_data.get("task_results", [])
+            if entry_index < 0 or entry_index >= len(entries):
+                return False
+            entries[entry_index]["vlm_evaluations"] = []
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+            return True
+
+    def remove_vlm_evaluation(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        entry_index: int,
+        vlm_index: int,
+    ) -> bool:
+        """Remove a single VLM evaluation by index."""
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            entries = task_data.get("task_results", [])
+            if entry_index < 0 or entry_index >= len(entries):
+                return False
+            vlm_evals = entries[entry_index].get("vlm_evaluations", [])
+            if vlm_index < 0 or vlm_index >= len(vlm_evals):
+                return False
+            vlm_evals.pop(vlm_index)
+            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+            return True
+
+    def list_all_task_locations(self) -> list[dict[str, str]]:
+        """Fast directory scan to list all tasks that have results."""
+        tasks = []
+        for ds_dir in sorted(self.results_dir.iterdir()):
+            if not ds_dir.is_dir() or ds_dir.name == "runs":
+                continue
+            for chart_dir in sorted(ds_dir.iterdir()):
+                if not chart_dir.is_dir():
+                    continue
+                for task_dir in sorted(chart_dir.iterdir()):
+                    if not task_dir.is_dir():
+                        continue
+                    if (task_dir / "results.json").exists():
+                        tasks.append({
+                            "dataset_id": ds_dir.name,
+                            "chart_id": chart_dir.name,
+                            "task_id": task_dir.name,
+                        })
+        return tasks
+
+    def _cleanup_entry_images(
+        self,
+        dataset_id: str,
+        chart_id: str,
+        task_id: str,
+        entry: dict[str, Any],
+    ) -> None:
+        """Remove the image directory for a task result entry."""
+        import shutil
+        images = entry.get("images", {})
+        for val in images.values():
+            img_path = val if isinstance(val, str) else None
+            if img_path and "/" in img_path:
+                img_dir_name = img_path.split("/")[0]
+                img_dir = self.get_task_dir(dataset_id, chart_id, task_id) / img_dir_name
+                if img_dir.is_dir():
+                    shutil.rmtree(img_dir, ignore_errors=True)
+                return
 
     def compute_summary(self, chart_results: list[ChartResult]) -> BenchmarkSummary:
         total_tasks = 0

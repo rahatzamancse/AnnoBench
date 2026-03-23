@@ -933,8 +933,15 @@ def _execute_rerun_sync(
     chart_dir: str,
     chart_descriptions: list,
     task_raw_config: dict,
+    feed_previous_error: bool = False,
 ) -> None:
-    """Run a single task rerun and save directly to task results.json."""
+    """Run a single task rerun and save directly to task results.json.
+
+    When *feed_previous_error* is True the old entry's model output and error
+    are passed via ``TaskExecutorConfig.error_context``.  The executor appends
+    them to the LLM prompt at generation time only — the stored ``prompt``
+    field stays clean and ``previous_attempt`` is saved in metadata instead.
+    """
     rerun_key = (dataset_id, chart_id, task_id, _build_config_key(model_info, benchmark_config))
     try:
         dm = datasets.get_manager(dataset_id)
@@ -959,6 +966,22 @@ def _execute_rerun_sync(
         rd["metadata"] = md
         old_task_result = TaskResultData.from_dict(rd)
 
+    error_context = None
+    if feed_previous_error and old_entry:
+        old_result = old_entry.get("result", {})
+        old_output = old_result.get("model_output", "")
+        old_eval = old_result.get("evaluation", {})
+        old_meta = old_result.get("metadata", {})
+        error_text = old_eval.get("error", "") or old_meta.get("error", "")
+        render_error = old_meta.get("output_render_error", "")
+        if render_error and not error_text:
+            error_text = render_error
+        elif render_error:
+            error_text = f"{error_text}\nRender error: {render_error}"
+
+        if old_output and error_text:
+            error_context = {"model_output": old_output, "error": error_text}
+
     try:
         chart_dir_path = Path(chart_dir)
         chart_description_levels = benchmark_config.get("chart_description_levels")
@@ -974,6 +997,7 @@ def _execute_rerun_sync(
             system_prompt=None,
             prompt_level=prompt_level,
             chart_description_levels=chart_description_levels,
+            error_context=error_context,
         )
         task_executor = TaskExecutor(dm, executor_config)
         exec_result = task_executor.run_task(runner, task_raw_config, chart_id)
@@ -1087,6 +1111,88 @@ async def rerun_single_task(
     return Response(
         status_code=202,
         content=json.dumps({"status": "accepted", "message": "Rerun started in background"}),
+        media_type="application/json",
+    )
+
+
+@router.post("/benchmark/tasks/{dataset_id}/{chart_id}/{task_id}/rerun-with-error-feed")
+async def rerun_single_task_with_error_feed(
+    dataset_id: str,
+    chart_id: str,
+    task_id: str,
+    background_tasks: BackgroundTasks,
+    body: RerunTaskRequest,
+):
+    """Rerun a task, feeding the previous model output and error back into the prompt."""
+    task_data = result_manager._load_task_results_file(dataset_id, chart_id, task_id)
+    entry = _find_entry_by_config_key(task_data, body.model_info, body.benchmark_config)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Task entry not found for the given model/config")
+
+    try:
+        dm = _get_dataset_manager(dataset_id)
+    except HTTPException:
+        raise
+    try:
+        dm.get_task(chart_id, task_id)
+    except TaskNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Task not found: {chart_id}/{task_id}")
+    try:
+        chart_info = dm.get_chart(chart_id)
+    except ChartNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Chart not found: {chart_id}")
+
+    runner_config = _runner_config_from_model_info(body.model_info, body.api_key)
+    if not runner_config.get("api_key"):
+        raise HTTPException(
+            status_code=401,
+            detail="API key required for this model. Provide api_key in the request body or set the appropriate env var.",
+        )
+    try:
+        runner = LLMRunner.from_config(runner_config)
+        if not runner.is_available():
+            raise HTTPException(
+                status_code=401,
+                detail="API key required for this model or model unavailable. Provide api_key in the request body.",
+            )
+    except Exception as e:
+        err = str(e).lower()
+        if "api" in err and "key" in err or "auth" in err or "401" in err or "403" in err:
+            raise HTTPException(
+                status_code=401,
+                detail="API key required for this model. Provide api_key in the request body.",
+            )
+        raise HTTPException(status_code=500, detail=str(e))
+
+    chart_dir_str = str(chart_info.chart_dir)
+    chart_descriptions = getattr(chart_info, "chart_descriptions", []) or []
+    task_info = dm.get_task(chart_id, task_id)
+    rerun_key = (dataset_id, chart_id, task_id, _build_config_key(body.model_info, body.benchmark_config))
+
+    with _pending_reruns_lock:
+        if rerun_key in _pending_reruns:
+            raise HTTPException(
+                status_code=409,
+                detail="A rerun for this task is already in progress.",
+            )
+        _pending_reruns.add(rerun_key)
+
+    background_tasks.add_task(
+        _execute_rerun_sync,
+        dataset_id,
+        chart_id,
+        task_id,
+        body.model_info,
+        body.benchmark_config,
+        runner_config,
+        chart_dir_str,
+        chart_descriptions,
+        task_info.raw_config,
+        True,
+    )
+    return Response(
+        status_code=202,
+        content=json.dumps({"status": "accepted", "message": "Rerun with error feed started in background"}),
         media_type="application/json",
     )
 
@@ -1566,6 +1672,7 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
 async def get_analysis_results():
     """Get all task results by scanning task result files directly."""
     raw_entries = result_manager.get_all_task_results()
+    config_timestamps = result_manager.get_config_timestamps()
     all_results: List[Dict[str, Any]] = []
 
     for raw in raw_entries:
@@ -1575,6 +1682,9 @@ async def get_analysis_results():
 
         task = TaskResultData.from_dict(result_dict)
         effective_rubric_scores, score_source = task.get_effective_rubric_scores()
+
+        cfg_key = _build_config_key(model_info, benchmark_config)
+        timestamp = config_timestamps.get(cfg_key, "")
 
         all_results.append({
             "model_name": model_info.get("model_name", "Unknown"),
@@ -1595,6 +1705,7 @@ async def get_analysis_results():
             "manual_evaluations": task.manual_evaluations or {},
             "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
             "status": "error" if task.evaluation.get("error") else "completed",
+            "timestamp": timestamp,
         })
 
     return {"results": all_results, "total": len(all_results)}
@@ -1887,6 +1998,48 @@ async def remove_error_results(request: RemoveErrorsRequest):
     for (ds, chart, task), indices in grouped.items():
         for idx in sorted(indices, reverse=True):
             if result_manager.remove_error_result(ds, chart, task, idx):
+                removed += 1
+            else:
+                failed += 1
+
+    return {"removed": removed, "failed": failed}
+
+
+class VlmJudgeErrorKey(BaseModel):
+    dataset_id: str
+    chart_id: str
+    task_id: str
+    entry_index: int
+    vlm_eval_index: int
+
+
+class RemoveVlmJudgeErrorsRequest(BaseModel):
+    entries: List[VlmJudgeErrorKey]
+
+
+@router.get("/errors/vlm-judge")
+async def list_vlm_judge_errors():
+    """Return all VLM judge evaluation entries that contain errors."""
+    return {"errors": result_manager.find_vlm_judge_errors()}
+
+
+@router.post("/errors/vlm-judge/remove")
+async def remove_vlm_judge_errors(request: RemoveVlmJudgeErrorsRequest):
+    """Remove specific VLM judge evaluation entries.
+
+    Entries are processed in reverse vlm_eval_index order per task result entry
+    to keep indices stable.
+    """
+    grouped: Dict[tuple, list[int]] = {}
+    for e in request.entries:
+        key = (e.dataset_id, e.chart_id, e.task_id, e.entry_index)
+        grouped.setdefault(key, []).append(e.vlm_eval_index)
+
+    removed = 0
+    failed = 0
+    for (ds, chart, task, entry_idx), vlm_indices in grouped.items():
+        for vi in sorted(vlm_indices, reverse=True):
+            if result_manager.remove_vlm_judge_error(ds, chart, task, entry_idx, vi):
                 removed += 1
             else:
                 failed += 1

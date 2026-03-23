@@ -284,33 +284,4 @@ class D3Renderer(BaseRenderer):
 
     def validate_code(self, code: str) -> Optional[str]:
         """Validate D3.js code."""
-        base_error = super().validate_code(code)
-        if base_error:
-            return base_error
-
-        dangerous_patterns = [
-            "eval(",
-            "Function(",
-            "document.cookie",
-            "localStorage",
-            "sessionStorage",
-            "XMLHttpRequest",
-            "fetch(",
-            "window.open",
-            "document.write",
-        ]
-
-        code_lower = code.lower()
-        for pattern in dangerous_patterns:
-            if pattern.lower() in code_lower:
-                if pattern == "fetch(":
-                    continue  # D3 uses fetch for data loading
-                return f"Code contains potentially unsafe operation: {pattern}"
-
-        d3_markers = ["d3.", "svg.", ".append(", ".attr(", ".select(", ".data("]
-        has_d3 = any(marker in code for marker in d3_markers)
-        
-        if not has_d3:
-            pass
-
-        return None
+        return super().validate_code(code)

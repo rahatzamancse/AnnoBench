@@ -69,8 +69,9 @@ export function lightbox(node: HTMLImageElement) {
 	};
 }
 
-// In development, connect directly to backend; in production, use nginx proxy
-export const API_BASE = import.meta.env.DEV ? 'http://localhost:8000' : '/api';
+// VITE_API_BASE overrides the backend URL; defaults to localhost:8000 in dev, /api in prod.
+export const API_BASE =
+	import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? 'http://localhost:8000' : '/api');
 
 /**
  * Build the API base URL for a dataset's charts/tasks endpoints.

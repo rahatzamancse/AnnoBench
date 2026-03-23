@@ -28,6 +28,12 @@ VISION_MODELS = [
     "gemini-1.5-flash",
 ]
 
+THINKING_MODELS = [
+    "gemini-3",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+]
+
 IMAGE_GENERATION_MODELS = [
     "gemini-2.5-flash-image",
     "gemini-3.1-flash-image-preview",
@@ -60,6 +66,9 @@ class GoogleModel(LLMModel):
         ) or any(im in self._name.lower() for im in IMAGE_GENERATION_MODELS)
         self._image_generation_model: str = config.get(
             "image_generation_model", "gemini-2.5-flash-image"
+        )
+        self._is_thinking_model: bool = any(
+            tm in self._name.lower() for tm in THINKING_MODELS
         )
 
     # -- properties ----------------------------------------------------------
@@ -107,6 +116,8 @@ class GoogleModel(LLMModel):
             temperature=temperature,
             max_output_tokens=max_tokens,
         )
+        if self._is_thinking_model:
+            gen_config.thinking_config = types.ThinkingConfig(thinking_budget=0)
         if system_prompt:
             gen_config.system_instruction = system_prompt
 
@@ -116,8 +127,27 @@ class GoogleModel(LLMModel):
             config=gen_config,
         )
 
+        finish_reason = None
+        if response.candidates:
+            finish_reason = response.candidates[0].finish_reason
+        if finish_reason and str(finish_reason) == "MAX_TOKENS":
+            logger.warning(
+                "Gemini response truncated (finish_reason=MAX_TOKENS) for model %s. "
+                "Consider increasing max_tokens (currently %d).",
+                self._name,
+                max_tokens,
+            )
+
         text = response.text or ""
         usage = response.usage_metadata
+        thoughts_tokens = getattr(usage, "thoughts_token_count", 0) or 0
+        if thoughts_tokens:
+            logger.info(
+                "Gemini %s used %d thinking tokens, %d output tokens",
+                self._name,
+                thoughts_tokens,
+                usage.candidates_token_count if usage else 0,
+            )
         token_usage = TokenUsage(
             input_tokens=usage.prompt_token_count if usage else 0,
             output_tokens=usage.candidates_token_count if usage else 0,

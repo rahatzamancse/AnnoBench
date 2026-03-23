@@ -17,7 +17,7 @@ from .base import LLMModel, ModelResponse, TokenUsage
 
 logger = logging.getLogger(__name__)
 
-VISION_KEYWORDS = ["vision", "llava", "bakllava", "multimodal"]
+VISION_KEYWORDS = ["vision", "llava", "bakllava", "multimodal", "gemma3", "mllama"]
 
 
 class OllamaModel(LLMModel):
@@ -198,17 +198,19 @@ ProviderRegistry.register(
     "ollama",
     {
         "label": "Ollama",
-        "default_model": "llama3.2-vision",
+        "default_model": "llama3.2-vision:11b",
         "api_key_env": None,
         "api_key_placeholder": None,
         "base_url_placeholder": "http://localhost:11434",
         "api_key_docs_url": None,
         "models": [
-            {"value": "llama3.2-vision", "label": "Llama 3.2 Vision", "vision": True},
-            {"value": "llava", "label": "LLaVA", "vision": True},
-            {"value": "llama3.2", "label": "Llama 3.2", "vision": False},
-            {"value": "mistral", "label": "Mistral", "vision": False},
-            {"value": "codellama", "label": "Code Llama", "vision": False},
+            {"value": "llama3.2-vision:11b", "label": "Llama 3.2 Vision 11B", "vision": True},
+            {"value": "llava:13b", "label": "LLaVA 13B", "vision": True},
+            {"value": "gemma3:27b", "label": "Gemma 3 27B", "vision": True},
+            {"value": "qwen3:30b", "label": "Qwen 3 30B", "vision": False},
+            {"value": "gpt-oss:20b", "label": "GPT-OSS 20B", "vision": False},
+            {"value": "deepseek-r1:14b", "label": "DeepSeek R1 14B", "vision": False},
+            {"value": "deepseek-coder:6.7b", "label": "DeepSeek Coder 6.7B", "vision": False},
         ],
         "image_generation_models": None,
         "default_image_generation_model": None,

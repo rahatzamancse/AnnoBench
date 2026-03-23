@@ -21,6 +21,7 @@
 		model_info: Record<string, unknown>;
 		benchmark_config: Record<string, unknown>;
 		tasks: { dataset_id: string; chart_id: string; task_id: string; task_type: string }[];
+		timestamp: string;
 	}
 
 	interface ConfigSelection {
@@ -63,16 +64,21 @@
 					model_info: r.model_info,
 					benchmark_config: r.benchmark_config,
 					tasks: [],
+					timestamp: r.timestamp ?? '',
 				});
 			}
-			grouped.get(ck)!.tasks.push({
+			const group = grouped.get(ck)!;
+			group.tasks.push({
 				dataset_id: r.dataset_id,
 				chart_id: r.chart_id,
 				task_id: r.task_id,
 				task_type: r.task_type,
 			});
+			if ((r.timestamp ?? '') > group.timestamp) {
+				group.timestamp = r.timestamp ?? '';
+			}
 		}
-		return [...grouped.values()].sort((a, b) => a.model_name.localeCompare(b.model_name));
+		return [...grouped.values()].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 	});
 
 	const selectedConfigKeys = $derived(Object.keys(selectedConfigs));
@@ -121,6 +127,17 @@
 		if (h > 0) return `${h}h ${m}m`;
 		if (m > 0) return `${m}m ${s}s`;
 		return `${s}s`;
+	}
+
+	function formatDate(ts: string): string {
+		if (!ts) return '';
+		try {
+			const d = new Date(ts);
+			if (isNaN(d.getTime())) return ts.slice(0, 10);
+			return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+		} catch {
+			return ts.slice(0, 10);
+		}
 	}
 
 	function taskKey(chart_id: string, task_id: string): string {
@@ -327,6 +344,9 @@
 									<div class="flex-1 min-w-0">
 										<div class="flex items-center gap-2">
 											<span class="font-medium text-[var(--text-primary)]">{cfg.model_name}</span>
+											{#if cfg.timestamp}
+												<span class="text-[10px] text-[var(--text-primary)]/30">{formatDate(cfg.timestamp)}</span>
+											{/if}
 										</div>
 										<div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--text-primary)]/40">
 											{#if bc.input_types}

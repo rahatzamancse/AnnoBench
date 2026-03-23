@@ -47,6 +47,7 @@
 	});
 
 	// ── Filter state ──────────────────────────────────────────────────
+	let filterModels = $state<string[]>([]);
 	let filterDatasets = $state<string[]>([]);
 	let filterInputTypes = $state<string[]>([]);
 	let filterOutputTypes = $state<string[]>([]);
@@ -70,6 +71,7 @@
 	let resultsListExpanded = $state(true);
 
 	// ── Unique values from all results ────────────────────────────────
+	const allModelNames = $derived([...new Set(analysisState.results.map((r) => r.model_name))].sort());
 	const allDatasetIds = $derived([...new Set(analysisState.results.map((r) => r.dataset_id))].sort());
 	const allInputTypes = $derived([...new Set(analysisState.results.flatMap((r) => r.inputs_used))].sort());
 	const allOutputTypes = $derived([...new Set(analysisState.results.map((r) => r.output_type).filter(Boolean))].sort());
@@ -106,6 +108,7 @@
 	// ── Filtered results (before manual selection) ────────────────────
 	const filteredResults = $derived.by(() => {
 		return analysisState.results.filter((r) => {
+			if (filterModels.length > 0 && !filterModels.includes(r.model_name)) return false;
 			if (filterDatasets.length > 0 && !filterDatasets.includes(r.dataset_id)) return false;
 			if (filterInputTypes.length > 0 && !r.inputs_used.some((i) => filterInputTypes.includes(i)))
 				return false;
@@ -379,6 +382,20 @@
 		return rubrics;
 	}
 
+	function getMaxScoreForResults(results: AnalysisResult[]): number {
+		const taskTypes = new Set(results.map((r) => r.task_type).filter(Boolean));
+		let maxScore = 0;
+		for (const tt of taskTypes) {
+			const rubric = scoringRubricsState.rubrics?.[tt];
+			if (rubric) {
+				for (const q of rubric) {
+					if (q.total_score > maxScore) maxScore = q.total_score;
+				}
+			}
+		}
+		return maxScore || 10;
+	}
+
 	// ── Extract per-rubric scores (strict separation) ────────────────
 	function getManualScores(r: AnalysisResult): Record<string, number> | null {
 		const evals = r.manual_evaluations;
@@ -475,6 +492,7 @@
 		const dimValues = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))].sort();
 		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
 
+		const maxScore = getMaxScoreForResults(scorableResults);
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))];
 		const series: EChartsOption['series'] = [];
 		const errorSeries: EChartsOption['series'] = [];
@@ -502,7 +520,7 @@
 				const err = ci95(modelMeans);
 				barData.push(Number(avg.toFixed(2)));
 				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
-				errorHigh.push(Number(Math.min(10, avg + err).toFixed(2)));
+				errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 			}
 
 			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
@@ -592,8 +610,8 @@
 			yAxis: {
 				type: 'value',
 				min: 0,
-				max: 10,
-				name: 'Score (0-10)',
+				max: maxScore,
+				name: `Score (0-${maxScore})`,
 				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
 				axisLabel: { color: cc.textMuted, fontSize: 11 },
 				axisLine: { show: false },
@@ -620,6 +638,7 @@
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))].sort();
 		if (modelNames.length === 0) return emptyChartOption('No models found');
 
+		const maxScore = getMaxScoreForResults(scorableResults);
 		const series: EChartsOption['series'] = [];
 		const errorSeries: EChartsOption['series'] = [];
 		const barCatGap = 0.3;
@@ -640,7 +659,7 @@
 				const err = ci95(scores);
 				barData.push(Number(avg.toFixed(2)));
 				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
-				errorHigh.push(Number(Math.min(10, avg + err).toFixed(2)));
+				errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 			}
 
 			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
@@ -730,8 +749,8 @@
 			yAxis: {
 				type: 'value',
 				min: 0,
-				max: 10,
-				name: 'Score (0-10)',
+				max: maxScore,
+				name: `Score (0-${maxScore})`,
 				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
 				axisLabel: { color: cc.textMuted, fontSize: 11 },
 				axisLine: { show: false },
@@ -996,9 +1015,34 @@
 			</button>
 
 			{#if filtersExpanded}
-				<div class="space-y-5 border-t border-[var(--border-subtle)] px-6 py-5">
-					<!-- Dataset Filter -->
-					<div>
+			<div class="space-y-5 border-t border-[var(--border-subtle)] px-6 py-5">
+				<!-- Models Filter -->
+				<div>
+					<div class="mb-2 flex items-center justify-between">
+						<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Models</h3>
+						<div class="flex gap-2">
+							<button onclick={() => (filterModels = [...allModelNames])} class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline">All</button>
+							<button onclick={() => (filterModels = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
+						</div>
+					</div>
+					<div class="flex flex-wrap gap-1.5">
+						{#each allModelNames as model}
+							{@const active = filterModels.includes(model)}
+							<button
+								onclick={() => (filterModels = toggleFilter(filterModels, model))}
+								class="rounded-md border px-2.5 py-1 text-xs transition-all
+									{active
+									? 'border-blue-500/50 bg-blue-500/10 text-blue-400'
+									: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+							>
+								{model}
+							</button>
+						{/each}
+					</div>
+				</div>
+
+				<!-- Dataset Filter -->
+				<div>
 						<div class="mb-2 flex items-center justify-between">
 							<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Datasets</h3>
 							<div class="flex gap-2">

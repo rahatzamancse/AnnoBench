@@ -16,10 +16,11 @@
 		RotateCcw,
 		Repeat2,
 		Play,
-		Trash2
+		Trash2,
+		MessageSquare
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox } from '$lib/utils';
-	import { scoringRubricsState, participantState } from '$lib/stores.svelte';
+	import { scoringRubricsState, participantState, normalizeVlmScores } from '$lib/stores.svelte';
 	import type { TaskResult, StoredVLMEvaluation } from '$lib/stores.svelte';
 
 	interface Props {
@@ -30,15 +31,18 @@
 		onDeleteManualEval?: (result: TaskResult) => Promise<void>;
 		onOpenFullPrompt?: (result: TaskResult) => void;
 		onRerunTask?: (result: TaskResult) => void;
+		onRerunWithErrorFeed?: (result: TaskResult) => void;
 		isRerunning?: boolean;
+		isRerunningWithErrorFeed?: boolean;
 		showChartId?: boolean;
 		selectedVlmModel?: string;
+		globalVlmModel?: string | null;
 		onSelectVlmModel?: (modelName: string) => void;
 		onRunVlmJudge?: (result: TaskResult) => void;
 		vlmJudgeRunning?: boolean;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onDeleteManualEval, onOpenFullPrompt, onRerunTask, isRerunning = false, showChartId = true, selectedVlmModel, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onDeleteManualEval, onOpenFullPrompt, onRerunTask, onRerunWithErrorFeed, isRerunning = false, isRerunningWithErrorFeed = false, showChartId = true, selectedVlmModel, globalVlmModel = null, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
 
 	const vlmEvals = $derived(result.vlm_evaluations ?? []);
 
@@ -57,6 +61,21 @@
 			if (found) return found.eval;
 		}
 		return vlmModels[vlmModels.length - 1]?.eval;
+	});
+
+	const displayedScores = $derived.by((): Record<string, number> => {
+		if (globalVlmModel && activeVlm && Object.keys(activeVlm.scores).length > 0) {
+			const scores = normalizeVlmScores(result, activeVlm);
+			if (Object.keys(scores).length > 0) return scores;
+		}
+		return result.effective_rubric_scores ?? {};
+	});
+
+	const displayedScoreSource = $derived.by((): string | undefined => {
+		if (globalVlmModel && activeVlm && Object.keys(activeVlm.scores).length > 0) {
+			return 'vlm_judge';
+		}
+		return result.score_source;
 	});
 
 	let expanded = $state(false);
@@ -170,6 +189,9 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</div>
 				<div class="flex items-center gap-2 mt-0.5">
 					{#if showChartId}
+						{#if result.dataset_id}
+							<span class="text-[10px] rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[var(--text-muted)]">{result.dataset_id}</span>
+						{/if}
 						<span class="text-sm text-[var(--text-muted)]">{result.chart_id}</span>
 						<span class="text-[var(--text-primary)]/20">•</span>
 					{/if}
@@ -190,16 +212,16 @@ function hasOutputVisual(r: TaskResult): boolean {
 			{/if}
 			<span
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-				style="background: {getScoreSourceColor(result.score_source)}20; color: {getScoreSourceColor(result.score_source)}"
+				style="background: {getScoreSourceColor(displayedScoreSource)}20; color: {getScoreSourceColor(displayedScoreSource)}"
 			>
-				{#if result.score_source === 'manual'}
+				{#if displayedScoreSource === 'manual'}
 					<User class="h-3 w-3" />
-				{:else if result.score_source === 'automatic'}
+				{:else if displayedScoreSource === 'automatic'}
 					<Zap class="h-3 w-3" />
 				{:else}
 					<ClipboardCheck class="h-3 w-3" />
 				{/if}
-				{getScoreSourceLabel(result.score_source)}
+				{getScoreSourceLabel(displayedScoreSource)}
 			</span>
 		{#if result.output_render_error}
 			<span
@@ -227,9 +249,9 @@ function hasOutputVisual(r: TaskResult): boolean {
 					Rerunning…
 				</span>
 			{/if}
-			{#if result.effective_rubric_scores && Object.keys(result.effective_rubric_scores).length > 0}
+			{#if Object.keys(displayedScores).length > 0}
 				<span class="inline-flex items-center gap-1.5 flex-wrap">
-					{#each Object.entries(result.effective_rubric_scores) as [kw, val]}
+					{#each Object.entries(displayedScores) as [kw, val]}
 						<span
 							class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-medium {val >= 0.6 ? 'bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)]' : 'bg-[var(--color-aurora-pink)]/15 text-[var(--color-aurora-pink)]'}"
 						>
@@ -238,15 +260,16 @@ function hasOutputVisual(r: TaskResult): boolean {
 					{/each}
 				</span>
 			{/if}
-		{#if activeVlm}
-			<span
-				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
-				title="VLM Judge: {activeVlm.judge_model.model_name}"
-			>
-				<Zap class="h-3 w-3" />
-				VLM
-			</span>
-		{/if}
+	{#if activeVlm}
+		{@const isOtherVlm = !!globalVlmModel && activeVlm.judge_model.model_name !== globalVlmModel}
+		<span
+			class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium {isOtherVlm ? 'bg-[var(--text-muted)]/10 text-[var(--text-muted)]' : 'bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]'}"
+			title="VLM Judge: {activeVlm.judge_model.model_name}"
+		>
+			<Zap class="h-3 w-3" />
+			{isOtherVlm ? 'Other VLM' : 'VLM'}
+		</span>
+	{/if}
 		{#if vlmJudgeRunning}
 			<span
 				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
@@ -260,87 +283,67 @@ function hasOutputVisual(r: TaskResult): boolean {
 	</button>
 
 	{#if expanded}
-		<div class="mt-4 space-y-4 border-t border-[var(--border-strong)] pt-4">
+		<div class="mt-4 space-y-4 border-t border-[var(--border-strong)] pt-4 relative">
 			{#if onOpenManualEval}
-				<div class="manual-eval-section">
+				<div class="absolute top-4 right-0 z-10 flex items-center gap-2">
+					{#if hasManualEval}
+						<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-green)]">
+							{manualEvalCount} {manualEvalCount === 1 ? 'eval' : 'evals'}
+						</span>
+					{/if}
 					<button
 						type="button"
 						onclick={() => onOpenManualEval(result)}
-						class="flex w-full items-center justify-between rounded-lg bg-[var(--color-aurora-purple)]/10 p-4 transition-colors hover:bg-[var(--color-aurora-purple)]/20"
+						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-xs text-[var(--color-aurora-purple)] transition-colors hover:bg-[var(--color-aurora-purple)]/20"
 					>
-						<div class="flex items-center gap-3">
-							<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20">
-								<ClipboardCheck class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-							</div>
-							<div>
-								<span class="text-sm font-medium text-[var(--text-primary)]">Manual Evaluation</span>
-								<p class="text-xs text-[var(--text-muted)]">
-									{#if hasManualEval}
-										Evaluation submitted
-									{:else}
-										Click to evaluate this task
-									{/if}
-								</p>
-							</div>
-						</div>
-						<div class="flex items-center gap-2">
-							{#if hasManualEval}
-								<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-green)]">
-									{manualEvalCount} {manualEvalCount === 1 ? 'evaluator' : 'evaluators'}
-								</span>
-							{:else}
-								<span class="rounded-full bg-[var(--color-aurora-amber)]/20 px-3 py-1 text-xs font-medium text-[var(--color-aurora-amber)]">
-									Pending
-								</span>
-							{/if}
-							<ChevronRight class="h-5 w-5 text-[var(--text-muted)]" />
-						</div>
+						<ClipboardCheck class="h-3.5 w-3.5" />
+						{hasManualEval ? 'Edit Evaluation' : 'Evaluate'}
 					</button>
-					{#if manualEvalEntries.length > 0}
-						<div class="mt-2 grid grid-cols-2 gap-1.5">
-							{#each manualEvalEntries as [pid, evalData]}
-								{@const mer = evalData.manual_evaluation_results}
-								{@const isCurrent = pid === participantState.participantId}
-								<div class="flex items-center gap-2 overflow-hidden rounded-md px-2.5 py-1.5 text-xs {isCurrent ? 'bg-[var(--color-aurora-green)]/15 ring-1 ring-[var(--color-aurora-green)]/40' : 'bg-[var(--bg-hover)]'}">
-									<span class="shrink-0 font-mono font-semibold {isCurrent ? 'text-[var(--color-aurora-green)]' : 'text-[var(--color-aurora-cyan)]'}">{pid}</span>
-									{#if mer?.responses}
-										<span class="shrink-0 text-[var(--text-primary)]/20">|</span>
-										<div class="flex flex-wrap gap-x-2.5 gap-y-0.5 overflow-hidden">
-											{#each mer.responses as resp}
-												{#if resp.value != null}
-													<span class="whitespace-nowrap text-[var(--text-muted)]">{resp.question_id}:<span class="ml-0.5 text-[var(--text-primary)]">{resp.value}</span></span>
-												{/if}
-											{/each}
-										</div>
-									{/if}
-									{#if isCurrent && onDeleteManualEval}
-										<button
-											type="button"
-											class="ml-auto shrink-0 rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-red-500/20 hover:text-red-400"
-											title="Remove my evaluation"
-											disabled={deletingEval}
-											onclick={async (e: MouseEvent) => {
-												e.stopPropagation();
-												deletingEval = true;
-												try {
-													await onDeleteManualEval(result);
-												} finally {
-													deletingEval = false;
-												}
-											}}
-										>
-											{#if deletingEval}
-												<Loader2 class="h-3.5 w-3.5 animate-spin" />
-											{:else}
-												<Trash2 class="h-3.5 w-3.5" />
-											{/if}
-										</button>
-									{/if}
-								</div>
-							{/each}
-						</div>
-					{/if}
 				</div>
+				{#if manualEvalEntries.length > 0}
+					<div class="grid grid-cols-2 gap-1.5">
+						{#each manualEvalEntries as [pid, evalData]}
+							{@const mer = evalData.manual_evaluation_results}
+							{@const isCurrent = pid === participantState.participantId}
+							<div class="flex items-center gap-2 overflow-hidden rounded-md px-2.5 py-1.5 text-xs {isCurrent ? 'bg-[var(--color-aurora-green)]/15 ring-1 ring-[var(--color-aurora-green)]/40' : 'bg-[var(--bg-hover)]'}">
+								<span class="shrink-0 font-mono font-semibold {isCurrent ? 'text-[var(--color-aurora-green)]' : 'text-[var(--color-aurora-cyan)]'}">{pid}</span>
+								{#if mer?.responses}
+									<span class="shrink-0 text-[var(--text-primary)]/20">|</span>
+									<div class="flex flex-wrap gap-x-2.5 gap-y-0.5 overflow-hidden">
+										{#each mer.responses as resp}
+											{#if resp.value != null}
+												<span class="whitespace-nowrap text-[var(--text-muted)]">{resp.question_id}:<span class="ml-0.5 text-[var(--text-primary)]">{resp.value}</span></span>
+											{/if}
+										{/each}
+									</div>
+								{/if}
+								{#if isCurrent && onDeleteManualEval}
+									<button
+										type="button"
+										class="ml-auto shrink-0 rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-red-500/20 hover:text-red-400"
+										title="Remove my evaluation"
+										disabled={deletingEval}
+										onclick={async (e: MouseEvent) => {
+											e.stopPropagation();
+											deletingEval = true;
+											try {
+												await onDeleteManualEval(result);
+											} finally {
+												deletingEval = false;
+											}
+										}}
+									>
+										{#if deletingEval}
+											<Loader2 class="h-3.5 w-3.5 animate-spin" />
+										{:else}
+											<Trash2 class="h-3.5 w-3.5" />
+										{/if}
+									</button>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				{/if}
 			{/if}
 
 		{#if result.chart_description}
@@ -360,7 +363,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 					<button
 						type="button"
 						onclick={() => onRerunTask(result)}
-						disabled={isRerunning}
+						disabled={isRerunning || isRerunningWithErrorFeed}
 						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)]/60 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
 					>
 						{#if isRerunning}
@@ -369,6 +372,23 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{:else}
 							<RotateCcw class="h-3.5 w-3.5" />
 							<span>Rerun</span>
+						{/if}
+					</button>
+				{/if}
+				{#if onRerunWithErrorFeed && (result.output_render_error || result.error)}
+					<button
+						type="button"
+						onclick={() => onRerunWithErrorFeed(result)}
+						disabled={isRerunning || isRerunningWithErrorFeed}
+						class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-400 transition-colors hover:bg-amber-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+						title="Rerun with previous output and error fed back to the model"
+					>
+						{#if isRerunningWithErrorFeed}
+							<Loader2 class="h-3.5 w-3.5 animate-spin" />
+							<span>Rerunning…</span>
+						{:else}
+							<MessageSquare class="h-3.5 w-3.5" />
+							<span>Rerun w/ error feed</span>
 						{/if}
 					</button>
 				{/if}

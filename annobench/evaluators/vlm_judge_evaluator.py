@@ -14,7 +14,6 @@ import cv2
 import numpy as np
 
 from .base_evaluator import BaseEvaluator, EvaluatorFactory
-from .diff_processor import DiffProcessor
 from ..scoring_rubrics import get_rubric, get_keywords, get_max_score_per_question
 from ..models import ModelFactory
 
@@ -66,7 +65,7 @@ class VLMJudge:
     """Standalone VLM judge that scores benchmark task results.
 
     Works for all task types:
-    - Annotation tasks: sends original/annotated/diff images, scores on rubric dimensions
+    - Annotation tasks: sends original/annotated images, scores on rubric dimensions
     - Text tasks (Q&A, etc.): sends prompt + model output, scores on rubric dimensions
     """
 
@@ -74,17 +73,49 @@ class VLMJudge:
 # EXPECTED ANNOTATIONS:
 # - Types: {expected_types}
 
-    ANNOTATION_PROMPT_TEMPLATE = """You are evaluating chart annotations. You are given three images:
+    ANNOTATION_PROMPT_TEMPLATE = """
+    
+    
+    You are evaluating chart annotations. You are given two images:
 1. IMAGE 1 - The ORIGINAL chart
 2. IMAGE 2 - The ANNOTATED chart
-3. IMAGE 3 - A DIFF image showing only what was changed
 
 TASK DESCRIPTION: {task_description}
 
 You must be a strict evaluator. Each scoring dimension below has EXACT score levels (0-3). You MUST assign one of these exact integer scores per dimension based on which level description best matches the output. Do NOT interpolate between levels.
-
+    
 SCORING MARKSHEET:
 {scoring_sheet}
+
+STRICT EVALUATION POLICY:
+
+You must assume the annotation is imperfect unless it clearly meets ALL criteria for a perfect score.
+
+For example, Score of 3 is ONLY allowed if:
+- there are ZERO visible issues (Visible = 3)
+- placement is exact (not approximate) (Precise = 3)
+
+If ANY issue exists, even minor, the maximum score is 2.
+If unsure between two scores, ALWAYS choose the LOWER score.
+Most annotations are not perfect. Use score 3 sparingly.
+
+AUTOMATIC DOWNGRADE RULES:
+
+- If annotation overlaps ANY chart element → Visible ≤ 2
+- If placement is not pixel-aligned or slightly offset → Precise ≤ 2
+- If text is not exactly matching the task → Relevant ≤ 2
+- If any styling differs from chart palette → Consistent ≤ 2
+
+You MUST first identify ALL issues before assigning scores.
+
+If no issues are listed, you must double-check carefully. Perfect annotations are extremely rare.
+
+EXPECTED SCORING DISTRIBUTION:
+
+Most annotations are NOT perfect.
+Scores of 3 should be rare (<20% of cases).
+Scores of 2 are most common.
+
 
 You MUST respond with ONLY a JSON object in this exact format (no markdown, no extra text):
 {json_format}"""
@@ -150,8 +181,14 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         max_score = get_max_score_per_question(task_type)
 
         image_paths: list[str] = []
-        for key in ("original", "annotated", "diff"):
-            rel_path = annotation_images.get(key)
+
+        original_rel = annotation_images.get("original")
+        if not original_rel:
+            input_images = annotation_images.get("input_images", {})
+            if input_images:
+                original_rel = next(iter(input_images.values()))
+
+        for rel_path in (original_rel, annotation_images.get("annotated")):
             if rel_path and image_base_dir:
                 abs_path = os.path.join(image_base_dir, rel_path)
                 if os.path.exists(abs_path):
@@ -234,7 +271,6 @@ class VLMJudgeEvaluator(BaseEvaluator):
         super().__init__(task_config)
         vlm_config = self.evaluation_params.get("vlm_config", {})
         self._judge = VLMJudge(vlm_config)
-        self.diff_processor = DiffProcessor(self.evaluation_params)
 
         raw = task_config.get("expected_annotations", [])
         self.expected_types: list[str] = (
@@ -278,19 +314,8 @@ class VLMJudgeEvaluator(BaseEvaluator):
                     "metadata": {},
                 }
 
-            diff_path = None
-            try:
-                diff_result = self.diff_processor.pixel_diff(original_path, annotated_path)
-                if diff_result.diff_image is not None:
-                    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-                        cv2.imwrite(f.name, diff_result.diff_image)
-                        diff_path = f.name
-                        temp_files.append(diff_path)
-            except Exception:
-                pass
-
             image_paths: list[str] = []
-            for path in (original_path, annotated_path, diff_path):
+            for path in (original_path, annotated_path):
                 if path and os.path.exists(path):
                     image_paths.append(path)
 

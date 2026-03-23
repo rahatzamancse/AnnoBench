@@ -34,11 +34,14 @@
 		vlmJudgeState,
 		vlmJudgeSelectionsState,
 		vlmJudgeTaskRunningState,
+		globalVlmJudgeState,
+		setGlobalVlmJudgeModel,
 		startBenchmark as storeStartBenchmark,
 		resetBenchmark,
 		loadRunsList,
 		loadRun,
 		rerunTask,
+		rerunTaskWithErrorFeed,
 		submitManualEvaluation,
 		deleteManualEvaluation,
 		estimateBenchmarkCost,
@@ -120,16 +123,30 @@
 	let showVlmJudgeModal = $state(false);
 	let vlmJudgeModalTask = $state<TaskResult | null>(null);
 	let rerunningTaskKey = $state<string | null>(null);
+	let rerunningErrorFeedTaskKey = $state<string | null>(null);
 	let rerunPollingId = $state<ReturnType<typeof setInterval> | null>(null);
 	let rerunApiKeyModal = $state<TaskResult | null>(null);
 	let rerunApiKeyValue = $state('');
 	let rerunApiKeyError = $state('');
+
+	const activeRunIds = $derived(new Set(activeRunsState.runs.map(r => r.run_id)));
+	const completedRuns = $derived(runsState.runs.filter(r => !activeRunIds.has(r.run_id)));
 
 	const hasAnnotationTasks = $derived(
 		benchmarkState.results.some((r) => r.task_type === 'annotation')
 	);
 
 	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
+
+	const availableVlmJudges = $derived.by(() => {
+		const models = new Set<string>();
+		for (const r of benchmarkState.results) {
+			for (const e of r.vlm_evaluations ?? []) {
+				models.add(e.judge_model.model_name);
+			}
+		}
+		return Array.from(models).sort();
+	});
 
 	async function handleVlmJudgeConfirm(config: LLMConfig) {
 		showVlmJudgeModal = false;
@@ -544,6 +561,35 @@
 		}
 	}
 
+	async function handleRerunTaskWithErrorFeed(result: TaskResult) {
+		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
+		const runId = benchmarkState.runId;
+		const key = `${result.chart_id}-${result.task_id}`;
+		rerunningErrorFeedTaskKey = key;
+		let startedPolling = false;
+		try {
+			const out = await rerunTaskWithErrorFeed(
+				result.dataset_id ?? '', result.chart_id, result.task_id,
+				benchmarkState.modelInfo, benchmarkState.benchmarkConfig,
+			);
+			if (out.success) {
+				if (out.accepted && runId) {
+					startRerunPolling(runId, result.chart_id, result.task_id);
+					startedPolling = true;
+				} else if (out.alreadyRerunning && runId) {
+					await loadRun(runId);
+				}
+				return;
+			}
+			if (out.needsApiKey) {
+				rerunApiKeyModal = result;
+				rerunApiKeyValue = '';
+			}
+		} finally {
+			if (!startedPolling) rerunningErrorFeedTaskKey = null;
+		}
+	}
+
 	function closeRerunApiKeyModal() {
 		rerunApiKeyModal = null;
 		rerunApiKeyValue = '';
@@ -690,11 +736,11 @@
 						{activeRunsState.runs.length} running
 					</span>
 				{/if}
-				{#if runsState.runs.length > 0}
-					<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
-						{runsState.runs.length}
-					</span>
-				{/if}
+			{#if completedRuns.length > 0}
+				<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
+					{completedRuns.length}
+				</span>
+			{/if}
 			</button>
 
 			{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
@@ -873,18 +919,18 @@
 				<div class="flex items-center justify-center py-8">
 					<Loader2 class="h-6 w-6 animate-spin text-[var(--text-muted)]" />
 				</div>
-			{:else if runsState.runs.length === 0 && activeRunsState.runs.length === 0}
-				<div class="text-center py-8 text-[var(--text-muted)]">
-					<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
-					<p>No benchmark runs yet</p>
-					<p class="text-sm mt-1">Run a benchmark to see it here</p>
-				</div>
-			{:else if runsState.runs.length > 0}
-				{#if activeRunsState.runs.length > 0}
-					<h4 class="text-sm font-medium text-[var(--text-muted)] mb-2">Completed</h4>
-				{/if}
-				<div class="space-y-2 max-h-96 overflow-y-auto">
-					{#each runsState.runs as run}
+		{:else if completedRuns.length === 0 && activeRunsState.runs.length === 0}
+			<div class="text-center py-8 text-[var(--text-muted)]">
+				<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
+				<p>No benchmark runs yet</p>
+				<p class="text-sm mt-1">Run a benchmark to see it here</p>
+			</div>
+		{:else if completedRuns.length > 0}
+			{#if activeRunsState.runs.length > 0}
+				<h4 class="text-sm font-medium text-[var(--text-muted)] mb-2">Completed</h4>
+			{/if}
+			<div class="space-y-2 max-h-96 overflow-y-auto">
+				{#each completedRuns as run}
 						{@const isCurrentRun = benchmarkState.runId === run.run_id}
 						<div
 							class="flex items-center justify-between rounded-lg p-4 transition-all
@@ -1525,30 +1571,52 @@
 	{#if benchmarkState.results.length > 0 && benchmarkState.runId}
 		<div class="glass rounded-xl">
 			<div class="border-b border-[var(--border-strong)] p-4">
-				<h2 class="font-semibold text-[var(--text-primary)]">Results ({benchmarkState.results.length})</h2>
+				<div class="flex items-center justify-between">
+					<h2 class="font-semibold text-[var(--text-primary)]">Results ({benchmarkState.results.length})</h2>
+					{#if availableVlmJudges.length > 0}
+						<div class="flex items-center gap-2">
+							<Zap class="h-3.5 w-3.5 text-[var(--color-aurora-amber)]" />
+							<span class="text-xs text-[var(--text-muted)]">VLM Judge:</span>
+							<select
+								onchange={(e) => setGlobalVlmJudgeModel((e.target as HTMLSelectElement).value || null)}
+								class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none"
+							>
+								<option value="" selected={!globalVlmJudgeState.model}>Any (latest)</option>
+								{#each availableVlmJudges as model}
+									<option value={model} selected={model === globalVlmJudgeState.model}>
+										{model}
+									</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+				</div>
 			</div>
 			<div class="divide-y divide-white/5">
 				{#each benchmarkState.results as result (`${result.chart_id}-${result.task_id}`)}
-					<TaskResultRow
-						result={result}
-						runId={benchmarkState.runId}
-						chartApiBase={result.dataset_id ? datasetApiBase(result.dataset_id) : ''}
-						showChartId={true}
-						onOpenManualEval={openManualEvalModal}
-						onDeleteManualEval={handleDeleteManualEval}
-						onOpenFullPrompt={openFullPromptModal}
-						onRerunTask={handleRerunTask}
-						isRerunning={
-							rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
-							(benchmarkState.tasksRerunning ?? []).some(
-								(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
-							)
-						}
-						selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`]}
-						onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
-						onRunVlmJudge={handleRunVlmJudgeForTask}
-						vlmJudgeRunning={vlmJudgeTaskRunningState[`${result.chart_id}:${result.task_id}`] ?? false}
-					/>
+				<TaskResultRow
+					result={result}
+					runId={benchmarkState.runId}
+					chartApiBase={result.dataset_id ? datasetApiBase(result.dataset_id) : ''}
+					showChartId={true}
+					onOpenManualEval={openManualEvalModal}
+					onDeleteManualEval={handleDeleteManualEval}
+					onOpenFullPrompt={openFullPromptModal}
+					onRerunTask={handleRerunTask}
+					onRerunWithErrorFeed={handleRerunTaskWithErrorFeed}
+					isRerunning={
+						rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
+						(benchmarkState.tasksRerunning ?? []).some(
+							(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
+						)
+					}
+					isRerunningWithErrorFeed={rerunningErrorFeedTaskKey === `${result.chart_id}-${result.task_id}`}
+					selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`] ?? globalVlmJudgeState.model ?? undefined}
+					globalVlmModel={globalVlmJudgeState.model}
+					onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
+					onRunVlmJudge={handleRunVlmJudgeForTask}
+					vlmJudgeRunning={vlmJudgeTaskRunningState[`${result.chart_id}:${result.task_id}`] ?? false}
+				/>
 				{/each}
 			</div>
 		</div>

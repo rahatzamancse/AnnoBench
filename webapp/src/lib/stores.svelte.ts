@@ -1054,6 +1054,56 @@ export async function rerunTask(
 	}
 }
 
+export async function rerunTaskWithErrorFeed(
+	datasetId: string,
+	chartId: string,
+	taskId: string,
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
+	apiKey?: string
+): Promise<{ success: boolean; error?: string; needsApiKey?: boolean; accepted?: boolean; alreadyRerunning?: boolean }> {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun-with-error-feed`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					model_info: modelInfo,
+					benchmark_config: benchmarkConfig,
+					...(apiKey != null && apiKey !== '' ? { api_key: apiKey } : {})
+				})
+			}
+		);
+
+		if (response.status === 401) {
+			const data = await response.json().catch(() => ({}));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : 'API key required for this model.',
+				needsApiKey: true
+			};
+		}
+
+		if (response.status === 409) {
+			return { success: true, alreadyRerunning: true };
+		}
+
+		if (!response.ok) {
+			const data = await response.json().catch(() => ({ detail: 'Rerun failed' }));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : data.detail?.message ?? 'Rerun failed'
+			};
+		}
+
+		return { success: true, accepted: response.status === 202 };
+	} catch (e) {
+		console.error('Failed to rerun task with error feed:', e);
+		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
+	}
+}
+
 // Cost Estimation
 export interface CostEstimate {
 	total_charts: number;
@@ -1168,6 +1218,16 @@ export const vlmJudgeSelectionsState = $state<Record<string, string>>({});
 
 export const vlmJudgeTaskRunningState = $state<Record<string, boolean>>({});
 
+export const globalVlmJudgeState = $state<{ model: string | null }>({ model: null });
+
+export function setGlobalVlmJudgeModel(modelName: string | null) {
+	globalVlmJudgeState.model = modelName;
+	for (const key of Object.keys(vlmJudgeSelectionsState)) {
+		delete vlmJudgeSelectionsState[key];
+	}
+	recomputeSummary();
+}
+
 export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | undefined {
 	const evals = result.vlm_evaluations;
 	if (!evals?.length) return undefined;
@@ -1175,6 +1235,10 @@ export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | un
 	const selectedModel = vlmJudgeSelectionsState[key];
 	if (selectedModel) {
 		const found = evals.find((e) => e.judge_model.model_name === selectedModel);
+		if (found) return found;
+	}
+	if (globalVlmJudgeState.model) {
+		const found = evals.find((e) => e.judge_model.model_name === globalVlmJudgeState.model);
 		if (found) return found;
 	}
 	return evals[evals.length - 1];
@@ -1352,6 +1416,10 @@ export function resetVlmJudge() {
 	vlmJudgeState.progress = 0;
 	vlmJudgeState.currentTask = null;
 	vlmJudgeState.error = null;
+	globalVlmJudgeState.model = null;
+	for (const key of Object.keys(vlmJudgeSelectionsState)) {
+		delete vlmJudgeSelectionsState[key];
+	}
 }
 
 // =========================================================================
@@ -1385,6 +1453,7 @@ export interface AnalysisResult {
 	}>;
 	vlm_evaluations: StoredVLMEvaluation[];
 	status: string;
+	timestamp: string;
 }
 
 export const analysisState = $state<{
@@ -1432,34 +1501,51 @@ export async function loadAnalysisResults(): Promise<void> {
 	}
 }
 
+export function normalizeVlmScores(result: TaskResult, vlmEval: StoredVLMEvaluation): Record<string, number> {
+	const scores: Record<string, number> = {};
+	const taskType = result.task_type ?? 'qa';
+	const rubric = scoringRubricsState.rubrics?.[taskType];
+	const maxByKw: Record<string, number> = {};
+	if (rubric) {
+		for (const q of rubric) maxByKw[q.keyword] = q.total_score;
+	}
+	for (const [kw, rawVal] of Object.entries(vlmEval.scores)) {
+		const perKwMax = maxByKw[kw] ?? 1;
+		scores[kw] = perKwMax > 0 ? rawVal / perKwMax : 0;
+	}
+	return scores;
+}
+
 function recomputeSummary() {
 	if (!benchmarkState.results.length) return;
 
 	const rubricSums: Record<string, number> = {};
 	const rubricCounts: Record<string, number> = {};
 	let tasksPendingManual = 0;
+	const vlmOverride = !!globalVlmJudgeState.model;
 
 	for (const result of benchmarkState.results) {
-		let scores = result.effective_rubric_scores;
-		const scoreSource = result.score_source || 'none';
+		let scores: Record<string, number> | undefined = undefined;
 
-		if ((!scores || Object.keys(scores).length === 0) && scoreSource === 'none') {
-			const fallbackEval = getSelectedVlmEval(result);
-			if (fallbackEval && Object.keys(fallbackEval.scores).length > 0) {
-				scores = {};
-				const taskType = result.task_type ?? 'qa';
-				const rubric = scoringRubricsState.rubrics?.[taskType];
-				const maxByKw: Record<string, number> = {};
-				if (rubric) {
-					for (const q of rubric) maxByKw[q.keyword] = q.total_score;
+		if (vlmOverride) {
+			const vlmEval = getSelectedVlmEval(result);
+			if (vlmEval && Object.keys(vlmEval.scores).length > 0) {
+				scores = normalizeVlmScores(result, vlmEval);
+			}
+		}
+
+		if (!scores || Object.keys(scores).length === 0) {
+			scores = result.effective_rubric_scores;
+			const scoreSource = result.score_source || 'none';
+
+			if ((!scores || Object.keys(scores).length === 0) && scoreSource === 'none') {
+				const fallbackEval = getSelectedVlmEval(result);
+				if (fallbackEval && Object.keys(fallbackEval.scores).length > 0) {
+					scores = normalizeVlmScores(result, fallbackEval);
+				} else {
+					tasksPendingManual++;
+					continue;
 				}
-				for (const [kw, rawVal] of Object.entries(fallbackEval.scores)) {
-					const perKwMax = maxByKw[kw] ?? 1;
-					scores[kw] = perKwMax > 0 ? rawVal / perKwMax : 0;
-				}
-			} else {
-				tasksPendingManual++;
-				continue;
 			}
 		}
 

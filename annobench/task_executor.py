@@ -105,6 +105,12 @@ class TaskExecutorConfig:
     # the optional "order" field in each entry, then by original array index.
     chart_description_levels: list[str] | None = None
     
+    # Previous failed attempt context for error-feed reruns.
+    # When set, the model_output and error are appended to the prompt sent
+    # to the LLM but NOT stored in the saved ``prompt`` field.
+    # Stored separately as ``previous_attempt`` in result metadata.
+    error_context: dict[str, str] | None = None
+    
     # Callback for logging/progress updates
     on_warning: Callable[[str], None] | None = None
     on_error: Callable[[str], None] | None = None
@@ -497,10 +503,24 @@ class TaskExecutor:
         metadata: dict[str, Any] = {}
         rendered_output_image = None
         
+        generation_prompt = prompt
+        if self.config.error_context:
+            ec = self.config.error_context
+            generation_prompt = (
+                prompt
+                + "\n\n--- Previous Attempt (Failed) ---\n"
+                  "Your previous response:\n```\n"
+                + ec.get("model_output", "")
+                + "\n```\n\n"
+                  "This produced the following error:\n"
+                + ec.get("error", "")
+                + "\n\nPlease provide a corrected response that fixes this error."
+            )
+        
         try:
             model_output, metadata = self.generate_response(
                 runner=runner,
-                prompt=prompt,
+                prompt=generation_prompt,
                 task_type=task_type,
                 output_type=effective_output_type,
                 image_path=image_path,
@@ -594,6 +614,8 @@ class TaskExecutor:
             metadata["manual_evaluation_params"] = eval_params
         if input_render_errors:
             metadata["input_render_errors"] = input_render_errors
+        if self.config.error_context:
+            metadata["previous_attempt"] = self.config.error_context
         
         task_result = TaskResult(
             task_id=task_id,
