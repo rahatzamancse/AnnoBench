@@ -169,6 +169,34 @@ def _build_revisit_config(
                 },
             ],
         },
+        "text-output-annotation-base": {
+            "type": "website",
+            "path": f"{study_name}/assets/text-output-stimulus.html",
+            "instruction": "",
+            "instructionLocation": "sidebar",
+            "nextButtonLocation": "sidebar",
+            "sidebarWidth": 600,
+            "response": [
+                {
+                    "id": "ratings",
+                    "prompt": "Rate the Annotation Quality based on each of the following categories.",
+                    "location": "sidebar",
+                    "type": "matrix-radio",
+                    "answerOptions": ["0", "1", "2", "3"],
+                    "excludeFromRandomization": True,
+                    "withDivider": False,
+                    "questionOptions": [q["question"] for q in annotation_rubric],
+                    "stylesheetPath": f"{study_name}/assets/ratings.css",
+                },
+                {
+                    "id": "feedback",
+                    "type": "longText",
+                    "prompt": "Optional feedback or comments",
+                    "location": "sidebar",
+                    "required": False,
+                },
+            ],
+        },
     }
 
     components: dict = {
@@ -304,6 +332,8 @@ def export_revisit_study(
         for src in _TEMPLATES_DIR.glob("*.html"):
             _add_template_file(zf, src, f"{assets_prefix}/{src.name}")
 
+        seen_components: set[str] = set()
+
         for entry in entries:
             prefix = _sanitize_prefix(entry.group_prefix)
             chart_id = entry.chart_id
@@ -312,6 +342,10 @@ def export_revisit_study(
             task_key = f"{chart_id}/{task_id}"
             task_type = task_result.task_type
             component_key = f"{prefix}__{chart_id}_{task_id}"
+
+            if component_key in seen_components:
+                continue
+            seen_components.add(component_key)
 
             task_dir = entry.result_manager.get_task_dir(entry.dataset_id, chart_id, task_id)
             images = _get_task_images(task_dir, task_result)
@@ -359,10 +393,11 @@ def export_revisit_study(
                     missing_images.append(f"{prefix}/{task_key}: output image")
                     continue
 
+                text_base = "text-output-annotation-base" if task_type == "annotation" else "text-output-base"
                 task_components.append({
                     "key": component_key,
                     "task_key": task_key,
-                    "base": "text-output-base",
+                    "base": text_base,
                     "parameters": {
                         "taskPrompt": task_result.prompt,
                         "taskType": task_type,
