@@ -3419,6 +3419,697 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "",
+        "model_output": "Error: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 2.8633322715759277,
+        "metadata": {
+          "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+          "annotation_images": {
+            "input_images": {
+              "d3": "b4491a467ced/input_d3.png"
+            }
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "input_images": {
+          "d3": "b4491a467ced/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\n// Calculate average value\nconst averageValue = d3.mean(data, d => d.b);\n\n// Find maximum value data point\nconst maxData = data.reduce((max, d) => d.b > max.b ? d : max);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\n// Add reference line for average value\ng.append(\"line\")\n  .attr(\"x1\", x(averageValue))\n  .attr(\"x2\", x(averageValue))\n  .attr(\"y1\", 0)\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"stroke-dasharray\", \"5,5\");\n\n// Add average value label\ng.append(\"text\")\n  .attr(\"x\", x(averageValue))\n  .attr(\"y\", -5)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .text(`Avg: ${averageValue.toFixed(1)}`);\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// Add arrow pointing to maximum value\nconst maxBarY = y(maxData.a) + y.bandwidth() / 2;\nconst maxBarX = x(maxData.b);\n\n// Arrow line\ng.append(\"line\")\n  .attr(\"x1\", maxBarX + 40)\n  .attr(\"y1\", maxBarY - 20)\n  .attr(\"x2\", maxBarX + 10)\n  .attr(\"y2\", maxBarY - 5)\n  .attr(\"stroke\", \"orange\")\n  .attr(\"stroke-width\", 2);\n\n// Arrow head\ng.append(\"polygon\")\n  .attr(\"points\", `${maxBarX + 10},${maxBarY - 5} ${maxBarX + 15},${maxBarY - 10} ${maxBarX + 15},${maxBarY}`)\n  .attr(\"fill\", \"orange\");\n\n// Maximum annotation text\ng.append(\"text\")\n  .attr(\"x\", maxBarX + 45)\n  .attr(\"y\", maxBarY - 25)\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"orange\")\n  .style(\"font-size\", \"11px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Maximum\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.354673385620117,
+        "metadata": {
+          "input_tokens": 1056,
+          "output_tokens": 1508,
+          "total_tokens": 2564,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "e264a359b446/annotated.png",
+            "input_images": {
+              "d3": "e264a359b446/input_d3.png"
+            },
+            "diff": "e264a359b446/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "e264a359b446/annotated.png",
+        "diff": "e264a359b446/diff.png",
+        "input_images": {
+          "d3": "e264a359b446/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  { a: \"A\", b: 28 },\n  { a: \"B\", b: 55 },\n  { a: \"C\", b: 43 }\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = { top: 10, right: 30, bottom: 40, left: 30 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\n// Gridlines (as in original)\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\n// Bars\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"class\", \"bar\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\n// Value labels\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"class\", \"label\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// X axis\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\n// Y axis\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n// -------------------- Asked changes --------------------\n\n// Average reference line\nconst avg = d3.mean(data, d => d.b);\ng.append(\"line\")\n  .attr(\"class\", \"avg-line\")\n  .attr(\"x1\", x(avg))\n  .attr(\"x2\", x(avg))\n  .attr(\"y1\", 0)\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"#666\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"stroke-dasharray\", \"4,3\");\n\ng.append(\"text\")\n  .attr(\"class\", \"avg-label\")\n  .attr(\"x\", x(avg) + 4)\n  .attr(\"y\", 10)\n  .attr(\"fill\", \"#666\")\n  .style(\"font-size\", \"11px\")\n  .attr(\"text-anchor\", \"start\")\n  .text(`Avg: ${avg.toFixed(1)}`);\n\n// Identify max and add arrow + annotation\nconst maxDatum = d3.max(data, d => d.b);\nconst maxItem = data.find(d => d.b === maxDatum);\n\n// Arrow marker definition\nconst defs = svg.append(\"defs\");\ndefs.append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 9)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"#111\");\n\n// Arrow + annotation group\nconst maxY = y(maxItem.a) + y.bandwidth() / 2;\nconst maxX = x(maxItem.b);\n\nconst ann = g.append(\"g\").attr(\"class\", \"max-annotation\");\n\n// Place annotation text to the right of the bar (clamped to chart width)\nconst textX = Math.min(width - 5, maxX + 70);\nconst textY = Math.max(12, maxY - 12);\n\nann.append(\"text\")\n  .attr(\"x\", textX)\n  .attr(\"y\", textY)\n  .attr(\"fill\", \"#111\")\n  .style(\"font-size\", \"11px\")\n  .attr(\"text-anchor\", \"end\")\n  .text(`Maximum (${maxItem.a} = ${maxItem.b})`);\n\n// Arrow from text to the end of the max bar\nann.append(\"line\")\n  .attr(\"x1\", textX - 5)\n  .attr(\"y1\", textY + 3)\n  .attr(\"x2\", maxX + 2)\n  .attr(\"y2\", maxY)\n  .attr(\"stroke\", \"#111\")\n  .attr(\"stroke-width\", 1.2)\n  .attr(\"marker-end\", \"url(#arrowhead)\");\n\n// Optional highlight ring at the bar end for emphasis\nann.append(\"circle\")\n  .attr(\"cx\", maxX)\n  .attr(\"cy\", maxY)\n  .attr(\"r\", 3)\n  .attr(\"fill\", \"white\")\n  .attr(\"stroke\", \"#111\")\n  .attr(\"stroke-width\", 1.2);\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.803837299346924,
+        "metadata": {
+          "input_tokens": 876,
+          "output_tokens": 1520,
+          "total_tokens": 2396,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "44572bdad5fe/annotated.png",
+            "input_images": {
+              "d3": "44572bdad5fe/input_d3.png"
+            },
+            "diff": "44572bdad5fe/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "44572bdad5fe/annotated.png",
+        "diff": "44572bdad5fe/diff.png",
+        "input_images": {
+          "d3": "44572bdad5fe/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n// Find the category with the highest value\nconst maxData = data.reduce((max, current) => (current.b > max.b ? current : max), data[0]);\n\n// Add an arrow and text annotation for the maximum value\ng.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrow\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 5)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 4)\n  .attr(\"markerHeight\", 4)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"red\");\n\ng.append(\"line\")\n  .attr(\"x1\", x(maxData.b) + 20)\n  .attr(\"y1\", y(maxData.a) + y.bandwidth() / 2)\n  .attr(\"x2\", x(maxData.b) + 8)\n  .attr(\"y2\", y(maxData.a) + y.bandwidth() / 2)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"marker-end\", \"url(#arrow)\");\n\ng.append(\"text\")\n  .attr(\"x\", x(maxData.b) + 25)\n  .attr(\"y\", y(maxData.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Max: \" + maxData.b);\n\n// Calculate the average value\nconst averageValue = d3.mean(data, d => d.b);\n\n// Draw a reference line at the average value\ng.append(\"line\")\n  .attr(\"x1\", x(averageValue))\n  .attr(\"y1\", 0)\n  .attr(\"x2\", x(averageValue))\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"orange\")\n  .attr(\"stroke-dasharray\", \"4\")\n  .attr(\"stroke-width\", 1);\n\ng.append(\"text\")\n  .attr(\"x\", x(averageValue))\n  .attr(\"y\", -5)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"orange\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Avg: \" + averageValue.toFixed(1));\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.740998983383179,
+        "metadata": {
+          "input_tokens": 1064,
+          "output_tokens": 1571,
+          "total_tokens": 2635,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "754ebaae4dde/annotated.png",
+            "input_images": {
+              "d3": "754ebaae4dde/input_d3.png"
+            },
+            "diff": "754ebaae4dde/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "754ebaae4dde/annotated.png",
+        "diff": "754ebaae4dde/diff.png",
+        "input_images": {
+          "d3": "754ebaae4dde/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\n// Calculate average value\nconst averageValue = d3.mean(data, d => d.b);\n\n// Find maximum value data point\nconst maxData = data.reduce((max, d) => d.b > max.b ? d : max);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// Add reference line at average value\ng.append(\"line\")\n  .attr(\"x1\", x(averageValue))\n  .attr(\"x2\", x(averageValue))\n  .attr(\"y1\", 0)\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"stroke-dasharray\", \"5,5\");\n\n// Add average value label\ng.append(\"text\")\n  .attr(\"x\", x(averageValue))\n  .attr(\"y\", -5)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(`Avg: ${averageValue.toFixed(1)}`);\n\n// Add arrow pointing to maximum value\nconst arrowGroup = g.append(\"g\");\n\n// Arrow line\narrowGroup.append(\"line\")\n  .attr(\"x1\", x(maxData.b) + 30)\n  .attr(\"y1\", y(maxData.a) + y.bandwidth() / 2 - 15)\n  .attr(\"x2\", x(maxData.b) + 8)\n  .attr(\"y2\", y(maxData.a) + y.bandwidth() / 2 - 3)\n  .attr(\"stroke\", \"orange\")\n  .attr(\"stroke-width\", 2);\n\n// Arrow head\narrowGroup.append(\"polygon\")\n  .attr(\"points\", `${x(maxData.b) + 8},${y(maxData.a) + y.bandwidth() / 2 - 3} ${x(maxData.b) + 3},${y(maxData.a) + y.bandwidth() / 2 - 8} ${x(maxData.b) + 3},${y(maxData.a) + y.bandwidth() / 2 + 2}`)\n  .attr(\"fill\", \"orange\");\n\n// Maximum annotation text\narrowGroup.append(\"text\")\n  .attr(\"x\", x(maxData.b) + 35)\n  .attr(\"y\", y(maxData.a) + y.bandwidth() / 2 - 18)\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"orange\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Maximum\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 20.362351655960083,
+        "metadata": {
+          "input_tokens": 1084,
+          "output_tokens": 1608,
+          "total_tokens": 2692,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "98c91018cccc/annotated.png",
+            "input_images": {
+              "d3": "98c91018cccc/input_d3.png"
+            },
+            "diff": "98c91018cccc/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "98c91018cccc/annotated.png",
+        "diff": "98c91018cccc/diff.png",
+        "input_images": {
+          "d3": "98c91018cccc/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  { a: \"A\", b: 28 },\n  { a: \"B\", b: 55 },\n  { a: \"C\", b: 43 }\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = { top: 10, right: 30, bottom: 40, left: 30 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\n// Gridlines (vertical)\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\n// Bars\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"class\", \"bar\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\n// Value labels\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"class\", \"label\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// Axes\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n// ------------------------------\n// Asked changes: average line + max annotation with arrow\n// ------------------------------\n\n// Average reference line\nconst avg = d3.mean(data, d => d.b);\ng.append(\"line\")\n  .attr(\"class\", \"avg-line\")\n  .attr(\"x1\", x(avg))\n  .attr(\"x2\", x(avg))\n  .attr(\"y1\", 0)\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"#888\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"stroke-dasharray\", \"4,3\");\n\ng.append(\"text\")\n  .attr(\"class\", \"avg-label\")\n  .attr(\"x\", x(avg) + 4)\n  .attr(\"y\", 10)\n  .attr(\"fill\", \"#666\")\n  .style(\"font-size\", \"11px\")\n  .attr(\"text-anchor\", \"start\")\n  .text(`Avg: ${avg.toFixed(1)}`);\n\n// Identify max category/value\nconst maxDatum = d3.max(data, d => d.b);\nconst maxItem = data.find(d => d.b === maxDatum);\n\n// Arrow marker definition\nsvg.append(\"defs\")\n  .append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 9)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 7)\n  .attr(\"markerHeight\", 7)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"#111\");\n\n// Arrow + annotation pointing to max bar end\nconst maxY = y(maxItem.a) + y.bandwidth() / 2;\nconst maxX = x(maxItem.b);\n\n// Place annotation text slightly to the right and above the bar end\nconst annX = Math.min(width - 5, maxX + 55);\nconst annY = Math.max(12, maxY - 14);\n\n// Arrow line (from annotation to bar end)\ng.append(\"line\")\n  .attr(\"class\", \"max-arrow\")\n  .attr(\"x1\", annX)\n  .attr(\"y1\", annY)\n  .attr(\"x2\", maxX)\n  .attr(\"y2\", maxY)\n  .attr(\"stroke\", \"#111\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"marker-end\", \"url(#arrowhead)\");\n\n// Annotation text\ng.append(\"text\")\n  .attr(\"class\", \"max-annotation\")\n  .attr(\"x\", annX)\n  .attr(\"y\", annY)\n  .attr(\"fill\", \"#111\")\n  .style(\"font-size\", \"11px\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"dominant-baseline\", \"ideographic\")\n  .text(`Max: ${maxItem.a} = ${maxItem.b}`);\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 21.43922996520996,
+        "metadata": {
+          "input_tokens": 903,
+          "output_tokens": 1460,
+          "total_tokens": 2363,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "32a7af43e987/annotated.png",
+            "input_images": {
+              "d3": "32a7af43e987/input_d3.png"
+            },
+            "diff": "32a7af43e987/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "32a7af43e987/annotated.png",
+        "diff": "32a7af43e987/diff.png",
+        "input_images": {
+          "d3": "32a7af43e987/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the category with the highest value and label it. Add a reference line at the average value across all categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Highlight the category with the highest value and label it. Add a reference line at the average value across all categories.",
+        "model_output": "```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\n// Find the category with the highest value\nconst highestValueCategory = data.reduce((max, d) => d.b > max.b ? d : max, data[0]);\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", d => d.a === highestValueCategory.a ? \"#e45757\" : \"#4c78a8\"); // Highlight highest value\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => {\n    let text = d.b;\n    if (d.a === highestValueCategory.a) {\n      text += \" (Highest)\"; // Label highest value\n    }\n    return text;\n  });\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n// Calculate the average value\nconst averageValue = d3.mean(data, d => d.b);\n\n// Add a reference line at the average value\ng.append(\"line\")\n  .attr(\"x1\", x(averageValue))\n  .attr(\"y1\", 0)\n  .attr(\"x2\", x(averageValue))\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-dasharray\", \"4\");\n\n// Add a label for the average line\ng.append(\"text\")\n  .attr(\"x\", x(averageValue))\n  .attr(\"y\", -5)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .text(`Avg: ${averageValue.toFixed(1)}`);\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 9.514444828033447,
+        "metadata": {
+          "input_tokens": 1042,
+          "output_tokens": 1239,
+          "total_tokens": 2281,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "e91cba94f402/annotated.png",
+            "input_images": {
+              "d3": "e91cba94f402/input_d3.png"
+            },
+            "diff": "e91cba94f402/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "e91cba94f402/annotated.png",
+        "diff": "e91cba94f402/diff.png",
+        "input_images": {
+          "d3": "e91cba94f402/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the category with the highest value and label it. Add a reference line at the average value across all categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Highlight the category with the highest value and label it. Add a reference line at the average value across all categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  { a: \"A\", b: 28 },\n  { a: \"B\", b: 55 },\n  { a: \"C\", b: 43 }\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = { top: 10, right: 30, bottom: 40, left: 30 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\n// --- Compute highlight + average ---\nconst maxValue = d3.max(data, d => d.b);\nconst maxDatum = data.find(d => d.b === maxValue);\nconst avgValue = d3.mean(data, d => d.b);\n\n// --- Background gridlines (as in original) ---\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\n// --- Bars (highlight max category) ---\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"class\", \"bar\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", d => (d.b === maxValue ? \"#f58518\" : \"#4c78a8\"));\n\n// --- Value labels at end of bars ---\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"class\", \"label\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// --- Reference line at average value ---\ng.append(\"line\")\n  .attr(\"class\", \"avg-line\")\n  .attr(\"x1\", x(avgValue))\n  .attr(\"x2\", x(avgValue))\n  .attr(\"y1\", 0)\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"#666\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"stroke-dasharray\", \"4,3\");\n\ng.append(\"text\")\n  .attr(\"class\", \"avg-label\")\n  .attr(\"x\", x(avgValue) + 4)\n  .attr(\"y\", 10)\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"dominant-baseline\", \"hanging\")\n  .attr(\"fill\", \"#666\")\n  .style(\"font-size\", \"11px\")\n  .text(`Avg: ${avgValue.toFixed(1)}`);\n\n// --- Label the highest category ---\ng.append(\"text\")\n  .attr(\"class\", \"max-label\")\n  .attr(\"x\", x(maxDatum.b) + 6)\n  .attr(\"y\", y(maxDatum.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"#f58518\")\n  .style(\"font-size\", \"11px\")\n  .style(\"font-weight\", \"600\")\n  .text(\"Highest\");\n\n// --- X axis ---\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\n// --- Y axis ---\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 16.432209491729736,
+        "metadata": {
+          "input_tokens": 882,
+          "output_tokens": 1215,
+          "total_tokens": 2097,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "de7c70ad8e6b/annotated.png",
+            "input_images": {
+              "d3": "de7c70ad8e6b/input_d3.png"
+            },
+            "diff": "de7c70ad8e6b/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "de7c70ad8e6b/annotated.png",
+        "diff": "de7c70ad8e6b/diff.png",
+        "input_images": {
+          "d3": "de7c70ad8e6b/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the category with the highest value and label it. Add a reference line at the average value across all categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nChart Description: A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.\n\nTask: Highlight the category with the highest value and label it. Add a reference line at the average value across all categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\n// Find the category with highest value and calculate average\nconst maxValue = d3.max(data, d => d.b);\nconst maxCategory = data.find(d => d.b === maxValue);\nconst averageValue = d3.mean(data, d => d.b);\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\n// Add reference line for average value\ng.append(\"line\")\n  .attr(\"x1\", x(averageValue))\n  .attr(\"x2\", x(averageValue))\n  .attr(\"y1\", 0)\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"stroke-dasharray\", \"5,5\");\n\n// Add label for average line\ng.append(\"text\")\n  .attr(\"x\", x(averageValue))\n  .attr(\"y\", -5)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#ff6b6b\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(`Avg: ${averageValue.toFixed(1)}`);\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", d => d.b === maxValue ? \"#ff9500\" : \"#4c78a8\") // Highlight max value\n  .attr(\"stroke\", d => d.b === maxValue ? \"#ff6b00\" : \"none\")\n  .attr(\"stroke-width\", d => d.b === maxValue ? 2 : 0);\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .style(\"font-weight\", d => d.b === maxValue ? \"bold\" : \"normal\")\n  .text(d => d.b === maxValue ? `${d.b} (Highest)` : d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 18.098080158233643,
+        "metadata": {
+          "input_tokens": 1063,
+          "output_tokens": 1348,
+          "total_tokens": 2411,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "72b55b57c70d/annotated.png",
+            "input_images": {
+              "d3": "72b55b57c70d/input_d3.png"
+            },
+            "diff": "72b55b57c70d/diff.png"
+          },
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "72b55b57c70d/annotated.png",
+        "diff": "72b55b57c70d/diff.png",
+        "input_images": {
+          "d3": "72b55b57c70d/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// Calculate the average value\nconst average = d3.mean(data, d => d.b);\n\n// Add a reference line for the average\ng.append(\"line\")\n  .attr(\"x1\", x(average))\n  .attr(\"y1\", 0)\n  .attr(\"x2\", x(average))\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-width\", 2);\n\n// Find the category with the highest value\nconst maxValue = d3.max(data, d => d.b);\nconst maxCategory = data.find(d => d.b === maxValue);\n\n// Add an arrow pointing to the maximum value\nconst arrowLength = 15;\nconst arrowWidth = 5;\nconst arrowHeadSize = 5;\n\ng.append(\"path\")\n  .attr(\"d\", `M${x(maxCategory.b)},${y(maxCategory.a) + y.bandwidth() / 2} L${x(maxCategory.b) + arrowLength},${y(maxCategory.a) + y.bandwidth() / 2} L${x(maxCategory.b) + arrowLength - arrowHeadSize},${y(maxCategory.a) + y.bandwidth() / 2 - arrowWidth / 2} L${x(maxCategory.b) + arrowLength - arrowHeadSize},${y(maxCategory.a) + y.bandwidth() / 2 + arrowWidth / 2} L${x(maxCategory.b) + arrowLength},${y(maxCategory.a) + y.bandwidth() / 2} Z`)\n  .attr(\"fill\", \"orange\");\n\n// Add a text annotation for the maximum value\ng.append(\"text\")\n  .attr(\"x\", x(maxCategory.b) + arrowLength + 5)\n  .attr(\"y\", y(maxCategory.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(`Max: ${maxValue}`);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 195.50500416755676,
+        "metadata": {
+          "input_tokens": 1043,
+          "output_tokens": 1438,
+          "total_tokens": 2481,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "8df7bf640d65/annotated.png",
+            "input_images": {
+              "d3": "8df7bf640d65/input_d3.png"
+            },
+            "diff": "8df7bf640d65/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "8df7bf640d65/annotated.png",
+        "diff": "8df7bf640d65/diff.png",
+        "input_images": {
+          "d3": "8df7bf640d65/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\n// Add reference line for average value\nconst average = d3.mean(data, d => d.b);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`))\n  // Add average line\n  .append(\"line\")\n  .attr(\"x1\", x(0))\n  .attr(\"x2\", x(60))\n  .attr(\"y1\", y(data.find(d => d.a === \"B\")))\n  .attr(\"y2\", y(data.find(d => d.a === \"B\")))\n  .style(\"stroke\", \"red\")\n  .style(\"stroke-width\", \"2px\")\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", -20)\n  .attr(\"text-anchor\", \"middle\")\n  .text(\"Average\");\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\")\n  // Highlight maximum bar in red\n  .attr(\"fill\", d => d.b === 55 ? \"red\" : \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\n// Add arrow and label for maximum value\ng.append(\"path\")\n  .datum(data.find(d => d.a === \"B\"))\n  .attr(\"d\", function(d) {\n    const barHeight = y.bandwidth();\n    const barY = y(d.a);\n    const barX = x(d.b);\n    return `M ${width/2} 0 L ${barX + 30} ${barY + barHeight/2}`;\n  })\n  .style(\"stroke\", \"black\")\n  .style(\"stroke-width\", \"2px\")\n  .style(\"arrow-end\", \"true\");\n\ng.append(\"text\")\n  .datum(data.find(d => d.a === \"B\"))\n  .attr(\"x\", d => x(d.b) + 40)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-size\", \"11px\")\n  .text(\"Maximum\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 42.790757179260254,
+        "metadata": {
+          "input_tokens": 888,
+          "output_tokens": 2194,
+          "total_tokens": 3082,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "ee513320aac4/annotated.png",
+            "input_images": {
+              "d3": "ee513320aac4/input_d3.png"
+            },
+            "diff": "ee513320aac4/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "ee513320aac4/annotated.png",
+        "diff": "ee513320aac4/diff.png",
+        "input_images": {
+          "d3": "ee513320aac4/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ],
   "task_type": "annotation",

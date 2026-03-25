@@ -1,0 +1,332 @@
+<script lang="ts">
+	import { X, Eye, EyeOff, Server, Key, Thermometer, Hash, Zap, Clock, Image, CheckCircle, Loader2 } from 'lucide-svelte';
+	import {
+		checkModelAvailability,
+		providersState,
+		loadProviders,
+		DEFAULT_LLM_CONFIG,
+		type LLMConfig,
+		type ProviderMeta
+	} from '$lib/stores.svelte';
+
+	interface Props {
+		config: LLMConfig | null;
+		onSave: (config: LLMConfig) => void;
+		onCancel: () => void;
+	}
+
+	let { config, onSave, onCancel }: Props = $props();
+
+	function initDraft(): LLMConfig {
+		return { ...(config ?? DEFAULT_LLM_CONFIG) };
+	}
+	let draft = $state<LLMConfig>(initDraft());
+	let showApiKey = $state(false);
+	let checking = $state(false);
+	let checkResult = $state<{ available: boolean; error: string | null } | null>(null);
+
+	$effect(() => {
+		if (providersState.providers.length === 0) loadProviders();
+	});
+
+	const currentProviderMeta = $derived(
+		providersState.providers.find((p) => p.id === draft.provider)
+	);
+	const currentModels = $derived(currentProviderMeta?.models ?? []);
+	const currentImageGenModels = $derived(currentProviderMeta?.image_generation_models ?? []);
+	const providerHasImageGen = $derived((currentProviderMeta?.image_generation_models?.length ?? 0) > 0);
+
+	function handleProviderChange(e: Event) {
+		const prov = (e.target as HTMLSelectElement).value;
+		const meta = providersState.providers.find((p) => p.id === prov);
+		if (meta) {
+			draft.provider = meta.id;
+			draft.model_name = meta.default_model;
+			draft.supports_image_generation = (meta.image_generation_models?.length ?? 0) > 0;
+			draft.image_generation_model = meta.default_image_generation_model ?? '';
+		}
+		updateVisionSupport();
+		checkResult = null;
+	}
+
+	function handleModelChange(e: Event) {
+		draft.model_name = (e.target as HTMLSelectElement).value;
+		updateVisionSupport();
+		checkResult = null;
+	}
+
+	function updateVisionSupport() {
+		const model = currentModels.find((m) => m.value === draft.model_name);
+		if (model) draft.supports_vision = model.vision;
+	}
+
+	async function handleCheck() {
+		checking = true;
+		checkResult = null;
+		checkResult = await checkModelAvailability(draft);
+		checking = false;
+	}
+
+	function handleSave() {
+		onSave({ ...draft });
+	}
+
+	function apiKeyPlaceholder(meta: ProviderMeta | undefined): string {
+		return meta?.api_key_placeholder ?? 'sk-...';
+	}
+
+	function apiKeyEnvName(meta: ProviderMeta | undefined): string {
+		return meta?.api_key_env ?? 'API_KEY';
+	}
+
+	function baseUrlPlaceholder(meta: ProviderMeta | undefined): string {
+		return meta?.base_url_placeholder ?? '';
+	}
+</script>
+
+<div
+	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+	role="dialog"
+>
+	<div class="glass mx-4 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl">
+		<div class="mb-6 flex items-center justify-between">
+			<div class="flex items-center gap-3">
+				<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
+					<Server class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+				</div>
+				<div>
+					<h3 class="text-lg font-semibold text-[var(--text-primary)]">
+						{config ? 'Edit Model' : 'Add Model'}
+					</h3>
+					<p class="text-xs text-[var(--text-muted)]">Configure LLM provider and parameters</p>
+				</div>
+			</div>
+			<button
+				onclick={onCancel}
+				class="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+			>
+				<X class="h-5 w-5" />
+			</button>
+		</div>
+
+		{#if providersState.loading}
+			<p class="text-sm text-[var(--text-muted)]">Loading providers...</p>
+		{:else if providersState.error}
+			<p class="text-sm text-red-400">{providersState.error}</p>
+		{:else}
+			<div class="space-y-5">
+				<!-- Provider -->
+				<div>
+					<label for="mcm-provider" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">Provider</label>
+					<select
+						id="mcm-provider"
+						value={draft.provider}
+						onchange={handleProviderChange}
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					>
+						{#each providersState.providers as p}
+							<option value={p.id}>{p.label}</option>
+						{/each}
+					</select>
+				</div>
+
+				<!-- Model -->
+				<div>
+					<label for="mcm-model" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">Model</label>
+					<select
+						id="mcm-model"
+						value={draft.model_name}
+						onchange={handleModelChange}
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+					>
+						{#each currentModels as model}
+							<option value={model.value}>
+								{model.label}{model.vision ? ' (Vision)' : ''}
+							</option>
+						{/each}
+					</select>
+				</div>
+
+				<!-- Vision indicator -->
+				<div class="flex items-center gap-3 rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
+					<div class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_vision ? 'bg-green-500/20' : 'bg-red-500/20'}">
+						<Zap class="h-3.5 w-3.5 {draft.supports_vision ? 'text-green-400' : 'text-red-400'}" />
+					</div>
+					<p class="text-sm text-[var(--text-primary)]">
+						{draft.supports_vision ? 'Vision supported' : 'No vision support'}
+					</p>
+				</div>
+
+				<!-- Image Generation Toggle -->
+				<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
+					<div class="flex items-center gap-3">
+						<div class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_image_generation ? 'bg-purple-500/20' : 'bg-[var(--bg-hover)]'}">
+							<Image class="h-3.5 w-3.5 {draft.supports_image_generation ? 'text-purple-400' : 'text-[var(--text-muted)]'}" />
+						</div>
+						<p class="text-sm text-[var(--text-primary)]">Image Generation</p>
+					</div>
+					<label class="relative inline-flex cursor-pointer items-center">
+						<input type="checkbox" bind:checked={draft.supports_image_generation} class="peer sr-only" />
+						<div class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-purple-500/50 peer-checked:after:translate-x-full peer-checked:after:bg-purple-400 peer-focus:outline-none"></div>
+					</label>
+				</div>
+
+				{#if draft.supports_image_generation && providerHasImageGen && currentImageGenModels.length > 0}
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label for="mcm-img-model" class="mb-1 block text-xs text-[var(--text-muted)]">Image Gen Model</label>
+							<select
+								id="mcm-img-model"
+								bind:value={draft.image_generation_model}
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-purple-500 focus:outline-none"
+							>
+								{#each currentImageGenModels as imgModel}
+									<option value={imgModel.value}>{imgModel.label}</option>
+								{/each}
+							</select>
+						</div>
+						<div>
+							<label for="mcm-img-quality" class="mb-1 block text-xs text-[var(--text-muted)]">Quality</label>
+							<select
+								id="mcm-img-quality"
+								bind:value={draft.image_generation_quality}
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-purple-500 focus:outline-none"
+							>
+								<option value="low">Low</option>
+								<option value="medium">Medium</option>
+								<option value="high">High</option>
+							</select>
+						</div>
+					</div>
+				{/if}
+
+				<!-- Authentication -->
+				{#if currentProviderMeta?.api_key_env}
+					<div>
+						<label for="mcm-api-key" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">
+							<Key class="inline h-3.5 w-3.5 mr-1" />API Key
+						</label>
+						<div class="relative">
+							<input
+								id="mcm-api-key"
+								type={showApiKey ? 'text' : 'password'}
+								bind:value={draft.api_key}
+								placeholder={apiKeyPlaceholder(currentProviderMeta)}
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 pr-12 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
+							/>
+							<button
+								type="button"
+								onclick={() => (showApiKey = !showApiKey)}
+								class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+							>
+								{#if showApiKey}<EyeOff class="h-4 w-4" />{:else}<Eye class="h-4 w-4" />{/if}
+							</button>
+						</div>
+						<p class="mt-1 text-xs text-[var(--text-muted)]">
+							Leave empty to use <code class="rounded bg-[var(--bg-hover)] px-1">{apiKeyEnvName(currentProviderMeta)}</code> env variable.
+						</p>
+					</div>
+				{/if}
+
+				<div>
+					<label for="mcm-base-url" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">Base URL <span class="text-[var(--text-muted)]">(optional)</span></label>
+					<input
+						id="mcm-base-url"
+						type="url"
+						bind:value={draft.base_url}
+						placeholder={baseUrlPlaceholder(currentProviderMeta)}
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
+					/>
+				</div>
+
+				<!-- Parameters -->
+				<div class="grid grid-cols-3 gap-3">
+					<div>
+						<label for="mcm-temp" class="mb-1 flex items-center justify-between text-xs text-[var(--text-muted)]">
+							<span><Thermometer class="inline h-3 w-3 mr-0.5" />Temperature</span>
+							<span class="font-mono text-[var(--color-aurora-cyan)]">{draft.temperature.toFixed(1)}</span>
+						</label>
+						<input
+							id="mcm-temp"
+							type="range"
+							min="0"
+							max="2"
+							step="0.1"
+							bind:value={draft.temperature}
+							class="w-full accent-[var(--color-aurora-cyan)]"
+						/>
+					</div>
+					<div>
+						<label for="mcm-tokens" class="mb-1 block text-xs text-[var(--text-muted)]">
+							<Hash class="inline h-3 w-3 mr-0.5" />Max Tokens
+						</label>
+						<input
+							id="mcm-tokens"
+							type="number"
+							min="100"
+							max="128000"
+							step="100"
+							bind:value={draft.max_tokens}
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
+						/>
+					</div>
+					<div>
+						<label for="mcm-timeout" class="mb-1 block text-xs text-[var(--text-muted)]">
+							<Clock class="inline h-3 w-3 mr-0.5" />Timeout (s)
+						</label>
+						<input
+							id="mcm-timeout"
+							type="number"
+							min="60"
+							max="3600"
+							step="60"
+							bind:value={draft.timeout}
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
+						/>
+					</div>
+				</div>
+
+				<!-- Check Availability -->
+				{#if checkResult}
+					<div class="rounded-lg px-4 py-2.5 text-sm {checkResult.available ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}">
+						{#if checkResult.available}
+							<CheckCircle class="inline h-4 w-4 mr-1" />Model available
+						{:else}
+							{checkResult.error ?? 'Model not reachable'}
+						{/if}
+					</div>
+				{/if}
+			</div>
+		{/if}
+
+		<!-- Footer -->
+		<div class="mt-6 flex items-center justify-between">
+			<button
+				onclick={handleCheck}
+				disabled={checking}
+				class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
+			>
+				{#if checking}
+					<Loader2 class="h-4 w-4 animate-spin" />
+				{:else}
+					<Zap class="h-4 w-4" />
+				{/if}
+				Check Availability
+			</button>
+			<div class="flex items-center gap-3">
+				<button
+					onclick={onCancel}
+					class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+				>
+					Cancel
+				</button>
+				<button
+					onclick={handleSave}
+					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
+				>
+					{config ? 'Save Changes' : 'Add Model'}
+				</button>
+			</div>
+		</div>
+	</div>
+</div>

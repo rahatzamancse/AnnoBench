@@ -23,11 +23,19 @@
 		ListChecks,
 		Shuffle,
 		Layers,
-		Repeat
+		Repeat,
+		Plus,
+		Pencil,
+		Trash2,
+		ArrowRightLeft
 	} from 'lucide-svelte';
 	import {
 		benchmarkState,
-		llmConfigState,
+		benchmarkModelsState,
+		parallelModeState,
+		addBenchmarkModel,
+		removeBenchmarkModel,
+		updateBenchmarkModel,
 		datasetsState,
 		runsState,
 		activeRunsState,
@@ -36,7 +44,7 @@
 		vlmJudgeTaskRunningState,
 		globalVlmJudgeState,
 		setGlobalVlmJudgeModel,
-		startBenchmark as storeStartBenchmark,
+		startBatchBenchmark,
 		resetBenchmark,
 		loadRunsList,
 		loadRun,
@@ -59,6 +67,7 @@
 		providersState,
 		loadTasksPreview,
 		consumeAnalysisTaskTransfer,
+		DEFAULT_LLM_CONFIG,
 		type TaskResult,
 		type RunSummary,
 		type ActiveRunInfo,
@@ -66,125 +75,143 @@
 		type CostEstimate,
 		type LLMConfig,
 		type PreviewTaskItem,
+		type ModelRunState,
 		participantState,
 		initParticipantId,
 		configState,
 		loadConfig
 	} from '$lib/stores.svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox, formatSeconds, formatTimestamp } from '$lib/utils';
+	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox, formatSeconds, formatTimestamp, batchParentBenchmarkRunId } from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
 	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
 	import FullPromptModal from '$lib/components/FullPromptModal.svelte';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
+	import ModelConfigModal from '$lib/components/ModelConfigModal.svelte';
 
 	let selectedDatasetIds = $state<string[]>([]);
 	let inputTypes = $state<string[]>(['vegalite']);
 	let outputType = $state<string>('d3');
 	let promptLevel = $state<string>('Execution');
 
-	// Run mode & sampling state
 	let runMode = $state<'all' | 'stratified' | 'manual'>('all');
 	let sampleSize = $state(60);
 	let manualSelectedKeys = $state<Set<string>>(new Set());
 
-	// Task preview state
 	let previewTasks = $state<PreviewTaskItem[]>([]);
 	let previewLoading = $state(false);
 	let sampledTasks = $state<PreviewTaskItem[]>([]);
+
 	function humanizeLevel(level: string): string {
-		return level
-			.split('-')
-			.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-			.join(' ');
+		return level.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 	}
 
 	const DESCRIPTION_LEVELS = $derived(
 		(configState.config?.description_levels ?? []).map((dl) => ({
 			level: dl.level,
-			name: humanizeLevel(dl.level),
+			name: humanizeLevel(dl.level)
 		}))
 	);
 
 	let chartDescriptionSlider = $state(0);
-
 	const chartDescriptionLevels = $derived(
 		DESCRIPTION_LEVELS.slice(0, chartDescriptionSlider).map((l) => l.level)
 	);
+
 	let showHistory = $state(false);
 	let loadingRunId = $state<string | null>(null);
-	let manualEvalModalTask = $state<TaskResult | null>(null);
+	let manualEvalModalTask = $state<{ result: TaskResult; runId: string } | null>(null);
 	let fullPromptModalTask = $state<TaskResult | null>(null);
 	let submittingManualEval = $state<string | null>(null);
 	let showCostModal = $state(false);
-	let costEstimate = $state<CostEstimate | null>(null);
+	let costEstimates = $state<CostEstimate[] | null>(null);
 	let estimatingCost = $state(false);
 	let showVlmJudgeModal = $state(false);
-	let vlmJudgeModalTask = $state<TaskResult | null>(null);
+	let vlmJudgeModalTask = $state<{ result: TaskResult; runId: string } | null>(null);
 	let rerunningTaskKey = $state<string | null>(null);
 	let rerunningErrorFeedTaskKey = $state<string | null>(null);
 	let rerunPollingId = $state<ReturnType<typeof setInterval> | null>(null);
-	let rerunApiKeyModal = $state<TaskResult | null>(null);
+	let rerunApiKeyModal = $state<{ result: TaskResult; runId: string } | null>(null);
 	let rerunApiKeyValue = $state('');
 	let rerunApiKeyError = $state('');
 
+	// Model config modal
+	let showModelConfigModal = $state(false);
+	let editingModelIndex = $state<number | null>(null);
+
+	// Collapsible model sections
+	let collapsedModelSections = $state<Record<string, boolean>>({});
+
 	const activeRunIds = $derived(new Set(activeRunsState.runs.map(r => r.run_id)));
 	const completedRuns = $derived(runsState.runs.filter(r => !activeRunIds.has(r.run_id)));
-
-	const hasAnnotationTasks = $derived(
-		benchmarkState.results.some((r) => r.task_type === 'annotation')
-	);
 
 	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
 
 	const availableVlmJudges = $derived.by(() => {
 		const models = new Set<string>();
-		for (const r of benchmarkState.results) {
-			for (const e of r.vlm_evaluations ?? []) {
-				models.add(e.judge_model.model_name);
+		for (const mr of benchmarkState.modelRuns) {
+			for (const r of mr.results) {
+				for (const e of r.vlm_evaluations ?? []) {
+					models.add(e.judge_model.model_name);
+				}
 			}
 		}
 		return Array.from(models).sort();
 	});
 
+	const hasAnnotationTasks = $derived(
+		benchmarkState.modelRuns.some(mr => mr.results.some(r => r.task_type === 'annotation'))
+	);
+
+	const allModelRunResults = $derived(
+		benchmarkState.modelRuns.flatMap(mr => mr.results)
+	);
+
 	async function handleVlmJudgeConfirm(config: LLMConfig) {
 		showVlmJudgeModal = false;
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
-		const mi = benchmarkState.modelInfo;
-		const bc = benchmarkState.benchmarkConfig;
 		const pendingTask = vlmJudgeModalTask;
 		vlmJudgeModalTask = null;
 
 		if (pendingTask) {
+			const mr = benchmarkState.modelRuns.find(r => r.runId === pendingTask.runId);
+			if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 			await runVlmJudgeForTask(
-				pendingTask.dataset_id ?? '', pendingTask.chart_id, pendingTask.task_id,
-				mi, bc, config,
+				pendingTask.runId,
+				pendingTask.result.dataset_id ?? '', pendingTask.result.chart_id, pendingTask.result.task_id,
+				mr.modelInfo, mr.benchmarkConfig, config
 			);
 		} else {
-			const tasks = benchmarkState.results.map((r) => ({
-				dataset_id: r.dataset_id ?? '',
-				chart_id: r.chart_id,
-				task_id: r.task_id,
-			}));
-			await runVlmJudge(tasks, mi, bc, config);
-			if (benchmarkState.runId) await loadRun(benchmarkState.runId);
+			for (const mr of benchmarkState.modelRuns) {
+				if (!mr.modelInfo || !mr.benchmarkConfig) continue;
+				const tasks = mr.results.map((r) => ({
+					dataset_id: r.dataset_id ?? '',
+					chart_id: r.chart_id,
+					task_id: r.task_id
+				}));
+				await runVlmJudge(tasks, mr.modelInfo, mr.benchmarkConfig, config);
+				if (mr.runId) {
+					try { await loadRun(mr.runId); } catch { /* ignore */ }
+				}
+			}
 		}
 	}
 
-	async function handleRunVlmJudgeForTask(result: TaskResult) {
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
+	async function handleRunVlmJudgeForTask(result: TaskResult, runId: string) {
+		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const config = vlmJudgeState.lastConfig;
 		if (!config) {
-			vlmJudgeModalTask = result;
+			vlmJudgeModalTask = { result, runId };
 			showVlmJudgeModal = true;
 			return;
 		}
 		await runVlmJudgeForTask(
-			result.dataset_id ?? '', result.chart_id, result.task_id,
-			benchmarkState.modelInfo, benchmarkState.benchmarkConfig, config,
+			runId, result.dataset_id ?? '', result.chart_id, result.task_id,
+			mr.modelInfo, mr.benchmarkConfig, config
 		);
 	}
+
 	const availableInputTypes = $derived(configState.config?.input_types ?? []);
 	const availableOutputTypes = $derived(configState.config?.input_types ?? []);
 
@@ -201,11 +228,58 @@
 
 		const runParam = page.url.searchParams.get('run');
 		if (runParam) {
-			const isActive = activeRunsState.runs.some(r => r.run_id === runParam);
-			if (isActive) {
-				benchmarkState.runId = runParam;
+			const activeExact = activeRunsState.runs.find((r) => r.run_id === runParam);
+			const batchChildPrefix = `${runParam}_m`;
+			const batchChildren = activeRunsState.runs
+				.filter((r) => r.run_id.startsWith(batchChildPrefix))
+				.sort((a, b) => {
+					const na = parseInt(a.run_id.replace(/^.*_m/, ''), 10) || 0;
+					const nb = parseInt(b.run_id.replace(/^.*_m/, ''), 10) || 0;
+					return na - nb;
+				});
+
+			if (activeExact) {
+				const sliceParent = batchParentBenchmarkRunId(activeExact.run_id);
 				benchmarkState.status = 'running';
+				benchmarkState.modelRuns = [{
+					runId: runParam,
+					modelName: activeExact.model_name,
+					status: 'running',
+					progress: 0,
+					currentTask: null,
+					results: [],
+					summary: null,
+					error: null,
+					modelInfo: null,
+					benchmarkConfig: null,
+					timestamp: null,
+					durationSeconds: null,
+					tasksRerunning: [],
+					parentBatchRunId: sliceParent !== activeExact.run_id ? sliceParent : null
+				}];
 				await loadActiveRunDetail(runParam);
+				startActiveRunsPolling();
+			} else if (batchChildren.length > 0) {
+				benchmarkState.status = 'running';
+				benchmarkState.modelRuns = batchChildren.map((r) => ({
+					runId: r.run_id,
+					modelName: r.model_name,
+					status: 'running' as const,
+					progress: r.progress,
+					currentTask: r.current_task,
+					results: [],
+					summary: null,
+					error: null,
+					modelInfo: r.model_info,
+					benchmarkConfig: r.config ?? null,
+					timestamp: null,
+					durationSeconds: null,
+					tasksRerunning: [],
+					parentBatchRunId: runParam
+				}));
+				for (const r of batchChildren) {
+					await loadActiveRunDetail(r.run_id);
+				}
 				startActiveRunsPolling();
 			} else {
 				try {
@@ -276,30 +350,22 @@
 	}
 
 	function sortedNonEmptyDatasetIds(hasTasksFn: (id: string) => boolean): string[] {
-		return selectedDatasetIds
-			.filter(hasTasksFn)
-			.sort((a, b) => {
-				const nameA = datasetsState.datasets.find((d) => d.dataset_id === a)?.name ?? a;
-				const nameB = datasetsState.datasets.find((d) => d.dataset_id === b)?.name ?? b;
-				return nameA.localeCompare(nameB);
-			});
+		return selectedDatasetIds.filter(hasTasksFn).sort((a, b) => {
+			const nameA = datasetsState.datasets.find((d) => d.dataset_id === a)?.name ?? a;
+			const nameB = datasetsState.datasets.find((d) => d.dataset_id === b)?.name ?? b;
+			return nameA.localeCompare(nameB);
+		});
 	}
 
-	function distributeAcrossDatasets(
-		total: number,
-		availableByDs: Record<string, number>,
-		orderedIds: string[]
-	): Record<string, number> {
+	function distributeAcrossDatasets(total: number, availableByDs: Record<string, number>, orderedIds: string[]): Record<string, number> {
 		const allocation: Record<string, number> = {};
 		let remaining = total;
 		let activeIds = [...orderedIds];
-
 		while (remaining > 0 && activeIds.length > 0) {
 			const perDs = Math.floor(remaining / activeIds.length);
 			let rem = remaining - perDs * activeIds.length;
 			const nextActiveIds: string[] = [];
 			let allocated = 0;
-
 			for (const dsId of activeIds) {
 				const target = rem > 0 ? perDs + 1 : perDs;
 				if (rem > 0) rem--;
@@ -308,11 +374,8 @@
 				const take = Math.min(target, available);
 				allocation[dsId] = prev + take;
 				allocated += take;
-				if (prev + take < availableByDs[dsId]) {
-					nextActiveIds.push(dsId);
-				}
+				if (prev + take < availableByDs[dsId]) nextActiveIds.push(dsId);
 			}
-
 			remaining -= allocated;
 			if (allocated === 0) break;
 			activeIds = nextActiveIds;
@@ -329,20 +392,12 @@
 			sampledTasks = [...previewTasks];
 			return;
 		}
-
 		const tasksByDs: Record<string, PreviewTaskItem[]> = {};
-		for (const t of previewTasks) {
-			(tasksByDs[t.dataset_id] ??= []).push(t);
-		}
+		for (const t of previewTasks) (tasksByDs[t.dataset_id] ??= []).push(t);
 		const nonEmptyIds = sortedNonEmptyDatasetIds((id) => (tasksByDs[id]?.length ?? 0) > 0);
-		if (nonEmptyIds.length === 0) {
-			sampledTasks = [];
-			return;
-		}
-
+		if (nonEmptyIds.length === 0) { sampledTasks = []; return; }
 		const availableByDs: Record<string, number> = {};
 		for (const id of nonEmptyIds) availableByDs[id] = tasksByDs[id].length;
-
 		const allocation = distributeAcrossDatasets(sampleSize, availableByDs, nonEmptyIds);
 		const result: PreviewTaskItem[] = [];
 		for (const dsId of nonEmptyIds) {
@@ -364,13 +419,10 @@
 	const samplingWarnings = $derived.by(() => {
 		if (runMode !== 'stratified' || datasetsWithTasksCount === 0) return [];
 		const taskCountByDs: Record<string, number> = {};
-		for (const t of previewTasks) {
-			taskCountByDs[t.dataset_id] = (taskCountByDs[t.dataset_id] ?? 0) + 1;
-		}
+		for (const t of previewTasks) taskCountByDs[t.dataset_id] = (taskCountByDs[t.dataset_id] ?? 0) + 1;
 		const nonEmptyIds = sortedNonEmptyDatasetIds((id) => (taskCountByDs[id] ?? 0) > 0);
 		const availableByDs: Record<string, number> = {};
 		for (const id of nonEmptyIds) availableByDs[id] = taskCountByDs[id];
-
 		const allocation = distributeAcrossDatasets(sampleSize, availableByDs, nonEmptyIds);
 		const warnings: string[] = [];
 		for (const dsId of nonEmptyIds) {
@@ -382,25 +434,19 @@
 			}
 		}
 		const totalAvailable = nonEmptyIds.reduce((sum, id) => sum + (taskCountByDs[id] ?? 0), 0);
-		if (sampleSize > totalAvailable) {
-			warnings.push(`Total requested (${sampleSize}) exceeds all available tasks (${totalAvailable})`);
-		}
+		if (sampleSize > totalAvailable) warnings.push(`Total requested (${sampleSize}) exceeds all available tasks (${totalAvailable})`);
 		return warnings;
 	});
 
 	function getTasksToRunGrouped(): Record<string, PreviewTaskItem[]> {
 		const grouped: Record<string, PreviewTaskItem[]> = {};
-		for (const t of tasksToRun) {
-			(grouped[t.dataset_id] ??= []).push(t);
-		}
+		for (const t of tasksToRun) (grouped[t.dataset_id] ??= []).push(t);
 		return grouped;
 	}
 
 	function getPreviewTasksGrouped(): Record<string, PreviewTaskItem[]> {
 		const grouped: Record<string, PreviewTaskItem[]> = {};
-		for (const t of previewTasks) {
-			(grouped[t.dataset_id] ??= []).push(t);
-		}
+		for (const t of previewTasks) (grouped[t.dataset_id] ??= []).push(t);
 		return grouped;
 	}
 
@@ -416,22 +462,13 @@
 		const keys = tasks.map(taskKey);
 		const allSelected = keys.every((k) => manualSelectedKeys.has(k));
 		const next = new Set(manualSelectedKeys);
-		if (allSelected) {
-			for (const k of keys) next.delete(k);
-		} else {
-			for (const k of keys) next.add(k);
-		}
+		if (allSelected) { for (const k of keys) next.delete(k); }
+		else { for (const k of keys) next.add(k); }
 		manualSelectedKeys = next;
 	}
 
-	function selectAllManual() {
-		manualSelectedKeys = new Set(previewTasks.map(taskKey));
-	}
-
-	function deselectAllManual() {
-		manualSelectedKeys = new Set();
-	}
-
+	function selectAllManual() { manualSelectedKeys = new Set(previewTasks.map(taskKey)); }
+	function deselectAllManual() { manualSelectedKeys = new Set(); }
 	function invertManualSelection() {
 		const all = previewTasks.map(taskKey);
 		manualSelectedKeys = new Set(all.filter((k) => !manualSelectedKeys.has(k)));
@@ -440,21 +477,19 @@
 	function buildTaskIdsByDataset(): Record<string, [string, string][]> | undefined {
 		if (runMode === 'all') return undefined;
 		const map: Record<string, [string, string][]> = {};
-		for (const t of tasksToRun) {
-			(map[t.dataset_id] ??= []).push([t.chart_id, t.task_id]);
-		}
+		for (const t of tasksToRun) (map[t.dataset_id] ??= []).push([t.chart_id, t.task_id]);
 		return map;
 	}
 
 	async function openCostEstimation() {
+		if (benchmarkModelsState.length === 0) return;
 		estimatingCost = true;
 		showCostModal = true;
 		try {
 			const taskIdsByDataset = buildTaskIdsByDataset();
-			const estimate = await estimateBenchmarkCost(selectedDatasetIds, taskIdsByDataset, inputTypes, outputType, promptLevel, chartDescriptionLevels);
-			costEstimate = estimate;
+			costEstimates = await estimateBenchmarkCost(benchmarkModelsState, selectedDatasetIds, taskIdsByDataset, inputTypes, outputType, promptLevel, chartDescriptionLevels);
 		} catch {
-			costEstimate = null;
+			costEstimates = null;
 		} finally {
 			estimatingCost = false;
 		}
@@ -462,11 +497,20 @@
 
 	async function confirmBenchmarkRun() {
 		showCostModal = false;
-		costEstimate = null;
+		costEstimates = null;
 		const taskIdsByDataset = buildTaskIdsByDataset();
-		const runId = await storeStartBenchmark(selectedDatasetIds, taskIdsByDataset, inputTypes, outputType, promptLevel, chartDescriptionLevels);
-		if (runId) {
-			syncRunUrl(runId);
+		const out = await startBatchBenchmark(
+			benchmarkModelsState,
+			parallelModeState.value,
+			selectedDatasetIds,
+			taskIdsByDataset,
+			inputTypes,
+			outputType,
+			promptLevel,
+			chartDescriptionLevels
+		);
+		if (out && out.runIds.length > 0) {
+			syncRunUrl(out.batchRunId ?? out.runIds[0]);
 			showHistory = false;
 			startActiveRunsPolling();
 		}
@@ -474,7 +518,7 @@
 
 	function cancelBenchmarkRun() {
 		showCostModal = false;
-		costEstimate = null;
+		costEstimates = null;
 	}
 
 	async function handleLoadRun(runId: string) {
@@ -489,8 +533,8 @@
 		}
 	}
 
-	function openManualEvalModal(result: TaskResult) {
-		manualEvalModalTask = result;
+	function openManualEvalModal(result: TaskResult, runId: string) {
+		manualEvalModalTask = { result, runId };
 	}
 
 	function closeManualEvalModal() {
@@ -506,34 +550,25 @@
 	}
 
 	function stopRerunPolling() {
-		if (rerunPollingId != null) {
-			clearInterval(rerunPollingId);
-			rerunPollingId = null;
-		}
+		if (rerunPollingId != null) { clearInterval(rerunPollingId); rerunPollingId = null; }
 	}
 
 	function startRerunPolling(runId: string, chartId: string, taskId: string) {
 		stopRerunPolling();
 		rerunPollingId = setInterval(async () => {
-			if (benchmarkState.runId !== runId) {
-				stopRerunPolling();
-				rerunningTaskKey = null;
-				return;
-			}
-			await loadRun(runId);
-			const stillRerunning = (benchmarkState.tasksRerunning ?? []).some(
+			const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+			if (!mr) { stopRerunPolling(); rerunningTaskKey = null; return; }
+			try { await loadRun(runId); } catch { /* ignore */ }
+			const stillRerunning = (mr.tasksRerunning ?? []).some(
 				(t) => t.chart_id === chartId && t.task_id === taskId
 			);
-			if (!stillRerunning) {
-				stopRerunPolling();
-				rerunningTaskKey = null;
-			}
+			if (!stillRerunning) { stopRerunPolling(); rerunningTaskKey = null; }
 		}, 2000);
 	}
 
-	async function handleRerunTask(result: TaskResult) {
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
-		const runId = benchmarkState.runId;
+	async function handleRerunTask(result: TaskResult, runId: string) {
+		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const key = `${result.chart_id}-${result.task_id}`;
 		rerunningTaskKey = key;
 		rerunApiKeyError = '';
@@ -541,19 +576,15 @@
 		try {
 			const out = await rerunTask(
 				result.dataset_id ?? '', result.chart_id, result.task_id,
-				benchmarkState.modelInfo, benchmarkState.benchmarkConfig,
+				mr.modelInfo, mr.benchmarkConfig
 			);
 			if (out.success) {
-				if (out.accepted && runId) {
-					startRerunPolling(runId, result.chart_id, result.task_id);
-					startedPolling = true;
-				} else if (out.alreadyRerunning && runId) {
-					await loadRun(runId);
-				}
+				if (out.accepted) { startRerunPolling(runId, result.chart_id, result.task_id); startedPolling = true; }
+				else if (out.alreadyRerunning) { try { await loadRun(runId); } catch { /* ignore */ } }
 				return;
 			}
 			if (out.needsApiKey) {
-				rerunApiKeyModal = result;
+				rerunApiKeyModal = { result, runId };
 				rerunApiKeyValue = '';
 			}
 		} finally {
@@ -561,28 +592,24 @@
 		}
 	}
 
-	async function handleRerunTaskWithErrorFeed(result: TaskResult) {
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
-		const runId = benchmarkState.runId;
+	async function handleRerunTaskWithErrorFeed(result: TaskResult, runId: string) {
+		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const key = `${result.chart_id}-${result.task_id}`;
 		rerunningErrorFeedTaskKey = key;
 		let startedPolling = false;
 		try {
 			const out = await rerunTaskWithErrorFeed(
 				result.dataset_id ?? '', result.chart_id, result.task_id,
-				benchmarkState.modelInfo, benchmarkState.benchmarkConfig,
+				mr.modelInfo, mr.benchmarkConfig
 			);
 			if (out.success) {
-				if (out.accepted && runId) {
-					startRerunPolling(runId, result.chart_id, result.task_id);
-					startedPolling = true;
-				} else if (out.alreadyRerunning && runId) {
-					await loadRun(runId);
-				}
+				if (out.accepted) { startRerunPolling(runId, result.chart_id, result.task_id); startedPolling = true; }
+				else if (out.alreadyRerunning) { try { await loadRun(runId); } catch { /* ignore */ } }
 				return;
 			}
 			if (out.needsApiKey) {
-				rerunApiKeyModal = result;
+				rerunApiKeyModal = { result, runId };
 				rerunApiKeyValue = '';
 			}
 		} finally {
@@ -590,32 +617,27 @@
 		}
 	}
 
-	function closeRerunApiKeyModal() {
-		rerunApiKeyModal = null;
-		rerunApiKeyValue = '';
-		rerunApiKeyError = '';
-	}
+	function closeRerunApiKeyModal() { rerunApiKeyModal = null; rerunApiKeyValue = ''; rerunApiKeyError = ''; }
 
 	async function submitRerunWithApiKey() {
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig || !rerunApiKeyModal) return;
-		const runId = benchmarkState.runId;
-		const chartId = rerunApiKeyModal.chart_id;
-		const taskId = rerunApiKeyModal.task_id;
-		const datasetId = rerunApiKeyModal.dataset_id ?? '';
+		if (!rerunApiKeyModal) return;
+		const { result, runId } = rerunApiKeyModal;
+		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const apiKey = rerunApiKeyValue || undefined;
 		closeRerunApiKeyModal();
-		rerunningTaskKey = `${chartId}-${taskId}`;
+		rerunningTaskKey = `${result.chart_id}-${result.task_id}`;
 		let startedPolling = false;
 		try {
 			const out = await rerunTask(
-				datasetId, chartId, taskId,
-				benchmarkState.modelInfo, benchmarkState.benchmarkConfig, apiKey,
+				result.dataset_id ?? '', result.chart_id, result.task_id,
+				mr.modelInfo, mr.benchmarkConfig, apiKey
 			);
-			if (out.success && out.accepted && runId) {
-				startRerunPolling(runId, chartId, taskId);
+			if (out.success && out.accepted) {
+				startRerunPolling(runId, result.chart_id, result.task_id);
 				startedPolling = true;
-			} else if (out.success && out.alreadyRerunning && runId) {
-				await loadRun(runId);
+			} else if (out.success && out.alreadyRerunning) {
+				try { await loadRun(runId); } catch { /* ignore */ }
 			}
 		} finally {
 			if (!startedPolling) rerunningTaskKey = null;
@@ -624,86 +646,75 @@
 
 	async function handleManualEvalSubmit(
 		result: TaskResult,
+		runId: string,
 		responses: ManualEvaluationResponse[],
 		notes?: string
 	) {
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
-
+		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const resultKey = `${result.chart_id}-${result.task_id}`;
 		submittingManualEval = resultKey;
-
 		try {
 			const submitResult = await submitManualEvaluation(
+				runId,
 				result.dataset_id ?? 'unknown',
 				result.chart_id,
 				result.task_id,
-				benchmarkState.modelInfo,
-				benchmarkState.benchmarkConfig,
+				mr.modelInfo,
+				mr.benchmarkConfig,
 				participantState.participantId,
 				responses,
 				undefined,
 				notes
 			);
-
-			if (submitResult.success) {
-				closeManualEvalModal();
-			} else {
-				console.error('Failed to submit manual evaluation:', submitResult.error);
-			}
+			if (submitResult.success) closeManualEvalModal();
+			else console.error('Failed to submit manual evaluation:', submitResult.error);
 		} finally {
 			submittingManualEval = null;
 		}
 	}
 
-	async function handleDeleteManualEval(result: TaskResult) {
-		if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
-		if (!participantState.participantId) return;
+	async function handleDeleteManualEval(result: TaskResult, runId: string) {
+		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
+		if (!mr?.modelInfo || !mr?.benchmarkConfig || !participantState.participantId) return;
 		await deleteManualEvaluation(
+			runId,
 			result.dataset_id ?? 'unknown',
 			result.chart_id,
 			result.task_id,
-			benchmarkState.modelInfo,
-			benchmarkState.benchmarkConfig,
+			mr.modelInfo,
+			mr.benchmarkConfig,
 			participantState.participantId
 		);
 	}
 
 	function syncRunUrl(runId: string | null) {
-		const target = runId
-			? `/benchmark?run=${encodeURIComponent(runId)}`
-			: '/benchmark';
+		const target = runId ? `/benchmark?run=${encodeURIComponent(runId)}` : '/benchmark';
 		goto(target, { replaceState: true, noScroll: true, keepFocus: true });
 	}
 
 	function handleReset() {
 		resetBenchmark();
 		syncRunUrl(null);
-		if (activeRunsState.runs.length === 0) {
-			stopActiveRunsPolling();
-		}
+		if (activeRunsState.runs.length === 0) stopActiveRunsPolling();
 	}
 
 	async function rerunWithSameTasks() {
 		const cfg = benchmarkState.benchmarkConfig;
-		const results = benchmarkState.results;
 		if (!cfg) return;
-
+		const results = benchmarkState.modelRuns.flatMap(mr => mr.results);
 		const dsIds = (cfg.dataset_ids as string[]) ?? [];
 		const inTypes = (cfg.input_types as string[]) ?? ['vegalite'];
 		const outType = (cfg.output_type as string) ?? 'd3';
 		const pLevel = (cfg.prompt_level as string) ?? 'Execution';
 		const descLevels = (cfg.chart_description_levels as string[]) ?? [];
-
 		handleReset();
-
 		selectedDatasetIds = dsIds;
 		inputTypes = inTypes;
 		outputType = outType;
 		promptLevel = pLevel;
 		chartDescriptionSlider = descLevels.length;
-
 		await refreshPreview();
-
 		runMode = 'manual';
 		const keys = new Set<string>();
 		for (const r of results) {
@@ -712,7 +723,26 @@
 		manualSelectedKeys = keys;
 	}
 
-	const progressPercentage = $derived(Math.round(benchmarkState.progress * 100));
+	function openAddModel() { editingModelIndex = null; showModelConfigModal = true; }
+	function openEditModel(index: number) { editingModelIndex = index; showModelConfigModal = true; }
+	function handleModelSave(config: LLMConfig) {
+		if (editingModelIndex !== null) updateBenchmarkModel(editingModelIndex, config);
+		else addBenchmarkModel(config);
+		showModelConfigModal = false;
+		editingModelIndex = null;
+	}
+	function handleModelCancel() { showModelConfigModal = false; editingModelIndex = null; }
+
+	function toggleModelSection(runId: string) {
+		collapsedModelSections[runId] = !collapsedModelSections[runId];
+	}
+
+	const overallProgressPct = $derived.by(() => {
+		const runs = benchmarkState.modelRuns;
+		if (runs.length === 0) return 0;
+		const total = runs.reduce((s, r) => s + r.progress, 0);
+		return Math.round((total / runs.length) * 100);
+	});
 </script>
 
 <div class="space-y-6">
@@ -724,7 +754,6 @@
 		</div>
 
 		<div class="flex items-center gap-3">
-			<!-- History Button -->
 			<button
 				onclick={() => (showHistory = !showHistory)}
 				class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -736,27 +765,29 @@
 						{activeRunsState.runs.length} running
 					</span>
 				{/if}
-			{#if completedRuns.length > 0}
-				<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
-					{completedRuns.length}
-				</span>
-			{/if}
+				{#if completedRuns.length > 0}
+					<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-2 py-0.5 text-xs text-[var(--color-aurora-purple)]">
+						{completedRuns.length}
+					</span>
+				{/if}
 			</button>
 
 			{#if benchmarkState.status === 'running' || benchmarkState.status === 'initializing'}
 				<button
 					onclick={async () => {
-						if (benchmarkState.runId) {
-							await stopActiveRun(benchmarkState.runId);
+						for (const mr of benchmarkState.modelRuns) {
+							if (mr.status === 'running' || mr.status === 'initializing' || mr.status === 'pending') {
+								await stopActiveRun(mr.runId);
+							}
 						}
 					}}
 					class="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400 hover:bg-red-500/20"
 				>
 					<Square class="h-4 w-4" />
-					Stop
+					Stop All
 				</button>
 			{:else}
-				{#if benchmarkState.results.length > 0}
+				{#if benchmarkState.modelRuns.some(mr => mr.results.length > 0)}
 					<button
 						onclick={handleReset}
 						class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -765,7 +796,7 @@
 						Reset
 					</button>
 				{/if}
-				{#if benchmarkState.results.length > 0 && benchmarkState.runId}
+				{#if benchmarkState.modelRuns.some(mr => mr.results.length > 0)}
 					<button
 						onclick={() => { vlmJudgeModalTask = null; showVlmJudgeModal = true; }}
 						disabled={vlmJudgeState.status === 'running'}
@@ -776,10 +807,10 @@
 						{:else}
 							<Zap class="h-4 w-4" />
 						{/if}
-					VLM Judge
-				</button>
+						VLM Judge
+					</button>
 				{/if}
-				{#if benchmarkState.results.length > 0 && benchmarkState.benchmarkConfig}
+				{#if benchmarkState.modelRuns.some(mr => mr.results.length > 0) && benchmarkState.benchmarkConfig}
 					<button
 						onclick={rerunWithSameTasks}
 						class="inline-flex items-center gap-2 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-4 py-2 text-sm text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/20"
@@ -800,15 +831,9 @@
 					<History class="h-5 w-5 text-[var(--color-aurora-purple)]" />
 					Benchmark History
 				</h3>
-				<button
-					onclick={() => loadRunsList()}
-					class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-				>
-					Refresh
-				</button>
+				<button onclick={() => loadRunsList()} class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">Refresh</button>
 			</div>
 
-			<!-- Active (Running) Runs -->
 			{#if activeRunsState.runs.length > 0}
 				<div class="mb-4">
 					<h4 class="text-sm font-medium text-[var(--color-aurora-amber)] mb-2 flex items-center gap-2">
@@ -817,166 +842,82 @@
 					</h4>
 					<div class="space-y-2">
 						{#each activeRunsState.runs as run}
-							{@const isCurrentRun = benchmarkState.runId === run.run_id}
 							{@const pct = Math.round(run.progress * 100)}
-							<div
-								class="rounded-lg p-4 transition-all
-									{isCurrentRun ? 'bg-[var(--color-aurora-amber)]/10 border border-[var(--color-aurora-amber)]/30' : 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
-							>
+							<div class="rounded-lg p-4 bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]">
 								<div class="flex items-center justify-between mb-2">
-									<div class="flex items-center gap-3 min-w-0 flex-1">
-										<div class="flex h-10 w-10 items-center justify-center rounded-lg flex-shrink-0 bg-[var(--color-aurora-amber)]/20">
-											<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-										</div>
-										<div class="min-w-0 flex-1">
-											<div class="flex items-center gap-2 flex-wrap">
-												<p class="font-medium text-[var(--text-primary)] truncate">
-													{run.model_name}
-													{#if Array.isArray(run.config?.dataset_ids)}
-														<span class="font-normal text-[var(--text-muted)]">
-															· {(run.config.dataset_ids as string[]).map((id) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
-														</span>
-													{/if}
-												</p>
-												<span class="text-xs bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)] px-2 py-0.5 rounded-full capitalize">
-													{run.status}
-												</span>
-											</div>
-											<div class="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-0.5">
-												<span>{run.completed_count}/{run.total_tasks} tasks</span>
-												{#if run.current_task}
-													<span>•</span>
-													<span>{run.current_task.chart_id}/{run.current_task.task_id}</span>
-												{/if}
-											</div>
-											<div class="mt-1 flex flex-wrap gap-1 text-[10px]">
-												{#if Array.isArray(run.config?.input_types)}
-													{#each run.config.input_types as inputType}
-														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">
-															in:{inputType}
-														</span>
-													{/each}
-												{/if}
-												{#if run.config?.output_type}
-													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">
-														out:{run.config.output_type}
-													</span>
-												{/if}
-												{#if run.config?.prompt_level}
-													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">
-														prompt:{run.config.prompt_level}
-													</span>
-												{/if}
-												{#if Array.isArray(run.config?.chart_description_levels)}
-													{#each run.config.chart_description_levels as level}
-														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25">
-															desc:{level}
-														</span>
-													{/each}
-												{/if}
-											</div>
-										</div>
+									<div class="min-w-0 flex-1">
+										<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
+										<div class="text-xs text-[var(--text-muted)]">{run.completed_count}/{run.total_tasks} tasks</div>
 									</div>
 									<div class="flex items-center gap-2 flex-shrink-0">
 										<button
 											onclick={async () => {
-												benchmarkState.runId = run.run_id;
+												const p = batchParentBenchmarkRunId(run.run_id);
 												benchmarkState.status = 'running';
+												benchmarkState.modelRuns = [{
+													runId: run.run_id, modelName: run.model_name,
+													status: 'running', progress: run.progress, currentTask: run.current_task,
+													results: [], summary: null, error: null, modelInfo: run.model_info,
+													benchmarkConfig: run.config ?? null, timestamp: null, durationSeconds: null, tasksRerunning: [],
+													parentBatchRunId: p !== run.run_id ? p : null
+												}];
 												await loadActiveRunDetail(run.run_id);
-												syncRunUrl(run.run_id);
+												syncRunUrl(p);
 												showHistory = false;
 												startActiveRunsPolling();
 											}}
 											class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 										>
-											<Eye class="h-3 w-3" />
-											View
+											<Eye class="h-3 w-3" />View
 										</button>
 										<button
 											onclick={() => stopActiveRun(run.run_id)}
 											class="inline-flex items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/20"
 										>
-											<Square class="h-3 w-3" />
-											Stop
+											<Square class="h-3 w-3" />Stop
 										</button>
 									</div>
 								</div>
 								<div class="relative h-1.5 overflow-hidden rounded-full bg-[var(--bg-hover)]">
-									<div
-										class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
-										style="width: {pct}%"
-									></div>
+									<div class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300" style="width: {pct}%"></div>
 								</div>
-								<div class="text-right text-xs text-[var(--text-muted)] mt-1">{pct}%</div>
 							</div>
 						{/each}
 					</div>
 				</div>
 			{/if}
 
-			<!-- Completed Runs -->
 			{#if runsState.loading}
-				<div class="flex items-center justify-center py-8">
-					<Loader2 class="h-6 w-6 animate-spin text-[var(--text-muted)]" />
+				<div class="flex items-center justify-center py-8"><Loader2 class="h-6 w-6 animate-spin text-[var(--text-muted)]" /></div>
+			{:else if completedRuns.length === 0 && activeRunsState.runs.length === 0}
+				<div class="text-center py-8 text-[var(--text-muted)]">
+					<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
+					<p>No benchmark runs yet</p>
 				</div>
-		{:else if completedRuns.length === 0 && activeRunsState.runs.length === 0}
-			<div class="text-center py-8 text-[var(--text-muted)]">
-				<History class="h-12 w-12 mx-auto mb-3 opacity-50" />
-				<p>No benchmark runs yet</p>
-				<p class="text-sm mt-1">Run a benchmark to see it here</p>
-			</div>
-		{:else if completedRuns.length > 0}
-			{#if activeRunsState.runs.length > 0}
-				<h4 class="text-sm font-medium text-[var(--text-muted)] mb-2">Completed</h4>
-			{/if}
-			<div class="space-y-2 max-h-96 overflow-y-auto">
-				{#each completedRuns as run}
-						{@const isCurrentRun = benchmarkState.runId === run.run_id}
-						<div
-							class="flex items-center justify-between rounded-lg p-4 transition-all
-								{isCurrentRun ? 'bg-[var(--color-aurora-cyan)]/10 border border-[var(--color-aurora-cyan)]/30' : 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
-						>
-							<div class="flex items-center gap-4 min-w-0 flex-1">
-								<div class="min-w-0 flex-1">
-									<div class="flex items-center gap-2 flex-wrap">
-										<p class="font-medium text-[var(--text-primary)] truncate">
-											{run.model_name}
-											{#if run.dataset_ids?.length}
-												<span class="font-normal text-[var(--text-muted)]">
-													· {run.dataset_ids.map((id: string) => datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id).join(', ')}
-												</span>
-											{/if}
-										</p>
-										{#if isCurrentRun}
-											<span class="text-xs bg-[var(--color-aurora-cyan)]/20 text-[var(--color-aurora-cyan)] px-2 py-0.5 rounded-full">
-												Current
-											</span>
-										{/if}
-									</div>
-									<div class="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-0.5">
-										<span>{formatTimestamp(run.timestamp)}</span>
-										<span>•</span>
-										<span>{run.total_tasks} tasks</span>
-										<span>•</span>
-										<span>{formatSeconds(run.duration_seconds)}</span>
-									</div>
-									<RunConfigTags {run} />
+			{:else if completedRuns.length > 0}
+				{#if activeRunsState.runs.length > 0}
+					<h4 class="text-sm font-medium text-[var(--text-muted)] mb-2">Completed</h4>
+				{/if}
+				<div class="space-y-2 max-h-96 overflow-y-auto">
+					{#each completedRuns as run}
+						<div class="flex items-center justify-between rounded-lg p-4 bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]">
+							<div class="min-w-0 flex-1">
+								<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
+								<div class="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-0.5">
+									<span>{formatTimestamp(run.timestamp)}</span>
+									<span>{run.total_tasks} tasks</span>
+									<span>{formatSeconds(run.duration_seconds)}</span>
 								</div>
+								<RunConfigTags {run} />
 							</div>
-							<div class="flex items-center gap-2 flex-shrink-0">
-								<button
-									onclick={() => handleLoadRun(run.run_id)}
-									disabled={loadingRunId === run.run_id}
-									class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
-								>
-									{#if loadingRunId === run.run_id}
-										<Loader2 class="h-3 w-3 animate-spin" />
-									{:else}
-										<Download class="h-3 w-3" />
-									{/if}
-									Load
-								</button>
-							</div>
+							<button
+								onclick={() => handleLoadRun(run.run_id)}
+								disabled={loadingRunId === run.run_id}
+								class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
+							>
+								{#if loadingRunId === run.run_id}<Loader2 class="h-3 w-3 animate-spin" />{:else}<Download class="h-3 w-3" />{/if}
+								Load
+							</button>
 						</div>
 					{/each}
 				</div>
@@ -984,45 +925,97 @@
 		</div>
 	{/if}
 
-	<!-- Configuration Panel (always visible when idle) -->
+	<!-- Configuration Panel (idle) -->
 	{#if benchmarkState.status === 'idle'}
 		<div class="glass rounded-xl p-6 space-y-6">
-			<!-- LLM Config Summary -->
-			<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-4">
-				<div class="flex items-center gap-3">
-					<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
-						<Zap class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
-					</div>
-					<div>
-						<p class="font-medium text-[var(--text-primary)]">{llmConfigState.model_name}</p>
-						<p class="text-sm text-[var(--text-muted)]">
-							{llmConfigState.provider} • {llmConfigState.supports_vision ? 'Vision enabled' : 'Text only'}
-						</p>
-					</div>
+			<!-- Models List -->
+			<div>
+				<div class="mb-3 flex items-center justify-between">
+					<h3 class="text-sm font-medium text-[var(--text-muted)]">Models</h3>
+					<button
+						onclick={openAddModel}
+						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/20 transition-colors"
+					>
+						<Plus class="h-3.5 w-3.5" />
+						Add Model
+					</button>
 				</div>
-				<a href="/settings" class="text-sm text-[var(--color-aurora-cyan)] hover:underline">
-					Edit settings →
-				</a>
+
+				{#if benchmarkModelsState.length === 0}
+					<div class="rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-input)] p-6 text-center">
+						<Zap class="h-8 w-8 mx-auto mb-2 text-[var(--text-muted)] opacity-50" />
+						<p class="text-sm text-[var(--text-muted)]">No models configured</p>
+						<p class="text-xs text-[var(--text-muted)] mt-1">Click "Add Model" to configure an LLM for benchmarking</p>
+					</div>
+				{:else}
+					<div class="space-y-2">
+						{#each benchmarkModelsState as model, i}
+							<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-3">
+								<div class="flex items-center gap-3 min-w-0 flex-1">
+									<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
+										<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+									</div>
+									<div class="min-w-0">
+										<p class="font-medium text-sm text-[var(--text-primary)] truncate">{model.model_name}</p>
+										<p class="text-xs text-[var(--text-muted)]">
+											{model.provider} &middot; {model.supports_vision ? 'Vision' : 'Text only'}
+											{#if model.supports_image_generation}&middot; Image Gen{/if}
+										</p>
+									</div>
+								</div>
+								<div class="flex items-center gap-1.5 flex-shrink-0">
+									<button
+										onclick={() => openEditModel(i)}
+										class="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+									>
+										<Pencil class="h-3.5 w-3.5" />
+									</button>
+									<button
+										onclick={() => removeBenchmarkModel(i)}
+										class="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-red-500/10 hover:text-red-400"
+									>
+										<Trash2 class="h-3.5 w-3.5" />
+									</button>
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
 			</div>
+
+			<!-- Parallel / Sequential Toggle -->
+			{#if benchmarkModelsState.length > 1}
+				<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] px-4 py-3">
+					<div class="flex items-center gap-3">
+						<ArrowRightLeft class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+						<div>
+							<p class="text-sm font-medium text-[var(--text-primary)]">
+								{parallelModeState.value ? 'Parallel Execution' : 'Sequential Execution'}
+							</p>
+							<p class="text-xs text-[var(--text-muted)]">
+								{parallelModeState.value ? 'All models run simultaneously' : 'Models run one after another'}
+							</p>
+						</div>
+					</div>
+					<label class="relative inline-flex cursor-pointer items-center">
+						<input type="checkbox" bind:checked={parallelModeState.value} class="peer sr-only" />
+						<div class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)] peer-focus:outline-none"></div>
+					</label>
+				</div>
+			{/if}
 
 			<!-- Dataset Selection -->
 			<div>
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-sm font-medium text-[var(--text-muted)]">Select Datasets</h3>
 					<div class="flex gap-2">
-						<button onclick={selectAllDatasets} class="text-xs text-[var(--color-aurora-cyan)] hover:underline">
-							Select All
-						</button>
-						<span class="text-[var(--text-primary)]/20">·</span>
-						<button onclick={clearDatasets} class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-							Clear
-						</button>
+						<button onclick={selectAllDatasets} class="text-xs text-[var(--color-aurora-cyan)] hover:underline">Select All</button>
+						<span class="text-[var(--text-primary)]/20">&middot;</span>
+						<button onclick={clearDatasets} class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
 					</div>
 				</div>
 				{#if datasetsState.loading}
-					<div class="flex items-center justify-center py-4">
-						<Loader2 class="h-5 w-5 animate-spin text-[var(--text-muted)]" />
-					</div>
+					<div class="flex items-center justify-center py-4"><Loader2 class="h-5 w-5 animate-spin text-[var(--text-muted)]" /></div>
 				{:else}
 					<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
 						{#each datasetsState.datasets as ds}
@@ -1036,11 +1029,9 @@
 								</div>
 								<div class="min-w-0 flex-1">
 									<p class="truncate text-sm font-medium text-[var(--text-primary)]">{ds.name}</p>
-									<p class="truncate text-xs text-[var(--text-muted)]">{ds.chart_count} charts · {ds.task_count} tasks</p>
+									<p class="truncate text-xs text-[var(--text-muted)]">{ds.chart_count} charts &middot; {ds.task_count} tasks</p>
 								</div>
-								{#if isSelected}
-									<Check class="h-4 w-4 text-cyan-400" />
-								{/if}
+								{#if isSelected}<Check class="h-4 w-4 text-cyan-400" />{/if}
 							</button>
 						{/each}
 					</div>
@@ -1071,9 +1062,7 @@
 			<!-- Output Type -->
 			<div>
 				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Output Type</h3>
-				<p class="mb-2 text-xs text-[var(--text-muted)]">
-					For visualization tasks only. Text (Q&A) tasks always produce plain text answers.
-				</p>
+				<p class="mb-2 text-xs text-[var(--text-muted)]">For visualization tasks only. Text (Q&A) tasks always produce plain text answers.</p>
 				<div class="flex flex-wrap gap-2">
 					{#each availableOutputTypes as type}
 						<button
@@ -1087,13 +1076,6 @@
 						</button>
 					{/each}
 				</div>
-				<p class="mt-2 text-xs text-[var(--text-muted)]">
-					{#if outputType === 'raster'}
-						Model will generate an annotated image directly
-					{:else}
-						Model will return {outputType} code, which is rendered to an image
-					{/if}
-				</p>
 			</div>
 
 			<!-- Prompt Level -->
@@ -1114,23 +1096,14 @@
 				</div>
 			</div>
 
-			<!-- Chart Description Level (cumulative slider) -->
+			<!-- Chart Description Level -->
 			<div>
 				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Chart Description Level</h3>
 				<div class="relative mt-1 mb-2 px-1">
-					<input
-						type="range"
-						min="0"
-						max={DESCRIPTION_LEVELS.length}
-						step="1"
-						bind:value={chartDescriptionSlider}
-						class="description-slider w-full"
-					/>
+					<input type="range" min="0" max={DESCRIPTION_LEVELS.length} step="1" bind:value={chartDescriptionSlider} class="description-slider w-full" />
 					<div class="mt-2 flex text-[10px] text-[var(--text-muted)]">
 						<span class="flex-1 text-center whitespace-nowrap">None</span>
-						{#each DESCRIPTION_LEVELS as dl}
-							<span class="flex-1 text-center whitespace-nowrap">{dl.name}</span>
-						{/each}
+						{#each DESCRIPTION_LEVELS as dl}<span class="flex-1 text-center whitespace-nowrap">{dl.name}</span>{/each}
 					</div>
 				</div>
 				<div class="mt-5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-3">
@@ -1145,15 +1118,11 @@
 											? 'bg-[var(--color-aurora-green)] text-[var(--bg-primary)]'
 											: 'bg-[var(--color-aurora-green)]/20 text-[var(--color-aurora-green)]'}"
 									>{i + 1}</span>
-									<div>
-										<span class="text-xs font-medium text-[var(--text-primary)]">{dl.name}</span>
-									</div>
+									<span class="text-xs font-medium text-[var(--text-primary)]">{dl.name}</span>
 								</div>
 							{/each}
 						</div>
-						<p class="mt-2 text-[10px] text-[var(--text-muted)]">
-							All {chartDescriptionSlider} level{chartDescriptionSlider > 1 ? 's' : ''} will be concatenated into the prompt.
-						</p>
+						<p class="mt-2 text-[10px] text-[var(--text-muted)]">All {chartDescriptionSlider} level{chartDescriptionSlider > 1 ? 's' : ''} will be concatenated into the prompt.</p>
 					{/if}
 				</div>
 			</div>
@@ -1183,31 +1152,13 @@
 				{#if runMode === 'stratified'}
 					<div class="mt-3 flex items-center gap-3">
 						<label for="sample-size-input" class="text-sm text-[var(--text-muted)]">Total tasks:</label>
-						<input
-							id="sample-size-input"
-							type="number"
-							min="1"
-							max={previewTasks.length || 1000}
-							bind:value={sampleSize}
-							onchange={() => applySampling()}
-							class="w-24 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
-						/>
-						<span class="text-xs text-[var(--text-muted)]">
-							Stratified across {datasetsWithTasksCount} dataset(s) with tasks
-							{#if datasetsWithTasksCount > 0}
-								(~{Math.floor(sampleSize / datasetsWithTasksCount)} per dataset)
-							{/if}
-						</span>
+						<input id="sample-size-input" type="number" min="1" max={previewTasks.length || 1000} bind:value={sampleSize} oninput={() => applySampling()} class="w-24 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50" />
+						<span class="text-xs text-[var(--text-muted)]">Stratified across {datasetsWithTasksCount} dataset(s)</span>
 					</div>
 					{#if samplingWarnings.length > 0}
 						<div class="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-							<p class="text-xs font-medium text-amber-400">
-								⚠ Sample size exceeds available tasks for some datasets:
-							</p>
-							<ul class="mt-1 list-inside list-disc text-xs text-amber-300/80">
-								{#each samplingWarnings as warning}
-									<li>{warning}</li>
-								{/each}
+							<ul class="list-inside list-disc text-xs text-amber-300/80">
+								{#each samplingWarnings as warning}<li>{warning}</li>{/each}
 							</ul>
 						</div>
 					{/if}
@@ -1217,22 +1168,11 @@
 					{@const allGrouped = getPreviewTasksGrouped()}
 					<div class="mt-3">
 						<div class="mb-2 flex items-center justify-between">
-							<span class="text-xs text-[var(--text-muted)]">
-								{manualSelectedKeys.size} of {previewTasks.length} task(s) selected
-							</span>
+							<span class="text-xs text-[var(--text-muted)]">{manualSelectedKeys.size} of {previewTasks.length} selected</span>
 							<div class="flex gap-2">
-								<button
-									onclick={selectAllManual}
-									class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/10 transition-colors"
-								>Select All</button>
-								<button
-									onclick={invertManualSelection}
-									class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/10 transition-colors"
-								>Invert</button>
-								<button
-									onclick={deselectAllManual}
-									class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] hover:bg-[var(--bg-hover)] transition-colors"
-								>Deselect All</button>
+								<button onclick={selectAllManual} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/10">Select All</button>
+								<button onclick={invertManualSelection} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/10">Invert</button>
+								<button onclick={deselectAllManual} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] hover:bg-[var(--bg-hover)]">Deselect All</button>
 							</div>
 						</div>
 						<div class="space-y-2 max-h-96 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-primary)] p-2">
@@ -1244,26 +1184,13 @@
 								<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
 									<button
 										onclick={() => toggleManualDataset(dsId, tasks)}
-										class="flex w-full items-center gap-2 px-3 py-2 bg-[var(--bg-hover)] text-left hover:bg-[var(--bg-hover)]/80 transition-colors"
+										class="flex w-full items-center gap-2 px-3 py-2 bg-[var(--bg-hover)] text-left hover:bg-[var(--bg-hover)]/80"
 									>
-										<span
-											class="flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors
-												{allInDsSelected
-												? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]'
-												: someInDsSelected
-												? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/30'
-												: 'border-[var(--border-strong)] bg-[var(--bg-input)]'}"
-										>
-											{#if allInDsSelected}
-												<Check class="h-3 w-3 text-[var(--bg-primary)]" />
-											{:else if someInDsSelected}
-												<span class="block h-1.5 w-1.5 rounded-sm bg-[var(--color-aurora-cyan)]"></span>
-											{/if}
+										<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded border {allInDsSelected ? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]' : someInDsSelected ? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/30' : 'border-[var(--border-strong)] bg-[var(--bg-input)]'}">
+											{#if allInDsSelected}<Check class="h-3 w-3 text-[var(--bg-primary)]" />{:else if someInDsSelected}<span class="block h-1.5 w-1.5 rounded-sm bg-[var(--color-aurora-cyan)]"></span>{/if}
 										</span>
 										<span class="flex-1 text-xs font-medium text-[var(--text-primary)]">{dsName}</span>
-										<span class="text-[10px] text-[var(--text-muted)]">
-											{dsKeys.filter((k) => manualSelectedKeys.has(k)).length}/{tasks.length}
-										</span>
+										<span class="text-[10px] text-[var(--text-muted)]">{dsKeys.filter((k) => manualSelectedKeys.has(k)).length}/{tasks.length}</span>
 									</button>
 									<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
 										{#each tasks as task}
@@ -1271,34 +1198,15 @@
 											{@const selected = manualSelectedKeys.has(key)}
 											<button
 												onclick={() => toggleManualTask(task)}
-												class="flex items-center gap-2 rounded px-2 py-1 text-xs text-left transition-colors
-													{selected
-													? 'bg-[var(--color-aurora-cyan)]/10'
-													: 'hover:bg-[var(--bg-hover)]'}"
+												class="flex items-center gap-2 rounded px-2 py-1 text-xs text-left {selected ? 'bg-[var(--color-aurora-cyan)]/10' : 'hover:bg-[var(--bg-hover)]'}"
 											>
-												<span
-													class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors
-														{selected
-														? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]'
-														: 'border-[var(--border-strong)] bg-[var(--bg-input)]'}"
-												>
-													{#if selected}
-														<Check class="h-2.5 w-2.5 text-[var(--bg-primary)]" />
-													{/if}
+												<span class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border {selected ? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]' : 'border-[var(--border-strong)] bg-[var(--bg-input)]'}">
+													{#if selected}<Check class="h-2.5 w-2.5 text-[var(--bg-primary)]" />{/if}
 												</span>
-												{#if task.task_type === 'annotation'}
-													<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />
-												{:else}
-													<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
-												{/if}
+												{#if task.task_type === 'annotation'}<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />{:else}<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />{/if}
 												<span class="truncate text-[var(--text-primary)]">{task.chart_id}/{task.task_id}</span>
 												{#each task.tags as tag}
-													<span
-														class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]"
-														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
-													>
-														{getTagLabel(tag)}
-													</span>
+													<span class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]" style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}">{getTagLabel(tag)}</span>
 												{/each}
 											</button>
 										{/each}
@@ -1307,8 +1215,6 @@
 							{/each}
 						</div>
 					</div>
-				{:else if runMode === 'manual' && previewTasks.length === 0 && selectedDatasetIds.length > 0 && !previewLoading}
-					<p class="mt-3 text-sm text-[var(--text-muted)]">No tasks found for the selected datasets and configuration.</p>
 				{/if}
 			</div>
 
@@ -1318,20 +1224,10 @@
 					<div class="mb-3 flex items-center justify-between">
 						<h3 class="text-sm font-medium text-[var(--text-muted)]">
 							Tasks to Run
-							{#if previewLoading}
-								<Loader2 class="ml-2 inline h-3.5 w-3.5 animate-spin" />
-							{/if}
+							{#if previewLoading}<Loader2 class="ml-2 inline h-3.5 w-3.5 animate-spin" />{/if}
 						</h3>
-						<span class="text-xs text-[var(--text-muted)]">
-							{tasksToRun.length} task(s) from {selectedDatasetIds.length} dataset(s)
-							{#if runMode === 'stratified' && previewTasks.length > tasksToRun.length}
-								(sampled from {previewTasks.length})
-							{:else if runMode === 'manual'}
-								(manually selected)
-							{/if}
-						</span>
+						<span class="text-xs text-[var(--text-muted)]">{tasksToRun.length} task(s) from {selectedDatasetIds.length} dataset(s)</span>
 					</div>
-
 					{#if tasksToRun.length > 0}
 						{@const grouped = getTasksToRunGrouped()}
 						<div class="space-y-3 max-h-80 overflow-y-auto">
@@ -1345,19 +1241,10 @@
 									<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
 										{#each tasks as task}
 											<div class="flex items-center gap-2 rounded px-2 py-1 text-xs">
-												{#if task.task_type === 'annotation'}
-													<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />
-												{:else}
-													<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
-												{/if}
+												{#if task.task_type === 'annotation'}<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />{:else}<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />{/if}
 												<span class="truncate text-[var(--text-primary)]">{task.chart_id}/{task.task_id}</span>
 												{#each task.tags as tag}
-													<span
-														class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]"
-														style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
-													>
-														{getTagLabel(tag)}
-													</span>
+													<span class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]" style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}">{getTagLabel(tag)}</span>
 												{/each}
 											</div>
 										{/each}
@@ -1375,122 +1262,180 @@
 			<div class="flex justify-end pt-2">
 				<button
 					onclick={openCostEstimation}
-					disabled={selectedDatasetIds.length === 0 || tasksToRun.length === 0}
+					disabled={selectedDatasetIds.length === 0 || tasksToRun.length === 0 || benchmarkModelsState.length === 0}
 					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
 				>
 					<Play class="h-4 w-4" />
-					Run Benchmark ({tasksToRun.length} tasks)
+					Run Benchmark ({tasksToRun.length} tasks &times; {benchmarkModelsState.length} model{benchmarkModelsState.length !== 1 ? 's' : ''})
 				</button>
 			</div>
 		</div>
 	{/if}
 
-	<!-- Read-only Run Configuration (shown for running or loaded runs) -->
+	<!-- Read-only Run Configuration -->
 	{#if benchmarkState.status !== 'idle' && benchmarkState.benchmarkConfig}
 		{@const cfg = benchmarkState.benchmarkConfig}
 		<div class="glass rounded-xl p-5">
 			<div class="mb-3 flex items-center gap-2">
 				<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 				<h3 class="text-sm font-medium text-[var(--text-primary)]">Run Configuration</h3>
-				{#if benchmarkState.modelInfo}
-					<span class="ml-auto text-xs text-[var(--text-muted)]">
-						{benchmarkState.modelInfo.model_name ?? ''} · {benchmarkState.modelInfo.provider ?? ''}
-					</span>
-				{/if}
+				<span class="ml-auto text-xs text-[var(--text-muted)]">
+					{benchmarkState.modelRuns.map(mr => mr.modelName).join(', ')}
+				</span>
 			</div>
 			<div class="flex flex-wrap gap-1.5">
 				{#if Array.isArray(cfg.dataset_ids)}
 					{#each cfg.dataset_ids as dsId}
 						{@const ds = datasetsState.datasets.find(d => d.dataset_id === dsId)}
-						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25">
-							{ds?.name ?? dsId}
-						</span>
+						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25">{ds?.name ?? dsId}</span>
 					{/each}
 				{/if}
 				{#if Array.isArray(cfg.input_types)}
 					{#each cfg.input_types as it}
-						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">
-							in:{it}
-						</span>
+						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">in:{it}</span>
 					{/each}
 				{/if}
 				{#if cfg.output_type}
-					<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">
-						out:{cfg.output_type}
-					</span>
+					<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">out:{cfg.output_type}</span>
 				{/if}
 				{#if cfg.prompt_level}
-					<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">
-						prompt:{cfg.prompt_level}
-					</span>
-				{/if}
-				{#if Array.isArray(cfg.chart_description_levels) && cfg.chart_description_levels.length > 0}
-					{#each cfg.chart_description_levels as level}
-						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-pink)]/15 text-[var(--color-aurora-pink)] ring-1 ring-inset ring-[var(--color-aurora-pink)]/25">
-							desc:{level}
-						</span>
-					{/each}
+					<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">prompt:{cfg.prompt_level}</span>
 				{/if}
 			</div>
 		</div>
 	{/if}
 
-	<!-- Progress Section -->
-	{#if benchmarkState.status !== 'idle'}
-		<div class="glass rounded-xl p-6">
-			<!-- Status Header -->
-			<div class="mb-4 flex items-center justify-between">
-				<div class="flex items-center gap-3">
-					{#if benchmarkState.status === 'initializing'}
-						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-						<span class="font-medium text-[var(--text-primary)]">Initializing...</span>
-					{:else if benchmarkState.status === 'running'}
-						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-cyan)]" />
-						<span class="font-medium text-[var(--text-primary)]">
-							Running: {benchmarkState.currentTask?.chart_id} / {benchmarkState.currentTask?.task_id}
-						</span>
-					{:else if benchmarkState.status === 'complete'}
-						<Check class="h-5 w-5 text-[var(--color-aurora-green)]" />
-						<span class="font-medium text-[var(--text-primary)]">Benchmark Complete</span>
-						{#if benchmarkState.runId}
-							<span class="text-xs text-[var(--text-muted)] ml-2">
-								Run: {benchmarkState.runId}
+	<!-- Per-Model Progress Sections -->
+	{#if benchmarkState.status !== 'idle' && benchmarkState.modelRuns.length > 0}
+		{#each benchmarkState.modelRuns as modelRun}
+			{@const pct = Math.round(modelRun.progress * 100)}
+			{@const isCollapsed = collapsedModelSections[modelRun.runId] ?? false}
+			<div class="glass rounded-xl overflow-hidden">
+				<!-- Model Section Header (clickable) -->
+				<button
+					onclick={() => toggleModelSection(modelRun.runId)}
+					class="w-full flex items-center justify-between p-4 text-left hover:bg-[var(--bg-hover)]/30 transition-colors"
+				>
+					<div class="flex items-center gap-3">
+						{#if isCollapsed}<ChevronRight class="h-4 w-4 text-[var(--text-muted)]" />{:else}<ChevronDown class="h-4 w-4 text-[var(--text-muted)]" />{/if}
+						{#if modelRun.status === 'running' || modelRun.status === 'initializing'}
+							<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-cyan)]" />
+						{:else if modelRun.status === 'complete'}
+							<Check class="h-5 w-5 text-[var(--color-aurora-green)]" />
+						{:else if modelRun.status === 'error'}
+							<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
+						{:else if modelRun.status === 'pending'}
+							<Clock class="h-5 w-5 text-[var(--text-muted)]" />
+						{/if}
+						<div>
+							<span class="font-medium text-[var(--text-primary)]">{modelRun.modelName}</span>
+							{#if modelRun.currentTask}
+								<span class="ml-2 text-sm text-[var(--text-muted)]">{modelRun.currentTask.chart_id}/{modelRun.currentTask.task_id}</span>
+							{/if}
+							{#if modelRun.status === 'pending'}
+								<span class="ml-2 text-xs text-[var(--text-muted)]">Waiting...</span>
+							{/if}
+						</div>
+					</div>
+					<div class="flex items-center gap-4">
+						{#if modelRun.durationSeconds}
+							<span class="text-sm text-[var(--text-muted)] flex items-center gap-1">
+								<Clock class="h-4 w-4" />{formatSeconds(modelRun.durationSeconds)}
 							</span>
 						{/if}
-					{:else if benchmarkState.status === 'error'}
-						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
-						<span class="font-medium text-[var(--text-primary)]">Error</span>
-					{/if}
-				</div>
-				<div class="flex items-center gap-4">
-					{#if benchmarkState.durationSeconds}
-						<span class="text-sm text-[var(--text-muted)] flex items-center gap-1">
-							<Clock class="h-4 w-4" />
-							{formatSeconds(benchmarkState.durationSeconds)}
-						</span>
-					{/if}
-					<span class="text-sm text-[var(--text-muted)]">{progressPercentage}%</span>
-				</div>
-			</div>
+						<span class="text-sm text-[var(--text-muted)]">{modelRun.results.length} results &middot; {pct}%</span>
+					</div>
+				</button>
 
-			<!-- Progress Bar -->
-			<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
-				<div
-					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] transition-all duration-300"
-					style="width: {progressPercentage}%"
-				></div>
-				{#if benchmarkState.status === 'running'}
-					<div class="absolute inset-0 animate-pulse bg-[var(--bg-hover)]"></div>
+				<!-- Progress Bar -->
+				<div class="px-4 pb-2">
+					<div class="relative h-1.5 overflow-hidden rounded-full bg-[var(--bg-hover)]">
+						<div
+							class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] transition-all duration-300"
+							style="width: {pct}%"
+						></div>
+					</div>
+				</div>
+
+				{#if modelRun.error}
+					<div class="mx-4 mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{modelRun.error}</div>
+				{/if}
+
+				{#if !isCollapsed}
+					<!-- Summary Cards for this model -->
+					{#if modelRun.summary}
+						{@const rubricKeys = Object.keys(modelRun.summary.rubric_averages)}
+						{@const rubricColors = ['var(--color-aurora-green)', 'var(--color-aurora-cyan)', 'var(--color-aurora-purple)', 'var(--color-aurora-amber)', 'var(--color-aurora-pink)', 'var(--color-aurora-blue)']}
+						<div class="px-4 pb-4 grid gap-3" style="grid-template-columns: repeat({Math.min(rubricKeys.length + 2, 6)}, minmax(0, 1fr));">
+							{#each rubricKeys as kw, i}
+								<div class="rounded-lg bg-[var(--bg-input)] p-3">
+									<p class="text-xs text-[var(--text-muted)]">{kw}</p>
+									<p class="mt-0.5 text-xl font-bold" style="color: {rubricColors[i % rubricColors.length]}">
+										{(modelRun.summary.rubric_averages[kw] * 100).toFixed(1)}%
+									</p>
+								</div>
+							{/each}
+							<div class="rounded-lg bg-[var(--bg-input)] p-3">
+								<p class="text-xs text-[var(--text-muted)]">Tasks</p>
+								<p class="mt-0.5 text-xl font-bold text-[var(--text-primary)]">{modelRun.summary.total_tasks}</p>
+							</div>
+							{#if (modelRun.summary.tasks_pending_manual ?? 0) > 0}
+								<div class="rounded-lg bg-[var(--bg-input)] p-3">
+									<p class="text-xs text-[var(--text-muted)]">Pending Manual</p>
+									<p class="mt-0.5 text-xl font-bold text-[var(--color-aurora-amber)]">{modelRun.summary.tasks_pending_manual}</p>
+								</div>
+							{/if}
+						</div>
+					{/if}
+
+					<!-- Results for this model -->
+					{#if modelRun.results.length > 0}
+						<div class="border-t border-[var(--border-strong)]">
+							<div class="divide-y divide-white/5">
+								{#each modelRun.results as result (`${modelRun.runId}-${result.chart_id}-${result.task_id}`)}
+									<TaskResultRow
+										{result}
+										runId={modelRun.runId}
+										chartApiBase={result.dataset_id ? datasetApiBase(result.dataset_id) : ''}
+										showChartId={true}
+										onOpenManualEval={(r) => openManualEvalModal(r, modelRun.runId)}
+										onDeleteManualEval={(r) => handleDeleteManualEval(r, modelRun.runId)}
+										onSaveGodModeEval={async (r, pid, responses) => {
+											if (!modelRun.modelInfo || !modelRun.benchmarkConfig) return;
+											await submitManualEvaluation(
+												modelRun.runId,
+												r.dataset_id ?? 'unknown',
+												r.chart_id,
+												r.task_id,
+												modelRun.modelInfo,
+												modelRun.benchmarkConfig,
+												pid,
+												responses
+											);
+										}}
+										onOpenFullPrompt={openFullPromptModal}
+										onRerunTask={(r) => handleRerunTask(r, modelRun.runId)}
+										onRerunWithErrorFeed={(r) => handleRerunTaskWithErrorFeed(r, modelRun.runId)}
+										isRerunning={
+											rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
+											(modelRun.tasksRerunning ?? []).some(
+												(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
+											)
+										}
+										isRerunningWithErrorFeed={rerunningErrorFeedTaskKey === `${result.chart_id}-${result.task_id}`}
+										selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`] ?? globalVlmJudgeState.model ?? undefined}
+										globalVlmModel={globalVlmJudgeState.model}
+										onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
+										onRunVlmJudge={(r) => handleRunVlmJudgeForTask(r, modelRun.runId)}
+										vlmJudgeRunning={vlmJudgeTaskRunningState[`${result.chart_id}:${result.task_id}`] ?? false}
+									/>
+								{/each}
+							</div>
+						</div>
+					{/if}
 				{/if}
 			</div>
-
-			<!-- Error Message -->
-			{#if benchmarkState.error}
-				<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
-					{benchmarkState.error}
-				</div>
-			{/if}
-		</div>
+		{/each}
 	{/if}
 
 	<!-- VLM Judge Progress -->
@@ -1500,183 +1445,59 @@
 				<div class="flex items-center gap-3">
 					{#if vlmJudgeState.status === 'running'}
 						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-						<span class="font-medium text-[var(--text-primary)]">
-							VLM Judge: {vlmJudgeState.currentTask?.chart_id} / {vlmJudgeState.currentTask?.task_id}
-						</span>
-					{:else if vlmJudgeState.status === 'error'}
-						<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" />
-						<span class="font-medium text-[var(--text-primary)]">VLM Judge Error</span>
-					{/if}
+						<span class="font-medium text-[var(--text-primary)]">VLM Judge: {vlmJudgeState.currentTask?.chart_id}/{vlmJudgeState.currentTask?.task_id}</span>
+					{:else}<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" /><span class="font-medium text-[var(--text-primary)]">VLM Judge Error</span>{/if}
 				</div>
 				<span class="text-sm text-[var(--text-muted)]">{vlmJudgeProgressPct}%</span>
 			</div>
 			<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
-				<div
-					class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300"
-					style="width: {vlmJudgeProgressPct}%"
-				></div>
-				{#if vlmJudgeState.status === 'running'}
-					<div class="absolute inset-0 animate-pulse bg-[var(--bg-hover)]"></div>
-				{/if}
+				<div class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300" style="width: {vlmJudgeProgressPct}%"></div>
 			</div>
-			{#if vlmJudgeState.error}
-				<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
-					{vlmJudgeState.error}
-				</div>
-			{/if}
-		</div>
-	{/if}
-
-	<!-- Summary Cards -->
-	{#if benchmarkState.summary}
-		{@const rubricKeys = Object.keys(benchmarkState.summary.rubric_averages)}
-		{@const rubricColors = ['var(--color-aurora-green)', 'var(--color-aurora-cyan)', 'var(--color-aurora-purple)', 'var(--color-aurora-amber)', 'var(--color-aurora-pink)', 'var(--color-aurora-blue)']}
-		<div class="grid gap-4" style="grid-template-columns: repeat({rubricKeys.length + 3}, minmax(0, 1fr));">
-			{#each rubricKeys as kw, i}
-				<div class="glass rounded-xl p-4">
-					<p class="text-sm text-[var(--text-muted)]">{kw}</p>
-					<p class="mt-1 text-2xl font-bold" style="color: {rubricColors[i % rubricColors.length]}">
-						{(benchmarkState.summary.rubric_averages[kw] * 100).toFixed(1)}%
-					</p>
-					<p class="text-xs text-[var(--text-muted)]">
-						{benchmarkState.summary.rubric_counts[kw]} tasks
-					</p>
-				</div>
-			{/each}
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-[var(--text-muted)]">Q&A Tasks</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-					{benchmarkState.summary.qa_tasks}
-				</p>
-			</div>
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-[var(--text-muted)]">Annotation Tasks</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-purple)]">
-					{benchmarkState.summary.annotation_tasks}
-				</p>
-			</div>
-			<div class="glass rounded-xl p-4">
-				<p class="text-sm text-[var(--text-muted)]">Pending Manual</p>
-				<p class="mt-1 text-2xl font-bold text-[var(--color-aurora-amber)]">
-					{benchmarkState.summary.tasks_pending_manual ?? 0}
-				</p>
-				<p class="text-xs text-[var(--text-muted)]">
-					awaiting evaluation
-				</p>
-			</div>
-		</div>
-	{/if}
-
-	<!-- Results List -->
-	{#if benchmarkState.results.length > 0 && benchmarkState.runId}
-		<div class="glass rounded-xl">
-			<div class="border-b border-[var(--border-strong)] p-4">
-				<div class="flex items-center justify-between">
-					<h2 class="font-semibold text-[var(--text-primary)]">Results ({benchmarkState.results.length})</h2>
-					{#if availableVlmJudges.length > 0}
-						<div class="flex items-center gap-2">
-							<Zap class="h-3.5 w-3.5 text-[var(--color-aurora-amber)]" />
-							<span class="text-xs text-[var(--text-muted)]">VLM Judge:</span>
-							<select
-								onchange={(e) => setGlobalVlmJudgeModel((e.target as HTMLSelectElement).value || null)}
-								class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-2 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none"
-							>
-								<option value="" selected={!globalVlmJudgeState.model}>Any (latest)</option>
-								{#each availableVlmJudges as model}
-									<option value={model} selected={model === globalVlmJudgeState.model}>
-										{model}
-									</option>
-								{/each}
-							</select>
-						</div>
-					{/if}
-				</div>
-			</div>
-			<div class="divide-y divide-white/5">
-				{#each benchmarkState.results as result (`${result.chart_id}-${result.task_id}`)}
-				<TaskResultRow
-					result={result}
-					runId={benchmarkState.runId}
-					chartApiBase={result.dataset_id ? datasetApiBase(result.dataset_id) : ''}
-					showChartId={true}
-					onOpenManualEval={openManualEvalModal}
-					onDeleteManualEval={handleDeleteManualEval}
-					onSaveGodModeEval={async (r, pid, responses) => {
-						if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
-						await submitManualEvaluation(
-							r.dataset_id ?? 'unknown',
-							r.chart_id,
-							r.task_id,
-							benchmarkState.modelInfo,
-							benchmarkState.benchmarkConfig,
-							pid,
-							responses
-						);
-					}}
-					onOpenFullPrompt={openFullPromptModal}
-					onRerunTask={handleRerunTask}
-					onRerunWithErrorFeed={handleRerunTaskWithErrorFeed}
-					isRerunning={
-						rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
-						(benchmarkState.tasksRerunning ?? []).some(
-							(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
-						)
-					}
-					isRerunningWithErrorFeed={rerunningErrorFeedTaskKey === `${result.chart_id}-${result.task_id}`}
-					selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`] ?? globalVlmJudgeState.model ?? undefined}
-					globalVlmModel={globalVlmJudgeState.model}
-					onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
-					onRunVlmJudge={handleRunVlmJudgeForTask}
-					vlmJudgeRunning={vlmJudgeTaskRunningState[`${result.chart_id}:${result.task_id}`] ?? false}
-				/>
-				{/each}
-			</div>
+			{#if vlmJudgeState.error}<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">{vlmJudgeState.error}</div>{/if}
 		</div>
 	{/if}
 
 	<!-- Empty State -->
-	{#if benchmarkState.status === 'idle' && benchmarkState.results.length === 0}
+	{#if benchmarkState.status === 'idle' && benchmarkState.modelRuns.length === 0}
 		<div class="glass rounded-xl p-12 text-center">
 			<div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--color-aurora-cyan)]/20 to-[var(--color-aurora-purple)]/20">
 				<Play class="h-8 w-8 text-[var(--color-aurora-cyan)]" />
 			</div>
 			<h3 class="mb-2 text-lg font-semibold text-[var(--text-primary)]">Ready to Run</h3>
 			<p class="mb-6 text-[var(--text-muted)]">
-				Configure your settings and click "Run Benchmark" to start evaluating LLM capabilities.
+				Add models, configure settings, and click "Run Benchmark" to start evaluating.
 			</p>
 			{#if runsState.runs.length > 0}
-				<p class="text-sm text-[var(--text-muted)] mb-4">
+				<p class="text-sm text-[var(--text-muted)]">
 					Or load a previous run from the <button onclick={() => showHistory = true} class="text-[var(--color-aurora-cyan)] hover:underline">History</button>.
 				</p>
-			{/if}
-			{#if !llmConfigState.api_key && providersState.providers.find((p) => p.id === llmConfigState.provider)?.api_key_env}
-				{@const envVar = providersState.providers.find((p) => p.id === llmConfigState.provider)?.api_key_env}
-				<div class="inline-flex items-center gap-2 rounded-lg bg-[var(--color-aurora-cyan)]/10 px-4 py-2 text-sm text-[var(--color-aurora-cyan)]">
-					<CircleAlert class="h-4 w-4" />
-					Using {envVar} from environment, or <a href="/settings" class="underline">set one in Settings</a>
-				</div>
 			{/if}
 		</div>
 	{/if}
 </div>
 
+<!-- Model Config Modal -->
+{#if showModelConfigModal}
+	<ModelConfigModal
+		config={editingModelIndex !== null ? benchmarkModelsState[editingModelIndex] : null}
+		onSave={handleModelSave}
+		onCancel={handleModelCancel}
+	/>
+{/if}
+
 <!-- Manual Evaluation Modal -->
 {#if manualEvalModalTask}
-	{@const modalTask = manualEvalModalTask}
-	{@const modalKey = `${modalTask.chart_id}-${modalTask.task_id}`}
+	{@const modal = manualEvalModalTask}
+	{@const modalKey = `${modal.result.chart_id}-${modal.result.task_id}`}
 	<ManualEvaluator
-		questions={modalTask.manual_evaluation_questions || []}
-		allEvaluations={modalTask.manual_evaluations ?? {}}
+		questions={modal.result.manual_evaluation_questions || []}
+		allEvaluations={modal.result.manual_evaluations ?? {}}
 		currentParticipantId={participantState.participantId}
-		onSubmit={(responses, notes) => handleManualEvalSubmit(modalTask, responses, notes)}
+		onSubmit={(responses, notes) => handleManualEvalSubmit(modal.result, modal.runId, responses, notes)}
 		onCancel={closeManualEvalModal}
 		disabled={submittingManualEval === modalKey}
-		taskInfo={{
-			chartId: modalTask.chart_id,
-			taskId: modalTask.task_id,
-			taskType: modalTask.task_type
-		}}
-		taskResult={modalTask}
+		taskInfo={{ chartId: modal.result.chart_id, taskId: modal.result.task_id, taskType: modal.result.task_type }}
+		taskResult={modal.result}
 	/>
 {/if}
 
@@ -1686,46 +1507,20 @@
 
 <!-- Rerun API key modal -->
 {#if rerunApiKeyModal}
-	{@const modalTask = rerunApiKeyModal}
-	{@const modelName = benchmarkState.modelInfo?.model_name ?? 'unknown'}
-	{@const provider = (benchmarkState.modelInfo?.config as Record<string, unknown> | undefined)?.type ?? benchmarkState.modelInfo?.model_type ?? 'unknown'}
-	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rerun-api-key-title">
+	{@const modal = rerunApiKeyModal}
+	{@const mr = benchmarkState.modelRuns.find(r => r.runId === modal.runId)}
+	{@const modelName = mr?.modelInfo?.model_name ?? 'unknown'}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
 		<div class="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-gray-900 p-6 shadow-xl">
-			<h2 id="rerun-api-key-title" class="text-lg font-semibold text-[var(--text-primary)] mb-2">API key required</h2>
-			<p class="text-sm text-[var(--text-muted)] mb-2">
-				Rerun for {modalTask.chart_id} / {modalTask.task_id} needs an API key for the model used in this run.
-			</p>
-			<p class="text-sm text-[var(--text-primary)]/70 mb-4">
-				<strong>Model:</strong> {modelName} · <strong>Provider:</strong> {provider}
-			</p>
+			<h2 class="text-lg font-semibold text-[var(--text-primary)] mb-2">API key required</h2>
 			<p class="text-sm text-[var(--text-muted)] mb-4">
-				Enter the API key below or cancel.
+				Rerun for {modal.result.chart_id}/{modal.result.task_id} needs an API key for <strong>{modelName}</strong>.
 			</p>
-			<input
-				type="password"
-				autocomplete="off"
-				placeholder="API key"
-				bind:value={rerunApiKeyValue}
-				class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-white/30 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]/50 mb-3"
-			/>
-			{#if rerunApiKeyError}
-				<p class="text-sm text-red-400 mb-3">{rerunApiKeyError}</p>
-			{/if}
+			<input type="password" autocomplete="off" placeholder="API key" bind:value={rerunApiKeyValue} class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-white/30 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none mb-3" />
+			{#if rerunApiKeyError}<p class="text-sm text-red-400 mb-3">{rerunApiKeyError}</p>{/if}
 			<div class="flex justify-end gap-2">
-				<button
-					type="button"
-					onclick={closeRerunApiKeyModal}
-					class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-primary)]/70 hover:bg-[var(--bg-hover)]"
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					onclick={submitRerunWithApiKey}
-					class="rounded-lg bg-[var(--color-aurora-cyan)]/20 px-4 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/30"
-				>
-					Rerun
-				</button>
+				<button type="button" onclick={closeRerunApiKeyModal} class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)]">Cancel</button>
+				<button type="button" onclick={submitRerunWithApiKey} class="rounded-lg bg-[var(--color-aurora-cyan)]/20 px-4 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/30">Rerun</button>
 			</div>
 		</div>
 	</div>
@@ -1734,59 +1529,32 @@
 <!-- Cost Confirmation Modal -->
 {#if showCostModal}
 	{#if estimatingCost}
-		<div
-			class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-			role="dialog"
-		>
-			<div
-				class="glass mx-4 flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-[var(--border-strong)] p-8 shadow-2xl"
-			>
+		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="dialog">
+			<div class="glass mx-4 flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-[var(--border-strong)] p-8 shadow-2xl">
 				<Loader2 class="h-8 w-8 animate-spin text-[var(--color-aurora-cyan)]" />
 				<p class="text-sm text-[var(--text-muted)]">Estimating benchmark cost...</p>
-				<button
-					onclick={cancelBenchmarkRun}
-					class="mt-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-				>
-					Cancel
-				</button>
+				<button onclick={cancelBenchmarkRun} class="mt-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]">Cancel</button>
 			</div>
 		</div>
-	{:else if costEstimate}
+	{:else if costEstimates && costEstimates.length > 0}
 		<CostConfirmationModal
-			estimate={costEstimate}
-			llmConfig={llmConfigState}
+			estimates={costEstimates}
+			llmConfigs={benchmarkModelsState}
 			onConfirm={confirmBenchmarkRun}
 			onCancel={cancelBenchmarkRun}
 		/>
 	{:else}
-		<!-- Estimation failed - still allow running -->
-		<div
-			class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-			role="dialog"
-		>
-			<div
-				class="glass mx-4 w-full max-w-sm rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl"
-			>
+		<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="dialog">
+			<div class="glass mx-4 w-full max-w-sm rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl">
 				<div class="mb-4 flex items-center gap-3">
 					<CircleAlert class="h-5 w-5 text-[var(--color-aurora-amber)]" />
 					<p class="text-sm text-[var(--text-primary)]">Could not estimate cost</p>
 				</div>
-				<p class="mb-5 text-xs text-[var(--text-muted)]">
-					Cost estimation failed. You can still run the benchmark.
-				</p>
+				<p class="mb-5 text-xs text-[var(--text-muted)]">Cost estimation failed. You can still run the benchmark.</p>
 				<div class="flex items-center justify-end gap-3">
-					<button
-						onclick={cancelBenchmarkRun}
-						class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-					>
-						Cancel
-					</button>
-					<button
-						onclick={confirmBenchmarkRun}
-						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
-					>
-						<Play class="h-4 w-4" />
-						Run Anyway
+					<button onclick={cancelBenchmarkRun} class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]">Cancel</button>
+					<button onclick={confirmBenchmarkRun} class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-5 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105">
+						<Play class="h-4 w-4" />Run Anyway
 					</button>
 				</div>
 			</div>
@@ -1836,10 +1604,6 @@
 		border: 2px solid var(--bg-primary);
 		box-shadow: 0 0 0 2px var(--color-aurora-green);
 		cursor: pointer;
-		transition: box-shadow 0.15s ease;
-	}
-	.description-slider::-moz-range-thumb:hover {
-		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-aurora-green) 30%, transparent);
 	}
 	.description-slider::-moz-range-track {
 		height: 6px;

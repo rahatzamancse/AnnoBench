@@ -3578,6 +3578,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Add annotations for the concentric ring structure\n  const annotations = [\n    {\n      label: \"Root 'flare'\",\n      depth: 0,\n      color: tableau20[0],\n      x: -outerRadius / 2 - 50,\n      y: 0,\n      targetX: -outerRadius / 4,\n      targetY: 0\n    },\n    {\n      label: \"Top-level packages (depth 1)\",\n      depth: 1,\n      color: tableau20[1],\n      x: -outerRadius / 2 - 100,\n      y: -outerRadius / 2,\n      targetX: -outerRadius / 2,\n      targetY: -outerRadius / 2\n    },\n    {\n      label: \"Sub-packages (depth 2)\",\n      depth: 2,\n      color: tableau20[2],\n      x: outerRadius / 2 + 50,\n      y: -outerRadius / 2,\n      targetX: outerRadius * 0.75,\n      targetY: -outerRadius / 2\n    },\n    {\n      label: \"Individual classes (depth 3)\",\n      depth: 3,\n      color: tableau20[3], // Using a color from tableau20, though the actual ring might be a mix\n      x: outerRadius / 2 + 50,\n      y: outerRadius / 2,\n      targetX: outerRadius * 0.9,\n      targetY: outerRadius / 2\n    }\n  ];\n\n  annotations.forEach(annotation => {\n    // Find a representative node for the depth to get its coordinates\n    const representativeNode = root.descendants().find(d => d.depth === annotation.depth);\n    if (!representativeNode) return;\n\n    // Calculate a point on the arc for the arrow target\n    const targetRadius = (representativeNode.y0 + representativeNode.y1) / 2;\n    const targetAngle = (representativeNode.x0 + representativeNode.x1) / 2;\n    const targetX = targetRadius * Math.cos(targetAngle - Math.PI / 2); // Adjust for D3's angle 0 at top\n    const targetY = targetRadius * Math.sin(targetAngle - Math.PI / 2);\n\n    g.append(\"text\")\n      .attr(\"x\", annotation.x)\n      .attr(\"y\", annotation.y)\n      .attr(\"text-anchor\", annotation.x < 0 ? \"end\" : \"start\")\n      .attr(\"fill\", \"black\")\n      .style(\"font-size\", \"12px\")\n      .text(annotation.label);\n\n    g.append(\"line\")\n      .attr(\"x1\", annotation.x)\n      .attr(\"y1\", annotation.y)\n      .attr(\"x2\", targetX)\n      .attr(\"y2\", targetY)\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n  });\n\n  // Define arrowhead marker\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 4)\n    .attr(\"markerHeight\", 4)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"black\");\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.957475900650024,
+        "metadata": {
+          "input_tokens": 716,
+          "output_tokens": 1446,
+          "total_tokens": 2162,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "75a96a6a15fb/annotated.png",
+            "input_images": {
+              "d3": "75a96a6a15fb/input_d3.png"
+            },
+            "diff": "75a96a6a15fb/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "75a96a6a15fb/annotated.png",
+        "diff": "75a96a6a15fb/diff.png",
+        "input_images": {
+          "d3": "75a96a6a15fb/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Add annotations for the concentric ring structure\n  const annotations = [\n    {\n      depth: 0,\n      label: \"Root 'flare'\",\n      description: \"Innermost dark blue circle\",\n      angle: Math.PI / 4,\n      radius: 30,\n      labelOffset: 80\n    },\n    {\n      depth: 1,\n      label: \"Top-level packages\",\n      description: \"Light blue ring (depth 1)\",\n      angle: Math.PI / 6,\n      radius: 80,\n      labelOffset: 100\n    },\n    {\n      depth: 2,\n      label: \"Sub-packages\",\n      description: \"Orange ring (depth 2)\",\n      angle: -Math.PI / 6,\n      radius: 140,\n      labelOffset: 120\n    },\n    {\n      depth: 3,\n      label: \"Individual classes\",\n      description: \"Outermost thin arcs (depth 3)\",\n      angle: -Math.PI / 4,\n      radius: 200,\n      labelOffset: 140\n    }\n  ];\n\n  // Create annotation group\n  const annotationGroup = g.append(\"g\").attr(\"class\", \"annotations\");\n\n  annotations.forEach(annotation => {\n    const group = annotationGroup.append(\"g\");\n    \n    // Calculate positions\n    const ringX = Math.cos(annotation.angle) * annotation.radius;\n    const ringY = Math.sin(annotation.angle) * annotation.radius;\n    const labelX = Math.cos(annotation.angle) * (annotation.radius + annotation.labelOffset);\n    const labelY = Math.sin(annotation.angle) * (annotation.radius + annotation.labelOffset);\n    \n    // Draw arrow line\n    group.append(\"line\")\n      .attr(\"x1\", ringX)\n      .attr(\"y1\", ringY)\n      .attr(\"x2\", labelX - Math.cos(annotation.angle) * 20)\n      .attr(\"y2\", labelY - Math.sin(annotation.angle) * 20)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1.5)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n    \n    // Add label background\n    const textGroup = group.append(\"g\")\n      .attr(\"transform\", `translate(${labelX}, ${labelY})`);\n    \n    // Main label\n    textGroup.append(\"text\")\n      .attr(\"text-anchor\", labelX > 0 ? \"start\" : \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"font-family\", \"Arial, sans-serif\")\n      .attr(\"font-size\", \"14px\")\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"#333\")\n      .text(annotation.label);\n    \n    // Description\n    textGroup.append(\"text\")\n      .attr(\"text-anchor\", labelX > 0 ? \"start\" : \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"dy\", \"1.2em\")\n      .attr(\"font-family\", \"Arial, sans-serif\")\n      .attr(\"font-size\", \"11px\")\n      .attr(\"fill\", \"#666\")\n      .text(annotation.description);\n  });\n\n  // Define arrowhead marker\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 8)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.892170190811157,
+        "metadata": {
+          "input_tokens": 719,
+          "output_tokens": 1524,
+          "total_tokens": 2243,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "803d8e444c47/annotated.png",
+            "input_images": {
+              "d3": "803d8e444c47/input_d3.png"
+            },
+            "diff": "803d8e444c47/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "803d8e444c47/annotated.png",
+        "diff": "803d8e444c47/diff.png",
+        "input_images": {
+          "d3": "803d8e444c47/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  // Sunburst\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // -----------------------------\n  // Annotations for ring structure\n  // -----------------------------\n\n  // Helper: polar to cartesian (relative to center at 0,0 because g is translated)\n  function polarToCartesian(angle, radius) {\n    return [Math.cos(angle) * radius, Math.sin(angle) * radius];\n  }\n\n  // Helper: get a representative radius for a given depth (midpoint of that ring)\n  function ringMidRadius(depth) {\n    const nodes = root.descendants().filter(d => d.depth === depth);\n    if (!nodes.length) return 0;\n    const y0 = d3.min(nodes, d => d.y0);\n    const y1 = d3.max(nodes, d => d.y1);\n    return (y0 + y1) / 2;\n  }\n\n  // Representative radii for each depth ring\n  const r0 = ringMidRadius(0); // root\n  const r1 = ringMidRadius(1); // top-level packages\n  const r2 = ringMidRadius(2); // sub-packages\n  const r3 = ringMidRadius(3); // classes\n\n  // Arrow marker definition\n  const defs = svg.append(\"defs\");\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 7)\n    .attr(\"markerHeight\", 7)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  // Annotation layer (on top of arcs)\n  const ann = g.append(\"g\")\n    .attr(\"class\", \"annotations\")\n    .style(\"pointer-events\", \"none\");\n\n  // Choose angles for arrow targets (in radians)\n  // (Placed to avoid overlapping labels; adjust if needed)\n  const a0 = -Math.PI / 2;      // up\n  const a1 = -Math.PI / 6;      // upper-right\n  const a2 = Math.PI / 2.6;     // lower-right\n  const a3 = Math.PI * 0.95;    // left-ish\n\n  // Compute arrow target points on each ring\n  const p0 = polarToCartesian(a0, Math.max(6, r0)); // ensure visible even if r0 is tiny\n  const p1 = polarToCartesian(a1, r1);\n  const p2 = polarToCartesian(a2, r2);\n  const p3 = polarToCartesian(a3, r3);\n\n  // Label positions (in the same coordinate system as g)\n  const labels = [\n    {\n      text: \"Root: flare (depth 0)\",\n      target: p0,\n      x: -210,\n      y: -170,\n      anchor: \"start\"\n    },\n    {\n      text: \"Top-level packages (depth 1)\",\n      target: p1,\n      x: 120,\n      y: -210,\n      anchor: \"start\"\n    },\n    {\n      text: \"Sub-packages (depth 2)\",\n      target: p2,\n      x: 150,\n      y: 40,\n      anchor: \"start\"\n    },\n    {\n      text: \"Individual classes (depth 3)\",\n      target: p3,\n      x: -260,\n      y: 170,\n      anchor: \"start\"\n    }\n  ];\n\n  // Draw arrows + labels\n  const labelG = ann.selectAll(\"g.label\")\n    .data(labels)\n    .join(\"g\")\n    .attr(\"class\", \"label\");\n\n  labelG.append(\"line\")\n    .attr(\"x1\", d => d.x)\n    .attr(\"y1\", d => d.y)\n    .attr(\"x2\", d => d.target[0])\n    .attr(\"y2\", d => d.target[1])\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  labelG.append(\"text\")\n    .attr(\"x\", d => d.x)\n    .attr(\"y\", d => d.y)\n    .attr(\"text-anchor\", d => d.anchor)\n    .attr(\"dominant-baseline\", \"middle\")\n    .style(\"font-family\", \"sans-serif\")\n    .style(\"font-size\", \"12px\")\n    .style(\"fill\", \"#111\")\n    .text(d => d.text);\n\n  // Optional: subtle white halo behind text for readability\n  // (Drawn by cloning text and placing behind)\n  labelG.selectAll(\"text\")\n    .each(function () {\n      const t = d3.select(this);\n      const clone = t.clone(true)\n        .lower()\n        .style(\"fill\", \"none\")\n        .style(\"stroke\", \"white\")\n        .style(\"stroke-width\", 4)\n        .style(\"stroke-linejoin\", \"round\");\n      // Ensure halo is behind the original text\n      clone.lower();\n    });\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 23.39992117881775,
+        "metadata": {
+          "input_tokens": 613,
+          "output_tokens": 1592,
+          "total_tokens": 2205,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "119c549a9006/annotated.png",
+            "input_images": {
+              "d3": "119c549a9006/input_d3.png"
+            },
+            "diff": "119c549a9006/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "119c549a9006/annotated.png",
+        "diff": "119c549a9006/diff.png",
+        "input_images": {
+          "d3": "119c549a9006/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Add annotations\n  const annotations = [\n    {\n      label: \"Root 'flare'\",\n      depth: 0,\n      radius: 20, // Approximate center of the root circle\n      xOffset: -80,\n      yOffset: -10\n    },\n    {\n      label: \"Top-level packages (depth 1)\",\n      depth: 1,\n      radius: 80, // Approximate center of depth 1 ring\n      xOffset: -150,\n      yOffset: -10\n    },\n    {\n      label: \"Sub-packages (depth 2)\",\n      depth: 2,\n      radius: 150, // Approximate center of depth 2 ring\n      xOffset: -150,\n      yOffset: -10\n    },\n    {\n      label: \"Individual classes (depth 3)\",\n      depth: 3,\n      radius: 220, // Approximate center of depth 3 ring\n      xOffset: -150,\n      yOffset: -10\n    }\n  ];\n\n  annotations.forEach(annotation => {\n    const angle = Math.PI / 2; // Pointing to the right side for simplicity\n    const targetX = annotation.radius * Math.cos(angle);\n    const targetY = annotation.radius * Math.sin(angle);\n\n    g.append(\"text\")\n      .attr(\"x\", targetX + annotation.xOffset)\n      .attr(\"y\", targetY + annotation.yOffset)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"alignment-baseline\", \"middle\")\n      .style(\"font-size\", \"12px\")\n      .text(annotation.label);\n\n    g.append(\"line\")\n      .attr(\"x1\", targetX + annotation.xOffset + 5) // Start slightly after text\n      .attr(\"y1\", targetY + annotation.yOffset)\n      .attr(\"x2\", targetX)\n      .attr(\"y2\", targetY)\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n  });\n\n  // Define arrowhead marker\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 4)\n    .attr(\"markerHeight\", 4)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5Z\")\n    .attr(\"fill\", \"black\");\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 9.727203130722046,
+        "metadata": {
+          "input_tokens": 796,
+          "output_tokens": 1238,
+          "total_tokens": 2034,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "d22ff606eccc/annotated.png",
+            "input_images": {
+              "d3": "d22ff606eccc/input_d3.png"
+            },
+            "diff": "d22ff606eccc/diff.png"
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "d22ff606eccc/annotated.png",
+        "diff": "d22ff606eccc/diff.png",
+        "input_images": {
+          "d3": "d22ff606eccc/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Add annotations for the concentric ring structure\n  const annotations = [\n    {\n      depth: 0,\n      label: \"Root 'flare'\",\n      description: \"Innermost dark blue circle\",\n      angle: Math.PI / 4,\n      distance: 120\n    },\n    {\n      depth: 1,\n      label: \"Top-level packages\",\n      description: \"Light blue ring (depth 1)\",\n      angle: Math.PI / 6,\n      distance: 150\n    },\n    {\n      depth: 2,\n      label: \"Sub-packages\",\n      description: \"Orange ring (depth 2)\",\n      angle: -Math.PI / 6,\n      distance: 180\n    },\n    {\n      depth: 3,\n      label: \"Individual classes\",\n      description: \"Outermost thin arcs (depth 3)\",\n      angle: -Math.PI / 4,\n      distance: 200\n    }\n  ];\n\n  // Calculate the average radius for each depth level\n  const depthRadii = {};\n  root.descendants().forEach(d => {\n    if (!depthRadii[d.depth]) {\n      depthRadii[d.depth] = { sum: 0, count: 0 };\n    }\n    depthRadii[d.depth].sum += (d.y0 + d.y1) / 2;\n    depthRadii[d.depth].count += 1;\n  });\n\n  Object.keys(depthRadii).forEach(depth => {\n    depthRadii[depth] = depthRadii[depth].sum / depthRadii[depth].count;\n  });\n\n  // Create annotation group\n  const annotationGroup = g.append(\"g\").attr(\"class\", \"annotations\");\n\n  annotations.forEach(annotation => {\n    const ringRadius = depthRadii[annotation.depth];\n    const ringX = Math.cos(annotation.angle) * ringRadius;\n    const ringY = Math.sin(annotation.angle) * ringRadius;\n    \n    const labelX = Math.cos(annotation.angle) * annotation.distance;\n    const labelY = Math.sin(annotation.angle) * annotation.distance;\n\n    // Draw arrow line\n    annotationGroup.append(\"line\")\n      .attr(\"x1\", ringX)\n      .attr(\"y1\", ringY)\n      .attr(\"x2\", labelX)\n      .attr(\"y2\", labelY)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1.5)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Add label background\n    const labelGroup = annotationGroup.append(\"g\")\n      .attr(\"transform\", `translate(${labelX}, ${labelY})`);\n\n    const textElement = labelGroup.append(\"text\")\n      .attr(\"text-anchor\", \"middle\")\n      .attr(\"dominant-baseline\", \"central\")\n      .style(\"font-family\", \"Arial, sans-serif\")\n      .style(\"font-size\", \"12px\")\n      .style(\"font-weight\", \"bold\")\n      .style(\"fill\", \"#333\");\n\n    textElement.append(\"tspan\")\n      .attr(\"x\", 0)\n      .attr(\"dy\", \"-0.3em\")\n      .text(annotation.label);\n\n    textElement.append(\"tspan\")\n      .attr(\"x\", 0)\n      .attr(\"dy\", \"1.2em\")\n      .style(\"font-weight\", \"normal\")\n      .style(\"font-size\", \"10px\")\n      .text(annotation.description);\n\n    // Add background rectangle\n    const bbox = textElement.node().getBBox();\n    labelGroup.insert(\"rect\", \"text\")\n      .attr(\"x\", bbox.x - 4)\n      .attr(\"y\", bbox.y - 2)\n      .attr(\"width\", bbox.width + 8)\n      .attr(\"height\", bbox.height + 4)\n      .attr(\"fill\", \"white\")\n      .attr(\"stroke\", \"#ccc\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"rx\", 3);\n  });\n\n  // Define arrowhead marker\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 8)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.989084005355835,
+        "metadata": {
+          "input_tokens": 808,
+          "output_tokens": 1712,
+          "total_tokens": 2520,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "2663ace6a593/annotated.png",
+            "input_images": {
+              "d3": "2663ace6a593/input_d3.png"
+            },
+            "diff": "2663ace6a593/diff.png"
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "2663ace6a593/annotated.png",
+        "diff": "2663ace6a593/diff.png",
+        "input_images": {
+          "d3": "2663ace6a593/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  // --- Sunburst ---\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // --- Annotations explaining concentric rings ---\n  // Compute representative radii for each depth ring\n  const ringByDepth = new Map();\n  for (const d of root.descendants()) {\n    if (!ringByDepth.has(d.depth)) ringByDepth.set(d.depth, { y0: d.y0, y1: d.y1 });\n  }\n\n  const ringMid = (depth) => {\n    const r = ringByDepth.get(depth);\n    return r ? (r.y0 + r.y1) / 2 : 0;\n  };\n\n  // Arrow marker\n  const defs = svg.append(\"defs\");\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 7)\n    .attr(\"markerHeight\", 7)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  const ann = svg.append(\"g\")\n    .attr(\"class\", \"annotations\")\n    .attr(\"font-family\", \"sans-serif\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"#111\");\n\n  // Helper to convert polar to cartesian in the centered coordinate system\n  const polarToXY = (angle, radius) => ([\n    (width / 2) + Math.cos(angle) * radius,\n    (height / 2) + Math.sin(angle) * radius\n  ]);\n\n  // Choose angles for arrows so they point to clear areas\n  const angleRoot = -Math.PI / 2;      // up\n  const angleD1 = -Math.PI / 6;        // upper-right\n  const angleD2 = Math.PI / 6;         // lower-right\n  const angleD3 = Math.PI / 2;         // down\n\n  // Targets on rings\n  const targetRoot = polarToXY(angleRoot, Math.max(6, ringMid(0)));\n  const targetD1 = polarToXY(angleD1, ringMid(1));\n  const targetD2 = polarToXY(angleD2, ringMid(2));\n  const targetD3 = polarToXY(angleD3, ringMid(3));\n\n  // Label positions (outside the chart)\n  const labelRoot = [width / 2, padding + 14];\n  const labelD1 = [width - padding - 10, padding + 40];\n  const labelD2 = [width - padding - 10, height - padding - 60];\n  const labelD3 = [width / 2, height - padding - 10];\n\n  const annotations = [\n    {\n      text: \"Root: flare (depth 0)\",\n      label: labelRoot,\n      target: targetRoot,\n      anchor: \"middle\"\n    },\n    {\n      text: \"Top-level packages (depth 1)\",\n      label: labelD1,\n      target: targetD1,\n      anchor: \"end\"\n    },\n    {\n      text: \"Sub-packages (depth 2)\",\n      label: labelD2,\n      target: targetD2,\n      anchor: \"end\"\n    },\n    {\n      text: \"Individual classes (depth 3)\",\n      label: labelD3,\n      target: targetD3,\n      anchor: \"middle\"\n    }\n  ];\n\n  // Draw arrows\n  ann.selectAll(\"line.annotation-arrow\")\n    .data(annotations)\n    .join(\"line\")\n    .attr(\"class\", \"annotation-arrow\")\n    .attr(\"x1\", d => d.label[0])\n    .attr(\"y1\", d => d.label[1])\n    .attr(\"x2\", d => d.target[0])\n    .attr(\"y2\", d => d.target[1])\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 1.2)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  // Draw label text with a subtle white halo for readability\n  const labels = ann.selectAll(\"text.annotation-label\")\n    .data(annotations)\n    .join(\"text\")\n    .attr(\"class\", \"annotation-label\")\n    .attr(\"x\", d => d.label[0])\n    .attr(\"y\", d => d.label[1])\n    .attr(\"text-anchor\", d => d.anchor)\n    .attr(\"dominant-baseline\", \"middle\")\n    .text(d => d.text);\n\n  labels.clone(true)\n    .lower()\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 4)\n    .attr(\"paint-order\", \"stroke\")\n    .attr(\"fill\", \"none\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.844309329986572,
+        "metadata": {
+          "input_tokens": 692,
+          "output_tokens": 1522,
+          "total_tokens": 2214,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "442c96539303/annotated.png",
+            "input_images": {
+              "d3": "442c96539303/input_d3.png"
+            },
+            "diff": "442c96539303/diff.png"
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "442c96539303/annotated.png",
+        "diff": "442c96539303/diff.png",
+        "input_images": {
+          "d3": "442c96539303/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Label the concentric rings to explain the hierarchy depth levels.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Label the concentric rings to explain the hierarchy depth levels.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Add labels for concentric rings\n  g.selectAll(\"text\")\n    .data(depths)\n    .join(\"text\")\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"alignment-baseline\", \"middle\")\n    .attr(\"transform\", d => {\n      // Calculate the midpoint radius for each depth level\n      // Assuming y0 and y1 are consistent for a given depth\n      const nodesAtDepth = root.descendants().filter(node => node.depth === d);\n      if (nodesAtDepth.length === 0) return \"\"; // Should not happen for valid depths\n\n      const avgInnerRadius = d3.mean(nodesAtDepth, node => node.y0);\n      const avgOuterRadius = d3.mean(nodesAtDepth, node => node.y1);\n      const midRadius = (avgInnerRadius + avgOuterRadius) / 2;\n\n      // Position the text slightly above the mid-radius for better visibility\n      return `translate(0, ${-midRadius})`;\n    })\n    .text(d => `Depth ${d}`)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-size\", \"10px\")\n    .attr(\"font-weight\", \"bold\")\n    .style(\"pointer-events\", \"none\"); // Prevent text from interfering with interactions\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 8.294641256332397,
+        "metadata": {
+          "input_tokens": 731,
+          "output_tokens": 887,
+          "total_tokens": 1618,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "54fc699a142a/annotated.png",
+            "input_images": {
+              "d3": "54fc699a142a/input_d3.png"
+            },
+            "diff": "54fc699a142a/diff.png"
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "54fc699a142a/annotated.png",
+        "diff": "54fc699a142a/diff.png",
+        "input_images": {
+          "d3": "54fc699a142a/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Label the concentric rings to explain the hierarchy depth levels.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Label the concentric rings to explain the hierarchy depth levels.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  // Draw sunburst arcs\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // -----------------------------\n  // Ring labels (hierarchy depth)\n  // -----------------------------\n  // Determine ring boundaries from the partition output.\n  // Each depth corresponds to a radial band [y0, y1].\n  const ringInfo = d3.rollups(\n    root.descendants(),\n    v => ({\n      y0: d3.min(v, d => d.y0),\n      y1: d3.max(v, d => d.y1)\n    }),\n    d => d.depth\n  )\n    .map(([depth, r]) => ({ depth, ...r }))\n    .sort((a, b) => a.depth - b.depth);\n\n  // Place labels at the middle radius of each ring, at a fixed angle.\n  // Use a slight angular offset so labels don't sit exactly on the x-axis.\n  const labelAngle = -Math.PI / 2 + 0.25; // near top, slightly to the right\n  const labelRadius = d => (d.y0 + d.y1) / 2;\n\n  const ringLabels = g.append(\"g\")\n    .attr(\"class\", \"ring-labels\")\n    .style(\"pointer-events\", \"none\");\n\n  // Optional subtle guide circles to visually indicate rings\n  ringLabels.selectAll(\"circle.ring-guide\")\n    .data(ringInfo)\n    .join(\"circle\")\n    .attr(\"class\", \"ring-guide\")\n    .attr(\"r\", d => d.y1)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-opacity\", 0.06)\n    .attr(\"stroke-width\", 1);\n\n  // Label text for each depth ring\n  ringLabels.selectAll(\"text.ring-label\")\n    .data(ringInfo)\n    .join(\"text\")\n    .attr(\"class\", \"ring-label\")\n    .attr(\"x\", d => Math.cos(labelAngle) * labelRadius(d))\n    .attr(\"y\", d => Math.sin(labelAngle) * labelRadius(d))\n    .attr(\"dy\", \"0.35em\")\n    .attr(\"text-anchor\", \"start\")\n    .style(\"font-family\", \"sans-serif\")\n    .style(\"font-size\", \"11px\")\n    .style(\"fill\", \"#333\")\n    .style(\"paint-order\", \"stroke\")\n    .style(\"stroke\", \"white\")\n    .style(\"stroke-width\", 3)\n    .text(d => `Depth ${d.depth}`);\n\n  // Small tick marks pointing to each ring label position\n  const tickLen = 8;\n  ringLabels.selectAll(\"line.ring-tick\")\n    .data(ringInfo)\n    .join(\"line\")\n    .attr(\"class\", \"ring-tick\")\n    .attr(\"x1\", d => Math.cos(labelAngle) * (labelRadius(d) - tickLen))\n    .attr(\"y1\", d => Math.sin(labelAngle) * (labelRadius(d) - tickLen))\n    .attr(\"x2\", d => Math.cos(labelAngle) * (labelRadius(d) + tickLen))\n    .attr(\"y2\", d => Math.sin(labelAngle) * (labelRadius(d) + tickLen))\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-opacity\", 0.35)\n    .attr(\"stroke-width\", 1);\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.048816442489624,
+        "metadata": {
+          "input_tokens": 625,
+          "output_tokens": 1191,
+          "total_tokens": 1816,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "68c13fb3afa8/annotated.png",
+            "input_images": {
+              "d3": "68c13fb3afa8/input_d3.png"
+            },
+            "diff": "68c13fb3afa8/diff.png"
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "68c13fb3afa8/annotated.png",
+        "diff": "68c13fb3afa8/diff.png",
+        "input_images": {
+          "d3": "68c13fb3afa8/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Label the concentric rings to explain the hierarchy depth levels.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nChart Description: A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.\n\nTask: Label the concentric rings to explain the hierarchy depth levels.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Add labels for hierarchy depth levels\n  const depthLabels = {\n    0: \"Root\",\n    1: \"Packages\",\n    2: \"Classes\",\n    3: \"Methods\"\n  };\n\n  // Get unique depth levels and their corresponding radii\n  const depthRadii = depths.map(depth => {\n    const nodesAtDepth = root.descendants().filter(d => d.depth === depth);\n    if (nodesAtDepth.length > 0) {\n      return {\n        depth: depth,\n        radius: (nodesAtDepth[0].y0 + nodesAtDepth[0].y1) / 2\n      };\n    }\n    return null;\n  }).filter(d => d !== null);\n\n  // Add concentric ring labels\n  g.selectAll(\".depth-label\")\n    .data(depthRadii)\n    .join(\"text\")\n    .attr(\"class\", \"depth-label\")\n    .attr(\"x\", 0)\n    .attr(\"y\", d => -d.radius)\n    .attr(\"dy\", \"0.35em\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-family\", \"Arial, sans-serif\")\n    .style(\"font-size\", \"12px\")\n    .style(\"font-weight\", \"bold\")\n    .style(\"fill\", \"#333\")\n    .style(\"background\", \"white\")\n    .style(\"pointer-events\", \"none\")\n    .text(d => `Level ${d.depth}: ${depthLabels[d.depth] || 'Depth ' + d.depth}`);\n\n  // Add background rectangles for better label visibility\n  g.selectAll(\".label-background\")\n    .data(depthRadii)\n    .join(\"rect\")\n    .attr(\"class\", \"label-background\")\n    .attr(\"x\", d => {\n      const text = `Level ${d.depth}: ${depthLabels[d.depth] || 'Depth ' + d.depth}`;\n      return -(text.length * 3.5); // Approximate text width\n    })\n    .attr(\"y\", d => -d.radius - 8)\n    .attr(\"width\", d => {\n      const text = `Level ${d.depth}: ${depthLabels[d.depth] || 'Depth ' + d.depth}`;\n      return text.length * 7; // Approximate text width\n    })\n    .attr(\"height\", 16)\n    .attr(\"fill\", \"rgba(255, 255, 255, 0.8)\")\n    .attr(\"stroke\", \"#ccc\")\n    .attr(\"stroke-width\", 0.5)\n    .attr(\"rx\", 2);\n\n  // Move labels to front\n  g.selectAll(\".depth-label\").raise();\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 18.119703769683838,
+        "metadata": {
+          "input_tokens": 736,
+          "output_tokens": 1247,
+          "total_tokens": 1983,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "d61cbd7eed1d/annotated.png",
+            "input_images": {
+              "d3": "d61cbd7eed1d/input_d3.png"
+            },
+            "diff": "d61cbd7eed1d/diff.png"
+          },
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "d61cbd7eed1d/annotated.png",
+        "diff": "d61cbd7eed1d/diff.png",
+        "input_images": {
+          "d3": "d61cbd7eed1d/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Annotations\n  const rootLabel = \"flare\";\n  const depth1Label = \"Top-Level Packages (Depth 1)\";\n  const depth2Label = \"Sub-Packages (Depth 2)\";\n  const depth3Label = \"Classes (Depth 3)\";\n\n  const rootRadius = outerRadius * 0.15;\n  const depth1Radius = outerRadius * 0.35;\n  const depth2Radius = outerRadius * 0.55;\n  const depth3Radius = outerRadius * 0.8;\n\n  svg.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", height / 2 - rootRadius)\n    .attr(\"text-anchor\", \"middle\")\n    .text(rootLabel)\n    .style(\"font-size\", \"12px\")\n    .style(\"fill\", \"black\");\n\n  svg.append(\"path\")\n    .attr(\"d\", `M ${width / 2} ${height / 2 - rootRadius} L ${width / 2} ${height / 2 - rootRadius * 0.5}`)\n    .attr(\"stroke\", \"gray\")\n    .attr(\"stroke-width\", 1);\n\n  svg.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", height / 2 - depth1Radius)\n    .attr(\"text-anchor\", \"middle\")\n    .text(depth1Label)\n    .style(\"font-size\", \"10px\")\n    .style(\"fill\", \"black\");\n\n  svg.append(\"path\")\n    .attr(\"d\", `M ${width / 2} ${height / 2 - depth1Radius} L ${width / 2} ${height / 2 - depth1Radius * 0.6}`)\n    .attr(\"stroke\", \"gray\")\n    .attr(\"stroke-width\", 1);\n\n  svg.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", height / 2 - depth2Radius)\n    .attr(\"text-anchor\", \"middle\")\n    .text(depth2Label)\n    .style(\"font-size\", \"10px\")\n    .style(\"fill\", \"black\");\n\n  svg.append(\"path\")\n    .attr(\"d\", `M ${width / 2} ${height / 2 - depth2Radius} L ${width / 2} ${height / 2 - depth2Radius * 0.6}`)\n    .attr(\"stroke\", \"gray\")\n    .attr(\"stroke-width\", 1);\n\n  svg.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", height / 2 - depth3Radius)\n    .attr(\"text-anchor\", \"middle\")\n    .text(depth3Label)\n    .style(\"font-size\", \"10px\")\n    .style(\"fill\", \"black\");\n\n  svg.append(\"path\")\n    .attr(\"d\", `M ${width / 2} ${height / 2 - depth3Radius} L ${width / 2} ${height / 2 - depth3Radius * 0.6}`)\n    .attr(\"stroke\", \"gray\")\n    .attr(\"stroke-width\", 1);\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 182.21837449073792,
+        "metadata": {
+          "input_tokens": 723,
+          "output_tokens": 1341,
+          "total_tokens": 2064,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "67e3401d9fe9/annotated.png",
+            "input_images": {
+              "d3": "67e3401d9fe9/input_d3.png"
+            },
+            "diff": "67e3401d9fe9/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "67e3401d9fe9/annotated.png",
+        "diff": "67e3401d9fe9/diff.png",
+        "input_images": {
+          "d3": "67e3401d9fe9/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n\n```\n\n\nTask: Add annotations to explain the concentric ring structure of this sunburst diagram. Label the innermost dark blue circle as the root 'flare', the light blue ring as the top-level packages (depth 1), the orange ring as sub-packages (depth 2), and the outermost thin arcs as individual classes (depth 3). Draw arrows from each label to the corresponding ring.",
+        "model_output": "```javascript\nconst width = 600;\nconst height = 600;\nconst padding = 5;\nconst outerRadius = width / 2;\n\nconst tableau20 = [\n  \"#4e79a7\", \"#a0cbe8\", \"#f28e2b\", \"#ffbe7d\", \"#59a14f\",\n  \"#8cd17d\", \"#b6992d\", \"#f1ce63\", \"#499894\", \"#86bcb6\",\n  \"#e15759\", \"#ff9d9a\", \"#79706e\", \"#bab0ac\", \"#d37295\",\n  \"#fabfd2\", \"#b07aa1\", \"#d4a6c8\", \"#9d7660\", \"#d7b5a6\"\n];\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width)\n  .attr(\"height\", height)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width / 2},${height / 2})`);\n\n// Add annotations group\nconst annotations = svg.append(\"g\")\n  .attr(\"font-family\", \"sans-serif\")\n  .attr(\"font-size\", \"12px\")\n  .attr(\"fill\", \"black\")\n  .attr(\"stroke\", \"white\")\n  .attr(\"stroke-width\", \"1px\");\n\n// Add labels\nannotations.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 0)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"dominant-baseline\", \"middle\")\n  .style(\"fill\", \"#4e79a7\")\n  .text(\"flare\");\n\nannotations.append(\"text\")\n  .attr(\"x\", 100)\n  .attr(\"y\", -50)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"fill\", \"#a0cbe8\")\n  .text(\"Top-level packages (depth 1)\");\n\nannotations.append(\"text\")\n  .attr(\"x\", 100)\n  .attr(\"y\", -100)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"fill\", \"#f28e2b\")\n  .text(\"Sub-packages (depth 2)\");\n\nannotations.append(\"text\")\n  .attr(\"x\", 100)\n  .attr(\"y\", -150)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"fill\", \"#ffbe7d\")\n  .text(\"Individual classes (depth 3)\");\n\n// Add arrows\nannotations.append(\"path\")\n  .datum({x: 0, y: 0})\n  .attr(\"d\", \"M 0 0 L 50 0\");\n\nannotations.append(\"path\")\n  .datum({x: 100, y: -50})\n  .attr(\"d\", \"M 100 40 L 100 10\")\n  .attr(\"marker-end\", \"url(#arrow)\");\n\nannotations.append(\"path\")\n  .datum({x: 100, y: -100})\n  .attr(\"d\", \"M 100 80 L 100 50\")\n  .attr(\"marker-end\", \"url(#arrow)\");\n\nannotations.append(\"path\")\n  .datum({x: 100, y: -150})\n  .attr(\"d\", \"M 100 120 L 100 90\")\n  .attr(\"marker-end\", \"url(#arrow)\");\n\n// Define arrow marker\nannotations.append(\"defs\")\n  .append(\"marker\")\n  .attr(\"id\", \"arrow\")\n  .attr(\"refX\", 15)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 30)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M 0 0 L 30 0 L 15 6\")\n  .style(\"fill\", \"black\");\n\n(async () => {\n  const rawData = await d3.json(\"../../data/flare.json\");\n\n  const root = d3.stratify()\n    .id(d => d.id)\n    .parentId(d => d.parent)(rawData)\n    .sum(d => d.size)\n    .sort((a, b) => a.value - b.value);\n\n  d3.partition().size([2 * Math.PI, outerRadius])(root);\n\n  const depths = [...new Set(root.descendants().map(d => d.depth))].sort((a, b) => a - b);\n  const color = d3.scaleOrdinal().domain(depths).range(tableau20);\n\n  const arc = d3.arc()\n    .startAngle(d => d.x0)\n    .endAngle(d => d.x1)\n    .innerRadius(d => d.y0)\n    .outerRadius(d => d.y1);\n\n  g.selectAll(\"path\")\n    .data(root.descendants())\n    .join(\"path\")\n    .attr(\"d\", arc)\n    .attr(\"fill\", d => color(d.depth))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 0.5);\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 31.59827733039856,
+        "metadata": {
+          "input_tokens": 634,
+          "output_tokens": 1566,
+          "total_tokens": 2200,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "8e03e59fc34a/annotated.png",
+            "input_images": {
+              "d3": "8e03e59fc34a/input_d3.png"
+            },
+            "diff": "8e03e59fc34a/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "8e03e59fc34a/annotated.png",
+        "diff": "8e03e59fc34a/diff.png",
+        "input_images": {
+          "d3": "8e03e59fc34a/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

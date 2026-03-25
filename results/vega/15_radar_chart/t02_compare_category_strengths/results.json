@@ -3723,6 +3723,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// Add text labels near the axes where each category strongly outperforms the other\nconst threshold = 10; // Define a threshold for \"strongly outperforms\"\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const dataForKey = data.filter(d => d.key === key);\n\n  if (dataForKey.length === 2) {\n    const value0 = dataForKey.find(d => d.category === 0).value;\n    const value1 = dataForKey.find(d => d.category === 1).value;\n\n    let labelText = \"\";\n    let labelColor = \"black\";\n    let labelOffset = 15; // Offset from the key label\n\n    if (value0 > value1 + threshold) {\n      labelText = `Cat 0 +${value0 - value1}`;\n      labelColor = colorScale(0);\n    } else if (value1 > value0 + threshold) {\n      labelText = `Cat 1 +${value1 - value0}`;\n      labelColor = colorScale(1);\n    }\n\n    if (labelText) {\n      const x = (radius + 5 + labelOffset) * Math.cos(angle);\n      const y = (radius + 5 + labelOffset) * Math.sin(angle);\n\n      let anchor = \"start\";\n      if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n      let baseline = \"auto\";\n      if (angle > 0) baseline = \"hanging\";\n      else if (angle === 0) baseline = \"central\";\n\n      g.append(\"text\")\n        .attr(\"x\", x)\n        .attr(\"y\", y)\n        .attr(\"text-anchor\", anchor)\n        .attr(\"dominant-baseline\", baseline)\n        .attr(\"fill\", labelColor)\n        .attr(\"font-size\", \"10px\")\n        .text(labelText);\n    }\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.596104621887207,
+        "metadata": {
+          "input_tokens": 1418,
+          "output_tokens": 1793,
+          "total_tokens": 3211,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "4e0bb494f49b/annotated.png",
+            "input_images": {
+              "d3": "4e0bb494f49b/input_d3.png"
+            },
+            "diff": "4e0bb494f49b/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "4e0bb494f49b/annotated.png",
+        "diff": "4e0bb494f49b/diff.png",
+        "input_images": {
+          "d3": "4e0bb494f49b/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\n// Axes (spokes)\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\n// Outer boundary\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\n// Category polygons\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\n// Value labels\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\n// Axis labels (keys)\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n/* ===========================\n   Added: Advantage annotations\n   =========================== */\n\n// Build a lookup: key -> category -> value\nconst valueByKeyCat = new Map();\nkeys.forEach(k => valueByKeyCat.set(k, new Map()));\ndata.forEach(d => valueByKeyCat.get(d.key).set(d.category, d.value));\n\n// Only meaningful for 2 categories; if more, we compare top vs second.\nconst advantageThresholdRatio = 1.5; // \"strongly outperforms\" if >= 1.5x\nconst advantageThresholdAbs = 8;     // and at least +8 points\n\nconst advantageLayer = g.append(\"g\").attr(\"class\", \"advantage-labels\");\n\nkeys.forEach(key => {\n  const catMap = valueByKeyCat.get(key);\n  const entries = categories\n    .map(c => ({ category: c, value: catMap.get(c) ?? 0 }))\n    .sort((a, b) => d3.descending(a.value, b.value));\n\n  if (entries.length < 2) return;\n\n  const best = entries[0];\n  const second = entries[1];\n\n  const diff = best.value - second.value;\n  const ratio = second.value === 0 ? Infinity : best.value / second.value;\n\n  if (!(diff >= advantageThresholdAbs && ratio >= advantageThresholdRatio)) return;\n\n  const angle = angularScale(key);\n\n  // Place label slightly outside the outer ring, near the axis\n  const labelR = radius + 18;\n  const x = labelR * Math.cos(angle);\n  const y = labelR * Math.sin(angle);\n\n  // Anchor/baseline similar to axis labels\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  const labelText = `Cat ${best.category} +${diff}`;\n\n  // Optional subtle background for readability\n  const labelGroup = advantageLayer.append(\"g\")\n    .attr(\"transform\", `translate(${x},${y})`);\n\n  const text = labelGroup.append(\"text\")\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", colorScale(best.category))\n    .attr(\"font-size\", 11)\n    .attr(\"font-weight\", 700)\n    .text(labelText);\n\n  // Add a small background rect behind the text\n  const bbox = text.node().getBBox();\n  const padX = 4, padY = 2;\n\n  labelGroup.insert(\"rect\", \"text\")\n    .attr(\"x\", bbox.x - padX)\n    .attr(\"y\", bbox.y - padY)\n    .attr(\"width\", bbox.width + padX * 2)\n    .attr(\"height\", bbox.height + padY * 2)\n    .attr(\"rx\", 3)\n    .attr(\"ry\", 3)\n    .attr(\"fill\", \"white\")\n    .attr(\"stroke\", colorScale(best.category))\n    .attr(\"stroke-width\", 0.6)\n    .attr(\"opacity\", 0.9);\n\n  // Small pointer line toward the axis end\n  const pointerR1 = radius + 6;\n  const pointerR2 = radius + 14;\n  advantageLayer.append(\"line\")\n    .attr(\"x1\", pointerR1 * Math.cos(angle))\n    .attr(\"y1\", pointerR1 * Math.sin(angle))\n    .attr(\"x2\", pointerR2 * Math.cos(angle))\n    .attr(\"y2\", pointerR2 * Math.sin(angle))\n    .attr(\"stroke\", colorScale(best.category))\n    .attr(\"stroke-width\", 1);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.41170024871826,
+        "metadata": {
+          "input_tokens": 1201,
+          "output_tokens": 1962,
+          "total_tokens": 3163,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "b9c3741790a1/annotated.png",
+            "input_images": {
+              "d3": "b9c3741790a1/input_d3.png"
+            },
+            "diff": "b9c3741790a1/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "b9c3741790a1/annotated.png",
+        "diff": "b9c3741790a1/diff.png",
+        "input_images": {
+          "d3": "b9c3741790a1/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// Add advantage labels for strong outperformance\nkeys.forEach(key => {\n  const cat0Value = data.find(d => d.key === key && d.category === 0)?.value || 0;\n  const cat1Value = data.find(d => d.key === key && d.category === 1)?.value || 0;\n  \n  const difference = Math.abs(cat0Value - cat1Value);\n  const threshold = 15; // Define threshold for \"strong\" outperformance\n  \n  if (difference >= threshold) {\n    const angle = angularScale(key);\n    const strongerCategory = cat0Value > cat1Value ? 0 : 1;\n    const advantage = difference;\n    \n    // Position label between the axis line and the key label\n    const labelRadius = radius * 0.7;\n    const x = labelRadius * Math.cos(angle);\n    const y = labelRadius * Math.sin(angle);\n    \n    let anchor = \"middle\";\n    let baseline = \"middle\";\n    \n    // Add background rectangle for better readability\n    const textElement = g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", y)\n      .attr(\"text-anchor\", anchor)\n      .attr(\"dominant-baseline\", baseline)\n      .attr(\"fill\", colorScale(strongerCategory))\n      .attr(\"font-size\", \"10px\")\n      .attr(\"font-weight\", \"bold\")\n      .text(`+${advantage}`);\n    \n    // Get text dimensions for background\n    const bbox = textElement.node().getBBox();\n    \n    // Insert background rectangle before text\n    g.insert(\"rect\", \"text:last-child\")\n      .attr(\"x\", bbox.x - 2)\n      .attr(\"y\", bbox.y - 1)\n      .attr(\"width\", bbox.width + 4)\n      .attr(\"height\", bbox.height + 2)\n      .attr(\"fill\", \"white\")\n      .attr(\"fill-opacity\", 0.8)\n      .attr(\"stroke\", colorScale(strongerCategory))\n      .attr(\"stroke-width\", 0.5)\n      .attr(\"rx\", 2);\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 23.003551483154297,
+        "metadata": {
+          "input_tokens": 1455,
+          "output_tokens": 1908,
+          "total_tokens": 3363,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "4db6c54e0ee5/annotated.png",
+            "input_images": {
+              "d3": "4db6c54e0ee5/input_d3.png"
+            },
+            "diff": "4db6c54e0ee5/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "4db6c54e0ee5/annotated.png",
+        "diff": "4db6c54e0ee5/diff.png",
+        "input_images": {
+          "d3": "4db6c54e0ee5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// Add text labels near the axes where each category strongly outperforms the other\nconst advantageThreshold = 10; // Define a threshold for \"strongly outperforms\"\n\nkeys.forEach(key => {\n  const category0Value = data.find(d => d.key === key && d.category === 0)?.value || 0;\n  const category1Value = data.find(d => d.key === key && d.category === 1)?.value || 0;\n\n  const angle = angularScale(key);\n  const textOffset = 20; // Offset for the advantage text from the axis label\n\n  let advantageText = \"\";\n  let advantageColor = \"black\";\n\n  if (category0Value - category1Value > advantageThreshold) {\n    advantageText = `Cat 0 +${category0Value - category1Value}`;\n    advantageColor = colorScale(0);\n  } else if (category1Value - category0Value > advantageThreshold) {\n    advantageText = `Cat 1 +${category1Value - category0Value}`;\n    advantageColor = colorScale(1);\n  }\n\n  if (advantageText) {\n    const x = (radius + 5 + textOffset) * Math.cos(angle);\n    const y = (radius + 5 + textOffset) * Math.sin(angle);\n\n    let anchor = \"start\";\n    if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n    let baseline = \"auto\";\n    if (angle > 0) baseline = \"hanging\";\n    else if (angle === 0) baseline = \"central\";\n\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", y)\n      .attr(\"text-anchor\", anchor)\n      .attr(\"dominant-baseline\", baseline)\n      .attr(\"fill\", advantageColor)\n      .attr(\"font-size\", \"10px\")\n      .attr(\"font-weight\", \"bold\")\n      .text(advantageText);\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.216927766799927,
+        "metadata": {
+          "input_tokens": 1457,
+          "output_tokens": 1808,
+          "total_tokens": 3265,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "7b8369909ba0/annotated.png",
+            "input_images": {
+              "d3": "7b8369909ba0/input_d3.png"
+            },
+            "diff": "7b8369909ba0/diff.png"
+          },
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "7b8369909ba0/annotated.png",
+        "diff": "7b8369909ba0/diff.png",
+        "input_images": {
+          "d3": "7b8369909ba0/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// Add advantage labels for axes where one category strongly outperforms the other\nkeys.forEach(key => {\n  const cat0Value = data.find(d => d.key === key && d.category === 0).value;\n  const cat1Value = data.find(d => d.key === key && d.category === 1).value;\n  \n  const difference = Math.abs(cat0Value - cat1Value);\n  const threshold = 15; // Define what constitutes \"strongly outperforms\"\n  \n  if (difference >= threshold) {\n    const angle = angularScale(key);\n    const strongerCategory = cat0Value > cat1Value ? 0 : 1;\n    const advantage = Math.round((difference / Math.min(cat0Value, cat1Value)) * 100);\n    \n    // Position the label between the axis label and the chart center\n    const labelRadius = radius * 0.7;\n    const x = labelRadius * Math.cos(angle);\n    const y = labelRadius * Math.sin(angle);\n    \n    // Create background rectangle for better readability\n    const labelText = `Cat ${strongerCategory} +${advantage}%`;\n    const textElement = g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", y)\n      .attr(\"text-anchor\", \"middle\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"fill\", colorScale(strongerCategory))\n      .attr(\"font-size\", \"10px\")\n      .attr(\"font-weight\", \"bold\")\n      .text(labelText);\n    \n    // Get text dimensions for background\n    const bbox = textElement.node().getBBox();\n    \n    // Insert background rectangle before text\n    g.insert(\"rect\", \"text:last-child\")\n      .attr(\"x\", bbox.x - 2)\n      .attr(\"y\", bbox.y - 1)\n      .attr(\"width\", bbox.width + 4)\n      .attr(\"height\", bbox.height + 2)\n      .attr(\"fill\", \"white\")\n      .attr(\"fill-opacity\", 0.8)\n      .attr(\"stroke\", colorScale(strongerCategory))\n      .attr(\"stroke-width\", 0.5)\n      .attr(\"rx\", 2);\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 23.497450351715088,
+        "metadata": {
+          "input_tokens": 1498,
+          "output_tokens": 1927,
+          "total_tokens": 3425,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "26a896f5b374/annotated.png",
+            "input_images": {
+              "d3": "26a896f5b374/input_d3.png"
+            },
+            "diff": "26a896f5b374/diff.png"
+          },
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "26a896f5b374/annotated.png",
+        "diff": "26a896f5b374/diff.png",
+        "input_images": {
+          "d3": "26a896f5b374/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\n// --- Axes (spokes) ---\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\n// --- Outer boundary polygon ---\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\n// --- Category polygons ---\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n\n  // Ensure points are in key order so polygons align correctly\n  const points = keys.map(k => {\n    const d = catData.find(x => x.key === k);\n    const angle = angularScale(k);\n    const r = radialScale(d ? d.value : 0);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\n// --- Value labels at each point ---\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\n// --- Axis labels (key names) ---\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// ------------------------------------------------------------------\n// CHANGE: Add text labels near axes where each category strongly\n// outperforms the other, noting the advantage.\n// ------------------------------------------------------------------\n\n// Build a lookup: valuesByKey[key][category] = value\nconst valuesByKey = new Map();\nkeys.forEach(k => valuesByKey.set(k, new Map()));\ndata.forEach(d => valuesByKey.get(d.key).set(d.category, d.value));\n\n// Only compare if there are at least 2 categories\nif (categories.length >= 2) {\n  const catA = categories[0];\n  const catB = categories[1];\n\n  // \"Strongly outperforms\" threshold:\n  // Use a relative threshold (ratio) plus a minimum absolute gap to avoid noise.\n  const ratioThreshold = 1.5; // 50% higher\n  const absGapThreshold = 8;  // at least 8 units higher\n\n  // Place advantage labels slightly outside the outer boundary\n  const advantageLabelRadius = radius + 22;\n\n  // Group for advantage annotations\n  const advantageG = g.append(\"g\").attr(\"class\", \"advantage-labels\");\n\n  keys.forEach(key => {\n    const vA = valuesByKey.get(key).get(catA);\n    const vB = valuesByKey.get(key).get(catB);\n    if (vA == null || vB == null) return;\n\n    const diff = vA - vB;\n    const absDiff = Math.abs(diff);\n\n    // Determine winner and whether it's \"strong\"\n    let winner = null;\n    let winnerValue = null;\n    let loserValue = null;\n\n    if (diff > 0) {\n      winner = catA;\n      winnerValue = vA;\n      loserValue = vB;\n    } else if (diff < 0) {\n      winner = catB;\n      winnerValue = vB;\n      loserValue = vA;\n    } else {\n      return; // tie\n    }\n\n    const ratio = loserValue === 0 ? Infinity : (winnerValue / loserValue);\n    const isStrong = (ratio >= ratioThreshold) && (absDiff >= absGapThreshold);\n    if (!isStrong) return;\n\n    const angle = angularScale(key);\n    const x = advantageLabelRadius * Math.cos(angle);\n    const y = advantageLabelRadius * Math.sin(angle);\n\n    // Anchor/baseline similar to axis labels\n    let anchor = \"start\";\n    if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n    let baseline = \"auto\";\n    if (angle > 0) baseline = \"hanging\";\n    else if (angle === 0) baseline = \"central\";\n\n    const labelText = `Cat ${winner} +${absDiff}`;\n\n    // Optional small background for readability\n    const text = advantageG.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", y)\n      .attr(\"text-anchor\", anchor)\n      .attr(\"dominant-baseline\", baseline)\n      .attr(\"fill\", colorScale(winner))\n      .attr(\"font-size\", 11)\n      .attr(\"font-weight\", 700)\n      .text(labelText);\n\n    // Add a subtle halo for contrast (stroke behind text)\n    text.clone(true)\n      .lower()\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-width\", 3)\n      .attr(\"stroke-linejoin\", \"round\");\n  });\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 23.046248197555542,
+        "metadata": {
+          "input_tokens": 1239,
+          "output_tokens": 1927,
+          "total_tokens": 3166,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "3dd1b6ec2efe/annotated.png",
+            "input_images": {
+              "d3": "3dd1b6ec2efe/input_d3.png"
+            },
+            "diff": "3dd1b6ec2efe/diff.png"
+          },
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "3dd1b6ec2efe/annotated.png",
+        "diff": "3dd1b6ec2efe/diff.png",
+        "input_images": {
+          "d3": "3dd1b6ec2efe/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare which category dominates on each axis of the radar chart.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Compare which category dominates on each axis of the radar chart.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\n// Add circles for each data point and highlight the dominant category on each axis\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n\n  // Find the dominant category for the current key\n  const valuesForKey = data.filter(item => item.key === d.key);\n  const dominantValue = d3.max(valuesForKey, item => item.value);\n  const isDominant = (d.value === dominantValue);\n\n  g.append(\"circle\")\n    .attr(\"cx\", r * Math.cos(angle))\n    .attr(\"cy\", r * Math.sin(angle))\n    .attr(\"r\", 4) // Radius of the circle\n    .attr(\"fill\", colorScale(d.category))\n    .attr(\"stroke\", isDominant ? \"black\" : \"none\") // Highlight dominant with black stroke\n    .attr(\"stroke-width\", isDominant ? 2 : 0); // Thicker stroke for dominant\n\n  // Add text for the value, only for the dominant category on each axis\n  if (isDominant) {\n    g.append(\"text\")\n      .attr(\"x\", r * Math.cos(angle))\n      .attr(\"y\", r * Math.sin(angle) - 10) // Position text slightly above the circle\n      .attr(\"text-anchor\", \"middle\")\n      .attr(\"dominant-baseline\", \"auto\")\n      .attr(\"fill\", \"black\")\n      .attr(\"font-size\", \"10px\")\n      .attr(\"font-weight\", \"bold\")\n      .text(d.value);\n  }\n});\n\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.586757898330688,
+        "metadata": {
+          "input_tokens": 1451,
+          "output_tokens": 1614,
+          "total_tokens": 3065,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "ce75e2e91de6/annotated.png",
+            "input_images": {
+              "d3": "ce75e2e91de6/input_d3.png"
+            },
+            "diff": "ce75e2e91de6/diff.png"
+          },
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "ce75e2e91de6/annotated.png",
+        "diff": "ce75e2e91de6/diff.png",
+        "input_images": {
+          "d3": "ce75e2e91de6/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare which category dominates on each axis of the radar chart.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Compare which category dominates on each axis of the radar chart.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\n// --- CHANGE: compute which category dominates on each axis (key) ---\nconst valuesByKey = d3.rollup(\n  data,\n  v => d3.rollup(v, vv => d3.max(vv, d => d.value), d => d.category),\n  d => d.key\n);\n\nconst dominanceByKey = new Map();\nkeys.forEach(key => {\n  const byCat = valuesByKey.get(key) || new Map();\n  let bestCat = null;\n  let bestVal = -Infinity;\n  let tie = false;\n\n  categories.forEach(cat => {\n    const val = byCat.get(cat);\n    if (val == null) return;\n    if (val > bestVal) {\n      bestVal = val;\n      bestCat = cat;\n      tie = false;\n    } else if (val === bestVal) {\n      tie = true;\n    }\n  });\n\n  dominanceByKey.set(key, { category: bestCat, value: bestVal, tie });\n});\n\n// --- grid axes ---\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\n// --- category polygons ---\ncategories.forEach(cat => {\n  const catData = data\n    .filter(d => d.category === cat)\n    // ensure consistent order around the radar\n    .sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key));\n\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\n// --- value labels (kept) ---\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .attr(\"font-size\", 10)\n    .text(d.value);\n});\n\n// --- CHANGE: axis labels colored by dominating category + winner annotation ---\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 10) * Math.cos(angle);\n  const y = (radius + 10) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  const dom = dominanceByKey.get(key);\n  const labelColor = dom && !dom.tie && dom.category != null ? colorScale(dom.category) : \"#666\";\n\n  // axis label\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", labelColor)\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n\n  // winner annotation (e.g., \"C0\" or \"Tie\")\n  const ann = dom\n    ? (dom.tie ? \"Tie\" : `C${dom.category}`)\n    : \"\";\n\n  const annOffset = 14;\n  g.append(\"text\")\n    .attr(\"x\", (radius + 10 + annOffset) * Math.cos(angle))\n    .attr(\"y\", (radius + 10 + annOffset) * Math.sin(angle))\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", labelColor)\n    .attr(\"font-size\", 10)\n    .text(ann);\n});\n\n// --- CHANGE: legend explaining dominance colors ---\nconst legend = svg.append(\"g\")\n  .attr(\"transform\", `translate(${10},${10})`);\n\nlegend.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 0)\n  .attr(\"dominant-baseline\", \"hanging\")\n  .attr(\"font-weight\", \"bold\")\n  .attr(\"font-size\", 12)\n  .text(\"Dominates per axis:\");\n\ncategories.forEach((cat, i) => {\n  const row = legend.append(\"g\")\n    .attr(\"transform\", `translate(0,${18 + i * 16})`);\n\n  row.append(\"rect\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -9)\n    .attr(\"width\", 10)\n    .attr(\"height\", 10)\n    .attr(\"fill\", colorScale(cat));\n\n  row.append(\"text\")\n    .attr(\"x\", 14)\n    .attr(\"y\", 0)\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-size\", 11)\n    .text(`Category ${cat}`);\n});\n\nlegend.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 18 + categories.length * 16)\n  .attr(\"dominant-baseline\", \"hanging\")\n  .attr(\"font-size\", 11)\n  .attr(\"fill\", \"#666\")\n  .text(\"Axis label color = category with higher value (Tie = gray).\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 23.20973515510559,
+        "metadata": {
+          "input_tokens": 1231,
+          "output_tokens": 1914,
+          "total_tokens": 3145,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "c9646f4bdf0e/annotated.png",
+            "input_images": {
+              "d3": "c9646f4bdf0e/input_d3.png"
+            },
+            "diff": "c9646f4bdf0e/diff.png"
+          },
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "c9646f4bdf0e/annotated.png",
+        "diff": "c9646f4bdf0e/diff.png",
+        "input_images": {
+          "d3": "c9646f4bdf0e/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare which category dominates on each axis of the radar chart.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Compare which category dominates on each axis of the radar chart.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\n// Find dominating category for each key\nconst dominatingCategories = {};\nkeys.forEach(key => {\n  const keyData = data.filter(d => d.key === key);\n  const maxValue = d3.max(keyData, d => d.value);\n  const dominatingCategory = keyData.find(d => d.value === maxValue).category;\n  dominatingCategories[key] = dominatingCategory;\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const dominatingCategory = dominatingCategories[key];\n  \n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", colorScale(dominatingCategory))\n    .attr(\"stroke-width\", 3)\n    .attr(\"opacity\", 0.7);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  const isDominating = dominatingCategories[d.key] === d.category;\n  \n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", isDominating ? colorScale(d.category) : \"gray\")\n    .attr(\"font-weight\", isDominating ? \"bold\" : \"normal\")\n    .attr(\"font-size\", isDominating ? \"12px\" : \"10px\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n  const dominatingCategory = dominatingCategories[key];\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", colorScale(dominatingCategory))\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"font-size\", \"14px\")\n    .text(key);\n});\n\n// Add legend\nconst legend = svg.append(\"g\")\n  .attr(\"transform\", `translate(${width + chartPadding + 20}, ${chartPadding})`);\n\nlegend.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 0)\n  .attr(\"font-weight\", \"bold\")\n  .attr(\"font-size\", \"12px\")\n  .text(\"Dominating Categories:\");\n\ncategories.forEach((cat, i) => {\n  const legendItem = legend.append(\"g\")\n    .attr(\"transform\", `translate(0, ${20 + i * 20})`);\n  \n  legendItem.append(\"rect\")\n    .attr(\"width\", 15)\n    .attr(\"height\", 15)\n    .attr(\"fill\", colorScale(cat));\n  \n  legendItem.append(\"text\")\n    .attr(\"x\", 20)\n    .attr(\"y\", 12)\n    .attr(\"font-size\", \"11px\")\n    .text(`Category ${cat}`);\n});\n\n// Add comparison summary\nconst summaryY = chartPadding + 60 + categories.length * 20;\nlegend.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", summaryY)\n  .attr(\"font-weight\", \"bold\")\n  .attr(\"font-size\", \"12px\")\n  .text(\"Axis Dominance:\");\n\nkeys.forEach((key, i) => {\n  const dominatingCategory = dominatingCategories[key];\n  const keyData = data.filter(d => d.key === key);\n  const cat0Value = keyData.find(d => d.category === 0).value;\n  const cat1Value = keyData.find(d => d.category === 1).value;\n  const difference = Math.abs(cat0Value - cat1Value);\n  \n  legend.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", summaryY + 20 + i * 15)\n    .attr(\"font-size\", \"10px\")\n    .attr(\"fill\", colorScale(dominatingCategory))\n    .text(`${key}: Cat ${dominatingCategory} (+${difference})`);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 25.04303002357483,
+        "metadata": {
+          "input_tokens": 1491,
+          "output_tokens": 2154,
+          "total_tokens": 3645,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "17985a9c678b/annotated.png",
+            "input_images": {
+              "d3": "17985a9c678b/input_d3.png"
+            },
+            "diff": "17985a9c678b/diff.png"
+          },
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "17985a9c678b/annotated.png",
+        "diff": "17985a9c678b/diff.png",
+        "input_images": {
+          "d3": "17985a9c678b/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// Add category comparison labels\nconst categoryValues = {};\ncategories.forEach(cat => {\n  categoryValues[cat] = data.filter(d => d.category === cat).map(d => d.value);\n});\n\nfor (let i = 0; i < keys.length; i++) {\n  const key = keys[i];\n  const angle = angularScale(key);\n\n  const value0 = categoryValues[0]?.find(v => data.find(d => d.key === key && d.category === 0)?.value === v);\n  const value1 = categoryValues[1]?.find(v => data.find(d => d.key === key && d.category === 1)?.value === v);\n\n  if (value0 !== undefined && value1 !== undefined) {\n    const diff = value0 - value1;\n    if (Math.abs(diff) > 5) { // Threshold for significant difference\n      const text = diff > 0 ? `Cat 0 > Cat 1 by ${diff}` : `Cat 1 > Cat 0 by ${Math.abs(diff)}`;\n      const x = (radius * 0.8) * Math.cos(angle);\n      const y = (radius * 0.8) * Math.sin(angle);\n\n      g.append(\"text\")\n        .attr(\"x\", x)\n        .attr(\"y\", y)\n        .attr(\"text-anchor\", \"middle\")\n        .attr(\"dominant-baseline\", \"central\")\n        .attr(\"fill\", \"red\")\n        .attr(\"font-size\", \"10px\")\n        .text(text);\n    }\n  }\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 235.67676043510437,
+        "metadata": {
+          "input_tokens": 1425,
+          "output_tokens": 1727,
+          "total_tokens": 3152,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "52a67e65ac0c/annotated.png",
+            "input_images": {
+              "d3": "52a67e65ac0c/input_d3.png"
+            },
+            "diff": "52a67e65ac0c/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "52a67e65ac0c/annotated.png",
+        "diff": "52a67e65ac0c/diff.png",
+        "input_images": {
+          "d3": "52a67e65ac0c/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * Math.sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n```\n\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 400;\nconst height = 400;\nconst chartPadding = 40;\nconst radius = width / 2;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + chartPadding * 2)\n  .attr(\"height\", height + chartPadding * 2)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${chartPadding + radius},${chartPadding + radius})`);\n\nconst data = [\n  {key: \"key-0\", value: 19, category: 0},\n  {key: \"key-1\", value: 22, category: 0},\n  {key: \"key-2\", value: 14, category: 0},\n  {key: \"key-3\", value: 38, category: 0},\n  {key: \"key-4\", value: 23, category: 0},\n  {key: \"key-5\", value: 5, category: 0},\n  {key: \"key-6\", value: 27, category: 0},\n  {key: \"key-0\", value: 13, category: 1},\n  {key: \"key-1\", value: 12, category: 1},\n  {key: \"key-2\", value: 42, category: 1},\n  {key: \"key-3\", value: 13, category: 1},\n  {key: \"key-4\", value: 6, category: 1},\n  {key: \"key-5\", value: 15, category: 1},\n  {key: \"key-6\", value: 8, category: 1}\n];\n\nconst keys = [...new Set(data.map(d => d.key))];\nconst categories = [...new Set(data.map(d => d.category))];\n\nconst angularScale = d3.scalePoint()\n  .domain(keys)\n  .range([-Math.PI, Math.PI])\n  .padding(0.5);\n\nconst radialScale = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.value)])\n  .range([0, radius]);\n\nconst colorScale = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", 0)\n    .attr(\"x2\", radius * Math.cos(angle))\n    .attr(\"y2\", radius * Math.sin(angle))\n    .attr(\"stroke\", \"lightgray\")\n    .attr(\"stroke-width\", 1);\n});\n\nconst outerLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\nconst outerPoints = keys.map(key => {\n  const angle = angularScale(key);\n  return [radius * Math.cos(angle), radius * Math.sin(angle)];\n});\n\ng.append(\"path\")\n  .attr(\"d\", outerLine(outerPoints))\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"lightgray\")\n  .attr(\"stroke-width\", 1);\n\nconst catLine = d3.line()\n  .x(d => d[0])\n  .y(d => d[1])\n  .curve(d3.curveLinearClosed);\n\ncategories.forEach(cat => {\n  const catData = data.filter(d => d.category === cat);\n  const points = catData.map(d => {\n    const angle = angularScale(d.key);\n    const r = radialScale(d.value);\n    return [r * Math.cos(angle), r * sin(angle)];\n  });\n\n  g.append(\"path\")\n    .attr(\"d\", catLine(points))\n    .attr(\"fill\", colorScale(cat))\n    .attr(\"fill-opacity\", 0.1)\n    .attr(\"stroke\", colorScale(cat))\n    .attr(\"stroke-width\", 1);\n});\n\ndata.forEach(d => {\n  const angle = angularScale(d.key);\n  const r = radialScale(d.value);\n  g.append(\"text\")\n    .attr(\"x\", r * Math.cos(angle))\n    .attr(\"y\", r * Math.sin(angle))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"fill\", \"black\")\n    .text(d.value);\n});\n\nkeys.forEach(key => {\n  const angle = angularScale(key);\n  const x = (radius + 5) * Math.cos(angle);\n  const y = (radius + 5) * Math.sin(angle);\n\n  let anchor = \"start\";\n  if (Math.abs(angle) > Math.PI / 2) anchor = \"end\";\n\n  let baseline = \"auto\";\n  if (angle > 0) baseline = \"hanging\";\n  else if (angle === 0) baseline = \"central\";\n\n  g.append(\"text\")\n    .attr(\"x\", x)\n    .attr(\"y\", y)\n    .attr(\"text-anchor\", anchor)\n    .attr(\"dominant-baseline\", baseline)\n    .attr(\"fill\", \"black\")\n    .attr(\"font-weight\", \"bold\")\n    .text(key);\n});\n\n// Add category comparison text labels\nconst calculateAverages = () => {\n  const averages = categories.reduce((acc, cat) => {\n    const catValues = data.filter(d => d.category === cat).map(d => d.value);\n    acc[cat] = catValues.reduce((a, b) => a + b, 0) / catValues.length;\n    return acc;\n  }, {});\n\n  const categoryAverages = Object.entries(averages).map(([cat, avg]) => ({\n    cat: parseInt(cat),\n    avg\n  }));\n\n  const cat0Avg = categoryAverages.find(c => c.cat === 0).avg;\n  const cat1Avg = categoryAverages.find(c => c.cat === 1).avg;\n\n  if (cat1Avg > cat0Avg) {\n    // Add text for category 1 advantage\n    g.append(\"text\")\n      .attr(\"x\", radius + chartPadding)\n      .attr(\"y\", chartPadding)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"dominant-baseline\", \"hanging\")\n      .attr(\"fill\", colorScale(1))\n      .text(\"Category 1 outperforms Category 0\");\n\n    // Add arrow line\n    g.append(\"path\")\n      .attr(\"d\", `M${radius},${radius} L${radius + chartPadding * 2},${chartPadding}`)\n      .attr(\"stroke\", \"lightgray\")\n      .attr(\"stroke-width\", 1);\n  } else if (cat0Avg > cat1Avg) {\n    // Add text for category 0 advantage\n    g.append(\"text\")\n      .attr(\"x\", radius + chartPadding)\n      .attr(\"y\", height + chartPadding)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"dominant-baseline\", \"auto\")\n      .attr(\"fill\", colorScale(0))\n      .text(\"Category 0 outperforms Category 1\");\n\n    // Add arrow line\n    g.append(\"path\")\n      .attr(\"d\", `M${radius},${radius} L${radius + chartPadding * 2},${height + chartPadding}`)\n      .attr(\"stroke\", \"lightgray\")\n      .attr(\"stroke-width\", 1);\n  }\n};\n\ncalculateAverages();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 41.99921226501465,
+        "metadata": {
+          "input_tokens": 1207,
+          "output_tokens": 2128,
+          "total_tokens": 3335,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "9ff53b07e047/annotated.png",
+            "input_images": {
+              "d3": "9ff53b07e047/input_d3.png"
+            },
+            "diff": "9ff53b07e047/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "9ff53b07e047/annotated.png",
+        "diff": "9ff53b07e047/diff.png",
+        "input_images": {
+          "d3": "9ff53b07e047/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

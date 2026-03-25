@@ -201,3 +201,32 @@ export function getTagDistributionGroups(
 	return { singleWord, prefixGroups };
 }
 
+/** Active slice id `batch_…_m0` → parent `batch_…`; otherwise unchanged. */
+export function batchParentBenchmarkRunId(runId: string): string {
+	const m = runId.match(/^(.*)_m\d+$/);
+	return m ? m[1]! : runId;
+}
+
+/**
+ * Hashable config identity for matching task rows (mirrors annobench `_build_config_key`).
+ */
+export function buildTaskConfigKey(
+	modelInfo: Record<string, unknown> | undefined,
+	benchmarkConfig: Record<string, unknown> | undefined
+): string {
+	const mi = modelInfo ?? {};
+	const config = (mi.config as Record<string, unknown> | undefined) ?? {};
+	const bc = benchmarkConfig ?? {};
+	const inputTypes = [...((bc.input_types as string[] | undefined) ?? ['vegalite'])].sort();
+	const descLevels = [...((bc.chart_description_levels as string[] | undefined) ?? [])].sort();
+	return JSON.stringify([
+		mi.model_name ?? '',
+		config.temperature ?? null,
+		config.image_generation_model ?? '',
+		inputTypes,
+		bc.output_type ?? 'd3',
+		bc.prompt_level ?? 'Execution',
+		descLevels
+	]);
+}
+

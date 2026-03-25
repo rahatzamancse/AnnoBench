@@ -2,7 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock, Loader2, Square } from 'lucide-svelte';
 	import { chartsState, datasetsState, runsState, activeRunsState, loadRunsList, loadActiveRuns, stopActiveRun } from '$lib/stores.svelte';
-	import { datasetApiBase, formatSeconds, formatTimestamp } from '$lib/utils';
+	import { datasetApiBase, formatSeconds, formatTimestamp, batchParentBenchmarkRunId } from '$lib/utils';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
 
 	let totalTasks = $state(0);
@@ -178,7 +178,7 @@
 							</div>
 							<div class="flex items-center gap-3">
 								<a
-									href="/benchmark?run={encodeURIComponent(run.run_id)}"
+									href="/benchmark?run={encodeURIComponent(batchParentBenchmarkRunId(run.run_id))}"
 									class="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 								>
 									View

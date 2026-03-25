@@ -3704,6 +3704,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Annotation for x=1\nconst annotatePoint1 = pivoted.find(d => d.x === 1);\nif (annotatePoint1) {\n  const totalY1 = annotatePoint1[0] + annotatePoint1[1];\n  const dominantCategory1 = annotatePoint1[0] > annotatePoint1[1] ? 0 : 1;\n  const dominantValue1 = annotatePoint1[dominantCategory1];\n  const percentage1 = (dominantValue1 / totalY1 * 100).toFixed(1);\n  const yPos1 = yScale(annotatePoint1[dominantCategory1] / 2 + (dominantCategory1 === 0 ? 0 : annotatePoint1[0]));\n\n  g.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"-0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"orient\", \"auto\")\n    .attr(\"markerWidth\", 5)\n    .attr(\"markerHeight\", 5)\n    .append(\"path\")\n    .attr(\"d\", \"M 0 -5 L 10 0 L 0 5 z\")\n    .attr(\"fill\", \"black\");\n\n  g.append(\"line\")\n    .attr(\"x1\", xScale(annotatePoint1.x))\n    .attr(\"y1\", yPos1)\n    .attr(\"x2\", xScale(annotatePoint1.x) + 50)\n    .attr(\"y2\", yPos1 - 30)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  g.append(\"text\")\n    .attr(\"x\", xScale(annotatePoint1.x) + 55)\n    .attr(\"y\", yPos1 - 35)\n    .attr(\"font-size\", \"10px\")\n    .attr(\"fill\", \"black\")\n    .text(`Series ${dominantCategory1}: ${percentage1}%`);\n}\n\n// Annotation for x=8\nconst annotatePoint8 = pivoted.find(d => d.x === 8);\nif (annotatePoint8) {\n  const totalY8 = annotatePoint8[0] + annotatePoint8[1];\n  const dominantCategory8 = annotatePoint8[0] > annotatePoint8[1] ? 0 : 1;\n  const dominantValue8 = annotatePoint8[dominantCategory8];\n  const percentage8 = (dominantValue8 / totalY8 * 100).toFixed(1);\n  const yPos8 = yScale(annotatePoint8[dominantCategory8] / 2 + (dominantCategory8 === 0 ? 0 : annotatePoint8[0]));\n\n  g.append(\"line\")\n    .attr(\"x1\", xScale(annotatePoint8.x))\n    .attr(\"y1\", yPos8)\n    .attr(\"x2\", xScale(annotatePoint8.x) + 50)\n    .attr(\"y2\", yPos8 + 30)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  g.append(\"text\")\n    .attr(\"x\", xScale(annotatePoint8.x) + 55)\n    .attr(\"y\", yPos8 + 35)\n    .attr(\"font-size\", \"10px\")\n    .attr(\"fill\", \"black\")\n    .text(`Series ${dominantCategory8}: ${percentage8}%`);\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 13.206657409667969,
+        "metadata": {
+          "input_tokens": 1022,
+          "output_tokens": 1798,
+          "total_tokens": 2820,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "d8d05813c4dd/annotated.png",
+            "input_images": {
+              "d3": "d8d05813c4dd/input_d3.png"
+            },
+            "diff": "d8d05813c4dd/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "d8d05813c4dd/annotated.png",
+        "diff": "d8d05813c4dd/diff.png",
+        "input_images": {
+          "d3": "d8d05813c4dd/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n/* ---------------------------\n   Annotations (arrows + labels)\n   Task: Annotate these two points with arrows and labels showing the dominant series and its percentage share.\n   Here we annotate x=1 and x=6 (two notable points in the data).\n---------------------------- */\n\n// Choose the two x positions to annotate\nconst annotateX = [1, 6];\n\n// Helper: compute dominant series and its share at a given x\nfunction dominantAtX(xv) {\n  const row = pivoted.find(d => d.x === xv);\n  const values = categories.map(c => ({ c, y: +row[c] }));\n  const total = d3.sum(values, d => d.y);\n  const dom = values.reduce((a, b) => (b.y > a.y ? b : a), values[0]);\n  const share = total > 0 ? dom.y / total : 0;\n\n  // For arrow target, use the midpoint of the dominant layer at that x\n  const s = series.find(s => +s.key === +dom.c);\n  const idx = xValues.indexOf(xv);\n  const seg = s[idx]; // [y0, y1] at that x\n  const yMid = (seg[0] + seg[1]) / 2;\n\n  return {\n    x: xv,\n    dominantCategory: dom.c,\n    dominantValue: dom.y,\n    total,\n    share,\n    xPx: xScale(xv),\n    yPx: yScale(yMid),\n    label: `Series ${dom.c}: ${(share * 100).toFixed(1)}%`\n  };\n}\n\nconst annotations = annotateX.map(dominantAtX);\n\n// Arrow marker\nconst defs = svg.append(\"defs\");\ndefs.append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 10)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 7)\n  .attr(\"markerHeight\", 7)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"#222\");\n\n// Annotation group\nconst annG = g.append(\"g\")\n  .attr(\"class\", \"annotations\");\n\n// Position labels with small offsets (alternate sides to reduce overlap)\nfunction labelPosition(d, i) {\n  const dx = i % 2 === 0 ? 70 : -70;\n  const dy = i % 2 === 0 ? -35 : -10;\n  return { x: d.xPx + dx, y: d.yPx + dy };\n}\n\n// Draw arrows\nannG.selectAll(\"line.annotation-arrow\")\n  .data(annotations)\n  .join(\"line\")\n  .attr(\"class\", \"annotation-arrow\")\n  .attr(\"x1\", (d, i) => labelPosition(d, i).x)\n  .attr(\"y1\", (d, i) => labelPosition(d, i).y)\n  .attr(\"x2\", d => d.xPx)\n  .attr(\"y2\", d => d.yPx)\n  .attr(\"stroke\", \"#222\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"marker-end\", \"url(#arrowhead)\");\n\n// Label background (optional, improves readability)\nannG.selectAll(\"rect.annotation-bg\")\n  .data(annotations)\n  .join(\"rect\")\n  .attr(\"class\", \"annotation-bg\")\n  .attr(\"x\", (d, i) => labelPosition(d, i).x - 6)\n  .attr(\"y\", (d, i) => labelPosition(d, i).y - 14)\n  .attr(\"rx\", 3)\n  .attr(\"ry\", 3)\n  .attr(\"width\", d => Math.max(90, d.label.length * 6.5))\n  .attr(\"height\", 20)\n  .attr(\"fill\", \"white\")\n  .attr(\"opacity\", 0.85)\n  .attr(\"stroke\", \"#ddd\");\n\n// Labels\nannG.selectAll(\"text.annotation-label\")\n  .data(annotations)\n  .join(\"text\")\n  .attr(\"class\", \"annotation-label\")\n  .attr(\"x\", (d, i) => labelPosition(d, i).x)\n  .attr(\"y\", (d, i) => labelPosition(d, i).y)\n  .attr(\"dy\", \"0.35em\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"font-family\", \"sans-serif\")\n  .attr(\"font-size\", 12)\n  .attr(\"fill\", d => color(d.dominantCategory))\n  .text(d => d.label);\n\n// Small dot at the arrow target\nannG.selectAll(\"circle.annotation-dot\")\n  .data(annotations)\n  .join(\"circle\")\n  .attr(\"class\", \"annotation-dot\")\n  .attr(\"cx\", d => d.xPx)\n  .attr(\"cy\", d => d.yPx)\n  .attr(\"r\", 3)\n  .attr(\"fill\", \"#222\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 24.684865474700928,
+        "metadata": {
+          "input_tokens": 882,
+          "output_tokens": 1912,
+          "total_tokens": 2794,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "5de8ef3a9cf0/annotated.png",
+            "input_images": {
+              "d3": "5de8ef3a9cf0/input_d3.png"
+            },
+            "diff": "5de8ef3a9cf0/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "5de8ef3a9cf0/annotated.png",
+        "diff": "5de8ef3a9cf0/diff.png",
+        "input_images": {
+          "d3": "5de8ef3a9cf0/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Find points with maximum values for each series\nconst maxPoints = [];\ncategories.forEach(category => {\n  let maxValue = -Infinity;\n  let maxPoint = null;\n  \n  pivoted.forEach(d => {\n    if (d[category] > maxValue) {\n      maxValue = d[category];\n      maxPoint = { x: d.x, y: d[category], category: category };\n    }\n  });\n  \n  if (maxPoint) {\n    maxPoints.push(maxPoint);\n  }\n});\n\n// Add annotations for the two highest points\nmaxPoints.forEach(point => {\n  const xPos = xScale(point.x);\n  const total = pivoted.find(d => d.x === point.x)[0] + pivoted.find(d => d.x === point.x)[1];\n  const percentage = ((point.y / total) * 100).toFixed(1);\n  \n  // Find the y position based on the stacked data\n  const stackedData = series.find(s => s.key == point.category);\n  const dataPoint = stackedData.find(d => d.data.x === point.x);\n  const yPos = yScale((dataPoint[0] + dataPoint[1]) / 2); // Middle of the stack segment\n  \n  // Create arrow\n  const arrowGroup = g.append(\"g\")\n    .attr(\"class\", \"annotation\");\n  \n  // Arrow line\n  arrowGroup.append(\"line\")\n    .attr(\"x1\", xPos + 30)\n    .attr(\"y1\", yPos - 30)\n    .attr(\"x2\", xPos + 5)\n    .attr(\"y2\", yPos - 5)\n    .attr(\"stroke\", \"black\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n  \n  // Arrow text\n  arrowGroup.append(\"text\")\n    .attr(\"x\", xPos + 35)\n    .attr(\"y\", yPos - 35)\n    .attr(\"text-anchor\", \"start\")\n    .attr(\"font-size\", \"12px\")\n    .attr(\"font-weight\", \"bold\")\n    .text(`Series ${point.category}: ${percentage}%`);\n});\n\n// Define arrowhead marker\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 8)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"black\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 21.42907166481018,
+        "metadata": {
+          "input_tokens": 1030,
+          "output_tokens": 1652,
+          "total_tokens": 2682,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "5f349dcb5e62/annotated.png",
+            "input_images": {
+              "d3": "5f349dcb5e62/input_d3.png"
+            },
+            "diff": "5f349dcb5e62/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "5f349dcb5e62/annotated.png",
+        "diff": "5f349dcb5e62/diff.png",
+        "input_images": {
+          "d3": "5f349dcb5e62/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Annotation data for two specific points\nconst annotationPoints = [\n  { x: 1, y: 91, c: 1 }, // Point 1: x=1, y=91, category 1\n  { x: 8, y: 68, c: 0 }  // Point 2: x=8, y=68, category 0\n];\n\nannotationPoints.forEach(point => {\n  const dataPoint = pivoted.find(d => d.x === point.x);\n  if (dataPoint) {\n    const total = categories.reduce((sum, c) => sum + dataPoint[c], 0);\n    const dominantValue = dataPoint[point.c];\n    const percentage = (dominantValue / total * 100).toFixed(1);\n    const dominantSeries = `Category ${point.c}`;\n\n    // Find the y-coordinate for the top of the dominant series\n    let y0 = 0;\n    let y1 = 0;\n    for (const s of series) {\n      if (s.key === point.c) {\n        const segment = s.find(d => d.data.x === point.x);\n        if (segment) {\n          y0 = segment[0];\n          y1 = segment[1];\n          break;\n        }\n      }\n    }\n\n    const annotationX = xScale(point.x);\n    const annotationY = yScale(y0 + (y1 - y0) / 2); // Middle of the dominant series segment\n\n    // Add arrow\n    g.append(\"line\")\n      .attr(\"x1\", annotationX)\n      .attr(\"y1\", annotationY)\n      .attr(\"x2\", annotationX + 50) // Adjust arrow length and direction\n      .attr(\"y2\", annotationY - 30) // Adjust arrow length and direction\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Add text label\n    g.append(\"text\")\n      .attr(\"x\", annotationX + 55) // Position label relative to arrow end\n      .attr(\"y\", annotationY - 35)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"font-size\", \"10px\")\n      .attr(\"fill\", \"black\")\n      .text(`${dominantSeries}: ${percentage}%`);\n  }\n});\n\n// Define arrowhead marker\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 5)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 4)\n  .attr(\"markerHeight\", 4)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5Z\")\n  .attr(\"fill\", \"black\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.11587405204773,
+        "metadata": {
+          "input_tokens": 1050,
+          "output_tokens": 1661,
+          "total_tokens": 2711,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "363a8a0709c9/annotated.png",
+            "input_images": {
+              "d3": "363a8a0709c9/input_d3.png"
+            },
+            "diff": "363a8a0709c9/diff.png"
+          },
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "363a8a0709c9/annotated.png",
+        "diff": "363a8a0709c9/diff.png",
+        "input_images": {
+          "d3": "363a8a0709c9/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Find points with highest total values for annotation\nconst totalsByX = pivoted.map(d => ({\n  x: d.x,\n  total: d[0] + d[1],\n  series0: d[0],\n  series1: d[1]\n}));\n\n// Sort by total and get top 2 points\nconst topPoints = totalsByX.sort((a, b) => b.total - a.total).slice(0, 2);\n\n// Add annotations for the top 2 points\ntopPoints.forEach((point, i) => {\n  const xPos = xScale(point.x);\n  const yPos = yScale(point.total);\n  \n  // Determine dominant series and percentage\n  const dominantSeries = point.series0 > point.series1 ? 0 : 1;\n  const dominantValue = dominantSeries === 0 ? point.series0 : point.series1;\n  const percentage = ((dominantValue / point.total) * 100).toFixed(1);\n  \n  // Create annotation group\n  const annotation = g.append(\"g\")\n    .attr(\"class\", \"annotation\");\n  \n  // Arrow line\n  const arrowLength = 40;\n  const arrowAngle = i === 0 ? -45 : 45; // Different angles for different annotations\n  const arrowEndX = xPos + arrowLength * Math.cos(arrowAngle * Math.PI / 180);\n  const arrowEndY = yPos + arrowLength * Math.sin(arrowAngle * Math.PI / 180);\n  \n  annotation.append(\"line\")\n    .attr(\"x1\", xPos)\n    .attr(\"y1\", yPos)\n    .attr(\"x2\", arrowEndX)\n    .attr(\"y2\", arrowEndY)\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 1.5);\n  \n  // Arrow head\n  const arrowHeadSize = 6;\n  annotation.append(\"polygon\")\n    .attr(\"points\", `${xPos},${yPos} ${xPos-arrowHeadSize},${yPos-arrowHeadSize/2} ${xPos-arrowHeadSize},${yPos+arrowHeadSize/2}`)\n    .attr(\"fill\", \"#333\")\n    .attr(\"transform\", `rotate(${arrowAngle + 180}, ${xPos}, ${yPos})`);\n  \n  // Label background\n  const labelText = `Series ${dominantSeries}: ${percentage}%`;\n  const textElement = annotation.append(\"text\")\n    .attr(\"x\", arrowEndX)\n    .attr(\"y\", arrowEndY)\n    .attr(\"text-anchor\", arrowAngle < 0 ? \"end\" : \"start\")\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"font-size\", \"12px\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"#333\")\n    .text(labelText);\n  \n  // Add background rectangle for better readability\n  const bbox = textElement.node().getBBox();\n  annotation.insert(\"rect\", \"text\")\n    .attr(\"x\", bbox.x - 2)\n    .attr(\"y\", bbox.y - 1)\n    .attr(\"width\", bbox.width + 4)\n    .attr(\"height\", bbox.height + 2)\n    .attr(\"fill\", \"white\")\n    .attr(\"fill-opacity\", 0.8)\n    .attr(\"stroke\", \"#ccc\")\n    .attr(\"stroke-width\", 0.5)\n    .attr(\"rx\", 2);\n  \n  // Add a small circle at the data point\n  annotation.append(\"circle\")\n    .attr(\"cx\", xPos)\n    .attr(\"cy\", yPos)\n    .attr(\"r\", 3)\n    .attr(\"fill\", \"white\")\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 2);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 24.56734275817871,
+        "metadata": {
+          "input_tokens": 1061,
+          "output_tokens": 1922,
+          "total_tokens": 2983,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "620f964e8825/annotated.png",
+            "input_images": {
+              "d3": "620f964e8825/input_d3.png"
+            },
+            "diff": "620f964e8825/diff.png"
+          },
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "620f964e8825/annotated.png",
+        "diff": "620f964e8825/diff.png",
+        "input_images": {
+          "d3": "620f964e8825/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n/* ---------------------------\n   Annotations: arrows + labels\n   Dominant series and % share\n----------------------------*/\n\n// Choose the two points to annotate (x positions)\nconst annotateX = [2, 6];\n\n// Helper: compute dominant series and its share at a given x\nfunction dominantAtX(xv) {\n  const row = pivoted.find(d => d.x === xv);\n  const values = categories.map(c => ({ c, y: +row[c] }));\n  const total = d3.sum(values, d => d.y);\n  const dom = values.reduce((a, b) => (b.y > a.y ? b : a), values[0]);\n  const pct = total > 0 ? (dom.y / total) : 0;\n\n  // For arrow target, use the center of the dominant layer at that x:\n  // yCenter = (y0 + y1)/2 for that layer in the stacked series.\n  const s = series.find(s => +s.key === +dom.c);\n  const idx = xValues.indexOf(xv);\n  const seg = s[idx]; // [y0, y1] with seg.data.x === xv\n  const yCenter = (seg[0] + seg[1]) / 2;\n\n  return {\n    x: xv,\n    dominant: dom.c,\n    dominantValue: dom.y,\n    total,\n    pct,\n    xPx: xScale(xv),\n    yPx: yScale(yCenter)\n  };\n}\n\nconst annotations = annotateX.map(dominantAtX);\n\n// Arrow marker definition\nconst defs = svg.append(\"defs\");\ndefs.append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 9)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 7)\n  .attr(\"markerHeight\", 7)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"#222\");\n\n// Annotation layer\nconst annG = g.append(\"g\")\n  .attr(\"class\", \"annotations\");\n\n// Layout offsets for labels (so they don't overlap)\nconst labelOffsets = [\n  { dx: 55, dy: -35 },\n  { dx: 55, dy: 35 }\n];\n\nconst ann = annG.selectAll(\"g.annotation\")\n  .data(annotations)\n  .join(\"g\")\n  .attr(\"class\", \"annotation\");\n\nann.each(function(d, i) {\n  const group = d3.select(this);\n  const { dx, dy } = labelOffsets[i % labelOffsets.length];\n\n  const x1 = d.xPx;\n  const y1 = d.yPx;\n  const x2 = x1 + dx;\n  const y2 = y1 + dy;\n\n  const label = `Series ${d.dominant}: ${(d.pct * 100).toFixed(1)}%`;\n\n  // Arrow line\n  group.append(\"line\")\n    .attr(\"x1\", x2)\n    .attr(\"y1\", y2)\n    .attr(\"x2\", x1)\n    .attr(\"y2\", y1)\n    .attr(\"stroke\", \"#222\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  // Target dot\n  group.append(\"circle\")\n    .attr(\"cx\", x1)\n    .attr(\"cy\", y1)\n    .attr(\"r\", 3)\n    .attr(\"fill\", \"#222\")\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 1);\n\n  // Label background (simple rect behind text)\n  const text = group.append(\"text\")\n    .attr(\"x\", x2)\n    .attr(\"y\", y2)\n    .attr(\"fill\", \"#111\")\n    .attr(\"font-size\", 11)\n    .attr(\"dominant-baseline\", \"middle\")\n    .attr(\"text-anchor\", dx >= 0 ? \"start\" : \"end\")\n    .text(label);\n\n  const bbox = text.node().getBBox();\n  group.insert(\"rect\", \"text\")\n    .attr(\"x\", bbox.x - 4)\n    .attr(\"y\", bbox.y - 2)\n    .attr(\"width\", bbox.width + 8)\n    .attr(\"height\", bbox.height + 4)\n    .attr(\"rx\", 3)\n    .attr(\"ry\", 3)\n    .attr(\"fill\", \"rgba(255,255,255,0.85)\")\n    .attr(\"stroke\", \"rgba(0,0,0,0.15)\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 24.426181077957153,
+        "metadata": {
+          "input_tokens": 909,
+          "output_tokens": 1827,
+          "total_tokens": 2736,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "00ba378c877a/annotated.png",
+            "input_images": {
+              "d3": "00ba378c877a/input_d3.png"
+            },
+            "diff": "00ba378c877a/diff.png"
+          },
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "00ba378c877a/annotated.png",
+        "diff": "00ba378c877a/diff.png",
+        "input_images": {
+          "d3": "00ba378c877a/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare the relative proportions of the two series at different points.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Compare the relative proportions of the two series at different points.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\n// Modify the stack generator to use d3.stackOffsetExpand for relative proportions\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone).offset(d3.stackOffsetExpand);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\n// Adjust yScale domain for proportions (0 to 1)\nconst yScale = d3.scaleLinear()\n  .domain([0, 1]).nice() // Domain is now 0 to 1 for proportions\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale).tickFormat(d3.format(\".0%\"))); // Format y-axis ticks as percentages\n\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 9.053815364837646,
+        "metadata": {
+          "input_tokens": 1044,
+          "output_tokens": 1002,
+          "total_tokens": 2046,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "fce1ae7fb2ca/annotated.png",
+            "input_images": {
+              "d3": "fce1ae7fb2ca/input_d3.png"
+            },
+            "diff": "fce1ae7fb2ca/diff.png"
+          },
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "fce1ae7fb2ca/annotated.png",
+        "diff": "fce1ae7fb2ca/diff.png",
+        "input_images": {
+          "d3": "fce1ae7fb2ca/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare the relative proportions of the two series at different points.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Compare the relative proportions of the two series at different points.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\n// CHANGE: use a normalized (100%) stack to compare relative proportions\nconst stack = d3.stack()\n  .keys(categories)\n  .order(d3.stackOrderNone)\n  .offset(d3.stackOffsetExpand);\n\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\n// CHANGE: y is now proportion (0..1)\nconst yScale = d3.scaleLinear()\n  .domain([0, 1])\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key))\n  .attr(\"stroke\", \"none\")\n  .attr(\"opacity\", 0.9);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  // CHANGE: show y-axis as percentages for proportion comparison\n  .call(d3.axisLeft(yScale).ticks(5).tickFormat(d3.format(\".0%\")));\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 14.544739961624146,
+        "metadata": {
+          "input_tokens": 903,
+          "output_tokens": 887,
+          "total_tokens": 1790,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "0ca62de4d595/annotated.png",
+            "input_images": {
+              "d3": "0ca62de4d595/input_d3.png"
+            },
+            "diff": "0ca62de4d595/diff.png"
+          },
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "0ca62de4d595/annotated.png",
+        "diff": "0ca62de4d595/diff.png",
+        "input_images": {
+          "d3": "0ca62de4d595/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Compare the relative proportions of the two series at different points.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Compare the relative proportions of the two series at different points.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key))\n  .attr(\"opacity\", 0.8)\n  .attr(\"stroke\", \"white\")\n  .attr(\"stroke-width\", 1);\n\n// Add interactive tooltips for proportion comparison\nconst tooltip = d3.select(\"body\").append(\"div\")\n  .attr(\"class\", \"tooltip\")\n  .style(\"position\", \"absolute\")\n  .style(\"background\", \"rgba(0, 0, 0, 0.8)\")\n  .style(\"color\", \"white\")\n  .style(\"padding\", \"8px\")\n  .style(\"border-radius\", \"4px\")\n  .style(\"font-size\", \"12px\")\n  .style(\"pointer-events\", \"none\")\n  .style(\"opacity\", 0);\n\n// Add invisible overlay for mouse interactions\ng.selectAll(\".overlay\")\n  .data(pivoted)\n  .join(\"rect\")\n  .attr(\"class\", \"overlay\")\n  .attr(\"x\", d => xScale(d.x) - 25)\n  .attr(\"y\", 0)\n  .attr(\"width\", 50)\n  .attr(\"height\", height)\n  .attr(\"fill\", \"transparent\")\n  .on(\"mouseover\", function(event, d) {\n    const total = d[0] + d[1];\n    const prop0 = ((d[0] / total) * 100).toFixed(1);\n    const prop1 = ((d[1] / total) * 100).toFixed(1);\n    \n    tooltip.transition().duration(200).style(\"opacity\", 1);\n    tooltip.html(`\n      <strong>X: ${d.x}</strong><br/>\n      Series 0: ${d[0]} (${prop0}%)<br/>\n      Series 1: ${d[1]} (${prop1}%)<br/>\n      Total: ${total}\n    `)\n    .style(\"left\", (event.pageX + 10) + \"px\")\n    .style(\"top\", (event.pageY - 10) + \"px\");\n    \n    // Highlight the current x position\n    d3.select(this).attr(\"fill\", \"rgba(255, 255, 255, 0.1)\");\n  })\n  .on(\"mouseout\", function() {\n    tooltip.transition().duration(200).style(\"opacity\", 0);\n    d3.select(this).attr(\"fill\", \"transparent\");\n  });\n\n// Add proportion reference lines at 25%, 50%, 75%\nconst proportionLines = [0.25, 0.5, 0.75];\nproportionLines.forEach(prop => {\n  pivoted.forEach(d => {\n    const total = d[0] + d[1];\n    const yPos = yScale(total * prop);\n    \n    g.append(\"line\")\n      .attr(\"x1\", xScale(d.x) - 15)\n      .attr(\"x2\", xScale(d.x) + 15)\n      .attr(\"y1\", yPos)\n      .attr(\"y2\", yPos)\n      .attr(\"stroke\", \"rgba(0, 0, 0, 0.3)\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-dasharray\", \"2,2\");\n  });\n});\n\n// Add data points at boundaries for better proportion visibility\nseries.forEach((serie, i) => {\n  g.selectAll(`.points-${i}`)\n    .data(serie)\n    .join(\"circle\")\n    .attr(\"class\", `points-${i}`)\n    .attr(\"cx\", d => xScale(d.data.x))\n    .attr(\"cy\", d => yScale(d[1]))\n    .attr(\"r\", 3)\n    .attr(\"fill\", color(serie.key))\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 1);\n});\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Add legend for better series identification\nconst legend = g.append(\"g\")\n  .attr(\"class\", \"legend\")\n  .attr(\"transform\", `translate(${width - 80}, 20)`);\n\ncategories.forEach((cat, i) => {\n  const legendRow = legend.append(\"g\")\n    .attr(\"transform\", `translate(0, ${i * 20})`);\n  \n  legendRow.append(\"rect\")\n    .attr(\"width\", 15)\n    .attr(\"height\", 15)\n    .attr(\"fill\", color(cat));\n  \n  legendRow.append(\"text\")\n    .attr(\"x\", 20)\n    .attr(\"y\", 12)\n    .attr(\"font-size\", \"12px\")\n    .text(`Series ${cat}`);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 26.087828874588013,
+        "metadata": {
+          "input_tokens": 1055,
+          "output_tokens": 2067,
+          "total_tokens": 3122,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "6085d4feed32/annotated.png",
+            "input_images": {
+              "d3": "6085d4feed32/input_d3.png"
+            },
+            "diff": "6085d4feed32/diff.png"
+          },
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "6085d4feed32/annotated.png",
+        "diff": "6085d4feed32/diff.png",
+        "input_images": {
+          "d3": "6085d4feed32/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Annotations\nconst annotationPoints = [\n  { x: 1, y: 90, category: 1 }, // Point 1\n  { x: 6, y: 85, category: 0 }  // Point 2\n];\n\nconst annotation = g.append(\"g\")\n  .attr(\"class\", \"annotation\");\n\nannotationPoints.forEach(point => {\n  const { x, y, category } = point;\n\n  // Calculate percentage share\n  const total = series.reduce((sum, s) => sum + s[x][1] - s[x][0], 0);\n  const percentage = ((pivoted[x][category] / total) * 100).toFixed(0);\n\n  // Add arrow\n  annotation.append(\"path\")\n    .attr(\"d\", `M${xScale(x)},${y} L${xScale(x) + 10},${y - 10} L${xScale(x) - 10},${y - 10} Z`)\n    .attr(\"fill\", color(category))\n    .attr(\"transform\", \"translate(0,0)\");\n\n  // Add label\n  annotation.append(\"text\")\n    .attr(\"x\", xScale(x) + 15)\n    .attr(\"y\", y - 15)\n    .attr(\"fill\", \"black\")\n    .text(`${categories[category]} (${percentage}%)`);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 182.89151740074158,
+        "metadata": {
+          "input_tokens": 1029,
+          "output_tokens": 1284,
+          "total_tokens": 2313,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "50dcecfee856/annotated.png",
+            "input_images": {
+              "d3": "50dcecfee856/input_d3.png"
+            },
+            "diff": "50dcecfee856/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "50dcecfee856/annotated.png",
+        "diff": "50dcecfee856/diff.png",
+        "input_images": {
+          "d3": "50dcecfee856/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n```\n\n\nTask: Annotate these two points with arrows and labels showing the dominant series and its percentage share.",
+        "model_output": "```javascript\nconst width = 500;\nconst height = 200;\nconst padding = 5;\nconst margin = { top: padding, right: padding, bottom: 30, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom);\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst raw = [\n  {x: 0, y: 28, c: 0}, {x: 0, y: 55, c: 1},\n  {x: 1, y: 43, c: 0}, {x: 1, y: 91, c: 1},\n  {x: 2, y: 81, c: 0}, {x: 2, y: 53, c: 1},\n  {x: 3, y: 19, c: 0}, {x: 3, y: 87, c: 1},\n  {x: 4, y: 52, c: 0}, {x: 4, y: 48, c: 1},\n  {x: 5, y: 24, c: 0}, {x: 5, y: 49, c: 1},\n  {x: 6, y: 87, c: 0}, {x: 6, y: 66, c: 1},\n  {x: 7, y: 17, c: 0}, {x: 7, y: 27, c: 1},\n  {x: 8, y: 68, c: 0}, {x: 8, y: 16, c: 1},\n  {x: 9, y: 49, c: 0}, {x: 9, y: 15, c: 1}\n];\n\nconst categories = [0, 1];\nconst xValues = [...new Set(raw.map(d => d.x))].sort((a, b) => a - b);\n\nconst pivoted = xValues.map(xv => {\n  const row = { x: xv };\n  categories.forEach(c => {\n    const match = raw.find(d => d.x === xv && d.c === c);\n    row[c] = match ? match.y : 0;\n  });\n  return row;\n});\n\nconst stack = d3.stack().keys(categories).order(d3.stackOrderNone);\nconst series = stack(pivoted);\n\nconst xScale = d3.scalePoint()\n  .domain(xValues)\n  .range([0, width]);\n\nconst yScale = d3.scaleLinear()\n  .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n  .range([height, 0]);\n\nconst color = d3.scaleOrdinal()\n  .domain(categories)\n  .range(d3.schemeCategory10);\n\nconst area = d3.area()\n  .curve(d3.curveMonotoneX)\n  .x(d => xScale(d.data.x))\n  .y0(d => yScale(d[0]))\n  .y1(d => yScale(d[1]));\n\n// Add area layers\ng.selectAll(\"path.layer\")\n  .data(series)\n  .join(\"path\")\n  .attr(\"class\", \"layer\")\n  .attr(\"d\", area)\n  .attr(\"fill\", d => color(d.key));\n\n// Add x-axis\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(xScale));\n\n// Add y-axis\ng.append(\"g\")\n  .call(d3.axisLeft(yScale));\n\n// Add annotations for dominant series\nconst annotations = raw.groupBy(d => d.x)\n  .map(([group]) => {\n    const sum = group.reduce((a, b) => a + b.y, 0);\n    const dominant = group.reduce((a, b) => a.y > b.y ? a : b, {x: group[0].x, c: group[0].c, y: 0});\n    return {\n      x: xScale(dominant.x),\n      y: yScale(dominant.y),\n      category: dominant.c,\n      value: dominant.y,\n      total: sum,\n      percentage: (dominant.y / sum * 100).toFixed(1)\n    };\n  });\n\n// Add annotation arrows\ng.selectAll(\"path.annotation\")\n  .data(annotations)\n  .enter().append(\"path\")\n  .attr(\"class\", \"annotation\")\n  .attr(\"d\", d => {\n    const x = xScale(d.x);\n    const y1 = yScale(d.y);\n    const y0 = yScale(series.find(s => s.data.x === d.x && s.key === d.category)[0]);\n    return `M${x},${y1} L${x},${y0} L${x + 20},${y0}`;\n  })\n  .attr(\"fill\", d => color(d.category))\n  .attr(\"stroke\", \"black\")\n  .attr(\"arrow\", \"end\");\n\n// Add annotation labels\ng.selectAll(\"text.annotation\")\n  .data(annotations)\n  .enter().append(\"text\")\n  .attr(\"x\", d => xScale(d.x) + 20)\n  .attr(\"y\", d => yScale(d.y))\n  .attr(\"text-anchor\", \"left\")\n  .text(d => `${d.category === 0 ? 'Series 0' : 'Series 1'} (${d.percentage}%)`);\n```\n\nThe changes include:\n1. Added annotation arrows pointing to the dominant series in each x-value group\n2. Added labels showing the series name and percentage share\n3. Used the arrow marker for better visualization\n4. Calculated the dominant series as the one with the highest y-value in each x group\n5. Added percentage share calculation for each dominant series\n\nThe annotations are added after the main chart elements and provide additional context about which series is dominant in each x-value group.",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 33.952067852020264,
+        "metadata": {
+          "input_tokens": 903,
+          "output_tokens": 1691,
+          "total_tokens": 2594,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "eb86011a43de/annotated.png",
+            "input_images": {
+              "d3": "eb86011a43de/input_d3.png"
+            },
+            "diff": "eb86011a43de/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "eb86011a43de/annotated.png",
+        "diff": "eb86011a43de/diff.png",
+        "input_images": {
+          "d3": "eb86011a43de/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

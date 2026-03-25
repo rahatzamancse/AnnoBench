@@ -280,3 +280,44 @@ export function computeAgreementStats(
 		perDimension
 	};
 }
+
+/** Minimal shape for aggregating VLM judge scores per benchmark result row. */
+export interface VlmEvalLike {
+	judge_model: { model_name: string };
+	scores: Record<string, number>;
+}
+
+export interface ResultRowForVlmAgreement {
+	dataset_id: string;
+	chart_id: string;
+	task_id: string;
+	model_name: string;
+	vlm_evaluations?: VlmEvalLike[];
+}
+
+/**
+ * Build rater → item → dimension scores for inter-VLM agreement.
+ * Only includes result rows where at least two distinct judge models produced scores.
+ */
+export function buildVlmJudgeRatingsFromResults(
+	results: ResultRowForVlmAgreement[]
+): Record<string, Record<string, Record<string, number>>> {
+	const ratings: Record<string, Record<string, Record<string, number>>> = {};
+	for (const r of results) {
+		const evs = r.vlm_evaluations ?? [];
+		const judges = new Set(evs.map((e) => e.judge_model.model_name));
+		if (judges.size < 2) continue;
+		const itemKey = `${r.dataset_id}/${r.chart_id}/${r.task_id}/${r.model_name}`;
+		for (const ev of evs) {
+			const j = ev.judge_model.model_name;
+			const dimScores: Record<string, number> = {};
+			for (const [k, v] of Object.entries(ev.scores)) {
+				if (typeof v === 'number' && Number.isFinite(v)) dimScores[k] = v;
+			}
+			if (Object.keys(dimScores).length === 0) continue;
+			if (!ratings[j]) ratings[j] = {};
+			ratings[j][itemKey] = dimScores;
+		}
+	}
+	return ratings;
+}

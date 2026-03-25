@@ -1,4 +1,10 @@
-import { API_BASE, datasetApiBase, naturalCompare } from './utils';
+import {
+	API_BASE,
+	batchParentBenchmarkRunId,
+	buildTaskConfigKey,
+	datasetApiBase,
+	naturalCompare
+} from './utils';
 
 export type Theme = 'light' | 'dark';
 
@@ -362,6 +368,11 @@ export interface TaskResult {
 	score_source?: 'manual' | 'automatic' | 'vlm_judge' | 'none';
 	reused?: boolean;
 	vlm_evaluations?: StoredVLMEvaluation[];
+	/** Present on /benchmark/runs/by-chart rows when multiple models share a batch run. */
+	model_info?: Record<string, unknown>;
+	benchmark_config?: Record<string, unknown>;
+	/** When known (e.g. /benchmark/results/by-chart); used to sync in-memory benchmark state after manual eval. */
+	run_id?: string;
 }
 
 export interface StoredVLMEvaluation {
@@ -428,6 +439,14 @@ export interface TaskRerunningKey {
 	task_id: string;
 }
 
+// Slice inside a multi-model batch (matches GET /benchmark/runs/{batch_id} model_runs[])
+export interface BatchModelRunSlice {
+	run_id: string;
+	model_info: Record<string, unknown>;
+	summary: BenchmarkSummary;
+	results: TaskResult[];
+}
+
 // Full benchmark run data
 export interface BenchmarkRun {
 	run_id: string;
@@ -438,6 +457,65 @@ export interface BenchmarkRun {
 	summary: BenchmarkSummary;
 	results: TaskResult[];
 	tasks_rerunning?: TaskRerunningKey[];
+	batch?: boolean;
+	model_runs?: BatchModelRunSlice[];
+}
+
+// Default LLM config used when creating a new model entry
+export const DEFAULT_LLM_CONFIG: LLMConfig = {
+	provider: 'openai',
+	model_name: 'gpt-5.2',
+	api_key: '',
+	base_url: '',
+	supports_vision: true,
+	supports_image_generation: true,
+	image_generation_model: 'gpt-image-1.5',
+	image_generation_quality: 'high',
+	temperature: 0.1,
+	max_tokens: 16384,
+	timeout: 1800
+};
+
+// Per-model run state tracked during and after a benchmark
+export interface ModelRunState {
+	runId: string;
+	modelName: string;
+	status: 'pending' | 'initializing' | 'running' | 'complete' | 'error';
+	progress: number;
+	currentTask: { dataset_id?: string; chart_id: string; task_id: string } | null;
+	results: TaskResult[];
+	summary: BenchmarkSummary | null;
+	error: string | null;
+	modelInfo: Record<string, unknown> | null;
+	benchmarkConfig: Record<string, unknown> | null;
+	timestamp: string | null;
+	durationSeconds: number | null;
+	tasksRerunning: TaskRerunningKey[];
+	/** When set, persisted results live under the parent batch run JSON (GET uses parent id). */
+	parentBatchRunId: string | null;
+}
+
+function createEmptyModelRun(
+	runId: string,
+	modelName: string,
+	parentBatchRunId: string | null = null
+): ModelRunState {
+	return {
+		runId,
+		modelName,
+		status: 'initializing',
+		progress: 0,
+		currentTask: null,
+		results: [],
+		summary: null,
+		error: null,
+		modelInfo: null,
+		benchmarkConfig: null,
+		timestamp: null,
+		durationSeconds: null,
+		tasksRerunning: [],
+		parentBatchRunId
+	};
 }
 
 // Global state using Svelte 5 runes
@@ -469,31 +547,31 @@ export const chartsState = $state<{
 
 export const benchmarkState = $state<{
 	status: 'idle' | 'initializing' | 'running' | 'complete' | 'error';
-	progress: number;
-	currentTask: { chart_id: string; task_id: string } | null;
-	results: TaskResult[];
-	summary: BenchmarkSummary | null;
-	error: string | null;
-	modelInfo: Record<string, unknown> | null;
+	modelRuns: ModelRunState[];
 	benchmarkConfig: Record<string, unknown> | null;
-	runId: string | null;
-	timestamp: string | null;
-	durationSeconds: number | null;
-	tasksRerunning: TaskRerunningKey[];
+	error: string | null;
 }>({
 	status: 'idle',
-	progress: 0,
-	currentTask: null,
-	results: [],
-	summary: null,
-	error: null,
-	modelInfo: null,
+	modelRuns: [],
 	benchmarkConfig: null,
-	runId: null,
-	timestamp: null,
-	durationSeconds: null,
-	tasksRerunning: []
+	error: null
 });
+
+// Multi-model configuration
+export const benchmarkModelsState = $state<LLMConfig[]>([]);
+export const parallelModeState = $state<{ value: boolean }>({ value: false });
+
+export function addBenchmarkModel(config: LLMConfig) {
+	benchmarkModelsState.push({ ...config });
+}
+
+export function removeBenchmarkModel(index: number) {
+	benchmarkModelsState.splice(index, 1);
+}
+
+export function updateBenchmarkModel(index: number, config: LLMConfig) {
+	benchmarkModelsState[index] = { ...config };
+}
 
 export const runsState = $state<{
 	runs: RunSummary[];
@@ -513,48 +591,17 @@ export const activeRunsState = $state<{
 	loading: false
 });
 
-export const llmConfigState = $state<LLMConfig>({
-	provider: 'openai',
-	model_name: 'gpt-5.2',
-	api_key: '',
-	base_url: '',
-	supports_vision: true,
-	supports_image_generation: true,
-	image_generation_model: 'gpt-image-1.5',
-	image_generation_quality: 'high',
-	temperature: 0.1,
-	max_tokens: 16384,
-	timeout: 1800
-});
-
-export const modelAvailabilityState = $state<{
-	available: boolean | null;
-	error: string | null;
-	loading: boolean;
-}>({
-	available: null,
-	error: null,
-	loading: false
-});
-
-export async function checkModelAvailability() {
-	modelAvailabilityState.loading = true;
-	modelAvailabilityState.error = null;
-	modelAvailabilityState.available = null;
+export async function checkModelAvailability(config: LLMConfig): Promise<{ available: boolean; error: string | null }> {
 	try {
 		const response = await fetch(`${API_BASE}/benchmark/check-model`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(llmConfigState)
+			body: JSON.stringify(config)
 		});
 		const data = await response.json();
-		modelAvailabilityState.available = data.available === true;
-		modelAvailabilityState.error = data.error ?? null;
+		return { available: data.available === true, error: data.error ?? null };
 	} catch (e) {
-		modelAvailabilityState.available = false;
-		modelAvailabilityState.error = e instanceof Error ? e.message : 'Check failed';
-	} finally {
-		modelAvailabilityState.loading = false;
+		return { available: false, error: e instanceof Error ? e.message : 'Check failed' };
 	}
 }
 
@@ -668,37 +715,46 @@ export async function loadCharts() {
 	}
 }
 
-export async function startBenchmark(
+export async function startBatchBenchmark(
+	llmConfigs: LLMConfig[],
+	parallel: boolean,
 	datasetIds: string[],
 	taskIdsByDataset?: Record<string, [string, string][]>,
 	inputTypes: string[] = ['vegalite'],
 	outputType: string = 'd3',
 	promptLevel: string = 'Execution',
 	chartDescriptionLevels: string[] = []
-): Promise<string | null> {
+): Promise<{ batchRunId: string | null; runIds: string[] } | null> {
 	if (datasetIds.length === 0) {
 		benchmarkState.status = 'error';
 		benchmarkState.error = 'No datasets selected';
 		return null;
 	}
+	if (llmConfigs.length === 0) {
+		benchmarkState.status = 'error';
+		benchmarkState.error = 'No models configured';
+		return null;
+	}
 
 	benchmarkState.status = 'initializing';
-	benchmarkState.progress = 0;
-	benchmarkState.results = [];
-	benchmarkState.summary = null;
+	benchmarkState.modelRuns = [];
 	benchmarkState.error = null;
-	benchmarkState.currentTask = null;
-	benchmarkState.runId = null;
-	benchmarkState.timestamp = null;
-	benchmarkState.durationSeconds = null;
+	benchmarkState.benchmarkConfig = {
+		dataset_ids: datasetIds,
+		input_types: inputTypes,
+		output_type: outputType,
+		prompt_level: promptLevel,
+		chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
+	};
 
 	try {
-		const response = await fetch(`${API_BASE}/benchmark/start`, {
+		const response = await fetch(`${API_BASE}/benchmark/start-batch`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				dataset_ids: datasetIds,
-				llm_config: llmConfigState,
+				llm_configs: llmConfigs,
+				parallel,
 				task_ids_by_dataset: taskIdsByDataset ?? null,
 				input_types: inputTypes,
 				output_type: outputType,
@@ -713,21 +769,16 @@ export async function startBenchmark(
 		}
 
 		const data = await response.json();
-		const runId = data.run_id as string;
+		const runIds = (data.run_ids as string[]) ?? [];
+		const batchRunId = (data.batch_run_id as string | null | undefined) ?? null;
 
 		benchmarkState.status = 'running';
-		benchmarkState.runId = runId;
-		benchmarkState.timestamp = new Date().toISOString();
-		benchmarkState.benchmarkConfig = {
-			dataset_ids: datasetIds,
-			input_types: inputTypes,
-			output_type: outputType,
-			prompt_level: promptLevel,
-			chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
-		};
+		benchmarkState.modelRuns = runIds.map((id, i) =>
+			createEmptyModelRun(id, llmConfigs[i].model_name, batchRunId)
+		);
 
 		await loadActiveRuns();
-		return runId;
+		return { batchRunId, runIds };
 	} catch (e) {
 		benchmarkState.status = 'error';
 		benchmarkState.error = e instanceof Error ? e.message : 'Unknown error';
@@ -737,17 +788,9 @@ export async function startBenchmark(
 
 export function resetBenchmark() {
 	benchmarkState.status = 'idle';
-	benchmarkState.progress = 0;
-	benchmarkState.currentTask = null;
-	benchmarkState.results = [];
-	benchmarkState.summary = null;
-	benchmarkState.error = null;
-	benchmarkState.modelInfo = null;
+	benchmarkState.modelRuns = [];
 	benchmarkState.benchmarkConfig = null;
-	benchmarkState.runId = null;
-	benchmarkState.timestamp = null;
-	benchmarkState.durationSeconds = null;
-	benchmarkState.tasksRerunning = [];
+	benchmarkState.error = null;
 }
 
 // Active runs management
@@ -771,30 +814,31 @@ export async function loadActiveRunDetail(runId: string) {
 		if (!response.ok) return null;
 		const data: ActiveRunDetail = await response.json();
 
-		if (benchmarkState.runId === runId) {
+		const modelRun = benchmarkState.modelRuns.find(mr => mr.runId === runId);
+		if (modelRun) {
 			if (data.status === 'completed' || data.status === 'stopped') {
 				try {
-					await loadRun(runId);
+					await loadRunIntoModelRun(runId);
 				} catch {
-					benchmarkState.status = 'complete';
-					benchmarkState.results = data.results || [];
-					benchmarkState.summary = data.summary;
-					benchmarkState.progress = 1;
+					modelRun.status = 'complete';
+					modelRun.results = data.results || [];
+					modelRun.summary = data.summary;
+					modelRun.progress = 1;
 				}
-				benchmarkState.currentTask = null;
-				loadRunsList();
+				modelRun.currentTask = null;
 			} else if (data.status === 'error') {
-				benchmarkState.status = 'error';
-				benchmarkState.error = data.error;
-				benchmarkState.currentTask = null;
+				modelRun.status = 'error';
+				modelRun.error = data.error;
+				modelRun.currentTask = null;
 			} else {
-				benchmarkState.status = 'running';
-				benchmarkState.progress = data.progress;
-				benchmarkState.currentTask = data.current_task;
-				benchmarkState.modelInfo = data.model_info;
-				benchmarkState.benchmarkConfig = data.config ?? null;
-				benchmarkState.results = data.results || [];
+				modelRun.status = data.status === 'pending' ? 'pending' : 'running';
+				modelRun.progress = data.progress;
+				modelRun.currentTask = data.current_task;
+				modelRun.modelInfo = data.model_info;
+				modelRun.benchmarkConfig = data.config ?? null;
+				modelRun.results = data.results || [];
 			}
+			updateOverallStatus();
 		}
 
 		return data;
@@ -802,6 +846,77 @@ export async function loadActiveRunDetail(runId: string) {
 		console.error('Failed to load active run detail:', e);
 		return null;
 	}
+}
+
+function updateOverallStatus() {
+	const runs = benchmarkState.modelRuns;
+	if (runs.length === 0) return;
+
+	const allComplete = runs.every(r => r.status === 'complete');
+	const allError = runs.every(r => r.status === 'error');
+	const anyRunning = runs.some(r => r.status === 'running' || r.status === 'initializing' || r.status === 'pending');
+
+	if (allComplete) {
+		benchmarkState.status = 'complete';
+	} else if (allError) {
+		benchmarkState.status = 'error';
+		benchmarkState.error = runs.map(r => r.error).filter(Boolean).join('; ');
+	} else 	if (anyRunning) {
+		benchmarkState.status = 'running';
+	}
+}
+
+function resolveBenchmarkRunFetchId(runId: string): string {
+	const mr = benchmarkState.modelRuns.find((m) => m.runId === runId);
+	if (mr?.parentBatchRunId) return mr.parentBatchRunId;
+	return batchParentBenchmarkRunId(runId);
+}
+
+async function loadRunIntoModelRun(runId: string) {
+	const fetchId = resolveBenchmarkRunFetchId(runId);
+	const response = await fetch(`${API_BASE}/benchmark/runs/${encodeURIComponent(fetchId)}`);
+	if (!response.ok) throw new Error(`Failed to load run: ${fetchId}`);
+
+	const data: BenchmarkRun = await response.json();
+	const modelRun = benchmarkState.modelRuns.find(mr => mr.runId === runId);
+
+	if (data.batch && data.model_runs?.length) {
+		const slice = data.model_runs.find((m) => m.run_id === runId);
+		if (!slice) throw new Error(`Batch slice not found: ${runId}`);
+		const hydratedResults = await hydrateResultsWithInputCode(slice.results);
+		if (modelRun) {
+			modelRun.status = 'complete';
+			modelRun.results = hydratedResults;
+			modelRun.summary = slice.summary;
+			modelRun.modelInfo = slice.model_info;
+			modelRun.benchmarkConfig = data.benchmark_config ?? null;
+			modelRun.timestamp = data.timestamp;
+			modelRun.durationSeconds = data.duration_seconds;
+			modelRun.progress = 1;
+			modelRun.error = null;
+			modelRun.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
+			modelRun.parentBatchRunId = data.run_id;
+			recomputeModelRunSummary(modelRun);
+		}
+		updateOverallStatus();
+		return;
+	}
+
+	const hydratedResults = await hydrateResultsWithInputCode(data.results);
+	if (modelRun) {
+		modelRun.status = 'complete';
+		modelRun.results = hydratedResults;
+		modelRun.summary = data.summary;
+		modelRun.modelInfo = data.model_info;
+		modelRun.benchmarkConfig = data.benchmark_config ?? null;
+		modelRun.timestamp = data.timestamp;
+		modelRun.durationSeconds = data.duration_seconds;
+		modelRun.progress = 1;
+		modelRun.error = null;
+		modelRun.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
+		recomputeModelRunSummary(modelRun);
+	}
+	updateOverallStatus();
 }
 
 export async function stopActiveRun(runId: string) {
@@ -823,23 +938,40 @@ export function startActiveRunsPolling(intervalMs = 2000) {
 	_pollingInterval = setInterval(async () => {
 		await loadActiveRuns();
 
-		if (benchmarkState.runId && benchmarkState.status === 'running') {
-			const isActive = activeRunsState.runs.some(r => r.run_id === benchmarkState.runId);
-			if (isActive) {
-				await loadActiveRunDetail(benchmarkState.runId);
-			} else {
-				try {
-					await loadRun(benchmarkState.runId);
-				} catch {
-					benchmarkState.status = 'complete';
-					benchmarkState.progress = 1;
+		if (benchmarkState.status === 'running' && benchmarkState.modelRuns.length > 0) {
+			const activeRunIds = new Set(activeRunsState.runs.map(r => r.run_id));
+			let anyUpdated = false;
+
+			for (const modelRun of benchmarkState.modelRuns) {
+				if (modelRun.status === 'complete' || modelRun.status === 'error') continue;
+
+				if (activeRunIds.has(modelRun.runId)) {
+					await loadActiveRunDetail(modelRun.runId);
+					anyUpdated = true;
+				} else if (modelRun.status === 'running' || modelRun.status === 'initializing') {
+					try {
+						await loadRunIntoModelRun(modelRun.runId);
+					} catch {
+						modelRun.status = 'complete';
+						modelRun.progress = 1;
+					}
+					anyUpdated = true;
 				}
-				benchmarkState.currentTask = null;
-				loadRunsList();
+			}
+
+			if (anyUpdated) {
+				updateOverallStatus();
+				const currentStatus: string = benchmarkState.status;
+				if (currentStatus === 'complete') {
+					loadRunsList();
+				}
 			}
 		}
 
-		if (activeRunsState.runs.length === 0 && benchmarkState.status !== 'running') {
+		const anyRunning = benchmarkState.modelRuns.some(
+			mr => mr.status === 'running' || mr.status === 'initializing' || mr.status === 'pending'
+		);
+		if (activeRunsState.runs.length === 0 && !anyRunning) {
 			stopActiveRunsPolling();
 		}
 	}, intervalMs);
@@ -871,25 +1003,75 @@ export async function loadRunsList() {
 
 export async function loadRun(runId: string) {
 	try {
-		const response = await fetch(`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}`);
-		if (!response.ok) throw new Error(`Failed to load run: ${runId}`);
-		
-		const data: BenchmarkRun = await response.json();
-		const hydratedResults = await hydrateResultsWithInputCode(data.results);
-		
-		benchmarkState.status = 'complete';
-		benchmarkState.results = hydratedResults;
-		benchmarkState.summary = data.summary;
-		benchmarkState.modelInfo = data.model_info;
-		benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
-		benchmarkState.runId = data.run_id;
-		benchmarkState.timestamp = data.timestamp;
-		benchmarkState.durationSeconds = data.duration_seconds;
-		benchmarkState.progress = 1;
-		benchmarkState.error = null;
-		benchmarkState.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
+		const fetchId = resolveBenchmarkRunFetchId(runId);
+		const response = await fetch(`${API_BASE}/benchmark/runs/${encodeURIComponent(fetchId)}`);
+		if (!response.ok) throw new Error(`Failed to load run: ${fetchId}`);
 
-		recomputeSummary();
+		const data: BenchmarkRun = await response.json();
+
+		if (data.batch && data.model_runs?.length) {
+			const slices =
+				runId === fetchId
+					? data.model_runs
+					: data.model_runs.filter((m) => m.run_id === runId);
+			const toHydrate = slices.length > 0 ? slices : data.model_runs;
+
+			const modelRuns: ModelRunState[] = [];
+			for (const slice of toHydrate) {
+				const hydratedResults = await hydrateResultsWithInputCode(slice.results);
+				const mr: ModelRunState = {
+					runId: slice.run_id,
+					modelName: (slice.model_info?.model_name as string) ?? 'unknown',
+					status: 'complete',
+					progress: 1,
+					currentTask: null,
+					results: hydratedResults,
+					summary: slice.summary,
+					error: null,
+					modelInfo: slice.model_info,
+					benchmarkConfig: data.benchmark_config ?? null,
+					timestamp: data.timestamp,
+					durationSeconds: data.duration_seconds,
+					tasksRerunning: (data.tasks_rerunning ?? []) as TaskRerunningKey[],
+					parentBatchRunId: data.run_id
+				};
+				modelRuns.push(mr);
+				recomputeModelRunSummary(mr);
+			}
+
+			benchmarkState.status = 'complete';
+			benchmarkState.modelRuns = modelRuns;
+			benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
+			benchmarkState.error = null;
+
+			return data;
+		}
+
+		const hydratedResults = await hydrateResultsWithInputCode(data.results);
+		const modelName = (data.model_info?.model_name as string) ?? 'unknown';
+		const modelRun: ModelRunState = {
+			runId: data.run_id,
+			modelName,
+			status: 'complete',
+			progress: 1,
+			currentTask: null,
+			results: hydratedResults,
+			summary: data.summary,
+			error: null,
+			modelInfo: data.model_info,
+			benchmarkConfig: data.benchmark_config ?? null,
+			timestamp: data.timestamp,
+			durationSeconds: data.duration_seconds,
+			tasksRerunning: (data.tasks_rerunning ?? []) as TaskRerunningKey[],
+			parentBatchRunId: null
+		};
+
+		benchmarkState.status = 'complete';
+		benchmarkState.modelRuns = [modelRun];
+		benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
+		benchmarkState.error = null;
+
+		recomputeModelRunSummary(modelRun);
 
 		return data;
 	} catch (e) {
@@ -898,8 +1080,45 @@ export async function loadRun(runId: string) {
 	}
 }
 
+// Helper to update a result within a specific model run (or matching config when runId is empty)
+function updateModelRunResult(
+	runId: string,
+	chartId: string,
+	taskId: string,
+	updater: (r: TaskResult) => TaskResult,
+	match?: { modelInfo: Record<string, unknown>; benchmarkConfig: Record<string, unknown> }
+) {
+	const wantKey =
+		runId === '' && match
+			? buildTaskConfigKey(match.modelInfo, match.benchmarkConfig)
+			: null;
+
+	const modelRuns = benchmarkState.modelRuns.filter((mr) => {
+		if (runId !== '') return mr.runId === runId;
+		if (wantKey !== null) {
+			return mr.results.some(
+				(r) =>
+					r.chart_id === chartId &&
+					r.task_id === taskId &&
+					buildTaskConfigKey(r.model_info, r.benchmark_config) === wantKey
+			);
+		}
+		return mr.results.some((r) => r.chart_id === chartId && r.task_id === taskId);
+	});
+
+	for (const modelRun of modelRuns) {
+		modelRun.results = modelRun.results.map((r) => {
+			if (r.chart_id !== chartId || r.task_id !== taskId) return r;
+			if (wantKey !== null && buildTaskConfigKey(r.model_info, r.benchmark_config) !== wantKey) return r;
+			return updater(r);
+		});
+		recomputeModelRunSummary(modelRun);
+	}
+}
+
 // Manual Evaluation Functions
 export async function submitManualEvaluation(
+	runId: string,
 	datasetId: string,
 	chartId: string,
 	taskId: string,
@@ -934,19 +1153,18 @@ export async function submitManualEvaluation(
 
 		const data = await response.json();
 
-		benchmarkState.results = benchmarkState.results.map((result) => {
-			if (result.chart_id === chartId && result.task_id === taskId) {
-				const rubricScores = data.effective_rubric_scores ?? result.effective_rubric_scores;
-				return {
-					...result,
-					manual_evaluations: data.manual_evaluations,
-					effective_rubric_scores: rubricScores,
-					score_source: 'manual' as const
-				};
-			}
-			return result;
-		});
-		recomputeSummary();
+		updateModelRunResult(
+			runId,
+			chartId,
+			taskId,
+			(result) => ({
+				...result,
+				manual_evaluations: data.manual_evaluations,
+				effective_rubric_scores: data.effective_rubric_scores ?? result.effective_rubric_scores,
+				score_source: 'manual' as const
+			}),
+			{ modelInfo, benchmarkConfig }
+		);
 
 		return { success: true, result: data };
 	} catch (e) {
@@ -956,6 +1174,7 @@ export async function submitManualEvaluation(
 }
 
 export async function deleteManualEvaluation(
+	runId: string,
 	datasetId: string,
 	chartId: string,
 	taskId: string,
@@ -984,18 +1203,18 @@ export async function deleteManualEvaluation(
 
 		const data = await response.json();
 
-		benchmarkState.results = benchmarkState.results.map((result) => {
-			if (result.chart_id === chartId && result.task_id === taskId) {
-				return {
-					...result,
-					manual_evaluations: data.manual_evaluations,
-					effective_rubric_scores: data.effective_rubric_scores ?? result.effective_rubric_scores,
-					score_source: data.score_source ?? result.score_source
-				};
-			}
-			return result;
-		});
-		recomputeSummary();
+		updateModelRunResult(
+			runId,
+			chartId,
+			taskId,
+			(result) => ({
+				...result,
+				manual_evaluations: data.manual_evaluations,
+				effective_rubric_scores: data.effective_rubric_scores ?? result.effective_rubric_scores,
+				score_source: data.score_source ?? result.score_source
+			}),
+			{ modelInfo, benchmarkConfig }
+		);
 
 		return { success: true };
 	} catch (e) {
@@ -1118,14 +1337,15 @@ export interface CostEstimate {
 }
 
 export async function estimateBenchmarkCost(
+	llmConfigs: LLMConfig[],
 	datasetIds: string[],
 	taskIdsByDataset?: Record<string, [string, string][]>,
 	inputTypes: string[] = ['vegalite'],
 	outputType: string = 'd3',
 	promptLevel: string = 'Execution',
 	chartDescriptionLevels: string[] = []
-): Promise<CostEstimate | null> {
-	if (datasetIds.length === 0) return null;
+): Promise<CostEstimate[] | null> {
+	if (datasetIds.length === 0 || llmConfigs.length === 0) return null;
 
 	try {
 		const response = await fetch(`${API_BASE}/benchmark/estimate-cost`, {
@@ -1133,7 +1353,7 @@ export async function estimateBenchmarkCost(
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				dataset_ids: datasetIds,
-				llm_config: llmConfigState,
+				llm_configs: llmConfigs,
 				task_ids_by_dataset: taskIdsByDataset ?? null,
 				input_types: inputTypes,
 				output_type: outputType,
@@ -1148,7 +1368,8 @@ export async function estimateBenchmarkCost(
 			return null;
 		}
 
-		return (await response.json()) as CostEstimate;
+		const data = await response.json();
+		return (data.estimates ?? []) as CostEstimate[];
 	} catch (e) {
 		console.error('Cost estimation error:', e);
 		return null;
@@ -1225,7 +1446,7 @@ export function setGlobalVlmJudgeModel(modelName: string | null) {
 	for (const key of Object.keys(vlmJudgeSelectionsState)) {
 		delete vlmJudgeSelectionsState[key];
 	}
-	recomputeSummary();
+	for (const mr of benchmarkState.modelRuns) recomputeModelRunSummary(mr);
 }
 
 export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | undefined {
@@ -1246,7 +1467,7 @@ export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | un
 
 export function setVlmJudgeSelection(chartId: string, taskId: string, modelName: string) {
 	vlmJudgeSelectionsState[`${chartId}:${taskId}`] = modelName;
-	recomputeSummary();
+	for (const mr of benchmarkState.modelRuns) recomputeModelRunSummary(mr);
 }
 
 export async function runVlmJudge(
@@ -1340,12 +1561,14 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 					explanation: (result.explanation as string) ?? '',
 					issues: (result.issues as string[]) ?? []
 				};
-				benchmarkState.results = benchmarkState.results.map((r) => {
-					if (r.chart_id === chartId && r.task_id === taskId) {
-						return { ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] };
-					}
-					return r;
-				});
+				for (const modelRun of benchmarkState.modelRuns) {
+					modelRun.results = modelRun.results.map((r) => {
+						if (r.chart_id === chartId && r.task_id === taskId) {
+							return { ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] };
+						}
+						return r;
+					});
+				}
 			}
 
 			if (config) {
@@ -1356,7 +1579,7 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 		case 'complete':
 			vlmJudgeState.status = 'complete';
 			vlmJudgeState.progress = 1;
-			recomputeSummary();
+			for (const mr of benchmarkState.modelRuns) recomputeModelRunSummary(mr);
 			break;
 		case 'error':
 			vlmJudgeState.status = 'error';
@@ -1366,6 +1589,7 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 }
 
 export async function runVlmJudgeForTask(
+	runId: string,
 	datasetId: string,
 	chartId: string,
 	taskId: string,
@@ -1394,14 +1618,17 @@ export async function runVlmJudgeForTask(
 		}
 		const vlmEval: StoredVLMEvaluation = await response.json();
 
-		benchmarkState.results = benchmarkState.results.map((r) => {
-			if (r.chart_id === chartId && r.task_id === taskId) {
-				return { ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] };
-			}
-			return r;
-		});
+		updateModelRunResult(
+			runId,
+			chartId,
+			taskId,
+			(r) => ({
+				...r,
+				vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval]
+			}),
+			{ modelInfo, benchmarkConfig }
+		);
 		vlmJudgeSelectionsState[key] = vlmEval.judge_model.model_name;
-		recomputeSummary();
 		return vlmEval;
 	} catch (e) {
 		console.error('Failed to run VLM judge for task:', e);
@@ -1516,15 +1743,15 @@ export function normalizeVlmScores(result: TaskResult, vlmEval: StoredVLMEvaluat
 	return scores;
 }
 
-function recomputeSummary() {
-	if (!benchmarkState.results.length) return;
+function recomputeModelRunSummary(modelRun: ModelRunState) {
+	if (!modelRun.results.length) return;
 
 	const rubricSums: Record<string, number> = {};
 	const rubricCounts: Record<string, number> = {};
 	let tasksPendingManual = 0;
 	const vlmOverride = !!globalVlmJudgeState.model;
 
-	for (const result of benchmarkState.results) {
+	for (const result of modelRun.results) {
 		let scores: Record<string, number> | undefined = undefined;
 
 		if (vlmOverride) {
@@ -1562,9 +1789,9 @@ function recomputeSummary() {
 		rubricAverages[kw] = rubricSums[kw] / rubricCounts[kw];
 	}
 
-	if (benchmarkState.summary) {
-		benchmarkState.summary = {
-			...benchmarkState.summary,
+	if (modelRun.summary) {
+		modelRun.summary = {
+			...modelRun.summary,
 			rubric_averages: rubricAverages,
 			rubric_counts: rubricCounts,
 			tasks_pending_manual: tasksPendingManual

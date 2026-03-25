@@ -28,13 +28,19 @@
 		themeState,
 		type AnalysisResult,
 		type PreviewTaskItem,
-		type StoredVLMEvaluation,
 		scoringRubricsState
 	} from '$lib/stores.svelte';
 	import EChart from '$lib/components/EChart.svelte';
 	import type { EChartsOption } from 'echarts';
 	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
-	import { computeAgreementStats, type AgreementResult } from '$lib/agreement';
+	import {
+		buildVlmJudgeRatingsFromResults,
+		computeAgreementStats,
+		type AgreementResult
+	} from '$lib/agreement';
+	import AgreementMetricsSection from '$lib/components/AgreementMetricsSection.svelte';
+	import VlmJudgeVsManualSection from '$lib/components/VlmJudgeVsManualSection.svelte';
+	import { metricsForPairs, rankVlmManualRows, type VlmManualMetricRow } from '$lib/vlmHumanComparison';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');
@@ -75,7 +81,7 @@
 	let selectedDimension = $state<DimensionKey>('input_output');
 
 	// ── Aggregation mode toggle ──────────────────────────────────────
-	let aggregateByModel = $state(true);
+	let aggregateByModel = $state(false);
 
 	// ── Collapsible sections ──────────────────────────────────────────
 	let filtersExpanded = $state(true);
@@ -592,9 +598,8 @@
 	}
 
 
-	const RUBRIC_COLORS = [
-		'#00d4ff', '#a855f7', '#10b981', '#f59e0b', '#ec4899', '#6366f1'
-	];
+	// Observable 10 (d3-scale-chromatic) — first five for the five scoring rubrics
+	const RUBRIC_COLORS = ['#4269d0', '#eeb217', '#ff725c', '#6cc5b0', '#3ba951'];
 
 	// ── Generic chart builder helpers ─────────────────────────────────
 	type ScoreExtractor = (r: AnalysisResult) => Record<string, number> | null;
@@ -1426,101 +1431,61 @@
 		return computeAgreementStats(ratings);
 	});
 
-	let selectedAgreementHeatmapDim = $state<string | null>(null);
+	const vlmAgreement = $derived.by((): AgreementResult | null => {
+		const ratings = buildVlmJudgeRatingsFromResults(selectedResults);
+		if (Object.keys(ratings).length < 2) return null;
+		const maxScore = getMaxScoreForResults(selectedResults);
+		const values = Array.from({ length: Math.max(maxScore, 3) + 1 }, (_, i) => i);
+		return computeAgreementStats(ratings, values);
+	});
 
-	const activeAgreementHeatmapDim = $derived(
-		selectedAgreementHeatmapDim && manualAgreement?.dimensions.includes(selectedAgreementHeatmapDim)
-			? selectedAgreementHeatmapDim
-			: manualAgreement?.dimensions[0] ?? null
-	);
+	const vlmVsManualRubrics = $derived.by((): { name: string; rows: VlmManualMetricRow[] }[] => {
+		const judges = new Set<string>();
+		for (const r of selectedResults) {
+			for (const ev of r.vlm_evaluations ?? []) {
+				judges.add(ev.judge_model.model_name);
+			}
+		}
+		const judgeList = [...judges].sort();
+		if (judgeList.length === 0) return [];
 
-	const agreementHeatmapOption = $derived.by((): EChartsOption | null => {
-		if (!manualAgreement || manualAgreement.numRaters <= 2 || !activeAgreementHeatmapDim) return null;
-		const dimData = manualAgreement.perDimension[activeAgreementHeatmapDim];
-		if (!dimData?.pairwiseMad) return null;
+		const rubricNames = getRubricsForResults(selectedResults);
+		const blocks: { name: string; rows: VlmManualMetricRow[] }[] = [];
 
-		const pIds = manualAgreement.participantIds;
-		const labels = pIds.map((id) => (id.length > 10 ? id.slice(0, 10) + '..' : id));
-		const cc = chartColors;
+		for (const rubric of rubricNames) {
+			const rowDrafts: Omit<VlmManualMetricRow, 'rank'>[] = [];
 
-		const data: [number, number, number | string][] = [];
-		let maxVal = 0;
-		for (let i = 0; i < pIds.length; i++) {
-			for (let j = 0; j < pIds.length; j++) {
-				if (i === j) {
-					data.push([i, j, '-']);
-				} else {
-					const v = dimData.pairwiseMad[i][j];
-					data.push([i, j, Math.round(v * 1000) / 1000]);
-					if (v > maxVal) maxVal = v;
+			for (const j of judgeList) {
+				const pairs: { h: number; v: number }[] = [];
+				for (const r of selectedResults) {
+					const manual = getManualScores(r);
+					if (!manual) continue;
+					const h = manual[rubric];
+					if (h === undefined || !Number.isFinite(h)) continue;
+					const vlm = getVlmScores(r, j);
+					if (!vlm) continue;
+					const v = vlm[rubric];
+					if (v === undefined || !Number.isFinite(v)) continue;
+					pairs.push({ h, v });
 				}
+				if (pairs.length === 0) continue;
+				const m = metricsForPairs(pairs);
+				rowDrafts.push({
+					judgeModel: j,
+					spearman: m.spearman,
+					mae: m.mae,
+					bias: m.bias,
+					n: m.n
+				});
+			}
+
+			if (rowDrafts.length > 0) {
+				blocks.push({ name: rubric, rows: rankVlmManualRows(rowDrafts) });
 			}
 		}
 
-		return {
-			backgroundColor: 'transparent',
-			tooltip: {
-				formatter(params: unknown) {
-					const p = params as { data: [number, number, number | string] };
-					if (p.data[2] === '-') return `${pIds[p.data[0]]}<br/>Self`;
-					return `${pIds[p.data[0]]} vs ${pIds[p.data[1]]}<br/>MAD: <b>${p.data[2]}</b>`;
-				}
-			},
-			grid: { left: 100, right: 40, top: 10, bottom: 80 },
-			xAxis: {
-				type: 'category',
-				data: labels,
-				axisLabel: { rotate: 45, fontSize: 10, color: cc.textMuted },
-				splitArea: { show: false }
-			},
-			yAxis: {
-				type: 'category',
-				data: labels,
-				axisLabel: { fontSize: 10, color: cc.textMuted },
-				splitArea: { show: false }
-			},
-			visualMap: {
-				min: 0,
-				max: Math.max(maxVal, 0.5),
-				calculable: true,
-				orient: 'horizontal',
-				left: 'center',
-				bottom: 0,
-				inRange: { color: ['#06b6d4', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899'] },
-				textStyle: { color: cc.textMuted, fontSize: 10 }
-			},
-			series: [
-				{
-					type: 'heatmap',
-					data: data.filter((d) => d[2] !== '-'),
-					label: {
-						show: true,
-						fontSize: 11,
-						color: cc.textPrimary,
-						formatter(params: unknown) {
-							const p = params as { data: [number, number, number] };
-							return p.data[2].toFixed(2);
-						}
-					},
-					emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)' } }
-				}
-			]
-		} satisfies EChartsOption;
+		return blocks;
 	});
-
-	function agreementCoefficientColor(val: number): string {
-		if (isNaN(val)) return 'text-[var(--text-muted)]';
-		if (val >= 0.8) return 'text-green-400';
-		if (val >= 0.667) return 'text-yellow-400';
-		return 'text-red-400';
-	}
-
-	function agreementMadColor(val: number): string {
-		if (isNaN(val)) return 'text-[var(--text-muted)]';
-		if (val <= 0.3) return 'text-green-400';
-		if (val <= 0.6) return 'text-yellow-400';
-		return 'text-red-400';
-	}
 
 	function emptyChartOption(message: string): EChartsOption {
 		return {
@@ -2637,86 +2602,23 @@
 					</div>
 				</div>
 
-				<!-- Inter-Rater Agreement -->
 				{#if manualAgreement}
-					<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-						<div class="mb-4">
-							<h2 class="text-base font-semibold text-[var(--text-primary)]">Inter-Rater Agreement</h2>
-							<p class="text-xs text-[var(--text-muted)]">
-								{manualAgreement.numRaters} evaluators &middot; {manualAgreement.commonItems} common items &middot;
-								{manualAgreement.perDimension[manualAgreement.dimensions[0]]?.coefficientName ?? ''}
-							</p>
-						</div>
-
-						<div class="overflow-x-auto">
-							<table class="w-full text-sm">
-								<thead>
-									<tr class="border-b border-[var(--border-subtle)] text-left text-xs text-[var(--text-muted)]">
-										<th class="pb-2 pr-4 font-medium">Dimension</th>
-										<th class="pb-2 pr-4 font-medium">
-											{manualAgreement.numRaters === 2 ? "Cohen's \u03BA" : "Krippendorff's \u03B1"}
-										</th>
-										<th class="pb-2 font-medium">MAD</th>
-									</tr>
-								</thead>
-								<tbody>
-									{#each manualAgreement.dimensions as dim}
-										{@const d = manualAgreement.perDimension[dim]}
-										<tr class="border-b border-[var(--border-subtle)]/30">
-											<td class="py-2 pr-4 font-medium text-[var(--text-primary)]">{dim}</td>
-											<td class="py-2 pr-4 font-mono {agreementCoefficientColor(d.coefficient)}">
-												{isNaN(d.coefficient) ? 'N/A' : d.coefficient.toFixed(3)}
-											</td>
-											<td class="py-2 font-mono {agreementMadColor(d.mad)}">
-												{isNaN(d.mad) ? 'N/A' : d.mad.toFixed(3)}
-											</td>
-										</tr>
-									{/each}
-								</tbody>
-							</table>
-						</div>
-
-						<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[var(--text-muted)]">
-							<span>
-								<span class="inline-block h-1.5 w-1.5 rounded-full bg-green-400"></span>
-								{manualAgreement.numRaters === 2 ? '\u03BA' : '\u03B1'} &ge; 0.8 good
-							</span>
-							<span>
-								<span class="inline-block h-1.5 w-1.5 rounded-full bg-yellow-400"></span>
-								0.667&ndash;0.8 tentative
-							</span>
-							<span>
-								<span class="inline-block h-1.5 w-1.5 rounded-full bg-red-400"></span>
-								&lt; 0.667 poor
-							</span>
-						</div>
-
-						{#if manualAgreement.numRaters > 2 && agreementHeatmapOption}
-							<div class="mt-6 border-t border-[var(--border-subtle)] pt-4">
-								<h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">
-									Pairwise MAD Heatmap
-								</h3>
-								<div class="mb-3 flex flex-wrap gap-1.5">
-									{#each manualAgreement.dimensions as dim}
-										<button
-											type="button"
-											class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-all
-												{activeAgreementHeatmapDim === dim
-												? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10 text-[var(--color-aurora-purple)]'
-												: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-											onclick={() => (selectedAgreementHeatmapDim = dim)}
-										>
-											{dim}
-										</button>
-									{/each}
-								</div>
-								<div style="aspect-ratio:1;max-width:500px;">
-									<EChart option={agreementHeatmapOption} height="100%" />
-								</div>
-							</div>
-						{/if}
-					</div>
+					<AgreementMetricsSection
+						title="Inter-Rater Agreement"
+						agreement={manualAgreement}
+						chartColors={chartColors}
+					/>
 				{/if}
+				{#if vlmAgreement}
+					<AgreementMetricsSection
+						title="Inter-VLM Agreement"
+						agreement={vlmAgreement}
+						chartColors={chartColors}
+						raterPlural="VLM judges"
+					/>
+				{/if}
+
+				<VlmJudgeVsManualSection rubrics={vlmVsManualRubrics} />
 
 				<!-- Aggregation mode toggle -->
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">

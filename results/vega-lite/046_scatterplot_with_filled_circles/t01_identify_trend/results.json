@@ -3405,6 +3405,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // Add downward-sloping trend arrow and label\n  g.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"-0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"orient\", \"auto\")\n    .attr(\"markerWidth\", 5)\n    .attr(\"markerHeight\", 5)\n    .attr(\"xoverflow\", \"visible\")\n    .append(\"path\")\n    .attr(\"d\", \"M 0,-5 L 10 ,0 L 0,5\")\n    .attr(\"fill\", \"#666\");\n\n  g.append(\"line\")\n    .attr(\"x1\", x(d3.min(data, d => +d.Horsepower)) + 20)\n    .attr(\"y1\", y(d3.max(data, d => +d.Miles_per_Gallon)) - 20)\n    .attr(\"x2\", x(d3.max(data, d => +d.Horsepower)) - 20)\n    .attr(\"y2\", y(d3.min(data, d => +d.Miles_per_Gallon)) + 20)\n    .attr(\"stroke\", \"#666\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  g.append(\"text\")\n    .attr(\"x\", x(d3.min(data, d => +d.Horsepower)) + 30)\n    .attr(\"y\", y(d3.max(data, d => +d.Miles_per_Gallon)) - 30)\n    .attr(\"fill\", \"#666\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Negative correlation: more HP = less MPG\");\n\n  // Find the most fuel-efficient outlier\n  const mostEfficient = data.reduce((prev, current) => {\n    return (+current.Miles_per_Gallon > +prev.Miles_per_Gallon) ? current : prev;\n  });\n\n  // Add arrow and label for the most fuel-efficient outlier\n  g.append(\"line\")\n    .attr(\"x1\", x(+mostEfficient.Horsepower) + 15)\n    .attr(\"y1\", y(+mostEfficient.Miles_per_Gallon) - 15)\n    .attr(\"x2\", x(+mostEfficient.Horsepower) + 40)\n    .attr(\"y2\", y(+mostEfficient.Miles_per_Gallon) - 40)\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  g.append(\"text\")\n    .attr(\"x\", x(+mostEfficient.Horsepower) + 45)\n    .attr(\"y\", y(+mostEfficient.Miles_per_Gallon) - 45)\n    .attr(\"fill\", \"red\")\n    .style(\"font-size\", \"10px\")\n    .text(`Most efficient: ~${Math.round(+mostEfficient.Miles_per_Gallon)} MPG`);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.091223001480103,
+        "metadata": {
+          "input_tokens": 927,
+          "output_tokens": 1577,
+          "total_tokens": 2504,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "baca99a5d802/annotated.png",
+            "input_images": {
+              "d3": "baca99a5d802/input_d3.png"
+            },
+            "diff": "baca99a5d802/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "baca99a5d802/annotated.png",
+        "diff": "baca99a5d802/diff.png",
+        "input_images": {
+          "d3": "baca99a5d802/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // Axes + labels\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // --- Annotations (trend arrow + outlier label) ---\n\n  // Define arrow markers\n  const defs = svg.append(\"defs\");\n\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead-trend\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 7)\n    .attr(\"markerHeight\", 7)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead-outlier\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 7)\n    .attr(\"markerHeight\", 7)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  // Downward-sloping trend arrow (upper-left to lower-right)\n  const trend = {\n    x1: width * 0.12,\n    y1: height * 0.18,\n    x2: width * 0.88,\n    y2: height * 0.82\n  };\n\n  g.append(\"line\")\n    .attr(\"x1\", trend.x1)\n    .attr(\"y1\", trend.y1)\n    .attr(\"x2\", trend.x2)\n    .attr(\"y2\", trend.y2)\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead-trend)\");\n\n  g.append(\"text\")\n    .attr(\"x\", (trend.x1 + trend.x2) / 2)\n    .attr(\"y\", (trend.y1 + trend.y2) / 2 - 8)\n    .attr(\"fill\", \"#333\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Negative correlation: more HP = less MPG\");\n\n  // Find the most fuel-efficient outlier (max MPG, ~46 MPG)\n  const mostEfficient = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mostEfficient) || data[0];\n\n  const outX = x(+outlier.Horsepower);\n  const outY = y(+outlier.Miles_per_Gallon);\n\n  // Place label near the point with an arrow pointing to it\n  const labelX = Math.min(width - 5, outX + 70);\n  const labelY = Math.max(12, outY - 25);\n\n  g.append(\"line\")\n    .attr(\"x1\", labelX - 5)\n    .attr(\"y1\", labelY + 2)\n    .attr(\"x2\", outX)\n    .attr(\"y2\", outY)\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead-outlier)\");\n\n  g.append(\"text\")\n    .attr(\"x\", labelX)\n    .attr(\"y\", labelY)\n    .attr(\"fill\", \"#333\")\n    .attr(\"text-anchor\", \"start\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Most efficient: ~46 MPG\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 21.039122581481934,
+        "metadata": {
+          "input_tokens": 777,
+          "output_tokens": 1496,
+          "total_tokens": 2273,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "7d903941cf18/annotated.png",
+            "input_images": {
+              "d3": "7d903941cf18/input_d3.png"
+            },
+            "diff": "7d903941cf18/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "7d903941cf18/annotated.png",
+        "diff": "7d903941cf18/diff.png",
+        "input_images": {
+          "d3": "7d903941cf18/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // Add trend arrow from upper-left to lower-right\n  const trendArrow = g.append(\"g\").attr(\"class\", \"trend-arrow\");\n  \n  // Define arrow marker\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 8)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#e74c3c\");\n\n  // Draw trend arrow line\n  trendArrow.append(\"line\")\n    .attr(\"x1\", width * 0.15)\n    .attr(\"y1\", height * 0.15)\n    .attr(\"x2\", width * 0.6)\n    .attr(\"y2\", height * 0.6)\n    .attr(\"stroke\", \"#e74c3c\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  // Add trend arrow label\n  trendArrow.append(\"text\")\n    .attr(\"x\", width * 0.4)\n    .attr(\"y\", height * 0.25)\n    .attr(\"fill\", \"#e74c3c\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Negative correlation:\")\n    .append(\"tspan\")\n    .attr(\"x\", width * 0.4)\n    .attr(\"dy\", \"1.2em\")\n    .text(\"more HP = less MPG\");\n\n  // Find the most fuel-efficient car (closest to 46 MPG)\n  const mostEfficient = data.reduce((prev, curr) => \n    Math.abs(+curr.Miles_per_Gallon - 46) < Math.abs(+prev.Miles_per_Gallon - 46) ? curr : prev\n  );\n\n  // Add arrow pointing to most efficient car\n  const efficientArrow = g.append(\"g\").attr(\"class\", \"efficient-arrow\");\n  \n  // Define arrow marker for efficiency annotation\n  svg.select(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead-green\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 8)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#27ae60\");\n\n  const efficientX = x(+mostEfficient.Horsepower);\n  const efficientY = y(+mostEfficient.Miles_per_Gallon);\n\n  // Draw arrow pointing to the most efficient car\n  efficientArrow.append(\"line\")\n    .attr(\"x1\", efficientX - 40)\n    .attr(\"y1\", efficientY - 30)\n    .attr(\"x2\", efficientX - 10)\n    .attr(\"y2\", efficientY - 5)\n    .attr(\"stroke\", \"#27ae60\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead-green)\");\n\n  // Add label for most efficient car\n  efficientArrow.append(\"text\")\n    .attr(\"x\", efficientX - 60)\n    .attr(\"y\", efficientY - 35)\n    .attr(\"fill\", \"#27ae60\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Most efficient:\")\n    .append(\"tspan\")\n    .attr(\"x\", efficientX - 60)\n    .attr(\"dy\", \"1.2em\")\n    .text(\"~46 MPG\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.11355209350586,
+        "metadata": {
+          "input_tokens": 969,
+          "output_tokens": 1882,
+          "total_tokens": 2851,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "0b6f828c28a5/annotated.png",
+            "input_images": {
+              "d3": "0b6f828c28a5/input_d3.png"
+            },
+            "diff": "0b6f828c28a5/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "0b6f828c28a5/annotated.png",
+        "diff": "0b6f828c28a5/diff.png",
+        "input_images": {
+          "d3": "0b6f828c28a5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // Add trend arrow and label\n  g.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"-0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"orient\", \"auto\")\n    .attr(\"markerWidth\", 5)\n    .attr(\"markerHeight\", 5)\n    .attr(\"xoverflow\", \"visible\")\n    .append(\"path\")\n    .attr(\"d\", \"M 0,-5 L 10 ,0 L 0,5\")\n    .attr(\"fill\", \"#666\");\n\n  g.append(\"line\")\n    .attr(\"x1\", x(50)) // Start from upper-left\n    .attr(\"y1\", y(40))\n    .attr(\"x2\", x(200)) // End towards lower-right\n    .attr(\"y2\", y(15))\n    .attr(\"stroke\", \"#666\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  g.append(\"text\")\n    .attr(\"x\", x(120))\n    .attr(\"y\", y(35))\n    .attr(\"fill\", \"#666\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Negative correlation: more HP = less MPG\");\n\n  // Find the most fuel-efficient outlier\n  const mostEfficient = d3.max(data, d => +d.Miles_per_Gallon);\n  const efficientCar = data.find(d => +d.Miles_per_Gallon === mostEfficient);\n\n  if (efficientCar) {\n    const efficientX = x(+efficientCar.Horsepower);\n    const efficientY = y(+efficientCar.Miles_per_Gallon);\n\n    g.append(\"line\")\n      .attr(\"x1\", efficientX + 10)\n      .attr(\"y1\", efficientY - 10)\n      .attr(\"x2\", efficientX + 40)\n      .attr(\"y2\", efficientY - 30)\n      .attr(\"stroke\", \"#d62728\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    g.append(\"text\")\n      .attr(\"x\", efficientX + 45)\n      .attr(\"y\", efficientY - 30)\n      .attr(\"fill\", \"#d62728\")\n      .attr(\"text-anchor\", \"start\")\n      .style(\"font-size\", \"10px\")\n      .text(`Most efficient: ~${Math.round(mostEfficient)} MPG`);\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.26854681968689,
+        "metadata": {
+          "input_tokens": 950,
+          "output_tokens": 1486,
+          "total_tokens": 2436,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "6012942257a5/annotated.png",
+            "input_images": {
+              "d3": "6012942257a5/input_d3.png"
+            },
+            "diff": "6012942257a5/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "6012942257a5/annotated.png",
+        "diff": "6012942257a5/diff.png",
+        "input_images": {
+          "d3": "6012942257a5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // Add trend arrow from upper-left to lower-right\n  const trendArrow = g.append(\"g\").attr(\"class\", \"trend-arrow\");\n  \n  // Arrow line\n  trendArrow.append(\"line\")\n    .attr(\"x1\", width * 0.15)\n    .attr(\"y1\", height * 0.2)\n    .attr(\"x2\", width * 0.6)\n    .attr(\"y2\", height * 0.7)\n    .attr(\"stroke\", \"#e74c3c\")\n    .attr(\"stroke-width\", 2);\n  \n  // Arrow head\n  trendArrow.append(\"polygon\")\n    .attr(\"points\", `${width * 0.6},${height * 0.7} ${width * 0.58},${height * 0.68} ${width * 0.58},${height * 0.72}`)\n    .attr(\"fill\", \"#e74c3c\");\n  \n  // Trend arrow label\n  trendArrow.append(\"text\")\n    .attr(\"x\", width * 0.4)\n    .attr(\"y\", height * 0.4)\n    .attr(\"fill\", \"#e74c3c\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Negative correlation:\")\n    .append(\"tspan\")\n    .attr(\"x\", width * 0.4)\n    .attr(\"dy\", \"1.2em\")\n    .text(\"more HP = less MPG\");\n\n  // Find the most fuel-efficient car (highest MPG)\n  const mostEfficient = data.reduce((max, d) => \n    +d.Miles_per_Gallon > +max.Miles_per_Gallon ? d : max\n  );\n\n  // Add annotation for most efficient car\n  const annotation = g.append(\"g\").attr(\"class\", \"annotation\");\n  \n  const carX = x(+mostEfficient.Horsepower);\n  const carY = y(+mostEfficient.Miles_per_Gallon);\n  \n  // Annotation arrow pointing to the most efficient car\n  annotation.append(\"line\")\n    .attr(\"x1\", carX - 30)\n    .attr(\"y1\", carY - 20)\n    .attr(\"x2\", carX - 5)\n    .attr(\"y2\", carY - 5)\n    .attr(\"stroke\", \"#27ae60\")\n    .attr(\"stroke-width\", 1.5);\n  \n  // Arrow head for annotation\n  annotation.append(\"polygon\")\n    .attr(\"points\", `${carX - 5},${carY - 5} ${carX - 8},${carY - 8} ${carX - 8},${carY - 2}`)\n    .attr(\"fill\", \"#27ae60\");\n  \n  // Annotation text\n  annotation.append(\"text\")\n    .attr(\"x\", carX - 35)\n    .attr(\"y\", carY - 25)\n    .attr(\"fill\", \"#27ae60\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"9px\")\n    .style(\"font-weight\", \"bold\")\n    .text(\"Most efficient:\")\n    .append(\"tspan\")\n    .attr(\"x\", carX - 35)\n    .attr(\"dy\", \"1.2em\")\n    .text(`~${Math.round(+mostEfficient.Miles_per_Gallon)} MPG`);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.9130916595459,
+        "metadata": {
+          "input_tokens": 996,
+          "output_tokens": 1696,
+          "total_tokens": 2692,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "c30a60615265/annotated.png",
+            "input_images": {
+              "d3": "c30a60615265/input_d3.png"
+            },
+            "diff": "c30a60615265/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "c30a60615265/annotated.png",
+        "diff": "c30a60615265/diff.png",
+        "input_images": {
+          "d3": "c30a60615265/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines (x)\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Gridlines (y)\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // Axes + labels\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // --- Annotations (trend arrow + outlier label) ---\n\n  // Arrowhead definitions\n  const defs = svg.append(\"defs\");\n\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead-trend\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 7)\n    .attr(\"markerHeight\", 7)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead-outlier\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 7)\n    .attr(\"markerHeight\", 7)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  // Trend arrow: upper-left to lower-right (downward sloping)\n  const trend = {\n    x1: width * 0.12,\n    y1: height * 0.18,\n    x2: width * 0.88,\n    y2: height * 0.82\n  };\n\n  g.append(\"line\")\n    .attr(\"x1\", trend.x1)\n    .attr(\"y1\", trend.y1)\n    .attr(\"x2\", trend.x2)\n    .attr(\"y2\", trend.y2)\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead-trend)\");\n\n  g.append(\"text\")\n    .attr(\"x\", (trend.x1 + trend.x2) / 2)\n    .attr(\"y\", (trend.y1 + trend.y2) / 2 - 8)\n    .attr(\"fill\", \"#111\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Negative correlation: more HP = less MPG\");\n\n  // Most fuel-efficient outlier near ~46 MPG\n  const mostEfficient = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mostEfficient);\n\n  if (outlier) {\n    const ox = x(+outlier.Horsepower);\n    const oy = y(+outlier.Miles_per_Gallon);\n\n    // Place label to the right and slightly above the point, with an arrow pointing to it\n    const labelX = Math.min(width - 5, ox + 70);\n    const labelY = Math.max(12, oy - 35);\n\n    g.append(\"line\")\n      .attr(\"x1\", labelX - 5)\n      .attr(\"y1\", labelY + 5)\n      .attr(\"x2\", ox)\n      .attr(\"y2\", oy)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1.5)\n      .attr(\"marker-end\", \"url(#arrowhead-outlier)\");\n\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"#111\")\n      .attr(\"text-anchor\", \"start\")\n      .style(\"font-size\", \"10px\")\n      .text(\"Most efficient: ~46 MPG\");\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 20.958068370819092,
+        "metadata": {
+          "input_tokens": 799,
+          "output_tokens": 1505,
+          "total_tokens": 2304,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "e3916e9e7445/annotated.png",
+            "input_images": {
+              "d3": "e3916e9e7445/input_d3.png"
+            },
+            "diff": "e3916e9e7445/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "e3916e9e7445/annotated.png",
+        "diff": "e3916e9e7445/diff.png",
+        "input_images": {
+          "d3": "e3916e9e7445/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n\n  // Add a trend line to show negative correlation\n  const linearRegression = d3.regressionLinear()\n    .x(d => +d.Horsepower)\n    .y(d => +d.Miles_per_Gallon);\n\n  const regressionData = linearRegression(data);\n\n  g.append(\"line\")\n    .attr(\"x1\", x(regressionData[0][0]))\n    .attr(\"y1\", y(regressionData[0][1]))\n    .attr(\"x2\", x(regressionData[1][0]))\n    .attr(\"y2\", y(regressionData[1][1]))\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"stroke-dasharray\", \"5,5\");\n\n  // Label the most fuel-efficient outlier (highest MPG)\n  const mostFuelEfficient = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mostFuelEfficient);\n\n  if (outlier) {\n    g.append(\"text\")\n      .attr(\"x\", x(+outlier.Horsepower) + 5)\n      .attr(\"y\", y(+outlier.Miles_per_Gallon) - 5)\n      .attr(\"fill\", \"black\")\n      .attr(\"font-size\", \"10px\")\n      .text(`${outlier.Name} (${outlier.Miles_per_Gallon} MPG)`);\n\n    // Highlight the outlier circle\n    g.selectAll(\"circle\")\n      .filter(d => d === outlier)\n      .attr(\"r\", Math.sqrt(30 / Math.PI)) // Make it slightly larger\n      .attr(\"fill\", \"orange\")\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1);\n  }\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 9.709986925125122,
+        "metadata": {
+          "input_tokens": 916,
+          "output_tokens": 1251,
+          "total_tokens": 2167,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "57df5f1881d6/annotated.png",
+            "input_images": {
+              "d3": "57df5f1881d6/input_d3.png"
+            },
+            "diff": "57df5f1881d6/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "57df5f1881d6/annotated.png",
+        "diff": "57df5f1881d6/diff.png",
+        "input_images": {
+          "d3": "57df5f1881d6/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // --- Show negative correlation: add a linear regression trend line ---\n  const xMean = d3.mean(data, d => +d.Horsepower);\n  const yMean = d3.mean(data, d => +d.Miles_per_Gallon);\n\n  const denom = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    return dx * dx;\n  });\n\n  const numer = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    const dy = (+d.Miles_per_Gallon) - yMean;\n    return dx * dy;\n  });\n\n  const slope = denom === 0 ? 0 : numer / denom;\n  const intercept = yMean - slope * xMean;\n\n  const x0 = x.domain()[0];\n  const x1 = x.domain()[1];\n  const y0 = slope * x0 + intercept;\n  const y1 = slope * x1 + intercept;\n\n  g.append(\"line\")\n    .attr(\"x1\", x(x0))\n    .attr(\"y1\", y(y0))\n    .attr(\"x2\", x(x1))\n    .attr(\"y2\", y(y1))\n    .attr(\"stroke\", \"#e45756\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"opacity\", 0.9);\n\n  // Optional small label to reinforce the negative relationship\n  g.append(\"text\")\n    .attr(\"x\", width - 4)\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"fill\", \"#e45756\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Trend: higher HP \u2192 lower MPG\");\n\n  // --- Label the most fuel-efficient outlier (~46 MPG) ---\n  const mpgMax = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mpgMax);\n\n  if (outlier) {\n    // Highlight point\n    g.append(\"circle\")\n      .attr(\"cx\", x(+outlier.Horsepower))\n      .attr(\"cy\", y(+outlier.Miles_per_Gallon))\n      .attr(\"r\", Math.sqrt(20 / Math.PI) + 2)\n      .attr(\"fill\", \"#f58518\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-width\", 0.6)\n      .attr(\"opacity\", 0.95);\n\n    // Annotation (label + leader line)\n    const px = x(+outlier.Horsepower);\n    const py = y(+outlier.Miles_per_Gallon);\n\n    const labelX = Math.min(width - 5, px + 55);\n    const labelY = Math.max(12, py - 18);\n\n    g.append(\"line\")\n      .attr(\"x1\", px)\n      .attr(\"y1\", py)\n      .attr(\"x2\", labelX - 4)\n      .attr(\"y2\", labelY + 3)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"#111\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"600\")\n      .text(`Most fuel-efficient (~${Math.round(+outlier.Miles_per_Gallon)} MPG)`);\n  }\n\n  // Axes\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.75029683113098,
+        "metadata": {
+          "input_tokens": 769,
+          "output_tokens": 1445,
+          "total_tokens": 2214,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "bb34d149582f/annotated.png",
+            "input_images": {
+              "d3": "bb34d149582f/input_d3.png"
+            },
+            "diff": "bb34d149582f/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "bb34d149582f/annotated.png",
+        "diff": "bb34d149582f/diff.png",
+        "input_images": {
+          "d3": "bb34d149582f/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Calculate linear regression for trend line\n  const xValues = data.map(d => +d.Horsepower);\n  const yValues = data.map(d => +d.Miles_per_Gallon);\n  const n = data.length;\n  const sumX = d3.sum(xValues);\n  const sumY = d3.sum(yValues);\n  const sumXY = d3.sum(data, d => (+d.Horsepower) * (+d.Miles_per_Gallon));\n  const sumXX = d3.sum(xValues, d => d * d);\n  \n  const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);\n  const intercept = (sumY - slope * sumX) / n;\n  \n  // Add trend line to show negative correlation\n  const xDomain = x.domain();\n  const lineData = [\n    {x: xDomain[0], y: intercept + slope * xDomain[0]},\n    {x: xDomain[1], y: intercept + slope * xDomain[1]}\n  ];\n  \n  g.append(\"line\")\n    .attr(\"x1\", x(lineData[0].x))\n    .attr(\"y1\", y(lineData[0].y))\n    .attr(\"x2\", x(lineData[1].x))\n    .attr(\"y2\", y(lineData[1].y))\n    .attr(\"stroke\", \"#e74c3c\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"opacity\", 0.8);\n\n  // Find the most fuel-efficient outlier around 46 MPG\n  const fuelEfficientOutlier = data.reduce((max, d) => \n    (+d.Miles_per_Gallon > +max.Miles_per_Gallon) ? d : max\n  );\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", d => d === fuelEfficientOutlier ? \"#e74c3c\" : \"#4c78a8\")\n    .attr(\"opacity\", 0.7)\n    .attr(\"stroke\", d => d === fuelEfficientOutlier ? \"#c0392b\" : \"none\")\n    .attr(\"stroke-width\", d => d === fuelEfficientOutlier ? 2 : 0);\n\n  // Add label for the most fuel-efficient outlier\n  g.append(\"text\")\n    .attr(\"x\", x(+fuelEfficientOutlier.Horsepower) + 10)\n    .attr(\"y\", y(+fuelEfficientOutlier.Miles_per_Gallon) - 10)\n    .attr(\"fill\", \"#e74c3c\")\n    .attr(\"font-size\", \"10px\")\n    .attr(\"font-weight\", \"bold\")\n    .text(`${fuelEfficientOutlier.Name || 'Most Efficient'} (${Math.round(+fuelEfficientOutlier.Miles_per_Gallon)} MPG)`);\n\n  // Add line connecting label to point\n  g.append(\"line\")\n    .attr(\"x1\", x(+fuelEfficientOutlier.Horsepower) + 8)\n    .attr(\"y1\", y(+fuelEfficientOutlier.Miles_per_Gallon) - 8)\n    .attr(\"x2\", x(+fuelEfficientOutlier.Horsepower) + 3)\n    .attr(\"y2\", y(+fuelEfficientOutlier.Miles_per_Gallon) - 3)\n    .attr(\"stroke\", \"#e74c3c\")\n    .attr(\"stroke-width\", 1);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.471118927001953,
+        "metadata": {
+          "input_tokens": 959,
+          "output_tokens": 1729,
+          "total_tokens": 2688,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "a5b917cdb0dd/annotated.png",
+            "input_images": {
+              "d3": "a5b917cdb0dd/input_d3.png"
+            },
+            "diff": "a5b917cdb0dd/diff.png"
+          },
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "a5b917cdb0dd/annotated.png",
+        "diff": "a5b917cdb0dd/diff.png",
+        "input_images": {
+          "d3": "a5b917cdb0dd/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // Add trend arrow\n  g.append(\"path\")\n    .attr(\"d\", `M${x(0)},${y(d3.max(data, d => +d.Miles_per_Gallon))} L${x(d3.max(data, d => +d.Horsepower))},${y(0)}`)\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"marker-end\", \"url(#arrowhead)\");\n\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 0 10 10\")\n    .attr(\"refX\", 8)\n    .attr(\"refY\", 5)\n    .attr(\"orient\", \"auto\")\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .append(\"path\")\n    .attr(\"d\", \"M0,0 L10,5 L0,10 z\")\n    .attr(\"fill\", \"red\");\n\n  g.append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", height - 20)\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Negative correlation: more HP = less MPG\");\n\n  // Find the most fuel-efficient outlier\n  const mostEfficient = d3.max(data, d => +d.Miles_per_Gallon);\n  const mostEfficientData = data.find(d => +d.Miles_per_Gallon === mostEfficient);\n\n  // Add outlier arrow and label\n  if (mostEfficientData) {\n    g.append(\"path\")\n      .attr(\"d\", `M${x(+mostEfficientData.Horsepower)},${y(+mostEfficientData.Miles_per_Gallon)} L${x(+mostEfficientData.Horsepower) + 20},${y(+mostEfficientData.Miles_per_Gallon) + 20}`)\n      .attr(\"stroke\", \"green\")\n      .attr(\"stroke-width\", 2)\n      .attr(\"marker-end\", \"url(#arrowheadOutlier)\");\n\n    svg.append(\"defs\").append(\"marker\")\n      .attr(\"id\", \"arrowheadOutlier\")\n      .attr(\"viewBox\", \"0 0 10 10\")\n      .attr(\"refX\", 8)\n      .attr(\"refY\", 5)\n      .attr(\"orient\", \"auto\")\n      .attr(\"markerWidth\", 6)\n      .attr(\"markerHeight\", 6)\n      .append(\"path\")\n      .attr(\"d\", \"M0,0 L10,5 L0,10 z\")\n      .attr(\"fill\", \"green\");\n\n    g.append(\"text\")\n      .attr(\"x\", x(+mostEfficientData.Horsepower) + 25)\n      .attr(\"y\", y(+mostEfficientData.Miles_per_Gallon) + 25)\n      .attr(\"text-anchor\", \"left\")\n      .style(\"font-size\", \"10px\")\n      .text(`Most efficient: ~${Math.round(mostEfficient)} MPG`);\n  }\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 212.4178981781006,
+        "metadata": {
+          "input_tokens": 934,
+          "output_tokens": 1566,
+          "total_tokens": 2500,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "b4ac4c1e2b38/annotated.png",
+            "input_images": {
+              "d3": "b4ac4c1e2b38/input_d3.png"
+            },
+            "diff": "b4ac4c1e2b38/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "b4ac4c1e2b38/annotated.png",
+        "diff": "b4ac4c1e2b38/diff.png",
+        "input_images": {
+          "d3": "b4ac4c1e2b38/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
+        "model_output": "```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Add trend arrow\n  g.append(\"path\")\n    .datum({x1: 50, y1: 50, x2: 250, y2: 250})\n    .attr(\"d\", function(d) {\n      return `M${d.x1},${d.y1}L${d.x2},${d.y2}`;\n    })\n    .attr(\"stroke\", \"#ccc\")\n    .attr(\"stroke-width\", \"1\")\n    .attr(\"arrow\", \"end\")\n    .append(\"svg:text\")\n      .attr(\"x\", d => d.x2 - 10)\n      .attr(\"y\", d => d.y2 + 5)\n      .attr(\"text-anchor\", \"start\")\n      .text(\"Negative correlation: more HP = less MPG\");\n\n  // Add scatter plot points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // Add axis and labels\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Add outlier label\n  const outlier = data.sort((a, b) => +b.Miles_per_Gallon - +a.Miles_per_Gallon)[0];\n  \n  g.append(\"g\")\n    .append(\"circle\")\n    .attr(\"cx\", d => x(+outlier.Horsepower))\n    .attr(\"cy\", d => y(+outlier.Miles_per_Gallon))\n    .attr(\"r\", 8)\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"stroke\", \"white\")\n    .attr(\"stroke-width\", 2);\n  \n  g.append(\"g\")\n    .append(\"line\")\n    .attr(\"x1\", d => x(+outlier.Horsepower) - 20)\n    .attr(\"y1\", d => y(+outlier.Miles_per_Gallon))\n    .attr(\"x2\", d => x(+outlier.Horsepower))\n    .attr(\"y2\", d => y(+outlier.Miles_per_Gallon) - 20)\n    .attr(\"stroke\", \"#4c78a8\")\n    .attr(\"stroke-width\", 2);\n  \n  g.append(\"text\")\n    .attr(\"x\", d => x(+outlier.Horsepower) + 10)\n    .attr(\"y\", d => y(+outlier.Miles_per_Gallon) - 5)\n    .attr(\"text-anchor\", \"start\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Most efficient: ~46 MPG\");\n\n  // Add axis labels\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 34.38385200500488,
+        "metadata": {
+          "input_tokens": 791,
+          "output_tokens": 1718,
+          "total_tokens": 2509,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "49222ee4fab5/annotated.png",
+            "input_images": {
+              "d3": "49222ee4fab5/input_d3.png"
+            },
+            "diff": "49222ee4fab5/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "49222ee4fab5/annotated.png",
+        "diff": "49222ee4fab5/diff.png",
+        "input_images": {
+          "d3": "49222ee4fab5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ],
   "task_type": "annotation",

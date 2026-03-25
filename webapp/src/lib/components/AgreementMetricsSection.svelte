@@ -1,0 +1,121 @@
+<script lang="ts">
+	import type { AgreementResult } from '$lib/agreement';
+	import {
+		agreementCoefficientClass,
+		agreementMadClass,
+		buildAgreementHeatmapOption,
+		type AgreementChartColors
+	} from '$lib/agreementCharts';
+	import EChart from '$lib/components/EChart.svelte';
+	import type { EChartsOption } from 'echarts';
+
+	let {
+		title,
+		agreement,
+		chartColors,
+		raterPlural = 'evaluators'
+	}: {
+		title: string;
+		agreement: AgreementResult;
+		chartColors: AgreementChartColors;
+		raterPlural?: string;
+	} = $props();
+
+	let selectedHeatmapDim = $state<string | null>(null);
+
+	const activeHeatmapDim = $derived(
+		selectedHeatmapDim && agreement.dimensions.includes(selectedHeatmapDim)
+			? selectedHeatmapDim
+			: (agreement.dimensions[0] ?? null)
+	);
+
+	const heatmapOption = $derived.by((): EChartsOption | null =>
+		buildAgreementHeatmapOption(agreement, activeHeatmapDim, chartColors, true)
+	);
+
+	const showHeatmap = $derived(agreement.numRaters > 2 && heatmapOption !== null);
+</script>
+
+<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+	<div class="mb-4">
+		<h2 class="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
+		<p class="text-xs text-[var(--text-muted)]">
+			{agreement.numRaters} {raterPlural} &middot; {agreement.commonItems} common items &middot;
+			{agreement.perDimension[agreement.dimensions[0]]?.coefficientName ?? ''}
+		</p>
+	</div>
+
+	<div
+		class="flex flex-col gap-4 {showHeatmap ? 'lg:flex-row lg:items-start lg:gap-6' : ''}"
+	>
+		<div class="min-w-0 flex-1 space-y-3">
+			<div class="overflow-x-auto">
+				<table class="w-full text-sm">
+					<thead>
+						<tr class="border-b border-[var(--border-subtle)] text-left text-xs text-[var(--text-muted)]">
+							<th class="pb-2 pr-4 font-medium">Dimension</th>
+							<th class="pb-2 pr-4 font-medium">
+								{agreement.numRaters === 2 ? "Cohen's \u03BA" : "Krippendorff's \u03B1"}
+							</th>
+							<th class="pb-2 font-medium">MAD</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each agreement.dimensions as dim}
+							{@const d = agreement.perDimension[dim]}
+							<tr class="border-b border-[var(--border-subtle)]/30">
+								<td class="py-2 pr-4 font-medium text-[var(--text-primary)]">{dim}</td>
+								<td class="py-2 pr-4 font-mono {agreementCoefficientClass(d.coefficient)}">
+									{isNaN(d.coefficient) ? 'N/A' : d.coefficient.toFixed(3)}
+								</td>
+								<td class="py-2 font-mono {agreementMadClass(d.mad)}">
+									{isNaN(d.mad) ? 'N/A' : d.mad.toFixed(3)}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+
+			<div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[var(--text-muted)]">
+				<span>
+					<span class="inline-block h-1.5 w-1.5 rounded-full bg-green-400"></span>
+					{agreement.numRaters === 2 ? '\u03BA' : '\u03B1'} &ge; 0.8 good
+				</span>
+				<span>
+					<span class="inline-block h-1.5 w-1.5 rounded-full bg-yellow-400"></span>
+					0.667&ndash;0.8 tentative
+				</span>
+				<span>
+					<span class="inline-block h-1.5 w-1.5 rounded-full bg-red-400"></span>
+					&lt; 0.667 poor
+				</span>
+			</div>
+		</div>
+
+		{#if showHeatmap && heatmapOption}
+			<div
+				class="w-full shrink-0 border-t border-[var(--border-subtle)] pt-4 lg:w-72 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 xl:w-80"
+			>
+				<h3 class="mb-2 text-sm font-medium text-[var(--text-primary)]">Pairwise MAD Heatmap</h3>
+				<div class="mb-2 flex flex-wrap gap-1.5">
+					{#each agreement.dimensions as dim}
+						<button
+							type="button"
+							class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-all
+								{activeHeatmapDim === dim
+								? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10 text-[var(--color-aurora-purple)]'
+								: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+							onclick={() => (selectedHeatmapDim = dim)}
+						>
+							{dim}
+						</button>
+					{/each}
+				</div>
+				<div class="aspect-square w-full max-w-sm mx-auto lg:max-w-none">
+					<EChart option={heatmapOption} height="100%" />
+				</div>
+			</div>
+		{/if}
+	</div>
+</div>

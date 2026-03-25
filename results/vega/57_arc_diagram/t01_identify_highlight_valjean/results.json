@@ -3450,6 +3450,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find the node with the highest degree\n  const maxDegreeNode = nodes.reduce((maxNode, currentNode) => {\n    return (currentNode.degree > maxNode.degree) ? currentNode : maxNode;\n  }, nodes[0]);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n\n    // Add a red circle to the node with the highest degree\n    if (d === maxDegreeNode) {\n      g.append(\"circle\")\n        .attr(\"cx\", cx)\n        .attr(\"cy\", yBase)\n        .attr(\"r\", r + 3) // Slightly larger radius for the red circle\n        .attr(\"fill\", \"none\")\n        .attr(\"stroke\", \"red\")\n        .attr(\"stroke-width\", 2);\n    }\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    const textElement = g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n\n    // Add an arrow below the label of the maxDegreeNode\n    if (d === maxDegreeNode) {\n      const textBBox = textElement.node().getBBox();\n      const arrowX = x;\n      const arrowY = yBase + 7 + textBBox.height / 2 + 5; // Position below the rotated text\n      g.append(\"path\")\n        .attr(\"d\", `M${arrowX},${arrowY} L${arrowX},${arrowY + 10} L${arrowX - 3},${arrowY + 7} M${arrowX},${arrowY + 10} L${arrowX + 3},${arrowY + 7}`)\n        .attr(\"stroke\", \"red\")\n        .attr(\"stroke-width\", 1.5)\n        .attr(\"fill\", \"none\");\n    }\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.406248807907104,
+        "metadata": {
+          "input_tokens": 1128,
+          "output_tokens": 1397,
+          "total_tokens": 2525,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "e108a115e1f1/annotated.png",
+            "input_images": {
+              "d3": "e108a115e1f1/input_d3.png"
+            },
+            "diff": "e108a115e1f1/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "e108a115e1f1/annotated.png",
+        "diff": "e108a115e1f1/diff.png",
+        "input_images": {
+          "d3": "e108a115e1f1/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find the node with the highest degree\n  const maxDegreeNode = nodes.reduce((max, node) => node.degree > max.degree ? node : max);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  // Add red circle around the node with highest degree\n  const maxDegreeCx = position(maxDegreeNode.order) + position.bandwidth() / 2;\n  const maxDegreeSize = maxDegreeNode.degree * 5 + 10;\n  const maxDegreeR = Math.sqrt(maxDegreeSize / Math.PI);\n  \n  g.append(\"circle\")\n    .attr(\"cx\", maxDegreeCx)\n    .attr(\"cy\", yBase)\n    .attr(\"r\", maxDegreeR + 5)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2);\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n\n  // Add arrow below the label of the node with highest degree\n  const arrowX = maxDegreeCx;\n  const arrowY = yBase + 50;\n  \n  // Arrow line\n  g.append(\"line\")\n    .attr(\"x1\", arrowX)\n    .attr(\"y1\", arrowY)\n    .attr(\"x2\", arrowX)\n    .attr(\"y2\", arrowY - 15)\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2);\n  \n  // Arrow head\n  g.append(\"polygon\")\n    .attr(\"points\", `${arrowX},${arrowY - 15} ${arrowX - 3},${arrowY - 10} ${arrowX + 3},${arrowY - 10}`)\n    .attr(\"fill\", \"red\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 17.976518392562866,
+        "metadata": {
+          "input_tokens": 1173,
+          "output_tokens": 1498,
+          "total_tokens": 2671,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "3e0bf6694ee6/annotated.png",
+            "input_images": {
+              "d3": "3e0bf6694ee6/input_d3.png"
+            },
+            "diff": "3e0bf6694ee6/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "3e0bf6694ee6/annotated.png",
+        "diff": "3e0bf6694ee6/diff.png",
+        "input_images": {
+          "d3": "3e0bf6694ee6/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find node with highest degree (Valjean in this dataset)\n  const maxDegree = d3.max(nodes, d => d.degree);\n  const topNode = nodes.find(d => d.degree === maxDegree);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  // Edges (arcs)\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  // Nodes (circles)\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n\n    // Add a red circle highlight to the highest-degree node (Valjean)\n    if (topNode && d.index === topNode.index) {\n      g.append(\"circle\")\n        .attr(\"cx\", cx)\n        .attr(\"cy\", yBase)\n        .attr(\"r\", r + 4)\n        .attr(\"fill\", \"none\")\n        .attr(\"stroke\", \"red\")\n        .attr(\"stroke-width\", 3);\n    }\n  });\n\n  // Labels\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n\n  // Arrow below the label of the highest-degree node, pointing to it\n  if (topNode) {\n    const x = position(topNode.order) + position.bandwidth() / 2;\n\n    // Place arrow in the label area (below the rotated label), pointing upward to the node\n    const arrowTipY = yBase + 14;          // near the node/label junction\n    const arrowBaseY = yBase + textSpace - 10; // lower in the label area\n\n    g.append(\"path\")\n      .attr(\"d\", `M${x},${arrowBaseY} L${x},${arrowTipY} L${x - 5},${arrowTipY + 8} M${x},${arrowTipY} L${x + 5},${arrowTipY + 8}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"red\")\n      .attr(\"stroke-width\", 2)\n      .attr(\"stroke-linecap\", \"round\")\n      .attr(\"stroke-linejoin\", \"round\");\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 16.796284198760986,
+        "metadata": {
+          "input_tokens": 952,
+          "output_tokens": 1260,
+          "total_tokens": 2212,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "b475f81adaeb/annotated.png",
+            "input_images": {
+              "d3": "b475f81adaeb/input_d3.png"
+            },
+            "diff": "b475f81adaeb/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "b475f81adaeb/annotated.png",
+        "diff": "b475f81adaeb/diff.png",
+        "input_images": {
+          "d3": "b475f81adaeb/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nChart Description: An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song.\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  // Find the node with the highest degree\n  const maxDegreeNode = nodes.reduce((maxNode, currentNode) => {\n    return (currentNode.degree > maxNode.degree) ? currentNode : maxNode;\n  }, nodes[0]);\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    const textElement = g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n\n    // Add red circle and arrow for the node with the highest degree\n    if (d === maxDegreeNode) {\n      const bbox = textElement.node().getBBox();\n      const circleRadius = 3; // Adjust as needed\n      g.append(\"circle\")\n        .attr(\"cx\", x - bbox.height / 2 - circleRadius - 2) // Position to the left of the rotated text\n        .attr(\"cy\", yBase + 7)\n        .attr(\"r\", circleRadius)\n        .attr(\"fill\", \"red\");\n\n      // Add an arrow pointing to the node\n      const arrowLength = 10;\n      const arrowHeadSize = 3;\n      g.append(\"path\")\n        .attr(\"d\", `M${x},${yBase + 7 + arrowLength} L${x},${yBase + 7 + arrowHeadSize} M${x - arrowHeadSize},${yBase + 7 + arrowHeadSize} L${x},${yBase + 7} L${x + arrowHeadSize},${yBase + 7 + arrowHeadSize}`)\n        .attr(\"stroke\", \"red\")\n        .attr(\"stroke-width\", 1)\n        .attr(\"fill\", \"none\");\n    }\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.19130539894104,
+        "metadata": {
+          "input_tokens": 1211,
+          "output_tokens": 1377,
+          "total_tokens": 2588,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "ea61230ee1c3/annotated.png",
+            "input_images": {
+              "d3": "ea61230ee1c3/input_d3.png"
+            },
+            "diff": "ea61230ee1c3/diff.png"
+          },
+          "chart_description": "An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "ea61230ee1c3/annotated.png",
+        "diff": "ea61230ee1c3/diff.png",
+        "input_images": {
+          "d3": "ea61230ee1c3/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nChart Description: An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song.\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find the node with the highest degree\n  const maxDegreeNode = nodes.reduce((max, node) => node.degree > max.degree ? node : max);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  // Add red circle around the node with highest degree\n  const maxDegreeCx = position(maxDegreeNode.order) + position.bandwidth() / 2;\n  const maxDegreeSize = maxDegreeNode.degree * 5 + 10;\n  const maxDegreeR = Math.sqrt(maxDegreeSize / Math.PI);\n  g.append(\"circle\")\n    .attr(\"cx\", maxDegreeCx)\n    .attr(\"cy\", yBase)\n    .attr(\"r\", maxDegreeR + 5)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2);\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n\n  // Add arrow below the label of the node with highest degree\n  const arrowX = maxDegreeCx;\n  const arrowY = yBase + 80;\n  \n  // Create arrow pointing up to the label\n  g.append(\"path\")\n    .attr(\"d\", `M${arrowX},${arrowY} L${arrowX - 5},${arrowY - 10} L${arrowX + 5},${arrowY - 10} Z`)\n    .attr(\"fill\", \"red\");\n    \n  // Add line from arrow to closer to the label\n  g.append(\"line\")\n    .attr(\"x1\", arrowX)\n    .attr(\"y1\", arrowY - 10)\n    .attr(\"x2\", arrowX)\n    .attr(\"y2\", arrowY - 20)\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 2);\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 18.50666117668152,
+        "metadata": {
+          "input_tokens": 1262,
+          "output_tokens": 1512,
+          "total_tokens": 2774,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "2c873ce71561/annotated.png",
+            "input_images": {
+              "d3": "2c873ce71561/input_d3.png"
+            },
+            "diff": "2c873ce71561/diff.png"
+          },
+          "chart_description": "An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "2c873ce71561/annotated.png",
+        "diff": "2c873ce71561/diff.png",
+        "input_images": {
+          "d3": "2c873ce71561/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nChart Description: An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song.\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find node with highest degree (Valjean in this dataset)\n  const maxDegree = d3.max(nodes, d => d.degree);\n  const topNode = nodes.find(d => d.degree === maxDegree);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  // Arrow marker definition (for the arrow below the label)\n  const defs = svg.append(\"defs\");\n  defs.append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 0 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 5)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M 0 0 L 10 5 L 0 10 z\")\n    .attr(\"fill\", \"red\");\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  // Draw nodes\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n\n    // Add a red circle highlight to the node with the highest degree (Valjean)\n    if (topNode && d.index === topNode.index) {\n      g.append(\"circle\")\n        .attr(\"cx\", cx)\n        .attr(\"cy\", yBase)\n        .attr(\"r\", r + 4)\n        .attr(\"fill\", \"none\")\n        .attr(\"stroke\", \"red\")\n        .attr(\"stroke-width\", 2);\n    }\n  });\n\n  // Labels\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n\n    // Add an arrow below the label to point to the highlighted node (Valjean)\n    if (topNode && d.index === topNode.index) {\n      const labelY = yBase + 7;\n      const arrowStartY = labelY + 18; // below the label\n      const arrowEndY = yBase + 2;     // points toward the node baseline\n\n      g.append(\"line\")\n        .attr(\"x1\", x)\n        .attr(\"y1\", arrowStartY)\n        .attr(\"x2\", x)\n        .attr(\"y2\", arrowEndY)\n        .attr(\"stroke\", \"red\")\n        .attr(\"stroke-width\", 2)\n        .attr(\"marker-end\", \"url(#arrowhead)\");\n    }\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 18.384299516677856,
+        "metadata": {
+          "input_tokens": 1033,
+          "output_tokens": 1329,
+          "total_tokens": 2362,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "3c3cecc7d120/annotated.png",
+            "input_images": {
+              "d3": "3c3cecc7d120/input_d3.png"
+            },
+            "diff": "3c3cecc7d120/diff.png"
+          },
+          "chart_description": "An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "3c3cecc7d120/annotated.png",
+        "diff": "3c3cecc7d120/diff.png",
+        "input_images": {
+          "d3": "3c3cecc7d120/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the nodes that has the largest number of edges connected to it. ",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nChart Description: An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song.\n\nTask: Highlight the nodes that has the largest number of edges connected to it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find the maximum degree\n  const maxDegree = d3.max(nodes, d => d.degree);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group))\n      // Highlight nodes with the maximum degree\n      .attr(\"stroke\", d.degree === maxDegree ? \"red\" : \"none\")\n      .attr(\"stroke-width\", d.degree === maxDegree ? 3 : 0);\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 9.032817363739014,
+        "metadata": {
+          "input_tokens": 1195,
+          "output_tokens": 1124,
+          "total_tokens": 2319,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "0505cbdfa239/annotated.png",
+            "input_images": {
+              "d3": "0505cbdfa239/input_d3.png"
+            },
+            "diff": "0505cbdfa239/diff.png"
+          },
+          "chart_description": "An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "0505cbdfa239/annotated.png",
+        "diff": "0505cbdfa239/diff.png",
+        "input_images": {
+          "d3": "0505cbdfa239/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the nodes that has the largest number of edges connected to it. ",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nChart Description: An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song.\n\nTask: Highlight the nodes that has the largest number of edges connected to it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find max-degree node(s) to highlight\n  const maxDegree = d3.max(nodes, d => d.degree) ?? 0;\n  const isMaxDegree = d => d.degree === maxDegree;\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  // Draw edges\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  // Draw nodes (highlight max-degree node(s))\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group))\n      // Highlight styling for node(s) with the largest number of edges\n      .attr(\"stroke\", isMaxDegree(d) ? \"#ff3b30\" : \"none\")\n      .attr(\"stroke-width\", isMaxDegree(d) ? 3 : 0)\n      .attr(\"filter\", isMaxDegree(d) ? \"drop-shadow(0px 0px 4px rgba(255,59,48,0.9))\" : null);\n  });\n\n  // Labels (also highlight max-degree node(s))\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"font-weight\", isMaxDegree(d) ? 700 : 400)\n      .attr(\"fill\", isMaxDegree(d) ? \"#ff3b30\" : \"#000\")\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 17.3575119972229,
+        "metadata": {
+          "input_tokens": 1016,
+          "output_tokens": 1083,
+          "total_tokens": 2099,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "c0315716a49a/annotated.png",
+            "input_images": {
+              "d3": "c0315716a49a/input_d3.png"
+            },
+            "diff": "c0315716a49a/diff.png"
+          },
+          "chart_description": "An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "c0315716a49a/annotated.png",
+        "diff": "c0315716a49a/diff.png",
+        "input_images": {
+          "d3": "c0315716a49a/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Highlight the nodes that has the largest number of edges connected to it. ",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nChart Description: An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song.\n\nTask: Highlight the nodes that has the largest number of edges connected to it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  // Find the maximum degree\n  const maxDegree = d3.max(nodes, d => d.degree);\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    const isMaxDegree = d.degree === maxDegree;\n    \n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", isMaxDegree ? \"#ff0000\" : color(d.group))\n      .attr(\"stroke\", isMaxDegree ? \"#000000\" : \"none\")\n      .attr(\"stroke-width\", isMaxDegree ? 3 : 0);\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    const isMaxDegree = d.degree === maxDegree;\n    \n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", isMaxDegree ? 12 : 9)\n      .attr(\"font-weight\", isMaxDegree ? \"bold\" : \"normal\")\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .attr(\"fill\", isMaxDegree ? \"#ff0000\" : \"#000000\")\n      .text(d.name);\n  });\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 17.27201247215271,
+        "metadata": {
+          "input_tokens": 1245,
+          "output_tokens": 1261,
+          "total_tokens": 2506,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "557d67512116/annotated.png",
+            "input_images": {
+              "d3": "557d67512116/input_d3.png"
+            },
+            "diff": "557d67512116/diff.png"
+          },
+          "chart_description": "An arc diagram visualizes a network using a one-dimensional layout of nodes and circular arcs to represent links. Though an arc diagram may not always convey the overall structure of the graph as effectively as a two-dimensional layout, with a good ordering of nodes one can identify cliques and bridges. Arc diagrams were originally invented to depict repeated musical structures in Martin Wattenberg's The Shape of Song."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "557d67512116/annotated.png",
+        "diff": "557d67512116/diff.png",
+        "input_images": {
+          "d3": "557d67512116/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n\n  // Highlight Valjean\n  const valjean = nodes.find(d => d.name === \"Valjean\");\n  if (valjean) {\n    const x = position(valjean.order) + position.bandwidth() / 2;\n    const y = yBase;\n    const r = Math.sqrt(valjean.degree * 5 + 10)\n    g.append(\"circle\")\n      .attr(\"cx\", x)\n      .attr(\"cy\", y)\n      .attr(\"r\", r + 5)\n      .attr(\"fill\", \"red\")\n      .attr(\"opacity\", 0.5);\n\n    // Add arrow below Valjean's label\n    g.append(\"path\")\n      .attr(\"d\", `M${x},${yBase + 15} L${x - 10},${yBase + 25} L${x + 10},${yBase + 25} Z`)\n      .attr(\"fill\", \"red\")\n      .attr(\"opacity\", 0.7);\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 176.93403506278992,
+        "metadata": {
+          "input_tokens": 1135,
+          "output_tokens": 1289,
+          "total_tokens": 2424,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "5e9e821f9ff2/annotated.png",
+            "input_images": {
+              "d3": "5e9e821f9ff2/input_d3.png"
+            },
+            "diff": "5e9e821f9ff2/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "5e9e821f9ff2/annotated.png",
+        "diff": "5e9e821f9ff2/diff.png",
+        "input_images": {
+          "d3": "5e9e821f9ff2/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n})();\n\n```\n\n\nTask: Add a red circle to the node that has the highest number of edges connected to it (Valjean). Put an arrow below that label to point it.",
+        "model_output": "```javascript\nconst width = 770;\nconst padding = 5;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + padding * 2)\n  .style(\"background\", \"white\");\n\n(async () => {\n  const miserables = await d3.json(\"../../data/miserables.json\");\n  const nodes = miserables.nodes.map((d, i) => ({ ...d, index: i, order: i + 1 }));\n  const edges = miserables.links.map(d => ({ ...d }));\n\n  const sourceDeg = d3.rollup(edges, v => v.length, d => d.source);\n  const targetDeg = d3.rollup(edges, v => v.length, d => d.target);\n  nodes.forEach(d => {\n    d.degree = (sourceDeg.get(d.index) || 0) + (targetDeg.get(d.index) || 0);\n  });\n\n  const position = d3.scaleBand()\n    .domain(nodes.map(d => d.order))\n    .range([0, width]);\n\n  const color = d3.scaleOrdinal()\n    .domain([...new Set(nodes.map(d => d.group))])\n    .range(d3.schemeCategory10);\n\n  const indexToNode = new Map(nodes.map(d => [d.index, d]));\n\n  let maxArcRadius = 0;\n  edges.forEach(d => {\n    const sn = indexToNode.get(d.source);\n    const tn = indexToNode.get(d.target);\n    if (!sn || !tn) return;\n    const x1 = position(sn.order) + position.bandwidth() / 2;\n    const x2 = position(tn.order) + position.bandwidth() / 2;\n    const r = Math.abs(x2 - x1) / 2;\n    if (r > maxArcRadius) maxArcRadius = r;\n  });\n\n  const textSpace = 100;\n  const yBase = maxArcRadius;\n  const svgHeight = yBase + textSpace;\n  svg.attr(\"height\", svgHeight + padding * 2);\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${padding},${padding})`);\n\n  edges.forEach(d => {\n    const sourceNode = indexToNode.get(d.source);\n    const targetNode = indexToNode.get(d.target);\n    if (!sourceNode || !targetNode) return;\n    const x1 = position(sourceNode.order) + position.bandwidth() / 2;\n    const x2 = position(targetNode.order) + position.bandwidth() / 2;\n    const sx = Math.min(x1, x2);\n    const tx = Math.max(x1, x2);\n    const r = (tx - sx) / 2;\n    g.append(\"path\")\n      .attr(\"d\", `M${sx},${yBase} A${r},${r} 0 0,1 ${tx},${yBase}`)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-opacity\", 0.2)\n      .attr(\"stroke-width\", d.value || 1);\n  });\n\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    const size = d.degree * 5 + 10;\n    const r = Math.sqrt(size / Math.PI);\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", yBase)\n      .attr(\"r\", r)\n      .attr(\"fill\", color(d.group));\n  });\n\n  // Add red circle around Valjean's node\n  const valjeanNode = d3.max(nodes, (a, b) => a.degree > b.degree && a.name === \"Valjean\");\n  nodes.forEach(d => {\n    const cx = position(d.order) + position.bandwidth() / 2;\n    if (d.name === \"Valjean\") {\n      g.append(\"circle\")\n        .attr(\"cx\", cx)\n        .attr(\"cy\", yBase)\n        .attr(\"r\", 10)\n        .attr(\"fill\", \"red\")\n        .attr(\"stroke\", \"white\")\n        .attr(\"stroke-width\", 2);\n    }\n  });\n\n  nodes.forEach(d => {\n    const x = position(d.order) + position.bandwidth() / 2;\n    g.append(\"text\")\n      .attr(\"x\", x)\n      .attr(\"y\", yBase + 7)\n      .attr(\"font-size\", 9)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"dominant-baseline\", \"middle\")\n      .attr(\"transform\", `rotate(-90,${x},${yBase + 7})`)\n      .text(d.name);\n  });\n\n  // Add arrow pointing to Valjean\n  if (valjeanNode) {\n    const x = position(valjeanNode.order) + position.bandwidth() / 2;\n    g.append(\"path\")\n      .datum(valjeanNode)\n      .attr(\"d\", `M${x},${yBase + 30} L${x},${yBase + 20}`)\n      .attr(\"stroke\", \"red\")\n      .attr(\"stroke-width\", 2)\n      .attr(\"stroke-linecap\", \"round\")\n      .attr(\"stroke-dasharray\", \"5,5\");\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 32.61270594596863,
+        "metadata": {
+          "input_tokens": 947,
+          "output_tokens": 1608,
+          "total_tokens": 2555,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "bc1a365782f3/annotated.png",
+            "input_images": {
+              "d3": "bc1a365782f3/input_d3.png"
+            },
+            "diff": "bc1a365782f3/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "bc1a365782f3/annotated.png",
+        "diff": "bc1a365782f3/diff.png",
+        "input_images": {
+          "d3": "bc1a365782f3/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }

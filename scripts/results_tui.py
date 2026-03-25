@@ -24,7 +24,11 @@ from textual.widgets import (
 )
 from textual import on, work
 
-from annobench.result_manager import ResultManager, _find_entry_by_config_key
+from annobench.result_manager import (
+    ResultManager,
+    _expand_batch_task_index_entries,
+    _find_entry_by_config_key,
+)
 
 WEBAPP_BASE = "http://localhost:5173"
 
@@ -596,18 +600,24 @@ class RunDetailScreen(Screen):
         run_mi = run_index.get("model_info", {})
         run_bc = run_index.get("benchmark_config", {})
 
-        self._task_refs = run_index.get("tasks", [])
+        if run_index.get("batch"):
+            self._task_refs = _expand_batch_task_index_entries(run_index.get("tasks", []))
+        else:
+            self._task_refs = [
+                {**t, "model_info": run_mi} for t in run_index.get("tasks", [])
+            ]
         for i, tref in enumerate(self._task_refs):
             ds = tref["dataset_id"]
             cid = tref["chart_id"]
             tid = tref["task_id"]
+            entry_mi = tref.get("model_info") or run_mi
 
             score_str = "—"
             vlm_str = "—"
             error_str = ""
 
             task_data = self.rm._load_task_results_file(ds, cid, tid)
-            entry = _find_entry_by_config_key(task_data, run_mi, run_bc)
+            entry = _find_entry_by_config_key(task_data, entry_mi, run_bc)
             if entry:
                 result = entry.get("result", {})
                 evaluation = result.get("evaluation", {})
@@ -689,8 +699,9 @@ class RunDetailScreen(Screen):
         run_index = self.rm._load_run_index(self.run_id)
         run_mi = run_index.get("model_info", {})
         run_bc = run_index.get("benchmark_config", {})
+        entry_mi = ref.get("model_info") or run_mi
         task_data = self.rm._load_task_results_file(ds, cid, tid)
-        entry = _find_entry_by_config_key(task_data, run_mi, run_bc)
+        entry = _find_entry_by_config_key(task_data, entry_mi, run_bc)
         if not entry:
             self.notify("Entry not found in results.json", severity="error")
             return

@@ -17,12 +17,11 @@
 		ChevronRight,
 		ChevronsLeft,
 		ChevronsRight,
-		AlertTriangle,
 		Bug
 	} from 'lucide-svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
 	import { goto } from '$app/navigation';
-	import { datasetsState, loadDatasets, selectDataset, modelAvailabilityState, checkModelAvailability, themeState, setTheme, toggleTheme, type Theme } from '$lib/stores.svelte';
+	import { datasetsState, loadDatasets, selectDataset, themeState, setTheme, toggleTheme, type Theme } from '$lib/stores.svelte';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
@@ -56,7 +55,6 @@
 
 	onMount(() => {
 		loadDatasets();
-		checkModelAvailability();
 		const stored = localStorage.getItem('theme') as 'light' | 'dark' | null;
 		if (stored) setTheme(stored as Theme);
 		sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
@@ -120,37 +118,6 @@
 				</a>
 			{/each}
 		</nav>
-
-		<!-- Model availability warning -->
-		{#if !sidebarCollapsed}
-			{#if modelAvailabilityState.loading}
-				<div class="border-t border-[var(--border-subtle)] px-4 py-3">
-					<div class="flex items-center gap-2 rounded-lg bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-muted)]">
-						<span class="inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--color-aurora-cyan)]"></span>
-						Checking model…
-					</div>
-				</div>
-			{:else if modelAvailabilityState.available === false}
-				<div class="border-t border-[var(--border-subtle)] px-4 py-3">
-					<div class="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700">
-						<AlertTriangle class="h-4 w-4 shrink-0 text-amber-600" />
-						<div>
-							<p class="font-medium">Model not available</p>
-							{#if modelAvailabilityState.error}
-								<p class="mt-0.5 opacity-80">{modelAvailabilityState.error}</p>
-							{/if}
-							<a href="/settings" class="mt-1 inline-block text-[var(--color-aurora-cyan)] hover:underline">Check Settings</a>
-						</div>
-					</div>
-				</div>
-			{/if}
-		{:else if modelAvailabilityState.available === false}
-			<div class="flex justify-center border-t border-[var(--border-subtle)] py-3">
-				<a href="/settings" title="Model not available — check settings">
-					<AlertTriangle class="h-5 w-5 text-amber-600" />
-				</a>
-			</div>
-		{/if}
 
 		<!-- Footer -->
 		<div class="border-t border-[var(--border-subtle)] {sidebarCollapsed ? 'p-2' : 'p-4'}">

@@ -133,9 +133,20 @@ class LLMConfig(BaseModel):
     timeout: int = 1800
 
 
-class BenchmarkRequest(BaseModel):
+class BatchBenchmarkRequest(BaseModel):
     dataset_ids: List[str]
-    llm_config: LLMConfig
+    llm_configs: List[LLMConfig]
+    parallel: bool = False
+    task_ids_by_dataset: Optional[Dict[str, List[List[str]]]] = None
+    input_types: List[str] = ["vegalite"]
+    output_type: str = "d3"
+    prompt_level: str = "Execution"
+    chart_description_levels: Optional[List[str]] = None
+
+
+class CostEstimateRequest(BaseModel):
+    dataset_ids: List[str]
+    llm_configs: List[LLMConfig]
     task_ids_by_dataset: Optional[Dict[str, List[List[str]]]] = None
     input_types: List[str] = ["vegalite"]
     output_type: str = "d3"
@@ -222,11 +233,14 @@ class CostEstimateResponse(BaseModel):
 # =============================================================================
 
 
-def _get_run_or_404(run_id: str) -> BenchmarkRun:
+def _benchmark_run_rest_response(run_id: str) -> Dict[str, Any]:
     try:
-        return result_manager.get_run(run_id)
+        idx = result_manager._load_run_index(run_id)
     except RunNotFoundError:
         raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    if idx.get("batch"):
+        return result_manager.build_batch_run_rest_payload(run_id)
+    return _format_benchmark_run_response(result_manager.get_run(run_id))
 
 
 def _estimate_image_output_size_from_raster_path(raster_path: Path) -> str:
@@ -456,25 +470,27 @@ async def get_dataset_result_counts(dataset_id: str):
 # Benchmark Cost Estimation
 # =============================================================================
 
-@router.post("/benchmark/estimate-cost", response_model=CostEstimateResponse)
-async def estimate_benchmark_cost(request: BenchmarkRequest):
+@router.post("/benchmark/estimate-cost")
+async def estimate_benchmark_cost(request: CostEstimateRequest):
+    """Estimate cost per model. Returns a list of estimates, one per llm_config."""
+    effective_input_types = request.input_types if request.input_types else None
+
+    # Compute task/chart stats (shared across models)
     total_tasks = 0
     total_charts = 0
-    tasks_with_image_input = 0
-    tasks_with_image_output = 0
-    image_output_size_counts: Dict[str, int] = {}
     total_prompt_chars = 0
     task_type_counts: Dict[str, int] = {}
     input_type_counts: Dict[str, int] = {}
-
-    effective_input_types = request.input_types if request.input_types else None
+    image_output_size_counts: Dict[str, int] = {}
+    has_raster_task_count = 0
+    raster_output_task_count = 0
 
     for dataset_id in request.dataset_ids:
         dm = _get_dataset_manager(dataset_id)
-        raw_pairs = (request.task_ids_by_dataset or {}).get(dataset_id)
         allowed_pairs: set[tuple[str, str]] | None = None
-        if raw_pairs is not None:
-            allowed_pairs = {(p[0], p[1]) for p in raw_pairs}
+        if request.task_ids_by_dataset is not None:
+            raw_pairs = request.task_ids_by_dataset.get(dataset_id)
+            allowed_pairs = {(p[0], p[1]) for p in raw_pairs} if raw_pairs else set()
 
         charts = dm.list_charts()
         tasks_by_chart: Dict[str, list] = {}
@@ -482,7 +498,6 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
             chart_inputs = dm.get_chart_inputs(chart.chart_id, effective_input_types)
             if not chart_inputs:
                 continue
-
             chart_tasks = dm.list_tasks(chart.chart_id)
             if allowed_pairs is not None:
                 chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
@@ -538,11 +553,11 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
             for task in tasks:
                 task_type_counts[task.task_type] = task_type_counts.get(task.task_type, 0) + 1
 
-                if has_raster_input and request.llm_config.supports_vision:
-                    tasks_with_image_input += 1
+                if has_raster_input:
+                    has_raster_task_count += 1
 
                 if task.output_format == "visualization" and request.output_type == "raster":
-                    tasks_with_image_output += 1
+                    raster_output_task_count += 1
                     image_output_size_counts[estimated_image_output_size] = (
                         image_output_size_counts.get(estimated_image_output_size, 0) + 1
                     )
@@ -551,19 +566,24 @@ async def estimate_benchmark_cost(request: BenchmarkRequest):
                 total_prompt_chars += len(prompt_text) + 300 + text_input_chars + chart_desc_chars
 
     estimated_prompt_tokens = total_prompt_chars // 4
-    estimated_completion_tokens = request.llm_config.max_tokens * total_tasks
 
-    return CostEstimateResponse(
-        total_charts=total_charts,
-        total_tasks=total_tasks,
-        tasks_with_image_input=tasks_with_image_input,
-        tasks_with_image_output=tasks_with_image_output,
-        estimated_prompt_tokens=estimated_prompt_tokens,
-        estimated_completion_tokens=estimated_completion_tokens,
-        image_output_size_counts=image_output_size_counts,
-        task_type_counts=task_type_counts,
-        input_type_counts=input_type_counts,
-    )
+    estimates = []
+    for llm_config in request.llm_configs:
+        tasks_with_image_input = has_raster_task_count if llm_config.supports_vision else 0
+        estimated_completion_tokens = llm_config.max_tokens * total_tasks
+        estimates.append(CostEstimateResponse(
+            total_charts=total_charts,
+            total_tasks=total_tasks,
+            tasks_with_image_input=tasks_with_image_input,
+            tasks_with_image_output=raster_output_task_count,
+            estimated_prompt_tokens=estimated_prompt_tokens,
+            estimated_completion_tokens=estimated_completion_tokens,
+            image_output_size_counts=image_output_size_counts,
+            task_type_counts=task_type_counts,
+            input_type_counts=input_type_counts,
+        ).model_dump())
+
+    return {"estimates": estimates}
 
 
 # =============================================================================
@@ -656,17 +676,18 @@ async def check_model_availability(llm_config: LLMConfig):
         return ModelCheckResponse(available=False, error=str(e))
 
 
-@router.post("/benchmark/start")
-async def start_benchmark(request: BenchmarkRequest):
+@router.post("/benchmark/start-batch")
+async def start_batch_benchmark(request: BatchBenchmarkRequest):
+    """Start benchmark runs for one or more models (parallel or sequential)."""
+    if not request.llm_configs:
+        raise HTTPException(status_code=400, detail="At least one LLM config is required")
+
     ds_list: list[tuple[str, Any]] = []
     for ds_id in request.dataset_ids:
         dm = _get_dataset_manager(ds_id)
         ds_list.append((ds_id, dm))
 
-    llm_config = request.llm_config.model_dump()
-
-    run_id = run_manager.start_run(
-        llm_config=llm_config,
+    shared_kwargs = dict(
         datasets=ds_list,
         result_manager=result_manager,
         task_ids_by_dataset=request.task_ids_by_dataset,
@@ -675,7 +696,50 @@ async def start_benchmark(request: BenchmarkRequest):
         prompt_level=request.prompt_level,
         chart_description_levels=request.chart_description_levels,
     )
-    return {"run_id": run_id, "status": "starting"}
+
+    configs = [c.model_dump() for c in request.llm_configs]
+
+    if len(configs) == 1:
+        run_id = run_manager.start_run(llm_config=configs[0], **shared_kwargs)
+        return {"batch_run_id": None, "run_ids": [run_id], "status": "starting"}
+
+    start_ts = datetime.now()
+    batch_run_id = result_manager.generate_batch_run_id(start_ts)
+    benchmark_config = {
+        "dataset_ids": list(request.dataset_ids),
+        "input_types": request.input_types or ["vegalite"],
+        "output_type": request.output_type,
+        "task_ids_by_dataset": request.task_ids_by_dataset,
+        "prompt_level": request.prompt_level,
+        "chart_description_levels": request.chart_description_levels,
+    }
+    result_manager.init_batch_run_index(
+        batch_run_id,
+        start_ts.isoformat(),
+        benchmark_config,
+        configs,
+        request.parallel,
+    )
+
+    if request.parallel:
+        run_ids = [
+            run_manager.start_run(
+                llm_config=cfg,
+                batch_run_id=batch_run_id,
+                batch_model_index=i,
+                active_run_id=f"{batch_run_id}_m{i}",
+                **shared_kwargs,
+            )
+            for i, cfg in enumerate(configs)
+        ]
+    else:
+        run_ids = run_manager.start_sequential_batch(
+            llm_configs=configs,
+            batch_run_id=batch_run_id,
+            **shared_kwargs,
+        )
+
+    return {"batch_run_id": batch_run_id, "run_ids": run_ids, "status": "starting"}
 
 
 @router.get("/benchmark/active-runs")
@@ -725,9 +789,10 @@ async def get_active_run(run_id: str):
 
 @router.post("/benchmark/active-runs/{run_id}/stop")
 async def stop_active_run(run_id: str):
-    if not run_manager.stop_run(run_id):
+    stopped_run_ids = run_manager.stop_run(run_id)
+    if not stopped_run_ids:
         raise HTTPException(status_code=404, detail=f"Active run not found: {run_id}")
-    return {"status": "stopping", "run_id": run_id}
+    return {"status": "stopping", "run_id": run_id, "stopped_run_ids": stopped_run_ids}
 
 
 # =============================================================================
@@ -786,15 +851,15 @@ async def get_chart_results_direct(
 
 @router.get("/benchmark/runs/latest")
 async def get_latest_benchmark_run():
-    run = result_manager.get_latest_run()
-    if run is None:
+    runs = result_manager.list_runs()
+    if not runs:
         return {"run": None, "message": "No benchmark runs found"}
-    return _format_benchmark_run_response(run)
+    return {"run": _benchmark_run_rest_response(runs[0].run_id)}
 
 
 @router.get("/benchmark/runs/{run_id}")
 async def get_benchmark_run(run_id: str):
-    return _format_benchmark_run_response(_get_run_or_404(run_id))
+    return _benchmark_run_rest_response(run_id)
 
 
 @router.post("/benchmark/tasks/{dataset_id}/{chart_id}/{task_id}/manual-evaluation/questions")
@@ -1791,7 +1856,10 @@ def _format_task_results_from_chart_result(
     task_results = []
     questions_by_task: Dict[str, List[Dict[str, Any]]] = {}
     for task_data in chart_result_data.get("task_results", []):
-        task = TaskResultData.from_dict(task_data)
+        raw = dict(task_data)
+        row_mi = dict(raw.pop("model_info", {}) or {})
+        row_bc = dict(raw.pop("benchmark_config", {}) or {})
+        task = TaskResultData.from_dict(raw)
         effective_rubric_scores, score_source = task.get_effective_rubric_scores()
 
         if task.task_id not in questions_by_task and dataset_id:
@@ -1803,6 +1871,8 @@ def _format_task_results_from_chart_result(
             "task_id": task.task_id,
             "task_type": task.task_type,
             "dataset_id": dataset_id,
+            "model_info": row_mi,
+            "benchmark_config": row_bc,
             "chart_description": task.metadata.get("chart_description"),
             "prompt": task.prompt,
             "full_prompt": task.full_prompt,
@@ -1869,7 +1939,7 @@ def _format_entries_from_task_data(
         model_info = entry.get("model_info", {})
         benchmark_config = entry.get("benchmark_config", {})
 
-        results.append({
+        row: Dict[str, Any] = {
             "chart_id": chart_id,
             "task_id": task.task_id,
             "task_type": task.task_type,
@@ -1897,7 +1967,11 @@ def _format_entries_from_task_data(
             "score_source": score_source,
             "reused": task.metadata.get("reused", False),
             "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
-        })
+        }
+        run_id_opt = entry.get("run_id") or task.metadata.get("run_id")
+        if run_id_opt:
+            row["run_id"] = run_id_opt
+        results.append(row)
     return results
 
 

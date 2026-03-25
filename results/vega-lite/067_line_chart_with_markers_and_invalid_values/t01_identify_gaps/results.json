@@ -3436,6 +3436,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n// (1) Add a text label at x=3 (where the line breaks) stating 'Missing value at x=3'\ng.append(\"text\")\n  .attr(\"x\", x(3))\n  .attr(\"y\", y(d3.max(data, d => d.y)) - 10) // Position above the line break\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Missing value at x=3\");\n\n// (2) Add a text label at x=5 stating 'Missing value at x=5'\ng.append(\"text\")\n  .attr(\"x\", x(5))\n  .attr(\"y\", y(d3.max(data, d => d.y)) - 10) // Position above the line break\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Missing value at x=5\");\n\n// (3) Add a reference line or arrow connecting the two valid points on either side of each gap\n// Gap 1: between x=2 and x=4 (missing at x=3)\nconst point2 = data.find(d => d.x === 2);\nconst point4 = data.find(d => d.x === 4);\n\nif (point2 && point4) {\n  g.append(\"line\")\n    .attr(\"x1\", x(point2.x))\n    .attr(\"y1\", y(point2.y))\n    .attr(\"x2\", x(point4.x))\n    .attr(\"y2\", y(point4.y))\n    .attr(\"stroke\", \"orange\")\n    .attr(\"stroke-dasharray\", \"4 2\") // Dashed line\n    .attr(\"stroke-width\", 1.5);\n}\n\n// Gap 2: between x=4 and x=6 (missing at x=5)\nconst point4_gap2 = data.find(d => d.x === 4);\nconst point6 = data.find(d => d.x === 6);\n\nif (point4_gap2 && point6) {\n  g.append(\"line\")\n    .attr(\"x1\", x(point4_gap2.x))\n    .attr(\"y1\", y(point4_gap2.y))\n    .attr(\"x2\", x(point6.x))\n    .attr(\"y2\", y(point6.y))\n    .attr(\"stroke\", \"orange\")\n    .attr(\"stroke-dasharray\", \"4 2\") // Dashed line\n    .attr(\"stroke-width\", 1.5);\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 10.963515043258667,
+        "metadata": {
+          "input_tokens": 1119,
+          "output_tokens": 1626,
+          "total_tokens": 2745,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "b547b73c9650/annotated.png",
+            "input_images": {
+              "d3": "b547b73c9650/input_d3.png"
+            },
+            "diff": "b547b73c9650/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "b547b73c9650/annotated.png",
+        "diff": "b547b73c9650/diff.png",
+        "input_images": {
+          "d3": "b547b73c9650/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Add interpolation reference lines for missing values\n// Reference line for gap at x=3 (between x=2 and x=4)\ng.append(\"line\")\n  .attr(\"x1\", x(2))\n  .attr(\"y1\", y(30))\n  .attr(\"x2\", x(4))\n  .attr(\"y2\", y(15))\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"stroke-dasharray\", \"5,5\")\n  .attr(\"opacity\", 0.7);\n\n// Reference line for gap at x=5 (between x=4 and x=6)\ng.append(\"line\")\n  .attr(\"x1\", x(4))\n  .attr(\"y1\", y(15))\n  .attr(\"x2\", x(6))\n  .attr(\"y2\", y(40))\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 1.5)\n  .attr(\"stroke-dasharray\", \"5,5\")\n  .attr(\"opacity\", 0.7);\n\n// Add text labels for missing values\n// Label for missing value at x=3\ng.append(\"text\")\n  .attr(\"x\", x(3))\n  .attr(\"y\", y(22.5) - 10) // Position above interpolated point\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#ff6b6b\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Missing value at x=3\");\n\n// Label for missing value at x=5\ng.append(\"text\")\n  .attr(\"x\", x(5))\n  .attr(\"y\", y(27.5) - 10) // Position above interpolated point\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#ff6b6b\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Missing value at x=5\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 18.88013195991516,
+        "metadata": {
+          "input_tokens": 1133,
+          "output_tokens": 1496,
+          "total_tokens": 2629,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "e0ef181537e4/annotated.png",
+            "input_images": {
+              "d3": "e0ef181537e4/input_d3.png"
+            },
+            "diff": "e0ef181537e4/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "e0ef181537e4/annotated.png",
+        "diff": "e0ef181537e4/diff.png",
+        "input_images": {
+          "d3": "e0ef181537e4/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 35, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  { x: 1, y: 10 }, { x: 2, y: 30 }, { x: 3, y: null },\n  { x: 4, y: 15 }, { x: 5, y: null }, { x: 6, y: 40 }, { x: 7, y: 20 }\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\n// Gridlines (x)\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n// Gridlines (y)\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\n// Main line (breaks on missing values)\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\n// Points (valid only)\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"class\", \"point\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// --- Asked changes: annotations + reference (interpolation) lines ---\n\n// Helper: find the nearest valid point to the left and right of a given x value\nfunction neighborsAroundX(xValue) {\n  const left = d3.max(validData.filter(d => d.x < xValue), d => d.x);\n  const right = d3.min(validData.filter(d => d.x > xValue), d => d.x);\n  const leftPoint = validData.find(d => d.x === left);\n  const rightPoint = validData.find(d => d.x === right);\n  return { leftPoint, rightPoint };\n}\n\n// Add an arrow marker for reference lines\nconst defs = svg.append(\"defs\");\ndefs.append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 10)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"#999\");\n\n// Group for annotations\nconst annotations = g.append(\"g\").attr(\"class\", \"annotations\");\n\n// Missing x positions to annotate\nconst missingXs = [\n  { x: 3, text: \"Missing value at x=3\" },\n  { x: 5, text: \"Missing value at x=5\" }\n];\n\n// Add labels and reference lines/arrows for each gap\nmissingXs.forEach(m => {\n  const { leftPoint, rightPoint } = neighborsAroundX(m.x);\n\n  // Reference line/arrow connecting the two valid points around the gap\n  if (leftPoint && rightPoint) {\n    annotations.append(\"line\")\n      .attr(\"class\", \"interp-ref\")\n      .attr(\"x1\", x(leftPoint.x))\n      .attr(\"y1\", y(leftPoint.y))\n      .attr(\"x2\", x(rightPoint.x))\n      .attr(\"y2\", y(rightPoint.y))\n      .attr(\"stroke\", \"#999\")\n      .attr(\"stroke-width\", 1.5)\n      .attr(\"stroke-dasharray\", \"4,3\")\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n  }\n\n  // Place label near the expected interpolated y at that x (if neighbors exist),\n  // otherwise place it near the top of the plot.\n  let labelY = 12; // fallback (near top)\n  if (leftPoint && rightPoint) {\n    const t = (m.x - leftPoint.x) / (rightPoint.x - leftPoint.x);\n    const yInterp = leftPoint.y + t * (rightPoint.y - leftPoint.y);\n    labelY = y(yInterp) - 10;\n  }\n\n  // Keep label within plot bounds a bit\n  labelY = Math.max(12, Math.min(height - 6, labelY));\n\n  annotations.append(\"text\")\n    .attr(\"class\", \"missing-label\")\n    .attr(\"x\", x(m.x))\n    .attr(\"y\", labelY)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"#333\")\n    .style(\"font-size\", \"10px\")\n    .text(m.text);\n});\n\n// Axes (x)\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\n// Axes (y)\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 20.45227336883545,
+        "metadata": {
+          "input_tokens": 947,
+          "output_tokens": 1573,
+          "total_tokens": 2520,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "1f0e68a2db3c/annotated.png",
+            "input_images": {
+              "d3": "1f0e68a2db3c/input_d3.png"
+            },
+            "diff": "1f0e68a2db3c/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "1f0e68a2db3c/annotated.png",
+        "diff": "1f0e68a2db3c/diff.png",
+        "input_images": {
+          "d3": "1f0e68a2db3c/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n// --- Annotations for missing values ---\n\n// Missing value at x=3\nconst missingX3 = data.find(d => d.x === 3);\nif (missingX3 && (missingX3.y === null || !isFinite(missingX3.y))) {\n  g.append(\"text\")\n    .attr(\"x\", x(3))\n    .attr(\"y\", y(d3.max(data, d => d.y)) - 10) // Position above the chart area\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"red\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Missing value at x=3\");\n\n  // Reference line for x=3 gap\n  const prevPoint3 = data.find(d => d.x === 2);\n  const nextPoint3 = data.find(d => d.x === 4);\n  if (prevPoint3 && nextPoint3 && prevPoint3.y !== null && nextPoint3.y !== null) {\n    g.append(\"line\")\n      .attr(\"x1\", x(prevPoint3.x))\n      .attr(\"y1\", y(prevPoint3.y))\n      .attr(\"x2\", x(nextPoint3.x))\n      .attr(\"y2\", y(nextPoint3.y))\n      .attr(\"stroke\", \"orange\")\n      .attr(\"stroke-dasharray\", \"4 2\")\n      .attr(\"stroke-width\", 1);\n  }\n}\n\n// Missing value at x=5\nconst missingX5 = data.find(d => d.x === 5);\nif (missingX5 && (missingX5.y === null || !isFinite(missingX5.y))) {\n  g.append(\"text\")\n    .attr(\"x\", x(5))\n    .attr(\"y\", y(d3.max(data, d => d.y)) - 25) // Position above the chart area, slightly offset\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"red\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Missing value at x=5\");\n\n  // Reference line for x=5 gap\n  const prevPoint5 = data.find(d => d.x === 4);\n  const nextPoint5 = data.find(d => d.x === 6);\n  if (prevPoint5 && nextPoint5 && prevPoint5.y !== null && nextPoint5.y !== null) {\n    g.append(\"line\")\n      .attr(\"x1\", x(prevPoint5.x))\n      .attr(\"y1\", y(prevPoint5.y))\n      .attr(\"x2\", x(nextPoint5.x))\n      .attr(\"y2\", y(nextPoint5.y))\n      .attr(\"stroke\", \"orange\")\n      .attr(\"stroke-dasharray\", \"4 2\")\n      .attr(\"stroke-width\", 1);\n  }\n}\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 12.009052276611328,
+        "metadata": {
+          "input_tokens": 1154,
+          "output_tokens": 1690,
+          "total_tokens": 2844,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "bbdef3e671c5/annotated.png",
+            "input_images": {
+              "d3": "bbdef3e671c5/input_d3.png"
+            },
+            "diff": "bbdef3e671c5/diff.png"
+          },
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "bbdef3e671c5/annotated.png",
+        "diff": "bbdef3e671c5/diff.png",
+        "input_images": {
+          "d3": "bbdef3e671c5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Add interpolation reference lines for missing values\n// Reference line for gap at x=3 (between x=2 and x=4)\nconst point2 = data.find(d => d.x === 2);\nconst point4 = data.find(d => d.x === 4);\ng.append(\"line\")\n  .attr(\"x1\", x(point2.x))\n  .attr(\"y1\", y(point2.y))\n  .attr(\"x2\", x(point4.x))\n  .attr(\"y2\", y(point4.y))\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"stroke-dasharray\", \"5,5\")\n  .attr(\"opacity\", 0.7);\n\n// Reference line for gap at x=5 (between x=4 and x=6)\nconst point6 = data.find(d => d.x === 6);\ng.append(\"line\")\n  .attr(\"x1\", x(point4.x))\n  .attr(\"y1\", y(point4.y))\n  .attr(\"x2\", x(point6.x))\n  .attr(\"y2\", y(point6.y))\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"stroke-dasharray\", \"5,5\")\n  .attr(\"opacity\", 0.7);\n\n// Add text annotations for missing values\n// Annotation for missing value at x=3\nconst interpolatedY3 = point2.y + (point4.y - point2.y) * ((3 - point2.x) / (point4.x - point2.x));\ng.append(\"text\")\n  .attr(\"x\", x(3))\n  .attr(\"y\", y(interpolatedY3) - 15)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#ff6b6b\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Missing value at x=3\");\n\n// Annotation for missing value at x=5\nconst interpolatedY5 = point4.y + (point6.y - point4.y) * ((5 - point4.x) / (point6.x - point4.x));\ng.append(\"text\")\n  .attr(\"x\", x(5))\n  .attr(\"y\", y(interpolatedY5) - 15)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#ff6b6b\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Missing value at x=5\");\n\n// Add small circles to mark the interpolated positions\ng.append(\"circle\")\n  .attr(\"cx\", x(3))\n  .attr(\"cy\", y(interpolatedY3))\n  .attr(\"r\", 3)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"opacity\", 0.7);\n\ng.append(\"circle\")\n  .attr(\"cx\", x(5))\n  .attr(\"cy\", y(interpolatedY5))\n  .attr(\"r\", 3)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#ff6b6b\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"opacity\", 0.7);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 21.941608905792236,
+        "metadata": {
+          "input_tokens": 1169,
+          "output_tokens": 1848,
+          "total_tokens": 3017,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "02924cce2489/annotated.png",
+            "input_images": {
+              "d3": "02924cce2489/input_d3.png"
+            },
+            "diff": "02924cce2489/diff.png"
+          },
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "02924cce2489/annotated.png",
+        "diff": "02924cce2489/diff.png",
+        "input_images": {
+          "d3": "02924cce2489/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 35, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  { x: 1, y: 10 }, { x: 2, y: 30 }, { x: 3, y: null },\n  { x: 4, y: 15 }, { x: 5, y: null }, { x: 6, y: 40 }, { x: 7, y: 20 }\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\n// Gridlines\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n// Main line (breaks on nulls)\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\n// Points (valid only)\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"class\", \"point\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Axes\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n// ---------------------------\n// Annotations for missing data\n// ---------------------------\n\n// Arrow marker for reference lines\nconst defs = svg.append(\"defs\");\ndefs.append(\"marker\")\n  .attr(\"id\", \"arrow\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 10)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 6)\n  .attr(\"markerHeight\", 6)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5\")\n  .attr(\"fill\", \"#999\");\n\n// Helper: find nearest valid points on either side of a given x\nfunction findNeighborsForMissingX(missingX) {\n  const left = [...data]\n    .filter(d => d.x < missingX && d.y != null && isFinite(d.y))\n    .sort((a, b) => b.x - a.x)[0];\n\n  const right = [...data]\n    .filter(d => d.x > missingX && d.y != null && isFinite(d.y))\n    .sort((a, b) => a.x - b.x)[0];\n\n  return { left, right };\n}\n\n// Draw a dashed reference line (with arrow) between neighbors to indicate interpolation path\nfunction drawInterpolationReference(missingX) {\n  const { left, right } = findNeighborsForMissingX(missingX);\n  if (!left || !right) return;\n\n  g.append(\"line\")\n    .attr(\"class\", `interp-ref interp-ref-${missingX}`)\n    .attr(\"x1\", x(left.x))\n    .attr(\"y1\", y(left.y))\n    .attr(\"x2\", x(right.x))\n    .attr(\"y2\", y(right.y))\n    .attr(\"stroke\", \"#999\")\n    .attr(\"stroke-width\", 1.5)\n    .attr(\"stroke-dasharray\", \"4,3\")\n    .attr(\"marker-end\", \"url(#arrow)\");\n}\n\n// Add missing-value labels at x=3 and x=5\nconst missingXs = [3, 5];\n\nmissingXs.forEach(mx => {\n  // Reference line/arrow showing expected interpolation path across the gap\n  drawInterpolationReference(mx);\n\n  // Place label near the top of the plot at the missing x position\n  g.append(\"text\")\n    .attr(\"class\", `missing-label missing-label-${mx}`)\n    .attr(\"x\", x(mx))\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"fill\", \"#555\")\n    .style(\"font-size\", \"10px\")\n    .text(`Missing value at x=${mx}`);\n\n  // Optional small pointer line from label downwards (keeps label readable)\n  g.append(\"line\")\n    .attr(\"class\", `missing-pointer missing-pointer-${mx}`)\n    .attr(\"x1\", x(mx))\n    .attr(\"y1\", 16)\n    .attr(\"x2\", x(mx))\n    .attr(\"y2\", 28)\n    .attr(\"stroke\", \"#bbb\")\n    .attr(\"stroke-width\", 1);\n});\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.143742322921753,
+        "metadata": {
+          "input_tokens": 981,
+          "output_tokens": 1520,
+          "total_tokens": 2501,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "57fe2c95ee18/annotated.png",
+            "input_images": {
+              "d3": "57fe2c95ee18/input_d3.png"
+            },
+            "diff": "57fe2c95ee18/diff.png"
+          },
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "57fe2c95ee18/annotated.png",
+        "diff": "57fe2c95ee18/diff.png",
+        "input_images": {
+          "d3": "57fe2c95ee18/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Label the missing data points at x=3 and x=5 that cause line breaks, indicating where values are unavailable.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Label the missing data points at x=3 and x=5 that cause line breaks, indicating where values are unavailable.",
+        "model_output": "```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Add labels for missing data points\nconst missingData = data.filter(d => d.y == null || !isFinite(d.y));\ng.selectAll(\".missing-label\")\n  .data(missingData)\n  .enter().append(\"text\")\n  .attr(\"class\", \"missing-label\")\n  .attr(\"x\", d => x(d.x))\n  .attr(\"y\", y(0) - 5) // Position the label slightly above the x-axis\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Missing\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 8.897085428237915,
+        "metadata": {
+          "input_tokens": 1094,
+          "output_tokens": 1127,
+          "total_tokens": 2221,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "abb4d842a894/annotated.png",
+            "input_images": {
+              "d3": "abb4d842a894/input_d3.png"
+            },
+            "diff": "abb4d842a894/diff.png"
+          },
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "abb4d842a894/annotated.png",
+        "diff": "abb4d842a894/diff.png",
+        "input_images": {
+          "d3": "abb4d842a894/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Label the missing data points at x=3 and x=5 that cause line breaks, indicating where values are unavailable.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Label the missing data points at x=3 and x=5 that cause line breaks, indicating where values are unavailable.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 35, left: 40 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  { x: 1, y: 10 }, { x: 2, y: 30 }, { x: 3, y: null },\n  { x: 4, y: 15 }, { x: 5, y: null }, { x: 6, y: 40 }, { x: 7, y: 20 }\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\n// Gridlines (x)\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n// Gridlines (y)\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\n// Valid points\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"class\", \"point\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// --- Asked change: label missing data points (x=3 and x=5) that cause line breaks ---\nconst missingData = data.filter(d => d.y == null || !isFinite(d.y));\n\n// Place missing markers/labels along the baseline (y=0) to indicate \"unavailable\"\nconst missingY = y(0);\n\nconst missingG = g.append(\"g\").attr(\"class\", \"missing-points\");\n\nmissingG.selectAll(\"line.missing-marker\")\n  .data(missingData)\n  .enter()\n  .append(\"line\")\n  .attr(\"class\", \"missing-marker\")\n  .attr(\"x1\", d => x(d.x))\n  .attr(\"x2\", d => x(d.x))\n  .attr(\"y1\", missingY - 6)\n  .attr(\"y2\", missingY + 6)\n  .attr(\"stroke\", \"#d62728\")\n  .attr(\"stroke-width\", 2);\n\nmissingG.selectAll(\"text.missing-label\")\n  .data(missingData)\n  .enter()\n  .append(\"text\")\n  .attr(\"class\", \"missing-label\")\n  .attr(\"x\", d => x(d.x))\n  .attr(\"y\", missingY - 10)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#d62728\")\n  .style(\"font-size\", \"10px\")\n  .text(d => `missing @ x=${d.x}`);\n\n// Axes (x)\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\n// Axes (y)\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 16.582599401474,
+        "metadata": {
+          "input_tokens": 921,
+          "output_tokens": 1156,
+          "total_tokens": 2077,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "a8afc7fdc83c/annotated.png",
+            "input_images": {
+              "d3": "a8afc7fdc83c/input_d3.png"
+            },
+            "diff": "a8afc7fdc83c/diff.png"
+          },
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "a8afc7fdc83c/annotated.png",
+        "diff": "a8afc7fdc83c/diff.png",
+        "input_images": {
+          "d3": "a8afc7fdc83c/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Label the missing data points at x=3 and x=5 that cause line breaks, indicating where values are unavailable.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Label the missing data points at x=3 and x=5 that cause line breaks, indicating where values are unavailable.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Add markers and labels for missing data points\nconst missingData = data.filter(d => d.y == null || !isFinite(d.y));\n\n// Add X markers for missing data points\ng.selectAll(\".missing-marker\")\n  .data(missingData)\n  .enter().append(\"g\")\n  .attr(\"class\", \"missing-marker\")\n  .attr(\"transform\", d => `translate(${x(d.x)}, ${height/2})`)\n  .each(function() {\n    const marker = d3.select(this);\n    // Create X shape with two lines\n    marker.append(\"line\")\n      .attr(\"x1\", -4).attr(\"y1\", -4)\n      .attr(\"x2\", 4).attr(\"y2\", 4)\n      .attr(\"stroke\", \"#ff6b6b\")\n      .attr(\"stroke-width\", 2);\n    marker.append(\"line\")\n      .attr(\"x1\", -4).attr(\"y1\", 4)\n      .attr(\"x2\", 4).attr(\"y2\", -4)\n      .attr(\"stroke\", \"#ff6b6b\")\n      .attr(\"stroke-width\", 2);\n  });\n\n// Add labels for missing data points\ng.selectAll(\".missing-label\")\n  .data(missingData)\n  .enter().append(\"text\")\n  .attr(\"class\", \"missing-label\")\n  .attr(\"x\", d => x(d.x))\n  .attr(\"y\", height/2 + 20)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"#ff6b6b\")\n  .style(\"font-size\", \"10px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"No Data\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 18.493988752365112,
+        "metadata": {
+          "input_tokens": 1106,
+          "output_tokens": 1411,
+          "total_tokens": 2517,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "bb2eac1935dd/annotated.png",
+            "input_images": {
+              "d3": "bb2eac1935dd/input_d3.png"
+            },
+            "diff": "bb2eac1935dd/diff.png"
+          },
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "bb2eac1935dd/annotated.png",
+        "diff": "bb2eac1935dd/diff.png",
+        "input_images": {
+          "d3": "bb2eac1935dd/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Add annotations for missing values\ng.append(\"text\")\n  .attr(\"x\", x(3))\n  .attr(\"y\", y(20))\n  .attr(\"fill\", \"red\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Missing value at x=3\");\n\ng.append(\"text\")\n  .attr(\"x\", x(5))\n  .attr(\"y\", y(20))\n  .attr(\"fill\", \"red\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Missing value at x=5\");\n\n// Add reference lines for interpolation\nconst connectPoints = (x1, y1, x2, y2) => {\n  g.append(\"line\")\n    .attr(\"x1\", x1)\n    .attr(\"y1\", y1)\n    .attr(\"x2\", x2)\n    .attr(\"y2\", y2)\n    .attr(\"stroke\", \"gray\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"stroke-dasharray\", \"5,5\");\n};\n\nconnectPoints(x(2), y(30), x(4), y(15));\nconnectPoints(x(4), y(15), x(6), y(40));\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 179.3124725818634,
+        "metadata": {
+          "input_tokens": 1126,
+          "output_tokens": 1310,
+          "total_tokens": 2436,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "df1bc00705cb/annotated.png",
+            "input_images": {
+              "d3": "df1bc00705cb/input_d3.png"
+            },
+            "diff": "df1bc00705cb/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "df1bc00705cb/annotated.png",
+        "diff": "df1bc00705cb/diff.png",
+        "input_images": {
+          "d3": "df1bc00705cb/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n\n```\n\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 35, left: 40};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst data = [\n  {x: 1, y: 10}, {x: 2, y: 30}, {x: 3, y: null},\n  {x: 4, y: 15}, {x: 5, y: null}, {x: 6, y: 40}, {x: 7, y: 20}\n];\n\nconst x = d3.scaleLinear()\n  .domain(d3.extent(data, d => d.x)).nice()\n  .range([0, width]);\n\nconst y = d3.scaleLinear()\n  .domain([0, d3.max(data, d => d.y)]).nice()\n  .range([height, 0]);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(-height).tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\nconst line = d3.line()\n  .defined(d => d.y != null && isFinite(d.y))\n  .x(d => x(d.x))\n  .y(d => y(d.y));\n\ng.append(\"path\")\n  .datum(data)\n  .attr(\"fill\", \"none\")\n  .attr(\"stroke\", \"#4c78a8\")\n  .attr(\"stroke-width\", 2)\n  .attr(\"d\", line);\n\nconst validData = data.filter(d => d.y != null && isFinite(d.y));\ng.selectAll(\".point\")\n  .data(validData)\n  .enter().append(\"circle\")\n  .attr(\"cx\", d => x(d.x))\n  .attr(\"cy\", d => y(d.y))\n  .attr(\"r\", 4)\n  .attr(\"fill\", \"#4c78a8\");\n\n// Add reference lines for missing values\nconst referenceLine = d3.line()\n  .x(d => x(d.x))\n  .y(d => y(d.y))\n  .strokeDasharray(\"5,5\");\n\ng.append(\"path\")\n  .datum([{x:2, y:30}, {x:4, y:15}])\n  .attr(\"stroke\", \"#ff4444\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"d\", referenceLine);\n\ng.append(\"path\")\n  .datum([{x:4, y:15}, {x:6, y:40}])\n  .attr(\"stroke\", \"#ff4444\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"d\", referenceLine);\n\n// Add text annotations\ng.append(\"text\")\n  .attr(\"x\", x(3))\n  .attr(\"y\", y(20))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .attr(\"fill\", \"black\")\n  .text(\"Missing value at x=3\");\n\ng.append(\"text\")\n  .attr(\"x\", x(5))\n  .attr(\"y\", y(30))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .attr(\"fill\", \"black\")\n  .text(\"Missing value at x=5\");\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2).attr(\"y\", 30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"x\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2).attr(\"y\", -30)\n  .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\").text(\"y\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 31.088948488235474,
+        "metadata": {
+          "input_tokens": 962,
+          "output_tokens": 1522,
+          "total_tokens": 2484,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "f6696ca8af57/annotated.png",
+            "input_images": {
+              "d3": "f6696ca8af57/input_d3.png"
+            },
+            "diff": "f6696ca8af57/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "f6696ca8af57/annotated.png",
+        "diff": "f6696ca8af57/diff.png",
+        "input_images": {
+          "d3": "f6696ca8af57/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ],
   "task_type": "annotation",

@@ -21,6 +21,7 @@ from typing import Any
 from annobench.dataset_manager import DatasetManager
 from annobench.evaluators.diff_processor import DiffProcessor, sanitize_for_json
 from annobench.result_manager import (
+    BenchmarkSummary,
     ChartResult,
     ResultManager,
     TaskResult as TaskResultData,
@@ -85,6 +86,8 @@ class _ActiveRun:
         self.cancel_event = threading.Event()
         self.thread: threading.Thread | None = None
         self.lock = threading.Lock()
+        self.batch_run_id: str | None = None
+        self.batch_model_index: int | None = None
 
     def get_info(self) -> ActiveRunInfo:
         with self.lock:
@@ -266,6 +269,36 @@ def _run_benchmark_thread(
     start_time = active_run.start_time
     run_id = active_run.run_id
     raw_task_ids_by_dataset: dict[str, list[list[str]]] | None = request_config.get("task_ids_by_dataset")
+    batch_run_id: str | None = active_run.batch_run_id
+    batch_model_index: int | None = active_run.batch_model_index
+    chart_results: list[ChartResult] = []
+
+    def _fallback_model_info() -> dict[str, Any]:
+        return {
+            "model_name": runner_config.get("model_name", "unknown"),
+            "model_type": runner_config.get("type", "unknown"),
+            "config": {
+                "temperature": runner_config.get("temperature"),
+                "image_generation_model": runner_config.get("image_generation_model", ""),
+            },
+        }
+
+    def _finalize_batch_slice(mi: dict[str, Any], crs: list[ChartResult], dur: float, st: str) -> None:
+        if batch_run_id is None or batch_model_index is None:
+            return
+        summ = (
+            result_manager.compute_summary(crs)
+            if crs
+            else BenchmarkSummary(total_tasks=0, total_charts=0, qa_tasks=0, annotation_tasks=0, errors=0)
+        )
+        result_manager.finalize_batch_sub_run(batch_run_id, batch_model_index, mi, summ, dur, st)
+
+    if active_run.cancel_event.is_set():
+        with active_run.lock:
+            active_run.status = "stopped"
+            active_run.current_task = None
+        _finalize_batch_slice(_fallback_model_info(), [], 0.0, "stopped")
+        return
 
     try:
         try:
@@ -274,16 +307,21 @@ def _run_benchmark_thread(
                 with active_run.lock:
                     active_run.status = "error"
                     active_run.error = "Model/service is not available"
+                _finalize_batch_slice(_fallback_model_info(), [], 0.0, "error")
                 return
         except Exception as e:
             with active_run.lock:
                 active_run.status = "error"
                 active_run.error = f"Failed to create runner: {e}"
+            _finalize_batch_slice(_fallback_model_info(), [], 0.0, "error")
             return
 
         model_info = runner.get_model_info()
         with active_run.lock:
             active_run.model_info = model_info
+
+        if batch_run_id is not None and batch_model_index is not None:
+            result_manager.register_batch_sub_model_info(batch_run_id, batch_model_index, model_info)
 
         input_types = request_config.get("input_types", ["vegalite"])
         output_type = request_config.get("output_type", "d3")
@@ -306,10 +344,10 @@ def _run_benchmark_thread(
 
         for dataset_id, dm in datasets:
             task_executor = TaskExecutor(dm, executor_config)
-            raw_pairs = raw_task_ids_by_dataset.get(dataset_id) if raw_task_ids_by_dataset else None
             allowed_pairs: set[tuple[str, str]] | None = None
-            if raw_pairs is not None:
-                allowed_pairs = {(p[0], p[1]) for p in raw_pairs}
+            if raw_task_ids_by_dataset is not None:
+                raw_pairs = raw_task_ids_by_dataset.get(dataset_id)
+                allowed_pairs = {(p[0], p[1]) for p in raw_pairs} if raw_pairs else set()
             charts = dm.list_charts()
 
             for chart in charts:
@@ -335,10 +373,10 @@ def _run_benchmark_thread(
             active_run.status = "running"
             active_run.total_tasks = total_tasks
 
-        result_manager.init_run_index(run_id, timestamp, model_info, benchmark_config)
+        if batch_run_id is None:
+            result_manager.init_run_index(run_id, timestamp, model_info, benchmark_config)
 
         completed = 0
-        chart_results: list[ChartResult] = []
         flat_results: list[dict[str, Any]] = []
         cancelled = False
 
@@ -405,10 +443,26 @@ def _run_benchmark_thread(
 
                 vlm_evals_from_entry = task_result.metadata.get("_vlm_evaluations", [])
 
-                result_manager.save_task_incremental(
-                    model_info, benchmark_config,
-                    run_id, dataset_id, chart_id, task_result,
-                )
+                if batch_run_id is not None:
+                    sub_rid = (
+                        f"{batch_run_id}_m{batch_model_index}"
+                        if batch_model_index is not None
+                        else None
+                    )
+                    result_manager.save_task_incremental_for_batch(
+                        batch_run_id,
+                        model_info,
+                        benchmark_config,
+                        dataset_id,
+                        chart_id,
+                        task_result,
+                        sub_run_id=sub_rid,
+                    )
+                else:
+                    result_manager.save_task_incremental(
+                        model_info, benchmark_config,
+                        run_id, dataset_id, chart_id, task_result,
+                    )
 
                 chart_task_results.append(task_result)
 
@@ -476,7 +530,10 @@ def _run_benchmark_thread(
         final_status = "stopped" if cancelled else "completed"
 
         summary = result_manager.compute_summary(chart_results)
-        result_manager.finalize_run(run_id, summary, duration, final_status)
+        if batch_run_id is not None:
+            _finalize_batch_slice(model_info, chart_results, duration, final_status)
+        else:
+            result_manager.finalize_run(run_id, summary, duration, final_status)
 
         with active_run.lock:
             active_run.summary = {
@@ -498,6 +555,8 @@ def _run_benchmark_thread(
             active_run.status = "error"
             active_run.error = str(e)
             active_run.current_task = None
+        mi = active_run.model_info or _fallback_model_info()
+        _finalize_batch_slice(mi, chart_results, 0.0, "error")
 
 
 class RunManager:
@@ -517,8 +576,11 @@ class RunManager:
         output_type: str = "d3",
         prompt_level: str = "Execution",
         chart_description_levels: list[str] | None = None,
+        batch_run_id: str | None = None,
+        batch_model_index: int | None = None,
+        active_run_id: str | None = None,
     ) -> str:
-        """Start a benchmark run in a background thread. Returns the run_id."""
+        """Start a benchmark run in a background thread. Returns the active run_id."""
         self._cleanup_completed()
 
         api_key = _resolve_api_key(llm_config)
@@ -540,7 +602,12 @@ class RunManager:
             runner_config["base_url"] = llm_config["base_url"]
 
         start_time = datetime.now()
-        run_id = result_manager._generate_run_id(llm_config["model_name"], start_time)
+        if batch_run_id is not None:
+            if batch_model_index is None:
+                raise ValueError("batch_model_index required when batch_run_id is set")
+            run_id = active_run_id or f"{batch_run_id}_m{batch_model_index}"
+        else:
+            run_id = result_manager._generate_run_id(llm_config["model_name"], start_time)
 
         dataset_ids = [ds_id for ds_id, _ in datasets]
         benchmark_config = {
@@ -566,6 +633,9 @@ class RunManager:
             model_name=llm_config["model_name"],
         )
         active_run.start_time = start_time
+        if batch_run_id is not None:
+            active_run.batch_run_id = batch_run_id
+            active_run.batch_model_index = batch_model_index
 
         thread = threading.Thread(
             target=_run_benchmark_thread,
@@ -594,20 +664,139 @@ class RunManager:
             return None
         return active_run.get_detail()
 
-    def stop_run(self, run_id: str) -> bool:
+    def stop_run(self, run_id: str) -> list[str]:
+        """Stop this run and every active slice that shares the same batch_run_id.
+
+        Returns run_ids that received a cancel/stopping signal (empty if run_id unknown).
+        """
         with self._lock:
             active_run = self._active_runs.get(run_id)
-        if active_run is None:
-            return False
-        active_run.cancel_event.set()
-        with active_run.lock:
-            if active_run.status == "running":
-                active_run.status = "stopping"
-        return True
+            if active_run is None:
+                return []
+            batch_id = active_run.batch_run_id
+            if batch_id is not None:
+                targets = [r for r in self._active_runs.values() if r.batch_run_id == batch_id]
+            else:
+                targets = [active_run]
+
+        stopped: list[str] = []
+        for ar in targets:
+            ar.cancel_event.set()
+            with ar.lock:
+                if ar.status == "running":
+                    ar.status = "stopping"
+                elif ar.status in ("pending", "starting"):
+                    ar.status = "stopping"
+            stopped.append(ar.run_id)
+        return stopped
 
     def is_active(self, run_id: str) -> bool:
         with self._lock:
             return run_id in self._active_runs
+
+    def start_sequential_batch(
+        self,
+        llm_configs: list[dict[str, Any]],
+        datasets: list[tuple[str, DatasetManager]],
+        result_manager: ResultManager,
+        task_ids_by_dataset: dict[str, list[list[str]]] | None = None,
+        input_types: list[str] | None = None,
+        output_type: str = "d3",
+        prompt_level: str = "Execution",
+        chart_description_levels: list[str] | None = None,
+        batch_run_id: str | None = None,
+    ) -> list[str]:
+        """Start multiple benchmark runs sequentially. Returns all active run_ids immediately."""
+        self._cleanup_completed()
+        start_time = datetime.now()
+
+        dataset_ids = [ds_id for ds_id, _ in datasets]
+        benchmark_config = {
+            "dataset_ids": dataset_ids,
+            "input_types": input_types or ["vegalite"],
+            "output_type": output_type,
+            "task_ids_by_dataset": task_ids_by_dataset,
+            "prompt_level": prompt_level,
+            "chart_description_levels": chart_description_levels,
+        }
+
+        request_config = {
+            "task_ids_by_dataset": task_ids_by_dataset,
+            "input_types": input_types or ["vegalite"],
+            "output_type": output_type,
+            "prompt_level": prompt_level,
+            "chart_description_levels": chart_description_levels,
+        }
+
+        run_entries: list[tuple[str, _ActiveRun, dict[str, Any]]] = []
+
+        for i, llm_config in enumerate(llm_configs):
+            api_key = _resolve_api_key(llm_config)
+            runner_config = {
+                "type": llm_config["provider"],
+                "model_name": llm_config["model_name"],
+                "supports_vision": llm_config.get("supports_vision", False),
+                "supports_image_generation": llm_config.get("supports_image_generation", False),
+                "image_generation_model": llm_config.get("image_generation_model", "gpt-image-1.5"),
+                "image_generation_quality": llm_config.get("image_generation_quality", "high"),
+                "temperature": llm_config.get("temperature", 0.1),
+                "max_tokens": llm_config.get("max_tokens", 16384),
+                "timeout": llm_config.get("timeout", 1800),
+            }
+            if api_key:
+                runner_config["api_key"] = api_key
+            if llm_config.get("base_url"):
+                runner_config["base_url"] = llm_config["base_url"]
+
+            if batch_run_id is not None:
+                run_id = f"{batch_run_id}_m{i}"
+            else:
+                run_id = result_manager._generate_run_id(llm_config["model_name"], start_time)
+            active_run = _ActiveRun(
+                run_id=run_id,
+                config=benchmark_config,
+                model_name=llm_config["model_name"],
+            )
+            active_run.start_time = start_time
+            active_run.status = "pending"
+            if batch_run_id is not None:
+                active_run.batch_run_id = batch_run_id
+                active_run.batch_model_index = i
+
+            with self._lock:
+                self._active_runs[run_id] = active_run
+
+            run_entries.append((run_id, active_run, runner_config))
+
+        coordinator = threading.Thread(
+            target=self._sequential_coordinator,
+            args=(run_entries, datasets, result_manager, benchmark_config, request_config),
+            daemon=True,
+            name="sequential-batch",
+        )
+        coordinator.start()
+
+        return [run_id for run_id, _, _ in run_entries]
+
+    def _sequential_coordinator(
+        self,
+        run_entries: list[tuple[str, "_ActiveRun", dict[str, Any]]],
+        datasets: list[tuple[str, DatasetManager]],
+        result_manager: ResultManager,
+        benchmark_config: dict[str, Any],
+        request_config: dict[str, Any],
+    ) -> None:
+        """Run benchmark threads one at a time in sequence."""
+        for _run_id, active_run, runner_config in run_entries:
+            thread = threading.Thread(
+                target=_run_benchmark_thread,
+                args=(active_run, datasets, result_manager, runner_config, benchmark_config, request_config),
+                daemon=True,
+                name=f"benchmark-{active_run.run_id}",
+            )
+            active_run.thread = thread
+            thread.start()
+            thread.join()
 
     def _cleanup_completed(self) -> None:
         with self._lock:

@@ -82,6 +82,7 @@
 	let manualEvalTask = $state<TaskResult | null>(null);
 	let manualEvalModelInfo = $state<Record<string, unknown> | null>(null);
 	let manualEvalBenchmarkConfig = $state<Record<string, unknown> | null>(null);
+	let manualEvalRunId = $state('');
 	let submittingManualEval = $state<string | null>(null);
 
 	// Formats that can be rendered as charts
@@ -147,16 +148,23 @@
 		}
 	}
 
-	function openManualEval(result: TaskResult, modelInfo: Record<string, unknown>, benchmarkConfig: Record<string, unknown>) {
+	function openManualEval(
+		result: TaskResult,
+		modelInfo: Record<string, unknown>,
+		benchmarkConfig: Record<string, unknown>,
+		runId = ''
+	) {
 		manualEvalTask = result;
 		manualEvalModelInfo = modelInfo;
 		manualEvalBenchmarkConfig = benchmarkConfig;
+		manualEvalRunId = runId;
 	}
 
 	function closeManualEvalModal() {
 		manualEvalTask = null;
 		manualEvalModelInfo = null;
 		manualEvalBenchmarkConfig = null;
+		manualEvalRunId = '';
 	}
 
 	async function handleManualEvalSubmit(
@@ -170,6 +178,7 @@
 		submittingManualEval = key;
 		try {
 			const submitResult = await submitManualEvaluation(
+				manualEvalRunId,
 				result.dataset_id ?? datasetId ?? 'unknown',
 				result.chart_id,
 				result.task_id,
@@ -193,10 +202,12 @@
 	async function handleDeleteManualEval(
 		result: TaskResult,
 		modelInfo: Record<string, unknown>,
-		benchmarkConfig: Record<string, unknown>
+		benchmarkConfig: Record<string, unknown>,
+		runId = ''
 	) {
 		if (!participantState.participantId) return;
 		const res = await deleteManualEvaluation(
+			runId,
 			result.dataset_id ?? datasetId ?? 'unknown',
 			result.chart_id,
 			result.task_id,
@@ -343,7 +354,7 @@
 	let selectedDimension = $state<DimensionKey>('input_output');
 	let selectedVlmJudge = $state<string>('');
 
-	const RUBRIC_COLORS = ['#00d4ff', '#a855f7', '#10b981', '#f59e0b', '#ec4899', '#6366f1'];
+	const RUBRIC_COLORS = ['#4269d0', '#efb118', '#ff725c', '#6cc5b0', '#3ca951'];
 
 	// ── Statistics ────────────────────────────────────────────────────
 	function mean(arr: number[]): number {
@@ -740,6 +751,7 @@
 		model_name: string;
 		model_info: Record<string, unknown>;
 		benchmark_config: Record<string, unknown>;
+		run_id?: string;
 	};
 	let chartResults = $state<ChartResultEntry[]>([]);
 	let chartResultsLoading = $state(false);
@@ -1409,13 +1421,21 @@
 										</div>
 										<TaskResultRow
 											result={entry}
-											runId=""
+											runId={entry.run_id ?? ''}
 											chartApiBase={chartApiBase}
 											showChartId={false}
-											onOpenManualEval={(r) => openManualEval(r, entry.model_info, entry.benchmark_config)}
-											onDeleteManualEval={(r) => handleDeleteManualEval(r, entry.model_info, entry.benchmark_config)}
+											onOpenManualEval={(r) =>
+												openManualEval(r, entry.model_info, entry.benchmark_config, entry.run_id ?? '')}
+											onDeleteManualEval={(r) =>
+												handleDeleteManualEval(
+													r,
+													entry.model_info,
+													entry.benchmark_config,
+													entry.run_id ?? ''
+												)}
 											onSaveGodModeEval={async (r, pid, responses) => {
 												await submitManualEvaluation(
+													entry.run_id ?? '',
 													r.dataset_id ?? datasetId,
 													r.chart_id,
 													r.task_id,
@@ -1505,21 +1525,34 @@
 								</div>
 							</div>
 							<div class="divide-y divide-white/5">
-								{#each run.task_results as tr (tr.task_id)}
+								{#each run.task_results as tr, histIdx (`${run.run_id}-${histIdx}`)}
 								<TaskResultRow
 									result={tr}
 									runId={run.run_id}
 									chartApiBase={chartApiBase}
 									showChartId={false}
-									onOpenManualEval={(r) => openManualEval(r, run.model_info, run.benchmark_config)}
-									onDeleteManualEval={(r) => handleDeleteManualEval(r, run.model_info, run.benchmark_config)}
+									onOpenManualEval={(r) =>
+										openManualEval(
+											r,
+											r.model_info ?? run.model_info,
+											r.benchmark_config ?? run.benchmark_config,
+											run.run_id
+										)}
+									onDeleteManualEval={(r) =>
+										handleDeleteManualEval(
+											r,
+											r.model_info ?? run.model_info,
+											r.benchmark_config ?? run.benchmark_config,
+											run.run_id
+										)}
 									onSaveGodModeEval={async (r, pid, responses) => {
 										await submitManualEvaluation(
+											run.run_id,
 											r.dataset_id ?? datasetId,
 											r.chart_id,
 											r.task_id,
-											run.model_info,
-											run.benchmark_config,
+											r.model_info ?? run.model_info,
+											r.benchmark_config ?? run.benchmark_config,
 											pid,
 											responses
 										);

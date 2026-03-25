@@ -41,11 +41,16 @@
 		selectedKeys: Set<string>;
 	}
 
-	interface LoadedRun {
-		run_id: string;
+	interface LoadedRunSlice {
 		model_info: Record<string, unknown>;
 		benchmark_config: Record<string, unknown>;
 		tasks: TaskRef[];
+	}
+
+	interface LoadedRun {
+		run_id: string;
+		/** One entry for a normal run; one per model for `batch` API responses. */
+		slices: LoadedRunSlice[];
 	}
 
 	interface ExportTask {
@@ -275,19 +280,21 @@
 			if (!filteredRunIdSet.has(runId)) continue;
 			const loaded = runDetailsCache[runId];
 			if (!loaded) continue;
-			const ck = buildConfigKey(loaded.model_info, loaded.benchmark_config);
-			for (const t of loaded.tasks) {
-				const dk = taskDedupeKey(ck, t.chart_id, t.task_id);
-				if (!tasks.has(dk)) {
-					tasks.set(dk, {
-						model_info: loaded.model_info,
-						benchmark_config: loaded.benchmark_config,
-						dataset_id: t.dataset_id,
-						chart_id: t.chart_id,
-						task_id: t.task_id,
-						task_type: t.task_type,
-						cfgKey: ck
-					});
+			for (const slice of loaded.slices) {
+				const ck = buildConfigKey(slice.model_info, slice.benchmark_config);
+				for (const t of slice.tasks) {
+					const dk = taskDedupeKey(ck, t.chart_id, t.task_id);
+					if (!tasks.has(dk)) {
+						tasks.set(dk, {
+							model_info: slice.model_info,
+							benchmark_config: slice.benchmark_config,
+							dataset_id: t.dataset_id,
+							chart_id: t.chart_id,
+							task_id: t.task_id,
+							task_type: t.task_type,
+							cfgKey: ck
+						});
+					}
 				}
 			}
 		}
@@ -373,6 +380,15 @@
 
 	// ── Run selection functions ───────────────────────────────────────
 
+	function resultsToTaskRefs(results: Record<string, unknown>[]): TaskRef[] {
+		return results.map((r) => ({
+			dataset_id: (r.dataset_id as string) ?? '',
+			chart_id: r.chart_id as string,
+			task_id: r.task_id as string,
+			task_type: r.task_type as string
+		}));
+	}
+
 	async function fetchRunDetails(runId: string): Promise<LoadedRun | null> {
 		try {
 			const response = await fetch(
@@ -380,16 +396,28 @@
 			);
 			if (!response.ok) return null;
 			const data = await response.json();
+			const bc = data.benchmark_config as Record<string, unknown>;
+
+			if (data.batch && Array.isArray(data.model_runs) && data.model_runs.length > 0) {
+				const slices: LoadedRunSlice[] = data.model_runs.map(
+					(mr: Record<string, unknown>) => ({
+						model_info: (mr.model_info as Record<string, unknown>) ?? {},
+						benchmark_config: bc,
+						tasks: resultsToTaskRefs((mr.results as Record<string, unknown>[]) ?? [])
+					})
+				);
+				return { run_id: data.run_id, slices };
+			}
+
 			return {
 				run_id: data.run_id,
-				model_info: data.model_info,
-				benchmark_config: data.benchmark_config,
-				tasks: (data.results ?? []).map((r: Record<string, unknown>) => ({
-					dataset_id: (r.dataset_id as string) ?? '',
-					chart_id: r.chart_id as string,
-					task_id: r.task_id as string,
-					task_type: r.task_type as string
-				}))
+				slices: [
+					{
+						model_info: (data.model_info as Record<string, unknown>) ?? {},
+						benchmark_config: bc,
+						tasks: resultsToTaskRefs((data.results as Record<string, unknown>[]) ?? [])
+					}
+				]
 			};
 		} catch {
 			return null;
@@ -759,7 +787,7 @@
 											<Loader2 class="h-4 w-4 flex-shrink-0 animate-spin text-[var(--color-aurora-cyan)]/60" />
 										{:else if isSelected && cached}
 											<span class="text-xs text-[var(--color-aurora-cyan)]">
-												{cached.tasks.length} tasks
+												{cached.slices.reduce((n, s) => n + s.tasks.length, 0)} tasks
 											</span>
 										{/if}
 									</button>

@@ -17,6 +17,7 @@
 	import { API_BASE } from '$lib/utils';
 	import { scoringRubricsState, loadScoringRubrics } from '$lib/stores.svelte';
 	import { computeAgreementStats, type AgreementResult } from '$lib/agreement';
+	import { AGREEMENT_PAIRWISE_MAD_HEATMAP_COLORS } from '$lib/agreementCharts';
 	import EChart from '$lib/components/EChart.svelte';
 
 	interface TrialEntry {
@@ -261,7 +262,7 @@
 				orient: 'horizontal',
 				left: 'center',
 				bottom: 0,
-				inRange: { color: ['#06b6d4', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899'] },
+				inRange: { color: [...AGREEMENT_PAIRWISE_MAD_HEATMAP_COLORS] },
 				textStyle: { color: 'rgba(255,255,255,0.5)', fontSize: 10 }
 			},
 			series: [

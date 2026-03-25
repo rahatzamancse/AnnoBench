@@ -3675,6 +3675,707 @@
           ]
         }
       ]
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Add reference line at 0.0 level (already present, but making it more prominent if needed)\n  // The existing black line at y(0) serves this purpose.\n  // If a thicker or different colored line was desired, it would be modified here.\n  // For now, we'll ensure it's clearly visible.\n\n  // Label for Clinton surplus era (near 1998-2000)\n  g.append(\"text\")\n    .attr(\"x\", x(1999)) // Position around 1999\n    .attr(\"y\", y(0.2)) // Slightly above the zero line\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"darkgreen\")\n    .text(\"Clinton surplus era\");\n\n  // Label for Financial crisis deficit (around 2008-2009)\n  g.append(\"text\")\n    .attr(\"x\", x(2008.5)) // Position around 2008-2009\n    .attr(\"y\", y(-0.8)) // Below the zero line, where the deficit is steep\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"darkred\")\n    .text(\"Financial crisis deficit\");\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.480756282806396,
+        "metadata": {
+          "input_tokens": 1536,
+          "output_tokens": 1740,
+          "total_tokens": 3276,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "392a7fa728b5/annotated.png",
+            "input_images": {
+              "d3": "392a7fa728b5/input_d3.png"
+            },
+            "diff": "392a7fa728b5/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "392a7fa728b5/annotated.png",
+        "diff": "392a7fa728b5/diff.png",
+        "input_images": {
+          "d3": "392a7fa728b5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Prominent $0.0 reference line (full width)\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", width)\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"stroke-dasharray\", \"5,5\");\n\n  // Zero line up to currentYear (original)\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Clinton surplus era label (around 1998-2000)\n  g.append(\"text\")\n    .attr(\"x\", x(1999))\n    .attr(\"y\", y(0.15))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"#2d5016\")\n    .text(\"Clinton surplus era\");\n\n  // Financial crisis deficit label (around 2008-2009)\n  g.append(\"text\")\n    .attr(\"x\", x(2009))\n    .attr(\"y\", y(-1.2))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"#8b0000\")\n    .text(\"Financial crisis deficit\");\n\n  // Arrow pointing to the steep drop around 2008-2009\n  g.append(\"path\")\n    .attr(\"d\", \"M0,-10 L-5,-5 L5,-5 Z\")\n    .attr(\"transform\", `translate(${x(2009)},${y(-0.8)})`)\n    .attr(\"fill\", \"#8b0000\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 21.043832302093506,
+        "metadata": {
+          "input_tokens": 1555,
+          "output_tokens": 1851,
+          "total_tokens": 3406,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "fb67d5e7be44/annotated.png",
+            "input_images": {
+              "d3": "fb67d5e7be44/input_d3.png"
+            },
+            "diff": "fb67d5e7be44/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "fb67d5e7be44/annotated.png",
+        "diff": "fb67d5e7be44/diff.png",
+        "input_images": {
+          "d3": "fb67d5e7be44/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // --- Reference line at $0.0 level (make it prominent) ---\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", width)\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#111\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"stroke-opacity\", 0.9);\n\n  // Optional small label for the reference line\n  g.append(\"text\")\n    .attr(\"x\", width + 6)\n    .attr(\"y\", y(0))\n    .attr(\"dy\", \"0.35em\")\n    .attr(\"font-size\", 11)\n    .attr(\"fill\", \"#111\")\n    .text(\"$0.0\");\n\n  // Zero line up to currentYear (kept, but now sits on top of the prominent 0-line segment)\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // --- Annotation: Clinton surplus era (near 1998-2000) ---\n  // Place label slightly above the 0 line around 1999.\n  g.append(\"text\")\n    .attr(\"x\", x(1999) + 6)\n    .attr(\"y\", y(0) - 28)\n    .attr(\"font-size\", 12)\n    .attr(\"font-weight\", 600)\n    .attr(\"fill\", \"#2b5d87\")\n    .text(\"Clinton surplus era\");\n\n  // Small leader line to the 0 line near 1999\n  g.append(\"line\")\n    .attr(\"x1\", x(1999) + 10)\n    .attr(\"x2\", x(1999) + 10)\n    .attr(\"y1\", y(0) - 22)\n    .attr(\"y2\", y(0) - 2)\n    .attr(\"stroke\", \"#2b5d87\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"stroke-opacity\", 0.9);\n\n  // --- Annotation: Financial crisis deficit (around 2008-2009) ---\n  // Find the actual point closest to forecastYear 2009 (fallback to 2008 if needed).\n  const crisisPoint =\n    budgetsActual.find(d => d.forecastYear === 2009) ||\n    budgetsActual.find(d => d.forecastYear === 2008) ||\n    budgetsActual[budgetsActual.length - 1];\n\n  if (crisisPoint) {\n    const cx = x(crisisPoint.forecastYear);\n    const cy = y(crisisPoint.value);\n\n    // Label\n    g.append(\"text\")\n      .attr(\"x\", cx - 140)\n      .attr(\"y\", cy - 20)\n      .attr(\"font-size\", 12)\n      .attr(\"font-weight\", 600)\n      .attr(\"fill\", \"#2b5d87\")\n      .text(\"Financial crisis deficit\");\n\n    // Leader line to the steep drop point\n    g.append(\"line\")\n      .attr(\"x1\", cx - 10)\n      .attr(\"x2\", cx)\n      .attr(\"y1\", cy - 16)\n      .attr(\"y2\", cy)\n      .attr(\"stroke\", \"#2b5d87\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.9);\n\n    // Small dot at the referenced point\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", cy)\n      .attr(\"r\", 3)\n      .attr(\"fill\", \"#2b5d87\");\n  }\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.740464210510254,
+        "metadata": {
+          "input_tokens": 1303,
+          "output_tokens": 1958,
+          "total_tokens": 3261,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "5a9a8b2b928a/annotated.png",
+            "input_images": {
+              "d3": "5a9a8b2b928a/input_d3.png"
+            },
+            "diff": "5a9a8b2b928a/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "5a9a8b2b928a/annotated.png",
+        "diff": "5a9a8b2b928a/diff.png",
+        "input_images": {
+          "d3": "5a9a8b2b928a/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nChart Description: An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010).\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear (made more prominent)\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(d3.max(forecastYears))) // Extend to the end of the chart\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1.5) // Slightly thicker\n    .attr(\"stroke-dasharray\", \"4 2\"); // Dashed for distinction\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Label for Clinton surplus era\n  g.append(\"text\")\n    .attr(\"x\", x(1998) + (x(2000) - x(1998)) / 2) // Position between 1998 and 2000\n    .attr(\"y\", y(0.2)) // Slightly above the zero line\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"darkgreen\")\n    .text(\"Clinton surplus era\");\n\n  // Label for Financial crisis deficit\n  g.append(\"text\")\n    .attr(\"x\", x(2008) + (x(2009) - x(2008)) / 2) // Position between 2008 and 2009\n    .attr(\"y\", y(-1.2)) // Below the steep drop\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"darkred\")\n    .text(\"Financial crisis deficit\");\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.083287239074707,
+        "metadata": {
+          "input_tokens": 1596,
+          "output_tokens": 1723,
+          "total_tokens": 3319,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "ea190936e4a2/annotated.png",
+            "input_images": {
+              "d3": "ea190936e4a2/input_d3.png"
+            },
+            "diff": "ea190936e4a2/diff.png"
+          },
+          "chart_description": "An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "ea190936e4a2/annotated.png",
+        "diff": "ea190936e4a2/diff.png",
+        "input_images": {
+          "d3": "ea190936e4a2/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nChart Description: An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010).\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Prominent $0.0 reference line across entire chart\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", width)\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#333\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"stroke-dasharray\", \"5,5\")\n    .attr(\"opacity\", 0.8);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Clinton surplus era label (around 1998-2000)\n  g.append(\"text\")\n    .attr(\"x\", x(1999))\n    .attr(\"y\", y(0.15))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"#2d5016\")\n    .text(\"Clinton surplus era\");\n\n  // Financial crisis deficit label (around 2008-2009)\n  g.append(\"text\")\n    .attr(\"x\", x(2009))\n    .attr(\"y\", y(-1.2))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"#8b0000\")\n    .text(\"Financial crisis deficit\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 19.956233978271484,
+        "metadata": {
+          "input_tokens": 1614,
+          "output_tokens": 1770,
+          "total_tokens": 3384,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "1f07ad080333/annotated.png",
+            "input_images": {
+              "d3": "1f07ad080333/input_d3.png"
+            },
+            "diff": "1f07ad080333/diff.png"
+          },
+          "chart_description": "An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "1f07ad080333/annotated.png",
+        "diff": "1f07ad080333/diff.png",
+        "input_images": {
+          "d3": "1f07ad080333/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding"
+        ]
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nChart Description: An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010).\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent\n    .filter(d => d.forecastYear === d.budgetYear - 1)\n    .sort((a, b) => a.forecastYear - b.forecastYear);\n\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // --- CHANGE 1: Add a prominent $0.0 reference line (full width) + label ---\n  const zeroY = y(0);\n\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", width)\n    .attr(\"y1\", zeroY)\n    .attr(\"y2\", zeroY)\n    .attr(\"stroke\", \"#111\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"stroke-opacity\", 0.9);\n\n  g.append(\"text\")\n    .attr(\"x\", width - 6)\n    .attr(\"y\", zeroY - 6)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"font-size\", 11)\n    .attr(\"fill\", \"#111\")\n    .text(\"$0.0\");\n\n  // Keep the original \"up to currentYear\" zero line (now subtle so it doesn't compete)\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", zeroY)\n    .attr(\"y2\", zeroY)\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"stroke-opacity\", 0.25);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${zeroY + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // --- CHANGE 2: Label surplus period near 1998-2000 ---\n  // Find a representative point in the surplus era from the actual series (prefer 1999, else 1998/2000)\n  const surplusCandidateYears = [1999, 1998, 2000];\n  const surplusPoint =\n    surplusCandidateYears\n      .map(yr => budgetsActual.find(d => d.forecastYear === yr))\n      .find(Boolean);\n\n  if (surplusPoint) {\n    const sx = x(surplusPoint.forecastYear);\n    const sy = y(surplusPoint.value);\n\n    // small pointer\n    g.append(\"circle\")\n      .attr(\"cx\", sx)\n      .attr(\"cy\", sy)\n      .attr(\"r\", 3)\n      .attr(\"fill\", \"steelblue\")\n      .attr(\"stroke\", \"#fff\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"line\")\n      .attr(\"x1\", sx)\n      .attr(\"y1\", sy)\n      .attr(\"x2\", sx + 55)\n      .attr(\"y2\", sy - 25)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.8);\n\n    g.append(\"text\")\n      .attr(\"x\", sx + 60)\n      .attr(\"y\", sy - 28)\n      .attr(\"font-size\", 12)\n      .attr(\"fill\", \"#333\")\n      .attr(\"font-weight\", 600)\n      .text(\"Clinton surplus era\");\n  } else {\n    // Fallback placement if data doesn't include those years in the actual series\n    g.append(\"text\")\n      .attr(\"x\", x(1999) + 10)\n      .attr(\"y\", y(0) - 35)\n      .attr(\"font-size\", 12)\n      .attr(\"fill\", \"#333\")\n      .attr(\"font-weight\", 600)\n      .text(\"Clinton surplus era\");\n  }\n\n  // --- CHANGE 3: Label steep drop around 2008-2009 ---\n  const crisisCandidateYears = [2009, 2008];\n  const crisisPoint =\n    crisisCandidateYears\n      .map(yr => budgetsActual.find(d => d.forecastYear === yr))\n      .find(Boolean);\n\n  if (crisisPoint) {\n    const cx = x(crisisPoint.forecastYear);\n    const cy = y(crisisPoint.value);\n\n    g.append(\"circle\")\n      .attr(\"cx\", cx)\n      .attr(\"cy\", cy)\n      .attr(\"r\", 3)\n      .attr(\"fill\", \"steelblue\")\n      .attr(\"stroke\", \"#fff\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"line\")\n      .attr(\"x1\", cx)\n      .attr(\"y1\", cy)\n      .attr(\"x2\", cx - 85)\n      .attr(\"y2\", cy - 10)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.8);\n\n    g.append(\"text\")\n      .attr(\"x\", cx - 90)\n      .attr(\"y\", cy - 14)\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"font-size\", 12)\n      .attr(\"fill\", \"#333\")\n      .attr(\"font-weight\", 600)\n      .text(\"Financial crisis deficit\");\n  } else {\n    // Fallback placement if data doesn't include those years in the actual series\n    g.append(\"text\")\n      .attr(\"x\", x(2009) - 10)\n      .attr(\"y\", y(-1.2))\n      .attr(\"text-anchor\", \"end\")\n      .attr(\"font-size\", 12)\n      .attr(\"fill\", \"#333\")\n      .attr(\"font-weight\", 600)\n      .text(\"Financial crisis deficit\");\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 37.35917925834656,
+        "metadata": {
+          "input_tokens": 1356,
+          "output_tokens": 2253,
+          "total_tokens": 3609,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "795782bc5d4e/annotated.png",
+            "input_images": {
+              "d3": "795782bc5d4e/input_d3.png"
+            },
+            "diff": "795782bc5d4e/diff.png"
+          },
+          "chart_description": "An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "795782bc5d4e/annotated.png",
+        "diff": "795782bc5d4e/diff.png",
+        "input_images": {
+          "d3": "795782bc5d4e/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the Clinton-era budget surplus and the 2008 crisis deficit.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nChart Description: An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010).\n\nTask: Annotate the Clinton-era budget surplus and the 2008 crisis deficit.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Annotate Clinton-era budget surplus\n  g.append(\"text\")\n    .attr(\"x\", x(1998))\n    .attr(\"y\", y(0.2)) // Adjust y-position for visibility\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"green\")\n    .text(\"Clinton-era surplus\");\n\n  g.append(\"line\")\n    .attr(\"x1\", x(1998))\n    .attr(\"y1\", y(0.1))\n    .attr(\"x2\", x(1999)) // Point to a year within the surplus period\n    .attr(\"y2\", y(0.05)) // Point to a value within the surplus\n    .attr(\"stroke\", \"green\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"marker-end\", \"url(#arrowhead)\"); // Add an arrowhead\n\n  // Define arrowhead marker\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 4)\n    .attr(\"markerHeight\", 4)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5Z\")\n    .attr(\"fill\", \"green\");\n\n  // Annotate 2008 crisis deficit\n  g.append(\"text\")\n    .attr(\"x\", x(2008))\n    .attr(\"y\", y(-1.2)) // Adjust y-position for visibility\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"red\")\n    .text(\"2008 crisis deficit\");\n\n  g.append(\"line\")\n    .attr(\"x1\", x(2008))\n    .attr(\"y1\", y(-1.1))\n    .attr(\"x2\", x(2008)) // Point to the year 2008\n    .attr(\"y2\", y(-0.8)) // Point to a value within the deficit\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"marker-end\", \"url(#arrowhead-red)\"); // Add an arrowhead\n\n  // Define arrowhead marker for red line\n  svg.append(\"defs\").append(\"marker\")\n    .attr(\"id\", \"arrowhead-red\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 5)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 4)\n    .attr(\"markerHeight\", 4)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5Z\")\n    .attr(\"fill\", \"red\");\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 13.486596584320068,
+        "metadata": {
+          "input_tokens": 1552,
+          "output_tokens": 2162,
+          "total_tokens": 3714,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "8097c9858aed/annotated.png",
+            "input_images": {
+              "d3": "8097c9858aed/input_d3.png"
+            },
+            "diff": "8097c9858aed/diff.png"
+          },
+          "chart_description": "An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "8097c9858aed/annotated.png",
+        "diff": "8097c9858aed/diff.png",
+        "input_images": {
+          "d3": "8097c9858aed/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "image_generation_model": "gpt-image-1.5",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the Clinton-era budget surplus and the 2008 crisis deficit.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nChart Description: An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010).\n\nTask: Annotate the Clinton-era budget surplus and the 2008 crisis deficit.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent\n    .filter(d => d.forecastYear === d.budgetYear - 1)\n    .sort((a, b) => a.forecastYear - b.forecastYear);\n\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // -----------------------------\n  // Annotations (asked changes)\n  // -----------------------------\n  const annotationsLayer = g.append(\"g\").attr(\"class\", \"annotations\");\n\n  // Helper: get actual value for a given year (from the \"actual\" series)\n  const actualByYear = new Map(budgetsActual.map(d => [d.forecastYear, d.value]));\n  const getActualValue = (yr) => actualByYear.get(yr);\n\n  // Helper: x center of a band (scaleBand returns band start)\n  const xCenter = (yr) => x(yr) + x.bandwidth() / 2;\n\n  // --- Clinton-era budget surplus annotation (late 1990s / 2000) ---\n  // Use year 2000 if present; otherwise fall back to 1999.\n  const clintonYear = actualByYear.has(2000) ? 2000 : (actualByYear.has(1999) ? 1999 : null);\n\n  if (clintonYear != null) {\n    const clintonVal = getActualValue(clintonYear);\n\n    // Highlight point on actual line\n    annotationsLayer.append(\"circle\")\n      .attr(\"cx\", xCenter(clintonYear))\n      .attr(\"cy\", y(clintonVal))\n      .attr(\"r\", 5)\n      .attr(\"fill\", \"steelblue\")\n      .attr(\"stroke\", \"#fff\")\n      .attr(\"stroke-width\", 2);\n\n    // Callout line\n    const clintonLabelX = xCenter(1994); // place label to the left\n    const clintonLabelY = y(0.35);       // above zero line (surplus area)\n\n    annotationsLayer.append(\"line\")\n      .attr(\"x1\", xCenter(clintonYear))\n      .attr(\"y1\", y(clintonVal))\n      .attr(\"x2\", clintonLabelX)\n      .attr(\"y2\", clintonLabelY)\n      .attr(\"stroke\", \"#111\")\n      .attr(\"stroke-width\", 1);\n\n    // Label text\n    annotationsLayer.append(\"text\")\n      .attr(\"x\", clintonLabelX)\n      .attr(\"y\", clintonLabelY - 6)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"font-size\", 12)\n      .attr(\"fill\", \"#111\")\n      .text(\"Clinton-era budget surplus\");\n\n    annotationsLayer.append(\"text\")\n      .attr(\"x\", clintonLabelX)\n      .attr(\"y\", clintonLabelY + 10)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"font-size\", 11)\n      .attr(\"fill\", \"#111\")\n      .attr(\"opacity\", 0.85)\n      .text(\"Late 1990s\u20132000\");\n  }\n\n  // --- 2008 crisis deficit annotation ---\n  // Use year 2009 if present (deficit spike), else 2008.\n  const crisisYear = actualByYear.has(2009) ? 2009 : (actualByYear.has(2008) ? 2008 : null);\n\n  if (crisisYear != null) {\n    const crisisVal = getActualValue(crisisYear);\n\n    // Highlight point on actual line\n    annotationsLayer.append(\"circle\")\n      .attr(\"cx\", xCenter(crisisYear))\n      .attr(\"cy\", y(crisisVal))\n      .attr(\"r\", 5)\n      .attr(\"fill\", \"steelblue\")\n      .attr(\"stroke\", \"#fff\")\n      .attr(\"stroke-width\", 2);\n\n    // Callout line\n    const crisisLabelX = xCenter(2012);  // place label to the right\n    const crisisLabelY = y(-1.25);       // in deficit area\n\n    annotationsLayer.append(\"line\")\n      .attr(\"x1\", xCenter(crisisYear))\n      .attr(\"y1\", y(crisisVal))\n      .attr(\"x2\", crisisLabelX)\n      .attr(\"y2\", crisisLabelY)\n      .attr(\"stroke\", \"#111\")\n      .attr(\"stroke-width\", 1);\n\n    // Label text\n    annotationsLayer.append(\"text\")\n      .attr(\"x\", crisisLabelX)\n      .attr(\"y\", crisisLabelY - 6)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"font-size\", 12)\n      .attr(\"fill\", \"#111\")\n      .text(\"2008 crisis deficit\");\n\n    annotationsLayer.append(\"text\")\n      .attr(\"x\", crisisLabelX)\n      .attr(\"y\", crisisLabelY + 10)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"font-size\", 11)\n      .attr(\"fill\", \"#111\")\n      .attr(\"opacity\", 0.85)\n      .text(\"Financial crisis & recession\");\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 25.60249161720276,
+        "metadata": {
+          "input_tokens": 1316,
+          "output_tokens": 2236,
+          "total_tokens": 3552,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "2bc0bf6e0d2a/annotated.png",
+            "input_images": {
+              "d3": "2bc0bf6e0d2a/input_d3.png"
+            },
+            "diff": "2bc0bf6e0d2a/diff.png"
+          },
+          "chart_description": "An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "2bc0bf6e0d2a/annotated.png",
+        "diff": "2bc0bf6e0d2a/diff.png",
+        "input_images": {
+          "d3": "2bc0bf6e0d2a/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "claude-sonnet-4-20250514",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "claude",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Intent",
+        "chart_description_levels": [
+          "basic-description",
+          "elemental-and-encoding",
+          "statistical-and-relational",
+          "perceptual-cognitive"
+        ]
+      },
+      "result": {
+        "prompt": "Annotate the Clinton-era budget surplus and the 2008 crisis deficit.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nChart Description: An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010).\n\nTask: Annotate the Clinton-era budget surplus and the 2008 crisis deficit.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Annotation for Clinton-era budget surplus\n  const clintonSurplusYear = 2000;\n  const clintonSurplusData = budgetsActual.find(d => d.forecastYear === clintonSurplusYear);\n  if (clintonSurplusData) {\n    // Annotation circle\n    g.append(\"circle\")\n      .attr(\"cx\", x(clintonSurplusYear))\n      .attr(\"cy\", y(clintonSurplusData.value))\n      .attr(\"r\", 4)\n      .attr(\"fill\", \"green\")\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-width\", 2);\n\n    // Annotation line\n    g.append(\"line\")\n      .attr(\"x1\", x(clintonSurplusYear))\n      .attr(\"y1\", y(clintonSurplusData.value))\n      .attr(\"x2\", x(clintonSurplusYear) + 60)\n      .attr(\"y2\", y(clintonSurplusData.value) - 40)\n      .attr(\"stroke\", \"green\")\n      .attr(\"stroke-width\", 1.5);\n\n    // Annotation text\n    g.append(\"text\")\n      .attr(\"x\", x(clintonSurplusYear) + 65)\n      .attr(\"y\", y(clintonSurplusData.value) - 45)\n      .attr(\"font-size\", 12)\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"green\")\n      .text(\"Clinton-era\");\n\n    g.append(\"text\")\n      .attr(\"x\", x(clintonSurplusYear) + 65)\n      .attr(\"y\", y(clintonSurplusData.value) - 30)\n      .attr(\"font-size\", 12)\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"green\")\n      .text(\"Budget Surplus\");\n  }\n\n  // Annotation for 2008 crisis deficit\n  const crisisYear = 2009;\n  const crisisData = budgetsActual.find(d => d.forecastYear === crisisYear);\n  if (crisisData) {\n    // Annotation circle\n    g.append(\"circle\")\n      .attr(\"cx\", x(crisisYear))\n      .attr(\"cy\", y(crisisData.value))\n      .attr(\"r\", 4)\n      .attr(\"fill\", \"red\")\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-width\", 2);\n\n    // Annotation line\n    g.append(\"line\")\n      .attr(\"x1\", x(crisisYear))\n      .attr(\"y1\", y(crisisData.value))\n      .attr(\"x2\", x(crisisYear) - 60)\n      .attr(\"y2\", y(crisisData.value) + 40)\n      .attr(\"stroke\", \"red\")\n      .attr(\"stroke-width\", 1.5);\n\n    // Annotation text\n    g.append(\"text\")\n      .attr(\"x\", x(crisisYear) - 65)\n      .attr(\"y\", y(crisisData.value) + 45)\n      .attr(\"font-size\", 12)\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"red\")\n      .attr(\"text-anchor\", \"end\")\n      .text(\"2008 Financial\");\n\n    g.append(\"text\")\n      .attr(\"x\", x(crisisYear) - 65)\n      .attr(\"y\", y(crisisData.value) + 60)\n      .attr(\"font-size\", 12)\n      .attr(\"font-weight\", \"bold\")\n      .attr(\"fill\", \"red\")\n      .attr(\"text-anchor\", \"end\")\n      .text(\"Crisis Deficit\");\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 26.75641369819641,
+        "metadata": {
+          "input_tokens": 1573,
+          "output_tokens": 2383,
+          "total_tokens": 3956,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "183f3e0f8fe5/annotated.png",
+            "input_images": {
+              "d3": "183f3e0f8fe5/input_d3.png"
+            },
+            "diff": "183f3e0f8fe5/diff.png"
+          },
+          "chart_description": "An interactive graphic showing U.S. budget forecasts versus actual outcomes from 1982 to 2018. Adapted from Budget Forecasts, Compared With Reality by Amanda Cox, _The New York Times_ (February 2, 2010)."
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "183f3e0f8fe5/annotated.png",
+        "diff": "183f3e0f8fe5/diff.png",
+        "input_images": {
+          "d3": "183f3e0f8fe5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gemma3:27b",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n\n  // Add labels for specific periods\n  g.append(\"text\")\n    .attr(\"x\", x(1998))\n    .attr(\"y\", y(0.2))\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"green\")\n    .text(\"Clinton surplus era\");\n\n  g.append(\"text\")\n    .attr(\"x\", x(2008))\n    .attr(\"y\", y(-1.2))\n    .attr(\"font-size\", 12)\n    .attr(\"fill\", \"red\")\n    .text(\"Financial crisis deficit\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 213.60504341125488,
+        "metadata": {
+          "input_tokens": 1543,
+          "output_tokens": 1555,
+          "total_tokens": 3098,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "4d66d76c2043/annotated.png",
+            "input_images": {
+              "d3": "4d66d76c2043/input_d3.png"
+            },
+            "diff": "4d66d76c2043/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "4d66d76c2043/annotated.png",
+        "diff": "4d66d76c2043/diff.png",
+        "input_images": {
+          "d3": "4d66d76c2043/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "deepseek-r1:14b",
+        "model_type": "text",
+        "supports_vision": false,
+        "supports_image_generation": false,
+        "supports_thinking": false,
+        "config": {
+          "type": "ollama",
+          "image_generation_model": "",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n\n```\n\n\nTask: Add a reference line at the $0.0 level if not already prominent, label the surplus period near 1998-2000 with a note like 'Clinton surplus era', and label the steep drop around 2008-2009 with 'Financial crisis deficit'.",
+        "model_output": "```javascript\nconst width = 700;\nconst height = 400;\nconst padding = 5;\nconst margin = { top: 40, right: 80, bottom: 30, left: 10 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"#edf1f7\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst currentYear = 2010;\n\n(async () => {\n  const rawData = await d3.json(\"../../data/budgets.json\");\n\n  rawData.forEach(d => {\n    d.abs = Math.abs(d.value);\n    d.type = d.value < 0 ? \"deficit\" : \"surplus\";\n  });\n\n  const forecastYears = [...new Set(rawData.map(d => d.forecastYear))].sort((a, b) => a - b);\n\n  const x = d3.scaleBand()\n    .domain(forecastYears)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain(d3.extent(rawData, d => d.value))\n    .range([height, 0]);\n\n  // Bottom axis (grid lines as white)\n  const bottomAxisValues = [1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x)\n      .tickValues(bottomAxisValues)\n      .tickSize(0))\n    .call(g => g.select(\".domain\").remove())\n    .selectAll(\"text\")\n    .attr(\"dy\", \"1em\");\n\n  // White grid lines from bottom axis\n  bottomAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", x(v))\n      .attr(\"x2\", x(v))\n      .attr(\"y1\", 0)\n      .attr(\"y2\", height)\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Right axis\n  const rightAxisValues = [0, -0.5, -1, -1.5];\n  g.append(\"g\")\n    .attr(\"transform\", `translate(${width},0)`)\n    .call(d3.axisRight(y)\n      .tickValues(rightAxisValues)\n      .tickSize(0)\n      .tickFormat(d => d3.format(\"$.1f\")(d) + \" trillion\"))\n    .call(g => g.select(\".domain\").remove());\n\n  // White grid lines from right axis\n  rightAxisValues.forEach(v => {\n    g.append(\"line\")\n      .attr(\"x1\", 0)\n      .attr(\"x2\", width)\n      .attr(\"y1\", y(v))\n      .attr(\"y2\", y(v))\n      .attr(\"stroke\", \"white\")\n      .attr(\"stroke-opacity\", 0.75);\n  });\n\n  // Filter data for current year\n  const budgetsCurrent = rawData.filter(d => d.budgetYear <= currentYear);\n\n  // Group by budgetYear for forecast lines\n  const grouped = d3.groups(budgetsCurrent, d => d.budgetYear);\n\n  const line = d3.line()\n    .x(d => x(d.forecastYear))\n    .y(d => y(d.value));\n\n  // Thin forecast lines\n  grouped.forEach(([, values]) => {\n    g.append(\"path\")\n      .datum(values)\n      .attr(\"fill\", \"none\")\n      .attr(\"stroke\", \"steelblue\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"stroke-opacity\", 0.25)\n      .attr(\"d\", line);\n  });\n\n  // Actual line (forecastYear == budgetYear - 1)\n  const budgetsActual = budgetsCurrent.filter(d => d.forecastYear === d.budgetYear - 1);\n  g.append(\"path\")\n    .datum(budgetsActual)\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", \"steelblue\")\n    .attr(\"stroke-width\", 3)\n    .attr(\"d\", line);\n\n  // Zero line up to currentYear\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", x(currentYear))\n    .attr(\"y1\", y(0))\n    .attr(\"y2\", y(0))\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 1);\n\n  // Add reference line at $0.0 level\n  g.append(\"text\")\n    .attr(\"x\", x(1999))\n    .attr(\"y\", y(0) - 5)\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", \"12px\")\n    .text(\"$0.0 trillion\");\n\n  // Add Clinton surplus era annotation\n  const surplusGroup = g.append(\"g\");\n  surplusGroup.append(\"text\")\n    .attr(\"x\", x(1999))\n    .attr(\"y\", y(5)) // Adjust y position based on actual surplus values\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", \"14px\")\n    .attr(\"fill\", \"#333\")\n    .text(\"Clinton surplus era\");\n  \n  surplusGroup.append(\"line\")\n    .attr(\"x1\", x(1999) - 20)\n    .attr(\"y1\", y(5))\n    .attr(\"x2\", x(1999))\n    .attr(\"y2\", y(5) + 10)\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 2);\n\n  // Add Financial crisis deficit annotation\n  const crisisGroup = g.append(\"g\");\n  crisisGroup.append(\"text\")\n    .attr(\"x\", x(2008))\n    .attr(\"y\", y(-1.5)) // Adjust y position based on actual deficit values\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"font-size\", \"14px\")\n    .attr(\"fill\", \"#333\")\n    .text(\"Financial crisis deficit\");\n  \n  crisisGroup.append(\"line\")\n    .attr(\"x1\", x(2008) - 20)\n    .attr(\"y1\", y(-1.5))\n    .attr(\"x2\", x(2008))\n    .attr(\"y2\", y(-1.5) + 10)\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 2);\n\n  // Triangle handle at currentYear on zero line\n  const triSize = 400;\n  const triSide = Math.sqrt(triSize);\n  g.append(\"path\")\n    .attr(\"d\", d3.symbol().type(d3.symbolTriangle).size(triSize)())\n    .attr(\"transform\", `translate(${x(currentYear)},${y(0) + 1}) rotate(180)`)\n    .attr(\"fill\", \"#fff\")\n    .attr(\"stroke\", \"#000\")\n    .attr(\"stroke-width\", 0.5);\n\n  // Year label\n  g.append(\"text\")\n    .attr(\"x\", 0)\n    .attr(\"y\", -15)\n    .attr(\"font-size\", 32)\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"fill\", \"steelblue\")\n    .text(currentYear);\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 46.73796486854553,
+        "metadata": {
+          "input_tokens": 1340,
+          "output_tokens": 2383,
+          "total_tokens": 3723,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "49542fba108b/annotated.png",
+            "input_images": {
+              "d3": "49542fba108b/input_d3.png"
+            },
+            "diff": "49542fba108b/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "49542fba108b/annotated.png",
+        "diff": "49542fba108b/diff.png",
+        "input_images": {
+          "d3": "49542fba108b/input_d3.png"
+        }
+      },
+      "vlm_evaluations": []
     }
   ]
 }
