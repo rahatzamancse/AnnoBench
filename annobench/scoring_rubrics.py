@@ -44,7 +44,7 @@ SCORING_RUBRICS: dict[str, list[dict]] = {
             "scoring_instructions": (
                 "0 -> Not applicable/missing annotation/syntax error;\n"
                 "1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n"
-                "2 -> Small errors (like a symbol is wrong, but conveys the meaning); \n"
+                "2 -> Small errors like a symbol is wrong, but still conveys the meaning; \n"
                 "3 -> Annotation content is exactly what is asked\n"
             ),
         },

@@ -73,6 +73,8 @@ export function lightbox(node: HTMLImageElement) {
 export const API_BASE =
 	import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? 'http://localhost:8000' : '/api');
 
+export const GOD_MODE = import.meta.env.VITE_GOD_MODE === '1';
+
 /**
  * Build the API base URL for a dataset's charts/tasks endpoints.
  * Returns e.g. "http://localhost:8000/datasets/my-dataset"

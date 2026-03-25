@@ -514,9 +514,9 @@ class ManualEvaluator(BaseEvaluator):
         elif isinstance(config, SingleChoiceConfig):
             if config.required and (value is None or str(value).strip() == ""):
                 return False, "This field is required"
-            if value:
+            if value is not None and str(value).strip() != "":
                 valid_values = {o.value for o in config.options}
-                if value not in valid_values:
+                if str(value) not in valid_values:
                     return False, f"Invalid option: {value}"
         
         return True, None

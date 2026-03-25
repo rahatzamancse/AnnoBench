@@ -775,6 +775,8 @@ class ResultsBrowserApp(App):
         Binding("1", "tab_runs", "Runs", show=True),
         Binding("2", "tab_tasks", "Tasks", show=True),
         Binding("3", "tab_errors", "Errors", show=True),
+        Binding("4", "tab_manual", "Manual", show=True),
+        Binding("5", "tab_vlm", "VLM", show=True),
         Binding("slash", "focus_search", "/Search", show=True),
         Binding("r", "refresh_all", "Refresh", show=True),
         Binding("o", "open_in_browser", "Open", show=True),
@@ -793,10 +795,12 @@ class ResultsBrowserApp(App):
         self._runs_data: list = []
         self._tasks_data: list = []
         self._errors_data: list = []
+        self._manual_data: list[dict] = []
+        self._vlm_data: list[dict] = []
 
     def compose(self) -> ComposeResult:
         yield Header()
-        with TabbedContent("Runs", "Tasks", "Errors", id="tabs"):
+        with TabbedContent("Runs", "Tasks", "Errors", "Manual", "VLM Judge", id="tabs"):
             with TabPane("Runs", id="tab-runs"):
                 with Horizontal(classes="search-bar"):
                     yield Label("🔍")
@@ -815,12 +819,26 @@ class ResultsBrowserApp(App):
                     yield Input(placeholder="Filter errors...", id="errors-search")
                 yield DataTable(id="errors-table")
                 yield Label("", id="errors-status", classes="status-bar")
+            with TabPane("Manual", id="tab-manual"):
+                with Horizontal(classes="search-bar"):
+                    yield Label("🔍")
+                    yield Input(placeholder="Filter manual evaluations (chart, task, model, participant...)", id="manual-search")
+                yield DataTable(id="manual-table")
+                yield Label("", id="manual-status", classes="status-bar")
+            with TabPane("VLM Judge", id="tab-vlm"):
+                with Horizontal(classes="search-bar"):
+                    yield Label("🔍")
+                    yield Input(placeholder="Filter VLM judge results (chart, task, model, judge...)", id="vlm-search")
+                yield DataTable(id="vlm-table")
+                yield Label("", id="vlm-status", classes="status-bar")
         yield Footer()
 
     def on_mount(self) -> None:
         self._setup_runs_table()
         self._setup_tasks_table()
         self._setup_errors_table()
+        self._setup_manual_table()
+        self._setup_vlm_table()
         self.load_all_data()
 
     def _setup_runs_table(self) -> None:
@@ -838,14 +856,29 @@ class ResultsBrowserApp(App):
         table.cursor_type = "row"
         table.add_columns("#", "Dataset", "Chart", "Task", "Model", "Input", "Output", "Error Type")
 
+    def _setup_manual_table(self) -> None:
+        table = self.query_one("#manual-table", DataTable)
+        table.cursor_type = "row"
+        table.add_columns("Dataset", "Chart", "Task", "Model", "Input→Out", "Participant", "Responses", "Submitted")
+
+    def _setup_vlm_table(self) -> None:
+        table = self.query_one("#vlm-table", DataTable)
+        table.cursor_type = "row"
+        table.add_columns("Dataset", "Chart", "Task", "Model", "Input→Out", "Judge", "Scores", "Issues", "Timestamp")
+
     @work(thread=True)
     def load_all_data(self) -> None:
         self._runs_data = self.rm.list_runs()
         self._tasks_data = self._load_tasks_summary()
         self._errors_data = self.rm.find_error_results()
+        manual, vlm = self._load_evaluation_summaries()
+        self._manual_data = manual
+        self._vlm_data = vlm
         self.app.call_from_thread(self._render_runs, "")
         self.app.call_from_thread(self._render_tasks, "")
         self.app.call_from_thread(self._render_errors, "")
+        self.app.call_from_thread(self._render_manual, "")
+        self.app.call_from_thread(self._render_vlm, "")
         self.app.call_from_thread(self._focus_active_table)
 
     def _load_tasks_summary(self) -> list[dict]:
@@ -874,6 +907,70 @@ class ResultsBrowserApp(App):
                 "manual_count": manual_count,
             })
         return summaries
+
+    def _load_evaluation_summaries(self) -> tuple[list[dict], list[dict]]:
+        """Scan all task results and collect manual and VLM evaluation entries."""
+        manual_rows: list[dict] = []
+        vlm_rows: list[dict] = []
+        locations = self.rm.list_all_task_locations()
+        for loc in locations:
+            task_data = self.rm._load_task_results_file(
+                loc["dataset_id"], loc["chart_id"], loc["task_id"]
+            )
+            for entry_idx, entry in enumerate(task_data.get("task_results", [])):
+                mi = entry.get("model_info", {})
+                bc = entry.get("benchmark_config", {})
+                result = entry.get("result", {})
+                model_name = mi.get("model_name", "?")
+                input_out = f"{','.join(bc.get('input_types', []))}→{bc.get('output_type', '?')}"
+
+                manual_evals = result.get("manual_evaluations") or {}
+                for pid, me in manual_evals.items():
+                    mer = me.get("manual_evaluation_results", {})
+                    responses = mer.get("responses", [])
+                    resp_summary = " ".join(
+                        f"{r.get('question_id', '?')}={r.get('value', '?')}"
+                        for r in responses
+                    )
+                    submitted = mer.get("submitted_at", "")[:19]
+                    manual_rows.append({
+                        **loc,
+                        "entry_index": entry_idx,
+                        "model_name": model_name,
+                        "input_out": input_out,
+                        "participant_id": pid,
+                        "responses": resp_summary or "—",
+                        "response_count": len(responses),
+                        "submitted_at": submitted or "—",
+                        "model_info": mi,
+                        "benchmark_config": bc,
+                    })
+
+                vlm_evals = entry.get("vlm_evaluations", [])
+                for vi, ve in enumerate(vlm_evals):
+                    judge = ve.get("judge_model", {})
+                    scores = ve.get("scores", {})
+                    issues = ve.get("issues", [])
+                    score_parts = " ".join(f"{k}={v}" for k, v in scores.items())
+                    avg = sum(scores.values()) / len(scores) if scores else 0
+                    judge_name = f"{judge.get('provider', '?')}/{judge.get('model_name', '?')}"
+                    ts = judge.get("timestamp", "")[:19]
+                    issue_str = ",".join(issues) if issues else "—"
+                    vlm_rows.append({
+                        **loc,
+                        "entry_index": entry_idx,
+                        "vlm_index": vi,
+                        "model_name": model_name,
+                        "input_out": input_out,
+                        "judge_name": judge_name,
+                        "scores": score_parts or "—",
+                        "avg_score": avg,
+                        "issues": issue_str,
+                        "issue_count": len(issues),
+                        "timestamp": ts or "—",
+                    })
+
+        return manual_rows, vlm_rows
 
     # ── Render functions ─────────────────────────────────────────────
 
@@ -953,6 +1050,57 @@ class ResultsBrowserApp(App):
             f" {shown}/{len(self._errors_data)} errors  │  [d] Delete  [D] Delete ALL errors  [o] Open"
         )
 
+    def _render_manual(self, query: str) -> None:
+        table = self.query_one("#manual-table", DataTable)
+        table.clear()
+        q = query.lower()
+        shown = 0
+        for i, m in enumerate(self._manual_data):
+            text = f"{m['dataset_id']} {m['chart_id']} {m['task_id']} {m['model_name']} {m['participant_id']}".lower()
+            if q and q not in text:
+                continue
+            table.add_row(
+                m["dataset_id"],
+                m["chart_id"],
+                m["task_id"],
+                m["model_name"],
+                m["input_out"],
+                m["participant_id"],
+                m["responses"],
+                m["submitted_at"],
+                key=str(i),
+            )
+            shown += 1
+        self.query_one("#manual-status", Label).update(
+            f" {shown}/{len(self._manual_data)} manual evaluations  │  [l] View  [d] Delete  [o] Open"
+        )
+
+    def _render_vlm(self, query: str) -> None:
+        table = self.query_one("#vlm-table", DataTable)
+        table.clear()
+        q = query.lower()
+        shown = 0
+        for i, v in enumerate(self._vlm_data):
+            text = f"{v['dataset_id']} {v['chart_id']} {v['task_id']} {v['model_name']} {v['judge_name']}".lower()
+            if q and q not in text:
+                continue
+            table.add_row(
+                v["dataset_id"],
+                v["chart_id"],
+                v["task_id"],
+                v["model_name"],
+                v["input_out"],
+                v["judge_name"],
+                v["scores"],
+                v["issues"],
+                v["timestamp"],
+                key=str(i),
+            )
+            shown += 1
+        self.query_one("#vlm-status", Label).update(
+            f" {shown}/{len(self._vlm_data)} VLM judge evaluations  │  [l] View  [d] Delete  [o] Open"
+        )
+
     # ── Search handlers ──────────────────────────────────────────────
 
     @on(Input.Changed, "#runs-search")
@@ -967,6 +1115,14 @@ class ResultsBrowserApp(App):
     def on_errors_search(self, event: Input.Changed) -> None:
         self._render_errors(event.value)
 
+    @on(Input.Changed, "#manual-search")
+    def on_manual_search(self, event: Input.Changed) -> None:
+        self._render_manual(event.value)
+
+    @on(Input.Changed, "#vlm-search")
+    def on_vlm_search(self, event: Input.Changed) -> None:
+        self._render_vlm(event.value)
+
     # ── Tab switching ────────────────────────────────────────────────
 
     def action_tab_runs(self) -> None:
@@ -977,6 +1133,12 @@ class ResultsBrowserApp(App):
 
     def action_tab_errors(self) -> None:
         self.query_one("#tabs", TabbedContent).active = "tab-errors"
+
+    def action_tab_manual(self) -> None:
+        self.query_one("#tabs", TabbedContent).active = "tab-manual"
+
+    def action_tab_vlm(self) -> None:
+        self.query_one("#tabs", TabbedContent).active = "tab-vlm"
 
     def _focus_active_table(self) -> None:
         table = self._get_active_table()
@@ -989,6 +1151,8 @@ class ResultsBrowserApp(App):
             "tab-runs": "#runs-search",
             "tab-tasks": "#tasks-search",
             "tab-errors": "#errors-search",
+            "tab-manual": "#manual-search",
+            "tab-vlm": "#vlm-search",
         }
         input_id = search_map.get(active, "#runs-search")
         self.query_one(input_id, Input).focus()
@@ -1006,6 +1170,8 @@ class ResultsBrowserApp(App):
             "tab-runs": "#runs-table",
             "tab-tasks": "#tasks-table",
             "tab-errors": "#errors-table",
+            "tab-manual": "#manual-table",
+            "tab-vlm": "#vlm-table",
         }
         tid = table_map.get(tab)
         if tid is None:
@@ -1088,6 +1254,32 @@ class ResultsBrowserApp(App):
                 url = f"{WEBAPP_BASE}/charts/{err['dataset_id']}/{err['chart_id']}"
                 open_url(url)
                 self.notify(f"Opening {url}")
+        elif tab == "tab-manual":
+            table = self.query_one("#manual-table", DataTable)
+            if table.row_count == 0:
+                return
+            row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
+            if row_key.value is None:
+                return
+            idx = int(row_key.value)
+            if idx < len(self._manual_data):
+                m = self._manual_data[idx]
+                url = f"{WEBAPP_BASE}/charts/{m['dataset_id']}/{m['chart_id']}"
+                open_url(url)
+                self.notify(f"Opening {url}")
+        elif tab == "tab-vlm":
+            table = self.query_one("#vlm-table", DataTable)
+            if table.row_count == 0:
+                return
+            row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
+            if row_key.value is None:
+                return
+            idx = int(row_key.value)
+            if idx < len(self._vlm_data):
+                v = self._vlm_data[idx]
+                url = f"{WEBAPP_BASE}/charts/{v['dataset_id']}/{v['chart_id']}"
+                open_url(url)
+                self.notify(f"Opening {url}")
 
     # ── Row selection → drill down ───────────────────────────────────
 
@@ -1120,6 +1312,28 @@ class ResultsBrowserApp(App):
                 TaskDetailScreen(self.rm, err["dataset_id"], err["chart_id"], err["task_id"])
             )
 
+    @on(DataTable.RowSelected, "#manual-table")
+    def on_manual_selected(self, event: DataTable.RowSelected) -> None:
+        if event.row_key.value is None:
+            return
+        idx = int(event.row_key.value)
+        if idx < len(self._manual_data):
+            m = self._manual_data[idx]
+            self.push_screen(
+                TaskDetailScreen(self.rm, m["dataset_id"], m["chart_id"], m["task_id"])
+            )
+
+    @on(DataTable.RowSelected, "#vlm-table")
+    def on_vlm_selected(self, event: DataTable.RowSelected) -> None:
+        if event.row_key.value is None:
+            return
+        idx = int(event.row_key.value)
+        if idx < len(self._vlm_data):
+            v = self._vlm_data[idx]
+            self.push_screen(
+                TaskDetailScreen(self.rm, v["dataset_id"], v["chart_id"], v["task_id"])
+            )
+
     # ── Delete actions (context-sensitive) ───────────────────────────
 
     def _get_active_tab(self) -> str:
@@ -1133,6 +1347,10 @@ class ResultsBrowserApp(App):
             self._delete_task_entries()
         elif tab == "tab-errors":
             self._delete_error()
+        elif tab == "tab-manual":
+            self._delete_manual_eval()
+        elif tab == "tab-vlm":
+            self._delete_vlm_eval()
 
     def key_D(self) -> None:
         tab = self._get_active_tab()
@@ -1258,6 +1476,72 @@ class ResultsBrowserApp(App):
             ConfirmDialog(
                 "Batch delete ALL errors?",
                 f"Delete all {count} error entries from the results?",
+            ),
+            on_confirm,
+        )
+
+    def _delete_manual_eval(self) -> None:
+        table = self.query_one("#manual-table", DataTable)
+        if table.row_count == 0:
+            return
+        row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
+        if row_key.value is None:
+            return
+        idx = int(row_key.value)
+        if idx >= len(self._manual_data):
+            return
+        m = self._manual_data[idx]
+
+        def on_confirm(confirmed: bool | None) -> None:
+            if confirmed:
+                self.rm.delete_manual_evaluation(
+                    m["dataset_id"], m["chart_id"], m["task_id"],
+                    m["model_info"], m["benchmark_config"], m["participant_id"],
+                )
+                self._manual_data.pop(idx)
+                self._render_manual(self.query_one("#manual-search", Input).value)
+                self.notify(
+                    f"Deleted manual eval by {m['participant_id']} for {m['chart_id']}/{m['task_id']}",
+                    severity="warning",
+                )
+
+        self.push_screen(
+            ConfirmDialog(
+                "Delete manual eval?",
+                f"Delete evaluation by '{m['participant_id']}' for {m['chart_id']}/{m['task_id']} ({m['model_name']})?",
+            ),
+            on_confirm,
+        )
+
+    def _delete_vlm_eval(self) -> None:
+        table = self.query_one("#vlm-table", DataTable)
+        if table.row_count == 0:
+            return
+        row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
+        if row_key.value is None:
+            return
+        idx = int(row_key.value)
+        if idx >= len(self._vlm_data):
+            return
+        v = self._vlm_data[idx]
+
+        def on_confirm(confirmed: bool | None) -> None:
+            if confirmed:
+                self.rm.remove_vlm_evaluation(
+                    v["dataset_id"], v["chart_id"], v["task_id"],
+                    v["entry_index"], v["vlm_index"],
+                )
+                self._vlm_data.pop(idx)
+                self._render_vlm(self.query_one("#vlm-search", Input).value)
+                self.notify(
+                    f"Deleted VLM eval by {v['judge_name']} for {v['chart_id']}/{v['task_id']}",
+                    severity="warning",
+                )
+
+        self.push_screen(
+            ConfirmDialog(
+                "Delete VLM eval?",
+                f"Delete VLM evaluation by {v['judge_name']} for {v['chart_id']}/{v['task_id']} ({v['model_name']})?",
             ),
             on_confirm,
         )

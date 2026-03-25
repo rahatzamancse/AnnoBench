@@ -19,9 +19,9 @@
 		Trash2,
 		MessageSquare
 	} from 'lucide-svelte';
-	import { API_BASE, lightbox } from '$lib/utils';
+	import { API_BASE, lightbox, GOD_MODE } from '$lib/utils';
 	import { scoringRubricsState, participantState, normalizeVlmScores } from '$lib/stores.svelte';
-	import type { TaskResult, StoredVLMEvaluation } from '$lib/stores.svelte';
+	import type { TaskResult, StoredVLMEvaluation, ManualEvaluationResponse } from '$lib/stores.svelte';
 
 	interface Props {
 		result: TaskResult;
@@ -29,6 +29,7 @@
 		chartApiBase?: string;
 		onOpenManualEval?: (result: TaskResult) => void;
 		onDeleteManualEval?: (result: TaskResult) => Promise<void>;
+		onSaveGodModeEval?: (result: TaskResult, participantId: string, responses: ManualEvaluationResponse[]) => Promise<void>;
 		onOpenFullPrompt?: (result: TaskResult) => void;
 		onRerunTask?: (result: TaskResult) => void;
 		onRerunWithErrorFeed?: (result: TaskResult) => void;
@@ -42,7 +43,7 @@
 		vlmJudgeRunning?: boolean;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onDeleteManualEval, onOpenFullPrompt, onRerunTask, onRerunWithErrorFeed, isRerunning = false, isRerunningWithErrorFeed = false, showChartId = true, selectedVlmModel, globalVlmModel = null, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
+	let { result, runId, chartApiBase = '', onOpenManualEval, onDeleteManualEval, onSaveGodModeEval, onOpenFullPrompt, onRerunTask, onRerunWithErrorFeed, isRerunning = false, isRerunningWithErrorFeed = false, showChartId = true, selectedVlmModel, globalVlmModel = null, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
 
 	const vlmEvals = $derived(result.vlm_evaluations ?? []);
 
@@ -141,6 +142,25 @@ function hasOutputVisual(r: TaskResult): boolean {
 
 	const manualEvalCount = $derived(Object.keys(result.manual_evaluations ?? {}).length);
 	const manualEvalEntries = $derived(Object.entries(result.manual_evaluations ?? {}));
+
+	const hasDisagreement = $derived.by(() => {
+		if (manualEvalEntries.length < 2) return false;
+		for (let i = 0; i < manualEvalEntries.length; i++) {
+			const responses1 = manualEvalEntries[i][1].manual_evaluation_results?.responses ?? [];
+			for (let j = i + 1; j < manualEvalEntries.length; j++) {
+				const responses2 = manualEvalEntries[j][1].manual_evaluation_results?.responses ?? [];
+				for (const r1 of responses1) {
+					const r2 = responses2.find((r) => r.question_id === r1.question_id);
+					if (r2 && r1.value != null && r2.value != null) {
+						const v1 = Number(r1.value);
+						const v2 = Number(r2.value);
+						if (!isNaN(v1) && !isNaN(v2) && Math.abs(v1 - v2) > 1) return true;
+					}
+				}
+			}
+		}
+		return false;
+	});
 	let deletingEval = $state(false);
 
 	function getScoreSourceLabel(source: string | undefined): string {
@@ -170,6 +190,43 @@ function hasOutputVisual(r: TaskResult): boolean {
 	}
 
 	const hasManualEval = $derived(hasManualEvaluation(result));
+
+	const godModeEnabled = $derived(GOD_MODE && !!onSaveGodModeEval);
+	let godModeEdits = $state<Record<string, Record<string, string>>>({});
+	let godModeSaving = $state(false);
+
+	function getGodModeValue(pid: string, questionId: string, originalValue: unknown): string {
+		return godModeEdits[pid]?.[questionId] ?? String(originalValue ?? '');
+	}
+
+	function setGodModeValue(pid: string, questionId: string, value: string) {
+		if (!godModeEdits[pid]) godModeEdits[pid] = {};
+		godModeEdits[pid][questionId] = value;
+	}
+
+	function parseGodModeValue(val: string): unknown {
+		const num = Number(val);
+		return isNaN(num) ? val : num;
+	}
+
+	async function saveGodModeEdits() {
+		if (!onSaveGodModeEval) return;
+		godModeSaving = true;
+		try {
+			for (const [pid, evalData] of manualEvalEntries) {
+				const mer = evalData.manual_evaluation_results;
+				if (!mer?.responses) continue;
+				const responses: ManualEvaluationResponse[] = mer.responses.map((resp) => ({
+					question_id: resp.question_id,
+					value: parseGodModeValue(getGodModeValue(pid, resp.question_id, resp.value))
+				}));
+				await onSaveGodModeEval(result, pid, responses);
+			}
+			godModeEdits = {};
+		} finally {
+			godModeSaving = false;
+		}
+	}
 </script>
 
 <div class="p-4">
@@ -241,7 +298,15 @@ function hasOutputVisual(r: TaskResult): boolean {
 				Reused
 			</span>
 		{/if}
-		{#if isRerunning}
+		{#if GOD_MODE && hasDisagreement}
+			<span
+				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-red-500/15 text-red-400"
+				title="Rubric score differs by more than 1 between evaluators"
+			>
+				Disagreement
+			</span>
+		{/if}
+	{#if isRerunning}
 				<span
 					class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--color-aurora-amber)]/20 text-[var(--color-aurora-amber)]"
 				>
@@ -283,40 +348,40 @@ function hasOutputVisual(r: TaskResult): boolean {
 	</button>
 
 	{#if expanded}
-		<div class="mt-4 space-y-4 border-t border-[var(--border-strong)] pt-4 relative">
+		<div class="mt-4 space-y-4 border-t border-[var(--border-strong)] pt-4">
 			{#if onOpenManualEval}
-				<div class="absolute top-4 right-0 z-10 flex items-center gap-2">
-					{#if hasManualEval}
-						<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-green)]">
-							{manualEvalCount} {manualEvalCount === 1 ? 'eval' : 'evals'}
-						</span>
-					{/if}
-					<button
-						type="button"
-						onclick={() => onOpenManualEval(result)}
-						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-xs text-[var(--color-aurora-purple)] transition-colors hover:bg-[var(--color-aurora-purple)]/20"
-					>
-						<ClipboardCheck class="h-3.5 w-3.5" />
-						{hasManualEval ? 'Edit Evaluation' : 'Evaluate'}
-					</button>
-				</div>
-				{#if manualEvalEntries.length > 0}
-					<div class="grid grid-cols-2 gap-1.5">
-						{#each manualEvalEntries as [pid, evalData]}
+				<div class="flex items-start gap-4">
+					{#if manualEvalEntries.length > 0}
+						<div class="grid grid-cols-2 gap-1.5 min-w-0 flex-1">
+							{#each manualEvalEntries as [pid, evalData]}
 							{@const mer = evalData.manual_evaluation_results}
 							{@const isCurrent = pid === participantState.participantId}
 							<div class="flex items-center gap-2 overflow-hidden rounded-md px-2.5 py-1.5 text-xs {isCurrent ? 'bg-[var(--color-aurora-green)]/15 ring-1 ring-[var(--color-aurora-green)]/40' : 'bg-[var(--bg-hover)]'}">
 								<span class="shrink-0 font-mono font-semibold {isCurrent ? 'text-[var(--color-aurora-green)]' : 'text-[var(--color-aurora-cyan)]'}">{pid}</span>
 								{#if mer?.responses}
-									<span class="shrink-0 text-[var(--text-primary)]/20">|</span>
-									<div class="flex flex-wrap gap-x-2.5 gap-y-0.5 overflow-hidden">
-										{#each mer.responses as resp}
-											{#if resp.value != null}
+								<span class="shrink-0 text-[var(--text-primary)]/20">|</span>
+								<div class="flex flex-wrap gap-x-2.5 gap-y-0.5 overflow-hidden">
+									{#each mer.responses as resp}
+										{#if resp.value != null}
+											{#if godModeEnabled}
+												<span class="inline-flex items-center gap-0.5 whitespace-nowrap text-[var(--text-muted)]">
+													{resp.question_id}:
+													<input
+														type="number"
+														step="any"
+														value={getGodModeValue(pid, resp.question_id, resp.value)}
+														oninput={(e) => setGodModeValue(pid, resp.question_id, (e.target as HTMLInputElement).value)}
+														onclick={(e) => e.stopPropagation()}
+														class="w-12 rounded border border-[var(--border-strong)] bg-[var(--bg-input)] px-1 py-0 text-xs text-[var(--text-primary)] text-center focus:border-[var(--color-aurora-green)]/50 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+													/>
+												</span>
+											{:else}
 												<span class="whitespace-nowrap text-[var(--text-muted)]">{resp.question_id}:<span class="ml-0.5 text-[var(--text-primary)]">{resp.value}</span></span>
 											{/if}
-										{/each}
-									</div>
-								{/if}
+										{/if}
+									{/each}
+								</div>
+							{/if}
 								{#if isCurrent && onDeleteManualEval}
 									<button
 										type="button"
@@ -342,8 +407,39 @@ function hasOutputVisual(r: TaskResult): boolean {
 								{/if}
 							</div>
 						{/each}
+						</div>
+					{/if}
+					<div class="flex shrink-0 items-center gap-2">
+						{#if hasManualEval}
+							<span class="rounded-full bg-[var(--color-aurora-green)]/20 px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-green)]">
+								{manualEvalCount} {manualEvalCount === 1 ? 'eval' : 'evals'}
+							</span>
+						{/if}
+						<button
+							type="button"
+							onclick={() => onOpenManualEval(result)}
+							class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 px-3 py-1.5 text-xs text-[var(--color-aurora-purple)] transition-colors hover:bg-[var(--color-aurora-purple)]/20"
+						>
+							<ClipboardCheck class="h-3.5 w-3.5" />
+							{hasManualEval ? 'Edit Evaluation' : 'Evaluate'}
+						</button>
+						{#if godModeEnabled && hasManualEval}
+							<button
+								type="button"
+								onclick={saveGodModeEdits}
+								disabled={godModeSaving}
+								class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-green)]/30 bg-[var(--color-aurora-green)]/10 px-3 py-1.5 text-xs text-[var(--color-aurora-green)] transition-colors hover:bg-[var(--color-aurora-green)]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+							>
+								{#if godModeSaving}
+									<Loader2 class="h-3.5 w-3.5 animate-spin" />
+									Saving…
+								{:else}
+									Save
+								{/if}
+							</button>
+						{/if}
 					</div>
-				{/if}
+				</div>
 			{/if}
 
 		{#if result.chart_description}

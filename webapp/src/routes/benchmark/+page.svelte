@@ -1601,6 +1601,18 @@
 					showChartId={true}
 					onOpenManualEval={openManualEvalModal}
 					onDeleteManualEval={handleDeleteManualEval}
+					onSaveGodModeEval={async (r, pid, responses) => {
+						if (!benchmarkState.modelInfo || !benchmarkState.benchmarkConfig) return;
+						await submitManualEvaluation(
+							r.dataset_id ?? 'unknown',
+							r.chart_id,
+							r.task_id,
+							benchmarkState.modelInfo,
+							benchmarkState.benchmarkConfig,
+							pid,
+							responses
+						);
+					}}
 					onOpenFullPrompt={openFullPromptModal}
 					onRerunTask={handleRerunTask}
 					onRerunWithErrorFeed={handleRerunTaskWithErrorFeed}

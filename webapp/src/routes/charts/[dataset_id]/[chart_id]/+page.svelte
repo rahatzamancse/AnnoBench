@@ -1414,6 +1414,18 @@
 											showChartId={false}
 											onOpenManualEval={(r) => openManualEval(r, entry.model_info, entry.benchmark_config)}
 											onDeleteManualEval={(r) => handleDeleteManualEval(r, entry.model_info, entry.benchmark_config)}
+											onSaveGodModeEval={async (r, pid, responses) => {
+												await submitManualEvaluation(
+													r.dataset_id ?? datasetId,
+													r.chart_id,
+													r.task_id,
+													entry.model_info,
+													entry.benchmark_config,
+													pid,
+													responses
+												);
+												await loadChartResults();
+											}}
 										/>
 									</div>
 								{/each}
@@ -1494,14 +1506,26 @@
 							</div>
 							<div class="divide-y divide-white/5">
 								{#each run.task_results as tr (tr.task_id)}
-									<TaskResultRow
-										result={tr}
-										runId={run.run_id}
-										chartApiBase={chartApiBase}
-										showChartId={false}
-										onOpenManualEval={(r) => openManualEval(r, run.model_info, run.benchmark_config)}
-										onDeleteManualEval={(r) => handleDeleteManualEval(r, run.model_info, run.benchmark_config)}
-									/>
+								<TaskResultRow
+									result={tr}
+									runId={run.run_id}
+									chartApiBase={chartApiBase}
+									showChartId={false}
+									onOpenManualEval={(r) => openManualEval(r, run.model_info, run.benchmark_config)}
+									onDeleteManualEval={(r) => handleDeleteManualEval(r, run.model_info, run.benchmark_config)}
+									onSaveGodModeEval={async (r, pid, responses) => {
+										await submitManualEvaluation(
+											r.dataset_id ?? datasetId,
+											r.chart_id,
+											r.task_id,
+											run.model_info,
+											run.benchmark_config,
+											pid,
+											responses
+										);
+										await loadChartResults();
+									}}
+								/>
 								{/each}
 							</div>
 						</div>

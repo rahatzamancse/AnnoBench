@@ -10,7 +10,9 @@
 		ChevronDown,
 		ChevronRight,
 		Play,
-		History
+		History,
+		Download,
+		Layers
 	} from 'lucide-svelte';
 	import { goto } from '$app/navigation';
 	import {
@@ -32,6 +34,7 @@
 	import EChart from '$lib/components/EChart.svelte';
 	import type { EChartsOption } from 'echarts';
 	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
+	import { computeAgreementStats, type AgreementResult } from '$lib/agreement';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');
@@ -53,6 +56,7 @@
 	let filterOutputTypes = $state<string[]>([]);
 	let filterPromptLevels = $state<string[]>([]);
 	let filterDescLevels = $state<string[]>([]);
+	let filterEvaluators = $state<string[]>([]);
 
 	// ── Selection state ───────────────────────────────────────────────
 	let selectedKeys = $state<Set<string>>(new Set());
@@ -63,8 +67,15 @@
 	// ── VLM Judge model selector ──────────────────────────────────────
 	let selectedVlmJudge = $state<string>('');
 
+	// ── Manual+VLM card selectors ────────────────────────────────────
+	let manualVlmSelectedJudge = $state<string>('');
+	let manualVlmSelectedParticipant = $state<string>('');
+
 	// ── Viz dimension selector ────────────────────────────────────────
 	let selectedDimension = $state<DimensionKey>('input_output');
+
+	// ── Aggregation mode toggle ──────────────────────────────────────
+	let aggregateByModel = $state(true);
 
 	// ── Collapsible sections ──────────────────────────────────────────
 	let filtersExpanded = $state(true);
@@ -87,6 +98,16 @@
 			}
 		}
 		return [...levels].sort();
+	});
+
+	const allEvaluatorIds = $derived.by(() => {
+		const ids = new Set<string>();
+		for (const r of analysisState.results) {
+			if (r.manual_evaluations) {
+				for (const pid of Object.keys(r.manual_evaluations)) ids.add(pid);
+			}
+		}
+		return [...ids].sort();
 	});
 
 	function configKey(r: AnalysisResult): string {
@@ -179,7 +200,15 @@
 		return configFilteredResults.filter((r) => selectedKeys.has(resultKey(r)));
 	});
 
-	// ── Split selected results into three sections ────────────────────
+	// ── Split selected results into four sections ───────────────────
+	const manualVlmResults = $derived(
+		selectedResults.filter(
+			(r) =>
+				r.score_source === 'manual' &&
+				r.vlm_evaluations &&
+				r.vlm_evaluations.length > 0
+		)
+	);
 	const manualResults = $derived(selectedResults.filter((r) => r.score_source === 'manual'));
 	const vlmResults = $derived(
 		selectedResults.filter((r) => r.vlm_evaluations && r.vlm_evaluations.length > 0)
@@ -363,6 +392,33 @@
 		return [...judges].sort();
 	});
 
+	// ── Manual+VLM: available judges & participants ─────────────────
+	const manualVlmAvailableJudges = $derived.by(() => {
+		const judges = new Set<string>();
+		for (const r of manualVlmResults) {
+			for (const ev of r.vlm_evaluations ?? []) {
+				judges.add(ev.judge_model.model_name);
+			}
+		}
+		return [...judges].sort();
+	});
+
+	const manualVlmAvailableParticipants = $derived.by(() => {
+		const pids = new Set<string>();
+		for (const r of manualVlmResults) {
+			if (r.manual_evaluations) {
+				for (const pid of Object.keys(r.manual_evaluations)) {
+					if (filterEvaluators.length === 0 || filterEvaluators.includes(pid)) {
+						pids.add(pid);
+					}
+				}
+			}
+		}
+		return [...pids].sort();
+	});
+
+	const manualVlmGrouped = $derived(groupResultsByDatasetChartTask(manualVlmResults));
+
 	// ── Rubric keywords (derived from backend scoring rubrics) ──────
 	function getRubricsForResults(results: AnalysisResult[]): string[] {
 		const taskTypes = new Set(results.map((r) => r.task_type).filter(Boolean));
@@ -408,7 +464,8 @@
 		}
 		const sums: Record<string, number> = {};
 		const counts: Record<string, number> = {};
-		for (const participantEval of Object.values(evals)) {
+		for (const [pid, participantEval] of Object.entries(evals)) {
+			if (filterEvaluators.length > 0 && !filterEvaluators.includes(pid)) continue;
 			const responses = participantEval.manual_evaluation_results?.responses;
 			if (!responses || !Array.isArray(responses)) continue;
 			for (const resp of responses) {
@@ -454,6 +511,70 @@
 		return 1.96 * (std(arr) / Math.sqrt(arr.length));
 	}
 
+	function median(arr: number[]): number {
+		if (arr.length === 0) return 0;
+		const sorted = [...arr].sort((a, b) => a - b);
+		const mid = Math.floor(sorted.length / 2);
+		return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+	}
+
+	function gaussianKDE(
+		values: number[],
+		nSamples = 50,
+		minBound?: number,
+		maxBound?: number
+	): { y: number; d: number }[] {
+		if (values.length === 0) return [];
+		const n = values.length;
+		const s = std(values);
+		const h = s > 0 ? 1.06 * s * Math.pow(n, -0.2) : 0.5;
+		const dataLo = Math.min(...values);
+		const dataHi = Math.max(...values);
+		const pad = (dataHi - dataLo) * 0.1 || 0.3;
+		const lo = minBound !== undefined ? Math.max(minBound, dataLo - pad) : dataLo - pad;
+		const hi = maxBound !== undefined ? Math.min(maxBound, dataHi + pad) : dataHi + pad;
+		const range = hi - lo || 1;
+		const taperZone = range * 0.08;
+		const result: { y: number; d: number }[] = [];
+		for (let i = 0; i <= nSamples; i++) {
+			const y = lo + range * i / nSamples;
+			let sum = 0;
+			for (const v of values) {
+				const u = (y - v) / h;
+				sum += Math.exp(-0.5 * u * u);
+			}
+			let d = sum / (n * h * Math.sqrt(2 * Math.PI));
+			if (taperZone > 0) {
+				const distFromLo = y - lo;
+				const distFromHi = hi - y;
+				if (distFromLo < taperZone) d *= 0.5 * (1 - Math.cos(Math.PI * distFromLo / taperZone));
+				if (distFromHi < taperZone) d *= 0.5 * (1 - Math.cos(Math.PI * distFromHi / taperZone));
+			}
+			result.push({ y, d });
+		}
+		return result;
+	}
+
+	function quartiles(values: number[]): { q1: number; q2: number; q3: number; min: number; max: number; wLo: number; wHi: number; outliers: number[] } {
+		if (values.length === 0) return { q1: 0, q2: 0, q3: 0, min: 0, max: 0, wLo: 0, wHi: 0, outliers: [] };
+		const sorted = [...values].sort((a, b) => a - b);
+		const n = sorted.length;
+		const q = (p: number) => {
+			const pos = p * (n - 1);
+			const lo = Math.floor(pos);
+			const hi = Math.ceil(pos);
+			return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+		};
+		const q1 = q(0.25);
+		const q2 = q(0.5);
+		const q3 = q(0.75);
+		const iqr = q3 - q1;
+		const wLo = Math.max(sorted[0], q1 - 1.5 * iqr);
+		const wHi = Math.min(sorted[n - 1], q3 + 1.5 * iqr);
+		const outliers = sorted.filter((v) => v < wLo || v > wHi);
+		return { q1, q2, q3, min: sorted[0], max: sorted[n - 1], wLo, wHi, outliers };
+	}
+
 	// ── Viz 1: Dimension Impact ───────────────────────────────────────
 	function getDimensionValue(r: AnalysisResult, dim: DimensionKey): string {
 		switch (dim) {
@@ -478,6 +599,28 @@
 	// ── Generic chart builder helpers ─────────────────────────────────
 	type ScoreExtractor = (r: AnalysisResult) => Record<string, number> | null;
 
+	function collectScores(
+		results: AnalysisResult[],
+		scoreExtractor: ScoreExtractor,
+		rubric: string,
+		byModel: boolean
+	): number[] {
+		if (!byModel) {
+			return results
+				.map((r) => scoreExtractor(r)?.[rubric])
+				.filter((s): s is number => s !== undefined && s !== null);
+		}
+		const modelMap = new Map<string, number[]>();
+		for (const r of results) {
+			const score = scoreExtractor(r)?.[rubric];
+			if (score === undefined || score === null) continue;
+			const model = r.model_name;
+			if (!modelMap.has(model)) modelMap.set(model, []);
+			modelMap.get(model)!.push(score);
+		}
+		return [...modelMap.values()].map((scores) => mean(scores));
+	}
+
 	function buildDimensionImpactOption(
 		results: AnalysisResult[],
 		scoreExtractor: ScoreExtractor,
@@ -493,11 +636,11 @@
 		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
 
 		const maxScore = getMaxScoreForResults(scorableResults);
-		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))];
 		const series: EChartsOption['series'] = [];
 		const errorSeries: EChartsOption['series'] = [];
 		const barCatGap = 0.3;
 		const barGapRatio = 0;
+		const sampleCounts = new Map<string, number>();
 
 		for (let ri = 0; ri < rubrics.length; ri++) {
 			const rubric = rubrics[ri];
@@ -505,19 +648,15 @@
 			const errorLow: number[] = [];
 			const errorHigh: number[] = [];
 
-			for (const dimVal of dimValues) {
-				const modelMeans: number[] = [];
-				for (const model of modelNames) {
-					const modelResults = scorableResults.filter(
-						(r) => r.model_name === model && getDimensionValue(r, selectedDimension) === dimVal
-					);
-					const scores = modelResults
-						.map((r) => scoreExtractor(r)?.[rubric])
-						.filter((s): s is number => s !== undefined && s !== null);
-					if (scores.length > 0) modelMeans.push(mean(scores));
-				}
-				const avg = mean(modelMeans);
-				const err = ci95(modelMeans);
+			for (let di = 0; di < dimValues.length; di++) {
+				const dimVal = dimValues[di];
+				const dimResults = scorableResults.filter(
+					(r) => getDimensionValue(r, selectedDimension) === dimVal
+				);
+				const dataPoints = collectScores(dimResults, scoreExtractor, rubric, aggregateByModel);
+				sampleCounts.set(`${di}:${ri}`, dataPoints.length);
+				const avg = mean(dataPoints);
+				const err = ci95(dataPoints);
 				barData.push(Number(avg.toFixed(2)));
 				errorLow.push(Number(Math.max(0, avg - err).toFixed(2)));
 				errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
@@ -580,9 +719,11 @@
 					if (!Array.isArray(params)) return '';
 					const barParams = params.filter((p: any) => p.seriesType === 'bar');
 					if (barParams.length === 0) return '';
+					const di = barParams[0].dataIndex;
 					let html = `<strong style="color:${cc.textPrimary}">${barParams[0].axisValueLabel}</strong><br/>`;
 					for (const p of barParams) {
-						html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong><br/>`;
+						const n = sampleCounts.get(`${di}:${rubrics.indexOf(p.seriesName)}`) ?? 0;
+						html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong> <span style="color:${cc.textMuted}">(n=${n})</span><br/>`;
 					}
 					return html;
 				}
@@ -643,6 +784,7 @@
 		const errorSeries: EChartsOption['series'] = [];
 		const barCatGap = 0.3;
 		const barGapRatio = 0;
+		const sampleCounts = new Map<string, number>();
 
 		for (let ri = 0; ri < rubrics.length; ri++) {
 			const rubric = rubrics[ri];
@@ -650,11 +792,13 @@
 			const errorLow: number[] = [];
 			const errorHigh: number[] = [];
 
-			for (const model of modelNames) {
+			for (let mi = 0; mi < modelNames.length; mi++) {
+				const model = modelNames[mi];
 				const modelResults = scorableResults.filter((r) => r.model_name === model);
 				const scores = modelResults
 					.map((r) => scoreExtractor(r)?.[rubric])
 					.filter((s): s is number => s !== undefined && s !== null);
+				sampleCounts.set(`${mi}:${ri}`, scores.length);
 				const avg = mean(scores);
 				const err = ci95(scores);
 				barData.push(Number(avg.toFixed(2)));
@@ -719,9 +863,11 @@
 					if (!Array.isArray(params)) return '';
 					const barParams = params.filter((p: any) => p.seriesType === 'bar');
 					if (barParams.length === 0) return '';
+					const mi = barParams[0].dataIndex;
 					let html = `<strong style="color:${cc.textPrimary}">${barParams[0].axisValueLabel}</strong><br/>`;
 					for (const p of barParams) {
-						html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong><br/>`;
+						const n = sampleCounts.get(`${mi}:${rubrics.indexOf(p.seriesName)}`) ?? 0;
+						html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong> <span style="color:${cc.textMuted}">(n=${n})</span><br/>`;
 					}
 					return html;
 				}
@@ -763,6 +909,391 @@
 		};
 	}
 
+	// ── Generic violin chart builder ─────────────────────────────────
+	function buildViolinOption(
+		results: AnalysisResult[],
+		scoreExtractor: ScoreExtractor,
+		categoryExtractor: (r: AnalysisResult) => string,
+		categoryAxisName: string,
+		emptyMsg: string
+	): EChartsOption {
+		const rubrics = getRubricsForResults(results);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+
+		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+
+		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
+		if (categories.length === 0) return emptyChartOption('No categories found');
+
+		const maxScore = getMaxScoreForResults(scorableResults);
+		const barCatGap = 0.3;
+		const barCount = rubrics.length;
+
+		const violinProfiles = new Map<string, { kde: { y: number; d: number }[]; med: number; avg: number; s: number; n: number }>();
+		const maxDensityPerRubric = new Map<string, number>();
+
+		for (let ci = 0; ci < categories.length; ci++) {
+			for (let ri = 0; ri < rubrics.length; ri++) {
+				const cat = categories[ci];
+				const rubric = rubrics[ri];
+				const catResults = scorableResults.filter((r) => categoryExtractor(r) === cat);
+				const scores = collectScores(catResults, scoreExtractor, rubric, aggregateByModel);
+
+				const kde = scores.length >= 2 ? gaussianKDE(scores, 50, 0, maxScore) : [];
+				const profile = {
+					kde,
+					med: median(scores),
+					avg: mean(scores),
+					s: std(scores),
+					n: scores.length
+				};
+				violinProfiles.set(`${ci}:${ri}`, profile);
+
+				let maxD = maxDensityPerRubric.get(rubric) ?? 0;
+				for (const pt of kde) {
+					if (pt.d > maxD) maxD = pt.d;
+				}
+				maxDensityPerRubric.set(rubric, maxD);
+			}
+		}
+
+		for (let ci = 0; ci < categories.length; ci++) {
+			for (let ri = 0; ri < rubrics.length; ri++) {
+				const rubric = rubrics[ri];
+				const maxD = maxDensityPerRubric.get(rubric) ?? 1;
+				if (maxD > 0) {
+					const profile = violinProfiles.get(`${ci}:${ri}`);
+					if (profile) {
+						for (const pt of profile.kde) {
+							pt.d /= maxD;
+						}
+					}
+				}
+			}
+		}
+
+		const series: any[] = [];
+
+		for (let ri = 0; ri < rubrics.length; ri++) {
+			const rubric = rubrics[ri];
+			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
+			const seriesIdx = ri;
+
+			series.push({
+				name: rubric,
+				type: 'custom',
+				renderItem: (_params: unknown, api: any) => {
+					const catIdx = api.value(0);
+					const bandWidth = api.size([1, 0])[0];
+					const usable = bandWidth * (1 - barCatGap);
+					const slotWidth = usable / barCount;
+					const cx = api.coord([catIdx, 0])[0] - usable / 2 + (seriesIdx + 0.5) * slotWidth;
+					const halfW = slotWidth * 0.42;
+
+					const profile = violinProfiles.get(`${catIdx}:${seriesIdx}`);
+					if (!profile || profile.kde.length === 0) {
+						if (profile && profile.n === 1) {
+							const py = api.coord([0, profile.avg])[1];
+							return {
+								type: 'group',
+								children: [
+									{ type: 'circle', shape: { cx, cy: py, r: 3 }, style: { fill: color, opacity: 0.85 } }
+								]
+							};
+						}
+						return { type: 'group', children: [] };
+					}
+
+					const polygon: number[][] = [];
+					for (let i = profile.kde.length - 1; i >= 0; i--) {
+						const py = api.coord([0, profile.kde[i].y])[1];
+						polygon.push([cx - profile.kde[i].d * halfW, py]);
+					}
+					for (const pt of profile.kde) {
+						const py = api.coord([0, pt.y])[1];
+						polygon.push([cx + pt.d * halfW, py]);
+					}
+
+					const medY = api.coord([0, profile.med])[1];
+					const avgY = api.coord([0, profile.avg])[1];
+
+					return {
+						type: 'group',
+						children: [
+							{
+								type: 'polygon',
+								shape: { points: polygon },
+								style: { fill: color, opacity: 0.3 },
+							},
+							{
+								type: 'polyline',
+								shape: { points: polygon },
+								style: { stroke: color, lineWidth: 1.5, opacity: 0.8, fill: 'none' },
+							},
+							{
+								type: 'line',
+								shape: { x1: cx - halfW * 0.5, y1: medY, x2: cx + halfW * 0.5, y2: medY },
+								style: { stroke: color, lineWidth: 2, opacity: 0.9 },
+							},
+							{
+								type: 'circle',
+								shape: { cx, cy: avgY, r: 2.5 },
+								style: { fill: '#fff', stroke: color, lineWidth: 1.5, opacity: 0.9 },
+							}
+						]
+					};
+				},
+				data: categories.map((_, ci) => [ci]),
+				z: 5,
+			});
+		}
+
+		const cc = chartColors;
+		return {
+			backgroundColor: 'transparent',
+			tooltip: {
+				trigger: 'axis',
+				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
+				backgroundColor: cc.tooltipBg,
+				borderColor: cc.tooltipBorder,
+				textStyle: { color: cc.tooltipText, fontSize: 12 },
+				formatter: (params: any) => {
+					if (!Array.isArray(params) || params.length === 0) return '';
+					const catIdx = params[0].value[0];
+					const catLabel = categories[catIdx] ?? '';
+					let html = `<strong style="color:${cc.textPrimary}">${catLabel}</strong><br/>`;
+					for (let ri = 0; ri < rubrics.length; ri++) {
+						const profile = violinProfiles.get(`${catIdx}:${ri}`);
+						if (!profile || profile.n === 0) continue;
+						const c = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
+						html += `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px;"></span>`;
+						html += `<span style="color:${cc.textSecondary}">${rubrics[ri]}:</span> `;
+						html += `<span style="color:${cc.textPrimary}">n=${profile.n}, med=${profile.med.toFixed(2)}, \u03BC=${profile.avg.toFixed(2)}, \u03C3=${profile.s.toFixed(2)}</span><br/>`;
+					}
+					return html;
+				}
+			},
+			legend: {
+				data: rubrics,
+				textStyle: { color: cc.textSecondary, fontSize: 12 },
+				top: 4,
+				itemGap: 16,
+				itemWidth: 14,
+				itemHeight: 10
+			},
+			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
+			xAxis: {
+				type: 'category',
+				data: categories,
+				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: categories.some((v) => v.length > 12) ? 30 : 0 },
+				axisLine: { lineStyle: { color: cc.axisLine } },
+				axisTick: { lineStyle: { color: cc.axisLine } },
+				name: categoryAxisName,
+				nameLocation: 'middle',
+				nameGap: 50,
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
+			},
+			yAxis: {
+				type: 'value',
+				min: 0,
+				max: maxScore,
+				name: `Score (0-${maxScore})`,
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
+				axisLabel: { color: cc.textMuted, fontSize: 11 },
+				axisLine: { show: false },
+				axisTick: { show: false },
+				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
+			},
+			animationDuration: 600,
+			animationEasing: 'cubicOut',
+			series
+		};
+	}
+
+	// ── Generic boxplot chart builder ────────────────────────────────
+	function buildBoxplotOption(
+		results: AnalysisResult[],
+		scoreExtractor: ScoreExtractor,
+		categoryExtractor: (r: AnalysisResult) => string,
+		categoryAxisName: string,
+		emptyMsg: string
+	): EChartsOption {
+		const rubrics = getRubricsForResults(results);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+
+		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+
+		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
+		if (categories.length === 0) return emptyChartOption('No categories found');
+
+		const maxScore = getMaxScoreForResults(scorableResults);
+		const barCatGap = 0.3;
+		const barCount = rubrics.length;
+
+		const boxStats = new Map<string, ReturnType<typeof quartiles> & { n: number; avg: number }>();
+
+		for (let ci = 0; ci < categories.length; ci++) {
+			for (let ri = 0; ri < rubrics.length; ri++) {
+				const cat = categories[ci];
+				const rubric = rubrics[ri];
+				const catResults = scorableResults.filter((r) => categoryExtractor(r) === cat);
+				const scores = collectScores(catResults, scoreExtractor, rubric, aggregateByModel);
+
+				const q = quartiles(scores);
+				boxStats.set(`${ci}:${ri}`, { ...q, n: scores.length, avg: mean(scores) });
+			}
+		}
+
+		const series: any[] = [];
+
+		for (let ri = 0; ri < rubrics.length; ri++) {
+			const rubric = rubrics[ri];
+			const color = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
+			const seriesIdx = ri;
+
+			series.push({
+				name: rubric,
+				type: 'custom',
+				renderItem: (_params: unknown, api: any) => {
+					const catIdx = api.value(0);
+					const bandWidth = api.size([1, 0])[0];
+					const usable = bandWidth * (1 - barCatGap);
+					const slotWidth = usable / barCount;
+					const cx = api.coord([catIdx, 0])[0] - usable / 2 + (seriesIdx + 0.5) * slotWidth;
+					const halfW = slotWidth * 0.35;
+
+					const stat = boxStats.get(`${catIdx}:${seriesIdx}`);
+					if (!stat || stat.n === 0) return { type: 'group', children: [] };
+
+					if (stat.n === 1) {
+						const py = api.coord([0, stat.avg])[1];
+						return {
+							type: 'group',
+							children: [
+								{ type: 'circle', shape: { cx, cy: py, r: 3 }, style: { fill: color, opacity: 0.85 } }
+							]
+						};
+					}
+
+					const q1Y = api.coord([0, stat.q1])[1];
+					const q2Y = api.coord([0, stat.q2])[1];
+					const q3Y = api.coord([0, stat.q3])[1];
+					const wLoY = api.coord([0, stat.wLo])[1];
+					const wHiY = api.coord([0, stat.wHi])[1];
+
+					const children: any[] = [
+						{
+							type: 'line',
+							shape: { x1: cx, y1: wLoY, x2: cx, y2: q1Y },
+							style: { stroke: color, lineWidth: 1.5, opacity: 0.7 }
+						},
+						{
+							type: 'line',
+							shape: { x1: cx, y1: q3Y, x2: cx, y2: wHiY },
+							style: { stroke: color, lineWidth: 1.5, opacity: 0.7 }
+						},
+						{
+							type: 'line',
+							shape: { x1: cx - halfW * 0.5, y1: wLoY, x2: cx + halfW * 0.5, y2: wLoY },
+							style: { stroke: color, lineWidth: 2, opacity: 0.7 }
+						},
+						{
+							type: 'line',
+							shape: { x1: cx - halfW * 0.5, y1: wHiY, x2: cx + halfW * 0.5, y2: wHiY },
+							style: { stroke: color, lineWidth: 2, opacity: 0.7 }
+						},
+						{
+							type: 'rect',
+							shape: { x: cx - halfW, y: q3Y, width: halfW * 2, height: q1Y - q3Y },
+							style: { fill: color, opacity: 0.3, stroke: color, lineWidth: 1.5 }
+						},
+						{
+							type: 'line',
+							shape: { x1: cx - halfW, y1: q2Y, x2: cx + halfW, y2: q2Y },
+							style: { stroke: color, lineWidth: 2.5, opacity: 0.95 }
+						}
+					];
+
+					for (const ov of stat.outliers) {
+						const oy = api.coord([0, ov])[1];
+						children.push({
+							type: 'circle',
+							shape: { cx, cy: oy, r: 2 },
+							style: { fill: 'none', stroke: color, lineWidth: 1.5, opacity: 0.7 }
+						});
+					}
+
+					return { type: 'group', children };
+				},
+				data: categories.map((_, ci) => [ci]),
+				z: 5,
+			});
+		}
+
+		const cc = chartColors;
+		return {
+			backgroundColor: 'transparent',
+			tooltip: {
+				trigger: 'axis',
+				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
+				backgroundColor: cc.tooltipBg,
+				borderColor: cc.tooltipBorder,
+				textStyle: { color: cc.tooltipText, fontSize: 12 },
+				formatter: (params: any) => {
+					if (!Array.isArray(params) || params.length === 0) return '';
+					const catIdx = params[0].value[0];
+					const catLabel = categories[catIdx] ?? '';
+					let html = `<strong style="color:${cc.textPrimary}">${catLabel}</strong><br/>`;
+					for (let ri = 0; ri < rubrics.length; ri++) {
+						const stat = boxStats.get(`${catIdx}:${ri}`);
+						if (!stat || stat.n === 0) continue;
+						const c = RUBRIC_COLORS[ri % RUBRIC_COLORS.length];
+						html += `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px;"></span>`;
+						html += `<span style="color:${cc.textSecondary}">${rubrics[ri]}:</span> `;
+						html += `<span style="color:${cc.textPrimary}">n=${stat.n}, Q1=${stat.q1.toFixed(2)}, med=${stat.q2.toFixed(2)}, Q3=${stat.q3.toFixed(2)}</span><br/>`;
+					}
+					return html;
+				}
+			},
+			legend: {
+				data: rubrics,
+				textStyle: { color: cc.textSecondary, fontSize: 12 },
+				top: 4,
+				itemGap: 16,
+				itemWidth: 14,
+				itemHeight: 10
+			},
+			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
+			xAxis: {
+				type: 'category',
+				data: categories,
+				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: categories.some((v) => v.length > 12) ? 30 : 0 },
+				axisLine: { lineStyle: { color: cc.axisLine } },
+				axisTick: { lineStyle: { color: cc.axisLine } },
+				name: categoryAxisName,
+				nameLocation: 'middle',
+				nameGap: 50,
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
+			},
+			yAxis: {
+				type: 'value',
+				min: 0,
+				max: maxScore,
+				name: `Score (0-${maxScore})`,
+				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
+				axisLabel: { color: cc.textMuted, fontSize: 11 },
+				axisLine: { show: false },
+				axisTick: { show: false },
+				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
+			},
+			animationDuration: 600,
+			animationEasing: 'cubicOut',
+			series
+		};
+	}
+
 	// ── Viz 1: Dimension Impact (Manual + VLM side by side) ──────────
 	const dimImpactManualOption = $derived.by((): EChartsOption =>
 		buildDimensionImpactOption(selectedResults, getManualScores, 'No results with manual evaluation')
@@ -778,6 +1309,218 @@
 	const modelCompVlmOption = $derived.by((): EChartsOption =>
 		buildModelComparisonOption(selectedResults, (r) => getVlmScores(r, selectedVlmJudge), 'No results with selected VLM-Judge')
 	);
+
+	// ── Violin: Dimension Impact (Manual + VLM side by side) ─────────
+	const dimImpactManualViolinOption = $derived.by((): EChartsOption =>
+		buildViolinOption(
+			selectedResults, getManualScores,
+			(r) => getDimensionValue(r, selectedDimension),
+			DIMENSION_LABELS[selectedDimension],
+			'No results with manual evaluation'
+		)
+	);
+	const dimImpactVlmViolinOption = $derived.by((): EChartsOption =>
+		buildViolinOption(
+			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			(r) => getDimensionValue(r, selectedDimension),
+			DIMENSION_LABELS[selectedDimension],
+			'No results with selected VLM-Judge'
+		)
+	);
+
+	// ── Violin: Model Comparison (Manual + VLM side by side) ─────────
+	const modelCompManualViolinOption = $derived.by((): EChartsOption =>
+		buildViolinOption(
+			selectedResults, getManualScores,
+			(r) => r.model_name,
+			'Model',
+			'No results with manual evaluation'
+		)
+	);
+	const modelCompVlmViolinOption = $derived.by((): EChartsOption =>
+		buildViolinOption(
+			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			(r) => r.model_name,
+			'Model',
+			'No results with selected VLM-Judge'
+		)
+	);
+
+	// ── Boxplot: Dimension Impact (Manual + VLM side by side) ────────
+	const dimImpactManualBoxplotOption = $derived.by((): EChartsOption =>
+		buildBoxplotOption(
+			selectedResults, getManualScores,
+			(r) => getDimensionValue(r, selectedDimension),
+			DIMENSION_LABELS[selectedDimension],
+			'No results with manual evaluation'
+		)
+	);
+	const dimImpactVlmBoxplotOption = $derived.by((): EChartsOption =>
+		buildBoxplotOption(
+			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			(r) => getDimensionValue(r, selectedDimension),
+			DIMENSION_LABELS[selectedDimension],
+			'No results with selected VLM-Judge'
+		)
+	);
+
+	// ── Boxplot: Model Comparison (Manual + VLM side by side) ────────
+	const modelCompManualBoxplotOption = $derived.by((): EChartsOption =>
+		buildBoxplotOption(
+			selectedResults, getManualScores,
+			(r) => r.model_name,
+			'Model',
+			'No results with manual evaluation'
+		)
+	);
+	const modelCompVlmBoxplotOption = $derived.by((): EChartsOption =>
+		buildBoxplotOption(
+			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			(r) => r.model_name,
+			'Model',
+			'No results with selected VLM-Judge'
+		)
+	);
+
+	// ── Inter-Rater Agreement (Manual Evaluations) ──────────────────
+	const manualAgreement = $derived.by((): AgreementResult | null => {
+		const resultsWithEvals = selectedResults.filter(
+			(r) => r.manual_evaluations && Object.keys(r.manual_evaluations).length >= 2
+		);
+		if (resultsWithEvals.length === 0) return null;
+
+		const taskTypes = new Set(resultsWithEvals.map((r) => r.task_type).filter(Boolean));
+		const kwById: Record<string, string> = {};
+		for (const tt of taskTypes) {
+			const rubric = scoringRubricsState.rubrics?.[tt];
+			if (rubric) {
+				for (const q of rubric) kwById[q.keyword.toLowerCase().replace(/ /g, '_')] = q.keyword;
+			}
+		}
+
+		const ratings: Record<string, Record<string, Record<string, number>>> = {};
+
+		for (const r of resultsWithEvals) {
+			const itemKey = `${r.dataset_id}/${r.chart_id}/${r.task_id}/${r.model_name}`;
+			for (const [pid, evalData] of Object.entries(r.manual_evaluations)) {
+				if (filterEvaluators.length > 0 && !filterEvaluators.includes(pid)) continue;
+				const responses = evalData.manual_evaluation_results?.responses;
+				if (!responses || !Array.isArray(responses)) continue;
+
+				if (!ratings[pid]) ratings[pid] = {};
+				const dimScores: Record<string, number> = {};
+				for (const resp of responses) {
+					if (resp.value == null) continue;
+					const kw = kwById[resp.question_id] ?? resp.question_id;
+					dimScores[kw] = Number(resp.value);
+				}
+				if (Object.keys(dimScores).length > 0) {
+					ratings[pid][itemKey] = dimScores;
+				}
+			}
+		}
+
+		const participantIds = Object.keys(ratings);
+		if (participantIds.length < 2) return null;
+
+		return computeAgreementStats(ratings);
+	});
+
+	let selectedAgreementHeatmapDim = $state<string | null>(null);
+
+	const activeAgreementHeatmapDim = $derived(
+		selectedAgreementHeatmapDim && manualAgreement?.dimensions.includes(selectedAgreementHeatmapDim)
+			? selectedAgreementHeatmapDim
+			: manualAgreement?.dimensions[0] ?? null
+	);
+
+	const agreementHeatmapOption = $derived.by((): EChartsOption | null => {
+		if (!manualAgreement || manualAgreement.numRaters <= 2 || !activeAgreementHeatmapDim) return null;
+		const dimData = manualAgreement.perDimension[activeAgreementHeatmapDim];
+		if (!dimData?.pairwiseMad) return null;
+
+		const pIds = manualAgreement.participantIds;
+		const labels = pIds.map((id) => (id.length > 10 ? id.slice(0, 10) + '..' : id));
+		const cc = chartColors;
+
+		const data: [number, number, number | string][] = [];
+		let maxVal = 0;
+		for (let i = 0; i < pIds.length; i++) {
+			for (let j = 0; j < pIds.length; j++) {
+				if (i === j) {
+					data.push([i, j, '-']);
+				} else {
+					const v = dimData.pairwiseMad[i][j];
+					data.push([i, j, Math.round(v * 1000) / 1000]);
+					if (v > maxVal) maxVal = v;
+				}
+			}
+		}
+
+		return {
+			backgroundColor: 'transparent',
+			tooltip: {
+				formatter(params: unknown) {
+					const p = params as { data: [number, number, number | string] };
+					if (p.data[2] === '-') return `${pIds[p.data[0]]}<br/>Self`;
+					return `${pIds[p.data[0]]} vs ${pIds[p.data[1]]}<br/>MAD: <b>${p.data[2]}</b>`;
+				}
+			},
+			grid: { left: 100, right: 40, top: 10, bottom: 80 },
+			xAxis: {
+				type: 'category',
+				data: labels,
+				axisLabel: { rotate: 45, fontSize: 10, color: cc.textMuted },
+				splitArea: { show: false }
+			},
+			yAxis: {
+				type: 'category',
+				data: labels,
+				axisLabel: { fontSize: 10, color: cc.textMuted },
+				splitArea: { show: false }
+			},
+			visualMap: {
+				min: 0,
+				max: Math.max(maxVal, 0.5),
+				calculable: true,
+				orient: 'horizontal',
+				left: 'center',
+				bottom: 0,
+				inRange: { color: ['#06b6d4', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899'] },
+				textStyle: { color: cc.textMuted, fontSize: 10 }
+			},
+			series: [
+				{
+					type: 'heatmap',
+					data: data.filter((d) => d[2] !== '-'),
+					label: {
+						show: true,
+						fontSize: 11,
+						color: cc.textPrimary,
+						formatter(params: unknown) {
+							const p = params as { data: [number, number, number] };
+							return p.data[2].toFixed(2);
+						}
+					},
+					emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)' } }
+				}
+			]
+		} satisfies EChartsOption;
+	});
+
+	function agreementCoefficientColor(val: number): string {
+		if (isNaN(val)) return 'text-[var(--text-muted)]';
+		if (val >= 0.8) return 'text-green-400';
+		if (val >= 0.667) return 'text-yellow-400';
+		return 'text-red-400';
+	}
+
+	function agreementMadColor(val: number): string {
+		if (isNaN(val)) return 'text-[var(--text-muted)]';
+		if (val <= 0.3) return 'text-green-400';
+		if (val <= 0.6) return 'text-yellow-400';
+		return 'text-red-400';
+	}
 
 	function emptyChartOption(message: string): EChartsOption {
 		return {
@@ -843,6 +1586,69 @@
 		const taskKeys = new Set(tasks.map((t) => `${t.dataset_id}::${t.chart_id}::${t.task_id}`));
 		setAnalysisTaskTransfer({ datasetIds, taskKeys });
 		goto('/benchmark');
+	}
+
+	function escapeCsvCell(value: unknown): string {
+		const str = value == null ? '' : String(value);
+		if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+			return `"${str.replace(/"/g, '""')}"`;
+		}
+		return str;
+	}
+
+	function exportCsv() {
+		if (selectedResults.length === 0) return;
+
+		const rubrics = getRubricsForResults(selectedResults);
+
+		const vlmJudges = selectedVlmJudge
+			? [selectedVlmJudge]
+			: [...new Set(
+				selectedResults.flatMap((r) =>
+					(r.vlm_evaluations ?? []).map((e) => e.judge_model.model_name)
+				)
+			)].sort();
+
+		const fixedHeaders = [
+			'model_name', 'dataset_id', 'chart_id', 'task_id', 'task_type',
+			'inputs_used', 'output_type', 'prompt_level', 'description_level', 'score_source', 'status'
+		];
+		const manualHeaders = rubrics.map((k) => `manual_${k}`);
+		const vlmHeaders = vlmJudges.flatMap((judge) => rubrics.map((k) => `vlm_${judge}_${k}`));
+		const headers = [...fixedHeaders, ...manualHeaders, ...vlmHeaders];
+
+		const rows: string[][] = [headers];
+		for (const r of selectedResults) {
+			const fixed = [
+				r.model_name,
+				r.dataset_id,
+				r.chart_id,
+				r.task_id,
+				r.task_type ?? '',
+				r.inputs_used.join('+'),
+				r.output_type ?? '',
+				r.prompt_level ?? '',
+				descLevelKey(r),
+				r.score_source ?? '',
+				r.status ?? ''
+			];
+			const manualScores = getManualScores(r);
+			const manualCols = rubrics.map((k) => manualScores?.[k]?.toFixed(3) ?? '');
+			const vlmCols = vlmJudges.flatMap((judge) => {
+				const scores = getVlmScores(r, judge);
+				return rubrics.map((k) => scores?.[k]?.toFixed(3) ?? '');
+			});
+			rows.push([...fixed, ...manualCols, ...vlmCols]);
+		}
+
+		const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+		const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = `analysis_results_${selectedResults.length}.csv`;
+		a.click();
+		URL.revokeObjectURL(url);
 	}
 
 	onMount(async () => {
@@ -1154,13 +1960,40 @@
 						</div>
 					</div>
 
-					<!-- Selection mode -->
-					<div class="border-t border-[var(--border-subtle)] pt-4">
-						<div class="flex items-center justify-between">
-							<div class="flex items-center gap-3">
-								<div class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+					<!-- Evaluator Filter -->
+					{#if allEvaluatorIds.length > 0}
+						<div>
+							<div class="mb-2 flex items-center justify-between">
+								<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Manual Evaluators</h3>
+								<div class="flex gap-2">
+									<button onclick={() => (filterEvaluators = [...allEvaluatorIds])} class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline">All</button>
+									<button onclick={() => (filterEvaluators = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
+								</div>
+							</div>
+							<div class="flex flex-wrap gap-1.5">
+								{#each allEvaluatorIds as eid}
+									{@const active = filterEvaluators.includes(eid)}
 									<button
-										onclick={() => (selectionMode = 'all')}
+										onclick={() => (filterEvaluators = toggleFilter(filterEvaluators, eid))}
+										class="rounded-md border px-2.5 py-1 font-mono text-xs transition-all
+											{active
+											? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
+											: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+									>
+										{eid.length > 12 ? eid.slice(0, 12) + '...' : eid}
+									</button>
+								{/each}
+							</div>
+						</div>
+					{/if}
+
+					<!-- Selection mode -->
+				<div class="border-t border-[var(--border-subtle)] pt-4">
+					<div class="flex items-center justify-between">
+						<div class="flex items-center gap-3">
+							<div class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+								<button
+									onclick={() => (selectionMode = 'all')}
 										class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all
 											{selectionMode === 'all'
 											? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
@@ -1464,7 +2297,100 @@
 		<!-- Section B: Selected Results Summary (grouped + collapsible)  -->
 		<!-- ══════════════════════════════════════════════════════════════ -->
 		{#if selectedResults.length > 0}
-			<div class="grid gap-4 md:grid-cols-3">
+			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+				<!-- ── Manual + VLM-Judge (dataset → chart → task) ────────── -->
+				<div class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+					<div class="mb-3 flex items-center gap-2">
+						<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/15">
+							<Layers class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+						</div>
+						<div class="flex-1">
+							<h3 class="text-sm font-semibold text-[var(--text-primary)]">Manual + VLM-Judge</h3>
+							<p class="text-xs text-[var(--text-muted)]">{manualVlmResults.length} results</p>
+						</div>
+						{#if manualVlmResults.length > 0}
+							<button
+								onclick={() => loadInBenchmark(manualVlmResults)}
+								class="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-2.5 py-1 text-[10px] font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/20"
+							>
+								<Play class="h-2.5 w-2.5" />
+								Load in Benchmark
+							</button>
+						{/if}
+					</div>
+					{#if manualVlmAvailableJudges.length > 0}
+						<div class="mb-2">
+							<label for="manvlm-judge-select" class="mb-1 block text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">VLM-Judge score source</label>
+							<select
+								id="manvlm-judge-select"
+								bind:value={manualVlmSelectedJudge}
+								class="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
+							>
+								<option value="">Latest available</option>
+								{#each manualVlmAvailableJudges as judge}
+									<option value={judge}>{judge}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+					{#if manualVlmAvailableParticipants.length > 0}
+						<div class="mb-3">
+							<label for="manvlm-participant-select" class="mb-1 block text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Manual evaluator</label>
+							<select
+								id="manvlm-participant-select"
+								bind:value={manualVlmSelectedParticipant}
+								class="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
+							>
+								<option value="">All (averaged)</option>
+								{#each manualVlmAvailableParticipants as pid}
+									<option value={pid}>{pid.length > 20 ? pid.slice(0, 20) + '...' : pid}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+					{#if manualVlmGrouped.length > 0}
+						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+							{#each manualVlmGrouped as dsGroup}
+								{@const dsKey = `mv:${dsGroup.dataset_id}`}
+								<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
+									{#if expandedGroups.has(dsKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+									<span class="font-medium text-[var(--color-aurora-cyan)]">{dsGroup.dataset_id}</span>
+									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span>
+								</button>
+								{#if expandedGroups.has(dsKey)}
+									<div class="ml-4 space-y-0.5">
+										{#each dsGroup.charts as cGroup}
+											{@const cKey = `mv:${dsGroup.dataset_id}:${cGroup.chart_id}`}
+											<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
+												{#if expandedGroups.has(cKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+												<span class="text-[var(--text-primary)]">{cGroup.chart_id}</span>
+												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span>
+											</button>
+											{#if expandedGroups.has(cKey)}
+												<div class="ml-5 space-y-0.5">
+													{#each cGroup.tasks as tGroup}
+														<div class="rounded px-2 py-0.5 text-[11px]">
+															<div class="flex items-center justify-between">
+																<span class="text-[var(--text-secondary)]">{tGroup.task_id}</span>
+																<span class="text-[9px] text-[var(--text-muted)]">{tGroup.results.length} result{tGroup.results.length !== 1 ? 's' : ''}</span>
+															</div>
+															{#each tGroup.results as r}
+																<div class="ml-2 mt-0.5 text-[10px] text-[var(--text-muted)]">{r.model_name}</div>
+															{/each}
+														</div>
+													{/each}
+												</div>
+											{/if}
+										{/each}
+									</div>
+								{/if}
+							{/each}
+						</div>
+					{:else}
+						<p class="text-xs text-[var(--text-muted)] italic">No results with both manual and VLM-Judge scores</p>
+					{/if}
+				</div>
+
 				<!-- ── Manual Evaluation (dataset → chart → task) ────────── -->
 				<div class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 					<div class="mb-3 flex items-center gap-2">
@@ -1686,6 +2612,146 @@
 			<!-- Section C: Visualizations                                    -->
 			<!-- ══════════════════════════════════════════════════════════════ -->
 			<div class="space-y-6">
+				<!-- Export CSV -->
+				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+					<div class="flex items-center justify-between">
+						<div class="flex items-center gap-3">
+							<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/15">
+								<Download class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+							</div>
+							<div>
+								<h2 class="text-sm font-semibold text-[var(--text-primary)]">Export Results as CSV</h2>
+								<p class="text-xs text-[var(--text-muted)]">
+									{selectedResults.length} result{selectedResults.length !== 1 ? 's' : ''} with metadata, manual scores, and VLM-Judge scores
+								</p>
+							</div>
+						</div>
+						<button
+							onclick={exportCsv}
+							disabled={selectedResults.length === 0}
+							class="flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-3.5 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/20 disabled:cursor-not-allowed disabled:opacity-40"
+						>
+							<Download class="h-3.5 w-3.5" />
+							Download CSV
+						</button>
+					</div>
+				</div>
+
+				<!-- Inter-Rater Agreement -->
+				{#if manualAgreement}
+					<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+						<div class="mb-4">
+							<h2 class="text-base font-semibold text-[var(--text-primary)]">Inter-Rater Agreement</h2>
+							<p class="text-xs text-[var(--text-muted)]">
+								{manualAgreement.numRaters} evaluators &middot; {manualAgreement.commonItems} common items &middot;
+								{manualAgreement.perDimension[manualAgreement.dimensions[0]]?.coefficientName ?? ''}
+							</p>
+						</div>
+
+						<div class="overflow-x-auto">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-[var(--border-subtle)] text-left text-xs text-[var(--text-muted)]">
+										<th class="pb-2 pr-4 font-medium">Dimension</th>
+										<th class="pb-2 pr-4 font-medium">
+											{manualAgreement.numRaters === 2 ? "Cohen's \u03BA" : "Krippendorff's \u03B1"}
+										</th>
+										<th class="pb-2 font-medium">MAD</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each manualAgreement.dimensions as dim}
+										{@const d = manualAgreement.perDimension[dim]}
+										<tr class="border-b border-[var(--border-subtle)]/30">
+											<td class="py-2 pr-4 font-medium text-[var(--text-primary)]">{dim}</td>
+											<td class="py-2 pr-4 font-mono {agreementCoefficientColor(d.coefficient)}">
+												{isNaN(d.coefficient) ? 'N/A' : d.coefficient.toFixed(3)}
+											</td>
+											<td class="py-2 font-mono {agreementMadColor(d.mad)}">
+												{isNaN(d.mad) ? 'N/A' : d.mad.toFixed(3)}
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+
+						<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[var(--text-muted)]">
+							<span>
+								<span class="inline-block h-1.5 w-1.5 rounded-full bg-green-400"></span>
+								{manualAgreement.numRaters === 2 ? '\u03BA' : '\u03B1'} &ge; 0.8 good
+							</span>
+							<span>
+								<span class="inline-block h-1.5 w-1.5 rounded-full bg-yellow-400"></span>
+								0.667&ndash;0.8 tentative
+							</span>
+							<span>
+								<span class="inline-block h-1.5 w-1.5 rounded-full bg-red-400"></span>
+								&lt; 0.667 poor
+							</span>
+						</div>
+
+						{#if manualAgreement.numRaters > 2 && agreementHeatmapOption}
+							<div class="mt-6 border-t border-[var(--border-subtle)] pt-4">
+								<h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">
+									Pairwise MAD Heatmap
+								</h3>
+								<div class="mb-3 flex flex-wrap gap-1.5">
+									{#each manualAgreement.dimensions as dim}
+										<button
+											type="button"
+											class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-all
+												{activeAgreementHeatmapDim === dim
+												? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10 text-[var(--color-aurora-purple)]'
+												: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+											onclick={() => (selectedAgreementHeatmapDim = dim)}
+										>
+											{dim}
+										</button>
+									{/each}
+								</div>
+								<div style="aspect-ratio:1;max-width:500px;">
+									<EChart option={agreementHeatmapOption} height="100%" />
+								</div>
+							</div>
+						{/if}
+					</div>
+				{/if}
+
+				<!-- Aggregation mode toggle -->
+				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+					<div class="flex items-center justify-between">
+						<div>
+							<h3 class="text-sm font-semibold text-[var(--text-primary)]">Score Aggregation</h3>
+							<p class="text-xs text-[var(--text-muted)]">
+								{aggregateByModel
+									? 'Per-model means: scores are averaged within each model first, then distributions are over model-level means'
+									: 'Raw scores: every individual (task \u00D7 model \u00D7 config) score is used directly'}
+							</p>
+						</div>
+						<div class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+							<button
+								onclick={() => (aggregateByModel = true)}
+								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
+									{aggregateByModel
+									? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+									: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+							>
+								Mean-of-model-means
+							</button>
+							<button
+								onclick={() => (aggregateByModel = false)}
+								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
+									{!aggregateByModel
+									? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+									: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+							>
+								Raw scores
+							</button>
+						</div>
+					</div>
+				</div>
+
 				<!-- Chart 1: Dimension Impact -->
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
 					<div class="mb-4 flex flex-col gap-3">
@@ -1693,7 +2759,9 @@
 							<div>
 								<h2 class="text-base font-semibold text-[var(--text-primary)]">Dimension Impact</h2>
 								<p class="text-xs text-[var(--text-muted)]">
-									Mean-of-model-means per rubric with 95% CI across models
+									{aggregateByModel
+										? 'Mean-of-model-means per rubric with 95% CI across models'
+										: 'Mean of all raw scores per rubric with 95% CI across individual results'}
 								</p>
 							</div>
 							<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">X-axis</span>
@@ -1723,6 +2791,28 @@
 							<EChart option={dimImpactVlmOption} height="420px" />
 						</div>
 					</div>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Violin)</h3>
+					<div class="grid gap-4 md:grid-cols-2">
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
+							<EChart option={dimImpactManualViolinOption} height="420px" />
+						</div>
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<EChart option={dimImpactVlmViolinOption} height="420px" />
+						</div>
+					</div>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Box Plot)</h3>
+					<div class="grid gap-4 md:grid-cols-2">
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
+							<EChart option={dimImpactManualBoxplotOption} height="420px" />
+						</div>
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<EChart option={dimImpactVlmBoxplotOption} height="420px" />
+						</div>
+					</div>
 				</div>
 
 				<!-- Chart 2: Model Comparison -->
@@ -1741,6 +2831,28 @@
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
 							<EChart option={modelCompVlmOption} height="420px" />
+						</div>
+					</div>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Violin)</h3>
+					<div class="grid gap-4 md:grid-cols-2">
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
+							<EChart option={modelCompManualViolinOption} height="420px" />
+						</div>
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<EChart option={modelCompVlmViolinOption} height="420px" />
+						</div>
+					</div>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Box Plot)</h3>
+					<div class="grid gap-4 md:grid-cols-2">
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
+							<EChart option={modelCompManualBoxplotOption} height="420px" />
+						</div>
+						<div>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<EChart option={modelCompVlmBoxplotOption} height="420px" />
 						</div>
 					</div>
 				</div>
