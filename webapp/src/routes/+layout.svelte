@@ -16,7 +16,6 @@
 		Sun,
 		ChevronRight,
 		ChevronsLeft,
-		ChevronsRight,
 		Bug
 	} from 'lucide-svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
@@ -73,101 +72,131 @@
 <div class="flex min-h-screen bg-[var(--bg-page)]">
 	<!-- Sidebar -->
 	<aside
-		class="fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[width] duration-300 ease-in-out {sidebarCollapsed ? 'w-16' : 'w-64'}"
+		class="layout-sidebar fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] {sidebarCollapsed ? 'w-16' : 'w-50'}"
+		data-collapsed={sidebarCollapsed ? 'true' : 'false'}
 	>
 		<!-- Logo -->
-		<div class="flex h-16 items-center gap-3 border-b border-[var(--border-subtle)] {sidebarCollapsed ? 'justify-center px-0' : 'px-6'}">
+		<div
+			class="sidebar-logo-header flex h-16 items-center border-b border-[var(--border-subtle)] {sidebarCollapsed
+				? 'justify-center gap-0 px-0'
+				: 'justify-start gap-3 px-5'}"
+		>
 			<div
 				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)]"
 			>
 				<ChartColumn class="h-5 w-5 text-white" />
 			</div>
-			{#if !sidebarCollapsed}
-				<div class="overflow-hidden">
-					<h1 class="text-lg font-semibold text-[var(--text-primary)] whitespace-nowrap">AnnoBench</h1>
-					<p class="text-xs text-[var(--text-muted)] whitespace-nowrap">Annotation Benchmark</p>
+			<div
+				class="sidebar-label-rail min-w-0 overflow-hidden {sidebarCollapsed
+					? 'pointer-events-none max-w-0 flex-none -translate-x-2 opacity-0'
+					: 'max-w-[13rem] flex-1 translate-x-0 opacity-100'}"
+			>
+				<div class="overflow-hidden whitespace-nowrap">
+					<h1 class="text-lg font-semibold text-[var(--text-primary)]">AnnoBench</h1>
+					<p class="text-xs text-[var(--text-muted)]">Annotation Benchmark</p>
 				</div>
-			{/if}
+			</div>
 		</div>
 
 		<!-- Navigation -->
-		<nav class="flex-1 space-y-1 {sidebarCollapsed ? 'p-2' : 'p-4'}">
-			{#each navItems as item}
+		<nav class="layout-sidebar-nav flex-1 space-y-1 {sidebarCollapsed ? 'p-2' : 'p-4'}">
+			{#each navItems as item, i}
 				{@const isActive = item.href.startsWith('/charts')
 					? (currentPath === '/charts' || currentPath.startsWith('/charts/'))
 					: (currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)))}
 				<a
 					href={item.href}
 					title={sidebarCollapsed ? item.label : undefined}
-					class="group flex items-center rounded-lg text-sm font-medium transition-all
+					class="group flex items-center rounded-lg text-sm font-medium transition-colors duration-200
 						{sidebarCollapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'}
 						{isActive
 						? 'bg-gradient-to-r from-[var(--color-aurora-cyan)]/20 to-transparent text-[var(--color-aurora-cyan)] shadow-[inset_0_0_20px_rgba(0,212,255,0.1)]'
 						: 'text-[var(--text-muted)] hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]'}"
 				>
 					<item.icon
-						class="h-5 w-5 shrink-0 transition-transform group-hover:scale-110
+						class="h-5 w-5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110
+							{sidebarCollapsed ? 'scale-[1.02]' : 'scale-100'}
 							{isActive ? 'text-[var(--color-aurora-cyan)]' : ''}"
 					/>
-					{#if !sidebarCollapsed}
-						<span class="whitespace-nowrap overflow-hidden">{item.label}</span>
+					<div
+						class="sidebar-label-rail sidebar-nav-label-rail flex min-w-0 items-center gap-2 overflow-hidden {sidebarCollapsed
+							? 'pointer-events-none max-w-0 flex-none -translate-x-2 opacity-0'
+							: 'max-w-[12rem] min-w-0 flex-1 translate-x-0 opacity-100'}"
+						style="--nav-i: {i}"
+					>
+						<span class="truncate">{item.label}</span>
 						{#if isActive}
-							<ChevronRight class="ml-auto h-4 w-4 text-[var(--color-aurora-cyan)]/50" />
+							<ChevronRight class="ml-auto h-4 w-4 shrink-0 text-[var(--color-aurora-cyan)]/50" />
 						{/if}
-					{/if}
+					</div>
 				</a>
 			{/each}
 		</nav>
 
 		<!-- Footer -->
-		<div class="border-t border-[var(--border-subtle)] {sidebarCollapsed ? 'p-2' : 'p-4'}">
+		<div class="layout-sidebar-footer border-t border-[var(--border-subtle)] {sidebarCollapsed ? 'p-2' : 'p-4'}">
 			<button
 				type="button"
 				onclick={toggleTheme}
-				class="mb-2 flex w-full items-center rounded-lg text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]
-					{sidebarCollapsed ? 'justify-center px-0 py-2' : 'gap-2 px-3 py-2'}"
+				class="mb-2 flex w-full items-center rounded-lg text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]
+					{sidebarCollapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'}"
 				title={themeState.value === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
 			>
 				{#if themeState.value === 'dark'}
 					<Sun class="h-5 w-5 shrink-0" />
-					{#if !sidebarCollapsed}<span class="whitespace-nowrap overflow-hidden">Light theme</span>{/if}
 				{:else}
 					<Moon class="h-5 w-5 shrink-0" />
-					{#if !sidebarCollapsed}<span class="whitespace-nowrap overflow-hidden">Dark theme</span>{/if}
 				{/if}
+				<div
+					class="sidebar-label-rail flex min-w-0 items-center overflow-hidden {sidebarCollapsed
+						? 'pointer-events-none max-w-0 flex-none -translate-x-2 opacity-0'
+						: 'max-w-[12rem] min-w-0 flex-1 translate-x-0 opacity-100'}"
+				>
+					<span class="truncate">
+						{themeState.value === 'dark' ? 'Light theme' : 'Dark theme'}
+					</span>
+				</div>
 			</button>
 			<a
 				href="https://github.com"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="flex items-center rounded-lg text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]
-					{sidebarCollapsed ? 'justify-center px-0 py-2' : 'gap-2 px-3 py-2'}"
+				class="flex w-full items-center rounded-lg text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]
+					{sidebarCollapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'}"
 				title="View on GitHub"
 			>
-				<SiGithub size={16} color="currentColor" class="shrink-0" />
-				{#if !sidebarCollapsed}<span class="whitespace-nowrap overflow-hidden">View on GitHub</span>{/if}
+				<SiGithub size={20} color="currentColor" class="h-5 w-5 shrink-0" />
+				<div
+					class="sidebar-label-rail flex min-w-0 items-center overflow-hidden {sidebarCollapsed
+						? 'pointer-events-none max-w-0 flex-none -translate-x-2 opacity-0'
+						: 'max-w-[12rem] min-w-0 flex-1 translate-x-0 opacity-100'}"
+				>
+					<span class="truncate">View on GitHub</span>
+				</div>
 			</a>
 
 			<!-- Collapse toggle -->
 			<button
 				type="button"
 				onclick={toggleSidebar}
-				class="mt-2 flex w-full items-center rounded-lg text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]
-					{sidebarCollapsed ? 'justify-center px-0 py-2' : 'gap-2 px-3 py-2'}"
+				class="mt-2 flex w-full items-center rounded-lg text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]
+					{sidebarCollapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'}"
 				title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
 			>
-				{#if sidebarCollapsed}
-					<ChevronsRight class="h-5 w-5 shrink-0" />
-				{:else}
-					<ChevronsLeft class="h-5 w-5 shrink-0" />
-					<span class="whitespace-nowrap overflow-hidden">Collapse</span>
-				{/if}
+				<ChevronsLeft class="sidebar-collapse-icon h-5 w-5 shrink-0" />
+				<div
+					class="sidebar-label-rail flex min-w-0 items-center overflow-hidden {sidebarCollapsed
+						? 'pointer-events-none max-w-0 flex-none -translate-x-2 opacity-0'
+						: 'max-w-[12rem] min-w-0 flex-1 translate-x-0 opacity-100'}"
+				>
+					<span class="truncate">Collapse</span>
+				</div>
 			</button>
 		</div>
 	</aside>
 
 	<!-- Main Content -->
-	<main class="flex-1 transition-[margin-left] duration-300 ease-in-out {sidebarCollapsed ? 'ml-16' : 'ml-64'}">
+	<main class="layout-main flex-1 {sidebarCollapsed ? 'ml-16' : 'ml-50'}">
 		<!-- Top bar -->
 		<header
 			class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/80 px-8 backdrop-blur-xl"

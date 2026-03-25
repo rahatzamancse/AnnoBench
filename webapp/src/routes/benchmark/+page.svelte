@@ -948,14 +948,14 @@
 						<p class="text-xs text-[var(--text-muted)] mt-1">Click "Add Model" to configure an LLM for benchmarking</p>
 					</div>
 				{:else}
-					<div class="space-y-2">
+					<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 						{#each benchmarkModelsState as model, i}
-							<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] p-3">
-								<div class="flex items-center gap-3 min-w-0 flex-1">
-									<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
+							<div class="flex min-h-full gap-2 rounded-lg bg-[var(--bg-input)] p-3">
+								<div class="flex min-w-0 flex-1 items-start gap-3">
+									<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
 										<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 									</div>
-									<div class="min-w-0">
+									<div class="min-w-0 pt-0.5">
 										<p class="font-medium text-sm text-[var(--text-primary)] truncate">{model.model_name}</p>
 										<p class="text-xs text-[var(--text-muted)]">
 											{model.provider} &middot; {model.supports_vision ? 'Vision' : 'Text only'}
@@ -963,7 +963,7 @@
 										</p>
 									</div>
 								</div>
-								<div class="flex items-center gap-1.5 flex-shrink-0">
+								<div class="flex shrink-0 items-center gap-1.5 self-end">
 									<button
 										onclick={() => openEditModel(i)}
 										class="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -1017,7 +1017,7 @@
 				{#if datasetsState.loading}
 					<div class="flex items-center justify-center py-4"><Loader2 class="h-5 w-5 animate-spin text-[var(--text-muted)]" /></div>
 				{:else}
-					<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+					<div class="grid gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 						{#each datasetsState.datasets as ds}
 							{@const isSelected = selectedDatasetIds.includes(ds.dataset_id)}
 							<button
@@ -1307,10 +1307,11 @@
 
 	<!-- Per-Model Progress Sections -->
 	{#if benchmarkState.status !== 'idle' && benchmarkState.modelRuns.length > 0}
+		<div class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
 		{#each benchmarkState.modelRuns as modelRun}
 			{@const pct = Math.round(modelRun.progress * 100)}
 			{@const isCollapsed = collapsedModelSections[modelRun.runId] ?? false}
-			<div class="glass rounded-xl overflow-hidden">
+			<div class="glass min-w-0 rounded-xl overflow-hidden">
 				<!-- Model Section Header (clickable) -->
 				<button
 					onclick={() => toggleModelSection(modelRun.runId)}
@@ -1391,7 +1392,7 @@
 					<!-- Results for this model -->
 					{#if modelRun.results.length > 0}
 						<div class="border-t border-[var(--border-strong)]">
-							<div class="divide-y divide-white/5">
+							<div class="divide-y divide-[var(--border-subtle)]">
 								{#each modelRun.results as result (`${modelRun.runId}-${result.chart_id}-${result.task_id}`)}
 									<TaskResultRow
 										{result}
@@ -1436,6 +1437,7 @@
 				{/if}
 			</div>
 		{/each}
+		</div>
 	{/if}
 
 	<!-- VLM Judge Progress -->
@@ -1511,12 +1513,12 @@
 	{@const mr = benchmarkState.modelRuns.find(r => r.runId === modal.runId)}
 	{@const modelName = mr?.modelInfo?.model_name ?? 'unknown'}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
-		<div class="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-gray-900 p-6 shadow-xl">
+		<div class="glass w-full max-w-md rounded-xl border border-[var(--border-strong)] p-6 shadow-xl">
 			<h2 class="text-lg font-semibold text-[var(--text-primary)] mb-2">API key required</h2>
 			<p class="text-sm text-[var(--text-muted)] mb-4">
 				Rerun for {modal.result.chart_id}/{modal.result.task_id} needs an API key for <strong>{modelName}</strong>.
 			</p>
-			<input type="password" autocomplete="off" placeholder="API key" bind:value={rerunApiKeyValue} class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-white/30 focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none mb-3" />
+			<input type="password" autocomplete="off" placeholder="API key" bind:value={rerunApiKeyValue} class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none mb-3" />
 			{#if rerunApiKeyError}<p class="text-sm text-red-400 mb-3">{rerunApiKeyError}</p>{/if}
 			<div class="flex justify-end gap-2">
 				<button type="button" onclick={closeRerunApiKeyModal} class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)]">Cancel</button>

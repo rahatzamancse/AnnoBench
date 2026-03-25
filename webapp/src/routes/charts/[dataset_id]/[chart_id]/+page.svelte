@@ -865,7 +865,7 @@
 			<p class="text-red-400">{error}</p>
 			<button
 				onclick={() => loadChartData()}
-				class="mt-4 rounded-lg bg-[var(--bg-hover)] px-4 py-2 text-[var(--text-primary)] hover:bg-white/20"
+				class="mt-4 rounded-lg bg-[var(--bg-hover)] px-4 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-input)]"
 			>
 				Retry
 			</button>
@@ -1088,7 +1088,7 @@
 							{#each tags as tag}
 								<button
 									onclick={() => toggleTaskTag(tag)}
-									class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTaskTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
+									class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTaskTags.has(tag) ? 'ring-1 ring-[var(--border-strong)]' : ''}"
 									style="background: {getTagColor(tag)}{selectedTaskTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTaskTags.has(tag) ? 1 : 0.7}"
 								>
 									{getTagLabel(tag)}
@@ -1392,7 +1392,7 @@
 							</div>
 
 							<!-- Results for this task -->
-							<div class="divide-y divide-white/5">
+							<div class="divide-y divide-[var(--border-subtle)]">
 								{#each group.entries as entry, i (`${entry.model_name}::${(entry.inputs_used ?? []).join('+')}::${entry.output_type ?? ''}::${i}`)}
 									<div>
 										<div class="flex items-center gap-3 px-5 py-2 bg-[var(--bg-input)]/50 flex-wrap">
@@ -1482,7 +1482,7 @@
 					{historyError}
 					<button
 						onclick={() => loadHistoryRuns()}
-						class="ml-3 rounded-lg bg-[var(--bg-hover)] px-3 py-1 text-[var(--text-primary)] hover:bg-white/20"
+						class="ml-3 rounded-lg bg-[var(--bg-hover)] px-3 py-1 text-[var(--text-primary)] hover:bg-[var(--bg-input)]"
 					>
 						Retry
 					</button>
@@ -1524,7 +1524,7 @@
 									</a>
 								</div>
 							</div>
-							<div class="divide-y divide-white/5">
+							<div class="divide-y divide-[var(--border-subtle)]">
 								{#each run.task_results as tr, histIdx (`${run.run_id}-${histIdx}`)}
 								<TaskResultRow
 									result={tr}

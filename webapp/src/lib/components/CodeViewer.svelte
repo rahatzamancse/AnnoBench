@@ -213,7 +213,7 @@
 	<!-- Toolbar -->
 	<div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border-strong)] bg-[var(--bg-input)]">
 		<div class="flex items-center gap-2">
-			<span class="text-xs font-medium text-white/50 uppercase tracking-wider">
+			<span class="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">
 				{language}
 			</span>
 		</div>

@@ -458,7 +458,7 @@
 					{#each tags as tag}
 						<button
 							onclick={() => toggleTag(tag)}
-							class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTags.has(tag) ? 'ring-1 ring-white/40' : ''}"
+							class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTags.has(tag) ? 'ring-1 ring-[var(--border-strong)]' : ''}"
 							style="background: {getTagColor(tag)}{selectedTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
 						>
 							{getTagLabel(tag)}
@@ -481,7 +481,7 @@
 			<p class="text-red-400">{chartsState.error}</p>
 			<button
 				onclick={() => loadCharts()}
-				class="mt-4 rounded-lg bg-white/10 px-4 py-2 text-[var(--text-primary)] hover:bg-white/20"
+				class="mt-4 rounded-lg bg-[var(--bg-input)] px-4 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
 			>
 				Retry
 			</button>

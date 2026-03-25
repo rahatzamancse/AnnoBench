@@ -102,13 +102,13 @@
 					<Zap class="h-5 w-5 text-[var(--color-aurora-amber)]" />
 				</div>
 				<div>
-					<h3 class="text-lg font-semibold text-white">Run VLM Judge</h3>
-					<p class="text-xs text-white/40">Configure the VLM that will score the results</p>
+					<h3 class="text-lg font-semibold text-[var(--text-primary)]">Run VLM Judge</h3>
+					<p class="text-xs text-[var(--text-muted)]">Configure the VLM that will score the results</p>
 				</div>
 			</div>
 			<button
 				onclick={onCancel}
-				class="rounded-lg p-1.5 text-white/40 hover:bg-white/10 hover:text-white"
+				class="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 			>
 				<X class="h-5 w-5" />
 			</button>
@@ -116,13 +116,13 @@
 
 		<div class="space-y-5">
 			{#if providersState.loading}
-				<p class="text-sm text-white/50">Loading providers…</p>
+				<p class="text-sm text-[var(--text-secondary)]">Loading providers…</p>
 			{:else if providersState.error}
 				<p class="text-sm text-red-400">{providersState.error}</p>
 			{:else}
 			<!-- Provider -->
 			<div>
-				<label for="vlm-provider" class="mb-1.5 flex items-center gap-2 text-sm font-medium text-white/60">
+				<label for="vlm-provider" class="mb-1.5 flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
 					<Server class="h-3.5 w-3.5" />
 					Provider
 				</label>
@@ -130,7 +130,7 @@
 					id="vlm-provider"
 					value={provider}
 					onchange={handleProviderChange}
-					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				>
 					{#each providersState.providers as p}
 						<option value={p.id}>{p.label}</option>
@@ -140,12 +140,12 @@
 
 			<!-- Model -->
 			<div>
-				<label for="vlm-model" class="mb-1.5 block text-sm font-medium text-white/60">Model</label>
+				<label for="vlm-model" class="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Model</label>
 				<select
 					id="vlm-model"
 					value={modelName}
 					onchange={handleModelChange}
-					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				>
 					{#each currentModels as m}
 						<option value={m.value}>{m.label}{m.vision ? ' (Vision)' : ''}</option>
@@ -159,8 +159,8 @@
 					<Zap class="h-3.5 w-3.5 {supportsVision ? 'text-green-400' : 'text-red-400'}" />
 				</div>
 				<div>
-					<p class="text-xs font-medium text-white">Vision Support</p>
-					<p class="text-[10px] text-white/40">
+					<p class="text-xs font-medium text-[var(--text-primary)]">Vision Support</p>
+					<p class="text-[10px] text-[var(--text-muted)]">
 						{supportsVision ? 'Can analyze images' : 'Text only — cannot analyze images'}
 					</p>
 				</div>
@@ -182,19 +182,19 @@
 			<!-- API Key -->
 			{#if needsApiKey}
 				<div>
-					<label for="vlm-api-key" class="mb-1.5 block text-sm font-medium text-white/60">API Key</label>
+					<label for="vlm-api-key" class="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">API Key</label>
 					<div class="relative">
 						<input
 							id="vlm-api-key"
 							type={showApiKey ? 'text' : 'password'}
 							bind:value={apiKey}
 							placeholder={currentProviderMeta?.api_key_placeholder ?? 'sk-...'}
-							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 pr-10 text-sm text-white placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 pr-10 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 						/>
 						<button
 							type="button"
 							onclick={() => (showApiKey = !showApiKey)}
-							class="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+							class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
 						>
 							{#if showApiKey}
 								<EyeOff class="h-4 w-4" />
@@ -203,30 +203,30 @@
 							{/if}
 						</button>
 					</div>
-					<p class="mt-1 text-[10px] text-white/30">
-						Leave empty to use <code class="rounded bg-white/10 px-1">{currentProviderMeta?.api_key_env ?? 'API_KEY'}</code> from environment
+					<p class="mt-1 text-[10px] text-[var(--text-muted)]">
+						Leave empty to use <code class="rounded bg-[var(--bg-input)] px-1 text-[var(--text-secondary)]">{currentProviderMeta?.api_key_env ?? 'API_KEY'}</code> from environment
 					</p>
 				</div>
 			{/if}
 
 			<!-- Base URL -->
 			<div>
-				<label for="vlm-base-url" class="mb-1.5 block text-sm font-medium text-white/60">
-					Base URL <span class="text-white/30">(optional)</span>
+				<label for="vlm-base-url" class="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+					Base URL <span class="text-[var(--text-muted)]">(optional)</span>
 				</label>
 				<input
 					id="vlm-base-url"
 					type="url"
 					bind:value={baseUrl}
 					placeholder={currentProviderMeta?.base_url_placeholder ?? ''}
-					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-white placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-amber)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50"
 				/>
 			</div>
 
 			<!-- Temperature -->
 			<div>
 				<div class="mb-1.5 flex items-center justify-between">
-					<label for="vlm-temp" class="flex items-center gap-2 text-sm font-medium text-white/60">
+					<label for="vlm-temp" class="flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
 						<Thermometer class="h-3.5 w-3.5" />
 						Temperature
 					</label>
@@ -241,7 +241,7 @@
 					bind:value={temperature}
 					class="w-full accent-[var(--color-aurora-amber)]"
 				/>
-				<div class="mt-0.5 flex justify-between text-[10px] text-white/30">
+				<div class="mt-0.5 flex justify-between text-[10px] text-[var(--text-muted)]">
 					<span>Deterministic</span>
 					<span>Creative</span>
 				</div>
@@ -254,7 +254,7 @@
 		<div class="mt-6 flex items-center justify-end gap-3">
 			<button
 				onclick={onCancel}
-				class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-white/60 hover:bg-white/10 hover:text-white"
+				class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 			>
 				Cancel
 			</button>

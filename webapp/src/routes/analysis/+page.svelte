@@ -45,9 +45,9 @@
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');
 	const chartColors = $derived({
-		textPrimary: isDark ? '#e2e8f0' : '#1e293b',
-		textSecondary: isDark ? 'rgba(255,255,255,0.75)' : '#475569',
-		textMuted: isDark ? 'rgba(255,255,255,0.45)' : '#94a3b8',
+		textPrimary: isDark ? '#f8fafc' : '#020617',
+		textSecondary: isDark ? 'rgba(248,250,252,0.88)' : '#0f172a',
+		textMuted: isDark ? 'rgba(248,250,252,0.62)' : '#475569',
 		gridLine: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
 		axisLine: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
 		tooltipBg: isDark ? 'rgba(15,15,25,0.95)' : 'rgba(255,255,255,0.97)',
@@ -1625,12 +1625,12 @@
 	});
 </script>
 
-<div class="space-y-6">
+<div class="space-y-4">
 	<!-- Header -->
-	<div class="flex items-center justify-between">
-		<div>
-			<h1 class="text-2xl font-bold text-[var(--text-primary)]">Analysis</h1>
-			<p class="mt-1 text-sm text-[var(--text-muted)]">
+	<div class="flex items-center justify-between gap-4">
+		<div class="min-w-0">
+			<h1 class="text-2xl font-bold leading-tight text-[var(--text-primary)]">Analysis</h1>
+			<p class="mt-0.5 text-sm leading-snug text-[var(--text-muted)]">
 				Visualize model performance across all benchmark results
 			</p>
 		</div>
@@ -1654,7 +1654,7 @@
 
 	{#if analysisState.loading}
 		<!-- ═══ Full-page loading skeleton ═══ -->
-		<div class="space-y-6 animate-in">
+		<div class="space-y-4 animate-in">
 			<!-- Loading hero -->
 			<div class="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-8 py-16 text-center">
 				<div class="absolute inset-0 bg-gradient-to-r from-transparent via-[var(--color-aurora-cyan)]/[0.03] to-transparent skeleton-shimmer"></div>
@@ -2576,7 +2576,7 @@
 			<!-- ══════════════════════════════════════════════════════════════ -->
 			<!-- Section C: Visualizations                                    -->
 			<!-- ══════════════════════════════════════════════════════════════ -->
-			<div class="space-y-6">
+			<div class="space-y-4">
 				<!-- Export CSV -->
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 					<div class="flex items-center justify-between">

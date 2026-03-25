@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { X, ScrollText } from 'lucide-svelte';
 	import { marked } from 'marked';
-	import type { TaskResult } from '$lib/stores.svelte';
+	import { themeState, type TaskResult } from '$lib/stores.svelte';
 
 	interface Props {
 		task: TaskResult;
@@ -36,7 +36,11 @@
 		</div>
 
 		<div class="overflow-y-auto p-6">
-			<div class="prose prose-invert max-w-none prose-pre:max-h-none prose-pre:overflow-x-auto prose-code:text-[var(--text-secondary)] prose-p:text-[var(--text-secondary)] prose-li:text-[var(--text-secondary)] prose-strong:text-[var(--text-primary)] prose-headings:text-[var(--text-primary)]">
+			<div
+				class="prose max-w-none prose-pre:max-h-none prose-pre:overflow-x-auto prose-code:text-[var(--text-secondary)] prose-p:text-[var(--text-secondary)] prose-li:text-[var(--text-secondary)] prose-strong:text-[var(--text-primary)] prose-headings:text-[var(--text-primary)] {themeState.value === 'dark'
+					? 'prose-invert'
+					: ''}"
+			>
 				{@html renderedPrompt}
 			</div>
 		</div>
