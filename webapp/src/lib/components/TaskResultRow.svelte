@@ -229,7 +229,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 	}
 </script>
 
-<div class="p-4">
+<div class="px-4 py-3">
 	<button
 		onclick={() => (expanded = !expanded)}
 		class="flex w-full items-center justify-between text-left"
@@ -352,7 +352,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 			{#if onOpenManualEval}
 				<div class="flex items-start gap-4">
 					{#if manualEvalEntries.length > 0}
-						<div class="grid grid-cols-2 gap-1.5 min-w-0 flex-1">
+						<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 							{#each manualEvalEntries as [pid, evalData]}
 							{@const mer = evalData.manual_evaluation_results}
 							{@const isCurrent = pid === participantState.participantId}
@@ -501,18 +501,20 @@ function hasOutputVisual(r: TaskResult): boolean {
 			</div>
 		</div>
 
-			<!-- Input / Output layout -->
+			<!-- Input / Output: always two columns; scroll horizontally if the row is narrower than the pair -->
 			{#if hasInputContent(result)}
-				<div class="grid gap-4 grid-cols-1 md:grid-cols-2">
-					<div class="space-y-3">
-						<div class="flex items-center gap-2 px-1">
-							<span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Input</span>
+				<div class="min-w-0 overflow-x-auto overscroll-x-contain">
+				<div class="grid min-w-[max(100%,28rem)] grid-cols-2 gap-3">
+					<div class="min-w-0 overflow-hidden">
+						<div class="overflow-hidden rounded-md border border-[var(--border-strong)] divide-y divide-[var(--border-subtle)]">
+						<div class="flex items-center gap-2 bg-[var(--color-aurora-cyan)]/5 px-3 py-2">
+							<span class="text-xs font-medium uppercase tracking-wider text-[var(--color-aurora-cyan)]">Input</span>
 							<span class="rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
 						</div>
 
 						{#if result.inputs_used?.includes('image') && result.annotation_images?.original}
-							<div class="rounded-lg border border-[var(--border-strong)] overflow-hidden">
-								<div class="bg-[var(--bg-input)] px-3 py-1.5">
+							<div>
+								<div class="bg-[var(--bg-input)]/80 px-3 py-1.5">
 									<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">raster</span>
 								</div>
 								<div class="p-3">
@@ -531,8 +533,8 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{#each result.input_code ?? [] as entry, idx}
 							{@const inputImage = result.annotation_images?.input_images?.[entry.type]}
 							{@const renderError = result.input_render_errors?.[entry.type]}
-							<div class="rounded-lg border border-[var(--border-strong)] overflow-hidden">
-								<div class="bg-[var(--bg-input)] px-3 py-1.5">
+							<div>
+								<div class="bg-[var(--bg-input)]/80 px-3 py-1.5">
 									<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{entry.type}</span>
 								</div>
 								<div class="space-y-2 p-3">
@@ -569,10 +571,12 @@ function hasOutputVisual(r: TaskResult): boolean {
 								</div>
 							</div>
 						{/each}
+						</div>
 					</div>
 
-					<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 overflow-hidden">
-						<div class="flex items-center gap-2 bg-[var(--color-aurora-purple)]/10 px-3 py-2">
+					<div class="min-w-0 overflow-hidden">
+					<div class="overflow-hidden rounded-md border border-[var(--border-strong)] divide-y divide-[var(--border-subtle)]">
+						<div class="flex items-center gap-2 bg-[var(--color-aurora-purple)]/5 px-3 py-2">
 							<span class="text-xs font-medium uppercase tracking-wider text-[var(--color-aurora-purple)]">Output</span>
 							<span class="rounded bg-[var(--color-aurora-purple)]/20 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
 						</div>
@@ -616,10 +620,12 @@ function hasOutputVisual(r: TaskResult): boolean {
 							{/if}
 						</div>
 					</div>
+					</div>
+				</div>
 				</div>
 			{:else if hasOutputVisual(result) || result.model_output}
-				<div class="rounded-lg border border-[var(--color-aurora-purple)]/30 overflow-hidden">
-					<div class="flex items-center gap-2 bg-[var(--color-aurora-purple)]/10 px-3 py-2">
+				<div class="overflow-hidden rounded-md border border-[var(--border-strong)] divide-y divide-[var(--border-subtle)]">
+					<div class="flex items-center gap-2 bg-[var(--color-aurora-purple)]/5 px-3 py-2">
 						<span class="text-xs font-medium uppercase tracking-wider text-[var(--color-aurora-purple)]">Output</span>
 						<span class="rounded bg-[var(--color-aurora-purple)]/20 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
 					</div>
@@ -703,11 +709,11 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{/if}
 					</div>
 					{#if result.evaluation.subscores}
-						<div class="grid gap-2 md:grid-cols-5">
+						<div class="overflow-hidden rounded-md border border-[var(--border-strong)] divide-y divide-[var(--border-subtle)]">
 							{#each Object.entries(result.evaluation.subscores as Record<string, number>) as [name, score]}
-								<div class="rounded-lg bg-[var(--bg-input)] p-2 text-center">
+								<div class="flex items-center justify-between gap-3 bg-[var(--bg-input)]/40 px-3 py-2">
 									<p class="text-xs text-[var(--text-muted)] capitalize">{name}</p>
-									<p class="text-sm font-medium text-[var(--text-primary)]">{(Number(score) * 100).toFixed(0)}%</p>
+									<p class="text-sm font-medium tabular-nums text-[var(--text-primary)]">{(Number(score) * 100).toFixed(0)}%</p>
 								</div>
 							{/each}
 						</div>
@@ -761,15 +767,14 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</div>
 				{#if activeVlm}
 					{@const scoreEntries = Object.entries(activeVlm.scores)}
-					{@const colCount = Math.min(scoreEntries.length, 5)}
 					{@const taskType = result.task_type ?? 'qa'}
 					{@const rubric = scoringRubricsState.rubrics?.[taskType]}
 					{@const maxByKw = Object.fromEntries((rubric ?? []).map((q: { keyword: string; total_score: number }) => [q.keyword, q.total_score]))}
-					<div class="grid gap-2" style="grid-template-columns: repeat({colCount}, minmax(0, 1fr))">
+					<div class="overflow-hidden rounded-md border border-[var(--color-aurora-amber)]/20 divide-y divide-[var(--color-aurora-amber)]/15">
 						{#each scoreEntries as [name, score]}
-							<div class="rounded-lg bg-[var(--color-aurora-amber)]/5 border border-[var(--color-aurora-amber)]/10 p-2 text-center">
+							<div class="flex items-center justify-between gap-3 bg-[var(--color-aurora-amber)]/5 px-3 py-2">
 								<p class="text-xs text-[var(--text-muted)]">{name}</p>
-								<p class="text-sm font-medium text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{maxByKw[name] ?? '?'}</p>
+								<p class="text-sm font-medium tabular-nums text-[var(--color-aurora-amber)]">{Number(score).toFixed(1)}/{maxByKw[name] ?? '?'}</p>
 							</div>
 						{/each}
 					</div>

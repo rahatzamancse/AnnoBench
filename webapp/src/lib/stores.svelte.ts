@@ -1,6 +1,7 @@
 import {
 	API_BASE,
 	batchParentBenchmarkRunId,
+	benchmarkTaskRowUiKey,
 	buildTaskConfigKey,
 	datasetApiBase,
 	naturalCompare
@@ -839,6 +840,9 @@ export async function loadActiveRunDetail(runId: string) {
 				modelRun.benchmarkConfig = data.config ?? null;
 				modelRun.results = data.results || [];
 			}
+			if (modelRun.results.length > 0) {
+				recomputeModelRunSummary(modelRun);
+			}
 			updateOverallStatus();
 		}
 
@@ -1424,12 +1428,16 @@ export const vlmJudgeState = $state<{
 	currentTask: { chart_id: string; task_id: string } | null;
 	error: string | null;
 	lastConfig: LLMConfig | null;
+	batchModelInfo: Record<string, unknown> | null;
+	batchBenchmarkConfig: Record<string, unknown> | null;
 }>({
 	status: 'idle',
 	progress: 0,
 	currentTask: null,
 	error: null,
-	lastConfig: null
+	lastConfig: null,
+	batchModelInfo: null,
+	batchBenchmarkConfig: null
 });
 
 export const vlmJudgeSelectionsState = $state<Record<string, string>>({});
@@ -1449,7 +1457,7 @@ export function setGlobalVlmJudgeModel(modelName: string | null) {
 export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | undefined {
 	const evals = result.vlm_evaluations;
 	if (!evals?.length) return undefined;
-	const key = `${result.chart_id}:${result.task_id}`;
+	const key = benchmarkTaskRowUiKey(result.model_info, result.benchmark_config, result.chart_id, result.task_id);
 	const selectedModel = vlmJudgeSelectionsState[key];
 	if (selectedModel) {
 		const found = evals.find((e) => e.judge_model.model_name === selectedModel);
@@ -1462,8 +1470,14 @@ export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | un
 	return evals[evals.length - 1];
 }
 
-export function setVlmJudgeSelection(chartId: string, taskId: string, modelName: string) {
-	vlmJudgeSelectionsState[`${chartId}:${taskId}`] = modelName;
+export function setVlmJudgeSelection(
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
+	chartId: string,
+	taskId: string,
+	modelName: string
+) {
+	vlmJudgeSelectionsState[benchmarkTaskRowUiKey(modelInfo, benchmarkConfig, chartId, taskId)] = modelName;
 	for (const mr of benchmarkState.modelRuns) recomputeModelRunSummary(mr);
 }
 
@@ -1478,6 +1492,8 @@ export async function runVlmJudge(
 	vlmJudgeState.error = null;
 	vlmJudgeState.currentTask = null;
 	vlmJudgeState.lastConfig = config;
+	vlmJudgeState.batchModelInfo = modelInfo;
+	vlmJudgeState.batchBenchmarkConfig = benchmarkConfig;
 
 	try {
 		const response = await fetch(
@@ -1522,6 +1538,9 @@ export async function runVlmJudge(
 	} catch (e) {
 		vlmJudgeState.status = 'error';
 		vlmJudgeState.error = e instanceof Error ? e.message : 'Unknown error';
+	} finally {
+		vlmJudgeState.batchModelInfo = null;
+		vlmJudgeState.batchBenchmarkConfig = null;
 	}
 }
 
@@ -1546,8 +1565,10 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 			const result = data.result as Record<string, unknown> | undefined;
 			const reused = (result?.reused ?? data.reused) as boolean | undefined;
 			const config = vlmJudgeState.lastConfig;
+			const batchMi = vlmJudgeState.batchModelInfo;
+			const batchBc = vlmJudgeState.batchBenchmarkConfig;
 
-			if (result && config && !reused) {
+			if (result && config && !reused && batchMi && batchBc) {
 				const vlmEval: StoredVLMEvaluation = {
 					judge_model: {
 						provider: config.provider,
@@ -1558,29 +1579,33 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 					explanation: (result.explanation as string) ?? '',
 					issues: (result.issues as string[]) ?? []
 				};
-				for (const modelRun of benchmarkState.modelRuns) {
-					modelRun.results = modelRun.results.map((r) => {
-						if (r.chart_id === chartId && r.task_id === taskId) {
-							return { ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] };
-						}
-						return r;
-					});
-				}
+				updateModelRunResult(
+					'',
+					chartId,
+					taskId,
+					(r) => ({ ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] }),
+					{ modelInfo: batchMi, benchmarkConfig: batchBc }
+				);
 			}
 
-			if (config) {
-				vlmJudgeSelectionsState[`${chartId}:${taskId}`] = config.model_name;
+			if (config && batchMi && batchBc) {
+				vlmJudgeSelectionsState[benchmarkTaskRowUiKey(batchMi, batchBc, chartId, taskId)] =
+					config.model_name;
 			}
 			break;
 		}
 		case 'complete':
 			vlmJudgeState.status = 'complete';
 			vlmJudgeState.progress = 1;
+			vlmJudgeState.batchModelInfo = null;
+			vlmJudgeState.batchBenchmarkConfig = null;
 			for (const mr of benchmarkState.modelRuns) recomputeModelRunSummary(mr);
 			break;
 		case 'error':
 			vlmJudgeState.status = 'error';
 			vlmJudgeState.error = data.message as string;
+			vlmJudgeState.batchModelInfo = null;
+			vlmJudgeState.batchBenchmarkConfig = null;
 			break;
 	}
 }
@@ -1594,7 +1619,7 @@ export async function runVlmJudgeForTask(
 	benchmarkConfig: Record<string, unknown>,
 	config: LLMConfig
 ): Promise<StoredVLMEvaluation | null> {
-	const key = `${chartId}:${taskId}`;
+	const key = benchmarkTaskRowUiKey(modelInfo, benchmarkConfig, chartId, taskId);
 	vlmJudgeTaskRunningState[key] = true;
 	try {
 		const response = await fetch(
@@ -1640,6 +1665,8 @@ export function resetVlmJudge() {
 	vlmJudgeState.progress = 0;
 	vlmJudgeState.currentTask = null;
 	vlmJudgeState.error = null;
+	vlmJudgeState.batchModelInfo = null;
+	vlmJudgeState.batchBenchmarkConfig = null;
 	globalVlmJudgeState.model = null;
 	for (const key of Object.keys(vlmJudgeSelectionsState)) {
 		delete vlmJudgeSelectionsState[key];
@@ -1761,8 +1788,9 @@ function recomputeModelRunSummary(modelRun: ModelRunState) {
 		if (!scores || Object.keys(scores).length === 0) {
 			scores = result.effective_rubric_scores;
 			const scoreSource = result.score_source || 'none';
-
-			if ((!scores || Object.keys(scores).length === 0) && scoreSource === 'none') {
+			const missingScores = !scores || Object.keys(scores).length === 0;
+			// Batch API rows can mark vlm_judge while effective_rubric_scores is empty; still fold in VLM.
+			if (missingScores && (scoreSource === 'none' || scoreSource === 'vlm_judge')) {
 				const fallbackEval = getSelectedVlmEval(result);
 				if (fallbackEval && Object.keys(fallbackEval.scores).length > 0) {
 					scores = normalizeVlmScores(result, fallbackEval);
@@ -1786,12 +1814,20 @@ function recomputeModelRunSummary(modelRun: ModelRunState) {
 		rubricAverages[kw] = rubricSums[kw] / rubricCounts[kw];
 	}
 
-	if (modelRun.summary) {
-		modelRun.summary = {
-			...modelRun.summary,
-			rubric_averages: rubricAverages,
-			rubric_counts: rubricCounts,
-			tasks_pending_manual: tasksPendingManual
-		};
-	}
+	const total = modelRun.results.length;
+	const completed = modelRun.results.filter((r) => r.status === 'completed').length;
+	const errors = modelRun.results.filter((r) => r.status === 'error').length;
+	const qaTasks = modelRun.results.filter((r) => r.task_type === 'qa').length;
+	const annotationTasks = modelRun.results.filter((r) => r.task_type === 'annotation').length;
+
+	modelRun.summary = {
+		total_tasks: total,
+		completed,
+		errors,
+		qa_tasks: qaTasks,
+		annotation_tasks: annotationTasks,
+		rubric_averages: rubricAverages,
+		rubric_counts: rubricCounts,
+		tasks_pending_manual: tasksPendingManual
+	};
 }

@@ -81,7 +81,17 @@
 		configState,
 		loadConfig
 	} from '$lib/stores.svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, lightbox, formatSeconds, formatTimestamp, batchParentBenchmarkRunId } from '$lib/utils';
+	import {
+		API_BASE,
+		batchParentBenchmarkRunId,
+		benchmarkTaskRowUiKey,
+		datasetApiBase,
+		formatSeconds,
+		formatTimestamp,
+		getTagColor,
+		getTagLabel,
+		lightbox
+	} from '$lib/utils';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
@@ -600,7 +610,7 @@
 	async function handleRerunTask(result: TaskResult, runId: string) {
 		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
 		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
-		const key = `${result.chart_id}-${result.task_id}`;
+		const key = `${runId}::${result.chart_id}::${result.task_id}`;
 		rerunningTaskKey = key;
 		rerunApiKeyError = '';
 		let startedPolling = false;
@@ -626,7 +636,7 @@
 	async function handleRerunTaskWithErrorFeed(result: TaskResult, runId: string) {
 		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
 		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
-		const key = `${result.chart_id}-${result.task_id}`;
+		const key = `${runId}::${result.chart_id}::${result.task_id}`;
 		rerunningErrorFeedTaskKey = key;
 		let startedPolling = false;
 		try {
@@ -657,7 +667,7 @@
 		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const apiKey = rerunApiKeyValue || undefined;
 		closeRerunApiKeyModal();
-		const taskKey = `${result.chart_id}-${result.task_id}`;
+		const taskKey = `${runId}::${result.chart_id}::${result.task_id}`;
 		if (mode === 'errorFeed') rerunningErrorFeedTaskKey = taskKey;
 		else rerunningTaskKey = taskKey;
 		let startedPolling = false;
@@ -1357,9 +1367,28 @@
 		</div>
 	{/if}
 
+	<!-- VLM Judge Progress (above per-model task rows) -->
+	{#if vlmJudgeState.status === 'running' || vlmJudgeState.status === 'error'}
+		<div class="glass mb-4 rounded-xl p-6">
+			<div class="mb-4 flex items-center justify-between">
+				<div class="flex items-center gap-3">
+					{#if vlmJudgeState.status === 'running'}
+						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
+						<span class="font-medium text-[var(--text-primary)]">VLM Judge: {vlmJudgeState.currentTask?.chart_id}/{vlmJudgeState.currentTask?.task_id}</span>
+					{:else}<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" /><span class="font-medium text-[var(--text-primary)]">VLM Judge Error</span>{/if}
+				</div>
+				<span class="text-sm text-[var(--text-muted)]">{vlmJudgeProgressPct}%</span>
+			</div>
+			<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
+				<div class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300" style="width: {vlmJudgeProgressPct}%"></div>
+			</div>
+			{#if vlmJudgeState.error}<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">{vlmJudgeState.error}</div>{/if}
+		</div>
+	{/if}
+
 	<!-- Per-Model Progress Sections -->
 	{#if benchmarkState.status !== 'idle' && benchmarkState.modelRuns.length > 0}
-		<div class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 		{#each benchmarkState.modelRuns as modelRun}
 			{@const pct = Math.round(modelRun.progress * 100)}
 			{@const isCollapsed = collapsedModelSections[modelRun.runId] ?? false}
@@ -1414,33 +1443,33 @@
 					<div class="mx-4 mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{modelRun.error}</div>
 				{/if}
 
-				{#if !isCollapsed}
-					<!-- Summary Cards for this model -->
-					{#if modelRun.summary}
-						{@const rubricKeys = Object.keys(modelRun.summary.rubric_averages)}
-						{@const rubricColors = ['var(--color-aurora-green)', 'var(--color-aurora-cyan)', 'var(--color-aurora-purple)', 'var(--color-aurora-amber)', 'var(--color-aurora-pink)', 'var(--color-aurora-blue)']}
-						<div class="px-4 pb-4 grid gap-3" style="grid-template-columns: repeat({Math.min(rubricKeys.length + 2, 6)}, minmax(0, 1fr));">
-							{#each rubricKeys as kw, i}
-								<div class="rounded-lg bg-[var(--bg-input)] p-3">
-									<p class="text-xs text-[var(--text-muted)]">{kw}</p>
-									<p class="mt-0.5 text-xl font-bold" style="color: {rubricColors[i % rubricColors.length]}">
-										{(modelRun.summary.rubric_averages[kw] * 100).toFixed(1)}%
-									</p>
-								</div>
-							{/each}
+				<!-- Summary stays visible when task rows are collapsed -->
+				{#if modelRun.summary}
+					{@const rubricKeys = Object.keys(modelRun.summary.rubric_averages)}
+					{@const rubricColors = ['var(--color-aurora-green)', 'var(--color-aurora-cyan)', 'var(--color-aurora-purple)', 'var(--color-aurora-amber)', 'var(--color-aurora-pink)', 'var(--color-aurora-blue)']}
+					<div class="px-4 pb-4 grid gap-3" style="grid-template-columns: repeat({Math.min(rubricKeys.length + 2, 6)}, minmax(0, 1fr));">
+						{#each rubricKeys as kw, i}
 							<div class="rounded-lg bg-[var(--bg-input)] p-3">
-								<p class="text-xs text-[var(--text-muted)]">Tasks</p>
-								<p class="mt-0.5 text-xl font-bold text-[var(--text-primary)]">{modelRun.summary.total_tasks}</p>
+								<p class="text-xs text-[var(--text-muted)]">{kw}</p>
+								<p class="mt-0.5 text-xl font-bold" style="color: {rubricColors[i % rubricColors.length]}">
+									{(modelRun.summary.rubric_averages[kw] * 100).toFixed(1)}%
+								</p>
 							</div>
-							{#if (modelRun.summary.tasks_pending_manual ?? 0) > 0}
-								<div class="rounded-lg bg-[var(--bg-input)] p-3">
-									<p class="text-xs text-[var(--text-muted)]">Pending Manual</p>
-									<p class="mt-0.5 text-xl font-bold text-[var(--color-aurora-amber)]">{modelRun.summary.tasks_pending_manual}</p>
-								</div>
-							{/if}
+						{/each}
+						<div class="rounded-lg bg-[var(--bg-input)] p-3">
+							<p class="text-xs text-[var(--text-muted)]">Tasks</p>
+							<p class="mt-0.5 text-xl font-bold text-[var(--text-primary)]">{modelRun.summary.total_tasks}</p>
 						</div>
-					{/if}
+						{#if (modelRun.summary.tasks_pending_manual ?? 0) > 0}
+							<div class="rounded-lg bg-[var(--bg-input)] p-3">
+								<p class="text-xs text-[var(--text-muted)]">Pending Manual</p>
+								<p class="mt-0.5 text-xl font-bold text-[var(--color-aurora-amber)]">{modelRun.summary.tasks_pending_manual}</p>
+							</div>
+						{/if}
+					</div>
+				{/if}
 
+				{#if !isCollapsed}
 					<!-- Results for this model -->
 					{#if modelRun.results.length > 0}
 						<div class="border-t border-[var(--border-strong)]">
@@ -1449,6 +1478,14 @@
 									{@const taskRerunning = (modelRun.tasksRerunning ?? []).some(
 										(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
 									)}
+									{@const rerunRowKey = `${modelRun.runId}::${result.chart_id}::${result.task_id}`}
+									{@const vlmRowKey = benchmarkTaskRowUiKey(
+										result.model_info,
+										result.benchmark_config,
+										result.chart_id,
+										result.task_id
+									)}
+									<div class="min-w-0">
 									<TaskResultRow
 										{result}
 										runId={modelRun.runId}
@@ -1473,19 +1510,27 @@
 										onRerunTask={(r) => handleRerunTask(r, modelRun.runId)}
 										onRerunWithErrorFeed={(r) => handleRerunTaskWithErrorFeed(r, modelRun.runId)}
 										isRerunning={
-											rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
+											rerunningTaskKey === rerunRowKey ||
 											(!rerunPollingErrorFeed && taskRerunning)
 										}
 										isRerunningWithErrorFeed={
-											rerunningErrorFeedTaskKey === `${result.chart_id}-${result.task_id}` ||
+											rerunningErrorFeedTaskKey === rerunRowKey ||
 											(rerunPollingErrorFeed && taskRerunning)
 										}
-										selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`] ?? globalVlmJudgeState.model ?? undefined}
+										selectedVlmModel={vlmJudgeSelectionsState[vlmRowKey] ?? globalVlmJudgeState.model ?? undefined}
 										globalVlmModel={globalVlmJudgeState.model}
-										onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
+										onSelectVlmModel={(modelName) =>
+											setVlmJudgeSelection(
+												result.model_info ?? {},
+												result.benchmark_config ?? {},
+												result.chart_id,
+												result.task_id,
+												modelName
+											)}
 										onRunVlmJudge={(r) => handleRunVlmJudgeForTask(r, modelRun.runId)}
-										vlmJudgeRunning={vlmJudgeTaskRunningState[`${result.chart_id}:${result.task_id}`] ?? false}
+										vlmJudgeRunning={vlmJudgeTaskRunningState[vlmRowKey] ?? false}
 									/>
+									</div>
 								{/each}
 							</div>
 						</div>
@@ -1493,25 +1538,6 @@
 				{/if}
 			</div>
 		{/each}
-		</div>
-	{/if}
-
-	<!-- VLM Judge Progress -->
-	{#if vlmJudgeState.status === 'running' || vlmJudgeState.status === 'error'}
-		<div class="glass rounded-xl p-6">
-			<div class="mb-4 flex items-center justify-between">
-				<div class="flex items-center gap-3">
-					{#if vlmJudgeState.status === 'running'}
-						<Loader2 class="h-5 w-5 animate-spin text-[var(--color-aurora-amber)]" />
-						<span class="font-medium text-[var(--text-primary)]">VLM Judge: {vlmJudgeState.currentTask?.chart_id}/{vlmJudgeState.currentTask?.task_id}</span>
-					{:else}<CircleAlert class="h-5 w-5 text-[var(--color-aurora-pink)]" /><span class="font-medium text-[var(--text-primary)]">VLM Judge Error</span>{/if}
-				</div>
-				<span class="text-sm text-[var(--text-muted)]">{vlmJudgeProgressPct}%</span>
-			</div>
-			<div class="relative h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]">
-				<div class="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[var(--color-aurora-amber)] to-[var(--color-aurora-pink)] transition-all duration-300" style="width: {vlmJudgeProgressPct}%"></div>
-			</div>
-			{#if vlmJudgeState.error}<div class="mt-4 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">{vlmJudgeState.error}</div>{/if}
 		</div>
 	{/if}
 

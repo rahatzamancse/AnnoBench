@@ -230,3 +230,13 @@ export function buildTaskConfigKey(
 	]);
 }
 
+/** UI state key for a benchmark task row (model config + chart + task). */
+export function benchmarkTaskRowUiKey(
+	modelInfo: Record<string, unknown> | undefined,
+	benchmarkConfig: Record<string, unknown> | undefined,
+	chartId: string,
+	taskId: string
+): string {
+	return `${buildTaskConfigKey(modelInfo, benchmarkConfig)}::${chartId}::${taskId}`;
+}
+

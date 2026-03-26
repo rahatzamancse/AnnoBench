@@ -915,29 +915,32 @@ class ResultManager:
     def _flatten_chart_results_to_task_dicts(self, chart_results: list[ChartResult]) -> list[dict[str, Any]]:
         """Match api._format_task_results_from_chart_result output shape."""
         out: list[dict[str, Any]] = []
+        questions_cache: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+
+        def manual_questions_for(ds: str, chart_id: str, task_id: str) -> list[dict[str, Any]]:
+            key = (ds, chart_id, task_id)
+            if key not in questions_cache:
+                if ds and chart_id and task_id:
+                    root = self._load_task_results_file(ds, chart_id, task_id)
+                    questions_cache[key] = list(root.get("manual_evaluation_questions") or [])
+                else:
+                    questions_cache[key] = []
+            return questions_cache[key]
+
         for cr in chart_results:
             d = cr.to_dict()
             ds = cr.dataset_id or ""
+            cid = cr.chart_id
             for tr in d.get("task_results", []):
                 tid = tr.get("task_id", "")
                 evaluation = tr.get("evaluation", {}) or {}
                 has_error = "error" in evaluation
-                effective_rubric_scores: dict[str, float] = {}
-                score_source = "none"
-                if not has_error:
-                    md = tr.get("metadata", {}) or {}
-                    manual_evals = md.get("manual_evaluations") or {}
-                    vlm_evals = md.get("vlm_evaluations") or []
-                    if manual_evals:
-                        score_source = "manual"
-                    elif vlm_evals:
-                        score_source = "vlm_judge"
-                    elif evaluation.get("scores"):
-                        score_source = "automatic"
-                    scores = evaluation.get("scores", {}) or {}
-                    for kw, val in scores.items():
-                        if isinstance(val, (int, float)):
-                            effective_rubric_scores[kw] = float(val)
+                if has_error:
+                    effective_rubric_scores: dict[str, float] = {}
+                    score_source = "none"
+                else:
+                    task_row = TaskResult.from_dict(tr)
+                    effective_rubric_scores, score_source = task_row.get_effective_rubric_scores()
                 out.append({
                     "chart_id": cr.chart_id,
                     "task_id": tid,
@@ -958,7 +961,7 @@ class ResultManager:
                     "input_render_errors": (tr.get("metadata") or {}).get("input_render_errors"),
                     "duration_seconds": tr.get("duration_seconds"),
                     "manual_evaluations": (tr.get("metadata") or {}).get("manual_evaluations") or {},
-                    "manual_evaluation_questions": tr.get("manual_evaluation_questions", []),
+                    "manual_evaluation_questions": manual_questions_for(ds, cid, tid),
                     "effective_rubric_scores": effective_rubric_scores,
                     "score_source": score_source,
                     "reused": (tr.get("metadata") or {}).get("reused", False),
