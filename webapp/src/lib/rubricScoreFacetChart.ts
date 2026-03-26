@@ -35,6 +35,8 @@ export interface SvgDimYBlock {
 	yHuman: number;
 	yVlm: number;
 	rowH: number;
+	/** Per-score row labels on the sub-axis (inner heatmap transpose). */
+	scoreRowTicks?: { y: number; label: string }[];
 }
 
 export interface FacetChartSpec {
@@ -44,6 +46,14 @@ export interface FacetChartSpec {
 	plotY0: number;
 	plotX1: number;
 	plotY1: number;
+	/** Rows are rubrics (true) vs features (false). */
+	transposed: boolean;
+	/** Rotated Y-axis title text */
+	yAxisLabel: string;
+	/** Caption under the plot */
+	footerCaption: string;
+	/** Per-tile layout: score rows × Human/VLM columns */
+	heatmapInnerTranspose: boolean;
 	/** Right-aligned dimension value labels */
 	dimLabelX: number;
 	/** Centered Human / VLM sub-axis labels */
@@ -113,6 +123,10 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
 	return { h: h * 360, s: s * 100, l: l * 100 };
 }
 
+/** Base hues for Human vs VLM row fills when `humanVlmCellColors` is enabled. */
+export const HEATMAP_HUMAN_BASE_HEX = '#10b981';
+export const HEATMAP_VLM_BASE_HEX = '#6366f1';
+
 export function rowPctFill(baseHex: string, pct: number | null, isDark: boolean): string {
 	if (pct == null) return isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.04)';
 	const t = Math.max(0, Math.min(1, pct / 100));
@@ -153,6 +167,12 @@ export interface BuildFacetChartOpts {
 	maxCellH?: number;
 	/** Cell fill hue: column rubric (default) vs dimension row (feature). */
 	heatmapColorBy?: 'rubric' | 'feature';
+	/** Swap axes: rows = rubrics (Human/VLM each), columns = features × score. */
+	transpose?: boolean;
+	/** Use fixed Human / VLM base colors for all cells (ignores rubric/feature hue). */
+	humanVlmCellColors?: boolean;
+	/** Within each rubric tile: rows = score bins, columns = Human | VLM (facet order unchanged). */
+	heatmapInnerTranspose?: boolean;
 }
 
 function resolveCellSizes(
@@ -208,11 +228,209 @@ function resolveCellSizes(
 	return { ...square(side), rubricGap };
 }
 
+/** Each rubric group is 2 columns (Human | VLM); Y bands stack score rows per feature. */
+function resolveCellSizesInnerHeatmapTranspose(
+	model: RubricScoreFacetModel,
+	firstRow: RubricScoreFacetRow,
+	o: BuildFacetChartOpts
+): { cellW: number; cellH: number; rubricGap: number } {
+	const nRubrics = firstRow.cells.length;
+	const nFeatures = model.rows.length;
+	const nGaps = Math.max(0, nRubrics - 1);
+	const widthSlots = 2 * nRubrics;
+	const sumMaxBins = model.rows.reduce(
+		(acc, row) => acc + Math.max(...row.cells.map((c) => c.bins.length)),
+		0
+	);
+
+	const targetPlotW = o.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
+	const targetPlotH = o.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const minW = o.minCellW ?? FACET_DEFAULT.minCell;
+	const maxW = o.maxCellW ?? FACET_DEFAULT.maxCell;
+	const minH = o.minCellH ?? FACET_DEFAULT.minCell;
+	const maxH = o.maxCellH ?? FACET_DEFAULT.maxCell;
+	const minSide = Math.max(minW, minH);
+	const maxSide = Math.min(maxW, maxH);
+
+	let rubricGap = o.rubricGap ?? FACET_DEFAULT.rubricGap;
+
+	const square = (side: number) => {
+		const s = Math.round(Math.max(minSide, Math.min(maxSide, side)));
+		return { cellW: s, cellH: s };
+	};
+
+	if (o.cellW != null && o.cellH != null) {
+		const s = Math.min(o.cellW, o.cellH);
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(s * 0.14)));
+		return { ...square(s), rubricGap };
+	}
+	if (o.cellW != null) {
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(o.cellW * 0.14)));
+		return { ...square(o.cellW), rubricGap };
+	}
+	if (o.cellH != null) {
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(o.cellH * 0.14)));
+		return { ...square(o.cellH), rubricGap };
+	}
+
+	let rowBlockGap = Math.max(6, Math.round(minH * 0.16));
+	let cellHFloat = (targetPlotH - Math.max(0, nFeatures - 1) * rowBlockGap) / Math.max(1, sumMaxBins);
+	rowBlockGap = Math.max(6, Math.round(Math.min(cellHFloat * 0.16, rubricGap * 0.95)));
+	cellHFloat = (targetPlotH - Math.max(0, nFeatures - 1) * rowBlockGap) / Math.max(1, sumMaxBins);
+
+	let cellWFromW: number;
+	{
+		const gapPass = rubricGap;
+		let w = (targetPlotW - nGaps * gapPass) / Math.max(1, widthSlots);
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(Math.max(w, minW) * 0.14)));
+		w = (targetPlotW - nGaps * rubricGap) / Math.max(1, widthSlots);
+		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
+	}
+	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, cellHFloat)));
+	const side = Math.min(cellWFromW, cellHFromH);
+	return { ...square(side), rubricGap };
+}
+
+/** X = features (column groups), each rubric row sums bins across features. */
+function resolveCellSizesTransposed(model: RubricScoreFacetModel, o: BuildFacetChartOpts): {
+	cellW: number;
+	cellH: number;
+	rubricGap: number;
+} {
+	const nRubrics = model.rubrics.length;
+	const nFeatures = model.rows.length;
+	let maxBinSpan = 0;
+	for (let ri = 0; ri < nRubrics; ri++) {
+		let s = 0;
+		for (const row of model.rows) {
+			let maxBinsInCol = 0;
+			for (let ri2 = 0; ri2 < nRubrics; ri2++) {
+				maxBinsInCol = Math.max(maxBinsInCol, row.cells[ri2].bins.length);
+			}
+			s += maxBinsInCol;
+		}
+		maxBinSpan = Math.max(maxBinSpan, s);
+	}
+	const totalBins = maxBinSpan;
+	const nColumnGroups = nFeatures;
+	const nGaps = Math.max(0, nColumnGroups - 1);
+	const nDataRows = nRubrics * 2;
+
+	const targetPlotW = o.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
+	const targetPlotH = o.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const minW = o.minCellW ?? FACET_DEFAULT.minCell;
+	const maxW = o.maxCellW ?? FACET_DEFAULT.maxCell;
+	const minH = o.minCellH ?? FACET_DEFAULT.minCell;
+	const maxH = o.maxCellH ?? FACET_DEFAULT.maxCell;
+	const minSide = Math.max(minW, minH);
+	const maxSide = Math.min(maxW, maxH);
+
+	let rubricGap = o.rubricGap ?? FACET_DEFAULT.rubricGap;
+
+	const square = (side: number) => {
+		const s = Math.round(Math.max(minSide, Math.min(maxSide, side)));
+		return { cellW: s, cellH: s };
+	};
+
+	if (o.cellW != null && o.cellH != null) {
+		const s = Math.min(o.cellW, o.cellH);
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(s * 0.14)));
+		return { ...square(s), rubricGap };
+	}
+	if (o.cellW != null) {
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(o.cellW * 0.14)));
+		return { ...square(o.cellW), rubricGap };
+	}
+	if (o.cellH != null) {
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(o.cellH * 0.14)));
+		return { ...square(o.cellH), rubricGap };
+	}
+
+	let cellWFromW: number;
+	{
+		const gapPass = rubricGap;
+		let w = (targetPlotW - nGaps * gapPass) / Math.max(1, totalBins);
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(Math.max(w, minW) * 0.14)));
+		w = (targetPlotW - nGaps * rubricGap) / Math.max(1, totalBins);
+		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
+	}
+	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, targetPlotH / Math.max(1, nDataRows))));
+	const side = Math.min(cellWFromW, cellHFromH);
+	return { ...square(side), rubricGap };
+}
+
+/** Facet transposed + inner transpose: X = feature columns with Human|VLM; Y = score rows per rubric band. */
+function resolveCellSizesTransposedInner(model: RubricScoreFacetModel, o: BuildFacetChartOpts): {
+	cellW: number;
+	cellH: number;
+	rubricGap: number;
+} {
+	const nRubrics = model.rubrics.length;
+	const nFeatures = model.rows.length;
+	const nGapsX = Math.max(0, nFeatures - 1);
+	const widthSlots = 2 * nFeatures;
+	let sumMaxBins = 0;
+	for (let ri = 0; ri < nRubrics; ri++) {
+		sumMaxBins += Math.max(...model.rows.map((row) => row.cells[ri].bins.length));
+	}
+	const nRowGaps = Math.max(0, nRubrics - 1);
+
+	const targetPlotW = o.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
+	const targetPlotH = o.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const minW = o.minCellW ?? FACET_DEFAULT.minCell;
+	const maxW = o.maxCellW ?? FACET_DEFAULT.maxCell;
+	const minH = o.minCellH ?? FACET_DEFAULT.minCell;
+	const maxH = o.maxCellH ?? FACET_DEFAULT.maxCell;
+	const minSide = Math.max(minW, minH);
+	const maxSide = Math.min(maxW, maxH);
+
+	let rubricGap = o.rubricGap ?? FACET_DEFAULT.rubricGap;
+
+	const square = (side: number) => {
+		const s = Math.round(Math.max(minSide, Math.min(maxSide, side)));
+		return { cellW: s, cellH: s };
+	};
+
+	if (o.cellW != null && o.cellH != null) {
+		const s = Math.min(o.cellW, o.cellH);
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(s * 0.14)));
+		return { ...square(s), rubricGap };
+	}
+	if (o.cellW != null) {
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(o.cellW * 0.14)));
+		return { ...square(o.cellW), rubricGap };
+	}
+	if (o.cellH != null) {
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(o.cellH * 0.14)));
+		return { ...square(o.cellH), rubricGap };
+	}
+
+	let rowBlockGap = Math.max(6, Math.round(minH * 0.16));
+	let cellHFloat =
+		(targetPlotH - nRowGaps * rowBlockGap) / Math.max(1, sumMaxBins);
+	rowBlockGap = Math.max(6, Math.round(Math.min(cellHFloat * 0.16, rubricGap * 0.95)));
+	cellHFloat =
+		(targetPlotH - nRowGaps * rowBlockGap) / Math.max(1, sumMaxBins);
+
+	let cellWFromW: number;
+	{
+		const gapPass = rubricGap;
+		let w = (targetPlotW - nGapsX * gapPass) / Math.max(1, widthSlots);
+		rubricGap = o.rubricGap ?? Math.max(5, Math.min(28, Math.round(Math.max(w, minW) * 0.14)));
+		w = (targetPlotW - nGapsX * rubricGap) / Math.max(1, widthSlots);
+		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
+	}
+	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, cellHFloat)));
+	const side = Math.min(cellWFromW, cellHFromH);
+	return { ...square(side), rubricGap };
+}
+
 function resolveMarginsAndTypography(
 	model: RubricScoreFacetModel,
 	cellW: number,
 	cellH: number,
-	o: BuildFacetChartOpts
+	o: BuildFacetChartOpts,
+	transpose: boolean
 ): {
 	marginLeftDim: number;
 	marginLeftSub: number;
@@ -233,10 +451,9 @@ function resolveMarginsAndTypography(
 	strokeAxis: number;
 	strokeCell: number;
 } {
-	const maxRawDimLen = Math.max(
-		8,
-		...model.rows.map((r) => Math.min(r.dimensionValue.length, 56))
-	);
+	const maxRawDimLen = transpose
+		? Math.max(8, ...model.rubrics.map((r) => Math.min(r.length, 56)))
+		: Math.max(8, ...model.rows.map((r) => Math.min(r.dimensionValue.length, 56)));
 	const marginLeftDim =
 		o.marginLeftDim ??
 		Math.min(300, Math.max(152, Math.round(96 + maxRawDimLen * 5.8)));
@@ -293,6 +510,10 @@ function emptyFacetSpec(dimensionTitle: string, isDark: boolean): FacetChartSpec
 		plotY0: 0,
 		plotX1: 0,
 		plotY1: 0,
+		transposed: false,
+		yAxisLabel: dimensionTitle,
+		footerCaption: 'Rubric → score',
+		heatmapInnerTranspose: false,
 		dimLabelX: 0,
 		subAxisLabelX: 0,
 		dimensionTitle,
@@ -321,6 +542,597 @@ function emptyFacetSpec(dimensionTitle: string, isDark: boolean): FacetChartSpec
 	};
 }
 
+function buildInnerHeatmapTransposeFacetSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	const firstRow = model.rows[0]!;
+	const { cellW, cellH, rubricGap } = resolveCellSizesInnerHeatmapTranspose(model, firstRow, opts);
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, false);
+	const {
+		marginLeftDim,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	} = lay;
+
+	const rowBlockGap = Math.max(6, Math.round(Math.min(cellH * 0.16, rubricGap * 0.95)));
+	const maxBinsPerFeature = model.rows.map((row) =>
+		Math.max(...row.cells.map((c) => c.bins.length))
+	);
+
+	const yBandTop: number[] = [];
+	let yCursor = marginTop;
+	for (let di = 0; di < model.rows.length; di++) {
+		yBandTop[di] = yCursor;
+		yCursor += maxBinsPerFeature[di]! * cellH;
+		if (di < model.rows.length - 1) yCursor += rowBlockGap;
+	}
+
+	const plotX0 = marginLeftDim + marginLeftSub;
+	const dimLabelX = marginLeftDim - 6;
+	const subAxisLabelX = plotX0 - marginLeftSub / 2;
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+
+	for (const c of firstRow.cells) {
+		const gw = 2 * cellW;
+		const scores = [
+			{ cx: xCursor + 0.5 * cellW, label: 'Human' },
+			{ cx: xCursor + 1.5 * cellW, label: 'VLM' }
+		];
+		rubricGroups.push({
+			rubric: c.rubric,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: c.rubricIndex,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+
+	for (let di = 0; di < model.rows.length; di++) {
+		const r = model.rows[di];
+		const y0 = yBandTop[di]!;
+
+		for (let ci = 0; ci < r.cells.length; ci++) {
+			const cell = r.cells[ci];
+			const g = rubricGroups[ci];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[di % rubricColors.length]
+					: rubricColors[cell.rubricIndex % rubricColors.length];
+
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				const y = y0 + bi * cellH;
+				const xHuman = g.x0;
+				const xVlm = g.x0 + cellW;
+
+				const pushCell = (
+					x: number,
+					pct: number | null,
+					countLine: string,
+					baseHex: string
+				) => {
+					const fill = rowPctFill(baseHex, pct, isDark);
+					cells.push({
+						x,
+						y,
+						w: cellW,
+						h: cellH,
+						fill,
+						stroke: strokeGrid,
+						textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+						textSub: countLine
+					});
+				};
+
+				const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+				const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+				pushCell(xHuman, b.humanPct, String(b.manualCount), hHex);
+				pushCell(xVlm, b.vlmPct, String(b.vlmCount), vHex);
+			}
+		}
+	}
+
+	const dimBlocks: SvgDimYBlock[] = model.rows.map((r, di) => {
+		const maxBins = maxBinsPerFeature[di]!;
+		const y0 = yBandTop[di]!;
+		const refCell = r.cells.reduce(
+			(best, c) => (c.bins.length > best.bins.length ? c : best),
+			r.cells[0]!
+		);
+		const refBins = refCell.bins;
+		const scoreRowTicks: { y: number; label: string }[] = [];
+		for (let bi = 0; bi < maxBins; bi++) {
+			const label = refBins[bi] != null ? String(refBins[bi]!.score) : String(bi);
+			scoreRowTicks.push({ y: y0 + bi * cellH + cellH / 2, label });
+		}
+		return {
+			dimensionValue: r.dimensionValue,
+			displayDim: truncateDim(r.dimensionValue, Math.max(24, Math.floor(marginLeftDim / 5.2))),
+			yCenter: y0 + (maxBins * cellH) / 2,
+			yHuman: y0 + cellH / 2,
+			yVlm: y0 + Math.max(0, maxBins - 1) * cellH + cellH / 2,
+			rowH: cellH,
+			scoreRowTicks
+		};
+	});
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: false,
+		yAxisLabel: dimensionTitle,
+		footerCaption: 'Score (rows) · Human / VLM (columns)',
+		heatmapInnerTranspose: true,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	};
+}
+
+function buildTransposedFacetInnerTransposeSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	const { cellW, cellH, rubricGap } = resolveCellSizesTransposedInner(model, opts);
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, true);
+	const {
+		marginLeftDim,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	} = lay;
+
+	const nRubrics = model.rubrics.length;
+	const nFeatures = model.rows.length;
+	const rowBlockGap = Math.max(6, Math.round(Math.min(cellH * 0.16, rubricGap * 0.95)));
+
+	const maxBinsPerRubric = model.rubrics.map((_, ri) =>
+		Math.max(...model.rows.map((row) => row.cells[ri].bins.length))
+	);
+
+	const yBandTop: number[] = [];
+	let yCursor = marginTop;
+	for (let ri = 0; ri < nRubrics; ri++) {
+		yBandTop[ri] = yCursor;
+		yCursor += maxBinsPerRubric[ri]! * cellH;
+		if (ri < nRubrics - 1) yCursor += rowBlockGap;
+	}
+
+	const plotX0 = marginLeftDim + marginLeftSub;
+	const dimLabelX = marginLeftDim - 6;
+	const subAxisLabelX = plotX0 - marginLeftSub / 2;
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+
+	for (let j = 0; j < nFeatures; j++) {
+		const gw = 2 * cellW;
+		const scores = [
+			{ cx: xCursor + 0.5 * cellW, label: 'Human' },
+			{ cx: xCursor + 1.5 * cellW, label: 'VLM' }
+		];
+		rubricGroups.push({
+			rubric: model.rows[j].dimensionValue,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: j,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const y0 = yBandTop[ri]!;
+		for (let j = 0; j < nFeatures; j++) {
+			const cell = model.rows[j].cells[ri];
+			const g = rubricGroups[j]!;
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[j % rubricColors.length]
+					: rubricColors[ri % rubricColors.length];
+			const baseHexHuman = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+			const baseHexVlm = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				const y = y0 + bi * cellH;
+				const xHuman = g.x0;
+				const xVlm = g.x0 + cellW;
+
+				const pushCell = (
+					x: number,
+					pct: number | null,
+					countLine: string,
+					baseHex: string
+				) => {
+					const fill = rowPctFill(baseHex, pct, isDark);
+					cells.push({
+						x,
+						y,
+						w: cellW,
+						h: cellH,
+						fill,
+						stroke: strokeGrid,
+						textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+						textSub: countLine
+					});
+				};
+
+				pushCell(xHuman, b.humanPct, String(b.manualCount), baseHexHuman);
+				pushCell(xVlm, b.vlmPct, String(b.vlmCount), baseHexVlm);
+			}
+		}
+	}
+
+	const dimBlocks: SvgDimYBlock[] = model.rubrics.map((name, ri) => {
+		const maxBins = maxBinsPerRubric[ri]!;
+		const y0 = yBandTop[ri]!;
+		const refRow = model.rows.reduce(
+			(best, row) =>
+				row.cells[ri].bins.length > best.cells[ri].bins.length ? row : best,
+			model.rows[0]!
+		);
+		const refBins = refRow.cells[ri].bins;
+		const scoreRowTicks: { y: number; label: string }[] = [];
+		for (let bi = 0; bi < maxBins; bi++) {
+			const label = refBins[bi] != null ? String(refBins[bi]!.score) : String(bi);
+			scoreRowTicks.push({ y: y0 + bi * cellH + cellH / 2, label });
+		}
+		return {
+			dimensionValue: name,
+			displayDim: truncateDim(name, Math.max(24, Math.floor(marginLeftDim / 5.2))),
+			yCenter: y0 + (maxBins * cellH) / 2,
+			yHuman: y0 + cellH / 2,
+			yVlm: y0 + Math.max(0, maxBins - 1) * cellH + cellH / 2,
+			rowH: cellH,
+			scoreRowTicks
+		};
+	});
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: true,
+		yAxisLabel: 'Rubric',
+		footerCaption: `Score (rows) · Human / VLM · ${dimensionTitle}`,
+		heatmapInnerTranspose: true,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	};
+}
+
+function buildTransposedFacetSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	if (opts.heatmapInnerTranspose) {
+		return buildTransposedFacetInnerTransposeSpec(
+			model,
+			rubricColors,
+			isDark,
+			dimensionTitle,
+			opts,
+			heatmapColorBy,
+			humanVlmCellColors
+		);
+	}
+
+	const { cellW, cellH, rubricGap } = resolveCellSizesTransposed(model, opts);
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, true);
+	const {
+		marginLeftDim,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	} = lay;
+
+	const nRubrics = model.rubrics.length;
+	const rowBlockGap = Math.max(6, Math.round(Math.min(cellH * 0.16, rubricGap * 0.95)));
+
+	const yByRubricIdx = new Map<number, { yH: number; yV: number }>();
+	let yCursor = marginTop;
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const yH = yCursor;
+		yCursor += cellH;
+		const yV = yCursor;
+		yCursor += cellH;
+		yByRubricIdx.set(ri, { yH, yV });
+		if (ri < nRubrics - 1) yCursor += rowBlockGap;
+	}
+
+	const plotX0 = marginLeftDim + marginLeftSub;
+	const dimLabelX = marginLeftDim - 6;
+	const subAxisLabelX = plotX0 - marginLeftSub / 2;
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+
+	for (let j = 0; j < model.rows.length; j++) {
+		const row = model.rows[j];
+		let maxBins = 0;
+		let refRi = 0;
+		for (let ri = 0; ri < nRubrics; ri++) {
+			const nb = row.cells[ri].bins.length;
+			if (nb > maxBins) {
+				maxBins = nb;
+				refRi = ri;
+			}
+		}
+		const refCell = row.cells[refRi];
+		const gw = maxBins * cellW;
+		const scores = refCell.bins.map((b, i) => ({
+			cx: xCursor + (i + 0.5) * cellW,
+			label: String(b.score)
+		}));
+		rubricGroups.push({
+			rubric: row.dimensionValue,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: j,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const pos = yByRubricIdx.get(ri)!;
+		const yH = pos.yH;
+		const yV = pos.yV;
+		for (let j = 0; j < model.rows.length; j++) {
+			const cell = model.rows[j].cells[ri];
+			const g = rubricGroups[j];
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				const x = g.x0 + bi * cellW;
+
+				const baseHue =
+					heatmapColorBy === 'feature'
+						? rubricColors[j % rubricColors.length]
+						: rubricColors[ri % rubricColors.length];
+				const baseHexHuman = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+				const baseHexVlm = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+
+				const pushCell = (
+					y: number,
+					pct: number | null,
+					countLine: string,
+					baseHex: string
+				) => {
+					const fill = rowPctFill(baseHex, pct, isDark);
+					cells.push({
+						x,
+						y,
+						w: cellW,
+						h: cellH,
+						fill,
+						stroke: strokeGrid,
+						textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+						textSub: countLine
+					});
+				};
+
+				pushCell(yH, b.humanPct, String(b.manualCount), baseHexHuman);
+				pushCell(yV, b.vlmPct, String(b.vlmCount), baseHexVlm);
+			}
+		}
+	}
+
+	const dimBlocks: SvgDimYBlock[] = model.rubrics.map((name, ri) => {
+		const pos = yByRubricIdx.get(ri)!;
+		const yH = pos.yH;
+		const yV = pos.yV;
+		return {
+			dimensionValue: name,
+			displayDim: truncateDim(name, Math.max(24, Math.floor(marginLeftDim / 5.2))),
+			yCenter: (yH + yV + cellH) / 2,
+			yHuman: yH + cellH / 2,
+			yVlm: yV + cellH / 2,
+			rowH: cellH
+		};
+	});
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: true,
+		yAxisLabel: 'Rubric',
+		footerCaption: `${dimensionTitle} → score`,
+		heatmapInnerTranspose: false,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	};
+}
+
 export function buildFacetChartSpec(
 	model: RubricScoreFacetModel,
 	rubricColors: string[],
@@ -329,13 +1141,40 @@ export function buildFacetChartSpec(
 	opts: BuildFacetChartOpts = {}
 ): FacetChartSpec {
 	const heatmapColorBy = opts.heatmapColorBy ?? 'rubric';
+	const transpose = opts.transpose ?? false;
+	const humanVlmCellColors = opts.humanVlmCellColors ?? false;
+	const heatmapInnerTranspose = opts.heatmapInnerTranspose ?? false;
 	const firstRow = model.rows[0];
 	if (!firstRow) {
 		return emptyFacetSpec(dimensionTitle, isDark);
 	}
 
+	if (transpose) {
+		return buildTransposedFacetSpec(
+			model,
+			rubricColors,
+			isDark,
+			dimensionTitle,
+			opts,
+			heatmapColorBy,
+			humanVlmCellColors
+		);
+	}
+
+	if (heatmapInnerTranspose) {
+		return buildInnerHeatmapTransposeFacetSpec(
+			model,
+			rubricColors,
+			isDark,
+			dimensionTitle,
+			opts,
+			heatmapColorBy,
+			humanVlmCellColors
+		);
+	}
+
 	const { cellW, cellH, rubricGap } = resolveCellSizes(firstRow, model.rows.length, opts);
-	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts);
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, false);
 	const {
 		marginLeftDim,
 		marginLeftSub,
@@ -424,7 +1263,7 @@ export function buildFacetChartSpec(
 		for (let ci = 0; ci < r.cells.length; ci++) {
 			const cell = r.cells[ci];
 			const g = rubricGroups[ci];
-			const baseHex =
+			const baseHue =
 				heatmapColorBy === 'feature'
 					? rubricColors[di % rubricColors.length]
 					: rubricColors[cell.rubricIndex % rubricColors.length];
@@ -433,7 +1272,12 @@ export function buildFacetChartSpec(
 				const b = cell.bins[bi];
 				const x = g.x0 + bi * cellW;
 
-				const pushCell = (y: number, pct: number | null, countLine: string) => {
+				const pushCell = (
+					y: number,
+					pct: number | null,
+					countLine: string,
+					baseHex: string
+				) => {
 					const fill = rowPctFill(baseHex, pct, isDark);
 					cells.push({
 						x,
@@ -447,8 +1291,10 @@ export function buildFacetChartSpec(
 					});
 				};
 
-				pushCell(yH, b.humanPct, String(b.manualCount));
-				pushCell(yV, b.vlmPct, String(b.vlmCount));
+				const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+				const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+				pushCell(yH, b.humanPct, String(b.manualCount), hHex);
+				pushCell(yV, b.vlmPct, String(b.vlmCount), vHex);
 			}
 		}
 	}
@@ -475,6 +1321,10 @@ export function buildFacetChartSpec(
 		plotY0,
 		plotX1,
 		plotY1,
+		transposed: false,
+		yAxisLabel: dimensionTitle,
+		footerCaption: 'Rubric → score',
+		heatmapInnerTranspose: false,
 		dimLabelX,
 		subAxisLabelX,
 		dimensionTitle,
@@ -502,3 +1352,4 @@ export function buildFacetChartSpec(
 		strokeCell
 	};
 }
+
