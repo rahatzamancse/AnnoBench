@@ -3,22 +3,23 @@
 	import {
 		agreementCoefficientClass,
 		agreementMadClass,
-		buildAgreementHeatmapOption,
-		type AgreementChartColors
+		buildAgreementHeatmapSpec
 	} from '$lib/agreementCharts';
-	import EChart from '$lib/components/EChart.svelte';
-	import type { EChartsOption } from 'echarts';
+	import D3Chart from '$lib/components/D3Chart.svelte';
+	import type { ChartTheme } from '$lib/d3/chartTypes';
 
 	let {
 		title,
 		agreement,
-		chartColors,
-		raterPlural = 'evaluators'
+		chartTheme,
+		raterPlural = 'evaluators',
+		heatmapExportFilename = 'pairwise-mad-heatmap'
 	}: {
 		title: string;
 		agreement: AgreementResult;
-		chartColors: AgreementChartColors;
+		chartTheme: ChartTheme;
 		raterPlural?: string;
+		heatmapExportFilename?: string;
 	} = $props();
 
 	let selectedHeatmapDim = $state<string | null>(null);
@@ -29,11 +30,9 @@
 			: (agreement.dimensions[0] ?? null)
 	);
 
-	const heatmapOption = $derived.by((): EChartsOption | null =>
-		buildAgreementHeatmapOption(agreement, activeHeatmapDim, chartColors, true)
-	);
+	const heatmapSpec = $derived(buildAgreementHeatmapSpec(agreement, activeHeatmapDim, chartTheme, true));
 
-	const showHeatmap = $derived(agreement.numRaters > 2 && heatmapOption !== null);
+	const showHeatmap = $derived(agreement.numRaters > 2 && heatmapSpec !== null);
 </script>
 
 <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
@@ -93,7 +92,7 @@
 			</div>
 		</div>
 
-		{#if showHeatmap && heatmapOption}
+		{#if showHeatmap && heatmapSpec}
 			<div
 				class="w-full shrink-0 border-t border-[var(--border-subtle)] pt-4 lg:w-72 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 xl:w-80"
 			>
@@ -113,7 +112,7 @@
 					{/each}
 				</div>
 				<div class="aspect-square w-full max-w-sm mx-auto lg:max-w-none">
-					<EChart option={heatmapOption} height="100%" />
+					<D3Chart spec={heatmapSpec} height="100%" exportFilename={heatmapExportFilename} />
 				</div>
 			</div>
 		{/if}

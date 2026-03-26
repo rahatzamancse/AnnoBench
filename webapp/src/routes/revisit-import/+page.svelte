@@ -13,12 +13,24 @@
 		BarChart3
 	} from 'lucide-svelte';
 	import { onMount } from 'svelte';
-	import type { EChartsOption } from 'echarts';
 	import { API_BASE } from '$lib/utils';
 	import { scoringRubricsState, loadScoringRubrics } from '$lib/stores.svelte';
 	import { computeAgreementStats, type AgreementResult } from '$lib/agreement';
-	import { AGREEMENT_PAIRWISE_MAD_HEATMAP_COLORS } from '$lib/agreementCharts';
-	import EChart from '$lib/components/EChart.svelte';
+	import { buildAgreementHeatmapSpec } from '$lib/agreementCharts';
+	import D3Chart from '$lib/components/D3Chart.svelte';
+	import type { ChartTheme } from '$lib/d3/chartTypes';
+
+	const REVISIT_HEATMAP_THEME: ChartTheme = {
+		textPrimary: '#ffffff',
+		textSecondary: 'rgba(255,255,255,0.75)',
+		textMuted: 'rgba(255,255,255,0.6)',
+		gridLine: 'rgba(255,255,255,0.06)',
+		axisLine: 'rgba(255,255,255,0.1)',
+		tooltipBg: 'rgba(15,15,25,0.95)',
+		tooltipBorder: 'rgba(255,255,255,0.08)',
+		tooltipText: '#e2e8f0',
+		axisPointerShadow: 'rgba(255,255,255,0.03)'
+	};
 
 	interface TrialEntry {
 		identifier: string;
@@ -212,77 +224,11 @@
 			: agreementStats?.dimensions[0] ?? null
 	);
 
-	const heatmapOption = $derived.by((): EChartsOption | null => {
-		if (!agreementStats || agreementStats.numRaters <= 2 || !activeHeatmapDim) return null;
-		const dimData = agreementStats.perDimension[activeHeatmapDim];
-		if (!dimData?.pairwiseMad) return null;
-
-		const pIds = agreementStats.participantIds;
-		const labels = pIds.map((id) => (id.length > 10 ? id.slice(0, 10) + '..' : id));
-
-		const data: [number, number, number | string][] = [];
-		let maxVal = 0;
-		for (let i = 0; i < pIds.length; i++) {
-			for (let j = 0; j < pIds.length; j++) {
-				if (i === j) {
-					data.push([i, j, '-']);
-				} else {
-					const v = dimData.pairwiseMad[i][j];
-					data.push([i, j, Math.round(v * 1000) / 1000]);
-					if (v > maxVal) maxVal = v;
-				}
-			}
-		}
-
-		return {
-			tooltip: {
-				formatter(params: unknown) {
-					const p = params as { data: [number, number, number | string] };
-					if (p.data[2] === '-') return `${pIds[p.data[0]]}<br/>Self`;
-					return `${pIds[p.data[0]]} vs ${pIds[p.data[1]]}<br/>MAD: <b>${p.data[2]}</b>`;
-				}
-			},
-			grid: { left: 100, right: 40, top: 10, bottom: 80 },
-			xAxis: {
-				type: 'category',
-				data: labels,
-				axisLabel: { rotate: 45, fontSize: 10, color: 'rgba(255,255,255,0.6)' },
-				splitArea: { show: false }
-			},
-			yAxis: {
-				type: 'category',
-				data: labels,
-				axisLabel: { fontSize: 10, color: 'rgba(255,255,255,0.6)' },
-				splitArea: { show: false }
-			},
-			visualMap: {
-				min: 0,
-				max: Math.max(maxVal, 0.5),
-				calculable: true,
-				orient: 'horizontal',
-				left: 'center',
-				bottom: 0,
-				inRange: { color: [...AGREEMENT_PAIRWISE_MAD_HEATMAP_COLORS] },
-				textStyle: { color: 'rgba(255,255,255,0.5)', fontSize: 10 }
-			},
-			series: [
-				{
-					type: 'heatmap',
-					data: data.filter((d) => d[2] !== '-'),
-					label: {
-						show: true,
-						fontSize: 11,
-						color: '#fff',
-						formatter(params: unknown) {
-							const p = params as { data: [number, number, number] };
-							return p.data[2].toFixed(2);
-						}
-					},
-					emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)' } }
-				}
-			]
-		} satisfies EChartsOption;
-	});
+	const heatmapSpec = $derived(
+		agreementStats && activeHeatmapDim
+			? buildAgreementHeatmapSpec(agreementStats, activeHeatmapDim, REVISIT_HEATMAP_THEME, false)
+			: null
+	);
 
 	function coefficientColor(val: number): string {
 		if (isNaN(val)) return 'text-[var(--text-primary)]/30';
@@ -603,7 +549,7 @@
 					</div>
 
 					<!-- Pairwise MAD Heatmap (>2 raters) -->
-					{#if agreementStats.numRaters > 2 && heatmapOption}
+					{#if agreementStats.numRaters > 2 && heatmapSpec}
 						<div class="mt-6 border-t border-white/5 pt-4">
 							<h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">
 								Pairwise MAD Heatmap
@@ -622,7 +568,7 @@
 								{/each}
 							</div>
 							<div style="aspect-ratio:1;max-width:500px;">
-								<EChart option={heatmapOption} height="100%" />
+								<D3Chart spec={heatmapSpec} height="100%" exportFilename="revisit-pairwise-mad-heatmap" />
 							</div>
 						</div>
 					{/if}

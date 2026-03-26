@@ -31,8 +31,14 @@
 		type PreviewTaskItem,
 		scoringRubricsState
 	} from '$lib/stores.svelte';
-	import EChart from '$lib/components/EChart.svelte';
-	import type { EChartsOption } from 'echarts';
+	import D3Chart from '$lib/components/D3Chart.svelte';
+	import type {
+		BoxCellSpec,
+		BoxplotChartSpec,
+		ChartSpec,
+		ViolinCellSpec,
+		ViolinChartSpec
+	} from '$lib/d3/chartTypes';
 	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
 	import {
 		buildVlmJudgeRatingsFromResults,
@@ -58,7 +64,7 @@
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');
-	const chartColors = $derived({
+	const chartTheme = $derived({
 		textPrimary: isDark ? '#f8fafc' : '#020617',
 		textSecondary: isDark ? 'rgba(248,250,252,0.88)' : '#0f172a',
 		textMuted: isDark ? 'rgba(248,250,252,0.62)' : '#475569',
@@ -67,6 +73,7 @@
 		tooltipBg: isDark ? 'rgba(15,15,25,0.95)' : 'rgba(255,255,255,0.97)',
 		tooltipBorder: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
 		tooltipText: isDark ? '#e2e8f0' : '#1e293b',
+		axisPointerShadow: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)'
 	});
 
 	// ── Filter state ──────────────────────────────────────────────────
@@ -592,48 +599,57 @@
 	];
 
 	// ── Generic chart builder helpers ─────────────────────────────────
-	function buildDimensionImpactOption(
+	function emptyChartSpec(message: string): ChartSpec {
+		return { kind: 'empty', message, theme: chartTheme };
+	}
+
+	function buildDimensionImpactSpec(
 		results: AnalysisResult[],
 		side: 'manual' | 'vlm',
 		ctx: EvaluatorScoreContext,
 		emptyMsg: string,
 		colorBy: 'rubric' | 'feature'
-	): EChartsOption {
+	): ChartSpec {
 		const rubrics = getRubricsForResults(results);
-		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartSpec(emptyMsg);
 
 		const scorableResults = results.filter((r) =>
 			side === 'manual'
 				? resultIsScorableManual(r, rubrics, ctx)
 				: resultIsScorableVlm(r, rubrics, ctx)
 		);
-		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
 		const dimValues = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))].sort();
-		if (dimValues.length === 0) return emptyChartOption('No dimension values found');
+		if (dimValues.length === 0) return emptyChartSpec('No dimension values found');
 
 		const maxScore = getMaxScoreForResults(scorableResults);
-		const series: EChartsOption['series'] = [];
-		const errorSeries: EChartsOption['series'] = [];
-		const barCatGap = 0.3;
-		const barGapRatio = 0;
-		const sampleCounts = new Map<string, number>();
 		const byFeature = colorBy === 'feature';
+
+		const barSeries: {
+			name: string;
+			color: string;
+			values: number[];
+			errorLow: number[];
+			errorHigh: number[];
+			counts: number[];
+		}[] = [];
 
 		if (!byFeature) {
 			for (let ri = 0; ri < rubrics.length; ri++) {
-				const rubric = rubrics[ri];
+				const rubric = rubrics[ri]!;
 				const barData: number[] = [];
 				const errorLow: number[] = [];
 				const errorHigh: number[] = [];
+				const counts: number[] = [];
 
 				for (let di = 0; di < dimValues.length; di++) {
-					const dimVal = dimValues[di];
+					const dimVal = dimValues[di]!;
 					const dimResults = scorableResults.filter(
 						(r) => getDimensionValue(r, selectedDimension) === dimVal
 					);
 					const dataPoints = collectRubricSamples(dimResults, rubric, side, aggregateByModel, ctx);
-					sampleCounts.set(`${di}:${ri}`, dataPoints.length);
+					counts.push(dataPoints.length);
 					const avg = mean(dataPoints);
 					const err = ci95(dataPoints);
 					barData.push(Number(avg.toFixed(2)));
@@ -641,63 +657,30 @@
 					errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 				}
 
-				const color = CHART_SERIES_COLORS[ri % CHART_SERIES_COLORS.length];
-				series.push({
+				barSeries.push({
 					name: rubric,
-					type: 'bar',
-					data: barData,
-					barGap: `${barGapRatio * 100}%`,
-					barCategoryGap: `${barCatGap * 100}%`,
-					itemStyle: { color, borderRadius: [3, 3, 0, 0], opacity: 0.85 },
-					emphasis: { focus: 'series', itemStyle: { opacity: 1 } }
-				});
-
-				const errorBarData = dimValues.map((_, i) => [i, errorLow[i], errorHigh[i]]);
-				const barCount = rubrics.length;
-				const seriesIdx = ri;
-				errorSeries.push({
-					name: `${rubric} CI`,
-					type: 'custom',
-					renderItem: (_params: unknown, api: any) => {
-						const xValue = api.value(0);
-						const low = api.value(1);
-						const high = api.value(2);
-						const bandWidth = api.size([1, 0])[0];
-						const usable = bandWidth * (1 - barCatGap);
-						const barWidth = usable / barCount;
-						const cx = api.coord([xValue, 0])[0] - usable / 2 + (seriesIdx + 0.5) * barWidth;
-						const highY = api.coord([0, high])[1];
-						const lowY = api.coord([0, low])[1];
-						const capW = Math.min(barWidth * 0.3, 6);
-						const ciColor = CHART_SERIES_COLORS[seriesIdx % CHART_SERIES_COLORS.length];
-						return {
-							type: 'group',
-							children: [
-								{ type: 'line', shape: { x1: cx, y1: highY, x2: cx, y2: lowY }, style: { stroke: ciColor, lineWidth: 1.5, opacity: 0.7 } },
-								{ type: 'line', shape: { x1: cx - capW, y1: highY, x2: cx + capW, y2: highY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } },
-								{ type: 'line', shape: { x1: cx - capW, y1: lowY, x2: cx + capW, y2: lowY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } }
-							]
-						};
-					},
-					data: errorBarData,
-					z: 10,
-					silent: true
+					color: CHART_SERIES_COLORS[ri % CHART_SERIES_COLORS.length],
+					values: barData,
+					errorLow,
+					errorHigh,
+					counts
 				});
 			}
 		} else {
 			for (let di = 0; di < dimValues.length; di++) {
-				const dimVal = dimValues[di];
+				const dimVal = dimValues[di]!;
 				const barData: number[] = [];
 				const errorLow: number[] = [];
 				const errorHigh: number[] = [];
+				const counts: number[] = [];
 
 				for (let ri = 0; ri < rubrics.length; ri++) {
-					const rubric = rubrics[ri];
+					const rubric = rubrics[ri]!;
 					const dimResults = scorableResults.filter(
 						(r) => getDimensionValue(r, selectedDimension) === dimVal
 					);
 					const dataPoints = collectRubricSamples(dimResults, rubric, side, aggregateByModel, ctx);
-					sampleCounts.set(`${ri}:${di}`, dataPoints.length);
+					counts.push(dataPoints.length);
 					const avg = mean(dataPoints);
 					const err = ci95(dataPoints);
 					barData.push(Number(avg.toFixed(2)));
@@ -705,157 +688,75 @@
 					errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 				}
 
-				const color = CHART_SERIES_COLORS[di % CHART_SERIES_COLORS.length];
-				series.push({
+				barSeries.push({
 					name: dimVal,
-					type: 'bar',
-					data: barData,
-					barGap: `${barGapRatio * 100}%`,
-					barCategoryGap: `${barCatGap * 100}%`,
-					itemStyle: { color, borderRadius: [3, 3, 0, 0], opacity: 0.85 },
-					emphasis: { focus: 'series', itemStyle: { opacity: 1 } }
-				});
-
-				const errorBarData = rubrics.map((_, i) => [i, errorLow[i], errorHigh[i]]);
-				const barCount = dimValues.length;
-				const seriesIdx = di;
-				errorSeries.push({
-					name: `${dimVal} CI`,
-					type: 'custom',
-					renderItem: (_params: unknown, api: any) => {
-						const xValue = api.value(0);
-						const low = api.value(1);
-						const high = api.value(2);
-						const bandWidth = api.size([1, 0])[0];
-						const usable = bandWidth * (1 - barCatGap);
-						const barWidth = usable / barCount;
-						const cx = api.coord([xValue, 0])[0] - usable / 2 + (seriesIdx + 0.5) * barWidth;
-						const highY = api.coord([0, high])[1];
-						const lowY = api.coord([0, low])[1];
-						const capW = Math.min(barWidth * 0.3, 6);
-						const ciColor = CHART_SERIES_COLORS[seriesIdx % CHART_SERIES_COLORS.length];
-						return {
-							type: 'group',
-							children: [
-								{ type: 'line', shape: { x1: cx, y1: highY, x2: cx, y2: lowY }, style: { stroke: ciColor, lineWidth: 1.5, opacity: 0.7 } },
-								{ type: 'line', shape: { x1: cx - capW, y1: highY, x2: cx + capW, y2: highY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } },
-								{ type: 'line', shape: { x1: cx - capW, y1: lowY, x2: cx + capW, y2: lowY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } }
-							]
-						};
-					},
-					data: errorBarData,
-					z: 10,
-					silent: true
+					color: CHART_SERIES_COLORS[di % CHART_SERIES_COLORS.length],
+					values: barData,
+					errorLow,
+					errorHigh,
+					counts
 				});
 			}
 		}
 
-		const xAxisData = byFeature ? rubrics : dimValues;
+		const categories = byFeature ? rubrics : dimValues;
 		const xAxisName = byFeature ? 'Rubric' : DIMENSION_LABELS[selectedDimension];
-		const legendData = byFeature ? dimValues : rubrics;
+		const rotateX = categories.some((v) => v.length > 12);
 
-		const cc = chartColors;
 		return {
-			backgroundColor: 'transparent',
-			tooltip: {
-				trigger: 'axis',
-				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
-				backgroundColor: cc.tooltipBg,
-				borderColor: cc.tooltipBorder,
-				textStyle: { color: cc.tooltipText, fontSize: 12 },
-				formatter: (params: any) => {
-					if (!Array.isArray(params)) return '';
-					const barParams = params.filter((p: any) => p.seriesType === 'bar');
-					if (barParams.length === 0) return '';
-					const idx = barParams[0].dataIndex;
-					let html = `<strong style="color:${cc.textPrimary}">${barParams[0].axisValueLabel}</strong><br/>`;
-					for (const p of barParams) {
-						let n = 0;
-						if (!byFeature) {
-							n = sampleCounts.get(`${idx}:${rubrics.indexOf(String(p.seriesName))}`) ?? 0;
-						} else {
-							const di = dimValues.indexOf(String(p.seriesName));
-							n = di >= 0 ? (sampleCounts.get(`${idx}:${di}`) ?? 0) : 0;
-						}
-						html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong> <span style="color:${cc.textMuted}">(n=${n})</span><br/>`;
-					}
-					return html;
-				}
-			},
-			legend: {
-				data: legendData,
-				textStyle: { color: cc.textSecondary, fontSize: 12 },
-				top: 4,
-				itemGap: 16,
-				itemWidth: 14,
-				itemHeight: 10
-			},
-			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
-			xAxis: {
-				type: 'category',
-				data: xAxisData,
-				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: xAxisData.some((v) => v.length > 12) ? 30 : 0 },
-				axisLine: { lineStyle: { color: cc.axisLine } },
-				axisTick: { lineStyle: { color: cc.axisLine } },
-				name: xAxisName,
-				nameLocation: 'middle',
-				nameGap: 50,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
-			},
-			yAxis: {
-				type: 'value',
-				min: 0,
-				max: maxScore,
-				name: `Score (0-${maxScore})`,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
-				axisLabel: { color: cc.textMuted, fontSize: 11 },
-				axisLine: { show: false },
-				axisTick: { show: false },
-				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
-			},
-			animationDuration: 600,
-			animationEasing: 'cubicOut',
-			series: [...(series as any[]), ...(errorSeries as any[])]
+			kind: 'groupedBar',
+			categories,
+			series: barSeries,
+			xAxisName,
+			yMax: maxScore,
+			yAxisLabel: `Score (0-${maxScore})`,
+			theme: chartTheme,
+			rotateX
 		};
 	}
 
-	function buildModelComparisonOption(
+	function buildModelComparisonSpec(
 		results: AnalysisResult[],
 		side: 'manual' | 'vlm',
 		ctx: EvaluatorScoreContext,
 		emptyMsg: string
-	): EChartsOption {
+	): ChartSpec {
 		const rubrics = getRubricsForResults(results);
-		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartSpec(emptyMsg);
 
 		const scorableResults = results.filter((r) =>
 			side === 'manual'
 				? resultIsScorableManual(r, rubrics, ctx)
 				: resultIsScorableVlm(r, rubrics, ctx)
 		);
-		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))].sort();
-		if (modelNames.length === 0) return emptyChartOption('No models found');
+		if (modelNames.length === 0) return emptyChartSpec('No models found');
 
 		const maxScore = getMaxScoreForResults(scorableResults);
-		const series: EChartsOption['series'] = [];
-		const errorSeries: EChartsOption['series'] = [];
-		const barCatGap = 0.3;
-		const barGapRatio = 0;
-		const sampleCounts = new Map<string, number>();
+
+		const barSeries: {
+			name: string;
+			color: string;
+			values: number[];
+			errorLow: number[];
+			errorHigh: number[];
+			counts: number[];
+		}[] = [];
 
 		for (let ri = 0; ri < rubrics.length; ri++) {
-			const rubric = rubrics[ri];
+			const rubric = rubrics[ri]!;
 			const barData: number[] = [];
 			const errorLow: number[] = [];
 			const errorHigh: number[] = [];
+			const counts: number[] = [];
 
 			for (let mi = 0; mi < modelNames.length; mi++) {
-				const model = modelNames[mi];
+				const model = modelNames[mi]!;
 				const modelResults = scorableResults.filter((r) => r.model_name === model);
 				const scores = collectRubricSamples(modelResults, rubric, side, false, ctx);
-				sampleCounts.set(`${mi}:${ri}`, scores.length);
+				counts.push(scores.length);
 				const avg = mean(scores);
 				const err = ci95(scores);
 				barData.push(Number(avg.toFixed(2)));
@@ -863,111 +764,33 @@
 				errorHigh.push(Number(Math.min(maxScore, avg + err).toFixed(2)));
 			}
 
-			const color = CHART_SERIES_COLORS[ri % CHART_SERIES_COLORS.length];
-			series.push({
+			barSeries.push({
 				name: rubric,
-				type: 'bar',
-				data: barData,
-				barGap: `${barGapRatio * 100}%`,
-				barCategoryGap: `${barCatGap * 100}%`,
-				itemStyle: { color, borderRadius: [3, 3, 0, 0], opacity: 0.85 },
-				emphasis: { focus: 'series', itemStyle: { opacity: 1 } }
-			});
-
-			const errorBarData = modelNames.map((_, i) => [i, errorLow[i], errorHigh[i]]);
-			const barCount = rubrics.length;
-			const seriesIdx = ri;
-			errorSeries.push({
-				name: `${rubric} CI`,
-				type: 'custom',
-				renderItem: (_params: unknown, api: any) => {
-					const xValue = api.value(0);
-					const low = api.value(1);
-					const high = api.value(2);
-					const bandWidth = api.size([1, 0])[0];
-					const usable = bandWidth * (1 - barCatGap);
-					const barWidth = usable / barCount;
-					const cx = api.coord([xValue, 0])[0] - usable / 2 + (seriesIdx + 0.5) * barWidth;
-					const highY = api.coord([0, high])[1];
-					const lowY = api.coord([0, low])[1];
-					const capW = Math.min(barWidth * 0.3, 6);
-					const ciColor = CHART_SERIES_COLORS[seriesIdx % CHART_SERIES_COLORS.length];
-					return {
-						type: 'group',
-						children: [
-							{ type: 'line', shape: { x1: cx, y1: highY, x2: cx, y2: lowY }, style: { stroke: ciColor, lineWidth: 1.5, opacity: 0.7 } },
-							{ type: 'line', shape: { x1: cx - capW, y1: highY, x2: cx + capW, y2: highY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } },
-							{ type: 'line', shape: { x1: cx - capW, y1: lowY, x2: cx + capW, y2: lowY }, style: { stroke: ciColor, lineWidth: 2, opacity: 0.7 } }
-						]
-					};
-				},
-				data: errorBarData,
-				z: 10,
-				silent: true
+				color: CHART_SERIES_COLORS[ri % CHART_SERIES_COLORS.length],
+				values: barData,
+				errorLow,
+				errorHigh,
+				counts
 			});
 		}
 
-		const cc = chartColors;
+		const rotateX = modelNames.some((v) => v.length > 15);
+
 		return {
-			backgroundColor: 'transparent',
-			tooltip: {
-				trigger: 'axis',
-				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
-				backgroundColor: cc.tooltipBg,
-				borderColor: cc.tooltipBorder,
-				textStyle: { color: cc.tooltipText, fontSize: 12 },
-				formatter: (params: any) => {
-					if (!Array.isArray(params)) return '';
-					const barParams = params.filter((p: any) => p.seriesType === 'bar');
-					if (barParams.length === 0) return '';
-					const mi = barParams[0].dataIndex;
-					let html = `<strong style="color:${cc.textPrimary}">${barParams[0].axisValueLabel}</strong><br/>`;
-					for (const p of barParams) {
-						const n = sampleCounts.get(`${mi}:${rubrics.indexOf(p.seriesName)}`) ?? 0;
-						html += `${p.marker} <span style="color:${cc.textSecondary}">${p.seriesName}:</span> <strong style="color:${cc.textPrimary}">${p.value.toFixed(2)}</strong> <span style="color:${cc.textMuted}">(n=${n})</span><br/>`;
-					}
-					return html;
-				}
-			},
-			legend: {
-				data: rubrics,
-				textStyle: { color: cc.textSecondary, fontSize: 12 },
-				top: 4,
-				itemGap: 16,
-				itemWidth: 14,
-				itemHeight: 10
-			},
-			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
-			xAxis: {
-				type: 'category',
-				data: modelNames,
-				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: modelNames.some((v) => v.length > 15) ? 20 : 0 },
-				axisLine: { lineStyle: { color: cc.axisLine } },
-				axisTick: { lineStyle: { color: cc.axisLine } },
-				name: 'Model',
-				nameLocation: 'middle',
-				nameGap: 50,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
-			},
-			yAxis: {
-				type: 'value',
-				min: 0,
-				max: maxScore,
-				name: `Score (0-${maxScore})`,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
-				axisLabel: { color: cc.textMuted, fontSize: 11 },
-				axisLine: { show: false },
-				axisTick: { show: false },
-				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
-			},
-			animationDuration: 600,
-			animationEasing: 'cubicOut',
-			series: [...(series as any[]), ...(errorSeries as any[])]
+			kind: 'groupedBar',
+			categories: modelNames,
+			series: barSeries,
+			xAxisName: 'Model',
+			yMax: maxScore,
+			yAxisLabel: `Score (0-${maxScore})`,
+			theme: chartTheme,
+			rotateX,
+			labelRotate: rotateX ? 20 : 0
 		};
 	}
 
 	// ── Generic violin chart builder ─────────────────────────────────
-	function buildViolinOption(
+	function buildViolinSpec(
 		results: AnalysisResult[],
 		side: 'manual' | 'vlm',
 		ctx: EvaluatorScoreContext,
@@ -975,29 +798,30 @@
 		categoryAxisName: string,
 		emptyMsg: string,
 		impactEncoding: 'rubric' | 'feature' = 'rubric'
-	): EChartsOption {
+	): ChartSpec {
 		const rubrics = getRubricsForResults(results);
-		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartSpec(emptyMsg);
 
 		const scorableResults = results.filter((r) =>
 			side === 'manual'
 				? resultIsScorableManual(r, rubrics, ctx)
 				: resultIsScorableVlm(r, rubrics, ctx)
 		);
-		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
 		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
-		if (categories.length === 0) return emptyChartOption('No categories found');
+		if (categories.length === 0) return emptyChartSpec('No categories found');
 
 		const featureOnX = impactEncoding === 'feature';
 		const xCats = featureOnX ? rubrics : categories;
 		const nSeries = featureOnX ? categories.length : rubrics.length;
 
 		const maxScore = getMaxScoreForResults(scorableResults);
-		const barCatGap = 0.3;
-		const barCount = nSeries;
 
-		const violinProfiles = new Map<string, { kde: { y: number; d: number }[]; med: number; avg: number; s: number; n: number }>();
+		const violinProfiles = new Map<
+			string,
+			{ kde: { y: number; d: number }[]; med: number; avg: number; s: number; n: number }
+		>();
 		const maxDensityPerSeries = new Map<number, number>();
 
 		for (let xi = 0; xi < xCats.length; xi++) {
@@ -1039,150 +863,48 @@
 			}
 		}
 
-		const series: any[] = [];
-
-		for (let si = 0; si < nSeries; si++) {
-			const name = featureOnX ? categories[si] : rubrics[si];
-			const color = CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length];
-			const seriesIdx = si;
-
-			series.push({
-				name,
-				type: 'custom',
-				renderItem: (_params: unknown, api: any) => {
-					const catIdx = api.value(0);
-					const bandWidth = api.size([1, 0])[0];
-					const usable = bandWidth * (1 - barCatGap);
-					const slotWidth = usable / barCount;
-					const cx = api.coord([catIdx, 0])[0] - usable / 2 + (seriesIdx + 0.5) * slotWidth;
-					const halfW = slotWidth * 0.42;
-
-					const profile = violinProfiles.get(`${catIdx}:${seriesIdx}`);
-					if (!profile || profile.kde.length === 0) {
-						if (profile && profile.n === 1) {
-							const py = api.coord([0, profile.avg])[1];
-							return {
-								type: 'group',
-								children: [
-									{ type: 'circle', shape: { cx, cy: py, r: 3 }, style: { fill: color, opacity: 0.85 } }
-								]
-							};
-						}
-						return { type: 'group', children: [] };
-					}
-
-					const polygon: number[][] = [];
-					for (let i = profile.kde.length - 1; i >= 0; i--) {
-						const py = api.coord([0, profile.kde[i].y])[1];
-						polygon.push([cx - profile.kde[i].d * halfW, py]);
-					}
-					for (const pt of profile.kde) {
-						const py = api.coord([0, pt.y])[1];
-						polygon.push([cx + pt.d * halfW, py]);
-					}
-
-					const medY = api.coord([0, profile.med])[1];
-					const avgY = api.coord([0, profile.avg])[1];
-
-					return {
-						type: 'group',
-						children: [
-							{
-								type: 'polygon',
-								shape: { points: polygon },
-								style: { fill: color, opacity: 0.3 },
-							},
-							{
-								type: 'polyline',
-								shape: { points: polygon },
-								style: { stroke: color, lineWidth: 1.5, opacity: 0.8, fill: 'none' },
-							},
-							{
-								type: 'line',
-								shape: { x1: cx - halfW * 0.5, y1: medY, x2: cx + halfW * 0.5, y2: medY },
-								style: { stroke: color, lineWidth: 2, opacity: 0.9 },
-							},
-							{
-								type: 'circle',
-								shape: { cx, cy: avgY, r: 2.5 },
-								style: { fill: '#fff', stroke: color, lineWidth: 1.5, opacity: 0.9 },
-							}
-						]
-					};
-				},
-				data: xCats.map((_, xi) => [xi]),
-				z: 5,
-			});
+		const cells: ViolinCellSpec[] = [];
+		for (let xi = 0; xi < xCats.length; xi++) {
+			for (let si = 0; si < nSeries; si++) {
+				const profile = violinProfiles.get(`${xi}:${si}`)!;
+				cells.push({
+					xi,
+					si,
+					kde: profile.kde.map((pt) => ({ y: pt.y, d: pt.d })),
+					med: profile.med,
+					avg: profile.avg,
+					s: profile.s,
+					n: profile.n
+				});
+			}
 		}
 
-		const legendData = featureOnX ? categories : rubrics;
-		const xAxisName = featureOnX ? 'Rubric' : categoryAxisName;
+		const seriesLabels = Array.from({ length: nSeries }, (_, si) =>
+			featureOnX ? categories[si]! : rubrics[si]!
+		);
+		const seriesColors = Array.from({ length: nSeries }, (_, si) =>
+			CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length]
+		);
 
-		const cc = chartColors;
-		return {
-			backgroundColor: 'transparent',
-			tooltip: {
-				trigger: 'axis',
-				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
-				backgroundColor: cc.tooltipBg,
-				borderColor: cc.tooltipBorder,
-				textStyle: { color: cc.tooltipText, fontSize: 12 },
-				formatter: (params: any) => {
-					if (!Array.isArray(params) || params.length === 0) return '';
-					const catIdx = params[0].value[0];
-					const xLabel = xCats[catIdx] ?? '';
-					let html = `<strong style="color:${cc.textPrimary}">${xLabel}</strong><br/>`;
-					for (let si = 0; si < nSeries; si++) {
-						const profile = violinProfiles.get(`${catIdx}:${si}`);
-						if (!profile || profile.n === 0) continue;
-						const seriesLabel = featureOnX ? categories[si] : rubrics[si];
-						const c = CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length];
-						html += `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px;"></span>`;
-						html += `<span style="color:${cc.textSecondary}">${seriesLabel}:</span> `;
-						html += `<span style="color:${cc.textPrimary}">n=${profile.n}, med=${profile.med.toFixed(2)}, \u03BC=${profile.avg.toFixed(2)}, \u03C3=${profile.s.toFixed(2)}</span><br/>`;
-					}
-					return html;
-				}
-			},
-			legend: {
-				data: legendData,
-				textStyle: { color: cc.textSecondary, fontSize: 12 },
-				top: 4,
-				itemGap: 16,
-				itemWidth: 14,
-				itemHeight: 10
-			},
-			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
-			xAxis: {
-				type: 'category',
-				data: xCats,
-				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: xCats.some((v) => v.length > 12) ? 30 : 0 },
-				axisLine: { lineStyle: { color: cc.axisLine } },
-				axisTick: { lineStyle: { color: cc.axisLine } },
-				name: xAxisName,
-				nameLocation: 'middle',
-				nameGap: 50,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
-			},
-			yAxis: {
-				type: 'value',
-				min: 0,
-				max: maxScore,
-				name: `Score (0-${maxScore})`,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
-				axisLabel: { color: cc.textMuted, fontSize: 11 },
-				axisLine: { show: false },
-				axisTick: { show: false },
-				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
-			},
-			animationDuration: 600,
-			animationEasing: 'cubicOut',
-			series
+		const rotateX = xCats.some((v) => v.length > 12);
+		const spec: ViolinChartSpec = {
+			kind: 'violin',
+			xCats,
+			seriesLabels,
+			seriesColors,
+			cells,
+			xAxisName: featureOnX ? 'Rubric' : categoryAxisName,
+			yMax: maxScore,
+			yAxisLabel: `Score (0-${maxScore})`,
+			theme: chartTheme,
+			rotateX
 		};
+		if (rotateX) spec.labelRotate = 30;
+		return spec;
 	}
 
 	// ── Generic boxplot chart builder ────────────────────────────────
-	function buildBoxplotOption(
+	function buildBoxplotSpec(
 		results: AnalysisResult[],
 		side: 'manual' | 'vlm',
 		ctx: EvaluatorScoreContext,
@@ -1190,27 +912,25 @@
 		categoryAxisName: string,
 		emptyMsg: string,
 		impactEncoding: 'rubric' | 'feature' = 'rubric'
-	): EChartsOption {
+	): ChartSpec {
 		const rubrics = getRubricsForResults(results);
-		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
+		if (rubrics.length === 0 || results.length === 0) return emptyChartSpec(emptyMsg);
 
 		const scorableResults = results.filter((r) =>
 			side === 'manual'
 				? resultIsScorableManual(r, rubrics, ctx)
 				: resultIsScorableVlm(r, rubrics, ctx)
 		);
-		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
+		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
 		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
-		if (categories.length === 0) return emptyChartOption('No categories found');
+		if (categories.length === 0) return emptyChartSpec('No categories found');
 
 		const featureOnX = impactEncoding === 'feature';
 		const xCats = featureOnX ? rubrics : categories;
 		const nSeries = featureOnX ? categories.length : rubrics.length;
 
 		const maxScore = getMaxScoreForResults(scorableResults);
-		const barCatGap = 0.3;
-		const barCount = nSeries;
 
 		const boxStats = new Map<string, ReturnType<typeof quartiles> & { n: number; avg: number }>();
 
@@ -1226,161 +946,52 @@
 			}
 		}
 
-		const series: any[] = [];
-
-		for (let si = 0; si < nSeries; si++) {
-			const name = featureOnX ? categories[si] : rubrics[si];
-			const color = CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length];
-			const seriesIdx = si;
-
-			series.push({
-				name,
-				type: 'custom',
-				renderItem: (_params: unknown, api: any) => {
-					const catIdx = api.value(0);
-					const bandWidth = api.size([1, 0])[0];
-					const usable = bandWidth * (1 - barCatGap);
-					const slotWidth = usable / barCount;
-					const cx = api.coord([catIdx, 0])[0] - usable / 2 + (seriesIdx + 0.5) * slotWidth;
-					const halfW = slotWidth * 0.35;
-
-					const stat = boxStats.get(`${catIdx}:${seriesIdx}`);
-					if (!stat || stat.n === 0) return { type: 'group', children: [] };
-
-					if (stat.n === 1) {
-						const py = api.coord([0, stat.avg])[1];
-						return {
-							type: 'group',
-							children: [
-								{ type: 'circle', shape: { cx, cy: py, r: 3 }, style: { fill: color, opacity: 0.85 } }
-							]
-						};
-					}
-
-					const q1Y = api.coord([0, stat.q1])[1];
-					const q2Y = api.coord([0, stat.q2])[1];
-					const q3Y = api.coord([0, stat.q3])[1];
-					const wLoY = api.coord([0, stat.wLo])[1];
-					const wHiY = api.coord([0, stat.wHi])[1];
-
-					const children: any[] = [
-						{
-							type: 'line',
-							shape: { x1: cx, y1: wLoY, x2: cx, y2: q1Y },
-							style: { stroke: color, lineWidth: 1.5, opacity: 0.7 }
-						},
-						{
-							type: 'line',
-							shape: { x1: cx, y1: q3Y, x2: cx, y2: wHiY },
-							style: { stroke: color, lineWidth: 1.5, opacity: 0.7 }
-						},
-						{
-							type: 'line',
-							shape: { x1: cx - halfW * 0.5, y1: wLoY, x2: cx + halfW * 0.5, y2: wLoY },
-							style: { stroke: color, lineWidth: 2, opacity: 0.7 }
-						},
-						{
-							type: 'line',
-							shape: { x1: cx - halfW * 0.5, y1: wHiY, x2: cx + halfW * 0.5, y2: wHiY },
-							style: { stroke: color, lineWidth: 2, opacity: 0.7 }
-						},
-						{
-							type: 'rect',
-							shape: { x: cx - halfW, y: q3Y, width: halfW * 2, height: q1Y - q3Y },
-							style: { fill: color, opacity: 0.3, stroke: color, lineWidth: 1.5 }
-						},
-						{
-							type: 'line',
-							shape: { x1: cx - halfW, y1: q2Y, x2: cx + halfW, y2: q2Y },
-							style: { stroke: color, lineWidth: 2.5, opacity: 0.95 }
-						}
-					];
-
-					for (const ov of stat.outliers) {
-						const oy = api.coord([0, ov])[1];
-						children.push({
-							type: 'circle',
-							shape: { cx, cy: oy, r: 2 },
-							style: { fill: 'none', stroke: color, lineWidth: 1.5, opacity: 0.7 }
-						});
-					}
-
-					return { type: 'group', children };
-				},
-				data: xCats.map((_, xi) => [xi]),
-				z: 5,
-			});
+		const cells: BoxCellSpec[] = [];
+		for (let xi = 0; xi < xCats.length; xi++) {
+			for (let si = 0; si < nSeries; si++) {
+				const stat = boxStats.get(`${xi}:${si}`)!;
+				cells.push({
+					xi,
+					si,
+					n: stat.n,
+					avg: stat.avg,
+					q1: stat.q1,
+					q2: stat.q2,
+					q3: stat.q3,
+					wLo: stat.wLo,
+					wHi: stat.wHi,
+					outliers: stat.outliers
+				});
+			}
 		}
 
-		const legendData = featureOnX ? categories : rubrics;
-		const xAxisName = featureOnX ? 'Rubric' : categoryAxisName;
+		const seriesLabels = Array.from({ length: nSeries }, (_, si) =>
+			featureOnX ? categories[si]! : rubrics[si]!
+		);
+		const seriesColors = Array.from({ length: nSeries }, (_, si) =>
+			CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length]
+		);
 
-		const cc = chartColors;
-		return {
-			backgroundColor: 'transparent',
-			tooltip: {
-				trigger: 'axis',
-				axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' } },
-				backgroundColor: cc.tooltipBg,
-				borderColor: cc.tooltipBorder,
-				textStyle: { color: cc.tooltipText, fontSize: 12 },
-				formatter: (params: any) => {
-					if (!Array.isArray(params) || params.length === 0) return '';
-					const catIdx = params[0].value[0];
-					const xLabel = xCats[catIdx] ?? '';
-					let html = `<strong style="color:${cc.textPrimary}">${xLabel}</strong><br/>`;
-					for (let si = 0; si < nSeries; si++) {
-						const stat = boxStats.get(`${catIdx}:${si}`);
-						if (!stat || stat.n === 0) continue;
-						const seriesLabel = featureOnX ? categories[si] : rubrics[si];
-						const c = CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length];
-						html += `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px;"></span>`;
-						html += `<span style="color:${cc.textSecondary}">${seriesLabel}:</span> `;
-						html += `<span style="color:${cc.textPrimary}">n=${stat.n}, Q1=${stat.q1.toFixed(2)}, med=${stat.q2.toFixed(2)}, Q3=${stat.q3.toFixed(2)}</span><br/>`;
-					}
-					return html;
-				}
-			},
-			legend: {
-				data: legendData,
-				textStyle: { color: cc.textSecondary, fontSize: 12 },
-				top: 4,
-				itemGap: 16,
-				itemWidth: 14,
-				itemHeight: 10
-			},
-			grid: { top: 60, bottom: 80, left: 65, right: 30, containLabel: false },
-			xAxis: {
-				type: 'category',
-				data: xCats,
-				axisLabel: { color: cc.textMuted, fontSize: 11, rotate: xCats.some((v) => v.length > 12) ? 30 : 0 },
-				axisLine: { lineStyle: { color: cc.axisLine } },
-				axisTick: { lineStyle: { color: cc.axisLine } },
-				name: xAxisName,
-				nameLocation: 'middle',
-				nameGap: 50,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 }
-			},
-			yAxis: {
-				type: 'value',
-				min: 0,
-				max: maxScore,
-				name: `Score (0-${maxScore})`,
-				nameTextStyle: { color: cc.textMuted, fontSize: 12 },
-				axisLabel: { color: cc.textMuted, fontSize: 11 },
-				axisLine: { show: false },
-				axisTick: { show: false },
-				splitLine: { lineStyle: { color: cc.gridLine, width: 1, type: 'dashed' } }
-			},
-			animationDuration: 600,
-			animationEasing: 'cubicOut',
-			series
+		const rotateX = xCats.some((v) => v.length > 12);
+		const spec: BoxplotChartSpec = {
+			kind: 'boxplot',
+			xCats,
+			seriesLabels,
+			seriesColors,
+			cells,
+			xAxisName: featureOnX ? 'Rubric' : categoryAxisName,
+			yMax: maxScore,
+			yAxisLabel: `Score (0-${maxScore})`,
+			theme: chartTheme,
+			rotateX
 		};
+		if (rotateX) spec.labelRotate = 30;
+		return spec;
 	}
 
 	// ── Viz 1: Dimension Impact (Manual + VLM side by side) ──────────
-	const dimImpactManualOption = $derived.by((): EChartsOption =>
-		buildDimensionImpactOption(
+	const dimImpactManualSpec = $derived.by((): ChartSpec =>
+		buildDimensionImpactSpec(
 			aggregationResults,
 			'manual',
 			evaluatorScoreContext,
@@ -1388,8 +999,8 @@
 			dimensionImpactColorBy
 		)
 	);
-	const dimImpactVlmOption = $derived.by((): EChartsOption =>
-		buildDimensionImpactOption(
+	const dimImpactVlmSpec = $derived.by((): ChartSpec =>
+		buildDimensionImpactSpec(
 			aggregationResults,
 			'vlm',
 			evaluatorScoreContext,
@@ -1399,16 +1010,16 @@
 	);
 
 	// ── Viz 2: Model Comparison (Manual + VLM side by side) ──────────
-	const modelCompManualOption = $derived.by((): EChartsOption =>
-		buildModelComparisonOption(
+	const modelCompManualSpec = $derived.by((): ChartSpec =>
+		buildModelComparisonSpec(
 			aggregationResults,
 			'manual',
 			evaluatorScoreContext,
 			'No results with manual evaluation'
 		)
 	);
-	const modelCompVlmOption = $derived.by((): EChartsOption =>
-		buildModelComparisonOption(
+	const modelCompVlmSpec = $derived.by((): ChartSpec =>
+		buildModelComparisonSpec(
 			aggregationResults,
 			'vlm',
 			evaluatorScoreContext,
@@ -1417,8 +1028,8 @@
 	);
 
 	// ── Violin: Dimension Impact (Manual + VLM side by side) ─────────
-	const dimImpactManualViolinOption = $derived.by((): EChartsOption =>
-		buildViolinOption(
+	const dimImpactManualViolinSpec = $derived.by((): ChartSpec =>
+		buildViolinSpec(
 			aggregationResults,
 			'manual',
 			evaluatorScoreContext,
@@ -1428,8 +1039,8 @@
 			dimensionImpactColorBy
 		)
 	);
-	const dimImpactVlmViolinOption = $derived.by((): EChartsOption =>
-		buildViolinOption(
+	const dimImpactVlmViolinSpec = $derived.by((): ChartSpec =>
+		buildViolinSpec(
 			aggregationResults,
 			'vlm',
 			evaluatorScoreContext,
@@ -1441,8 +1052,8 @@
 	);
 
 	// ── Violin: Model Comparison (Manual + VLM side by side) ─────────
-	const modelCompManualViolinOption = $derived.by((): EChartsOption =>
-		buildViolinOption(
+	const modelCompManualViolinSpec = $derived.by((): ChartSpec =>
+		buildViolinSpec(
 			aggregationResults,
 			'manual',
 			evaluatorScoreContext,
@@ -1451,8 +1062,8 @@
 			'No results with manual evaluation'
 		)
 	);
-	const modelCompVlmViolinOption = $derived.by((): EChartsOption =>
-		buildViolinOption(
+	const modelCompVlmViolinSpec = $derived.by((): ChartSpec =>
+		buildViolinSpec(
 			aggregationResults,
 			'vlm',
 			evaluatorScoreContext,
@@ -1463,8 +1074,8 @@
 	);
 
 	// ── Boxplot: Dimension Impact (Manual + VLM side by side) ────────
-	const dimImpactManualBoxplotOption = $derived.by((): EChartsOption =>
-		buildBoxplotOption(
+	const dimImpactManualBoxplotSpec = $derived.by((): ChartSpec =>
+		buildBoxplotSpec(
 			aggregationResults,
 			'manual',
 			evaluatorScoreContext,
@@ -1474,8 +1085,8 @@
 			dimensionImpactColorBy
 		)
 	);
-	const dimImpactVlmBoxplotOption = $derived.by((): EChartsOption =>
-		buildBoxplotOption(
+	const dimImpactVlmBoxplotSpec = $derived.by((): ChartSpec =>
+		buildBoxplotSpec(
 			aggregationResults,
 			'vlm',
 			evaluatorScoreContext,
@@ -1497,8 +1108,8 @@
 	});
 
 	// ── Boxplot: Model Comparison (Manual + VLM side by side) ────────
-	const modelCompManualBoxplotOption = $derived.by((): EChartsOption =>
-		buildBoxplotOption(
+	const modelCompManualBoxplotSpec = $derived.by((): ChartSpec =>
+		buildBoxplotSpec(
 			aggregationResults,
 			'manual',
 			evaluatorScoreContext,
@@ -1507,8 +1118,8 @@
 			'No results with manual evaluation'
 		)
 	);
-	const modelCompVlmBoxplotOption = $derived.by((): EChartsOption =>
-		buildBoxplotOption(
+	const modelCompVlmBoxplotSpec = $derived.by((): ChartSpec =>
+		buildBoxplotSpec(
 			aggregationResults,
 			'vlm',
 			evaluatorScoreContext,
@@ -1629,18 +1240,6 @@
 	const vlmVsManualSectionTitle = 'VLM-Judge vs manual mean (per rubric)';
 	const vlmVsManualSectionDesc =
 		'Human scores are always the mean across selected manual evaluators per benchmark row. Each row is one VLM-Judge model; rank reflects alignment with that manual mean (lower MAE and higher Spearman are better). The Mean per result / All scores toggle applies only to the charts above, not this table.';
-
-	function emptyChartOption(message: string): EChartsOption {
-		return {
-			backgroundColor: 'transparent',
-			title: {
-				text: message,
-				left: 'center',
-				top: 'center',
-				textStyle: { color: chartColors.textMuted, fontSize: 14, fontWeight: 'normal' }
-			}
-		};
-	}
 
 	// ── Selection helpers ─────────────────────────────────────────────
 	function selectAll() {
@@ -2875,15 +2474,17 @@
 					<AgreementMetricsSection
 						title="Inter-Rater Agreement"
 						agreement={manualAgreement}
-						chartColors={chartColors}
+						chartTheme={chartTheme}
+						heatmapExportFilename="inter-rater-agreement-heatmap"
 					/>
 				{/if}
 				{#if vlmAgreement}
 					<AgreementMetricsSection
 						title="Inter-VLM Agreement"
 						agreement={vlmAgreement}
-						chartColors={chartColors}
+						chartTheme={chartTheme}
 						raterPlural="VLM judges"
+						heatmapExportFilename="inter-vlm-agreement-heatmap"
 					/>
 				{/if}
 
@@ -3015,33 +2616,33 @@
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<EChart option={dimImpactManualOption} height="420px" />
+							<D3Chart spec={dimImpactManualSpec} height="420px" exportFilename="dimension-impact-manual" />
 						</div>
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<EChart option={dimImpactVlmOption} height="420px" />
+							<D3Chart spec={dimImpactVlmSpec} height="420px" exportFilename="dimension-impact-vlm" />
 						</div>
 					</div>
 					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Violin)</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<EChart option={dimImpactManualViolinOption} height="420px" />
+							<D3Chart spec={dimImpactManualViolinSpec} height="420px" exportFilename="dimension-impact-manual-violin" />
 						</div>
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<EChart option={dimImpactVlmViolinOption} height="420px" />
+							<D3Chart spec={dimImpactVlmViolinSpec} height="420px" exportFilename="dimension-impact-vlm-violin" />
 						</div>
 					</div>
 					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Box Plot)</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<EChart option={dimImpactManualBoxplotOption} height="420px" />
+							<D3Chart spec={dimImpactManualBoxplotSpec} height="420px" exportFilename="dimension-impact-manual-boxplot" />
 						</div>
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<EChart option={dimImpactVlmBoxplotOption} height="420px" />
+							<D3Chart spec={dimImpactVlmBoxplotSpec} height="420px" exportFilename="dimension-impact-vlm-boxplot" />
 						</div>
 					</div>
 					<div class="mt-8 flex justify-center border-t border-[var(--border-subtle)] pt-8">
@@ -3051,6 +2652,7 @@
 							heatmapColorBy={dimensionImpactColorBy}
 							isDark={isDark}
 							dimensionTitle={DIMENSION_LABELS[selectedDimension]}
+							exportFilename={`rubric-facet-heatmap-${selectedDimension}`}
 						/>
 					</div>
 				</div>
@@ -3069,33 +2671,33 @@
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<EChart option={modelCompManualOption} height="420px" />
+							<D3Chart spec={modelCompManualSpec} height="420px" exportFilename="model-comparison-manual" />
 						</div>
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<EChart option={modelCompVlmOption} height="420px" />
+							<D3Chart spec={modelCompVlmSpec} height="420px" exportFilename="model-comparison-vlm" />
 						</div>
 					</div>
 					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Violin)</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<EChart option={modelCompManualViolinOption} height="420px" />
+							<D3Chart spec={modelCompManualViolinSpec} height="420px" exportFilename="model-comparison-manual-violin" />
 						</div>
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<EChart option={modelCompVlmViolinOption} height="420px" />
+							<D3Chart spec={modelCompVlmViolinSpec} height="420px" exportFilename="model-comparison-vlm-violin" />
 						</div>
 					</div>
 					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Box Plot)</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<EChart option={modelCompManualBoxplotOption} height="420px" />
+							<D3Chart spec={modelCompManualBoxplotSpec} height="420px" exportFilename="model-comparison-manual-boxplot" />
 						</div>
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<EChart option={modelCompVlmBoxplotOption} height="420px" />
+							<D3Chart spec={modelCompVlmBoxplotSpec} height="420px" exportFilename="model-comparison-vlm-boxplot" />
 						</div>
 					</div>
 				</div>

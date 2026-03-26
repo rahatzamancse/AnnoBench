@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { Download } from 'lucide-svelte';
 	import type { RubricScoreFacetModel } from '$lib/rubricScoreFacetData';
+	import { downloadChartSvg } from '$lib/d3/exportChartSvg';
 	import {
 		buildFacetChartSpec,
 		HEATMAP_HUMAN_BASE_HEX,
@@ -11,14 +13,25 @@
 		rubricColors,
 		heatmapColorBy = 'rubric',
 		isDark,
-		dimensionTitle
+		dimensionTitle,
+		exportFilename = 'rubric-score-facet-heatmap',
+		showExport = true
 	}: {
 		model: RubricScoreFacetModel | null;
 		rubricColors: string[];
 		heatmapColorBy?: 'rubric' | 'feature';
 		isDark: boolean;
 		dimensionTitle: string;
+		exportFilename?: string;
+		showExport?: boolean;
 	} = $props();
+
+	let facetSvgEl: SVGSVGElement | undefined = $state();
+
+	function exportFacetSvg() {
+		if (!facetSvgEl) return;
+		downloadChartSvg(facetSvgEl, exportFilename);
+	}
 
 	let transposeHeatmap = $state(false);
 	let heatmapInnerTranspose = $state(false);
@@ -57,15 +70,28 @@
 			>
 				Score distribution (Human vs VLM-Judge). Facet transpose swaps rubrics vs features; heatmap transpose flips each facet cell to score rows and Human/VLM columns (works with either facet layout).
 			</p>
-			<svg
-				class="mx-auto block h-auto max-w-full"
-				width={spec.width}
-				height={spec.height}
-				viewBox="0 0 {spec.width} {spec.height}"
-				role="img"
-				aria-label="Faceted rubric score heatmap"
-				style="font-family: system-ui, 'Segoe UI', Roboto, sans-serif;"
-			>
+			<div class="relative mx-auto w-fit max-w-full">
+				{#if showExport}
+					<button
+						type="button"
+						class="absolute right-1 top-1 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+						onclick={exportFacetSvg}
+						title="Download as SVG"
+						aria-label="Export heatmap as SVG"
+					>
+						<Download class="h-4 w-4" />
+					</button>
+				{/if}
+				<svg
+					bind:this={facetSvgEl}
+					class="block h-auto max-w-full"
+					width={spec.width}
+					height={spec.height}
+					viewBox="0 0 {spec.width} {spec.height}"
+					role="img"
+					aria-label="Faceted rubric score heatmap"
+					style="font-family: system-ui, 'Segoe UI', Roboto, sans-serif;"
+				>
 			<text
 				x={spec.xYAxisTitle}
 				y={yMid}
@@ -258,7 +284,8 @@
 				stroke={spec.axisMajor}
 				stroke-width={spec.strokeAxis}
 			/>
-			</svg>
+				</svg>
+			</div>
 		</div>
 		<div
 			class="sticky top-2 flex w-[10.5rem] shrink-0 flex-col items-stretch gap-4 border-l border-[var(--border-subtle)] pl-4 pt-6 sm:pt-10"
