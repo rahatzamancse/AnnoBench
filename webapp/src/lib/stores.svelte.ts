@@ -445,6 +445,7 @@ export interface BatchModelRunSlice {
 	model_info: Record<string, unknown>;
 	summary: BenchmarkSummary;
 	results: TaskResult[];
+	tasks_rerunning?: TaskRerunningKey[];
 }
 
 // Full benchmark run data
@@ -894,7 +895,7 @@ async function loadRunIntoModelRun(runId: string) {
 			modelRun.durationSeconds = data.duration_seconds;
 			modelRun.progress = 1;
 			modelRun.error = null;
-			modelRun.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
+			modelRun.tasksRerunning = (slice.tasks_rerunning ?? []) as TaskRerunningKey[];
 			modelRun.parentBatchRunId = data.run_id;
 			recomputeModelRunSummary(modelRun);
 		}
@@ -1010,14 +1011,10 @@ export async function loadRun(runId: string) {
 		const data: BenchmarkRun = await response.json();
 
 		if (data.batch && data.model_runs?.length) {
-			const slices =
-				runId === fetchId
-					? data.model_runs
-					: data.model_runs.filter((m) => m.run_id === runId);
-			const toHydrate = slices.length > 0 ? slices : data.model_runs;
-
+			// Always hydrate every slice: fetchId is the batch parent while runId is often a
+			// child (rerun polling, per-model refresh). Filtering to one slice wiped other models.
 			const modelRuns: ModelRunState[] = [];
-			for (const slice of toHydrate) {
+			for (const slice of data.model_runs) {
 				const hydratedResults = await hydrateResultsWithInputCode(slice.results);
 				const mr: ModelRunState = {
 					runId: slice.run_id,
@@ -1032,7 +1029,7 @@ export async function loadRun(runId: string) {
 					benchmarkConfig: data.benchmark_config ?? null,
 					timestamp: data.timestamp,
 					durationSeconds: data.duration_seconds,
-					tasksRerunning: (data.tasks_rerunning ?? []) as TaskRerunningKey[],
+					tasksRerunning: (slice.tasks_rerunning ?? []) as TaskRerunningKey[],
 					parentBatchRunId: data.run_id
 				};
 				modelRuns.push(mr);

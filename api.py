@@ -233,13 +233,34 @@ class CostEstimateResponse(BaseModel):
 # =============================================================================
 
 
+def _inject_tasks_rerunning_per_batch_slice(payload: Dict[str, Any]) -> None:
+    """Set model_runs[i].tasks_rerunning from _pending_reruns for that slice's config key only."""
+    run_bc = payload.get("benchmark_config") or {}
+    with _pending_reruns_lock:
+        pending = [rk for rk in _pending_reruns if len(rk) >= 4]
+    for mr in payload.get("model_runs") or []:
+        mi = mr.get("model_info") or {}
+        if not mi.get("model_name"):
+            mr["tasks_rerunning"] = []
+            continue
+        sk = _build_config_key(mi, run_bc)
+        mr["tasks_rerunning"] = [
+            {"chart_id": rk[1], "task_id": rk[2]}
+            for rk in pending
+            if rk[3] == sk
+        ]
+    payload["tasks_rerunning"] = []
+
+
 def _benchmark_run_rest_response(run_id: str) -> Dict[str, Any]:
     try:
         idx = result_manager._load_run_index(run_id)
     except RunNotFoundError:
         raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
     if idx.get("batch"):
-        return result_manager.build_batch_run_rest_payload(run_id)
+        payload = result_manager.build_batch_run_rest_payload(run_id)
+        _inject_tasks_rerunning_per_batch_slice(payload)
+        return payload
     return _format_benchmark_run_response(result_manager.get_run(run_id))
 
 

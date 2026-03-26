@@ -132,7 +132,9 @@
 	let rerunningTaskKey = $state<string | null>(null);
 	let rerunningErrorFeedTaskKey = $state<string | null>(null);
 	let rerunPollingId = $state<ReturnType<typeof setInterval> | null>(null);
-	let rerunApiKeyModal = $state<{ result: TaskResult; runId: string } | null>(null);
+	/** While polling after 202, which rerun UX to show (batch runs omit per-kind keys until refresh). */
+	let rerunPollingErrorFeed = $state(false);
+	let rerunApiKeyModal = $state<{ result: TaskResult; runId: string; mode: 'standard' | 'errorFeed' } | null>(null);
 	let rerunApiKeyValue = $state('');
 	let rerunApiKeyError = $state('');
 
@@ -145,6 +147,18 @@
 
 	const activeRunIds = $derived(new Set(activeRunsState.runs.map(r => r.run_id)));
 	const completedRuns = $derived(runsState.runs.filter(r => !activeRunIds.has(r.run_id)));
+
+	/** Matches history rows to the run currently shown (URL ?run= plus loaded model run ids). */
+	const loadedRunHighlightKeys = $derived.by(() => {
+		const keys = new Set<string>();
+		const q = page.url.searchParams.get('run');
+		if (q) keys.add(q);
+		for (const mr of benchmarkState.modelRuns) {
+			keys.add(mr.runId);
+			if (mr.parentBatchRunId) keys.add(mr.parentBatchRunId);
+		}
+		return keys;
+	});
 
 	const vlmJudgeProgressPct = $derived(Math.round(vlmJudgeState.progress * 100));
 
@@ -551,19 +565,36 @@
 
 	function stopRerunPolling() {
 		if (rerunPollingId != null) { clearInterval(rerunPollingId); rerunPollingId = null; }
+		rerunPollingErrorFeed = false;
 	}
 
-	function startRerunPolling(runId: string, chartId: string, taskId: string) {
+	function startRerunPolling(runId: string, chartId: string, taskId: string, errorFeed: boolean) {
 		stopRerunPolling();
-		rerunPollingId = setInterval(async () => {
-			const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
-			if (!mr) { stopRerunPolling(); rerunningTaskKey = null; return; }
-			try { await loadRun(runId); } catch { /* ignore */ }
-			const stillRerunning = (mr.tasksRerunning ?? []).some(
+		rerunPollingErrorFeed = errorFeed;
+		const poll = async () => {
+			try {
+				await loadRun(runId);
+			} catch {
+				/* ignore */
+			}
+			const mrAfter = benchmarkState.modelRuns.find((r) => r.runId === runId);
+			if (!mrAfter) {
+				stopRerunPolling();
+				rerunningTaskKey = null;
+				rerunningErrorFeedTaskKey = null;
+				return;
+			}
+			const stillRerunning = (mrAfter.tasksRerunning ?? []).some(
 				(t) => t.chart_id === chartId && t.task_id === taskId
 			);
-			if (!stillRerunning) { stopRerunPolling(); rerunningTaskKey = null; }
-		}, 2000);
+			if (!stillRerunning) {
+				stopRerunPolling();
+				rerunningTaskKey = null;
+				rerunningErrorFeedTaskKey = null;
+			}
+		};
+		void poll();
+		rerunPollingId = setInterval(poll, 2000);
 	}
 
 	async function handleRerunTask(result: TaskResult, runId: string) {
@@ -579,12 +610,12 @@
 				mr.modelInfo, mr.benchmarkConfig
 			);
 			if (out.success) {
-				if (out.accepted) { startRerunPolling(runId, result.chart_id, result.task_id); startedPolling = true; }
+				if (out.accepted) { startRerunPolling(runId, result.chart_id, result.task_id, false); startedPolling = true; }
 				else if (out.alreadyRerunning) { try { await loadRun(runId); } catch { /* ignore */ } }
 				return;
 			}
 			if (out.needsApiKey) {
-				rerunApiKeyModal = { result, runId };
+				rerunApiKeyModal = { result, runId, mode: 'standard' };
 				rerunApiKeyValue = '';
 			}
 		} finally {
@@ -604,12 +635,12 @@
 				mr.modelInfo, mr.benchmarkConfig
 			);
 			if (out.success) {
-				if (out.accepted) { startRerunPolling(runId, result.chart_id, result.task_id); startedPolling = true; }
+				if (out.accepted) { startRerunPolling(runId, result.chart_id, result.task_id, true); startedPolling = true; }
 				else if (out.alreadyRerunning) { try { await loadRun(runId); } catch { /* ignore */ } }
 				return;
 			}
 			if (out.needsApiKey) {
-				rerunApiKeyModal = { result, runId };
+				rerunApiKeyModal = { result, runId, mode: 'errorFeed' };
 				rerunApiKeyValue = '';
 			}
 		} finally {
@@ -621,26 +652,37 @@
 
 	async function submitRerunWithApiKey() {
 		if (!rerunApiKeyModal) return;
-		const { result, runId } = rerunApiKeyModal;
+		const { result, runId, mode } = rerunApiKeyModal;
 		const mr = benchmarkState.modelRuns.find(r => r.runId === runId);
 		if (!mr?.modelInfo || !mr?.benchmarkConfig) return;
 		const apiKey = rerunApiKeyValue || undefined;
 		closeRerunApiKeyModal();
-		rerunningTaskKey = `${result.chart_id}-${result.task_id}`;
+		const taskKey = `${result.chart_id}-${result.task_id}`;
+		if (mode === 'errorFeed') rerunningErrorFeedTaskKey = taskKey;
+		else rerunningTaskKey = taskKey;
 		let startedPolling = false;
 		try {
-			const out = await rerunTask(
-				result.dataset_id ?? '', result.chart_id, result.task_id,
-				mr.modelInfo, mr.benchmarkConfig, apiKey
-			);
+			const out =
+				mode === 'errorFeed'
+					? await rerunTaskWithErrorFeed(
+							result.dataset_id ?? '', result.chart_id, result.task_id,
+							mr.modelInfo, mr.benchmarkConfig, apiKey
+						)
+					: await rerunTask(
+							result.dataset_id ?? '', result.chart_id, result.task_id,
+							mr.modelInfo, mr.benchmarkConfig, apiKey
+						);
 			if (out.success && out.accepted) {
-				startRerunPolling(runId, result.chart_id, result.task_id);
+				startRerunPolling(runId, result.chart_id, result.task_id, mode === 'errorFeed');
 				startedPolling = true;
 			} else if (out.success && out.alreadyRerunning) {
 				try { await loadRun(runId); } catch { /* ignore */ }
 			}
 		} finally {
-			if (!startedPolling) rerunningTaskKey = null;
+			if (!startedPolling) {
+				if (mode === 'errorFeed') rerunningErrorFeedTaskKey = null;
+				else rerunningTaskKey = null;
+			}
 		}
 	}
 
@@ -843,7 +885,12 @@
 					<div class="space-y-2">
 						{#each activeRunsState.runs as run}
 							{@const pct = Math.round(run.progress * 100)}
-							<div class="rounded-lg p-4 bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]">
+							{@const isLoadedRun = loadedRunHighlightKeys.has(run.run_id)}
+							<div
+								class="rounded-lg p-4 bg-[var(--bg-input)] hover:bg-[var(--bg-hover)] {isLoadedRun
+									? 'ring-2 ring-[var(--color-aurora-cyan)]/45 bg-[var(--color-aurora-cyan)]/[0.06]'
+									: ''}"
+							>
 								<div class="flex items-center justify-between mb-2">
 									<div class="min-w-0 flex-1">
 										<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
@@ -900,7 +947,12 @@
 				{/if}
 				<div class="space-y-2 max-h-96 overflow-y-auto">
 					{#each completedRuns as run}
-						<div class="flex items-center justify-between rounded-lg p-4 bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]">
+						{@const isLoadedRun = loadedRunHighlightKeys.has(run.run_id)}
+						<div
+							class="flex items-center justify-between rounded-lg p-4 bg-[var(--bg-input)] hover:bg-[var(--bg-hover)] {isLoadedRun
+								? 'ring-2 ring-[var(--color-aurora-cyan)]/45 bg-[var(--color-aurora-cyan)]/[0.06]'
+								: ''}"
+						>
 							<div class="min-w-0 flex-1">
 								<p class="font-medium text-[var(--text-primary)] truncate">{run.model_name}</p>
 								<div class="flex items-center gap-3 text-xs text-[var(--text-muted)] mt-0.5">
@@ -1394,6 +1446,9 @@
 						<div class="border-t border-[var(--border-strong)]">
 							<div class="divide-y divide-[var(--border-subtle)]">
 								{#each modelRun.results as result (`${modelRun.runId}-${result.chart_id}-${result.task_id}`)}
+									{@const taskRerunning = (modelRun.tasksRerunning ?? []).some(
+										(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
+									)}
 									<TaskResultRow
 										{result}
 										runId={modelRun.runId}
@@ -1419,11 +1474,12 @@
 										onRerunWithErrorFeed={(r) => handleRerunTaskWithErrorFeed(r, modelRun.runId)}
 										isRerunning={
 											rerunningTaskKey === `${result.chart_id}-${result.task_id}` ||
-											(modelRun.tasksRerunning ?? []).some(
-												(t) => t.chart_id === result.chart_id && t.task_id === result.task_id
-											)
+											(!rerunPollingErrorFeed && taskRerunning)
 										}
-										isRerunningWithErrorFeed={rerunningErrorFeedTaskKey === `${result.chart_id}-${result.task_id}`}
+										isRerunningWithErrorFeed={
+											rerunningErrorFeedTaskKey === `${result.chart_id}-${result.task_id}` ||
+											(rerunPollingErrorFeed && taskRerunning)
+										}
 										selectedVlmModel={vlmJudgeSelectionsState[`${result.chart_id}:${result.task_id}`] ?? globalVlmJudgeState.model ?? undefined}
 										globalVlmModel={globalVlmJudgeState.model}
 										onSelectVlmModel={(modelName) => setVlmJudgeSelection(result.chart_id, result.task_id, modelName)}
@@ -1516,7 +1572,7 @@
 		<div class="glass w-full max-w-md rounded-xl border border-[var(--border-strong)] p-6 shadow-xl">
 			<h2 class="text-lg font-semibold text-[var(--text-primary)] mb-2">API key required</h2>
 			<p class="text-sm text-[var(--text-muted)] mb-4">
-				Rerun for {modal.result.chart_id}/{modal.result.task_id} needs an API key for <strong>{modelName}</strong>.
+				{modal.mode === 'errorFeed' ? 'Rerun with error feed' : 'Rerun'} for {modal.result.chart_id}/{modal.result.task_id} needs an API key for <strong>{modelName}</strong>. You can also set the provider API key in the server environment.
 			</p>
 			<input type="password" autocomplete="off" placeholder="API key" bind:value={rerunApiKeyValue} class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)]/50 focus:outline-none mb-3" />
 			{#if rerunApiKeyError}<p class="text-sm text-red-400 mb-3">{rerunApiKeyError}</p>{/if}

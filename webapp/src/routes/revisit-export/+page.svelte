@@ -780,6 +780,14 @@
 														>prompt:{run.prompt_level}</span
 													>
 												{/if}
+												{#if run.chart_description_levels && run.chart_description_levels.length > 0}
+													{#each run.chart_description_levels as descLevel}
+														<span
+															class="rounded-md bg-[var(--color-aurora-pink)]/15 px-1.5 py-0.5 text-[var(--color-aurora-pink)] ring-1 ring-inset ring-[var(--color-aurora-pink)]/25"
+															>desc:{descLevel}</span
+														>
+													{/each}
+												{/if}
 											</div>
 										</div>
 
