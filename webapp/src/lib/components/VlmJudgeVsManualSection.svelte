@@ -3,9 +3,13 @@
 	import type { VlmManualMetricRow } from '$lib/vlmHumanComparison';
 
 	let {
-		rubrics
+		rubrics,
+		title = 'VLM-Judge vs manual (per rubric)',
+		description = 'Compared on overlapping items; manual and VLM-Judge selections and mean vs all-scores mode apply.'
 	}: {
 		rubrics: { name: string; rows: VlmManualMetricRow[] }[];
+		title?: string;
+		description?: string;
 	} = $props();
 
 	function fmt3(x: number): string {
@@ -16,10 +20,8 @@
 {#if rubrics.length > 0}
 	<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
 		<div class="mb-4">
-			<h2 class="text-base font-semibold text-[var(--text-primary)]">VLM-Judge vs manual mean (per rubric)</h2>
-			<p class="text-xs text-[var(--text-muted)]">
-				Compared to per-result manual evaluator means on overlapping items; the evaluator filter applies.
-			</p>
+			<h2 class="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
+			<p class="text-xs text-[var(--text-muted)]">{description}</p>
 		</div>
 
 		<div

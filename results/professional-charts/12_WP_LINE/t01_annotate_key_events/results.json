@@ -3478,13 +3478,12 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "ccbf42c7aff8/annotated.png",
             "input_images": {
               "d3": "ccbf42c7aff8/input_d3.png"
-            },
-            "diff": "ccbf42c7aff8/diff.png"
+            }
           },
-          "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000).\n\nFatalities peaked early in the conflict around 2015 with counts near 700\u2013900 per month, then generally declined but with periodic surges. Airstrikes follow a broadly similar pattern, with notable spikes in early 2015, mid-2018, and early 2022, suggesting a direct correlation between military activity and civilian casualties.\n\nThis chart documents the devastating humanitarian toll of the Saudi-led coalition's air campaign in Yemen's civil war, often called the world's worst humanitarian crisis. The 2022 spike reflects the renewed offensive following Houthi attacks on UAE infrastructure, while the overall pattern highlights the sustained nature of civilian harm throughout the seven-year conflict."
+          "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000).\n\nFatalities peaked early in the conflict around 2015 with counts near 700\u2013900 per month, then generally declined but with periodic surges. Airstrikes follow a broadly similar pattern, with notable spikes in early 2015, mid-2018, and early 2022, suggesting a direct correlation between military activity and civilian casualties.\n\nThis chart documents the devastating humanitarian toll of the Saudi-led coalition's air campaign in Yemen's civil war, often called the world's worst humanitarian crisis. The 2022 spike reflects the renewed offensive following Houthi attacks on UAE infrastructure, while the overall pattern highlights the sustained nature of civilian harm throughout the seven-year conflict.",
+          "output_render_error": "Failed to render d3: Rendering error: data is not defined"
         },
         "manual_evaluations": {
           "rWBzckAn": {
@@ -3562,8 +3561,6 @@
         }
       },
       "images": {
-        "annotated": "ccbf42c7aff8/annotated.png",
-        "diff": "ccbf42c7aff8/diff.png",
         "input_images": {
           "d3": "ccbf42c7aff8/input_d3.png"
         }
@@ -3571,67 +3568,56 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-sonnet-4-20250514",
-            "timestamp": "2026-03-23T02:14:14.326757"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:06:30.778337"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotation task completely failed with a syntax error. Instead of an annotated chart, an error message is displayed. No annotations were added and the original chart is not preserved.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "Syntax error - no annotated image provided",
-            "Error message 'data is not defined' displayed instead of chart",
-            "Complete failure to execute annotation task",
-            "No vertical lines added",
-            "No callouts created",
-            "Original chart not preserved"
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-26T00:06:34.465883"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         },
         {
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-23T02:14:21.648268"
+            "timestamp": "2026-03-26T00:06:38.477113"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations are mostly in the correct locations but suffer from minor precision issues with line placement and significant visibility issues due to text overlap with the chart title. The text formatting is also not entirely accurate, and the line style is inconsistent with the chart's existing elements.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical dashed lines are not perfectly aligned with the specified months; they appear slightly off-center.",
-            "The text callouts overlap with the chart title, reducing readability.",
-            "The text for the callouts is not exactly as requested; the date is not bolded, and the font style/size for the description differs from the header.",
-            "The dashed lines are not consistent with the original chart's style, which does not use dashed lines for vertical markers."
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "openai",
-            "model_name": "gpt-5.2",
-            "timestamp": "2026-03-23T02:15:42.549344"
-          },
-          "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
-          },
-          "explanation": "The annotated output failed to render and contains only an error message, so no requested annotations are present and the original chart is not preserved.",
-          "issues": [
-            "Annotated image shows only an error message ('Error: data is not defined') instead of the chart with annotations",
-            "Both required vertical dashed lines (Oct 2018 and Oct 2021) are missing",
-            "Both required text callouts with bold date headers and descriptions are missing",
-            "Original chart is not preserved; output is a different image/error screen"
+            "Missing annotation images"
           ]
         }
       ]
@@ -4367,13 +4353,12 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "8be247cd65df/annotated.png",
             "input_images": {
               "d3": "8be247cd65df/input_d3.png"
-            },
-            "diff": "8be247cd65df/diff.png"
+            }
           },
-          "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000).\n\nFatalities peaked early in the conflict around 2015 with counts near 700\u2013900 per month, then generally declined but with periodic surges. Airstrikes follow a broadly similar pattern, with notable spikes in early 2015, mid-2018, and early 2022, suggesting a direct correlation between military activity and civilian casualties.\n\nThis chart documents the devastating humanitarian toll of the Saudi-led coalition's air campaign in Yemen's civil war, often called the world's worst humanitarian crisis. The 2022 spike reflects the renewed offensive following Houthi attacks on UAE infrastructure, while the overall pattern highlights the sustained nature of civilian harm throughout the seven-year conflict."
+          "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000).\n\nFatalities peaked early in the conflict around 2015 with counts near 700\u2013900 per month, then generally declined but with periodic surges. Airstrikes follow a broadly similar pattern, with notable spikes in early 2015, mid-2018, and early 2022, suggesting a direct correlation between military activity and civilian casualties.\n\nThis chart documents the devastating humanitarian toll of the Saudi-led coalition's air campaign in Yemen's civil war, often called the world's worst humanitarian crisis. The 2022 spike reflects the renewed offensive following Houthi attacks on UAE infrastructure, while the overall pattern highlights the sustained nature of civilian harm throughout the seven-year conflict.",
+          "output_render_error": "Failed to render d3: Rendering error: data is not defined"
         },
         "manual_evaluations": {
           "rWBzckAn": {
@@ -4451,8 +4436,6 @@
         }
       },
       "images": {
-        "annotated": "8be247cd65df/annotated.png",
-        "diff": "8be247cd65df/diff.png",
         "input_images": {
           "d3": "8be247cd65df/input_d3.png"
         }
@@ -4460,67 +4443,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-sonnet-4-20250514",
-            "timestamp": "2026-03-23T03:05:21.009874"
-          },
-          "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
-          },
-          "explanation": "The annotation task completely failed with a syntax error. Instead of an annotated chart, an error message is displayed. No annotations were added and the original chart is not preserved.",
-          "issues": [
-            "Syntax error - no annotated image provided",
-            "Error message 'data is not defined' displayed instead of chart",
-            "Complete failure to execute annotation task",
-            "No vertical lines added",
-            "No text callouts created",
-            "Original chart not preserved"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-23T03:06:25.369554"
-          },
-          "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
-          },
-          "explanation": "The annotations are mostly correct in terms of content and general placement, but there are issues with precise alignment of the lines, text formatting (bolding), and some overlap with the chart title. The style of the dashed lines is also inconsistent with the chart's existing elements.",
-          "issues": [
-            "The vertical dashed lines are not perfectly aligned with the specified months; they are slightly off-center.",
-            "The text callouts overlap the chart title slightly.",
-            "The text for the callouts is not exactly as requested; the header should be bolded, but it is not.",
-            "The dashed lines are not consistent with the original chart's style, which does not use dashed lines for vertical markers."
-          ]
-        },
-        {
-          "judge_model": {
             "provider": "openai",
             "model_name": "gpt-5.2",
-            "timestamp": "2026-03-23T03:06:46.365911"
+            "timestamp": "2026-03-26T00:07:05.147361"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotated output is a rendering error screen rather than the chart with the requested event annotations, so all criteria score 0.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "Annotated image failed to render and only shows an error message ('Error: data is not defined').",
-            "No vertical dashed lines at Oct 2018 and Oct 2021 are present.",
-            "No text callouts with the specified headers/descriptions are present.",
-            "Original chart is not preserved/visible in the annotated output."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-26T00:07:17.456376"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -4569,11 +4523,12 @@
           ],
           "annotation_images": {
             "annotated": "32c6eaa5423e/annotated.png",
+            "diff": "32c6eaa5423e/diff.png",
             "input_images": {
               "d3": "32c6eaa5423e/input_d3.png"
-            },
-            "diff": "32c6eaa5423e/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -4606,7 +4561,8 @@
             "The text callouts are missing, so relevance cannot be fully assessed, but the existing text 'probe in' is not part of the requested annotation."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -5164,18 +5120,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "e82a6a02dda7/annotated.png",
             "input_images": {
               "d3": "e82a6a02dda7/input_d3.png"
-            },
-            "diff": "e82a6a02dda7/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: data is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "e82a6a02dda7/annotated.png",
-        "diff": "e82a6a02dda7/diff.png",
         "input_images": {
           "d3": "e82a6a02dda7/input_d3.png"
         }
@@ -5183,24 +5136,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:08:19.248374"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:50.653833"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations are mostly correct in content and placement, but there are minor issues with the precise placement of the lines, the bolding of the dates in the callouts, slight overlap of text with the chart title, and stylistic inconsistency of the dashed lines.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical dashed lines are not precisely placed at October 2018 and October 2021; they appear slightly off.",
-            "The text callout for October 2018 has 'Oct. 2, 2018' as the header, but the task asked for the date in bold, which is not applied.",
-            "The text callout for October 2021 has 'Oct. 7, 2021' as the header, but the task asked for the date in bold, which is not applied.",
-            "The text callouts are positioned above the chart data area, but the text for the descriptions overlaps slightly with the chart title.",
-            "The dashed lines are not consistent with any existing line styles in the chart."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:07.208819"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5248,18 +5215,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "235e3294d32d/annotated.png",
             "input_images": {
               "d3": "235e3294d32d/input_d3.png"
-            },
-            "diff": "235e3294d32d/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: x is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "235e3294d32d/annotated.png",
-        "diff": "235e3294d32d/diff.png",
         "input_images": {
           "d3": "235e3294d32d/input_d3.png"
         }
@@ -5267,20 +5231,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:07:50.617352"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:14.168899"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The provided 'annotated chart' image is an error message 'Error: x is not defined' and does not display any chart or annotations. Therefore, no evaluation can be performed.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The annotated image is an error message and does not contain any chart or annotations."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:05.946666"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5315,37 +5297,34 @@
       "result": {
         "prompt": "Add visual annotations to highlight two significant events: (1) Add a vertical dashed line at October 2018 with a text callout above showing 'Oct. 2, 2018' as the header and 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' as the description, and (2) Add a vertical dashed line at October 2021 with a text callout above showing 'Oct. 7, 2021' as the header and 'U.N. Human Rights Council ends war crimes probe in Yemen' as the description. The text callouts should be positioned above the chart data area with the date in bold. Return the annotated image.",
         "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n// D3.js (v6+). Assumes d3 is already loaded on the page.\n\nconst data = [\n  { date: \"2015-01-01\", fatalities: 635, airstrikes: -652 },\n  { date: \"2015-02-01\", fatalities: 558, airstrikes: -633 },\n  { date: \"2015-03-01\", fatalities: 553, airstrikes: -776 },\n  { date: \"2015-04-01\", fatalities: 698, airstrikes: -688 },\n  { date: \"2015-05-01\", fatalities: 705, airstrikes: -708 },\n  { date: \"2015-06-01\", fatalities: 614, airstrikes: -865 },\n  { date: \"2015-07-01\", fatalities: 653, airstrikes: -740 },\n  { date: \"2015-08-01\", fatalities: 466, airstrikes: -915 },\n  { date: \"2015-09-01\", fatalities: 975, airstrikes: -695 },\n  { date: \"2015-10-01\", fatalities: 611, airstrikes: -741 },\n  { date: \"2015-11-01\", fatalities: 320, airstrikes: -655 },\n  { date: \"2015-12-01\", fatalities: 300, airstrikes: -604 },\n\n  { date: \"2016-01-01\", fatalities: 313, airstrikes: -526 },\n  { date: \"2016-02-01\", fatalities: 279, airstrikes: -533 },\n  { date: \"2016-03-01\", fatalities: 239, airstrikes: -560 },\n  { date: \"2016-04-01\", fatalities: 75, airstrikes: -557 },\n  { date: \"2016-05-01\", fatalities: 112, airstrikes: -473 },\n  { date: \"2016-06-01\", fatalities: 66, airstrikes: -459 },\n  { date: \"2016-07-01\", fatalities: 111, airstrikes: -439 },\n  { date: \"2016-08-01\", fatalities: 506, airstrikes: -631 },\n  { date: \"2016-09-01\", fatalities: 385, airstrikes: -610 },\n  { date: \"2016-10-01\", fatalities: 349, airstrikes: -672 },\n  { date: \"2016-11-01\", fatalities: 251, airstrikes: -602 },\n  { date: \"2016-12-01\", fatalities: 188, airstrikes: -542 },\n\n  { date: \"2017-01-01\", fatalities: 295, airstrikes: -498 },\n  { date: \"2017-02-01\", fatalities: 123, airstrikes: -462 },\n  { date: \"2017-03-01\", fatalities: 141, airstrikes: -474 },\n  { date: \"2017-04-01\", fatalities: 166, airstrikes: -418 },\n  { date: \"2017-05-01\", fatalities: 160, airstrikes: -424 },\n  { date: \"2017-06-01\", fatalities: 172, airstrikes: -361 },\n  { date: \"2017-07-01\", fatalities: 172, airstrikes: -451 },\n  { date: \"2017-08-01\", fatalities: 141, airstrikes: -392 },\n  { date: \"2017-09-01\", fatalities: 150, airstrikes: -331 },\n  { date: \"2017-10-01\", fatalities: 129, airstrikes: -382 },\n  { date: \"2017-11-01\", fatalities: 159, airstrikes: -333 },\n  { date: \"2017-12-01\", fatalities: 171, airstrikes: -449 },\n\n  { date: \"2018-01-01\", fatalities: 290, airstrikes: -339 },\n  { date: \"2018-02-01\", fatalities: 603, airstrikes: -401 },\n  { date: \"2018-03-01\", fatalities: 396, airstrikes: -360 },\n  { date: \"2018-04-01\", fatalities: 265, airstrikes: -313 },\n  { date: \"2018-05-01\", fatalities: 339, airstrikes: -444 },\n  { date: \"2018-06-01\", fatalities: 579, airstrikes: -322 },\n  { date: \"2018-07-01\", fatalities: 318, airstrikes: -351 },\n  { date: \"2018-08-01\", fatalities: 283, airstrikes: -292 },\n  { date: \"2018-09-01\", fatalities: 399, airstrikes: -297 },\n  { date: \"2018-10-01\", fatalities: 257, airstrikes: -278 },\n  { date: \"2018-11-01\", fatalities: 468, airstrikes: -310 },\n  { date: \"2018-12-01\", fatalities: 330, airstrikes: -271 },\n\n  { date: \"2019-01-01\", fatalities: 276, airstrikes: -249 },\n  { date: \"2019-02-01\", fatalities: 207, airstrikes: -277 },\n  { date: \"2019-03-01\", fatalities: 203, airstrikes: -219 },\n  { date: \"2019-04-01\", fatalities: 223, airstrikes: -245 },\n  { date: \"2019-05-01\", fatalities: 259, airstrikes: -286 },\n  { date: \"2019-06-01\", fatalities: 282, airstrikes: -330 },\n  { date: \"2019-07-01\", fatalities: 307, airstrikes: -315 },\n  { date: \"2019-08-01\", fatalities: 446, airstrikes: -268 },\n  { date: \"2019-09-01\", fatalities: 192, airstrikes: -258 },\n  { date: \"2019-10-01\", fatalities: 164, airstrikes: -217 },\n  { date: \"2019-11-01\", fatalities: 205, airstrikes: -257 },\n  { date: \"2019-12-01\", fatalities: 200, airstrikes: -245 },\n\n  { date: \"2020-01-01\", fatalities: 158, airstrikes: -296 },\n  { date: \"2020-02-01\", fatalities: 193, airstrikes: -285 },\n  { date: \"2020-03-01\", fatalities: 191, airstrikes: -306 },\n  { date: \"2020-04-01\", fatalities: 152, airstrikes: -241 },\n  { date: \"2020-05-01\", fatalities: 211, airstrikes: -279 },\n  { date: \"2020-06-01\", fatalities: 162, airstrikes: -246 },\n  { date: \"2020-07-01\", fatalities: 150, airstrikes: -257 },\n  { date: \"2020-08-01\", fatalities: 175, airstrikes: -243 },\n  { date: \"2020-09-01\", fatalities: 187, airstrikes: -235 },\n  { date: \"2020-10-01\", fatalities: 137, airstrikes: -251 },\n  { date: \"2020-11-01\", fatalities: 130, airstrikes: -269 },\n  { date: \"2020-12-01\", fatalities: 172, airstrikes: -254 },\n\n  { date: \"2021-01-01\", fatalities: 169, airstrikes: -298 },\n  { date: \"2021-02-01\", fatalities: 156, airstrikes: -249 },\n  { date: \"2021-03-01\", fatalities: 212, airstrikes: -261 },\n  { date: \"2021-04-01\", fatalities: 206, airstrikes: -275 },\n  { date: \"2021-05-01\", fatalities: 159, airstrikes: -236 },\n  { date: \"2021-06-01\", fatalities: 149, airstrikes: -256 },\n  { date: \"2021-07-01\", fatalities: 176, airstrikes: -286 },\n  { date: \"2021-08-01\", fatalities: 139, airstrikes: -300 },\n  { date: \"2021-09-01\", fatalities: 164, airstrikes: -272 },\n  { date: \"2021-10-01\", fatalities: 150, airstrikes: -282 },\n  { date: \"2021-11-01\", fatalities: 169, airstrikes: -314 },\n  { date: \"2021-12-01\", fatalities: 152, airstrikes: -290 },\n\n  { date: \"2022-01-01\", fatalities: 185, airstrikes: -260 },\n  { date: \"2022-02-01\", fatalities: 168, airstrikes: -271 },\n  { date: \"2022-03-01\", fatalities: 389, airstrikes: -301 },\n  { date: \"2022-04-01\", fatalities: 707, airstrikes: -351 },\n  { date: \"2022-05-01\", fatalities: 652, airstrikes: -334 },\n  { date: \"2022-06-01\", fatalities: 613, airstrikes: -404 },\n  { date: \"2022-07-01\", fatalities: 512, airstrikes: -462 },\n  { date: \"2022-08-01\", fatalities: 350, airstrikes: -408 },\n  { date: \"2022-09-01\", fatalities: 270, airstrikes: -377 },\n  { date: \"2022-10-01\", fatalities: 245, airstrikes: -353 },\n  { date: \"2022-11-01\", fatalities: 174, airstrikes: -251 },\n  { date: \"2022-12-01\", fatalities: 190, airstrikes: -225 }\n];\n\nconst W = 640, H = 420;\nconst margin = { top: 55, right: 24, bottom: 44, left: 58 };\nconst width = W - margin.left - margin.right;\nconst height = H - margin.top - margin.bottom;\n\nconst svg = d3\n  .select(\"body\")\n  .append(\"svg\")\n  .attr(\"width\", W)\n  .attr(\"height\", H)\n  .style(\"background\", \"white\");\n\nsvg\n  .append(\"text\")\n  .attr(\"x\", margin.left)\n  .attr(\"y\", 28)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"18px\")\n  .style(\"font-weight\", \"700\")\n  .text(\"Fatalities resulting from airstrikes throughout the war in Yemen\");\n\nconst g = svg.append(\"g\").attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3\n  .scaleBand()\n  .domain(data.map(d => d.date))\n  .range([0, width])\n  .paddingInner(0.22)\n  .paddingOuter(0.04);\n\nconst y = d3.scaleLinear().domain([-1000, 1000]).range([height, 0]);\n\nconst yTickValues = [-1000, -500, 0, 500, 1000];\nconst fmtComma = d3.format(\",\");\n\n// gridlines\ng.append(\"g\")\n  .selectAll(\"line.grid\")\n  .data(yTickValues)\n  .enter()\n  .append(\"line\")\n  .attr(\"class\", \"grid\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", d => y(d))\n  .attr(\"y2\", d => y(d))\n  .attr(\"stroke\", \"#d9d9d9\")\n  .attr(\"stroke-width\", 1);\n\n// y labels (left)\ng.append(\"g\")\n  .selectAll(\"text.ylabel\")\n  .data(yTickValues)\n  .enter()\n  .append(\"text\")\n  .attr(\"class\", \"ylabel\")\n  .attr(\"x\", -10)\n  .attr(\"y\", d => y(d))\n  .attr(\"dy\", \"0.32em\")\n  .attr(\"text-anchor\", \"end\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(d => (d === 0 ? \"0\" : fmtComma(Math.abs(d))));\n\n// baseline at 0\ng.append(\"line\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", y(0))\n  .attr(\"y2\", y(0))\n  .attr(\"stroke\", \"#3a3a3a\")\n  .attr(\"stroke-width\", 1);\n\n// bars: fatalities (up)\ng.append(\"g\")\n  .selectAll(\"rect.fatal\")\n  .data(data)\n  .enter()\n  .append(\"rect\")\n  .attr(\"class\", \"fatal\")\n  .attr(\"x\", d => x(d.date))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"y\", d => y(Math.max(0, d.fatalities)))\n  .attr(\"height\", d => Math.max(0, y(0) - y(d.fatalities)))\n  .attr(\"fill\", \"#d74a3a\");\n\n// bars: airstrikes (down; values already negative)\ng.append(\"g\")\n  .selectAll(\"rect.air\")\n  .data(data)\n  .enter()\n  .append(\"rect\")\n  .attr(\"class\", \"air\")\n  .attr(\"x\", d => x(d.date))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"y\", y(0))\n  .attr(\"height\", d => Math.max(0, y(d.airstrikes) - y(0)))\n  .attr(\"fill\", \"#9c9c9c\");\n\n// series labels (not event annotations)\nconst midDate = \"2019-07-01\";\ng.append(\"text\")\n  .attr(\"x\", x(midDate) + x.bandwidth() / 2)\n  .attr(\"y\", y(520))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-weight\", \"700\")\n  .attr(\"fill\", \"#d74a3a\")\n  .text(\"FATALITIES\");\n\ng.append(\"text\")\n  .attr(\"x\", x(midDate) + x.bandwidth() / 2)\n  .attr(\"y\", y(-520))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-weight\", \"700\")\n  .attr(\"fill\", \"#9c9c9c\")\n  .text(\"AIRSTRIKES\");\n\n// year labels near the baseline\nconst firstDate = data[0].date;\nconst lastDate = data[data.length - 1].date;\n\ng.append(\"text\")\n  .attr(\"x\", x(firstDate))\n  .attr(\"y\", y(0) + 14)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .attr(\"fill\", \"#3a3a3a\")\n  .text(\"2015\");\n\ng.append(\"text\")\n  .attr(\"x\", x(lastDate) + x.bandwidth())\n  .attr(\"y\", y(0) + 14)\n  .attr(\"text-anchor\", \"end\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .attr(\"fill\", \"#3a3a3a\")\n  .text(\"2022\");\n\n\n```\n\n\nChart Description: A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000).\n\nTask: Add visual annotations to highlight two significant events: (1) Add a vertical dashed line at October 2018 with a text callout above showing 'Oct. 2, 2018' as the header and 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' as the description, and (2) Add a vertical dashed line at October 2021 with a text callout above showing 'Oct. 7, 2021' as the header and 'U.N. Human Rights Council ends war crimes probe in Yemen' as the description. The text callouts should be positioned above the chart data area with the date in bold. Return the annotated image.",
-        "model_output": "```javascript\nconst W = 640, H = 420;\nconst margin = { top: 55, right: 24, bottom: 44, left: 58 };\nconst width = W - margin.left - margin.right;\nconst height = H - margin.top - margin.bottom;\n\nconst svg = d3\n  .select(\"body\")\n  .append(\"svg\")\n  .attr(\"width\", W)\n  .attr(\"height\", H)\n  .style(\"background\", \"white\");\n\nsvg\n  .append(\"text\")\n  .attr(\"x\", margin.left)\n  .attr(\"y\", 28)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"18px\")\n  .style(\"font-weight\", \"700\")\n  .text(\"Fatalities resulting from airstrikes throughout the war in Yemen\");\n\nconst g = svg.append(\"g\").attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3\n  .scaleBand()\n  .domain(data.map(d => d.date))\n  .range([0, width])\n  .paddingInner(0.22)\n  .paddingOuter(0.04);\n\nconst y = d3.scaleLinear().domain([-1000, 1000]).range([height, 0]);\n\nconst yTickValues = [-1000, -500, 0, 500, 1000];\nconst fmtComma = d3.format(\",\");\n\n// gridlines\ng.append(\"g\")\n  .selectAll(\"line.grid\")\n  .data(yTickValues)\n  .enter()\n  .append(\"line\")\n  .attr(\"class\", \"grid\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", d => y(d))\n  .attr(\"y2\", d => y(d))\n  .attr(\"stroke\", \"#d9d9d9\")\n  .attr(\"stroke-width\", 1);\n\n// y labels (left)\ng.append(\"g\")\n  .selectAll(\"text.ylabel\")\n  .data(yTickValues)\n  .enter()\n  .append(\"text\")\n  .attr(\"class\", \"ylabel\")\n  .attr(\"x\", -10)\n  .attr(\"y\", d => y(d))\n  .attr(\"dy\", \"0.32em\")\n  .attr(\"text-anchor\", \"end\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(d => (d === 0 ? \"0\" : fmtComma(Math.abs(d))));\n\n// baseline at 0\ng.append(\"line\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", y(0))\n  .attr(\"y2\", y(0))\n  .attr(\"stroke\", \"#3a3a3a\")\n  .attr(\"stroke-width\", 1);\n\n// bars: fatalities (up)\ng.append(\"g\")\n  .selectAll(\"rect.fatal\")\n  .data(data)\n  .enter()\n  .append(\"rect\")\n  .attr(\"class\", \"fatal\")\n  .attr(\"x\", d => x(d.date))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"y\", d => y(Math.max(0, d.fatalities)))\n  .attr(\"height\", d => Math.max(0, y(0) - y(d.fatalities)))\n  .attr(\"fill\", \"#d74a3a\");\n\n// bars: airstrikes (down; values already negative)\ng.append(\"g\")\n  .selectAll(\"rect.air\")\n  .data(data)\n  .enter()\n  .append(\"rect\")\n  .attr(\"class\", \"air\")\n  .attr(\"x\", d => x(d.date))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"y\", y(0))\n  .attr(\"height\", d => Math.max(0, y(d.airstrikes) - y(0)))\n  .attr(\"fill\", \"#9c9c9c\");\n\n// series labels (not event annotations)\nconst midDate = \"2019-07-01\";\ng.append(\"text\")\n  .attr(\"x\", x(midDate) + x.bandwidth() / 2)\n  .attr(\"y\", y(520))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-weight\", \"700\")\n  .attr(\"fill\", \"#d74a3a\")\n  .text(\"FATALITIES\");\n\ng.append(\"text\")\n  .attr(\"x\", x(midDate) + x.bandwidth() / 2)\n  .attr(\"y\", y(-520))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-weight\", \"700\")\n  .attr(\"fill\", \"#9c9c9c\")\n  .text(\"AIRSTRIKES\");\n\n// year labels near the baseline\nconst firstDate = data[0].date;\nconst lastDate = data[data.length - 1].date;\n\ng.append(\"text\")\n  .attr(\"x\", x(firstDate))\n  .attr(\"y\", y(0) + 14)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .attr(\"fill\", \"#3a3a3a\")\n  .text(\"2015\");\n\ng.append(\"text\")\n  .attr(\"x\", x(lastDate) + x.bandwidth())\n  .attr(\"y\", y(0) + 14)\n  .attr(\"text-anchor\", \"end\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .attr(\"fill\", \"#3a3a3a\")\n  .text(\"2022\");\n\n// Annotations\nconst annotation1Date = \"2018-10-01\";\nconst annotation2Date = \"2021-10-01\";\n\n// Annotation 1\ng.append(\"line\")\n  .attr(\"x1\", x(annotation1Date))\n  .attr(\"y1\", margin.top)\n  .attr(\"x2\", x(annotation1Date))\n  .attr(\"y2\", height + margin.top)\n  .attr(\"stroke\", \"#ccc\")\n  .attr(\"stroke-dasharray\", \"2,2\");\n\nconst annotation1 = g.append(\"g\")\n  .attr(\"transform\", `translate(${x(annotation1Date)}, ${margin.top - 20})`);\n\nannotation1.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 0)\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"14px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Oct. 2, 2018\");\n\nannotation1.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 18)\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(\"Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul\");\n\n// Annotation 2\ng.append(\"line\")\n  .attr(\"x1\", x(annotation2Date))\n  .attr(\"y1\", margin.top)\n  .attr(\"x2\", x(annotation2Date))\n  .attr(\"y2\", height + margin.top)\n  .attr(\"stroke\", \"#ccc\")\n  .attr(\"stroke-dasharray\", \"2,2\");\n\nconst annotation2 = g.append(\"g\")\n  .attr(\"transform\", `translate(${x(annotation2Date)}, ${margin.top - 20})`);\n\nannotation2.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 0)\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"14px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Oct. 7, 2021\");\n\nannotation2.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", 18)\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(\"UN report finds evidence of war crimes in Yemen\");\n```",
+        "model_output": "```javascript\nconst W = 640, H = 420;\nconst margin = { top: 55, right: 24, bottom: 44, left: 58 };\nconst width = W - margin.left - margin.right;\nconst height = H - margin.top - margin.bottom;\n\nconst svg = d3\n  .select(\"body\")\n  .append(\"svg\")\n  .attr(\"width\", W)\n  .attr(\"height\", H)\n  .style(\"background\", \"white\");\n\nsvg\n  .append(\"text\")\n  .attr(\"x\", margin.left)\n  .attr(\"y\", 28)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"18px\")\n  .style(\"font-weight\", \"700\")\n  .text(\"Fatalities resulting from airstrikes throughout the war in Yemen\");\n\nconst g = svg.append(\"g\").attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3\n  .scaleBand()\n  .domain(data.map(d => d.date))\n  .range([0, width])\n  .paddingInner(0.22)\n  .paddingOuter(0.04);\n\nconst y = d3.scaleLinear().domain([-1000, 1000]).range([height, 0]);\n\nconst yTickValues = [-1000, -500, 0, 500, 1000];\nconst fmtComma = d3.format(\",\");\n\n// gridlines\ng.append(\"g\")\n  .selectAll(\"line.grid\")\n  .data(yTickValues)\n  .enter()\n  .append(\"line\")\n  .attr(\"class\", \"grid\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", d => y(d))\n  .attr(\"y2\", d => y(d))\n  .attr(\"stroke\", \"#d9d9d9\")\n  .attr(\"stroke-width\", 1);\n\n// y labels (left)\ng.append(\"g\")\n  .selectAll(\"text.ylabel\")\n  .data(yTickValues)\n  .enter()\n  .append(\"text\")\n  .attr(\"class\", \"ylabel\")\n  .attr(\"x\", -10)\n  .attr(\"y\", d => y(d))\n  .attr(\"dy\", \"0.32em\")\n  .attr(\"text-anchor\", \"end\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(d => (d === 0 ? \"0\" : fmtComma(Math.abs(d))));\n\n// baseline at 0\ng.append(\"line\")\n  .attr(\"x1\", 0)\n  .attr(\"x2\", width)\n  .attr(\"y1\", y(0))\n  .attr(\"y2\", y(0))\n  .attr(\"stroke\", \"#3a3a3a\")\n  .attr(\"stroke-width\", 1);\n\n// bars: fatalities (up)\ng.append(\"g\")\n  .selectAll(\"rect.fatal\")\n  .data(data)\n  .enter()\n  .append(\"rect\")\n  .attr(\"class\", \"fatal\")\n  .attr(\"x\", d => x(d.date))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"y\", d => y(Math.max(0, d.fatalities)))\n  .attr(\"height\", d => Math.max(0, y(0) - y(d.fatalities)))\n  .attr(\"fill\", \"#d74a3a\");\n\n// bars: airstrikes (down; values already negative)\ng.append(\"g\")\n  .selectAll(\"rect.air\")\n  .data(data)\n  .enter()\n  .append(\"rect\")\n  .attr(\"class\", \"air\")\n  .attr(\"x\", d => x(d.date))\n  .attr(\"width\", x.bandwidth())\n  .attr(\"y\", y(0))\n  .attr(\"height\", d => Math.max(0, y(d.airstrikes) - y(0)))\n  .attr(\"fill\", \"#9c9c9c\");\n\n// series labels (not event annotations)\nconst midDate = \"2019-07-01\";\ng.append(\"text\")\n  .attr(\"x\", x(midDate) + x.bandwidth() / 2)\n  .attr(\"y\", y(520))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-weight\", \"700\")\n  .attr(\"fill\", \"#d74a3a\")\n  .text(\"FATALITIES\");\n\ng.append(\"text\")\n  .attr(\"x\", x(midDate) + x.bandwidth() / 2)\n  .attr(\"y\", y(-520))\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-weight\", \"700\")\n  .attr(\"fill\", \"#9c9c9c\")\n  .text(\"AIRSTRIKES\");\n\n// year labels near the baseline\nconst firstDate = data[0].date;\nconst lastDate = data[data.length - 1].date;\n\ng.append(\"text\")\n  .attr(\"x\", x(firstDate))\n  .attr(\"y\", y(0) + 14)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .attr(\"fill\", \"#3a3a3a\")\n  .text(\"2015\");\n\ng.append(\"text\")\n  .attr(\"x\", x(lastDate) + x.bandwidth())\n  .attr(\"y\", y(0) + 14)\n  .attr(\"text-anchor\", \"end\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .attr(\"fill\", \"#3a3a3a\")\n  .text(\"2022\");\n\n// Annotations\nconst annotation1Date = \"2018-10-01\";\nconst annotation2Date = \"2021-10-01\";\n\n// Annotation 1\ng.append(\"line\")\n  .attr(\"x1\", x(annotation1Date))\n  .attr(\"x2\", x(annotation1Date))\n  .attr(\"y1\", margin.top)\n  .attr(\"y2\", height + margin.top)\n  .attr(\"stroke\", \"#ccc\")\n  .attr(\"stroke-dasharray\", \"2,2\");\n\nconst annotation1 = g.append(\"g\")\n  .attr(\"transform\", `translate(${x(annotation1Date) + x.bandwidth() / 2}, ${margin.top - 30})`);\n\nannotation1.append(\"text\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"14px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Oct. 2, 2018\");\n\nannotation1.append(\"text\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(\"Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul\");\n\n// Annotation 2\ng.append(\"line\")\n  .attr(\"x1\", x(annotation2Date))\n  .attr(\"x2\", x(annotation2Date))\n  .attr(\"y1\", margin.top)\n  .attr(\"y2\", height + margin.top)\n  .attr(\"stroke\", \"#ccc\")\n  .attr(\"stroke-dasharray\", \"2,2\");\n\nconst annotation2 = g.append(\"g\")\n  .attr(\"transform\", `translate(${x(annotation2Date) + x.bandwidth() / 2}, ${margin.top - 30})`);\n\nannotation2.append(\"text\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"14px\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Oct. 7, 2021\");\n\nannotation2.append(\"text\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-size\", \"12px\")\n  .text(\"UN report finds evidence of war crimes in Yemen\");\n```",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
           "manual_evaluation_results": null
         },
-        "duration_seconds": 259.46631598472595,
+        "duration_seconds": 311.43680357933044,
         "metadata": {
           "input_tokens": 4096,
-          "output_tokens": 2199,
-          "total_tokens": 6295,
+          "output_tokens": 2135,
+          "total_tokens": 6231,
           "output_type": "d3",
           "inputs_used": [
             "d3"
           ],
+          "output_render_error": "Failed to render d3: Rendering error: data is not defined",
           "annotation_images": {
-            "annotated": "25e3807f7d4e/annotated.png",
             "input_images": {
-              "d3": "25e3807f7d4e/input_d3.png"
-            },
-            "diff": "25e3807f7d4e/diff.png"
+              "d3": "a1449feecc88/input_d3.png"
+            }
           },
           "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000)."
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "25e3807f7d4e/annotated.png",
-        "diff": "25e3807f7d4e/diff.png",
         "input_images": {
-          "d3": "25e3807f7d4e/input_d3.png"
+          "d3": "a1449feecc88/input_d3.png"
         }
       },
       "vlm_evaluations": [
@@ -5353,25 +5332,21 @@
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T21:38:59.472496"
+            "timestamp": "2026-03-26T00:10:14.854909"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations are mostly correct in their intent but suffer from imprecise placement of the lines, overlapping text callouts, and minor inconsistencies in text formatting and styling. The chart data itself remains preserved.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical dashed lines are not precisely placed at October 2018 and October 2021; they appear slightly off.",
-            "The text callouts overlap with the chart title and the y-axis label, reducing visibility.",
-            "The text for the callouts is not exactly as requested; the dates are not bolded.",
-            "The font style and color of the callout text do not perfectly match the original chart's aesthetic."
+            "Missing annotation images"
           ]
         }
-      ],
-      "run_id": "batch_2026-03-25T17-29-54_955a3cb4_m0"
+      ]
     },
     {
       "model_info": {
@@ -5419,19 +5394,16 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "89520076b653/annotated.png",
             "input_images": {
               "d3": "89520076b653/input_d3.png"
-            },
-            "diff": "89520076b653/diff.png"
+            }
           },
-          "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000)."
+          "chart_description": "A mirrored bar chart showing fatalities and airstrikes throughout the war in Yemen from 2015 to 2022, with fatalities shown above the baseline and airstrikes below\n\nThe x-axis spans 2015 to 2022, with red bars above the baseline showing monthly fatalities (0\u20131,000) and gray bars below showing monthly airstrikes (0\u20131,000).",
+          "output_render_error": "Failed to render d3: Rendering error: data is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "89520076b653/annotated.png",
-        "diff": "89520076b653/diff.png",
         "input_images": {
           "d3": "89520076b653/input_d3.png"
         }
@@ -5441,22 +5413,18 @@
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T21:58:22.944781"
+            "timestamp": "2026-03-26T00:10:15.472147"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations are mostly correct in content and placement, but there are minor precision issues with the vertical lines, overlap with the chart title, a slight text mismatch, and inconsistencies in font styling and bolding.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical dashed lines are not precisely placed at October 2018 and October 2021; they appear slightly off.",
-            "The text callouts overlap the chart title.",
-            "The text for the second callout is 'U.N. Human Rights Council ends war crimes probe in Yemen' but the annotation shows 'U.N. Human Rights Council ends war crimes probe in Yemen.' (with an extra period).",
-            "The font style and size of the callout text do not perfectly match the original chart's aesthetic.",
-            "The text 'Oct. 2, 2018' and 'Oct. 7, 2021' are not bold as requested."
+            "Missing annotation images"
           ]
         }
       ]

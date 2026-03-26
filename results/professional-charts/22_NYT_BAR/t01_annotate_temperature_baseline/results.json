@@ -4605,11 +4605,12 @@
           ],
           "annotation_images": {
             "annotated": "5f952332f981/annotated.png",
+            "diff": "5f952332f981/diff.png",
             "input_images": {
               "d3": "5f952332f981/input_d3.png"
-            },
-            "diff": "5f952332f981/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -4644,7 +4645,8 @@
             "The font style of the added 'Warmer' and 'Cooler' labels does not perfectly match the original chart's font style."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -5229,6 +5231,29 @@
             "The original chart's y-axis labels (e.g., '+5\u00b0F', '+4', etc.) are removed.",
             "The color palette for the bars has changed from pink/purple to blue/red."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:56.949904"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 1.0,
+            "Consistent": 1.0
+          },
+          "explanation": "The output does not preserve the original chart and the requested annotations are misplaced and not implemented as specified (missing baseline pointer, incorrect arrow placement/direction, and inconsistent styling).",
+          "issues": [
+            "Annotated image appears to be a different chart (different colors, layout, axis labels/units) rather than the original being preserved.",
+            "Missing required bracket/line pointing to the zero baseline for the label '20th century average'; instead text '20th Century Average: -0.29' is placed across the plot without a clear pointer to the baseline.",
+            "'Warmer' and 'Cooler' labels are not placed near the top-left and bottom-left of the y-axis as requested (Warmer is on the right; Cooler is near left but not at bottom-left).",
+            "Arrow indicators are incorrect/incomplete: Cooler has a small arrow-like mark, but Warmer lacks an upward arrow near the y-axis; directions/placement do not match task.",
+            "Annotations overlap chart area/bars and baseline region, reducing clarity.",
+            "Styling (font, color, heavy black axis label) is inconsistent with the original chart\u2019s subtle gray typography and palette."
+          ]
         }
       ]
     },
@@ -5298,6 +5323,24 @@
             "provider": "google",
             "model_name": "gemini-2.5-flash",
             "timestamp": "2026-03-25T22:07:50.734501"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:14.291901"
           },
           "scores": {
             "Precise": 0,

@@ -3450,11 +3450,12 @@
           ],
           "annotation_images": {
             "annotated": "baca99a5d802/annotated.png",
+            "diff": "baca99a5d802/diff.png",
             "input_images": {
               "d3": "baca99a5d802/input_d3.png"
-            },
-            "diff": "baca99a5d802/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3487,7 +3488,8 @@
             "The color of the trend arrow and text is red, which is not consistent with the original chart's color palette."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4252,6 +4254,28 @@
             "The text label for the most efficient point is '~47 MPG' instead of '~46 MPG' as requested.",
             "The color of the arrows and text is green and red, which is not consistent with the original chart's color palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:18.205869"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are generally in the right areas and the chart is preserved, but the main arrow heavily overlaps points, the outlier callout is not precisely targeted, the MPG value text is off, and the colors/fonts feel inconsistent with the original style.",
+          "issues": [
+            "Trend arrow overlaps many data points across the scatter, reducing clarity",
+            "Trend label placed inside plot area and overlaps/competes with chart content",
+            "Outlier label text does not exactly match requested ('~47 MPG' vs '~46 MPG')",
+            "Outlier arrow points near the top cluster but not clearly to a single distinct outlier point at ~46 MPG",
+            "Annotation styling (bright red/green arrows) is not consistent with the chart's muted blue/gray palette"
+          ]
         }
       ]
     },
@@ -4335,6 +4359,28 @@
             "The font of the annotation text is different from the chart's axis labels.",
             "The trend line is not an arrow and is not labeled as requested.",
             "The arrow for the outlier is a line, not an arrow."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:26.715532"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations generally indicate a negative trend and highlight the ~46 MPG point, but the required trend label is missing, arrow directions are unclear, and styling/placement are not cleanly aligned with the original chart.",
+          "issues": [
+            "Trend arrow is drawn as a thin gray line without a clear arrowhead, making direction ambiguous",
+            "Missing required label text for trend: 'Negative correlation: more HP = less MPG'",
+            "Outlier annotation uses a large marker and a short line but no clear arrow pointing to the point",
+            "Outlier label is placed near the point but the pointer is imprecise and overlaps nearby area",
+            "Annotation styling (gray trend line, black serif-like text, oversized marker) is not consistent with the chart's original style"
           ]
         }
       ]

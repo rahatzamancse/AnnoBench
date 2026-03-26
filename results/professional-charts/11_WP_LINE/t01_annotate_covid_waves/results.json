@@ -4467,13 +4467,12 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "c0836adc2072/annotated.png",
             "input_images": {
               "d3": "c0836adc2072/input_d3.png"
-            },
-            "diff": "c0836adc2072/diff.png"
+            }
           },
-          "chart_description": "A multi-line chart showing COVID-19 hospitalizations, cases, and deaths as percentages of the January 2021 peak during the omicron wave, from December 2020 to January 2022\n\nThe x-axis spans the pandemic timeline through early 2022, and the y-axis shows percentages relative to the January 2021 peak (0%\u2013300%+). Three colored lines represent different metrics: orange for cases, purple for deaths, and pink for hospitalizations.\n\nDuring the omicron wave, cases surged to over 300% of the previous January 2021 peak, while hospitalizations reached approximately 100% and deaths about 50% of their respective peaks. This dramatic decoupling between case counts and severe outcomes was a defining feature of the omicron wave.\n\nThe chart demonstrates the reduced severity of the omicron variant compared to earlier strains, likely due to widespread vaccination, prior immunity from infections, and the variant's intrinsic properties. This divergence influenced public health policy shifts toward treating COVID as endemic rather than requiring strict lockdown measures."
+          "chart_description": "A multi-line chart showing COVID-19 hospitalizations, cases, and deaths as percentages of the January 2021 peak during the omicron wave, from December 2020 to January 2022\n\nThe x-axis spans the pandemic timeline through early 2022, and the y-axis shows percentages relative to the January 2021 peak (0%\u2013300%+). Three colored lines represent different metrics: orange for cases, purple for deaths, and pink for hospitalizations.\n\nDuring the omicron wave, cases surged to over 300% of the previous January 2021 peak, while hospitalizations reached approximately 100% and deaths about 50% of their respective peaks. This dramatic decoupling between case counts and severe outcomes was a defining feature of the omicron wave.\n\nThe chart demonstrates the reduced severity of the omicron variant compared to earlier strains, likely due to widespread vaccination, prior immunity from infections, and the variant's intrinsic properties. This divergence influenced public health policy shifts toward treating COVID as endemic rather than requiring strict lockdown measures.",
+          "output_render_error": "Failed to render d3: Rendering error: svg is not defined"
         },
         "manual_evaluations": {
           "rWBzckAn": {
@@ -4551,8 +4550,6 @@
         }
       },
       "images": {
-        "annotated": "c0836adc2072/annotated.png",
-        "diff": "c0836adc2072/diff.png",
         "input_images": {
           "d3": "c0836adc2072/input_d3.png"
         }
@@ -4560,64 +4557,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-sonnet-4-20250514",
-            "timestamp": "2026-03-23T03:05:16.492163"
-          },
-          "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
-          },
-          "explanation": "The annotation task completely failed with an SVG rendering error. No annotations were added to the chart - no vertical shaded regions, no labels for the three waves (Jan 2021 peak, Delta wave, Omicron wave). The output shows only an error message instead of the annotated chart.",
-          "issues": [
-            "SVG rendering error - annotation completely failed",
-            "No visual annotations present",
-            "Required vertical shaded regions missing",
-            "Required labels missing",
-            "Task not executed"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-23T03:06:22.517566"
-          },
-          "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 3.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
-          },
-          "explanation": "The annotations correctly identify the three significant waves and their labels are accurate. However, there are minor issues with label placement, causing slight overlap with the chart title, and the shaded regions are not perfectly aligned with the peaks. Additionally, the grey color used for shading is not consistent with the original chart's color scheme.",
-          "issues": [
-            "The labels 'Jan. 2021 peak', 'Delta wave', and 'Omicron wave' are slightly overlapping with the chart title, reducing visibility.",
-            "The shaded regions are not perfectly aligned with the peaks of the lines, especially for the 'Jan. 2021 peak' and 'Delta wave' where the shading starts slightly before the peak.",
-            "The grey color of the shaded regions is not present in the original chart's color palette, leading to a minor inconsistency."
-          ]
-        },
-        {
-          "judge_model": {
             "provider": "openai",
             "model_name": "gpt-5.2",
-            "timestamp": "2026-03-23T03:06:42.246246"
+            "timestamp": "2026-03-26T00:07:04.988635"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotated output is a rendering error screen, so the required vertical shaded regions and labels are missing and the original chart is not preserved.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "Annotated image failed to render and shows an error message ('Error: svg is not defined') instead of the chart with annotations.",
-            "No shaded grey regions or labels ('Jan. 2021 peak', 'Delta wave', 'Omicron wave') are present.",
-            "Original chart is not preserved/visible in the annotated output due to rendering failure."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-26T00:07:17.325889"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -4666,11 +4637,12 @@
           ],
           "annotation_images": {
             "annotated": "9ad196915671/annotated.png",
+            "diff": "9ad196915671/diff.png",
             "input_images": {
               "d3": "9ad196915671/input_d3.png"
-            },
-            "diff": "9ad196915671/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -4703,7 +4675,8 @@
             "The font size and style of the added labels are not perfectly consistent with the existing chart text."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -5244,18 +5217,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "17f9ed071f1e/annotated.png",
             "input_images": {
               "d3": "17f9ed071f1e/input_d3.png"
-            },
-            "diff": "17f9ed071f1e/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: svg is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "17f9ed071f1e/annotated.png",
-        "diff": "17f9ed071f1e/diff.png",
         "input_images": {
           "d3": "17f9ed071f1e/input_d3.png"
         }
@@ -5263,22 +5233,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:08:17.328086"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:50.522367"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 3.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations correctly identify the three significant waves and their labels are accurate. The chart is preserved. However, the placement of the shaded regions is slightly imprecise, and the grey color used for shading is not consistent with the original chart's color scheme. The labels are readable but their placement could be interpreted as slightly within the chart area rather than strictly 'above the chart area'.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The shaded regions are slightly misaligned with the peaks, particularly the 'Jan. 2021 peak' and 'Delta wave' regions.",
-            "The labels 'Jan. 2021 peak', 'Delta wave', and 'Omicron wave' are placed directly above the shaded regions, but the task specified 'above the chart area', which could imply a higher placement to avoid potential overlap with the chart title or legend if the chart were denser. However, in this case, they are readable.",
-            "The grey color of the shaded regions is a new color not present in the original chart's color palette, leading to a minor inconsistency."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:07.081091"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5326,18 +5312,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "8570020ac1f7/annotated.png",
             "input_images": {
               "d3": "8570020ac1f7/input_d3.png"
-            },
-            "diff": "8570020ac1f7/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: colors is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "8570020ac1f7/annotated.png",
-        "diff": "8570020ac1f7/diff.png",
         "input_images": {
           "d3": "8570020ac1f7/input_d3.png"
         }
@@ -5345,21 +5328,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:07:49.431253"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:14.037951"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 3.0,
-            "Preservant": 3.0,
-            "Consistent": 3.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations correctly identify the three significant waves and use the requested shaded grey regions and labels. However, the placement of the shaded regions is not perfectly precise, and the labels slightly overlap the chart title, affecting visibility.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical shaded regions are not perfectly aligned with the peaks, especially the 'Jan. 2021 peak' and 'Delta wave' regions are slightly off.",
-            "The labels 'Jan. 2021 peak', 'Delta wave', and 'Omicron wave' are slightly overlapping the chart title area, making them less clearly separated."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:05.819012"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5480,37 +5480,34 @@
       "result": {
         "prompt": "Add visual annotations to highlight three significant waves: (1) Add a vertical shaded grey region at the left side of the chart with label 'Jan. 2021 peak' at the top marking the initial peak period, (2) Add a vertical shaded grey region in the middle-right area with label 'Delta wave' at the top marking the Delta variant surge around August-October 2021, and (3) Add a vertical shaded grey region at the far right with label 'Omicron wave' at the top marking the Omicron surge in late 2021 to early 2022. The labels should be positioned above the chart area. Return the annotated image.",
         "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n// D3.js reproduction (plain chart, no annotations). Assumes d3 is already loaded globally.\n\n(() => {\n  // -----------------------------\n  // Data (same values as spec)\n  // -----------------------------\n  const data = [\n    { date: \"2020-12-01\", cases: 0.7, deaths: 0.52, hosp: 0.62 },\n    { date: \"2020-12-15\", cases: 0.82, deaths: 0.63, hosp: 0.72 },\n    { date: \"2020-12-29\", cases: 0.88, deaths: 0.72, hosp: 0.8 },\n    { date: \"2021-01-12\", cases: 1.0, deaths: 0.86, hosp: 0.96 },\n    { date: \"2021-01-26\", cases: 0.84, deaths: 0.96, hosp: 1.02 },\n    { date: \"2021-02-09\", cases: 0.62, deaths: 0.98, hosp: 0.96 },\n    { date: \"2021-02-23\", cases: 0.46, deaths: 0.9, hosp: 0.82 },\n    { date: \"2021-03-09\", cases: 0.36, deaths: 0.74, hosp: 0.62 },\n    { date: \"2021-03-23\", cases: 0.3, deaths: 0.58, hosp: 0.48 },\n    { date: \"2021-04-06\", cases: 0.28, deaths: 0.46, hosp: 0.4 },\n    { date: \"2021-04-20\", cases: 0.26, deaths: 0.38, hosp: 0.34 },\n    { date: \"2021-05-04\", cases: 0.24, deaths: 0.32, hosp: 0.3 },\n    { date: \"2021-05-18\", cases: 0.21, deaths: 0.28, hosp: 0.27 },\n    { date: \"2021-06-01\", cases: 0.18, deaths: 0.24, hosp: 0.23 },\n    { date: \"2021-06-15\", cases: 0.14, deaths: 0.2, hosp: 0.19 },\n    { date: \"2021-06-29\", cases: 0.12, deaths: 0.18, hosp: 0.17 },\n    { date: \"2021-07-13\", cases: 0.14, deaths: 0.17, hosp: 0.18 },\n    { date: \"2021-07-27\", cases: 0.2, deaths: 0.18, hosp: 0.22 },\n    { date: \"2021-08-10\", cases: 0.32, deaths: 0.22, hosp: 0.34 },\n    { date: \"2021-08-24\", cases: 0.46, deaths: 0.3, hosp: 0.48 },\n    { date: \"2021-09-07\", cases: 0.54, deaths: 0.38, hosp: 0.56 },\n    { date: \"2021-09-21\", cases: 0.5, deaths: 0.46, hosp: 0.52 },\n    { date: \"2021-10-05\", cases: 0.42, deaths: 0.5, hosp: 0.46 },\n    { date: \"2021-10-19\", cases: 0.36, deaths: 0.48, hosp: 0.4 },\n    { date: \"2021-11-02\", cases: 0.32, deaths: 0.44, hosp: 0.36 },\n    { date: \"2021-11-16\", cases: 0.34, deaths: 0.42, hosp: 0.38 },\n    { date: \"2021-11-30\", cases: 0.4, deaths: 0.44, hosp: 0.42 },\n    { date: \"2021-12-07\", cases: 0.38, deaths: 0.4, hosp: 0.4 },\n    { date: \"2021-12-14\", cases: 0.55, deaths: 0.4, hosp: 0.52 },\n    { date: \"2021-12-21\", cases: 0.95, deaths: 0.42, hosp: 0.7 },\n    { date: \"2021-12-28\", cases: 1.6, deaths: 0.44, hosp: 0.86 },\n    { date: \"2022-01-04\", cases: 2.5, deaths: 0.46, hosp: 0.98 },\n    { date: \"2022-01-10\", cases: 3.07, deaths: 0.49, hosp: 1.05 }\n  ];\n\n  const parseDate = d3.timeParse(\"%Y-%m-%d\");\n  data.forEach(d => (d.dateObj = parseDate(d.date)));\n\n  // -----------------------------\n  // Layout\n  // -----------------------------\n  const innerWidth = 980;\n  const innerHeight = 420;\n\n  // Keep captions in the border (top padding area)\n  const margin = { top: 175, right: 25, bottom: 55, left: 80 };\n\n  const outerWidth = innerWidth + margin.left + margin.right;\n  const outerHeight = innerHeight + margin.top + margin.bottom;\n\n  const svg = d3\n    .select(\"body\")\n    .append(\"svg\")\n    .attr(\"width\", outerWidth)\n    .attr(\"height\", outerHeight)\n    .style(\"background\", \"white\")\n    .style(\"font-family\", \"sans-serif\");\n\n  // -----------------------------\n  // Title + subtitle (border area)\n  // -----------------------------\n  const titleX = margin.left;\n  const titleY = 32;\n\n  const titleLines = [\n    \"Hospitalizations and cases break records as the omicron\",\n    \"wave continues\"\n  ];\n\n  const subtitleLines = [\n    \"Omicron's higher infection rate means hospitalizations are more than double their previous\",\n    \"peak. Currently, the seven-day average of new daily cases is more than triple its previous\",\n    \"peak, but the seven-day average of new daily deaths is about 49 percent of its previous peak.\"\n  ];\n\n  svg\n    .append(\"text\")\n    .attr(\"x\", titleX)\n    .attr(\"y\", titleY)\n    .attr(\"fill\", \"#111\")\n    .style(\"font-size\", \"26px\")\n    .style(\"font-weight\", \"700\")\n    .selectAll(\"tspan\")\n    .data(titleLines)\n    .join(\"tspan\")\n    .attr(\"x\", titleX)\n    .attr(\"dy\", (d, i) => (i === 0 ? 0 : 30))\n    .text(d => d);\n\n  svg\n    .append(\"text\")\n    .attr(\"x\", titleX)\n    .attr(\"y\", titleY + 58)\n    .attr(\"fill\", \"#333\")\n    .style(\"font-size\", \"14px\")\n    .style(\"font-weight\", \"400\")\n    .selectAll(\"tspan\")\n    .data(subtitleLines)\n    .join(\"tspan\")\n    .attr(\"x\", titleX)\n    .attr(\"dy\", (d, i) => (i === 0 ? 0 : 18))\n    .text(d => d);\n\n  // -----------------------------\n  // Legend (border area)\n  // -----------------------------\n  const colors = new Map([\n    [\"Cases\", \"#ff6a3a\"],\n    [\"Deaths\", \"#5a2a7a\"],\n    [\"Hospitalizations\", \"#e6b5d8\"]\n  ]);\n\n  const legendItems = [\"Cases\", \"Deaths\", \"Hospitalizations\"];\n  const legendY = titleY + 58 + 18 * subtitleLines.length + 18; // under subtitle\n\n  const legend = svg.append(\"g\").attr(\"transform\", `translate(${titleX},${legendY})`);\n\n  const legendItem = legend\n    .selectAll(\"g\")\n    .data(legendItems)\n    .join(\"g\")\n    .attr(\"transform\", (d, i) => `translate(${i * 135},0)`);\n\n  legendItem\n    .append(\"circle\")\n    .attr(\"r\", 6.5)\n    .attr(\"cx\", 0)\n    .attr(\"cy\", 0)\n    .attr(\"fill\", d => colors.get(d));\n\n  legendItem\n    .append(\"text\")\n    .attr(\"x\", 14)\n    .attr(\"y\", 5)\n    .attr(\"fill\", \"#333\")\n    .style(\"font-size\", \"14px\")\n    .text(d => d);\n\n  // -----------------------------\n  // Plot group\n  // -----------------------------\n  const g = svg.append(\"g\").attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  // Scales\n  const x = d3\n    .scaleTime()\n    .domain(d3.extent(data, d => d.dateObj))\n    .range([0, innerWidth]);\n\n  const y = d3.scaleLinear().domain([0, 3.1]).range([innerHeight, 0]);\n\n  // Y gridlines\n  const yTicks = [0, 1, 2, 3];\n\n  g.append(\"g\")\n    .attr(\"class\", \"grid\")\n    .call(\n      d3\n        .axisLeft(y)\n        .tickValues(yTicks)\n        .tickSize(-innerWidth)\n        .tickFormat(\"\")\n    )\n    .call(sel => sel.select(\".domain\").remove())\n    .call(sel => sel.selectAll(\"line\").attr(\"stroke\", \"#dedede\").attr(\"stroke-opacity\", 1));\n\n  // Y axis labels\n  g.append(\"g\")\n    .attr(\"class\", \"y-axis\")\n    .call(\n      d3\n        .axisLeft(y)\n        .tickValues(yTicks)\n        .tickSize(0)\n        .tickFormat(d => `${Math.round(d * 100)}%`)\n    )\n    .call(sel => sel.select(\".domain\").remove())\n    .call(sel => sel.selectAll(\"text\").attr(\"fill\", \"#666\").style(\"font-size\", \"13px\"))\n    .call(sel => sel.selectAll(\"line\").remove());\n\n  // Remove x-axis entirely (no ticks, no labels)\n  // (We still use x scale for geometry.)\n\n  // Line generator\n  const line = d3\n    .line()\n    .x(d => x(d.dateObj))\n    .y(d => y(d.value))\n    .curve(d3.curveMonotoneX);\n\n  const series = [\n    { name: \"Cases\", key: \"cases\" },\n    { name: \"Deaths\", key: \"deaths\" },\n    { name: \"Hospitalizations\", key: \"hosp\" }\n  ].map(s => ({\n    name: s.name,\n    values: data.map(d => ({ dateObj: d.dateObj, value: d[s.key] }))\n  }));\n\n  g.selectAll(\".series-line\")\n    .data(series)\n    .join(\"path\")\n    .attr(\"class\", \"series-line\")\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", d => colors.get(d.name))\n    .attr(\"stroke-width\", 2.5)\n    .attr(\"stroke-linecap\", \"round\")\n    .attr(\"stroke-linejoin\", \"round\")\n    .attr(\"d\", d => line(d.values));\n})();\n\n\n```\n\n\nChart Description: A multi-line chart showing COVID-19 hospitalizations, cases, and deaths as percentages of the January 2021 peak during the omicron wave, from December 2020 to January 2022\n\nThe x-axis spans the pandemic timeline through early 2022, and the y-axis shows percentages relative to the January 2021 peak (0%\u2013300%+). Three colored lines represent different metrics: orange for cases, purple for deaths, and pink for hospitalizations.\n\nTask: Add visual annotations to highlight three significant waves: (1) Add a vertical shaded grey region at the left side of the chart with label 'Jan. 2021 peak' at the top marking the initial peak period, (2) Add a vertical shaded grey region in the middle-right area with label 'Delta wave' at the top marking the Delta variant surge around August-October 2021, and (3) Add a vertical shaded grey region at the far right with label 'Omicron wave' at the top marking the Omicron surge in late 2021 to early 2022. The labels should be positioned above the chart area. Return the annotated image.",
-        "model_output": "```javascript\n// Complete D3.js code with annotations added\n(() => {\n  // Data and initial setup remain the same...\n\n  // Add annotations for significant waves\n  const annotations = [\n    {\n      regionX: 0,\n      regionWidth: 100,\n      label: \"Jan. 2021 peak\",\n      labelX: 120,\n      labelY: 30\n    },\n    {\n      regionX: x(parseDate(\"2021-08-01\")), // Delta wave starts around August 2021\n      regionWidth: 200,\n      label: \"Delta wave\",\n      labelX: 450,\n      labelY: 30\n    },\n    {\n      regionX: x(parseDate(\"2021-11-01\")), // Omicron wave starts around November 2021\n      regionWidth: 150,\n      label: \"Omicron wave\",\n      labelX: 850,\n      labelY: 30\n    }\n  ];\n\n  // Add shaded regions and labels\n  annotations.forEach((annotation, index) => {\n    const region = svg.append(\"rect\")\n      .datum(annotation)\n      .attr(\"class\", \"annotation-region\")\n      .attr(\"x\", d => d.regionX)\n      .attr(\"width\", d => d.regionWidth)\n      .attr(\"height\", innerHeight)\n      .attr(\"fill\", \"#f0f0f0\")\n      .attr(\"opacity\", 0.5);\n\n    const label = svg.append(\"text\")\n      .datum(annotation)\n      .attr(\"class\", \"annotation-label\")\n      .attr(\"x\", d => d.labelX)\n      .attr(\"y\", d => d.labelY)\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"fill\", \"#333\")\n      .style(\"font-size\", \"14px\")\n      .text(d => d.label);\n  });\n\n  // Rest of the code remains the same...\n})();\n```",
+        "model_output": "```javascript\n// Complete D3.js code with annotations\n(() => {\n  // Data and initial setup remain the same until the annotation additions\n  const data = [\n    // ... (data array remains unchanged)\n  ];\n\n  const parseDate = d3.timeParse(\"%Y-%m-%d\");\n  data.forEach(d => (d.dateObj = parseDate(d.date)));\n\n  // Layout remains the same until the annotation additions\n  const innerWidth = 980;\n  const innerHeight = 420;\n  const margin = { top: 175, right: 25, bottom: 55, left: 80 };\n  const outerWidth = innerWidth + margin.left + margin.right;\n  const outerHeight = innerHeight + margin.top + margin.bottom;\n\n  const svg = d3\n    .select(\"body\")\n    .append(\"svg\")\n    .attr(\"width\", outerWidth)\n    .attr(\"height\", outerHeight)\n    .style(\"background\", \"white\")\n    .style(\"font-family\", \"sans-serif\");\n\n  // Title and subtitle remain the same\n  const titleX = margin.left;\n  const titleY = 32;\n  const titleLines = [\n    \"Hospitalizations and cases break records as the omicron\",\n    \"wave continues\"\n  ];\n  const subtitleLines = [\n    \"Omicron's higher infection rate means hospitalizations are more than double their previous\",\n    \"peak. Currently, the seven-day average of new daily cases is more than triple its previous\",\n    \"peak, but the seven-day average of new daily deaths is about 49 percent of its previous peak.\"\n  ];\n\n  // Adding annotations\n  const annotationHeight = 30;\n  const annotationY = margin.top - annotationHeight;\n\n  const drawAnnotation = (startDate, endDate, labelText, isCentered) => {\n    const g = svg.append(\"g\");\n    \n    const startX = x(parseDate(startDate));\n    const endX = x(parseDate(endDate));\n    const height = innerHeight;\n\n    // Add shaded region\n    g.append(\"rect\")\n      .attr(\"x\", startX)\n      .attr(\"width\", endX - startX)\n      .attr(\"height\", height)\n      .attr(\"y\", 0)\n      .attr(\"fill\", \"#f0f0f0\");\n\n    // Add label\n    const.labelX = isCentered ? \n      (startX + (endX - startX) / 2) : \n      (isCentered === 'right' ? endX : startX);\n    const labelY = annotationY;\n    \n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"text-anchor\", isCentered ? \"middle\" : (isCentered === 'right' ? \"end\" : \"start\"))\n      .attr(\"fill\", \"#333\")\n      .style(\"font-size\", \"14px\")\n      .text(labelText);\n  };\n\n  // Draw annotations\n  drawAnnotation(\n    '2021-02-01',\n    '2021-02-15',\n    'Jan. 2021 peak',\n    false,\n    'left'\n  );\n  drawAnnotation(\n    '2021-08-01',\n    '2021-10-31',\n    'Delta wave',\n    true\n  );\n  drawAnnotation(\n    '2021-12-01',\n    '2022-01-15',\n    'Omicron wave',\n    'right'\n  );\n\n  // Rest of the code for axes and lines remains the same\n  const g = svg.append(\"g\").attr(\"transform\", `translate(${margin.left},${margin.top})`);\n  const x = d3.scaleTime().domain(d3.extent(data, d => d.dateObj)).range([0, innerWidth]);\n  const y = d3.scaleLinear().domain([0, 3.1]).range([innerHeight, 0]);\n\n  // Y gridlines and axis remain the same\n  const yTicks = [0, 1, 2, 3];\n  g.append(\"g\")\n    .attr(\"class\", \"grid\")\n    .call(d3.axisLeft(y).tickValues(yTicks).tickSize(-innerWidth).tickFormat(\"\"));\n  g.append(\"g\")\n    .attr(\"class\", \"y-axis\")\n    .call(d3.axisLeft(y).tickValues(yTicks).tickSize(0).tickFormat(d => `${Math.round(d * 100)}%\"));\n\n  // Lines remain the same\n  const line = d3.line()\n    .x(d => x(d.dateObj))\n    .y(d => y(d.value))\n    .curve(d3.curveMonotoneX);\n\n  const series = [\n    { name: \"Cases\", key: \"cases\" },\n    { name: \"Deaths\", key: \"deaths\" },\n    { name: \"Hospitalizations\", key: \"hosp\" }\n  ].map(s => ({\n    name: s.name,\n    values: data.map(d => ({ dateObj: d.dateObj, value: d[s.key] }))\n  }));\n\n  g.selectAll(\".series-line\")\n    .data(series)\n    .join(\"path\")\n    .attr(\"class\", \"series-line\")\n    .attr(\"fill\", \"none\")\n    .attr(\"stroke\", d => colors.get(d.name))\n    .attr(\"stroke-width\", 2.5)\n    .attr(\"stroke-linecap\", \"round\")\n    .attr(\"stroke-linejoin\", \"round\")\n    .attr(\"d\", d => line(d.values));\n})();\n```",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
           "manual_evaluation_results": null
         },
-        "duration_seconds": 36.16076040267944,
+        "duration_seconds": 39.15687131881714,
         "metadata": {
           "input_tokens": 3114,
-          "output_tokens": 1085,
-          "total_tokens": 4199,
+          "output_tokens": 1832,
+          "total_tokens": 4946,
           "output_type": "d3",
           "inputs_used": [
             "d3"
           ],
+          "output_render_error": "Failed to render d3: Rendering error: Unexpected token '.'",
           "annotation_images": {
-            "annotated": "57090a461397/annotated.png",
             "input_images": {
-              "d3": "57090a461397/input_d3.png"
-            },
-            "diff": "57090a461397/diff.png"
+              "d3": "2dcd24718ec6/input_d3.png"
+            }
           },
           "chart_description": "A multi-line chart showing COVID-19 hospitalizations, cases, and deaths as percentages of the January 2021 peak during the omicron wave, from December 2020 to January 2022\n\nThe x-axis spans the pandemic timeline through early 2022, and the y-axis shows percentages relative to the January 2021 peak (0%\u2013300%+). Three colored lines represent different metrics: orange for cases, purple for deaths, and pink for hospitalizations."
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "57090a461397/annotated.png",
-        "diff": "57090a461397/diff.png",
         "input_images": {
-          "d3": "57090a461397/input_d3.png"
+          "d3": "2dcd24718ec6/input_d3.png"
         }
       },
       "vlm_evaluations": [
@@ -5518,26 +5515,21 @@
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T21:58:20.787507"
+            "timestamp": "2026-03-26T00:10:15.345857"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 1.0,
-            "Preservant": 3.0,
-            "Consistent": 1.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotation fails to include the requested labels and uses the wrong color and orientation for the shaded regions. The placement of the shaded regions is also incorrect. Additionally, an error message is present in the annotated image.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The labels 'Jan. 2021 peak', 'Delta wave', and 'Omicron wave' are missing.",
-            "The shaded regions are not grey as requested; they are red.",
-            "The shaded regions are not vertical; they are horizontal.",
-            "The shaded regions are not placed correctly to mark the peaks as described in the task. The 'Jan. 2021 peak' region is too far to the right and too wide. The 'Delta wave' region is too far to the left and too wide. The 'Omicron wave' region is too far to the left and too wide.",
-            "The annotation 'Error: x is not defined' is present in the annotated image, which is not part of the requested annotations and indicates a technical issue."
+            "Missing annotation images"
           ]
         }
-      ],
-      "run_id": "batch_2026-03-25T17-29-54_955a3cb4_m1"
+      ]
     }
   ]
 }

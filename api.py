@@ -1788,6 +1788,8 @@ async def get_analysis_results():
             "task_type": task.task_type,
             "inputs_used": task.metadata.get("inputs_used", []),
             "output_type": task.metadata.get("output_type"),
+            "output_render_error": task.metadata.get("output_render_error"),
+            "input_render_errors": task.metadata.get("input_render_errors") or {},
             "effective_rubric_scores": effective_rubric_scores,
             "score_source": score_source,
             "evaluation": task.evaluation,

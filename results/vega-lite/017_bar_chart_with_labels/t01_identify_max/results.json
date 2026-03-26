@@ -3422,76 +3422,6 @@
     },
     {
       "model_info": {
-        "model_name": "gemini-2.5-flash",
-        "model_type": "text",
-        "supports_vision": true,
-        "supports_image_generation": true,
-        "supports_thinking": false,
-        "config": {
-          "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
-          "temperature": 0.1,
-          "max_tokens": 16384,
-          "timeout": 1800
-        }
-      },
-      "benchmark_config": {
-        "input_types": [
-          "d3"
-        ],
-        "output_type": "d3",
-        "prompt_level": "Execution",
-        "chart_description_levels": null
-      },
-      "result": {
-        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
-        "full_prompt": "",
-        "model_output": "Error: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-        "evaluation": {
-          "evaluation_method": "manual",
-          "manual_evaluation_required": true,
-          "manual_evaluation_results": null
-        },
-        "duration_seconds": 2.8633322715759277,
-        "metadata": {
-          "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-          "annotation_images": {
-            "input_images": {
-              "d3": "b4491a467ced/input_d3.png"
-            }
-          }
-        },
-        "manual_evaluations": null
-      },
-      "images": {
-        "input_images": {
-          "d3": "b4491a467ced/input_d3.png"
-        }
-      },
-      "vlm_evaluations": [
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:15:07.318081"
-          },
-          "scores": {
-            "Precise": 0,
-            "Visible": 0,
-            "Relevant": 0,
-            "Preservant": 0,
-            "Consistent": 0
-          },
-          "explanation": "Could not load annotation images for VLM evaluation.",
-          "issues": [
-            "Missing annotation images"
-          ]
-        }
-      ]
-    },
-    {
-      "model_info": {
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
@@ -4261,6 +4191,27 @@
             "The text annotation 'Max: 55' overlaps with the bar's value '55'.",
             "The color of the arrow and text annotation is orange, which is not present in the original chart's color palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:08.857882"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotation indicates the correct maximum category (B=55) and includes an average reference line, but placement is slightly off and overlaps existing labels; styling is also inconsistent with the original chart.",
+          "issues": [
+            "Arrow and 'Max: 55' label are not precisely anchored to the end of bar B (slightly offset to the right).",
+            "Text annotation overlaps/competes with the existing '55' value label near the bar end.",
+            "Average reference line appears at ~42 (between 40 and 50), but the true average of 28, 55, 43 is 42.0; line placement is close but not clearly exact/pixel-aligned.",
+            "Reference line styling (thick bright red) is not consistent with the chart's muted blue/gray palette."
+          ]
         }
       ]
     },
@@ -4345,6 +4296,29 @@
             "The color of the bar B has been changed from blue to red, which is not preserving the original chart.",
             "The color of the reference line and arrow is black, which is not consistent with the original chart's color palette.",
             "The reference line is drawn on top of the bar B, causing occlusion."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:20.875622"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 2.0,
+            "Consistent": 1.0
+          },
+          "explanation": "The max category (B=55) is roughly indicated but imprecisely, the 'maximum' label is not readable, and the average line is placed incorrectly. The chart\u2019s original appearance is altered (bar recolored), and annotations are stylistically inconsistent and partially overlapping.",
+          "issues": [
+            "Arrow does not precisely point to the end of bar B (55); it points near the value label area and is slightly offset.",
+            "Text annotation is truncated/partially off-canvas (only 'Ma' visible), so 'maximum' is not clearly marked.",
+            "Arrow and text overlap/encroach on the '55' value label area, reducing clarity.",
+            "Average reference line is incorrect: drawn along the bottom axis (y=0) rather than at the average value (~42) across categories.",
+            "Bar B color changed to bright red, altering original encoding/style.",
+            "Annotation styling (thick black arrow, red bar/line) clashes with original chart palette and design."
           ]
         }
       ]
@@ -4484,19 +4458,16 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "62e9bd90580c/annotated.png",
             "input_images": {
               "d3": "62e9bd90580c/input_d3.png"
-            },
-            "diff": "62e9bd90580c/diff.png"
+            }
           },
-          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar."
+          "chart_description": "A horizontal bar chart showing values for categories A, B, and C with text labels at the end of each bar.",
+          "output_render_error": "Failed to render d3: Rendering error: Cannot read properties of null (reading x' )"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "62e9bd90580c/annotated.png",
-        "diff": "62e9bd90580c/diff.png",
         "input_images": {
           "d3": "62e9bd90580c/input_d3.png"
         }
@@ -4506,22 +4477,105 @@
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T21:58:30.890564"
+            "timestamp": "2026-03-26T00:10:15.835770"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotated image displays a syntax error, preventing any evaluation of the annotations. The chart itself is not visible, and no annotations are present.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "Syntax error: The annotated image shows an error message 'Error: Cannot read properties of null (reading 'x')' instead of the chart with annotations. This indicates a failure in generating the image or applying the annotations."
+            "Missing annotation images"
           ]
         }
       ],
       "run_id": "batch_2026-03-25T17-29-54_955a3cb4_m1"
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_image_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "image_generation_model": "gemini-2.5-flash-image",
+          "image_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n```\n\n\nTask: Identify the category with the highest value (B = 55) and add an arrow pointing to it with a text annotation marking it as the maximum. Also draw a reference line at the average value across all three categories.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst data = [\n  {a: \"A\", b: 28},\n  {a: \"B\", b: 55},\n  {a: \"C\", b: 43}\n];\n\nconst width = 300;\nconst step = 20;\nconst paddingInner = 0.1;\nconst paddingOuter = 0.05;\nconst n = data.length;\nconst height = step * (n - paddingInner + 2 * paddingOuter);\nconst margin = {top: 10, right: 30, bottom: 40, left: 30};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nconst x = d3.scaleLinear()\n  .domain([0, 60])\n  .range([0, width]);\n\nconst y = d3.scaleBand()\n  .domain(data.map(d => d.a).sort())\n  .range([0, height])\n  .paddingInner(paddingInner)\n  .paddingOuter(paddingOuter);\n\ng.append(\"g\")\n  .call(d3.axisBottom(x)\n    .ticks(Math.ceil(width / 40))\n    .tickSize(-height)\n    .tickFormat(() => \"\"))\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(g => g.select(\".domain\").remove())\n  .call(g => g.selectAll(\".tick line\")\n    .attr(\"stroke\", \"#ddd\")\n    .attr(\"transform\", `translate(0,${-height})`));\n\ng.selectAll(\".bar\")\n  .data(data)\n  .join(\"rect\")\n  .attr(\"x\", 0)\n  .attr(\"y\", d => y(d.a))\n  .attr(\"width\", d => x(d.b))\n  .attr(\"height\", y.bandwidth())\n  .attr(\"fill\", \"#4c78a8\");\n\ng.selectAll(\".label\")\n  .data(data)\n  .join(\"text\")\n  .attr(\"x\", d => x(d.b) + 3)\n  .attr(\"y\", d => y(d.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"black\")\n  .style(\"font-size\", \"11px\")\n  .text(d => d.b);\n\ng.append(\"g\")\n  .attr(\"transform\", `translate(0,${height})`)\n  .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"x\", width / 2)\n  .attr(\"y\", 30)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"b\");\n\ng.append(\"g\")\n  .call(d3.axisLeft(y))\n  .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n  .append(\"text\")\n  .attr(\"transform\", \"rotate(-90)\")\n  .attr(\"x\", -height / 2)\n  .attr(\"y\", -20)\n  .attr(\"fill\", \"black\")\n  .attr(\"text-anchor\", \"middle\")\n  .style(\"font-size\", \"11px\")\n  .text(\"a\");\n\n// Find the category with the highest value\nconst maxData = data.reduce((max, d) => (d.b > max.b ? d : max), data[0]);\n\n// Add an arrow and text annotation for the maximum value\ng.append(\"line\")\n  .attr(\"x1\", x(maxData.b) + 20)\n  .attr(\"y1\", y(maxData.a) + y.bandwidth() / 2)\n  .attr(\"x2\", x(maxData.b) + 10)\n  .attr(\"y2\", y(maxData.a) + y.bandwidth() / 2)\n  .attr(\"stroke\", \"red\")\n  .attr(\"stroke-width\", 1)\n  .attr(\"marker-end\", \"url(#arrowhead)\");\n\ng.append(\"text\")\n  .attr(\"x\", x(maxData.b) + 25)\n  .attr(\"y\", y(maxData.a) + y.bandwidth() / 2)\n  .attr(\"dominant-baseline\", \"central\")\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"fill\", \"red\")\n  .style(\"font-size\", \"10px\")\n  .text(\"Maximum\");\n\n// Define arrowhead marker\nsvg.append(\"defs\").append(\"marker\")\n  .attr(\"id\", \"arrowhead\")\n  .attr(\"viewBox\", \"0 -5 10 10\")\n  .attr(\"refX\", 5)\n  .attr(\"refY\", 0)\n  .attr(\"markerWidth\", 4)\n  .attr(\"markerHeight\", 4)\n  .attr(\"orient\", \"auto\")\n  .append(\"path\")\n  .attr(\"d\", \"M0,-5L10,0L0,5Z\")\n  .attr(\"fill\", \"red\");\n\n// Calculate the average value\nconst averageValue = d3.mean(data, d => d.b);\n\n// Draw a reference line at the average value\ng.append(\"line\")\n  .attr(\"x1\", x(averageValue))\n  .attr(\"y1\", 0)\n  .attr(\"x2\", x(averageValue))\n  .attr(\"y2\", height)\n  .attr(\"stroke\", \"orange\")\n  .attr(\"stroke-dasharray\", \"4\")\n  .attr(\"stroke-width\", 1);\n\n// Add text label for the average line\ng.append(\"text\")\n  .attr(\"x\", x(averageValue))\n  .attr(\"y\", -5)\n  .attr(\"text-anchor\", \"middle\")\n  .attr(\"fill\", \"orange\")\n  .style(\"font-size\", \"10px\")\n  .text(`Avg: ${averageValue.toFixed(1)}`);\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.227344989776611,
+        "metadata": {
+          "input_tokens": 1036,
+          "output_tokens": 1581,
+          "total_tokens": 2617,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_images": {
+            "annotated": "5fa85f16006f/annotated.png",
+            "input_images": {
+              "d3": "5fa85f16006f/input_d3.png"
+            },
+            "diff": "5fa85f16006f/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "images": {
+        "annotated": "5fa85f16006f/annotated.png",
+        "diff": "5fa85f16006f/diff.png",
+        "input_images": {
+          "d3": "5fa85f16006f/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-25T22:39:50.189511"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotations correctly identify the maximum value and the average. However, there are minor issues with precision in arrow placement, visibility due to text overlap, and consistency in font style and color.",
+          "issues": [
+            "The arrow for the maximum value is slightly offset and not pixel-aligned with the bar.",
+            "The text 'Maximum' slightly overlaps the bar's value '55'.",
+            "The font style and color of the 'Avg: 42.0' text and the 'Maximum' text are inconsistent with the original chart's text style."
+          ]
+        }
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     }
   ],
   "task_type": "annotation",

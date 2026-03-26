@@ -1688,6 +1688,8 @@ export interface AnalysisResult {
 	task_type: string;
 	inputs_used: string[];
 	output_type: string;
+	output_render_error?: string | null;
+	input_render_errors?: Record<string, string>;
 	prompt_level: string | null;
 	chart_description_levels: string[] | null;
 	effective_rubric_scores: Record<string, number>;

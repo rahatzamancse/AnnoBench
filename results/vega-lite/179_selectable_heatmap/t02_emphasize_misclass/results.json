@@ -3462,11 +3462,12 @@
           ],
           "annotation_images": {
             "annotated": "5abaae588ea2/annotated.png",
+            "diff": "5abaae588ea2/diff.png",
             "input_images": {
               "d3": "5abaae588ea2/input_d3.png"
-            },
-            "diff": "5abaae588ea2/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3499,7 +3500,8 @@
             "The color of the text annotations (green and red) is not consistent with the original chart's color palette."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4279,6 +4281,28 @@
             "The enclosure highlights all cells, not just the off-diagonal cells.",
             "The red color of the enclosure and arrow is not consistent with the original chart's color palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:26.262958"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are present but the main arrow targets the wrong cell, the main error label is not fully readable, and the Class A note is missing. The chart itself is preserved, but the enclosure and styling are only partially aligned with the task.",
+          "issues": [
+            "Arrow points to the B\u2192B diagonal cell instead of the B-predicted-as-C (B\u2192C) cell with count=6",
+            "Text label is truncated/overlaps the heatmap area and is not fully readable",
+            "Missing the requested text annotation near class A row: 'Class A: perfect classification (13/13)'",
+            "Red enclosure highlights multiple cells including diagonal cells; does not specifically emphasize only off-diagonal error pattern",
+            "Annotation styling (thick bright red boxes) is not consistent with the original chart palette/style"
+          ]
         }
       ]
     },
@@ -4364,6 +4388,29 @@
             "The font of the added text is not consistent with the original chart.",
             "The text 'Main error: 6 B\u2192C misclassifications' is partially overlapping with the color bar.",
             "The text 'Main error: 6 B\u2192C misclassifications' is not exactly matching the requested text 'Main error: 6 B\u2192C misclassifications' as the arrow symbol is missing."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:34.001852"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 1.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Some annotation was added but it is misplaced and partially unreadable, missing required elements (Class A note and off-diagonal highlight) and the main error label text is incorrect/truncated; chart data itself remains unchanged.",
+          "issues": [
+            "Arrow/label for the B\u2192C (count=6) cell is not clearly pointing to the B row, C column cell; appears placed near the top-right area instead.",
+            "Text label is truncated/incorrect (shows 'Main error: 6 ... miscla' instead of full 'Main error: 6 B\u2192C misclassifications').",
+            "The 'Class A: perfect classification (13/13)' annotation is missing.",
+            "No clear reference line/enclosure highlighting off-diagonal cells; only faint gridlines are visible and do not emphasize the error pattern.",
+            "Main error text overlaps the heatmap/colorbar region, reducing readability.",
+            "Annotation styling (large serif-like text) does not match the chart's default font/style."
           ]
         }
       ]

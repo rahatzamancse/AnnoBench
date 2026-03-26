@@ -4502,13 +4502,12 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "958b4bbbbfcf/annotated.png",
             "input_images": {
               "d3": "958b4bbbbfcf/input_d3.png"
-            },
-            "diff": "958b4bbbbfcf/diff.png"
+            }
           },
-          "chart_description": "A line chart showing Russia restricting gas supplies to Germany via the Nord Stream 1 pipeline, displaying daily flow from January to September 2022\n\nThe x-axis shows months from January to September 2022 and the y-axis shows daily gas flow in gigawatt-hours per day (0\u20132,000). A single dark brown/red line traces the daily flow through the Nord Stream 1 pipeline.\n\nGas flow remained stable at approximately 1,600\u20131,700 GWh/day from January through mid-June, then dropped precipitously in late June to about 600 GWh/day. After brief fluctuations flow dropped further in August to roughly 200 GWh/day, and fell to near zero by early September, representing a complete cutoff.\n\nThis chart documents Russia's deliberate throttling of gas supplies to Europe as economic pressure during the Ukraine war. The Nord Stream 1 pipeline was Germany's primary Russian gas conduit, and its shutdown triggered an energy crisis across Europe, forcing emergency LNG procurement, rationing measures, and accelerating the EU's pivot away from Russian energy dependence."
+          "chart_description": "A line chart showing Russia restricting gas supplies to Germany via the Nord Stream 1 pipeline, displaying daily flow from January to September 2022\n\nThe x-axis shows months from January to September 2022 and the y-axis shows daily gas flow in gigawatt-hours per day (0\u20132,000). A single dark brown/red line traces the daily flow through the Nord Stream 1 pipeline.\n\nGas flow remained stable at approximately 1,600\u20131,700 GWh/day from January through mid-June, then dropped precipitously in late June to about 600 GWh/day. After brief fluctuations flow dropped further in August to roughly 200 GWh/day, and fell to near zero by early September, representing a complete cutoff.\n\nThis chart documents Russia's deliberate throttling of gas supplies to Europe as economic pressure during the Ukraine war. The Nord Stream 1 pipeline was Germany's primary Russian gas conduit, and its shutdown triggered an energy crisis across Europe, forcing emergency LNG procurement, rationing measures, and accelerating the EU's pivot away from Russian energy dependence.",
+          "output_render_error": "Failed to render d3: Rendering error: d3.annotation is not a function"
         },
         "manual_evaluations": {
           "rWBzckAn": {
@@ -4586,8 +4585,6 @@
         }
       },
       "images": {
-        "annotated": "958b4bbbbfcf/annotated.png",
-        "diff": "958b4bbbbfcf/diff.png",
         "input_images": {
           "d3": "958b4bbbbfcf/input_d3.png"
         }
@@ -4595,65 +4592,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-sonnet-4-20250514",
-            "timestamp": "2026-03-23T03:05:25.920131"
-          },
-          "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
-          },
-          "explanation": "The annotation attempt resulted in a syntax error with no visual annotations added to the chart. Both the vertical dashed line for Russia's invasion date and the shaded region for maintenance shutdowns are completely absent due to the technical failure.",
-          "issues": [
-            "Syntax error - d3.annotation is not a function",
-            "No annotations were successfully added to the chart",
-            "Both required annotations (vertical line for Feb 24 and shaded region for maintenance shutdowns) are completely missing",
-            "Error message indicates code execution failure"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-23T03:06:27.285324"
-          },
-          "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
-          },
-          "explanation": "The provided 'annotated' image is an error message, not a chart with annotations. Therefore, none of the scoring criteria can be met, and all scores are 0.",
-          "issues": [
-            "The annotated image shows an error message 'Error: d3.annotation is not a function' instead of the chart with annotations. Therefore, no annotations are visible or correctly placed.",
-            "The original chart is not preserved as it is replaced by an error message.",
-            "No annotations are present to evaluate for relevance, visibility, or consistency."
-          ]
-        },
-        {
-          "judge_model": {
             "provider": "openai",
             "model_name": "gpt-5.2",
-            "timestamp": "2026-03-23T03:06:49.907411"
+            "timestamp": "2026-03-26T00:07:05.281100"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 1.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "Annotation output failed to render and contains only an error message, so none of the requested annotations are present and the chart is not preserved.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "Annotated image shows only an error message ('Error: d3.annotation is not a function') and no chart/annotations are rendered.",
-            "Missing required vertical dashed line at Feb. 24, 2022 with label and invasion annotation.",
-            "Missing required shaded region labeled 'Maintenance shutdowns' around July\u2013August 2022.",
-            "Original chart is not preserved/visible in the annotated output due to rendering failure.",
-            "Styling cannot be assessed because annotations are not present; error text does not match chart style."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-26T00:07:17.604857"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -4702,11 +4672,12 @@
           ],
           "annotation_images": {
             "annotated": "7e6c35ac47ad/annotated.png",
+            "diff": "7e6c35ac47ad/diff.png",
             "input_images": {
               "d3": "7e6c35ac47ad/input_d3.png"
-            },
-            "diff": "7e6c35ac47ad/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -4740,7 +4711,8 @@
             "The annotation 'Russia invades Ukraine' overlaps with the chart title."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -5321,6 +5293,29 @@
             "The 'Maintenance shutdowns' label overlaps with the x-axis label 'Aug.'",
             "The font style of the added annotations is not perfectly consistent with the original chart's font."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:01.693265"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 1.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The Feb. 24 marker is approximate and lacks the requested pointing annotation, and the July\u2013Aug maintenance period is not shaded. Additional heavy black lines/border modify the original chart and create overlap with the data, reducing preservation and stylistic consistency.",
+          "issues": [
+            "Vertical dashed line is placed around late Feb/early Mar but not clearly aligned to Feb 24 tick/date position.",
+            "Missing required arrow/annotation pointer from 'Russia invades Ukraine' text to the Feb. 24 line/date.",
+            "No shaded region around July\u2013August 2022; only a text label 'Maintenance shutdowns' is added.",
+            "Added thick black horizontal lines and a heavy border that were not in the original chart, altering the chart\u2019s appearance and interfering with reading the data.",
+            "'Maintenance shutdowns' label overlaps the plotted line near the bottom right, reducing readability.",
+            "Annotation styling (black heavy lines/border) does not match the original subtle grid/palette."
+          ]
         }
       ]
     },
@@ -5367,18 +5362,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "3120ffaa2245/annotated.png",
             "input_images": {
               "d3": "3120ffaa2245/input_d3.png"
-            },
-            "diff": "3120ffaa2245/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: d3.annotation is not a function"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "3120ffaa2245/annotated.png",
-        "diff": "3120ffaa2245/diff.png",
         "input_images": {
           "d3": "3120ffaa2245/input_d3.png"
         }
@@ -5386,23 +5378,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:07:52.357961"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:14.420722"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotation process failed, resulting in an error message instead of an annotated chart. Therefore, none of the scoring dimensions can be evaluated positively.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The annotated image is not a chart but an error message, indicating that the annotation process failed to generate the requested chart with annotations.",
-            "No annotations are visible due to the error.",
-            "The original chart is not preserved; instead, an error message is displayed.",
-            "No stylistic consistency can be evaluated as no annotations or chart are present."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:06.082314"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5536,19 +5543,16 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "a853721c0266/annotated.png",
             "input_images": {
               "d3": "a853721c0266/input_d3.png"
-            },
-            "diff": "a853721c0266/diff.png"
+            }
           },
-          "chart_description": "A line chart showing Russia restricting gas supplies to Germany via the Nord Stream 1 pipeline, displaying daily flow from January to September 2022\n\nThe x-axis shows months from January to September 2022 and the y-axis shows daily gas flow in gigawatt-hours per day (0\u20132,000). A single dark brown/red line traces the daily flow through the Nord Stream 1 pipeline."
+          "chart_description": "A line chart showing Russia restricting gas supplies to Germany via the Nord Stream 1 pipeline, displaying daily flow from January to September 2022\n\nThe x-axis shows months from January to September 2022 and the y-axis shows daily gas flow in gigawatt-hours per day (0\u20132,000). A single dark brown/red line traces the daily flow through the Nord Stream 1 pipeline.",
+          "output_render_error": "Failed to render d3: Rendering error: D3 axis/tick API error (message not fully recovered from legacy screenshot)"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "a853721c0266/annotated.png",
-        "diff": "a853721c0266/diff.png",
         "input_images": {
           "d3": "a853721c0266/input_d3.png"
         }
@@ -5558,23 +5562,18 @@
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T21:58:26.586753"
+            "timestamp": "2026-03-26T00:10:15.604088"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations are mostly present and convey the intended information, but there are issues with precise placement, alignment of labels, and stylistic consistency with the original chart. The vertical line is off by a day, the shaded region is not perfectly aligned with the requested period, and the text annotations do not fully match the chart's style.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical dashed line for Feb. 24 is slightly off, placed on Feb. 25 instead of Feb. 24.",
-            "The shaded region for 'Maintenance shutdowns' is slightly off, starting too early in July and ending too early in August.",
-            "The label 'Feb. 24' is slightly misaligned with the vertical line.",
-            "The annotation 'Russia invades Ukraine' is not pointing to the date as requested, but rather placed generally near the line.",
-            "The font style and color of the added text annotations do not perfectly match the original chart's text.",
-            "The shaded region's color is not consistent with the chart's existing color palette."
+            "Missing annotation images"
           ]
         }
       ],

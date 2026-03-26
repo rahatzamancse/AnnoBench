@@ -3720,11 +3720,12 @@
           ],
           "annotation_images": {
             "annotated": "392a7fa728b5/annotated.png",
+            "diff": "392a7fa728b5/diff.png",
             "input_images": {
               "d3": "392a7fa728b5/input_d3.png"
-            },
-            "diff": "392a7fa728b5/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3754,7 +3755,8 @@
             "The color of the 'Financial crisis deficit' annotation is red, which is not consistent with the original chart's color palette."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4499,6 +4501,28 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant to the task, and the original chart is perfectly preserved. The style of the annotations is also consistent with the chart.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:53.667636"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 1.0
+          },
+          "explanation": "All requested elements are present, but labels are only approximately placed and not explicitly anchored to the intended features; visibility is reduced by overlap, and styling (colors/fonts) is inconsistent with the original chart, though the underlying chart is preserved.",
+          "issues": [
+            "'Clinton surplus era' label is placed around 1999-2001 but not clearly tied to the surplus period (no arrow/marker; placement is approximate).",
+            "'Financial crisis deficit' label is placed near the 2009 trough but not directly annotating the steep drop segment (no arrow/marker; placement is approximate).",
+            "Text overlaps chart elements/lines in places (labels sit on top of plotted lines/grid), reducing clarity.",
+            "Annotation colors (green/red) and font styling do not match the chart\u2019s original palette/typography.",
+            "$0.0 reference line appears already present in the original; no clear enhancement beyond existing prominent line."
+          ]
         }
       ]
     },
@@ -4581,6 +4605,27 @@
             "The annotation 'Clinton surplus era' is missing.",
             "The reference line at $0.0 is already prominent, but the task asked to add it if not already prominent. The annotation '0.0 trillion' is added, which is redundant with the existing axis label.",
             "The text '0.0 trillion' overlaps with the chart line."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:50.181206"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Zero reference line is present and chart data is preserved, but the required surplus-era label is missing; the added $0.0 label overlaps the series and styling is inconsistent. Financial-crisis label is present but placement is only approximate.",
+          "issues": [
+            "Missing label for surplus period near 1998-2000 (no 'Clinton surplus era' annotation).",
+            "Added '$0.0 trillion' label is placed on/very near the plotted line around 1998-2000, causing overlap with chart data.",
+            "'Financial crisis deficit' label/arrow points generally to the 2008-2009 drop but is not tightly anchored to the steepest segment (somewhat offset).",
+            "Annotation typography (serif-like, larger) differs from chart\u2019s existing label style, reducing stylistic consistency."
           ]
         }
       ]

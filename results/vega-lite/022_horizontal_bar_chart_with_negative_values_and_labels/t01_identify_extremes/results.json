@@ -3691,11 +3691,12 @@
           ],
           "annotation_images": {
             "annotated": "bd71655738a5/annotated.png",
+            "diff": "bd71655738a5/diff.png",
             "input_images": {
               "d3": "bd71655738a5/input_d3.png"
-            },
-            "diff": "bd71655738a5/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3731,7 +3732,8 @@
             "The text 'Minimum' is not exactly matching the task, it's cut off."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4509,6 +4511,27 @@
             "The text 'Minimum' overlaps with the category label 'C'.",
             "The color of the arrows (black) and text (red and blue) are not consistent with the original chart's color palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:12.979477"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 1.0
+          },
+          "explanation": "Both max (D=91) and min (C=-33) are generally indicated with arrows, but text placement/visibility is poor (max label clipped, min overlaps), arrow targeting is imprecise, and styling clashes with the original chart.",
+          "issues": [
+            "Maximum label text is clipped/cut off on the right edge (only 'Ma' visible).",
+            "Minimum label overlaps with the bar/plot area and is hard to read due to overlap.",
+            "Arrows are not precisely pointing to the exact bar endpoints/values (approximate placement).",
+            "Annotation styling is inconsistent with chart (red/blue text and large black arrows not matching original palette/font)."
+          ]
         }
       ]
     },
@@ -4555,18 +4578,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "5d4bd9402a58/annotated.png",
             "input_images": {
               "d3": "5d4bd9402a58/input_d3.png"
-            },
-            "diff": "5d4bd9402a58/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: d3.arrow is not a function"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "5d4bd9402a58/annotated.png",
-        "diff": "5d4bd9402a58/diff.png",
         "input_images": {
           "d3": "5d4bd9402a58/input_d3.png"
         }
@@ -4574,21 +4594,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:07:58.696109"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:20.991110"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotated image displays an error message instead of the requested annotations, indicating a failure to generate the annotations. Therefore, all scores are 0.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The annotated image contains an error message 'Error: d3.arrow is not a function' instead of the requested annotations.",
-            "No annotations are present in the annotated image."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:06.325953"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]

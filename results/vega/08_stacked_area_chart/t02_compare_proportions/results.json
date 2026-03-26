@@ -3749,11 +3749,12 @@
           ],
           "annotation_images": {
             "annotated": "d8d05813c4dd/annotated.png",
+            "diff": "d8d05813c4dd/diff.png",
             "input_images": {
               "d3": "d8d05813c4dd/input_d3.png"
-            },
-            "diff": "d8d05813c4dd/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3784,7 +3785,8 @@
             "The text labels are slightly offset from the arrows, causing minor visual clutter."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4544,6 +4546,27 @@
             "The font size of the annotations is larger than the axis labels, creating a slight inconsistency.",
             "The arrow for the second annotation is slightly occluded by the text label."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:33.137883"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Chart is preserved and labels are readable, but the task requires arrow annotations and correct dominant-series identification; the provided labels lack arrows and include ambiguous/likely incorrect series labeling and styling inconsistencies.",
+          "issues": [
+            "Annotations do not use arrows as requested (only text labels placed on the areas).",
+            "Labels use series indices ('1' and '0') instead of clearly naming the dominant series; task asks for dominant series and its percentage share.",
+            "At x\u22486 the dominant series appears to be the blue area, but the label '0 (57%)' is placed in the orange region, making the dominant-series identification ambiguous/likely incorrect.",
+            "Typography/style (large serif-like black text) does not match the chart\u2019s original styling; no consistent annotation style cues."
+          ]
         }
       ]
     },
@@ -4590,18 +4613,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "eb86011a43de/annotated.png",
             "input_images": {
               "d3": "eb86011a43de/input_d3.png"
-            },
-            "diff": "eb86011a43de/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: d3.group / groupBy is not a function"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "eb86011a43de/annotated.png",
-        "diff": "eb86011a43de/diff.png",
         "input_images": {
           "d3": "eb86011a43de/input_d3.png"
         }
@@ -4609,23 +4629,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:08:06.041903"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:34.114855"
           },
           "scores": {
-            "Precise": 1.0,
-            "Visible": 1.0,
-            "Relevant": 1.0,
-            "Preservant": 1.0,
-            "Consistent": 1.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The provided 'annotated chart' is an error message, not an actual chart with annotations. Therefore, no annotations are present, the original chart is not preserved, and there is no stylistic consistency.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The annotated image is an error message, not an annotated chart.",
-            "No annotations are present.",
-            "The original chart is not preserved; it's replaced by an error message.",
-            "The error message is not stylistically consistent with the original chart."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:06.587377"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]

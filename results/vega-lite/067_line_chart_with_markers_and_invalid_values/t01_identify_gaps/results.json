@@ -3481,11 +3481,12 @@
           ],
           "annotation_images": {
             "annotated": "b547b73c9650/annotated.png",
+            "diff": "b547b73c9650/diff.png",
             "input_images": {
               "d3": "b547b73c9650/input_d3.png"
-            },
-            "diff": "b547b73c9650/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3518,7 +3519,8 @@
             "The reference lines are dashed, while the original lines are solid."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4284,6 +4286,26 @@
             "The reference lines are dashed and grey, which is a different style than the solid blue lines of the original chart, leading to a minor inconsistency.",
             "The text labels overlap with the grid lines."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:22.442038"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are readable and the original chart is preserved, but label placement is imprecise (not at x=3 and x=5) and styling/content only partially matches the requested gap indicators.",
+          "issues": [
+            "Text labels are not placed at x=3 and x=5; both labels are positioned around y\u224820 and not aligned to the specific x locations.",
+            "Interpolation indicators are dashed lines without arrows/reference markers explicitly highlighting the gaps at x=3 and x=5; they connect 2\u21924 and 4\u21926 but do not clearly indicate 'either side of each gap' with a reference line/arrow per gap.",
+            "Annotation styling (red text, gray dashed lines) differs from the original chart\u2019s blue/black styling, reducing stylistic consistency."
+          ]
         }
       ]
     },
@@ -4330,18 +4352,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "f6696ca8af57/annotated.png",
             "input_images": {
               "d3": "f6696ca8af57/input_d3.png"
-            },
-            "diff": "f6696ca8af57/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: d3.line( - :.x(  ~y( _ ) strokeDasharray is not function"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "f6696ca8af57/annotated.png",
-        "diff": "f6696ca8af57/diff.png",
         "input_images": {
           "d3": "f6696ca8af57/input_d3.png"
         }
@@ -4349,22 +4368,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:08:02.303213"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:26.830312"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The provided 'annotated chart' is an error message, not an actual chart with annotations. Therefore, none of the annotation tasks could be evaluated, and the original chart was not preserved.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The annotated image is an error message, not a chart with annotations.",
-            "No annotations are present.",
-            "The chart is not preserved; it's replaced by an error message."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:06.456560"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]

@@ -3423,13 +3423,12 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "1af6eada572c/annotated.png",
             "input_images": {
               "d3": "1af6eada572c/input_d3.png"
-            },
-            "diff": "1af6eada572c/diff.png"
+            }
           },
-          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file."
+          "chart_description": "A sunburst diagram is a radial space-filling tree visualization, similar in spirit to a treemap. Adjacency, rather than containment, is used to depict hierarchical relationships. The layout is computed using Vega's partition transform. This example shows the software class hierarchy of the Flare visualization toolkit; node areas are proportional to the file size in bytes of each source code file.",
+          "output_render_error": "Failed to render d3: Rendering error: root is not defined"
         },
         "manual_evaluations": {
           "rWBzckAn": {
@@ -3507,8 +3506,6 @@
         }
       },
       "images": {
-        "annotated": "1af6eada572c/annotated.png",
-        "diff": "1af6eada572c/diff.png",
         "input_images": {
           "d3": "1af6eada572c/input_d3.png"
         }
@@ -3516,65 +3513,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "claude",
-            "model_name": "claude-sonnet-4-20250514",
-            "timestamp": "2026-03-23T03:05:50.268628"
-          },
-          "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
-          },
-          "explanation": "The annotation task completely failed with a syntax error. No annotations were added to the chart, and instead an error message 'Error: root is not defined' is displayed, making this a complete failure across all dimensions.",
-          "issues": [
-            "Syntax error - 'root is not defined'",
-            "No annotations present in the image",
-            "Task completely failed to execute",
-            "Error message displayed instead of annotated chart"
-          ]
-        },
-        {
-          "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-23T03:06:33.235078"
-          },
-          "scores": {
-            "Precise": 1.0,
-            "Visible": 1.0,
-            "Relevant": 1.0,
-            "Preservant": 1.0,
-            "Consistent": 1.0
-          },
-          "explanation": "The annotated image displays an error message 'Error: root is not defined' instead of the requested annotations. This error completely obscures the chart and means no annotations were added, leading to low scores across all dimensions.",
-          "issues": [
-            "The annotated image contains an error message 'Error: root is not defined' which obscures the chart and indicates a failure in generating the requested annotations.",
-            "No annotations are present in the image.",
-            "The original chart is not preserved due to the error message.",
-            "The error message is not stylistically consistent with the chart."
-          ]
-        },
-        {
-          "judge_model": {
             "provider": "openai",
             "model_name": "gpt-5.2",
-            "timestamp": "2026-03-23T03:07:03.309398"
+            "timestamp": "2026-03-26T00:07:05.524959"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 1.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotated output failed to render and contains only an error message, with no ring labels or arrows; the chart is not preserved, so the task requirements are not met.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "Annotated image shows an error message ('Error: root is not defined') instead of the requested labels/arrows",
-            "No annotations (labels or arrows) are present to identify the rings",
-            "Original chart is not preserved/visible in the annotated output; output appears to be a broken render",
-            "Styling is inconsistent with the chart (plain error text on white background)"
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-26T00:07:17.828071"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -3623,11 +3593,12 @@
           ],
           "annotation_images": {
             "annotated": "75a96a6a15fb/annotated.png",
+            "diff": "75a96a6a15fb/diff.png",
             "input_images": {
               "d3": "75a96a6a15fb/input_d3.png"
-            },
-            "diff": "75a96a6a15fb/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3661,7 +3632,8 @@
             "The text for \"top-level packages (depth 1)\" is cut off at the beginning of the word \"top\"."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4399,6 +4371,28 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant, and the chart is perfectly preserved. The style is consistent with the original chart.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:42.968840"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations generally refer to the intended hierarchy levels, but the shared vertical connector and lack of clear arrowheads make targeting ambiguous and overlapping text reduces readability; chart data itself is preserved.",
+          "issues": [
+            "Arrows are rendered as a single thin vertical line without clear arrowheads, making directionality unclear.",
+            "All labels are stacked near the top and connected via the same vertical line, so each label does not unambiguously point to its specific ring segment.",
+            "Label placements sit on top of chart areas (overlapping the sunburst rings), reducing clarity.",
+            "Text does not exactly match requested wording (uses 'Top-Level Packages', 'Sub-Packages', 'Classes' with capitalization/hyphenation differences and adds parentheses formatting).",
+            "Annotation styling (black serif-like text and gray line) does not match the chart\u2019s original palette/style."
+          ]
         }
       ]
     },
@@ -4481,6 +4475,28 @@
             "The text labels for 'flare' and 'top-level packages' overlap with the chart elements.",
             "The text for 'flare' is not exactly 'flare' but 'flare'.",
             "The arrows are black, which is not consistent with the chart's color palette."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:39.705733"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 1.0,
+            "Relevant": 0.0,
+            "Preservant": 2.0,
+            "Consistent": 1.0
+          },
+          "explanation": "The annotated image does not include the requested ring-structure labels or arrows and instead adds unrelated black triangular marks in the margin, making the annotations irrelevant and imprecise while slightly defacing the chart.",
+          "issues": [
+            "No required text labels present (missing 'flare', 'top-level packages (depth 1)', 'sub-packages (depth 2)', 'individual classes (depth 3)').",
+            "No arrows from labels to the corresponding rings; only a few black triangular marks appear in the top-left margin.",
+            "Added black shapes do not target any specific ring of the sunburst (wrong location/target).",
+            "Black marks are visually distracting and clash with the chart palette/style.",
+            "Original chart is mostly intact, but added marks alter the image area (minor defacement)."
           ]
         }
       ]

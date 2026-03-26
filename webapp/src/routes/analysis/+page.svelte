@@ -12,7 +12,8 @@
 		Play,
 		History,
 		Download,
-		Layers
+		Layers,
+		Users
 	} from 'lucide-svelte';
 	import { goto } from '$app/navigation';
 	import {
@@ -41,6 +42,19 @@
 	import AgreementMetricsSection from '$lib/components/AgreementMetricsSection.svelte';
 	import VlmJudgeVsManualSection from '$lib/components/VlmJudgeVsManualSection.svelte';
 	import { metricsForPairs, rankVlmManualRows, type VlmManualMetricRow } from '$lib/vlmHumanComparison';
+	import { buildRubricScoreFacetData } from '$lib/rubricScoreFacetData';
+	import RubricScoreFacetHeatmaps from '$lib/components/RubricScoreFacetHeatmaps.svelte';
+	import {
+		type EvaluatorScoreContext,
+		collectRubricSamples,
+		effectiveManualPids,
+		manualRubricMeanForPid,
+		manualRubricSamples,
+		vlmRubricMeanForJudge,
+		vlmRubricSamples,
+		resultIsScorableManual,
+		resultIsScorableVlm
+	} from '$lib/analysisEvaluatorScores';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');
@@ -63,6 +77,9 @@
 	let filterPromptLevels = $state<string[]>([]);
 	let filterDescLevels = $state<string[]>([]);
 	let filterEvaluators = $state<string[]>([]);
+	let filterVlmJudges = $state<string[]>([]);
+	/** mean = one scalar per result per side; all = each evaluator/judge score is its own sample */
+	let evaluatorSampleMode = $state<'mean' | 'all'>('all');
 
 	// ── Selection state ───────────────────────────────────────────────
 	let selectedKeys = $state<Set<string>>(new Set());
@@ -70,22 +87,29 @@
 	let selectedConfigKeys = $state<Set<string>>(new Set());
 	let configHistoryExpanded = $state(true);
 
-	// ── VLM Judge model selector ──────────────────────────────────────
-	let selectedVlmJudge = $state<string>('');
-
-	// ── Manual+VLM card selectors ────────────────────────────────────
-	let manualVlmSelectedJudge = $state<string>('');
-	let manualVlmSelectedParticipant = $state<string>('');
-
 	// ── Viz dimension selector ────────────────────────────────────────
 	let selectedDimension = $state<DimensionKey>('input_output');
 
 	// ── Aggregation mode toggle ──────────────────────────────────────
 	let aggregateByModel = $state(false);
+	let includeRenderErrors = $state(true);
+
+	function hasRenderingError(r: AnalysisResult): boolean {
+		const ore = r.output_render_error;
+		if (ore != null && String(ore).trim().length > 0) return true;
+		const ire = r.input_render_errors;
+		if (ire && typeof ire === 'object') {
+			for (const v of Object.values(ire)) {
+				if (v != null && String(v).trim().length > 0) return true;
+			}
+		}
+		return false;
+	}
 
 	// ── Collapsible sections ──────────────────────────────────────────
 	let filtersExpanded = $state(true);
 	let resultsListExpanded = $state(true);
+	let selectEvaluatorsExpanded = $state(true);
 
 	// ── Unique values from all results ────────────────────────────────
 	const allModelNames = $derived([...new Set(analysisState.results.map((r) => r.model_name))].sort());
@@ -204,6 +228,26 @@
 	const selectedResults = $derived.by(() => {
 		if (selectionMode === 'all') return configFilteredResults;
 		return configFilteredResults.filter((r) => selectedKeys.has(resultKey(r)));
+	});
+
+	/** Subset of selected results used for charts, agreement, VLM vs manual, and CSV when excluding render failures */
+	const aggregationResults = $derived.by(() => {
+		if (includeRenderErrors) return selectedResults;
+		return selectedResults.filter((r) => !hasRenderingError(r));
+	});
+
+	const evaluatorScoreContext = $derived<EvaluatorScoreContext>({
+		catalog: scoringRubricsState.rubrics,
+		filterEvaluators,
+		filterVlmJudges,
+		sampleMode: evaluatorSampleMode
+	});
+
+	const vlmChartSubtitle = $derived.by(() => {
+		const n = filterVlmJudges.length;
+		const scope = n === 0 ? 'all judges' : `${n} selected`;
+		const mode = evaluatorSampleMode === 'mean' ? 'mean/result' : 'all scores';
+		return `${scope}, ${mode}`;
 	});
 
 	// ── Split selected results into four sections ───────────────────
@@ -387,40 +431,15 @@
 			});
 	});
 
-	// ── Available VLM judge models across selected results ────────────
+	// ── VLM judge models in aggregation set (charts / Select Evaluators chips) ─
 	const availableVlmJudges = $derived.by(() => {
 		const judges = new Set<string>();
-		for (const r of selectedResults) {
+		for (const r of aggregationResults) {
 			for (const ev of r.vlm_evaluations ?? []) {
 				judges.add(ev.judge_model.model_name);
 			}
 		}
 		return [...judges].sort();
-	});
-
-	// ── Manual+VLM: available judges & participants ─────────────────
-	const manualVlmAvailableJudges = $derived.by(() => {
-		const judges = new Set<string>();
-		for (const r of manualVlmResults) {
-			for (const ev of r.vlm_evaluations ?? []) {
-				judges.add(ev.judge_model.model_name);
-			}
-		}
-		return [...judges].sort();
-	});
-
-	const manualVlmAvailableParticipants = $derived.by(() => {
-		const pids = new Set<string>();
-		for (const r of manualVlmResults) {
-			if (r.manual_evaluations) {
-				for (const pid of Object.keys(r.manual_evaluations)) {
-					if (filterEvaluators.length === 0 || filterEvaluators.includes(pid)) {
-						pids.add(pid);
-					}
-				}
-			}
-		}
-		return [...pids].sort();
 	});
 
 	const manualVlmGrouped = $derived(groupResultsByDatasetChartTask(manualVlmResults));
@@ -456,48 +475,6 @@
 			}
 		}
 		return maxScore || 10;
-	}
-
-	// ── Extract per-rubric scores (strict separation) ────────────────
-	function getManualScores(r: AnalysisResult): Record<string, number> | null {
-		const evals = r.manual_evaluations;
-		if (!evals || Object.keys(evals).length === 0) return null;
-		const taskType = r.task_type ?? 'qa';
-		const rubric = scoringRubricsState.rubrics?.[taskType];
-		const kwById: Record<string, string> = {};
-		if (rubric) {
-			for (const q of rubric) kwById[q.keyword.toLowerCase().replace(/ /g, '_')] = q.keyword;
-		}
-		const sums: Record<string, number> = {};
-		const counts: Record<string, number> = {};
-		for (const [pid, participantEval] of Object.entries(evals)) {
-			if (filterEvaluators.length > 0 && !filterEvaluators.includes(pid)) continue;
-			const responses = participantEval.manual_evaluation_results?.responses;
-			if (!responses || !Array.isArray(responses)) continue;
-			for (const resp of responses) {
-				const kw = kwById[resp.question_id] ?? resp.question_id;
-				if (resp.value != null) {
-					sums[kw] = (sums[kw] ?? 0) + Number(resp.value);
-					counts[kw] = (counts[kw] ?? 0) + 1;
-				}
-			}
-		}
-		const scores: Record<string, number> = {};
-		for (const kw of Object.keys(sums)) {
-			scores[kw] = sums[kw] / counts[kw];
-		}
-		return Object.keys(scores).length > 0 ? scores : null;
-	}
-
-	function getVlmScores(r: AnalysisResult, vlmJudgeModel: string): Record<string, number> | null {
-		if (!r.vlm_evaluations || r.vlm_evaluations.length === 0) return null;
-		if (!vlmJudgeModel) {
-			const last = r.vlm_evaluations[r.vlm_evaluations.length - 1];
-			return last.scores;
-		}
-		const eval_ = r.vlm_evaluations.find((e) => e.judge_model.model_name === vlmJudgeModel);
-		if (!eval_) return null;
-		return eval_.scores;
 	}
 
 	// ── Statistics helpers ─────────────────────────────────────────────
@@ -602,39 +579,20 @@
 	const RUBRIC_COLORS = ['#4269d0', '#eeb217', '#ff725c', '#6cc5b0', '#3ba951'];
 
 	// ── Generic chart builder helpers ─────────────────────────────────
-	type ScoreExtractor = (r: AnalysisResult) => Record<string, number> | null;
-
-	function collectScores(
-		results: AnalysisResult[],
-		scoreExtractor: ScoreExtractor,
-		rubric: string,
-		byModel: boolean
-	): number[] {
-		if (!byModel) {
-			return results
-				.map((r) => scoreExtractor(r)?.[rubric])
-				.filter((s): s is number => s !== undefined && s !== null);
-		}
-		const modelMap = new Map<string, number[]>();
-		for (const r of results) {
-			const score = scoreExtractor(r)?.[rubric];
-			if (score === undefined || score === null) continue;
-			const model = r.model_name;
-			if (!modelMap.has(model)) modelMap.set(model, []);
-			modelMap.get(model)!.push(score);
-		}
-		return [...modelMap.values()].map((scores) => mean(scores));
-	}
-
 	function buildDimensionImpactOption(
 		results: AnalysisResult[],
-		scoreExtractor: ScoreExtractor,
+		side: 'manual' | 'vlm',
+		ctx: EvaluatorScoreContext,
 		emptyMsg: string
 	): EChartsOption {
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
 
-		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		const scorableResults = results.filter((r) =>
+			side === 'manual'
+				? resultIsScorableManual(r, rubrics, ctx)
+				: resultIsScorableVlm(r, rubrics, ctx)
+		);
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
 
 		const dimValues = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))].sort();
@@ -658,7 +616,7 @@
 				const dimResults = scorableResults.filter(
 					(r) => getDimensionValue(r, selectedDimension) === dimVal
 				);
-				const dataPoints = collectScores(dimResults, scoreExtractor, rubric, aggregateByModel);
+				const dataPoints = collectRubricSamples(dimResults, rubric, side, aggregateByModel, ctx);
 				sampleCounts.set(`${di}:${ri}`, dataPoints.length);
 				const avg = mean(dataPoints);
 				const err = ci95(dataPoints);
@@ -772,13 +730,18 @@
 
 	function buildModelComparisonOption(
 		results: AnalysisResult[],
-		scoreExtractor: ScoreExtractor,
+		side: 'manual' | 'vlm',
+		ctx: EvaluatorScoreContext,
 		emptyMsg: string
 	): EChartsOption {
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
 
-		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		const scorableResults = results.filter((r) =>
+			side === 'manual'
+				? resultIsScorableManual(r, rubrics, ctx)
+				: resultIsScorableVlm(r, rubrics, ctx)
+		);
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
 
 		const modelNames = [...new Set(scorableResults.map((r) => r.model_name))].sort();
@@ -800,9 +763,7 @@
 			for (let mi = 0; mi < modelNames.length; mi++) {
 				const model = modelNames[mi];
 				const modelResults = scorableResults.filter((r) => r.model_name === model);
-				const scores = modelResults
-					.map((r) => scoreExtractor(r)?.[rubric])
-					.filter((s): s is number => s !== undefined && s !== null);
+				const scores = collectRubricSamples(modelResults, rubric, side, false, ctx);
 				sampleCounts.set(`${mi}:${ri}`, scores.length);
 				const avg = mean(scores);
 				const err = ci95(scores);
@@ -917,7 +878,8 @@
 	// ── Generic violin chart builder ─────────────────────────────────
 	function buildViolinOption(
 		results: AnalysisResult[],
-		scoreExtractor: ScoreExtractor,
+		side: 'manual' | 'vlm',
+		ctx: EvaluatorScoreContext,
 		categoryExtractor: (r: AnalysisResult) => string,
 		categoryAxisName: string,
 		emptyMsg: string
@@ -925,7 +887,11 @@
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
 
-		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		const scorableResults = results.filter((r) =>
+			side === 'manual'
+				? resultIsScorableManual(r, rubrics, ctx)
+				: resultIsScorableVlm(r, rubrics, ctx)
+		);
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
 
 		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
@@ -943,7 +909,7 @@
 				const cat = categories[ci];
 				const rubric = rubrics[ri];
 				const catResults = scorableResults.filter((r) => categoryExtractor(r) === cat);
-				const scores = collectScores(catResults, scoreExtractor, rubric, aggregateByModel);
+				const scores = collectRubricSamples(catResults, rubric, side, aggregateByModel, ctx);
 
 				const kde = scores.length >= 2 ? gaussianKDE(scores, 50, 0, maxScore) : [];
 				const profile = {
@@ -1119,7 +1085,8 @@
 	// ── Generic boxplot chart builder ────────────────────────────────
 	function buildBoxplotOption(
 		results: AnalysisResult[],
-		scoreExtractor: ScoreExtractor,
+		side: 'manual' | 'vlm',
+		ctx: EvaluatorScoreContext,
 		categoryExtractor: (r: AnalysisResult) => string,
 		categoryAxisName: string,
 		emptyMsg: string
@@ -1127,7 +1094,11 @@
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartOption(emptyMsg);
 
-		const scorableResults = results.filter((r) => scoreExtractor(r) !== null);
+		const scorableResults = results.filter((r) =>
+			side === 'manual'
+				? resultIsScorableManual(r, rubrics, ctx)
+				: resultIsScorableVlm(r, rubrics, ctx)
+		);
 		if (scorableResults.length === 0) return emptyChartOption(emptyMsg);
 
 		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
@@ -1144,7 +1115,7 @@
 				const cat = categories[ci];
 				const rubric = rubrics[ri];
 				const catResults = scorableResults.filter((r) => categoryExtractor(r) === cat);
-				const scores = collectScores(catResults, scoreExtractor, rubric, aggregateByModel);
+				const scores = collectRubricSamples(catResults, rubric, side, aggregateByModel, ctx);
 
 				const q = quartiles(scores);
 				boxStats.set(`${ci}:${ri}`, { ...q, n: scores.length, avg: mean(scores) });
@@ -1301,24 +1272,46 @@
 
 	// ── Viz 1: Dimension Impact (Manual + VLM side by side) ──────────
 	const dimImpactManualOption = $derived.by((): EChartsOption =>
-		buildDimensionImpactOption(selectedResults, getManualScores, 'No results with manual evaluation')
+		buildDimensionImpactOption(
+			aggregationResults,
+			'manual',
+			evaluatorScoreContext,
+			'No results with manual evaluation'
+		)
 	);
 	const dimImpactVlmOption = $derived.by((): EChartsOption =>
-		buildDimensionImpactOption(selectedResults, (r) => getVlmScores(r, selectedVlmJudge), 'No results with selected VLM-Judge')
+		buildDimensionImpactOption(
+			aggregationResults,
+			'vlm',
+			evaluatorScoreContext,
+			'No VLM-Judge scores for current evaluator selection'
+		)
 	);
 
 	// ── Viz 2: Model Comparison (Manual + VLM side by side) ──────────
 	const modelCompManualOption = $derived.by((): EChartsOption =>
-		buildModelComparisonOption(selectedResults, getManualScores, 'No results with manual evaluation')
+		buildModelComparisonOption(
+			aggregationResults,
+			'manual',
+			evaluatorScoreContext,
+			'No results with manual evaluation'
+		)
 	);
 	const modelCompVlmOption = $derived.by((): EChartsOption =>
-		buildModelComparisonOption(selectedResults, (r) => getVlmScores(r, selectedVlmJudge), 'No results with selected VLM-Judge')
+		buildModelComparisonOption(
+			aggregationResults,
+			'vlm',
+			evaluatorScoreContext,
+			'No VLM-Judge scores for current evaluator selection'
+		)
 	);
 
 	// ── Violin: Dimension Impact (Manual + VLM side by side) ─────────
 	const dimImpactManualViolinOption = $derived.by((): EChartsOption =>
 		buildViolinOption(
-			selectedResults, getManualScores,
+			aggregationResults,
+			'manual',
+			evaluatorScoreContext,
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
 			'No results with manual evaluation'
@@ -1326,17 +1319,21 @@
 	);
 	const dimImpactVlmViolinOption = $derived.by((): EChartsOption =>
 		buildViolinOption(
-			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			aggregationResults,
+			'vlm',
+			evaluatorScoreContext,
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
-			'No results with selected VLM-Judge'
+			'No VLM-Judge scores for current evaluator selection'
 		)
 	);
 
 	// ── Violin: Model Comparison (Manual + VLM side by side) ─────────
 	const modelCompManualViolinOption = $derived.by((): EChartsOption =>
 		buildViolinOption(
-			selectedResults, getManualScores,
+			aggregationResults,
+			'manual',
+			evaluatorScoreContext,
 			(r) => r.model_name,
 			'Model',
 			'No results with manual evaluation'
@@ -1344,17 +1341,21 @@
 	);
 	const modelCompVlmViolinOption = $derived.by((): EChartsOption =>
 		buildViolinOption(
-			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			aggregationResults,
+			'vlm',
+			evaluatorScoreContext,
 			(r) => r.model_name,
 			'Model',
-			'No results with selected VLM-Judge'
+			'No VLM-Judge scores for current evaluator selection'
 		)
 	);
 
 	// ── Boxplot: Dimension Impact (Manual + VLM side by side) ────────
 	const dimImpactManualBoxplotOption = $derived.by((): EChartsOption =>
 		buildBoxplotOption(
-			selectedResults, getManualScores,
+			aggregationResults,
+			'manual',
+			evaluatorScoreContext,
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
 			'No results with manual evaluation'
@@ -1362,17 +1363,31 @@
 	);
 	const dimImpactVlmBoxplotOption = $derived.by((): EChartsOption =>
 		buildBoxplotOption(
-			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			aggregationResults,
+			'vlm',
+			evaluatorScoreContext,
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
-			'No results with selected VLM-Judge'
+			'No VLM-Judge scores for current evaluator selection'
 		)
 	);
+
+	const rubricScoreFacetModel = $derived.by(() => {
+		const rubrics = getRubricsForResults(aggregationResults);
+		return buildRubricScoreFacetData(
+			aggregationResults,
+			rubrics,
+			(r) => getDimensionValue(r, selectedDimension),
+			evaluatorScoreContext
+		);
+	});
 
 	// ── Boxplot: Model Comparison (Manual + VLM side by side) ────────
 	const modelCompManualBoxplotOption = $derived.by((): EChartsOption =>
 		buildBoxplotOption(
-			selectedResults, getManualScores,
+			aggregationResults,
+			'manual',
+			evaluatorScoreContext,
 			(r) => r.model_name,
 			'Model',
 			'No results with manual evaluation'
@@ -1380,16 +1395,18 @@
 	);
 	const modelCompVlmBoxplotOption = $derived.by((): EChartsOption =>
 		buildBoxplotOption(
-			selectedResults, (r) => getVlmScores(r, selectedVlmJudge),
+			aggregationResults,
+			'vlm',
+			evaluatorScoreContext,
 			(r) => r.model_name,
 			'Model',
-			'No results with selected VLM-Judge'
+			'No VLM-Judge scores for current evaluator selection'
 		)
 	);
 
 	// ── Inter-Rater Agreement (Manual Evaluations) ──────────────────
 	const manualAgreement = $derived.by((): AgreementResult | null => {
-		const resultsWithEvals = selectedResults.filter(
+		const resultsWithEvals = aggregationResults.filter(
 			(r) => r.manual_evaluations && Object.keys(r.manual_evaluations).length >= 2
 		);
 		if (resultsWithEvals.length === 0) return null;
@@ -1432,40 +1449,49 @@
 	});
 
 	const vlmAgreement = $derived.by((): AgreementResult | null => {
-		const ratings = buildVlmJudgeRatingsFromResults(selectedResults);
+		const ratings = buildVlmJudgeRatingsFromResults(
+			aggregationResults,
+			filterVlmJudges.length > 0 ? filterVlmJudges : undefined
+		);
 		if (Object.keys(ratings).length < 2) return null;
-		const maxScore = getMaxScoreForResults(selectedResults);
+		const maxScore = getMaxScoreForResults(aggregationResults);
 		const values = Array.from({ length: Math.max(maxScore, 3) + 1 }, (_, i) => i);
 		return computeAgreementStats(ratings, values);
 	});
 
 	const vlmVsManualRubrics = $derived.by((): { name: string; rows: VlmManualMetricRow[] }[] => {
-		const judges = new Set<string>();
-		for (const r of selectedResults) {
+		const base = evaluatorScoreContext;
+		/** Manual side: always mean across selected evaluators per result (ignores Mean/All scores toggle). */
+		const manualMeanCtx: EvaluatorScoreContext = {
+			catalog: base.catalog,
+			filterEvaluators: base.filterEvaluators,
+			filterVlmJudges: base.filterVlmJudges,
+			sampleMode: 'mean'
+		};
+
+		const judgeSet = new Set<string>();
+		for (const r of aggregationResults) {
 			for (const ev of r.vlm_evaluations ?? []) {
-				judges.add(ev.judge_model.model_name);
+				const j = ev.judge_model.model_name;
+				if (filterVlmJudges.length === 0 || filterVlmJudges.includes(j)) judgeSet.add(j);
 			}
 		}
-		const judgeList = [...judges].sort();
+		const judgeList = [...judgeSet].sort();
 		if (judgeList.length === 0) return [];
 
-		const rubricNames = getRubricsForResults(selectedResults);
+		const rubricNames = getRubricsForResults(aggregationResults);
 		const blocks: { name: string; rows: VlmManualMetricRow[] }[] = [];
 
 		for (const rubric of rubricNames) {
 			const rowDrafts: Omit<VlmManualMetricRow, 'rank'>[] = [];
-
 			for (const j of judgeList) {
 				const pairs: { h: number; v: number }[] = [];
-				for (const r of selectedResults) {
-					const manual = getManualScores(r);
-					if (!manual) continue;
-					const h = manual[rubric];
-					if (h === undefined || !Number.isFinite(h)) continue;
-					const vlm = getVlmScores(r, j);
-					if (!vlm) continue;
-					const v = vlm[rubric];
-					if (v === undefined || !Number.isFinite(v)) continue;
+				for (const r of aggregationResults) {
+					const hs = manualRubricSamples(r, rubric, manualMeanCtx);
+					if (hs.length === 0) continue;
+					const h = hs[0]!;
+					const v = vlmRubricMeanForJudge(r, rubric, j, filterVlmJudges);
+					if (v == null || !Number.isFinite(v)) continue;
 					pairs.push({ h, v });
 				}
 				if (pairs.length === 0) continue;
@@ -1478,7 +1504,6 @@
 					n: m.n
 				});
 			}
-
 			if (rowDrafts.length > 0) {
 				blocks.push({ name: rubric, rows: rankVlmManualRows(rowDrafts) });
 			}
@@ -1486,6 +1511,10 @@
 
 		return blocks;
 	});
+
+	const vlmVsManualSectionTitle = 'VLM-Judge vs manual mean (per rubric)';
+	const vlmVsManualSectionDesc =
+		'Human scores are always the mean across selected manual evaluators per benchmark row. Each row is one VLM-Judge model; rank reflects alignment with that manual mean (lower MAE and higher Spearman are better). The Mean per result / All scores toggle applies only to the charts above, not this table.';
 
 	function emptyChartOption(message: string): EChartsOption {
 		return {
@@ -1561,29 +1590,62 @@
 		return str;
 	}
 
+	function csvSafeHeaderPart(s: string): string {
+		return s.replace(/[^a-zA-Z0-9._-]+/g, '_');
+	}
+
 	function exportCsv() {
-		if (selectedResults.length === 0) return;
+		if (aggregationResults.length === 0) return;
 
-		const rubrics = getRubricsForResults(selectedResults);
-
-		const vlmJudges = selectedVlmJudge
-			? [selectedVlmJudge]
-			: [...new Set(
-				selectedResults.flatMap((r) =>
-					(r.vlm_evaluations ?? []).map((e) => e.judge_model.model_name)
-				)
-			)].sort();
+		const rubrics = getRubricsForResults(aggregationResults);
+		const ctx: EvaluatorScoreContext = {
+			catalog: scoringRubricsState.rubrics,
+			filterEvaluators,
+			filterVlmJudges,
+			sampleMode: evaluatorSampleMode
+		};
 
 		const fixedHeaders = [
 			'model_name', 'dataset_id', 'chart_id', 'task_id', 'task_type',
 			'inputs_used', 'output_type', 'prompt_level', 'description_level', 'score_source', 'status'
 		];
-		const manualHeaders = rubrics.map((k) => `manual_${k}`);
-		const vlmHeaders = vlmJudges.flatMap((judge) => rubrics.map((k) => `vlm_${judge}_${k}`));
-		const headers = [...fixedHeaders, ...manualHeaders, ...vlmHeaders];
 
+		const manualPidsUnion = [
+			...new Set(
+				aggregationResults.flatMap((r) => effectiveManualPids(r, filterEvaluators))
+			)
+		].sort();
+		const vlmJudgesUnion = [
+			...new Set(
+				aggregationResults.flatMap((r) =>
+					(r.vlm_evaluations ?? [])
+						.map((e) => e.judge_model.model_name)
+						.filter((j) => filterVlmJudges.length === 0 || filterVlmJudges.includes(j))
+				)
+			)
+		].sort();
+
+		let scoreHeaders: string[];
+		if (evaluatorSampleMode === 'mean') {
+			scoreHeaders = [
+				...rubrics.map((k) => `manual_mean_${csvSafeHeaderPart(k)}`),
+				...rubrics.map((k) => `vlm_mean_${csvSafeHeaderPart(k)}`)
+			];
+		} else {
+			scoreHeaders = [
+				...manualPidsUnion.flatMap((pid) =>
+					rubrics.map((k) => `manual_${csvSafeHeaderPart(pid)}_${csvSafeHeaderPart(k)}`)
+				),
+				...vlmJudgesUnion.flatMap((j) =>
+					rubrics.map((k) => `vlm_${csvSafeHeaderPart(j)}_${csvSafeHeaderPart(k)}`)
+				)
+			];
+		}
+
+		const headers = [...fixedHeaders, ...scoreHeaders];
 		const rows: string[][] = [headers];
-		for (const r of selectedResults) {
+
+		for (const r of aggregationResults) {
 			const fixed = [
 				r.model_name,
 				r.dataset_id,
@@ -1597,13 +1659,34 @@
 				r.score_source ?? '',
 				r.status ?? ''
 			];
-			const manualScores = getManualScores(r);
-			const manualCols = rubrics.map((k) => manualScores?.[k]?.toFixed(3) ?? '');
-			const vlmCols = vlmJudges.flatMap((judge) => {
-				const scores = getVlmScores(r, judge);
-				return rubrics.map((k) => scores?.[k]?.toFixed(3) ?? '');
-			});
-			rows.push([...fixed, ...manualCols, ...vlmCols]);
+
+			const scoreCols: string[] = [];
+			if (evaluatorSampleMode === 'mean') {
+				for (const k of rubrics) {
+					const s = manualRubricSamples(r, k, ctx);
+					scoreCols.push(s[0] != null ? s[0]!.toFixed(3) : '');
+				}
+				for (const k of rubrics) {
+					const s = vlmRubricSamples(r, k, ctx);
+					scoreCols.push(s[0] != null ? s[0]!.toFixed(3) : '');
+				}
+			} else {
+				const cat = scoringRubricsState.rubrics;
+				for (const pid of manualPidsUnion) {
+					for (const k of rubrics) {
+						const v = manualRubricMeanForPid(r, k, pid, cat);
+						scoreCols.push(v != null ? v.toFixed(3) : '');
+					}
+				}
+				for (const j of vlmJudgesUnion) {
+					for (const k of rubrics) {
+						const v = vlmRubricMeanForJudge(r, k, j, filterVlmJudges);
+						scoreCols.push(v != null ? v.toFixed(3) : '');
+					}
+				}
+			}
+
+			rows.push([...fixed, ...scoreCols]);
 		}
 
 		const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\n');
@@ -1611,7 +1694,7 @@
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = `analysis_results_${selectedResults.length}.csv`;
+		a.download = `analysis_results_${aggregationResults.length}.csv`;
 		a.click();
 		URL.revokeObjectURL(url);
 	}
@@ -1924,33 +2007,6 @@
 							{/each}
 						</div>
 					</div>
-
-					<!-- Evaluator Filter -->
-					{#if allEvaluatorIds.length > 0}
-						<div>
-							<div class="mb-2 flex items-center justify-between">
-								<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Manual Evaluators</h3>
-								<div class="flex gap-2">
-									<button onclick={() => (filterEvaluators = [...allEvaluatorIds])} class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline">All</button>
-									<button onclick={() => (filterEvaluators = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-								</div>
-							</div>
-							<div class="flex flex-wrap gap-1.5">
-								{#each allEvaluatorIds as eid}
-									{@const active = filterEvaluators.includes(eid)}
-									<button
-										onclick={() => (filterEvaluators = toggleFilter(filterEvaluators, eid))}
-										class="rounded-md border px-2.5 py-1 font-mono text-xs transition-all
-											{active
-											? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
-											: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-									>
-										{eid.length > 12 ? eid.slice(0, 12) + '...' : eid}
-									</button>
-								{/each}
-							</div>
-						</div>
-					{/if}
 
 					<!-- Selection mode -->
 				<div class="border-t border-[var(--border-subtle)] pt-4">
@@ -2283,36 +2339,6 @@
 							</button>
 						{/if}
 					</div>
-					{#if manualVlmAvailableJudges.length > 0}
-						<div class="mb-2">
-							<label for="manvlm-judge-select" class="mb-1 block text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">VLM-Judge score source</label>
-							<select
-								id="manvlm-judge-select"
-								bind:value={manualVlmSelectedJudge}
-								class="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
-							>
-								<option value="">Latest available</option>
-								{#each manualVlmAvailableJudges as judge}
-									<option value={judge}>{judge}</option>
-								{/each}
-							</select>
-						</div>
-					{/if}
-					{#if manualVlmAvailableParticipants.length > 0}
-						<div class="mb-3">
-							<label for="manvlm-participant-select" class="mb-1 block text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Manual evaluator</label>
-							<select
-								id="manvlm-participant-select"
-								bind:value={manualVlmSelectedParticipant}
-								class="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
-							>
-								<option value="">All (averaged)</option>
-								{#each manualVlmAvailableParticipants as pid}
-									<option value={pid}>{pid.length > 20 ? pid.slice(0, 20) + '...' : pid}</option>
-								{/each}
-							</select>
-						</div>
-					{/if}
 					{#if manualVlmGrouped.length > 0}
 						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
 							{#each manualVlmGrouped as dsGroup}
@@ -2439,21 +2465,6 @@
 							</button>
 						{/if}
 					</div>
-					{#if availableVlmJudges.length > 0}
-						<div class="mb-3">
-							<label for="vlm-judge-select" class="mb-1 block text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Score source for charts</label>
-							<select
-								id="vlm-judge-select"
-								bind:value={selectedVlmJudge}
-								class="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50"
-							>
-								<option value="">Latest available</option>
-								{#each availableVlmJudges as judge}
-									<option value={judge}>{judge}</option>
-								{/each}
-							</select>
-						</div>
-					{/if}
 					{#if vlmGrouped.length > 0}
 						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
 							{#each vlmGrouped as judgeGroup}
@@ -2587,19 +2598,163 @@
 							<div>
 								<h2 class="text-sm font-semibold text-[var(--text-primary)]">Export Results as CSV</h2>
 								<p class="text-xs text-[var(--text-muted)]">
-									{selectedResults.length} result{selectedResults.length !== 1 ? 's' : ''} with metadata, manual scores, and VLM-Judge scores
+									{aggregationResults.length} row{aggregationResults.length !== 1 ? 's' : ''} (same set as score charts
+									{#if !includeRenderErrors && selectedResults.length !== aggregationResults.length}
+										; {selectedResults.length - aggregationResults.length} render-error row{selectedResults.length - aggregationResults.length !== 1 ? 's' : ''} excluded
+									{/if})
 								</p>
 							</div>
 						</div>
 						<button
 							onclick={exportCsv}
-							disabled={selectedResults.length === 0}
+							disabled={aggregationResults.length === 0}
 							class="flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-3.5 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/20 disabled:cursor-not-allowed disabled:opacity-40"
 						>
 							<Download class="h-3.5 w-3.5" />
 							Download CSV
 						</button>
 					</div>
+				</div>
+
+				<!-- Select Evaluators (manual + VLM-Judge; drives charts, agreement filter, CSV) -->
+				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+					<button
+						type="button"
+						onclick={() => (selectEvaluatorsExpanded = !selectEvaluatorsExpanded)}
+						class="flex w-full items-center justify-between px-6 py-4"
+					>
+						<div class="flex items-center gap-2">
+							<Users class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+							<h2 class="text-sm font-semibold text-[var(--text-primary)]">Select Evaluators</h2>
+						</div>
+						{#if selectEvaluatorsExpanded}
+							<ChevronDown class="h-4 w-4 text-[var(--text-muted)]" />
+						{:else}
+							<ChevronRight class="h-4 w-4 text-[var(--text-muted)]" />
+						{/if}
+					</button>
+					{#if selectEvaluatorsExpanded}
+						<div class="space-y-5 border-t border-[var(--border-subtle)] px-6 py-5">
+							<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+								<div class="min-w-0 flex-1">
+									<p class="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+										Manual &amp; VLM sample mode
+									</p>
+									<p class="mt-1 text-xs text-[var(--text-muted)]">
+										<span class="font-medium text-[var(--text-secondary)]">Mean per result</span> collapses
+										selected manual evaluators and VLM judges to one scalar per rubric per row.
+										<span class="font-medium text-[var(--text-secondary)]">All scores</span> uses every
+										included evaluation as its own sample.
+									</p>
+								</div>
+								<div class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+									<button
+										type="button"
+										onclick={() => (evaluatorSampleMode = 'mean')}
+										class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
+											{evaluatorSampleMode === 'mean'
+											? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+											: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+									>
+										Mean per result
+									</button>
+									<button
+										type="button"
+										onclick={() => (evaluatorSampleMode = 'all')}
+										class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
+											{evaluatorSampleMode === 'all'
+											? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+											: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+									>
+										All scores
+									</button>
+								</div>
+							</div>
+
+							{#if allEvaluatorIds.length > 0}
+								<div>
+									<div class="mb-2 flex items-center justify-between">
+										<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+											Manual evaluators
+										</h3>
+										<div class="flex gap-2">
+											<button
+												type="button"
+												onclick={() => (filterEvaluators = [...allEvaluatorIds])}
+												class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline"
+											>
+												All
+											</button>
+											<button
+												type="button"
+												onclick={() => (filterEvaluators = [])}
+												class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+											>
+												Clear
+											</button>
+										</div>
+									</div>
+									<div class="flex flex-wrap gap-1.5">
+										{#each allEvaluatorIds as eid}
+											{@const active = filterEvaluators.includes(eid)}
+											<button
+												type="button"
+												onclick={() => (filterEvaluators = toggleFilter(filterEvaluators, eid))}
+												class="rounded-md border px-2.5 py-1 font-mono text-xs transition-all
+													{active
+													? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
+													: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+											>
+												{eid.length > 12 ? eid.slice(0, 12) + '...' : eid}
+											</button>
+										{/each}
+									</div>
+								</div>
+							{/if}
+
+							{#if availableVlmJudges.length > 0}
+								<div>
+									<div class="mb-2 flex items-center justify-between">
+										<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+											VLM-Judge models
+										</h3>
+										<div class="flex gap-2">
+											<button
+												type="button"
+												onclick={() => (filterVlmJudges = [...availableVlmJudges])}
+												class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline"
+											>
+												All
+											</button>
+											<button
+												type="button"
+												onclick={() => (filterVlmJudges = [])}
+												class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+											>
+												Clear
+											</button>
+										</div>
+									</div>
+									<div class="flex flex-wrap gap-1.5">
+										{#each availableVlmJudges as judge}
+											{@const active = filterVlmJudges.includes(judge)}
+											<button
+												type="button"
+												onclick={() => (filterVlmJudges = toggleFilter(filterVlmJudges, judge))}
+												class="max-w-full truncate rounded-md border px-2.5 py-1 text-left text-xs transition-all
+													{active
+													? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-400'
+													: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+												title={judge}
+											>
+												{judge.length > 28 ? judge.slice(0, 28) + '...' : judge}
+											</button>
+										{/each}
+									</div>
+								</div>
+							{/if}
+						</div>
+					{/if}
 				</div>
 
 				{#if manualAgreement}
@@ -2618,20 +2773,25 @@
 					/>
 				{/if}
 
-				<VlmJudgeVsManualSection rubrics={vlmVsManualRubrics} />
+				<VlmJudgeVsManualSection
+					rubrics={vlmVsManualRubrics}
+					title={vlmVsManualSectionTitle}
+					description={vlmVsManualSectionDesc}
+				/>
 
-				<!-- Aggregation mode toggle -->
+				<!-- Aggregation: score level + render-error rows -->
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-					<div class="flex items-center justify-between">
-						<div>
-							<h3 class="text-sm font-semibold text-[var(--text-primary)]">Score Aggregation</h3>
-							<p class="text-xs text-[var(--text-muted)]">
+					<h3 class="text-sm font-semibold text-[var(--text-primary)]">Score Aggregation</h3>
+					<div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+						<div class="min-w-0 flex-1">
+							<p class="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">How scores combine</p>
+							<p class="mt-1 text-xs text-[var(--text-muted)]">
 								{aggregateByModel
 									? 'Per-model means: scores are averaged within each model first, then distributions are over model-level means'
 									: 'Raw scores: every individual (task \u00D7 model \u00D7 config) score is used directly'}
 							</p>
 						</div>
-						<div class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+						<div class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
 							<button
 								onclick={() => (aggregateByModel = true)}
 								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
@@ -2652,6 +2812,36 @@
 							</button>
 						</div>
 					</div>
+					<div class="mt-4 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-4 lg:flex-row lg:items-start lg:justify-between">
+						<div class="min-w-0 flex-1">
+							<p class="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Rendering errors</p>
+							<p class="mt-1 text-xs text-[var(--text-muted)]">
+								{includeRenderErrors
+									? 'Rows with output or input render failures stay in charts, agreement, VLM vs manual, and CSV.'
+									: 'Rows with a non-empty output_render_error or any input_render_errors entry are dropped from charts, agreement, VLM vs manual, and CSV.'}
+							</p>
+						</div>
+						<div class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+							<button
+								onclick={() => (includeRenderErrors = true)}
+								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
+									{includeRenderErrors
+									? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+									: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+							>
+								Include errors
+							</button>
+							<button
+								onclick={() => (includeRenderErrors = false)}
+								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
+									{!includeRenderErrors
+									? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
+									: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+							>
+								Exclude errors
+							</button>
+						</div>
+					</div>
 				</div>
 
 				<!-- Chart 1: Dimension Impact -->
@@ -2664,9 +2854,12 @@
 									{aggregateByModel
 										? 'Mean-of-model-means per rubric with 95% CI across models'
 										: 'Mean of all raw scores per rubric with 95% CI across individual results'}
+									{#if !includeRenderErrors}
+										{' '}(render-error rows excluded)
+									{/if}
 								</p>
 							</div>
-							<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">X-axis</span>
+							<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Dimension to Compare</span>
 						</div>
 						<div class="flex flex-wrap gap-1.5">
 							{#each Object.entries(DIMENSION_LABELS) as [key, label]}
@@ -2689,7 +2882,7 @@
 							<EChart option={dimImpactManualOption} height="420px" />
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<EChart option={dimImpactVlmOption} height="420px" />
 						</div>
 					</div>
@@ -2700,7 +2893,7 @@
 							<EChart option={dimImpactManualViolinOption} height="420px" />
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<EChart option={dimImpactVlmViolinOption} height="420px" />
 						</div>
 					</div>
@@ -2711,9 +2904,17 @@
 							<EChart option={dimImpactManualBoxplotOption} height="420px" />
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<EChart option={dimImpactVlmBoxplotOption} height="420px" />
 						</div>
+					</div>
+					<div class="mt-8 flex justify-center border-t border-[var(--border-subtle)] pt-8">
+						<RubricScoreFacetHeatmaps
+							model={rubricScoreFacetModel}
+							rubricColors={RUBRIC_COLORS}
+							isDark={isDark}
+							dimensionTitle={DIMENSION_LABELS[selectedDimension]}
+						/>
 					</div>
 				</div>
 
@@ -2723,6 +2924,9 @@
 						<h2 class="text-base font-semibold text-[var(--text-primary)]">Model Performance Comparison</h2>
 						<p class="text-xs text-[var(--text-muted)]">
 							Per-model rubric scores with 95% CI across tasks
+							{#if !includeRenderErrors}
+								{' '}(render-error rows excluded)
+							{/if}
 						</p>
 					</div>
 					<div class="grid gap-4 md:grid-cols-2">
@@ -2731,7 +2935,7 @@
 							<EChart option={modelCompManualOption} height="420px" />
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<EChart option={modelCompVlmOption} height="420px" />
 						</div>
 					</div>
@@ -2742,7 +2946,7 @@
 							<EChart option={modelCompManualViolinOption} height="420px" />
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<EChart option={modelCompVlmViolinOption} height="420px" />
 						</div>
 					</div>
@@ -2753,7 +2957,7 @@
 							<EChart option={modelCompManualBoxplotOption} height="420px" />
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge{selectedVlmJudge ? `: ${selectedVlmJudge}` : ' (latest)'}</h3>
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<EChart option={modelCompVlmBoxplotOption} height="420px" />
 						</div>
 					</div>

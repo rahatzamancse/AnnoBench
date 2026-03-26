@@ -190,12 +190,33 @@ class D3Renderer(BaseRenderer):
                     )
                     
                     page = await context.new_page()
-                    
+
+                    page_js_errors: list[str] = []
+
+                    def _on_page_error(exc: BaseException) -> None:
+                        page_js_errors.append(str(exc))
+
+                    page.on("pageerror", _on_page_error)
+
                     await page.goto(page_url, wait_until="networkidle")
-                    
+
                     # Wait for D3 to finish rendering
                     await page.wait_for_timeout(1000)
-                    
+
+                    d3_err = await page.evaluate(
+                        "() => window.__llmchartbenchD3Error"
+                    )
+                    render_err: str | None = None
+                    if d3_err:
+                        render_err = str(d3_err)
+                    elif page_js_errors:
+                        render_err = page_js_errors[0]
+                    if render_err:
+                        await browser.close()
+                        return RendererResult.from_error(
+                            f"Rendering error: {render_err}"
+                        )
+
                     # Try to find the SVG - D3 code typically appends directly to body
                     chart_element = await page.query_selector("body > svg")
                     if not chart_element:
@@ -272,11 +293,24 @@ class D3Renderer(BaseRenderer):
 </head>
 <body>
     <script>
+        window.__llmchartbenchD3Error = null;
+        function __llmchartbenchSetD3Error(msg) {{
+            if (msg == null || msg === "") return;
+            if (window.__llmchartbenchD3Error == null)
+                window.__llmchartbenchD3Error = String(msg);
+        }}
+        window.addEventListener("unhandledrejection", function (ev) {{
+            var r = ev.reason;
+            var m = (r && r.message) ? r.message : String(r);
+            __llmchartbenchSetD3Error(m);
+        }});
         try {{
             {escaped_code}
         }} catch (e) {{
             console.error("D3 rendering error:", e);
-            document.body.innerHTML = '<div style="color: #f87171; padding: 20px; font-family: monospace;">Error: ' + e.message + '</div>';
+            var msg = (e && e.message) ? e.message : String(e);
+            __llmchartbenchSetD3Error(msg);
+            document.body.innerHTML = '<div data-llmchartbench-d3-error="1" style="color: #f87171; padding: 20px; font-family: monospace;">Error: ' + msg + '</div>';
         }}
     </script>
 </body>

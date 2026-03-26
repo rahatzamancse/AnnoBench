@@ -3495,11 +3495,12 @@
           ],
           "annotation_images": {
             "annotated": "e108a115e1f1/annotated.png",
+            "diff": "e108a115e1f1/diff.png",
             "input_images": {
               "d3": "e108a115e1f1/input_d3.png"
-            },
-            "diff": "e108a115e1f1/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3530,7 +3531,8 @@
             "The red circle is not stylistically consistent with the original chart design."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4265,6 +4267,27 @@
           },
           "explanation": "The annotation correctly identifies Valjean as the node with the highest number of edges. The red circle is precisely placed around the node, and the arrow below the label points to it clearly. The annotation is fully visible, relevant to the task, preserves the original chart, and is stylistically consistent.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:48.510254"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The circle is roughly in the Valjean area but imprecise and overlapping, and the requested arrow pointing up from below the label is not present. The underlying chart remains unchanged.",
+          "issues": [
+            "Red circle is not centered precisely on the Valjean node; it covers multiple nearby nodes/labels (e.g., around Valjean/Marguerite).",
+            "Annotation overlaps chart elements (node markers and text labels), reducing clarity.",
+            "Required arrow below the Valjean label is missing.",
+            "Red annotation color/style is not consistent with the original chart palette (though acceptable for emphasis)."
+          ]
         }
       ]
     },
@@ -4345,6 +4368,26 @@
           "issues": [
             "The annotation task asked for an arrow below the label, but no arrow was added.",
             "The color of the circle is red, but the original chart uses different colors for nodes."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:44.773750"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The circle is clearly visible and the underlying chart is preserved, but it targets the wrong node and the requested arrow is absent, making the annotation not relevant to the task.",
+          "issues": [
+            "Red circle is placed on the node left of 'Valjean' (appears to be 'Labarre'), not on the 'Valjean' node.",
+            "Required arrow below the 'Valjean' label pointing to it is missing.",
+            "Annotation color (bright red) is not consistent with the chart\u2019s muted palette."
           ]
         }
       ]

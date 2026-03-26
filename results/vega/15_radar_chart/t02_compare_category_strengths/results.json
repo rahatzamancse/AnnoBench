@@ -3768,11 +3768,12 @@
           ],
           "annotation_images": {
             "annotated": "4e0bb494f49b/annotated.png",
+            "diff": "4e0bb494f49b/diff.png",
             "input_images": {
               "d3": "4e0bb494f49b/input_d3.png"
-            },
-            "diff": "4e0bb494f49b/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -3809,7 +3810,8 @@
             "The font size for the annotations is different from the original chart's font size."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -4585,6 +4587,27 @@
             "The annotations for 'key-1' and 'key-2' overlap with the axis labels.",
             "The font color of the annotations is red, which is not consistent with the original chart's color palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:38.163389"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations generally reference the correct categories and differences, but placement is sometimes imprecise and one label overlaps the chart. Red text is stylistically inconsistent, and labeling appears broader than just the strongest outperforming cases.",
+          "issues": [
+            "Some labels are not placed very close to the corresponding axis/category (e.g., the key-1 advantage text sits more in the interior than near the key-1 axis).",
+            "At least one annotation overlaps chart elements: the 'Cat 0 > Cat 1 by 25' text near key-3 overlaps the plotted value/line region, reducing clarity.",
+            "Text color (red) is not consistent with the original chart palette/style (original uses black/gray/blue/orange).",
+            "Task asks to label where each category strongly outperforms the other; annotations are added for many/all axes, including small differences, which may not meet the 'strongly outperforms' criterion."
+          ]
         }
       ]
     },
@@ -4631,18 +4654,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "9ff53b07e047/annotated.png",
             "input_images": {
               "d3": "9ff53b07e047/input_d3.png"
-            },
-            "diff": "9ff53b07e047/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: sin is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "9ff53b07e047/annotated.png",
-        "diff": "9ff53b07e047/diff.png",
         "input_images": {
           "d3": "9ff53b07e047/input_d3.png"
         }
@@ -4650,21 +4670,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:08:07.464135"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:34.228610"
           },
           "scores": {
-            "Precise": 0.0,
-            "Visible": 0.0,
-            "Relevant": 0.0,
-            "Preservant": 0.0,
-            "Consistent": 0.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotated image shows an error message 'Error: sin is not defined' instead of the requested annotations. Therefore, no annotations are present, and it's a syntax error.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "missing annotation",
-            "syntax error"
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:06.698636"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]

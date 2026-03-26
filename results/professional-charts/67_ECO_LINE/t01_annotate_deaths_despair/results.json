@@ -4619,11 +4619,12 @@
           ],
           "annotation_images": {
             "annotated": "50c3751f0da4/annotated.png",
+            "diff": "50c3751f0da4/diff.png",
             "input_images": {
               "d3": "50c3751f0da4/input_d3.png"
-            },
-            "diff": "50c3751f0da4/diff.png"
-          }
+            }
+          },
+          "reused": true
         },
         "manual_evaluations": null
       },
@@ -4658,7 +4659,8 @@
             "The font of the added labels and callouts is not perfectly consistent with the original chart's font."
           ]
         }
-      ]
+      ],
+      "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
     },
     {
       "model_info": {
@@ -5217,18 +5219,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "08fdf3b4c784/annotated.png",
             "input_images": {
               "d3": "08fdf3b4c784/input_d3.png"
-            },
-            "diff": "08fdf3b4c784/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: width is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "08fdf3b4c784/annotated.png",
-        "diff": "08fdf3b4c784/diff.png",
         "input_images": {
           "d3": "08fdf3b4c784/input_d3.png"
         }
@@ -5236,26 +5235,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:08:27.419574"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:09:01.811562"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations have several precision and relevance issues, particularly with the placement of callout arrows and the missing dashed line. There are also consistency issues with the font and callout box styles. The vertical line is slightly off, and its label is partially cut off. However, the original chart data and encoding are preserved.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical reference line is not precisely at 1996, it's slightly to the left.",
-            "The label 'OxyContin painkiller introduced' is slightly cut off at the top.",
-            "The callout '1. Deaths of despair were declining until the opioid epidemic hit' points to the wrong location; it should point to the early 1980s dip, but it points to the beginning of the 'All' line.",
-            "The callout '2. The downward trend ended earlier among middle-aged whites' points to the wrong location; it should point to the mid-1990s where the Whites line starts rising, but it points to the peak of the Whites line.",
-            "The dashed line 'Pre-1990s trend' is not present.",
-            "The font of the added labels does not match the original chart's font.",
-            "The callout boxes are not consistent with the chart's style."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:07.356655"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5303,18 +5314,15 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "80cdb7406f8d/annotated.png",
             "input_images": {
               "d3": "80cdb7406f8d/input_d3.png"
-            },
-            "diff": "80cdb7406f8d/diff.png"
-          }
+            }
+          },
+          "output_render_error": "Failed to render d3: Rendering error: chart is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "80cdb7406f8d/annotated.png",
-        "diff": "80cdb7406f8d/diff.png",
         "input_images": {
           "d3": "80cdb7406f8d/input_d3.png"
         }
@@ -5322,27 +5330,38 @@
       "vlm_evaluations": [
         {
           "judge_model": {
-            "provider": "google",
-            "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T22:07:54.925822"
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-26T00:08:14.546496"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "The annotations are mostly in the correct areas but lack pixel-level precision in placement and alignment. There are minor issues with text visibility and font consistency. The dashed line's trajectory is also questionable for representing a 'trend'.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical reference line is not precisely at 1996, it's slightly to the right.",
-            "The label 'OxyContin painkiller introduced' is slightly cut off at the top.",
-            "The arrow for callout 1 points to the general area of the dip, but not precisely to the lowest point.",
-            "The arrow for callout 2 points to the general area where the Whites line starts rising, but not precisely to the inflection point.",
-            "The dashed line for 'Pre-1990s trend' is not perfectly aligned with the starting point of the 'All' line.",
-            "The font of the added labels and callouts does not perfectly match the original chart's font.",
-            "The color of the added text is black, while the original chart uses a dark blue for its labels, leading to a minor inconsistency.",
-            "The dashed line for 'Pre-1990s trend' is not perfectly straight and seems to have a slight upward curve, which might not accurately represent a 'trend' without the opioid crisis if the original trend was flat or slightly declining."
+            "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-26T00:10:06.198051"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation images for VLM evaluation.",
+          "issues": [
+            "Missing annotation images"
           ]
         }
       ]
@@ -5484,19 +5503,16 @@
             "d3"
           ],
           "annotation_images": {
-            "annotated": "c9b57b7da550/annotated.png",
             "input_images": {
               "d3": "c9b57b7da550/input_d3.png"
-            },
-            "diff": "c9b57b7da550/diff.png"
+            }
           },
-          "chart_description": "A multi-line chart showing United States deaths of despair (suicide, drug or alcohol-related) per 100,000 people from 1979 to 2019, comparing whites aged 45-64 against the overall population\n\nThe x-axis spans 1979 to 2019 and the y-axis shows deaths per 100,000 people (20-80+). Two lines compare rates: cyan for whites aged 45-64 and dark blue for all ages/races combined."
+          "chart_description": "A multi-line chart showing United States deaths of despair (suicide, drug or alcohol-related) per 100,000 people from 1979 to 2019, comparing whites aged 45-64 against the overall population\n\nThe x-axis spans 1979 to 2019 and the y-axis shows deaths per 100,000 people (20-80+). Two lines compare rates: cyan for whites aged 45-64 and dark blue for all ages/races combined.",
+          "output_render_error": "Failed to render d3: Rendering error: width is not defined"
         },
         "manual_evaluations": null
       },
       "images": {
-        "annotated": "c9b57b7da550/annotated.png",
-        "diff": "c9b57b7da550/diff.png",
         "input_images": {
           "d3": "c9b57b7da550/input_d3.png"
         }
@@ -5506,29 +5522,18 @@
           "judge_model": {
             "provider": "google",
             "model_name": "gemini-2.5-flash",
-            "timestamp": "2026-03-25T21:58:29.221027"
+            "timestamp": "2026-03-26T00:10:15.720348"
           },
           "scores": {
-            "Precise": 2.0,
-            "Visible": 2.0,
-            "Relevant": 2.0,
-            "Preservant": 3.0,
-            "Consistent": 2.0
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
           },
-          "explanation": "Multiple annotations are missing, and the one that is present (vertical line) has issues with precision, labeling, and consistency. The callouts and the dashed line are entirely absent.",
+          "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
-            "The vertical reference line is not precisely at 1996, it's slightly to the left.",
-            "The label 'OxyContin painkiller introduced' for the vertical line is missing.",
-            "The callout '1. Deaths of despair were declining until the opioid epidemic hit' is missing.",
-            "The arrow for callout 1 is missing.",
-            "The callout '2. The downward trend ended earlier among middle-aged whites' is missing.",
-            "The arrow for callout 2 is missing.",
-            "The dashed line labeled 'Pre-1990s trend' is missing.",
-            "The callout numbers are missing.",
-            "The text for the callouts is not exactly matching the task (missing).",
-            "The dashed line is missing.",
-            "The vertical line is not dashed as is common for reference lines, it's solid.",
-            "The color of the vertical line is not consistent with the chart's palette."
+            "Missing annotation images"
           ]
         }
       ]

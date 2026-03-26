@@ -300,11 +300,16 @@ export interface ResultRowForVlmAgreement {
  * Only includes result rows where at least two distinct judge models produced scores.
  */
 export function buildVlmJudgeRatingsFromResults(
-	results: ResultRowForVlmAgreement[]
+	results: ResultRowForVlmAgreement[],
+	judgeAllowlist?: string[]
 ): Record<string, Record<string, Record<string, number>>> {
 	const ratings: Record<string, Record<string, Record<string, number>>> = {};
+	const allow =
+		judgeAllowlist && judgeAllowlist.length > 0 ? new Set(judgeAllowlist) : null;
 	for (const r of results) {
-		const evs = r.vlm_evaluations ?? [];
+		const evs = (r.vlm_evaluations ?? []).filter(
+			(e) => !allow || allow.has(e.judge_model.model_name)
+		);
 		const judges = new Set(evs.map((e) => e.judge_model.model_name));
 		if (judges.size < 2) continue;
 		const itemKey = `${r.dataset_id}/${r.chart_id}/${r.task_id}/${r.model_name}`;
