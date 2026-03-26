@@ -5,42 +5,50 @@
 	let {
 		model,
 		rubricColors,
+		heatmapColorBy = 'rubric',
 		isDark,
 		dimensionTitle
 	}: {
 		model: RubricScoreFacetModel | null;
 		rubricColors: string[];
+		heatmapColorBy?: 'rubric' | 'feature';
 		isDark: boolean;
 		dimensionTitle: string;
 	} = $props();
 
 	const spec = $derived(
 		model && model.rows.length > 0
-			? buildFacetChartSpec(model, rubricColors, isDark, dimensionTitle)
+			? buildFacetChartSpec(model, rubricColors, isDark, dimensionTitle, {
+					heatmapColorBy
+				})
 			: null
 	);
 
 	const yMid = $derived(spec ? (spec.plotY0 + spec.plotY1) / 2 : 0);
+
+	let showCellText = $state(true);
 </script>
 
 {#if spec && model && model.rows.length > 0}
-	<div class="facet-svg-root mx-auto w-full max-w-[min(100%,160rem)] overflow-x-auto">
-		<p
-			class="mb-3 text-center text-sm font-medium text-[var(--text-muted)]"
-			style="font-family: system-ui, sans-serif;"
-		>
-			Score distribution by rubric and score (Human vs VLM-Judge). Cell fill follows row %; Human rows show
-			manual evaluation count, VLM rows show VLM-Judge count per score bin.
-		</p>
-		<svg
-			class="mx-auto block h-auto max-w-full"
-			width={spec.width}
-			height={spec.height}
-			viewBox="0 0 {spec.width} {spec.height}"
-			role="img"
-			aria-label="Faceted rubric score heatmap"
-			style="font-family: system-ui, 'Segoe UI', Roboto, sans-serif;"
-		>
+	<div
+		class="facet-svg-root mx-auto flex w-full max-w-[min(100%,160rem)] flex-row items-start gap-4"
+	>
+		<div class="min-w-0 flex-1 overflow-x-auto">
+			<p
+				class="mb-3 text-center text-sm font-medium text-[var(--text-muted)]"
+				style="font-family: system-ui, sans-serif;"
+			>
+				Score distribution by rubric and score (Human vs VLM-Judge). Cell fill follows row %; 
+			</p>
+			<svg
+				class="mx-auto block h-auto max-w-full"
+				width={spec.width}
+				height={spec.height}
+				viewBox="0 0 {spec.width} {spec.height}"
+				role="img"
+				aria-label="Faceted rubric score heatmap"
+				style="font-family: system-ui, 'Segoe UI', Roboto, sans-serif;"
+			>
 			<text
 				x={spec.xYAxisTitle}
 				y={yMid}
@@ -151,27 +159,29 @@
 					stroke={c.stroke}
 					stroke-width={spec.strokeCell}
 				/>
-				<text
-					x={c.x + c.w / 2}
-					y={c.y + c.h * 0.38}
-					fill={spec.labelMain}
-					font-size={spec.fontSizeCellMain}
-					font-weight="700"
-					text-anchor="middle"
-					dominant-baseline="middle"
-				>
-					{c.textMain}
-				</text>
-				<text
-					x={c.x + c.w / 2}
-					y={c.y + c.h * 0.72}
-					fill={spec.labelMuted}
-					font-size={spec.fontSizeCellSub}
-					text-anchor="middle"
-					dominant-baseline="middle"
-				>
-					{c.textSub}
-				</text>
+				{#if showCellText}
+					<text
+						x={c.x + c.w / 2}
+						y={c.y + c.h * 0.38}
+						fill={spec.labelMain}
+						font-size={spec.fontSizeCellMain}
+						font-weight="700"
+						text-anchor="middle"
+						dominant-baseline="middle"
+					>
+						{c.textMain}
+					</text>
+					<text
+						x={c.x + c.w / 2}
+						y={c.y + c.h * 0.72}
+						fill={spec.labelMuted}
+						font-size={spec.fontSizeCellSub}
+						text-anchor="middle"
+						dominant-baseline="middle"
+					>
+						{c.textSub}
+					</text>
+				{/if}
 			{/each}
 
 			<line
@@ -190,7 +200,29 @@
 				stroke={spec.axisMajor}
 				stroke-width={spec.strokeAxis}
 			/>
-		</svg>
+			</svg>
+		</div>
+		<div
+			class="sticky top-2 flex shrink-0 flex-col items-center gap-2 border-l border-[var(--border-subtle)] pl-4 pt-6 sm:pt-10"
+		>
+			<span
+				class="max-w-[5rem] text-center text-[11px] font-medium leading-tight text-[var(--text-muted)]"
+				style="font-family: system-ui, sans-serif;"
+			>
+				Cell text
+			</span>
+			<label class="relative inline-flex cursor-pointer items-center">
+				<input
+					type="checkbox"
+					bind:checked={showCellText}
+					class="peer sr-only"
+					aria-label="Show or hide count text inside each heatmap cell"
+				/>
+				<div
+					class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)] peer-focus:outline-none"
+				></div>
+			</label>
+		</div>
 	</div>
 {:else}
 	<div

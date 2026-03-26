@@ -151,6 +151,8 @@ export interface BuildFacetChartOpts {
 	maxCellW?: number;
 	minCellH?: number;
 	maxCellH?: number;
+	/** Cell fill hue: column rubric (default) vs dimension row (feature). */
+	heatmapColorBy?: 'rubric' | 'feature';
 }
 
 function resolveCellSizes(
@@ -326,6 +328,7 @@ export function buildFacetChartSpec(
 	dimensionTitle: string,
 	opts: BuildFacetChartOpts = {}
 ): FacetChartSpec {
+	const heatmapColorBy = opts.heatmapColorBy ?? 'rubric';
 	const firstRow = model.rows[0];
 	if (!firstRow) {
 		return emptyFacetSpec(dimensionTitle, isDark);
@@ -411,7 +414,8 @@ export function buildFacetChartSpec(
 
 	const cells: SvgHeatmapCell[] = [];
 
-	for (const r of model.rows) {
+	for (let di = 0; di < model.rows.length; di++) {
+		const r = model.rows[di];
 		const idH = `h:${r.dimensionValue}`;
 		const idV = `v:${r.dimensionValue}`;
 		const yH = rowY(idH);
@@ -420,7 +424,10 @@ export function buildFacetChartSpec(
 		for (let ci = 0; ci < r.cells.length; ci++) {
 			const cell = r.cells[ci];
 			const g = rubricGroups[ci];
-			const baseHex = rubricColors[cell.rubricIndex % rubricColors.length];
+			const baseHex =
+				heatmapColorBy === 'feature'
+					? rubricColors[di % rubricColors.length]
+					: rubricColors[cell.rubricIndex % rubricColors.length];
 
 			for (let bi = 0; bi < cell.bins.length; bi++) {
 				const b = cell.bins[bi];
