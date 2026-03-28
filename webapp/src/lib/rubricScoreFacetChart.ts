@@ -37,6 +37,17 @@ export interface SvgDimYBlock {
 	rowH: number;
 	/** Per-score row labels on the sub-axis (inner heatmap transpose). */
 	scoreRowTicks?: { y: number; label: string }[];
+	/** Palette index for heatmapColorBy === 'feature' when blocks are duplicated per band. */
+	featurePaletteIndex?: number;
+	/** Stacked inner transpose: omit left score ticks on VLM band. */
+	stackedShowLeftScoreTicks?: boolean;
+}
+
+/** One rotated label per stacked Human or VLM matrix (outer Y-axis column). */
+export interface SvgStackedBandAxisLabel {
+	y: number;
+	text: string;
+	isHuman: boolean;
 }
 
 export interface FacetChartSpec {
@@ -82,6 +93,13 @@ export interface FacetChartSpec {
 	xYAxisTitle: number;
 	strokeAxis: number;
 	strokeCell: number;
+	evaluatorSlice: 'both' | 'human' | 'vlm';
+	/** Single chart: Human matrix, rubricGap, VLM matrix (no second header). */
+	stackedHumanVlm?: boolean;
+	/** X center for once-per-band Human / VLM-Judge (between dimension title and row labels). */
+	xStackedBandAxisLabelX?: number;
+	/** Exactly two entries when stackedHumanVlm: band vertical centers. */
+	stackedBandAxisLabels?: SvgStackedBandAxisLabel[];
 }
 
 function parseHex(hex: string): [number, number, number] {
@@ -146,6 +164,26 @@ function truncateDim(s: string, max = 28): string {
 	return `${s.slice(0, max - 1)}…`;
 }
 
+/** Longest rendered inner-Y string length (same truncation as stacked dimBlocks). */
+function maxStackedInnerYLabelDisplayChars(
+	model: RubricScoreFacetModel,
+	marginLeftDim: number,
+	transposed: boolean
+): number {
+	const lim = Math.max(24, Math.floor(marginLeftDim / 5.2));
+	let m = 4;
+	if (transposed) {
+		for (const r of model.rubrics) {
+			m = Math.max(m, truncateDim(r, lim).length);
+		}
+	} else {
+		for (const row of model.rows) {
+			m = Math.max(m, truncateDim(row.dimensionValue, lim).length);
+		}
+	}
+	return m;
+}
+
 /** Y for score bin `bi` so lowest score sits at the bottom of the band (SVG y grows downward). */
 function innerTransposeScoreRowY(
 	y0: number,
@@ -183,6 +221,14 @@ export interface BuildFacetChartOpts {
 	humanVlmCellColors?: boolean;
 	/** Within each rubric tile: rows = score bins, columns = Human | VLM (facet order unchanged). */
 	heatmapInnerTranspose?: boolean;
+	/** `both`: Human and VLM in one chart. `human` / `vlm`: single evaluator (slice only; not used with stack). */
+	evaluatorSlice?: 'both' | 'human' | 'vlm';
+	/** One facet: Human rows (no inter-row gap), rubric column gap, VLM rows (no inter-row gap). */
+	stackHumanVlmBands?: boolean;
+}
+
+function evaluatorSliceOf(o: BuildFacetChartOpts): 'both' | 'human' | 'vlm' {
+	return o.evaluatorSlice ?? 'both';
 }
 
 function resolveCellSizes(
@@ -190,10 +236,11 @@ function resolveCellSizes(
 	nDimRows: number,
 	o: BuildFacetChartOpts
 ): { cellW: number; cellH: number; rubricGap: number } {
+	const slice = evaluatorSliceOf(o);
 	const totalBins = firstRow.cells.reduce((s, c) => s + c.bins.length, 0);
 	const nRubrics = firstRow.cells.length;
 	const nGaps = Math.max(0, nRubrics - 1);
-	const nDataRows = nDimRows * 2;
+	const nDataRows = nDimRows * (slice === 'both' ? 2 : 1);
 
 	const targetPlotW = o.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
 	const targetPlotH = o.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
@@ -244,10 +291,11 @@ function resolveCellSizesInnerHeatmapTranspose(
 	firstRow: RubricScoreFacetRow,
 	o: BuildFacetChartOpts
 ): { cellW: number; cellH: number; rubricGap: number } {
+	const slice = evaluatorSliceOf(o);
 	const nRubrics = firstRow.cells.length;
 	const nFeatures = model.rows.length;
 	const nGaps = Math.max(0, nRubrics - 1);
-	const widthSlots = 2 * nRubrics;
+	const widthSlots = (slice === 'both' ? 2 : 1) * nRubrics;
 	const sumMaxBins = model.rows.reduce(
 		(acc, row) => acc + Math.max(...row.cells.map((c) => c.bins.length)),
 		0
@@ -307,6 +355,7 @@ function resolveCellSizesTransposed(model: RubricScoreFacetModel, o: BuildFacetC
 	cellH: number;
 	rubricGap: number;
 } {
+	const slice = evaluatorSliceOf(o);
 	const nRubrics = model.rubrics.length;
 	const nFeatures = model.rows.length;
 	let maxBinSpan = 0;
@@ -324,7 +373,7 @@ function resolveCellSizesTransposed(model: RubricScoreFacetModel, o: BuildFacetC
 	const totalBins = maxBinSpan;
 	const nColumnGroups = nFeatures;
 	const nGaps = Math.max(0, nColumnGroups - 1);
-	const nDataRows = nRubrics * 2;
+	const nDataRows = nRubrics * (slice === 'both' ? 2 : 1);
 
 	const targetPlotW = o.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
 	const targetPlotH = o.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
@@ -375,10 +424,11 @@ function resolveCellSizesTransposedInner(model: RubricScoreFacetModel, o: BuildF
 	cellH: number;
 	rubricGap: number;
 } {
+	const slice = evaluatorSliceOf(o);
 	const nRubrics = model.rubrics.length;
 	const nFeatures = model.rows.length;
 	const nGapsX = Math.max(0, nFeatures - 1);
-	const widthSlots = 2 * nFeatures;
+	const widthSlots = (slice === 'both' ? 2 : 1) * nFeatures;
 	let sumMaxBins = 0;
 	for (let ri = 0; ri < nRubrics; ri++) {
 		sumMaxBins += Math.max(...model.rows.map((row) => row.cells[ri].bins.length));
@@ -548,7 +598,11 @@ function emptyFacetSpec(dimensionTitle: string, isDark: boolean): FacetChartSpec
 		yFooterCaption: 236,
 		xYAxisTitle: 12,
 		strokeAxis: 1.5,
-		strokeCell: 1.05
+		strokeCell: 1.05,
+		evaluatorSlice: 'both',
+		stackedHumanVlm: false,
+		xStackedBandAxisLabelX: undefined,
+		stackedBandAxisLabels: undefined
 	};
 }
 
@@ -561,6 +615,7 @@ function buildInnerHeatmapTransposeFacetSpec(
 	heatmapColorBy: 'rubric' | 'feature',
 	humanVlmCellColors: boolean
 ): FacetChartSpec {
+	const sl = evaluatorSliceOf(opts);
 	const firstRow = model.rows[0]!;
 	const { cellW, cellH, rubricGap } = resolveCellSizesInnerHeatmapTranspose(model, firstRow, opts);
 	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, false);
@@ -605,11 +660,14 @@ function buildInnerHeatmapTransposeFacetSpec(
 	const rubricGroups: SvgRubricXGroup[] = [];
 
 	for (const c of firstRow.cells) {
-		const gw = 2 * cellW;
-		const scores = [
-			{ cx: xCursor + 0.5 * cellW, label: 'Human' },
-			{ cx: xCursor + 1.5 * cellW, label: 'VLM' }
-		];
+		const gw = (sl === 'both' ? 2 : 1) * cellW;
+		const scores =
+			sl === 'both'
+				? [
+						{ cx: xCursor + 0.5 * cellW, label: 'Human' },
+						{ cx: xCursor + 1.5 * cellW, label: 'VLM' }
+					]
+				: [{ cx: xCursor + 0.5 * cellW, label: sl === 'human' ? 'Human' : 'VLM' }];
 		rubricGroups.push({
 			rubric: c.rubric,
 			x0: xCursor,
@@ -636,6 +694,13 @@ function buildInnerHeatmapTransposeFacetSpec(
 	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
 
 	const cells: SvgHeatmapCell[] = [];
+
+	const innerFooter =
+		sl === 'both'
+			? 'Score (rows) · Human / VLM (columns)'
+			: sl === 'human'
+				? 'Score (rows) · Human'
+				: 'Score (rows) · VLM-Judge';
 
 	for (let di = 0; di < model.rows.length; di++) {
 		const r = model.rows[di];
@@ -677,8 +742,14 @@ function buildInnerHeatmapTransposeFacetSpec(
 
 				const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
 				const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
-				pushCell(xHuman, b.humanPct, String(b.manualCount), hHex);
-				pushCell(xVlm, b.vlmPct, String(b.vlmCount), vHex);
+				if (sl === 'both') {
+					pushCell(xHuman, b.humanPct, String(b.manualCount), hHex);
+					pushCell(xVlm, b.vlmPct, String(b.vlmCount), vHex);
+				} else if (sl === 'human') {
+					pushCell(xHuman, b.humanPct, String(b.manualCount), hHex);
+				} else {
+					pushCell(xHuman, b.vlmPct, String(b.vlmCount), vHex);
+				}
 			}
 		}
 	}
@@ -719,7 +790,7 @@ function buildInnerHeatmapTransposeFacetSpec(
 		plotY1,
 		transposed: false,
 		yAxisLabel: dimensionTitle,
-		footerCaption: 'Score (rows) · Human / VLM (columns)',
+		footerCaption: innerFooter,
 		heatmapInnerTranspose: true,
 		dimLabelX,
 		subAxisLabelX,
@@ -745,7 +816,11 @@ function buildInnerHeatmapTransposeFacetSpec(
 		yFooterCaption,
 		xYAxisTitle,
 		strokeAxis,
-		strokeCell
+		strokeCell,
+		evaluatorSlice: sl,
+		stackedHumanVlm: false,
+		xStackedBandAxisLabelX: undefined,
+		stackedBandAxisLabels: undefined
 	};
 }
 
@@ -758,6 +833,7 @@ function buildTransposedFacetInnerTransposeSpec(
 	heatmapColorBy: 'rubric' | 'feature',
 	humanVlmCellColors: boolean
 ): FacetChartSpec {
+	const sl = evaluatorSliceOf(opts);
 	const { cellW, cellH, rubricGap } = resolveCellSizesTransposedInner(model, opts);
 	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, true);
 	const {
@@ -804,11 +880,14 @@ function buildTransposedFacetInnerTransposeSpec(
 	const rubricGroups: SvgRubricXGroup[] = [];
 
 	for (let j = 0; j < nFeatures; j++) {
-		const gw = 2 * cellW;
-		const scores = [
-			{ cx: xCursor + 0.5 * cellW, label: 'Human' },
-			{ cx: xCursor + 1.5 * cellW, label: 'VLM' }
-		];
+		const gw = (sl === 'both' ? 2 : 1) * cellW;
+		const scores =
+			sl === 'both'
+				? [
+						{ cx: xCursor + 0.5 * cellW, label: 'Human' },
+						{ cx: xCursor + 1.5 * cellW, label: 'VLM' }
+					]
+				: [{ cx: xCursor + 0.5 * cellW, label: sl === 'human' ? 'Human' : 'VLM' }];
 		rubricGroups.push({
 			rubric: model.rows[j].dimensionValue,
 			x0: xCursor,
@@ -835,6 +914,13 @@ function buildTransposedFacetInnerTransposeSpec(
 	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
 
 	const cells: SvgHeatmapCell[] = [];
+
+	const innerTransFooter =
+		sl === 'both'
+			? `Score (rows) · Human / VLM · ${dimensionTitle}`
+			: sl === 'human'
+				? `Score (rows) · Human · ${dimensionTitle}`
+				: `Score (rows) · VLM-Judge · ${dimensionTitle}`;
 
 	for (let ri = 0; ri < nRubrics; ri++) {
 		const y0 = yBandTop[ri]!;
@@ -874,8 +960,14 @@ function buildTransposedFacetInnerTransposeSpec(
 					});
 				};
 
-				pushCell(xHuman, b.humanPct, String(b.manualCount), baseHexHuman);
-				pushCell(xVlm, b.vlmPct, String(b.vlmCount), baseHexVlm);
+				if (sl === 'both') {
+					pushCell(xHuman, b.humanPct, String(b.manualCount), baseHexHuman);
+					pushCell(xVlm, b.vlmPct, String(b.vlmCount), baseHexVlm);
+				} else if (sl === 'human') {
+					pushCell(xHuman, b.humanPct, String(b.manualCount), baseHexHuman);
+				} else {
+					pushCell(xHuman, b.vlmPct, String(b.vlmCount), baseHexVlm);
+				}
 			}
 		}
 	}
@@ -917,7 +1009,7 @@ function buildTransposedFacetInnerTransposeSpec(
 		plotY1,
 		transposed: true,
 		yAxisLabel: 'Rubric',
-		footerCaption: `Score (rows) · Human / VLM · ${dimensionTitle}`,
+		footerCaption: innerTransFooter,
 		heatmapInnerTranspose: true,
 		dimLabelX,
 		subAxisLabelX,
@@ -943,7 +1035,11 @@ function buildTransposedFacetInnerTransposeSpec(
 		yFooterCaption,
 		xYAxisTitle,
 		strokeAxis,
-		strokeCell
+		strokeCell,
+		evaluatorSlice: sl,
+		stackedHumanVlm: false,
+		xStackedBandAxisLabelX: undefined,
+		stackedBandAxisLabels: undefined
 	};
 }
 
@@ -956,6 +1052,7 @@ function buildTransposedFacetSpec(
 	heatmapColorBy: 'rubric' | 'feature',
 	humanVlmCellColors: boolean
 ): FacetChartSpec {
+	const sl = evaluatorSliceOf(opts);
 	if (opts.heatmapInnerTranspose) {
 		return buildTransposedFacetInnerTransposeSpec(
 			model,
@@ -998,10 +1095,15 @@ function buildTransposedFacetSpec(
 	let yCursor = marginTop;
 	for (let ri = 0; ri < nRubrics; ri++) {
 		const yH = yCursor;
-		yCursor += cellH;
-		const yV = yCursor;
-		yCursor += cellH;
-		yByRubricIdx.set(ri, { yH, yV });
+		if (sl === 'both') {
+			yCursor += cellH;
+			const yV = yCursor;
+			yCursor += cellH;
+			yByRubricIdx.set(ri, { yH, yV });
+		} else {
+			yByRubricIdx.set(ri, { yH, yV: yH });
+			yCursor += cellH;
+		}
 		if (ri < nRubrics - 1) yCursor += rowBlockGap;
 	}
 
@@ -1055,6 +1157,13 @@ function buildTransposedFacetSpec(
 
 	const cells: SvgHeatmapCell[] = [];
 
+	const transFooter =
+		sl === 'both'
+			? `${dimensionTitle} → score`
+			: sl === 'human'
+				? `${dimensionTitle} → score · Human`
+				: `${dimensionTitle} → score · VLM-Judge`;
+
 	for (let ri = 0; ri < nRubrics; ri++) {
 		const pos = yByRubricIdx.get(ri)!;
 		const yH = pos.yH;
@@ -1092,8 +1201,14 @@ function buildTransposedFacetSpec(
 					});
 				};
 
-				pushCell(yH, b.humanPct, String(b.manualCount), baseHexHuman);
-				pushCell(yV, b.vlmPct, String(b.vlmCount), baseHexVlm);
+				if (sl === 'both') {
+					pushCell(yH, b.humanPct, String(b.manualCount), baseHexHuman);
+					pushCell(yV, b.vlmPct, String(b.vlmCount), baseHexVlm);
+				} else if (sl === 'human') {
+					pushCell(yH, b.humanPct, String(b.manualCount), baseHexHuman);
+				} else {
+					pushCell(yH, b.vlmPct, String(b.vlmCount), baseHexVlm);
+				}
 			}
 		}
 	}
@@ -1105,9 +1220,10 @@ function buildTransposedFacetSpec(
 		return {
 			dimensionValue: name,
 			displayDim: truncateDim(name, Math.max(24, Math.floor(marginLeftDim / 5.2))),
-			yCenter: (yH + yV + cellH) / 2,
+			yCenter:
+				sl === 'both' ? (yH + yV + cellH) / 2 : yH + cellH / 2,
 			yHuman: yH + cellH / 2,
-			yVlm: yV + cellH / 2,
+			yVlm: sl === 'both' ? yV + cellH / 2 : yH + cellH / 2,
 			rowH: cellH
 		};
 	});
@@ -1121,7 +1237,7 @@ function buildTransposedFacetSpec(
 		plotY1,
 		transposed: true,
 		yAxisLabel: 'Rubric',
-		footerCaption: `${dimensionTitle} → score`,
+		footerCaption: transFooter,
 		heatmapInnerTranspose: false,
 		dimLabelX,
 		subAxisLabelX,
@@ -1147,7 +1263,1041 @@ function buildTransposedFacetSpec(
 		yFooterCaption,
 		xYAxisTitle,
 		strokeAxis,
+		strokeCell,
+		evaluatorSlice: sl,
+		stackedHumanVlm: false,
+		xStackedBandAxisLabelX: undefined,
+		stackedBandAxisLabels: undefined
+	};
+}
+
+/** Stacked layout: tuck feature labels toward the heatmap (tighter gutter than default marginLeftSub). */
+function stackedPlotLayout(
+	marginLeftDim: number,
+	marginLeftSub: number,
+	xYAxisTitle: number,
+	maxInnerLabelDisplayChars: number
+): {
+	plotX0: number;
+	dimLabelX: number;
+	subAxisLabelX: number;
+	xStackedBandAxisLabelX: number;
+} {
+	const stackedSub = Math.max(22, Math.round(marginLeftSub * 0.44));
+	const plotX0 = marginLeftDim + stackedSub;
+	const subAxisLabelX = plotX0 - stackedSub / 2;
+	/** Right-align feature names toward the heatmap; stay left of inner score ticks when present. */
+	const dimLabelX = Math.min(
+		Math.max(marginLeftDim - 6, plotX0 - 10),
+		subAxisLabelX - 6
+	);
+	/** ~px per character; same order of magnitude as marginLeftDim heuristic in resolveMargins. */
+	const INNER_Y_LABEL_CHAR_PX = 5.85;
+	const estFeatureLeft = dimLabelX - Math.round(maxInnerLabelDisplayChars * INNER_Y_LABEL_CHAR_PX);
+	const centeredBetweenOuterAndFeature = Math.round((xYAxisTitle + estFeatureLeft) / 2);
+	const withClearance = Math.min(centeredBetweenOuterAndFeature, estFeatureLeft - 10);
+	const xStackedBandAxisLabelX = Math.max(xYAxisTitle + 4, withClearance);
+	return { plotX0, dimLabelX, subAxisLabelX, xStackedBandAxisLabelX };
+}
+
+function buildStackedDefaultFacetSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	const n = model.rows.length;
+	const firstRow = model.rows[0]!;
+	const tg = opts.rubricGap ?? FACET_DEFAULT.rubricGap;
+	const targetPlotH = opts.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const halfH = (targetPlotH - tg) / 2;
+	const { cellW, cellH, rubricGap } = resolveCellSizes(firstRow, n, {
+		...opts,
+		evaluatorSlice: 'human',
+		targetPlotHeight: halfH
+	});
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, false);
+	const {
+		marginLeftDim: mld,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
 		strokeCell
+	} = lay;
+	const { plotX0, dimLabelX, subAxisLabelX, xStackedBandAxisLabelX } = stackedPlotLayout(
+		mld,
+		marginLeftSub,
+		xYAxisTitle,
+		maxStackedInnerYLabelDisplayChars(model, mld, false)
+	);
+
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+	for (const c of firstRow.cells) {
+		const nBins = c.bins.length;
+		const gw = nBins * cellW;
+		const scores = c.bins.map((b, i) => ({
+			cx: xCursor + (i + 0.5) * cellW,
+			label: String(b.score)
+		}));
+		rubricGroups.push({
+			rubric: c.rubric,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: c.rubricIndex,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+
+	let yCursor = marginTop;
+	const yHuman: number[] = [];
+	for (let di = 0; di < n; di++) {
+		yHuman.push(yCursor);
+		yCursor += cellH;
+	}
+	yCursor += rubricGap;
+	const yVlm: number[] = [];
+	for (let di = 0; di < n; di++) {
+		yVlm.push(yCursor);
+		yCursor += cellH;
+	}
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const yMidHuman = (yHuman[0]! + yHuman[n - 1]! + cellH) / 2;
+	const yMidVlm = (yVlm[0]! + yVlm[n - 1]! + cellH) / 2;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+	const pushCell = (
+		x: number,
+		y: number,
+		pct: number | null,
+		countLine: string,
+		baseHex: string
+	) => {
+		const fill = rowPctFill(baseHex, pct, isDark);
+		cells.push({
+			x,
+			y,
+			w: cellW,
+			h: cellH,
+			fill,
+			stroke: strokeGrid,
+			textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+			textSub: countLine
+		});
+	};
+
+	for (let di = 0; di < n; di++) {
+		const r = model.rows[di];
+		const yH = yHuman[di]!;
+		for (let ci = 0; ci < r.cells.length; ci++) {
+			const cell = r.cells[ci];
+			const g = rubricGroups[ci];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[di % rubricColors.length]
+					: rubricColors[cell.rubricIndex % rubricColors.length];
+			const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				pushCell(g.x0 + bi * cellW, yH, b.humanPct, String(b.manualCount), hHex);
+			}
+		}
+	}
+	for (let di = 0; di < n; di++) {
+		const r = model.rows[di];
+		const yV = yVlm[di]!;
+		for (let ci = 0; ci < r.cells.length; ci++) {
+			const cell = r.cells[ci];
+			const g = rubricGroups[ci];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[di % rubricColors.length]
+					: rubricColors[cell.rubricIndex % rubricColors.length];
+			const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				pushCell(g.x0 + bi * cellW, yV, b.vlmPct, String(b.vlmCount), vHex);
+			}
+		}
+	}
+
+	const dimBlocks: SvgDimYBlock[] = [];
+	const trunc = (s: string) => truncateDim(s, Math.max(24, Math.floor(mld / 5.2)));
+	for (let di = 0; di < n; di++) {
+		const r = model.rows[di];
+		dimBlocks.push({
+			dimensionValue: `${r.dimensionValue}\0human`,
+			displayDim: trunc(r.dimensionValue),
+			yCenter: yHuman[di]! + cellH / 2,
+			yHuman: yHuman[di]! + cellH / 2,
+			yVlm: yHuman[di]! + cellH / 2,
+			rowH: cellH,
+			featurePaletteIndex: di
+		});
+	}
+	for (let di = 0; di < n; di++) {
+		const r = model.rows[di];
+		dimBlocks.push({
+			dimensionValue: `${r.dimensionValue}\0vlm`,
+			displayDim: trunc(r.dimensionValue),
+			yCenter: yVlm[di]! + cellH / 2,
+			yHuman: yVlm[di]! + cellH / 2,
+			yVlm: yVlm[di]! + cellH / 2,
+			rowH: cellH,
+			featurePaletteIndex: di
+		});
+	}
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: false,
+		yAxisLabel: dimensionTitle,
+		footerCaption: 'Rubric → score · Human (top) / VLM-Judge (bottom)',
+		heatmapInnerTranspose: false,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell,
+		evaluatorSlice: 'both',
+		stackedHumanVlm: true,
+		xStackedBandAxisLabelX,
+		stackedBandAxisLabels: [
+			{ y: yMidHuman, text: 'Human', isHuman: true },
+			{ y: yMidVlm, text: 'VLM-Judge', isHuman: false }
+		]
+	};
+}
+
+function buildStackedInnerTransposeFacetSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	const firstRow = model.rows[0]!;
+	const nRubrics = firstRow.cells.length;
+	const nFeatures = model.rows.length;
+	const nGaps = Math.max(0, nRubrics - 1);
+	const tg = opts.rubricGap ?? FACET_DEFAULT.rubricGap;
+	const targetPlotW = opts.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
+	const targetPlotH = opts.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const minW = opts.minCellW ?? FACET_DEFAULT.minCell;
+	const maxW = opts.maxCellW ?? FACET_DEFAULT.maxCell;
+	const minH = opts.minCellH ?? FACET_DEFAULT.minCell;
+	const maxH = opts.maxCellH ?? FACET_DEFAULT.maxCell;
+	const minSide = Math.max(minW, minH);
+	const maxSide = Math.min(maxW, maxH);
+
+	let rubricGap = opts.rubricGap ?? FACET_DEFAULT.rubricGap;
+	const sumBinsHuman = model.rows.reduce(
+		(acc, row) => acc + Math.max(...row.cells.map((c) => c.bins.length)),
+		0
+	);
+	const S2 = sumBinsHuman * 2;
+	let cellHFloat = (targetPlotH - tg) / Math.max(1, S2);
+	let cellWFromW: number;
+	{
+		let w = (targetPlotW - nGaps * rubricGap) / Math.max(1, nRubrics);
+		rubricGap = opts.rubricGap ?? Math.max(5, Math.min(28, Math.round(Math.max(w, minW) * 0.14)));
+		w = (targetPlotW - nGaps * rubricGap) / Math.max(1, nRubrics);
+		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
+	}
+	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, cellHFloat)));
+	const side = Math.min(cellWFromW, cellHFromH);
+	const cellW = Math.round(Math.max(minSide, Math.min(maxSide, side)));
+	const cellH = cellW;
+
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, false);
+	const {
+		marginLeftDim: mld,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	} = lay;
+	const { plotX0, dimLabelX, subAxisLabelX, xStackedBandAxisLabelX } = stackedPlotLayout(
+		mld,
+		marginLeftSub,
+		xYAxisTitle,
+		maxStackedInnerYLabelDisplayChars(model, mld, false)
+	);
+
+	const maxBinsPerFeature = model.rows.map((row) =>
+		Math.max(...row.cells.map((c) => c.bins.length))
+	);
+
+	let yCursor = marginTop;
+	const yHumanTop: number[] = [];
+	for (let di = 0; di < nFeatures; di++) {
+		yHumanTop[di] = yCursor;
+		yCursor += maxBinsPerFeature[di]! * cellH;
+	}
+	yCursor += rubricGap;
+	const yVlmTop: number[] = [];
+	for (let di = 0; di < nFeatures; di++) {
+		yVlmTop[di] = yCursor;
+		yCursor += maxBinsPerFeature[di]! * cellH;
+	}
+	const lastFi = nFeatures - 1;
+	const yMidHuman =
+		(yHumanTop[0]! + yHumanTop[lastFi]! + maxBinsPerFeature[lastFi]! * cellH) / 2;
+	const yMidVlm =
+		(yVlmTop[0]! + yVlmTop[lastFi]! + maxBinsPerFeature[lastFi]! * cellH) / 2;
+
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+	for (const c of firstRow.cells) {
+		const gw = cellW;
+		const scores = [{ cx: xCursor + 0.5 * cellW, label: 'Human' }];
+		rubricGroups.push({
+			rubric: c.rubric,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: c.rubricIndex,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+	const pushCell = (
+		x: number,
+		y: number,
+		pct: number | null,
+		countLine: string,
+		baseHex: string
+	) => {
+		const fill = rowPctFill(baseHex, pct, isDark);
+		cells.push({
+			x,
+			y,
+			w: cellW,
+			h: cellH,
+			fill,
+			stroke: strokeGrid,
+			textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+			textSub: countLine
+		});
+	};
+
+	for (let di = 0; di < nFeatures; di++) {
+		const r = model.rows[di];
+		const y0 = yHumanTop[di]!;
+		for (let ci = 0; ci < r.cells.length; ci++) {
+			const cell = r.cells[ci];
+			const g = rubricGroups[ci];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[di % rubricColors.length]
+					: rubricColors[cell.rubricIndex % rubricColors.length];
+			const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+			const nBins = cell.bins.length;
+			for (let bi = 0; bi < nBins; bi++) {
+				const b = cell.bins[bi];
+				const y = innerTransposeScoreRowY(y0, bi, nBins, cellH);
+				pushCell(g.x0, y, b.humanPct, String(b.manualCount), hHex);
+			}
+		}
+	}
+	for (let di = 0; di < nFeatures; di++) {
+		const r = model.rows[di];
+		const y0 = yVlmTop[di]!;
+		for (let ci = 0; ci < r.cells.length; ci++) {
+			const cell = r.cells[ci];
+			const g = rubricGroups[ci];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[di % rubricColors.length]
+					: rubricColors[cell.rubricIndex % rubricColors.length];
+			const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+			const nBins = cell.bins.length;
+			for (let bi = 0; bi < nBins; bi++) {
+				const b = cell.bins[bi];
+				const y = innerTransposeScoreRowY(y0, bi, nBins, cellH);
+				pushCell(g.x0, y, b.vlmPct, String(b.vlmCount), vHex);
+			}
+		}
+	}
+
+	const trunc = (s: string) => truncateDim(s, Math.max(24, Math.floor(mld / 5.2)));
+	const dimBlocks: SvgDimYBlock[] = [];
+	for (let di = 0; di < nFeatures; di++) {
+		const r = model.rows[di];
+		const maxBins = maxBinsPerFeature[di]!;
+		const y0 = yHumanTop[di]!;
+		const refCell = r.cells.reduce(
+			(best, c) => (c.bins.length > best.bins.length ? c : best),
+			r.cells[0]!
+		);
+		const refBins = refCell.bins;
+		const scoreRowTicks: { y: number; label: string }[] = [];
+		for (let bi = 0; bi < maxBins; bi++) {
+			const label = refBins[bi] != null ? String(refBins[bi]!.score) : String(bi);
+			scoreRowTicks.push({
+				y: innerTransposeScoreRowY(y0, bi, maxBins, cellH) + cellH / 2,
+				label
+			});
+		}
+		dimBlocks.push({
+			dimensionValue: `${r.dimensionValue}\0human`,
+			displayDim: trunc(r.dimensionValue),
+			yCenter: y0 + (maxBins * cellH) / 2,
+			yHuman: y0 + cellH / 2,
+			yVlm: y0 + Math.max(0, maxBins - 1) * cellH + cellH / 2,
+			rowH: cellH,
+			scoreRowTicks,
+			featurePaletteIndex: di,
+			stackedShowLeftScoreTicks: true
+		});
+	}
+	for (let di = 0; di < nFeatures; di++) {
+		const r = model.rows[di];
+		const maxBins = maxBinsPerFeature[di]!;
+		const y0 = yVlmTop[di]!;
+		dimBlocks.push({
+			dimensionValue: `${r.dimensionValue}\0vlm`,
+			displayDim: trunc(r.dimensionValue),
+			yCenter: y0 + (maxBins * cellH) / 2,
+			yHuman: y0 + cellH / 2,
+			yVlm: y0 + Math.max(0, maxBins - 1) * cellH + cellH / 2,
+			rowH: cellH,
+			featurePaletteIndex: di,
+			stackedShowLeftScoreTicks: false
+		});
+	}
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: false,
+		yAxisLabel: dimensionTitle,
+		footerCaption: 'Score (rows) · Human (top) / VLM-Judge (bottom)',
+		heatmapInnerTranspose: true,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell,
+		evaluatorSlice: 'both',
+		stackedHumanVlm: true,
+		xStackedBandAxisLabelX,
+		stackedBandAxisLabels: [
+			{ y: yMidHuman, text: 'Human', isHuman: true },
+			{ y: yMidVlm, text: 'VLM-Judge', isHuman: false }
+		]
+	};
+}
+
+function buildStackedTransposedFacetSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	const nRubrics = model.rubrics.length;
+	const tg = opts.rubricGap ?? FACET_DEFAULT.rubricGap;
+	const halfH = ((opts.targetPlotHeight ?? FACET_DEFAULT.targetPlotH) - tg) / 2;
+	const { cellW, cellH, rubricGap } = resolveCellSizesTransposed(model, {
+		...opts,
+		evaluatorSlice: 'human',
+		targetPlotHeight: halfH
+	});
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, true);
+	const {
+		marginLeftDim: mld,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	} = lay;
+	const { plotX0, dimLabelX, subAxisLabelX, xStackedBandAxisLabelX } = stackedPlotLayout(
+		mld,
+		marginLeftSub,
+		xYAxisTitle,
+		maxStackedInnerYLabelDisplayChars(model, mld, true)
+	);
+
+	const yHuman: number[] = [];
+	let yCursor = marginTop;
+	for (let ri = 0; ri < nRubrics; ri++) {
+		yHuman.push(yCursor);
+		yCursor += cellH;
+	}
+	yCursor += rubricGap;
+	const yVlm: number[] = [];
+	for (let ri = 0; ri < nRubrics; ri++) {
+		yVlm.push(yCursor);
+		yCursor += cellH;
+	}
+	const lastRi = nRubrics - 1;
+	const yMidHuman = (yHuman[0]! + yHuman[lastRi]! + cellH) / 2;
+	const yMidVlm = (yVlm[0]! + yVlm[lastRi]! + cellH) / 2;
+
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+	for (let j = 0; j < model.rows.length; j++) {
+		const row = model.rows[j];
+		let maxBins = 0;
+		let refRi = 0;
+		for (let ri = 0; ri < nRubrics; ri++) {
+			const nb = row.cells[ri].bins.length;
+			if (nb > maxBins) {
+				maxBins = nb;
+				refRi = ri;
+			}
+		}
+		const refCell = row.cells[refRi];
+		const gw = maxBins * cellW;
+		const scores = refCell.bins.map((b, i) => ({
+			cx: xCursor + (i + 0.5) * cellW,
+			label: String(b.score)
+		}));
+		rubricGroups.push({
+			rubric: row.dimensionValue,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: j,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+	const pushCell = (
+		x: number,
+		y: number,
+		pct: number | null,
+		countLine: string,
+		baseHex: string
+	) => {
+		const fill = rowPctFill(baseHex, pct, isDark);
+		cells.push({
+			x,
+			y,
+			w: cellW,
+			h: cellH,
+			fill,
+			stroke: strokeGrid,
+			textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+			textSub: countLine
+		});
+	};
+
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const yH = yHuman[ri]!;
+		for (let j = 0; j < model.rows.length; j++) {
+			const cell = model.rows[j].cells[ri];
+			const g = rubricGroups[j];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[j % rubricColors.length]
+					: rubricColors[ri % rubricColors.length];
+			const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				pushCell(g.x0 + bi * cellW, yH, b.humanPct, String(b.manualCount), hHex);
+			}
+		}
+	}
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const yV = yVlm[ri]!;
+		for (let j = 0; j < model.rows.length; j++) {
+			const cell = model.rows[j].cells[ri];
+			const g = rubricGroups[j];
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[j % rubricColors.length]
+					: rubricColors[ri % rubricColors.length];
+			const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+			for (let bi = 0; bi < cell.bins.length; bi++) {
+				const b = cell.bins[bi];
+				pushCell(g.x0 + bi * cellW, yV, b.vlmPct, String(b.vlmCount), vHex);
+			}
+		}
+	}
+
+	const trunc = (name: string) => truncateDim(name, Math.max(24, Math.floor(mld / 5.2)));
+	const dimBlocks: SvgDimYBlock[] = [];
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const name = model.rubrics[ri]!;
+		dimBlocks.push({
+			dimensionValue: `${name}\0human`,
+			displayDim: trunc(name),
+			yCenter: yHuman[ri]! + cellH / 2,
+			yHuman: yHuman[ri]! + cellH / 2,
+			yVlm: yHuman[ri]! + cellH / 2,
+			rowH: cellH,
+			featurePaletteIndex: ri
+		});
+	}
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const name = model.rubrics[ri]!;
+		dimBlocks.push({
+			dimensionValue: `${name}\0vlm`,
+			displayDim: trunc(name),
+			yCenter: yVlm[ri]! + cellH / 2,
+			yHuman: yVlm[ri]! + cellH / 2,
+			yVlm: yVlm[ri]! + cellH / 2,
+			rowH: cellH,
+			featurePaletteIndex: ri
+		});
+	}
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: true,
+		yAxisLabel: 'Rubric',
+		footerCaption: `${dimensionTitle} → score · Human (top) / VLM-Judge (bottom)`,
+		heatmapInnerTranspose: false,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell,
+		evaluatorSlice: 'both',
+		stackedHumanVlm: true,
+		xStackedBandAxisLabelX,
+		stackedBandAxisLabels: [
+			{ y: yMidHuman, text: 'Human', isHuman: true },
+			{ y: yMidVlm, text: 'VLM-Judge', isHuman: false }
+		]
+	};
+}
+
+function buildStackedTransposedInnerFacetSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts,
+	heatmapColorBy: 'rubric' | 'feature',
+	humanVlmCellColors: boolean
+): FacetChartSpec {
+	const nRubrics = model.rubrics.length;
+	const nFeatures = model.rows.length;
+	const nGapsX = Math.max(0, nFeatures - 1);
+	const tg = opts.rubricGap ?? FACET_DEFAULT.rubricGap;
+	const targetPlotW = opts.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
+	const targetPlotH = opts.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const minW = opts.minCellW ?? FACET_DEFAULT.minCell;
+	const maxW = opts.maxCellW ?? FACET_DEFAULT.maxCell;
+	const minH = opts.minCellH ?? FACET_DEFAULT.minCell;
+	const maxH = opts.maxCellH ?? FACET_DEFAULT.maxCell;
+	const minSide = Math.max(minW, minH);
+	const maxSide = Math.min(maxW, maxH);
+
+	let rubricGap = opts.rubricGap ?? FACET_DEFAULT.rubricGap;
+	let sumMaxBins = 0;
+	for (let ri = 0; ri < nRubrics; ri++) {
+		sumMaxBins += Math.max(...model.rows.map((row) => row.cells[ri].bins.length));
+	}
+	const S2 = sumMaxBins * 2;
+	let cellHFloat = (targetPlotH - tg) / Math.max(1, S2);
+	let cellWFromW: number;
+	{
+		let w = (targetPlotW - nGapsX * rubricGap) / Math.max(1, nFeatures);
+		rubricGap = opts.rubricGap ?? Math.max(5, Math.min(28, Math.round(Math.max(w, minW) * 0.14)));
+		w = (targetPlotW - nGapsX * rubricGap) / Math.max(1, nFeatures);
+		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
+	}
+	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, cellHFloat)));
+	const side = Math.min(cellWFromW, cellHFromH);
+	const cellW = Math.round(Math.max(minSide, Math.min(maxSide, side)));
+	const cellH = cellW;
+
+	const lay = resolveMarginsAndTypography(model, cellW, cellH, opts, true);
+	const {
+		marginLeftDim: mld,
+		marginLeftSub,
+		marginTop,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell
+	} = lay;
+	const { plotX0, dimLabelX, subAxisLabelX, xStackedBandAxisLabelX } = stackedPlotLayout(
+		mld,
+		marginLeftSub,
+		xYAxisTitle,
+		maxStackedInnerYLabelDisplayChars(model, mld, true)
+	);
+
+	const maxBinsPerRubric = model.rubrics.map((_, ri) =>
+		Math.max(...model.rows.map((row) => row.cells[ri].bins.length))
+	);
+
+	let yCursor = marginTop;
+	const yHumanTop: number[] = [];
+	for (let ri = 0; ri < nRubrics; ri++) {
+		yHumanTop[ri] = yCursor;
+		yCursor += maxBinsPerRubric[ri]! * cellH;
+	}
+	yCursor += rubricGap;
+	const yVlmTop: number[] = [];
+	for (let ri = 0; ri < nRubrics; ri++) {
+		yVlmTop[ri] = yCursor;
+		yCursor += maxBinsPerRubric[ri]! * cellH;
+	}
+	const lastRiT = nRubrics - 1;
+	const yMidHuman =
+		(yHumanTop[0]! + yHumanTop[lastRiT]! + maxBinsPerRubric[lastRiT]! * cellH) / 2;
+	const yMidVlm =
+		(yVlmTop[0]! + yVlmTop[lastRiT]! + maxBinsPerRubric[lastRiT]! * cellH) / 2;
+
+	let xCursor = plotX0;
+	const rubricGroups: SvgRubricXGroup[] = [];
+	for (let j = 0; j < nFeatures; j++) {
+		const gw = cellW;
+		const scores = [{ cx: xCursor + 0.5 * cellW, label: 'Human' }];
+		rubricGroups.push({
+			rubric: model.rows[j].dimensionValue,
+			x0: xCursor,
+			width: gw,
+			rubricIndex: j,
+			scores
+		});
+		xCursor += gw + rubricGap;
+	}
+	const plotX1 = xCursor - rubricGap;
+	const width = Math.max(plotX1 + marginRight, 420);
+	const plotY0 = marginTop;
+	const plotY1 = yCursor;
+	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
+	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
+	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const cells: SvgHeatmapCell[] = [];
+	const pushCell = (
+		x: number,
+		y: number,
+		pct: number | null,
+		countLine: string,
+		baseHex: string
+	) => {
+		const fill = rowPctFill(baseHex, pct, isDark);
+		cells.push({
+			x,
+			y,
+			w: cellW,
+			h: cellH,
+			fill,
+			stroke: strokeGrid,
+			textMain: pct == null ? '—' : `${pct.toFixed(0)}%`,
+			textSub: countLine
+		});
+	};
+
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const y0 = yHumanTop[ri]!;
+		for (let j = 0; j < nFeatures; j++) {
+			const cell = model.rows[j].cells[ri];
+			const g = rubricGroups[j]!;
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[j % rubricColors.length]
+					: rubricColors[ri % rubricColors.length];
+			const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
+			const nBins = cell.bins.length;
+			for (let bi = 0; bi < nBins; bi++) {
+				const b = cell.bins[bi];
+				const y = innerTransposeScoreRowY(y0, bi, nBins, cellH);
+				pushCell(g.x0, y, b.humanPct, String(b.manualCount), hHex);
+			}
+		}
+	}
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const y0 = yVlmTop[ri]!;
+		for (let j = 0; j < nFeatures; j++) {
+			const cell = model.rows[j].cells[ri];
+			const g = rubricGroups[j]!;
+			const baseHue =
+				heatmapColorBy === 'feature'
+					? rubricColors[j % rubricColors.length]
+					: rubricColors[ri % rubricColors.length];
+			const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
+			const nBins = cell.bins.length;
+			for (let bi = 0; bi < nBins; bi++) {
+				const b = cell.bins[bi];
+				const y = innerTransposeScoreRowY(y0, bi, nBins, cellH);
+				pushCell(g.x0, y, b.vlmPct, String(b.vlmCount), vHex);
+			}
+		}
+	}
+
+	const trunc = (name: string) => truncateDim(name, Math.max(24, Math.floor(mld / 5.2)));
+	const dimBlocks: SvgDimYBlock[] = [];
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const name = model.rubrics[ri]!;
+		const maxBins = maxBinsPerRubric[ri]!;
+		const y0 = yHumanTop[ri]!;
+		const refRow = model.rows.reduce(
+			(best, row) =>
+				row.cells[ri].bins.length > best.cells[ri].bins.length ? row : best,
+			model.rows[0]!
+		);
+		const refBins = refRow.cells[ri].bins;
+		const scoreRowTicks: { y: number; label: string }[] = [];
+		for (let bi = 0; bi < maxBins; bi++) {
+			const label = refBins[bi] != null ? String(refBins[bi]!.score) : String(bi);
+			scoreRowTicks.push({
+				y: innerTransposeScoreRowY(y0, bi, maxBins, cellH) + cellH / 2,
+				label
+			});
+		}
+		dimBlocks.push({
+			dimensionValue: `${name}\0human`,
+			displayDim: trunc(name),
+			yCenter: y0 + (maxBins * cellH) / 2,
+			yHuman: y0 + cellH / 2,
+			yVlm: y0 + Math.max(0, maxBins - 1) * cellH + cellH / 2,
+			rowH: cellH,
+			scoreRowTicks,
+			featurePaletteIndex: ri,
+			stackedShowLeftScoreTicks: true
+		});
+	}
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const name = model.rubrics[ri]!;
+		const maxBins = maxBinsPerRubric[ri]!;
+		const y0 = yVlmTop[ri]!;
+		dimBlocks.push({
+			dimensionValue: `${name}\0vlm`,
+			displayDim: trunc(name),
+			yCenter: y0 + (maxBins * cellH) / 2,
+			yHuman: y0 + cellH / 2,
+			yVlm: y0 + Math.max(0, maxBins - 1) * cellH + cellH / 2,
+			rowH: cellH,
+			featurePaletteIndex: ri,
+			stackedShowLeftScoreTicks: false
+		});
+	}
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotY0,
+		plotX1,
+		plotY1,
+		transposed: true,
+		yAxisLabel: 'Rubric',
+		footerCaption: `Score (rows) · Human (top) / VLM-Judge (bottom) · ${dimensionTitle}`,
+		heatmapInnerTranspose: true,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		cells,
+		rubricGroups,
+		dimBlocks,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xYAxisTitle,
+		strokeAxis,
+		strokeCell,
+		evaluatorSlice: 'both',
+		stackedHumanVlm: true,
+		xStackedBandAxisLabelX,
+		stackedBandAxisLabels: [
+			{ y: yMidHuman, text: 'Human', isHuman: true },
+			{ y: yMidVlm, text: 'VLM-Judge', isHuman: false }
+		]
 	};
 }
 
@@ -1162,9 +2312,55 @@ export function buildFacetChartSpec(
 	const transpose = opts.transpose ?? false;
 	const humanVlmCellColors = opts.humanVlmCellColors ?? false;
 	const heatmapInnerTranspose = opts.heatmapInnerTranspose ?? false;
+	const sl = evaluatorSliceOf(opts);
 	const firstRow = model.rows[0];
 	if (!firstRow) {
 		return emptyFacetSpec(dimensionTitle, isDark);
+	}
+
+	if (opts.stackHumanVlmBands) {
+		if (transpose) {
+			if (heatmapInnerTranspose) {
+				return buildStackedTransposedInnerFacetSpec(
+					model,
+					rubricColors,
+					isDark,
+					dimensionTitle,
+					opts,
+					heatmapColorBy,
+					humanVlmCellColors
+				);
+			}
+			return buildStackedTransposedFacetSpec(
+				model,
+				rubricColors,
+				isDark,
+				dimensionTitle,
+				opts,
+				heatmapColorBy,
+				humanVlmCellColors
+			);
+		}
+		if (heatmapInnerTranspose) {
+			return buildStackedInnerTransposeFacetSpec(
+				model,
+				rubricColors,
+				isDark,
+				dimensionTitle,
+				opts,
+				heatmapColorBy,
+				humanVlmCellColors
+			);
+		}
+		return buildStackedDefaultFacetSpec(
+			model,
+			rubricColors,
+			isDark,
+			dimensionTitle,
+			opts,
+			heatmapColorBy,
+			humanVlmCellColors
+		);
 	}
 
 	if (transpose) {
@@ -1220,12 +2416,17 @@ export function buildFacetChartSpec(
 	let yCursor = marginTop;
 	for (let di = 0; di < model.rows.length; di++) {
 		const r = model.rows[di];
-		const idH = `h:${r.dimensionValue}`;
-		const idV = `v:${r.dimensionValue}`;
-		yByRowId.set(idH, yCursor);
-		yCursor += cellH;
-		yByRowId.set(idV, yCursor);
-		yCursor += cellH;
+		if (sl === 'both') {
+			const idH = `h:${r.dimensionValue}`;
+			const idV = `v:${r.dimensionValue}`;
+			yByRowId.set(idH, yCursor);
+			yCursor += cellH;
+			yByRowId.set(idV, yCursor);
+			yCursor += cellH;
+		} else {
+			yByRowId.set(`row:${r.dimensionValue}`, yCursor);
+			yCursor += cellH;
+		}
 		if (di < model.rows.length - 1) yCursor += rowBlockGap;
 	}
 	const rowY = (id: string) => yByRowId.get(id) ?? marginTop;
@@ -1271,12 +2472,20 @@ export function buildFacetChartSpec(
 
 	const cells: SvgHeatmapCell[] = [];
 
+	const defaultFooter =
+		sl === 'both'
+			? 'Rubric → score'
+			: sl === 'human'
+				? 'Rubric → score · Human'
+				: 'Rubric → score · VLM-Judge';
+
 	for (let di = 0; di < model.rows.length; di++) {
 		const r = model.rows[di];
 		const idH = `h:${r.dimensionValue}`;
 		const idV = `v:${r.dimensionValue}`;
-		const yH = rowY(idH);
-		const yV = rowY(idV);
+		const idRow = `row:${r.dimensionValue}`;
+		const yH = sl === 'both' ? rowY(idH) : rowY(idRow);
+		const yV = sl === 'both' ? rowY(idV) : rowY(idRow);
 
 		for (let ci = 0; ci < r.cells.length; ci++) {
 			const cell = r.cells[ci];
@@ -1311,8 +2520,14 @@ export function buildFacetChartSpec(
 
 				const hHex = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
 				const vHex = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
-				pushCell(yH, b.humanPct, String(b.manualCount), hHex);
-				pushCell(yV, b.vlmPct, String(b.vlmCount), vHex);
+				if (sl === 'both') {
+					pushCell(yH, b.humanPct, String(b.manualCount), hHex);
+					pushCell(yV, b.vlmPct, String(b.vlmCount), vHex);
+				} else if (sl === 'human') {
+					pushCell(yH, b.humanPct, String(b.manualCount), hHex);
+				} else {
+					pushCell(yH, b.vlmPct, String(b.vlmCount), vHex);
+				}
 			}
 		}
 	}
@@ -1320,14 +2535,15 @@ export function buildFacetChartSpec(
 	const dimBlocks: SvgDimYBlock[] = model.rows.map((r) => {
 		const idH = `h:${r.dimensionValue}`;
 		const idV = `v:${r.dimensionValue}`;
-		const yH = rowY(idH);
-		const yV = rowY(idV);
+		const idRow = `row:${r.dimensionValue}`;
+		const yH = sl === 'both' ? rowY(idH) : rowY(idRow);
+		const yV = sl === 'both' ? rowY(idV) : rowY(idRow);
 		return {
 			dimensionValue: r.dimensionValue,
 			displayDim: truncateDim(r.dimensionValue, Math.max(24, Math.floor(marginLeftDim / 5.2))),
-			yCenter: (yH + yV + cellH) / 2,
+			yCenter: sl === 'both' ? (yH + yV + cellH) / 2 : yH + cellH / 2,
 			yHuman: yH + cellH / 2,
-			yVlm: yV + cellH / 2,
+			yVlm: sl === 'both' ? yV + cellH / 2 : yH + cellH / 2,
 			rowH: cellH
 		};
 	});
@@ -1341,7 +2557,7 @@ export function buildFacetChartSpec(
 		plotY1,
 		transposed: false,
 		yAxisLabel: dimensionTitle,
-		footerCaption: 'Rubric → score',
+		footerCaption: defaultFooter,
 		heatmapInnerTranspose: false,
 		dimLabelX,
 		subAxisLabelX,
@@ -1367,7 +2583,11 @@ export function buildFacetChartSpec(
 		yFooterCaption,
 		xYAxisTitle,
 		strokeAxis,
-		strokeCell
+		strokeCell,
+		evaluatorSlice: sl,
+		stackedHumanVlm: false,
+		xStackedBandAxisLabelX: undefined,
+		stackedBandAxisLabels: undefined
 	};
 }
 
