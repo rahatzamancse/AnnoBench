@@ -1,4 +1,8 @@
-import type { RubricScoreFacetModel, RubricScoreFacetRow } from '$lib/rubricScoreFacetData';
+import type {
+	FacetBin,
+	RubricScoreFacetModel,
+	RubricScoreFacetRow
+} from '$lib/rubricScoreFacetData';
 
 /** Default chart scale: plot targets, cell bounds, and gap (fonts/margins derive from cell size). */
 const FACET_DEFAULT = {
@@ -8,6 +12,15 @@ const FACET_DEFAULT = {
 	maxCell: 102,
 	rubricGap: 8
 } as const;
+
+/** Stacked bar width as a fraction of each feature slot (centered). */
+const STACKED_BAR_WIDTH_IN_SLOT = 0.85;
+
+/** Horizontal gap between rubric panel mini-charts (wider than generic facet rubricGap). */
+const STACKED_RUBRIC_PANEL_GAP_DEFAULT = 30;
+
+/** Vertical gap between Human band and VLM band in merged stacked bars. */
+const STACKED_HUMAN_VLM_BAND_GAP = 30;
 
 export interface SvgHeatmapCell {
 	x: number;
@@ -102,6 +115,81 @@ export interface FacetChartSpec {
 	stackedBandAxisLabels?: SvgStackedBandAxisLabel[];
 }
 
+export interface SvgStackedBarSegment {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+	fill: string;
+	score: number;
+	pct: number | null;
+	count: number;
+	/** Contrasting color for in-bar % label. */
+	labelFill: string;
+}
+
+export interface SvgStackedBarCell {
+	barX: number;
+	barY: number;
+	barW: number;
+	barH: number;
+	segments: SvgStackedBarSegment[];
+	stroke: string;
+}
+
+export interface FacetStackedBarSpec {
+	width: number;
+	height: number;
+	plotX0: number;
+	plotX1: number;
+	/** Human evaluator band (top). */
+	humanBandY0: number;
+	humanBandY1: number;
+	/** VLM evaluator band (bottom). */
+	vlmBandY0: number;
+	vlmBandY1: number;
+	yAxisLabel: string;
+	footerCaption: string;
+	dimLabelX: number;
+	subAxisLabelX: number;
+	dimensionTitle: string;
+	rubricGroups: SvgRubricXGroup[];
+	dimBlocks: SvgDimYBlock[];
+	barCells: SvgStackedBarCell[];
+	/** Score indices present in the model (0 … max) for the legend. */
+	legendScores: number[];
+	/** Example swatch per score (ramp on first palette color; matches rubric- or feature-hue semantics in caption). */
+	legendScoreFills: string[];
+	axisMajor: string;
+	axisMinor: string;
+	labelMain: string;
+	labelMuted: string;
+	plotBackground: string;
+	fontSizeYAxisTitle: number;
+	fontSizeDimValue: number;
+	fontSizeHumanVlm: number;
+	fontSizeRubric: number;
+	fontSizeScoreTick: number;
+	fontSizeCellMain: number;
+	fontSizeCellSub: number;
+	fontSizeFooter: number;
+	yRubricTitle: number;
+	yScoreTick: number;
+	yFooterCaption: number;
+	/** Rotated “Score share (%)” column (left of evaluator titles). */
+	xScoreShareTitle: number;
+	yScoreShareTitle: number;
+	/** Rotated Human / VLM labels (left of tick numbers). */
+	xEvaluatorBandTitle: number;
+	humanBandTitle: string;
+	vlmBandTitle: string;
+	strokeAxis: number;
+	strokeCell: number;
+	transposed: boolean;
+	/** Feature names below the bottom x-axis only (angled); not between Human/VLM bands. */
+	bottomFeatureLabels: Array<{ x: number; y: number; text: string }>;
+}
+
 function parseHex(hex: string): [number, number, number] {
 	const h = hex.replace(/^#/, '');
 	const full =
@@ -157,6 +245,54 @@ export function rowPctFill(baseHex: string, pct: number | null, isDark: boolean)
 	const lMax = isDark ? 30 : 52;
 	const l = lMin + (lMax - lMin) * t;
 	return `hsla(${h.toFixed(1)},${s.toFixed(1)}%,${l.toFixed(1)}%,${isDark ? 0.95 : 0.97})`;
+}
+
+/**
+ * Stacked composition bars: fixed hue from `baseHex` (rubric or feature palette), lightness/saturation ramp
+ * by discrete score index so score 0 … max read as a single-hue scale.
+ */
+function stackedScoreRampFill(
+	baseHex: string,
+	scoreIndex: number,
+	maxScoreIndex: number,
+	isDark: boolean
+): { fill: string; labelFill: string } {
+	let h: number;
+	try {
+		const [r, g, b] = parseHex(baseHex);
+		({ h } = rgbToHsl(r, g, b));
+	} catch {
+		return {
+			fill: isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.35)',
+			labelFill: isDark ? '#f8fafc' : '#020617'
+		};
+	}
+	const denom = Math.max(1, maxScoreIndex);
+	const t = scoreIndex / denom;
+
+	let l: number;
+	let s: number;
+	let alpha: number;
+	if (isDark) {
+		const lLo = 24;
+		const lHi = 60;
+		l = lLo + (lHi - lLo) * t;
+		const sLo = 30;
+		const sHi = 70;
+		s = sLo + (sHi - sLo) * t;
+		alpha = 0.94;
+	} else {
+		const lLo = 93;
+		const lHi = 36;
+		l = lLo + (lHi - lLo) * t;
+		const sLo = 16;
+		const sHi = 58;
+		s = sLo + (sHi - sLo) * t;
+		alpha = 0.98;
+	}
+	const fill = `hsla(${h.toFixed(1)},${s.toFixed(1)}%,${l.toFixed(1)}%,${alpha})`;
+	const labelFill = l > 51 ? '#020617' : '#f8fafc';
+	return { fill, labelFill };
 }
 
 function truncateDim(s: string, max = 28): string {
@@ -225,6 +361,9 @@ export interface BuildFacetChartOpts {
 	evaluatorSlice?: 'both' | 'human' | 'vlm';
 	/** One facet: Human rows (no inter-row gap), rubric column gap, VLM rows (no inter-row gap). */
 	stackHumanVlmBands?: boolean;
+	/** Left-side rotated titles on merged stacked-bar chart. */
+	stackedHumanBandTitle?: string;
+	stackedVlmBandTitle?: string;
 }
 
 function evaluatorSliceOf(o: BuildFacetChartOpts): 'both' | 'human' | 'vlm' {
@@ -283,6 +422,124 @@ function resolveCellSizes(
 	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, targetPlotH / Math.max(1, nDataRows))));
 	const side = Math.min(cellWFromW, cellHFromH);
 	return { ...square(side), rubricGap };
+}
+
+/** Stacked bars: one horizontal row of rubric panels; each panel has one bar per feature (dimension value). */
+function resolveCellSizesStackedBarRubricPanels(
+	model: RubricScoreFacetModel,
+	o: BuildFacetChartOpts,
+	bandCount: number
+): {
+	cellH: number;
+	slotW: number;
+	panelInnerW: number;
+	panelGap: number;
+	featureGap: number;
+} {
+	const nPanels = Math.max(1, model.rubrics.length);
+	const nFeatures = Math.max(1, model.rows.length);
+
+	const targetPlotW = o.targetPlotWidth ?? FACET_DEFAULT.targetPlotW;
+	const targetPlotH = o.targetPlotHeight ?? FACET_DEFAULT.targetPlotH;
+	const minW = o.minCellW ?? FACET_DEFAULT.minCell;
+	const maxW = o.maxCellW ?? FACET_DEFAULT.maxCell;
+	const minH = o.minCellH ?? FACET_DEFAULT.minCell;
+	const maxH = o.maxCellH ?? FACET_DEFAULT.maxCell;
+
+	const panelGap = o.rubricGap ?? STACKED_RUBRIC_PANEL_GAP_DEFAULT;
+	const panelInnerW = Math.max(
+		1,
+		Math.floor((targetPlotW - (nPanels - 1) * panelGap) / nPanels)
+	);
+
+	const featureGap = Math.max(0, Math.min(3, Math.round(panelGap * 0.18)));
+	let slotW = Math.floor((panelInnerW - (nFeatures - 1) * featureGap) / nFeatures);
+	const slotMin = Math.max(3, Math.round(minW * 0.22));
+	slotW = Math.max(slotMin, Math.min(maxW, slotW));
+	while (nFeatures * slotW + (nFeatures - 1) * featureGap > panelInnerW && slotW > slotMin) {
+		slotW -= 1;
+	}
+
+	const cellH = Math.round(
+		Math.max(minH, Math.min(maxH, (targetPlotH * 0.92) / Math.max(1, bandCount)))
+	);
+
+	return { cellH, slotW, panelInnerW, panelGap, featureGap };
+}
+
+function emptyStackedBarFill(isDark: boolean): string {
+	return isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.04)';
+}
+
+function buildStackedBarSegmentsForBins(
+	bins: FacetBin[],
+	barX: number,
+	barY: number,
+	barW: number,
+	barH: number,
+	rubricOrFeatureBaseHex: string,
+	isDark: boolean,
+	getPct: (b: FacetBin) => number | null,
+	getCount: (b: FacetBin) => number
+): SvgStackedBarSegment[] {
+	const emptyFill = emptyStackedBarFill(isDark);
+	const hasAny = bins.some((b) => getPct(b) != null);
+	if (!hasAny) {
+		return [
+			{
+				x: barX,
+				y: barY,
+				w: barW,
+				h: barH,
+				fill: emptyFill,
+				score: -1,
+				pct: null,
+				count: 0,
+				labelFill: isDark ? '#94a3b8' : '#64748b'
+			}
+		];
+	}
+
+	const heights = bins.map((b) => {
+		const p = getPct(b);
+		if (p == null) return 0;
+		return Math.max(0, (p / 100) * barH);
+	});
+	let sumH = heights.reduce((a, v) => a + v, 0);
+	const drift = barH - sumH;
+	if (heights.length > 0 && Math.abs(drift) > 0.02) {
+		heights[heights.length - 1] = (heights[heights.length - 1] ?? 0) + drift;
+	}
+
+	const maxScoreIndex = Math.max(0, bins.length - 1);
+	const segments: SvgStackedBarSegment[] = [];
+	let yBottom = barY + barH;
+	for (let bi = 0; bi < bins.length; bi++) {
+		const b = bins[bi]!;
+		let h = heights[bi] ?? 0;
+		const p = getPct(b);
+		if (p != null && p > 0 && h < 0.35) h = 0.35;
+		yBottom -= h;
+		if (h < 0.01) continue;
+		const { fill, labelFill } = stackedScoreRampFill(
+			rubricOrFeatureBaseHex,
+			b.score,
+			maxScoreIndex,
+			isDark
+		);
+		segments.push({
+			x: barX,
+			y: yBottom,
+			w: barW,
+			h,
+			fill,
+			score: b.score,
+			pct: p,
+			count: getCount(b),
+			labelFill
+		});
+	}
+	return segments;
 }
 
 /** Each rubric group is 2 columns (Human | VLM); Y bands stack score rows per feature. */
@@ -2588,6 +2845,300 @@ export function buildFacetChartSpec(
 		stackedHumanVlm: false,
 		xStackedBandAxisLabelX: undefined,
 		stackedBandAxisLabels: undefined
+	};
+}
+
+function emptyFacetStackedBarSpec(dimensionTitle: string, isDark: boolean): FacetStackedBarSpec {
+	return {
+		width: 520,
+		height: 260,
+		plotX0: 0,
+		plotX1: 0,
+		humanBandY0: 0,
+		humanBandY1: 0,
+		vlmBandY0: 0,
+		vlmBandY1: 0,
+		yAxisLabel: 'Score share (%)',
+		footerCaption: 'Rubric panels · stacked bars',
+		dimLabelX: 0,
+		subAxisLabelX: 0,
+		dimensionTitle,
+		rubricGroups: [],
+		dimBlocks: [],
+		barCells: [],
+		legendScores: [],
+		legendScoreFills: [],
+		axisMajor: isDark ? '#e2e8f0' : '#0f172a',
+		axisMinor: isDark ? '#94a3b8' : '#64748b',
+		labelMain: isDark ? '#f1f5f9' : '#020617',
+		labelMuted: isDark ? '#94a3b8' : '#475569',
+		plotBackground: isDark ? '#0b1220' : '#f8fafc',
+		fontSizeYAxisTitle: 13,
+		fontSizeDimValue: 12,
+		fontSizeHumanVlm: 10,
+		fontSizeRubric: 14,
+		fontSizeScoreTick: 12,
+		fontSizeCellMain: 12,
+		fontSizeCellSub: 10,
+		fontSizeFooter: 13,
+		yRubricTitle: 22,
+		yScoreTick: 42,
+		yFooterCaption: 236,
+		xScoreShareTitle: 12,
+		yScoreShareTitle: 120,
+		xEvaluatorBandTitle: 32,
+		humanBandTitle: 'Human (manual)',
+		vlmBandTitle: 'VLM-Judge',
+		strokeAxis: 1.5,
+		strokeCell: 1.05,
+		transposed: false,
+		bottomFeatureLabels: []
+	};
+}
+
+/**
+ * Faceted 100% stacked bars: **one row of rubric panels**, **Human band above VLM band**. Within each
+ * panel and band, **one bar per feature** (`dimensionTitle` value).
+ */
+export function buildFacetStackedBarSpec(
+	model: RubricScoreFacetModel,
+	rubricColors: string[],
+	isDark: boolean,
+	dimensionTitle: string,
+	opts: BuildFacetChartOpts = {}
+): FacetStackedBarSpec {
+	if (model.rows.length === 0 || model.rubrics.length === 0) {
+		return emptyFacetStackedBarSpec(dimensionTitle, isDark);
+	}
+
+	const bandGap = STACKED_HUMAN_VLM_BAND_GAP;
+	const { cellH, slotW, panelInnerW, panelGap, featureGap } = resolveCellSizesStackedBarRubricPanels(
+		model,
+		{ ...opts, maxCellH: opts.maxCellH ?? 220 },
+		2
+	);
+	const barW = Math.max(4, Math.round(slotW * STACKED_BAR_WIDTH_IN_SLOT));
+
+	const fontSizeFooterEst = Math.max(12, Math.min(19, Math.round(11 + cellH * 0.065)));
+	const fontSizeDimValueEst = Math.max(11, Math.min(18, Math.round(10 + cellH * 0.095)));
+	const lay = resolveMarginsAndTypography(model, slotW, cellH, {
+		...opts,
+		marginLeftDim: 80,
+		marginLeftSub: 8,
+		marginBottom: Math.max(
+			104,
+			Math.round(56 + fontSizeFooterEst + fontSizeDimValueEst * 3.85)
+		)
+	}, false);
+
+	const {
+		marginLeftDim,
+		marginLeftSub,
+		marginBottom,
+		marginRight,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		strokeAxis,
+		strokeCell
+	} = lay;
+
+	const marginTop = Math.round(yRubricTitle + fontSizeRubric * 0.62 + 7);
+
+	const humanBandY0 = marginTop;
+	const humanBandY1 = humanBandY0 + cellH;
+	const vlmBandY0 = humanBandY1 + bandGap;
+	const vlmBandY1 = vlmBandY0 + cellH;
+
+	const plotX0 = marginLeftDim + marginLeftSub;
+	const dimLabelX = marginLeftDim - 6;
+	const subAxisLabelX = plotX0 - marginLeftSub / 2;
+	const xScoreShareTitle = 12;
+	const xEvaluatorBandTitle = Math.max(28, Math.round(plotX0 - 26));
+	const yScoreShareTitle = (humanBandY0 + vlmBandY1) / 2;
+
+	const nRubrics = model.rubrics.length;
+	const nFeatures = model.rows.length;
+	const contentW = nFeatures * slotW + (nFeatures - 1) * featureGap;
+
+	const rubricGroups: SvgRubricXGroup[] = [];
+	const barCells: SvgStackedBarCell[] = [];
+
+	let xPanel = plotX0;
+	const axisMajor = isDark ? '#cbd5e1' : '#334155';
+	const axisMinor = isDark ? '#64748b' : '#64748b';
+	const labelMain = isDark ? '#f8fafc' : '#020617';
+	const labelMuted = isDark ? '#94a3b8' : '#475569';
+	const plotBackground = isDark ? '#0b1220' : '#f8fafc';
+	const strokeGrid = isDark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.14)';
+
+	const colorBy = opts.heatmapColorBy ?? 'rubric';
+	const nPal = Math.max(1, rubricColors.length);
+
+	function pushBarsForBand(barY: number, human: boolean) {
+		for (let ri = 0; ri < nRubrics; ri++) {
+			const g = rubricGroups[ri]!;
+			const xPad = Math.max(0, (panelInnerW - contentW) / 2);
+			for (let fi = 0; fi < nFeatures; fi++) {
+				const row = model.rows[fi]!;
+				const cell = row.cells[ri]!;
+				const slotX = g.x0 + xPad + fi * (slotW + featureGap);
+				const barX = slotX + (slotW - barW) / 2;
+				const baseHex =
+					colorBy === 'feature'
+						? rubricColors[fi % nPal]!
+						: rubricColors[ri % nPal]!;
+				const segs = human
+					? buildStackedBarSegmentsForBins(
+							cell.bins,
+							barX,
+							barY,
+							barW,
+							cellH,
+							baseHex,
+							isDark,
+							(b) => b.humanPct,
+							(b) => b.manualCount
+						)
+					: buildStackedBarSegmentsForBins(
+							cell.bins,
+							barX,
+							barY,
+							barW,
+							cellH,
+							baseHex,
+							isDark,
+							(b) => b.vlmPct,
+							(b) => b.vlmCount
+						);
+				barCells.push({
+					barX,
+					barY,
+					barW,
+					barH: cellH,
+					segments: segs,
+					stroke: strokeGrid
+				});
+			}
+		}
+	}
+
+	for (let ri = 0; ri < nRubrics; ri++) {
+		rubricGroups.push({
+			rubric: model.rubrics[ri]!,
+			x0: xPanel,
+			width: panelInnerW,
+			rubricIndex: ri,
+			scores: []
+		});
+		xPanel += panelInnerW + panelGap;
+	}
+
+	pushBarsForBand(humanBandY0, true);
+	pushBarsForBand(vlmBandY0, false);
+
+	const lastG = rubricGroups[nRubrics - 1]!;
+	const plotX1 = lastG.x0 + lastG.width;
+	const width = Math.max(plotX1 + marginRight, 420);
+
+	const featureLabelY = vlmBandY1 + 12;
+	const bottomFeatureLabels: Array<{ x: number; y: number; text: string }> = [];
+	for (let ri = 0; ri < nRubrics; ri++) {
+		const g = rubricGroups[ri]!;
+		const xPad = Math.max(0, (panelInnerW - contentW) / 2);
+		for (let fi = 0; fi < nFeatures; fi++) {
+			const row = model.rows[fi]!;
+			const cx = g.x0 + xPad + fi * (slotW + featureGap) + slotW / 2;
+			bottomFeatureLabels.push({
+				x: cx,
+				y: featureLabelY,
+				text: truncateDim(row.dimensionValue, Math.max(10, Math.floor(slotW / 5.2)))
+			});
+		}
+	}
+
+	const labelBandDepth = Math.round(38 + fontSizeDimValue * 3.35);
+	const footerGapBelowLabels = Math.round(10 + fontSizeFooter * 0.35);
+	const yFooterCaption = featureLabelY + labelBandDepth + footerGapBelowLabels + fontSizeFooter * 0.72;
+	const height = Math.max(
+		vlmBandY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.62 + 14)
+	);
+
+	let maxBins = 0;
+	for (const row of model.rows) {
+		for (const c of row.cells) {
+			maxBins = Math.max(maxBins, c.bins.length);
+		}
+	}
+	const legendScores = Array.from({ length: maxBins }, (_, i) => i);
+	const legendHueHex = rubricColors[0] ?? '#64748b';
+	const maxLegendSc = Math.max(0, legendScores.length - 1);
+	const legendScoreFills = legendScores.map((sc) =>
+		stackedScoreRampFill(legendHueHex, sc, maxLegendSc, isDark).fill
+	);
+
+	const humanBandTitle = opts.stackedHumanBandTitle ?? 'Human (manual)';
+	const vlmBandTitle = opts.stackedVlmBandTitle ?? 'VLM-Judge';
+	const hueHint =
+		colorBy === 'feature'
+			? 'Hue = feature · lighter→darker = score ramp within hue'
+			: 'Hue = rubric · lighter→darker = score ramp within hue';
+	const defaultFooter = `100% score composition · ${hueHint} · Human (top) · VLM-Judge (bottom)`;
+
+	const dimBlocks: SvgDimYBlock[] = [];
+
+	return {
+		width,
+		height,
+		plotX0,
+		plotX1,
+		humanBandY0,
+		humanBandY1,
+		vlmBandY0,
+		vlmBandY1,
+		yAxisLabel: 'Score share (%)',
+		footerCaption: defaultFooter,
+		dimLabelX,
+		subAxisLabelX,
+		dimensionTitle,
+		rubricGroups,
+		dimBlocks,
+		barCells,
+		legendScores,
+		legendScoreFills,
+		axisMajor,
+		axisMinor,
+		labelMain,
+		labelMuted,
+		plotBackground,
+		fontSizeYAxisTitle,
+		fontSizeDimValue,
+		fontSizeHumanVlm,
+		fontSizeRubric,
+		fontSizeScoreTick,
+		fontSizeCellMain,
+		fontSizeCellSub,
+		fontSizeFooter,
+		yRubricTitle,
+		yScoreTick,
+		yFooterCaption,
+		xScoreShareTitle,
+		yScoreShareTitle,
+		xEvaluatorBandTitle,
+		humanBandTitle,
+		vlmBandTitle,
+		strokeAxis,
+		strokeCell,
+		transposed: false,
+		bottomFeatureLabels
 	};
 }
 

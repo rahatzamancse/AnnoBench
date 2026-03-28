@@ -53,6 +53,7 @@
 	import { metricsForPairs, rankVlmManualRows, type VlmManualMetricRow } from '$lib/vlmHumanComparison';
 	import { buildRubricScoreFacetData } from '$lib/rubricScoreFacetData';
 	import RubricScoreFacetHeatmaps from '$lib/components/RubricScoreFacetHeatmaps.svelte';
+	import RubricScoreFacetStackedBars from '$lib/components/RubricScoreFacetStackedBars.svelte';
 	import {
 		type EvaluatorScoreContext,
 		collectRubricSamples,
@@ -2213,6 +2214,20 @@
 							exportFilename={`rubric-facet-heatmap-${selectedDimension}`}
 						/>
 					</div>
+					<div class="mt-8 border-t border-[var(--border-subtle)] pt-8">
+						<h3 class="mb-2 text-center text-xs font-medium text-[var(--text-muted)]">
+							Score composition (stacked bars)
+						</h3>
+						<RubricScoreFacetStackedBars
+							model={rubricScoreFacetModel}
+							rubricColors={CHART_SERIES_COLORS}
+							heatmapColorBy={dimensionImpactColorBy}
+							isDark={isDark}
+							dimensionTitle={DIMENSION_LABELS[selectedDimension]}
+							exportFilename={`rubric-facet-stacked-${selectedDimension}`}
+							vlmBandTitle={`VLM-Judge · ${vlmChartSubtitle}`}
+						/>
+					</div>
 				</div>
 
 				<!-- Chart 2: Model Comparison -->
@@ -2299,6 +2314,20 @@
 								exportFilename="model-performance-rubric-facet-heatmap"
 							/>
 						</div>
+					</div>
+					<div class="mt-8 border-t border-[var(--border-subtle)] pt-8">
+						<h3 class="mb-2 text-center text-xs font-medium text-[var(--text-muted)]">
+							Score composition (stacked bars)
+						</h3>
+						<RubricScoreFacetStackedBars
+							model={modelScoreFacetModel}
+							rubricColors={CHART_SERIES_COLORS}
+							heatmapColorBy={modelCompHeatmapColorBy}
+							isDark={isDark}
+							dimensionTitle="Model"
+							exportFilename="model-performance-rubric-facet-stacked"
+							vlmBandTitle={`VLM-Judge · ${vlmChartSubtitle}`}
+						/>
 					</div>
 				</div>
 			</div>
