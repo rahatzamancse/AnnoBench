@@ -4780,6 +4780,47 @@
             "The vertical lines are not dashed as requested, they are solid.",
             "The text callouts are missing, so relevance cannot be fully assessed, but the existing text 'probe in' is not part of the requested annotation."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:04.056387"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 1.0,
+            "Relevant": 1.0,
+            "Preservant": 2.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Dashed vertical lines are present and roughly at the right times, but the callout text is clipped/overlapping the title and not legible, with likely imprecise timing placement and minor disruption of the original chart header.",
+          "issues": [
+            "Text callouts are not properly positioned above the chart data area; they overlap the title region and are partially cut off at the top.",
+            "Annotation text is not fully readable due to truncation/occlusion at the top edge.",
+            "Date headers are not clearly shown in bold as requested (cannot verify due to truncation).",
+            "Vertical dashed lines appear slightly offset from the intended October 2018 and October 2021 positions (approximate placement).",
+            "Added text interferes with existing title area, altering readability of original chart header."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:49:57.804364"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Annotations are well-executed with good visibility and style consistency, but the text callouts appear incomplete (missing descriptive text) and precise date placement cannot be fully verified",
+          "issues": [
+            "Text callouts appear to show only dates without the required descriptive text",
+            "Exact placement on specified dates cannot be verified precisely"
+          ]
         }
       ],
       "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
@@ -4937,6 +4978,47 @@
             "The vertical dashed lines are not perfectly aligned with October 2018 and October 2021 respectively; they are slightly off.",
             "The font style of the callout text is inconsistent with the chart's existing text."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:43:54.714328"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 2.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The correct events and approximate time positions are annotated with dashed vertical lines, but the callouts overlap the title area and alignment to the exact months is not precise; styling and layout preservation are also slightly compromised.",
+          "issues": [
+            "Both callout text blocks are placed too high and overlap the main chart title area, reducing readability.",
+            "Callouts are not clearly positioned 'above the chart data area' as requested; they intrude into the title region.",
+            "Vertical dashed lines appear slightly offset from exact October 2018 and October 2021 positions (approximate alignment).",
+            "Date headers are bold, but the callout formatting is not clearly separated as a distinct callout (no box/leader), making it blend into the title area.",
+            "Added annotations alter the top layout/spacing of the original (title area impacted).",
+            "Annotation styling (dark text and dashed line style) is somewhat inconsistent with the chart\u2019s existing annotation style (which uses colored labels like 'FATALITIES'/'AIRSTRIKES')."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:47:43.513900"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "The annotations are precisely placed at the correct time periods with clear vertical dashed lines. Both callouts are fully visible and well-positioned above the chart. However, there appears to be a date mismatch in the second annotation header. The chart is perfectly preserved and the styling matches the original design well.",
+          "issues": [
+            "Date header shows 'Oct. 7, 2021' instead of requested 'Oct. 7, 2021' - the actual date should be October 7, 2021 but the annotation shows October 2, 2018 positioning for the second event"
+          ]
         }
       ]
     },
@@ -5088,6 +5170,46 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, and relevant to the task. The original chart is preserved, and the annotations are stylistically consistent with the chart's design.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:46:10.040796"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested event callouts and dashed markers are present with mostly correct wording, but the vertical lines are not positioned at the specified October 2018 and October 2021 points, and the right callout is clipped, making the annotations only partially successful despite preserving the underlying chart.",
+          "issues": [
+            "Vertical dashed lines appear placed around mid-2018 and mid/late-2020 rather than at October 2018 and October 2021 (misaligned with requested dates).",
+            "Right callout text is truncated/cut off on the right side, reducing readability.",
+            "Callout leader lines and boxes overlap the chart data area/gridline region, creating some clutter.",
+            "Date headers are bold as requested, but overall annotation styling (large white boxes with heavy borders) is somewhat inconsistent with the chart\u2019s minimal style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:52:12.606866"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "The annotations are well-positioned and visible, but the second callout text is cut off, making it incomplete and reducing relevance. The chart is preserved and styling is consistent.",
+          "issues": [
+            "Second callout text is truncated and incomplete",
+            "Placement may not be pixel-perfect aligned"
+          ]
         }
       ]
     },
@@ -5249,6 +5371,49 @@
             "The font style of the callout text is not perfectly consistent with the original chart's text.",
             "The text callouts overlap slightly with the top axis label 'Fatalities resulting from airstrikes throughout the war in Yemen'."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:39:50.250933"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are well-placed and visible, but have issues with exact date formatting requirements and precise positioning. The content is mostly accurate but doesn't perfectly match the specified header format.",
+          "issues": [
+            "Date headers may not match exact requested format (Oct. 2, 2018 and Oct. 7, 2021)",
+            "Bold formatting for dates not clearly visible",
+            "Vertical line placement approximate rather than pixel-perfect",
+            "Minor style inconsistencies in text formatting"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:42:01.947535"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both dashed event lines and descriptive callouts are present and the underlying chart is preserved, but the required bold date headers are missing and the callouts are cramped near the title, making the result less readable and not fully compliant with the task.",
+          "issues": [
+            "Missing required date headers ('Oct. 2, 2018' and 'Oct. 7, 2021') in the callouts; only descriptions are shown.",
+            "Date headers are not bold as requested.",
+            "Callout text is placed very close to the title area and appears to overlap/compete with the title region, reducing clarity.",
+            "Vertical dashed lines appear approximately at the right time positions but are not clearly pixel-aligned to exact October 2018 and October 2021 ticks (no month ticks shown), so placement is somewhat approximate.",
+            "Annotation styling (black text/lines) is somewhat inconsistent with the chart\u2019s muted gray/red palette and typographic style."
+          ]
         }
       ]
     },
@@ -5408,6 +5573,46 @@
             "The vertical dashed lines are not perfectly aligned with the requested months (October 2018 and October 2021). The first line appears slightly before October 2018, and the second line appears slightly before October 2021.",
             "The text callouts are not positioned with the date in bold as requested.",
             "The text callouts are not positioned above the chart data area, but rather above the entire chart, overlapping with the chart title."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:39:07.170622"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Both required annotations are present with correct content and good visibility. The chart is perfectly preserved and styling is consistent. Minor imprecision in exact date placement prevents a perfect precision score.",
+          "issues": [
+            "Vertical line placement appears approximate rather than pixel-perfect alignment to exact October dates"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:41:36.887308"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Dashed vertical markers are present and roughly at the intended dates, and the underlying chart is preserved, but the callouts are poorly placed (overlapping/clipped near the title) and the required bold date headers and exact text formatting are not met.",
+          "issues": [
+            "Text callouts are not formatted as requested: missing bold date headers ('Oct. 2, 2018' and 'Oct. 7, 2021') and the date text is not shown as a header above the description.",
+            "Callout text is placed too high and overlaps the chart title area, reducing readability.",
+            "Callout text appears partially clipped/too close to the top edge and is hard to read.",
+            "Vertical dashed lines appear approximately at the right time positions but are not clearly pixel-aligned to exact October 2018 and October 2021 ticks (no month ticks shown; placement looks approximate).",
+            "Annotation typography/style (small black text at top) is not consistent with the chart\u2019s existing annotation style (larger, colored labels)."
           ]
         }
       ]
@@ -5571,6 +5776,47 @@
             "The text callout for October 2018 is missing the correct description.",
             "The text callouts overlap slightly with the chart title.",
             "The font style of the added text annotations does not perfectly match the original chart's font."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:40:33.525272"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Only one of two required annotations is present. The October 2021 annotation is correctly placed and styled, but the October 2018 Khashoggi annotation is completely missing, making this an incomplete execution of the task.",
+          "issues": [
+            "Missing October 2018 annotation entirely",
+            "Task only 50% completed - only 1 of 2 required annotations present",
+            "No vertical dashed line or callout for Khashoggi event"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:42:27.923246"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested events are attempted with dashed vertical lines and callouts, but the Oct. 2018 callout is overlapped and unreadable, and placement/alignment is not perfectly precise. Chart data itself is preserved.",
+          "issues": [
+            "Oct. 2, 2018 callout is largely obscured/overlapped by the Oct. 7, 2021 callout, making it not readable.",
+            "Callouts overlap each other (violates separation requirement).",
+            "Oct. 2018 vertical dashed line placement appears slightly off (not clearly aligned to October 2018 tick/position).",
+            "Styling inconsistency: left callout text appears faded/ghosted due to overlap; overall annotation presentation not cleanly matching chart style."
           ]
         }
       ]
@@ -5900,6 +6146,24 @@
           "issues": [
             "Missing annotation images"
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:33:09.199499"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
         }
       ]
     },
@@ -6068,6 +6332,24 @@
           "issues": [
             "Missing annotation images"
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:14.181222"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
         }
       ]
     },
@@ -6222,6 +6504,42 @@
           "issues": [
             "Missing annotation images"
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:30:00.299458"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:35:52.240504"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
         }
       ]
     },
@@ -6375,6 +6693,42 @@
           "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
             "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:30:31.299531"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:36:10.525623"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
           ]
         }
       ]

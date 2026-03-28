@@ -1515,7 +1515,7 @@
             "Text labels are not placed near the corresponding axes/categories; several are floating far outside the radar chart without clear association to a specific axis.",
             "One label appears truncated/unfinished (e.g., 'Blu' on the right), reducing correctness.",
             "Advantage values/signs are unclear/possibly inconsistent (e.g., 'Orange +28' vs other labels) and not clearly tied to the correct category where one strongly outperforms the other.",
-            "Annotation styling (gray text) does not match the chart’s existing label style/palette, which uses white/colored elements."
+            "Annotation styling (gray text) does not match the chart\u2019s existing label style/palette, which uses white/colored elements."
           ]
         }
       ]
@@ -1697,7 +1697,7 @@
             "Text appears partially clipped/truncated at the right edge (e.g., only 'Cat' visible), reducing readability.",
             "Several labels include stray punctuation/quote-like marks after the percentages (e.g., 'Cat 0 +83%\"', 'Cat 1 +200%\"'), making the text not exactly as requested.",
             "One label shows only '+238%' without the category name, so the advantage statement is incomplete.",
-            "Styling inconsistency: extra punctuation artifacts and slight rendering differences from the chart’s clean label style."
+            "Styling inconsistency: extra punctuation artifacts and slight rendering differences from the chart\u2019s clean label style."
           ]
         },
         {
@@ -2099,7 +2099,7 @@
             "Added labels are not placed near the axes/categories where one series outperforms the other; they appear floating and not clearly tied to specific axes.",
             "Text is very small and low-contrast against the dark background, making it hard to read.",
             "Annotations do not clearly state the advantage (who outperforms whom) as requested; they look like partial/garbled labels rather than explanatory advantage notes.",
-            "Styling is somewhat inconsistent: the added text does not match the chart’s existing label sizing/clarity and appears less legible."
+            "Styling is somewhat inconsistent: the added text does not match the chart\u2019s existing label sizing/clarity and appears less legible."
           ]
         },
         {
@@ -3831,6 +3831,48 @@
             "The font color for 'Cat 0' and 'Cat 1' is different from the original chart's font color.",
             "The font size for the annotations is different from the original chart's font size."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:45.342766"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are present and generally refer to axes, but placement is imprecise with at least one overlap/crowding and one label hard to read; content only partially satisfies the 'strongly outperforms' requirement. Original chart data appears preserved.",
+          "issues": [
+            "Annotations are not consistently placed near the corresponding axis labels (e.g., 'Cat 0 +8' is far left of key-6; 'Cat 0 +17' is below/right of key-4 and not tightly aligned to the axis label).",
+            "Some annotation text overlaps or crowds existing chart text (e.g., blue label near key-3 overlaps/merges with the 'key-3' label area).",
+            "Task asks to label where each category strongly outperforms the other; the chosen axes/advantages are not clearly justified as 'strongly' outperforming, and one label near key-3 is partially unreadable so the claimed advantage is unclear.",
+            "Annotation styling (small colored text) is not consistent with the chart\u2019s original black serif labels and overall style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:51:33.958528"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotation attempts to identify performance advantages but severely under-delivers on the task requirement for comprehensive labeling. Only a few axes are annotated despite clear performance differences across multiple dimensions.",
+          "issues": [
+            "Incomplete annotation coverage - only 2-3 axes labeled when task requires comprehensive labeling of strong performance differences",
+            "Small text size makes annotations difficult to read clearly",
+            "Missing annotations for several axes where clear performance differences exist",
+            "Sparse execution of the core task requirement"
+          ]
         }
       ],
       "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
@@ -3987,6 +4029,48 @@
             "The annotation for 'key-5' is slightly offset from the axis.",
             "The font style of the annotations is different from the original chart's font."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:46:56.405756"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations generally point to intended axes and use matching series colors, but placement is imprecise with overlap and one clipped label. Content partially matches the requested 'advantage' notes but is inconsistent with the 'strongly outperforms' criterion.",
+          "issues": [
+            "Several labels are not placed near the corresponding axis/category (e.g., blue label near key-1 is offset above; blue label near key-6 is far outside; right-side blue label appears clipped/partially off-canvas).",
+            "At least one annotation overlaps chart text/axis label area (e.g., orange label near key-2 overlaps the 'key-2' label).",
+            "One annotation on the right is truncated ('Cat ...'), reducing interpretability.",
+            "Task asks to label where each category strongly outperforms the other; annotations include multiple blue advantages but only two orange, and 'strongly' is not clearly justified/consistent across all marked axes."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:53:46.760897"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 2.0,
+            "Consistent": 1.0
+          },
+          "explanation": "Annotations correctly identify performance advantages but have poor placement directly on labels and inconsistent styling with colored boxes that clash with the original design",
+          "issues": [
+            "Annotations placed directly on axis labels instead of near them",
+            "Overlapping with original chart elements",
+            "Colored box styling inconsistent with chart's clean design",
+            "Partial obstruction of original axis labels"
+          ]
         }
       ]
     },
@@ -4141,6 +4225,47 @@
             "The annotations are not pixel-aligned and are slightly offset from the axes.",
             "The font style of the annotations is not consistent with the original chart's font style.",
             "The annotations overlap with the original data labels on key-2, key-3, and key-6."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:44:40.477018"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Callouts are readable and do not alter the chart, but they do not meet the task requirement to add descriptive text indicating which category/series has the advantage, and placement/styling are only approximate to the intended axis-near labels.",
+          "issues": [
+            "Annotations are numeric deltas only; task asks for text labels noting which category outperforms the other (missing advantage wording/which series).",
+            "Labels are not placed particularly near the axis/category labels; they float inside the plot area near vertices, making the target axis less explicit.",
+            "Styling introduces boxed callouts not present in the original chart style (font/label treatment differs)."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:49:19.267362"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations correctly identify axes with performance differences and show numerical advantages, but lack clarity on which category is superior and have minor styling/placement issues.",
+          "issues": [
+            "Annotations don't clearly specify which category outperforms which",
+            "Blue styling doesn't perfectly match chart's orange/blue color scheme",
+            "Some annotations positioned close to data lines",
+            "Format is minimal - just numbers rather than descriptive text labels"
           ]
         }
       ]
@@ -5277,6 +5402,27 @@
             "Text color (red) is not consistent with the original chart palette/style (original uses black/gray/blue/orange).",
             "Task asks to label where each category strongly outperforms the other; annotations are added for many/all axes, including small differences, which may not meet the 'strongly outperforms' criterion."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:34:31.232634"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 1.0
+          },
+          "explanation": "Annotations correctly identify performance advantages but suffer from placement and styling issues that affect readability and visual harmony with the original chart design.",
+          "issues": [
+            "Annotations overlap with chart data elements",
+            "Red text color clashes with chart's blue/orange palette",
+            "Placement could be more precisely aligned with axis points",
+            "Some annotations difficult to read due to background interference"
+          ]
         }
       ]
     },
@@ -5444,6 +5590,24 @@
           "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
             "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:43.030218"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
           ]
         }
       ]

@@ -4864,6 +4864,45 @@
             "The 'Cooler' label is slightly misaligned with the y-axis.",
             "The font style of the added 'Warmer' and 'Cooler' labels does not perfectly match the original chart's font style."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:07.650837"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Chart data is preserved, but the added labels/arrows are misplaced and partially cut off; the baseline annotation lacks the required bracket/line, and the arrow indicators are not clearly rendered or positioned as specified.",
+          "issues": [
+            "'20th century average' label is truncated/cut off on the right edge and lacks a clear bracket/line pointing to the zero baseline.",
+            "Warmer/Cooler indicators are not placed near the top-left/bottom-left of the y-axis; they are pushed into the far left margin.",
+            "Warmer/Cooler use triangle symbols rather than clear arrow indicators as requested.",
+            "Annotations appear in a different style/weight than the original chart text (triangle icons, placement in margin)."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:50:05.652176"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "All three requested annotations are present and mostly well-placed. The 'Warmer' and 'Cooler' labels with arrows are precisely positioned, and all text is clearly visible. However, the '20th century average' label has a slight positional offset from the exact zero baseline.",
+          "issues": [
+            "The '20th century average' label is positioned slightly to the right of the zero baseline rather than directly pointing to it"
+          ]
         }
       ],
       "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
@@ -5020,6 +5059,43 @@
             "The 'Warmer' and 'Cooler' labels are slightly overlapping the existing y-axis labels '+5\u00b0F' and '-5\u00b0F' respectively.",
             "The font style of the added annotations is not perfectly consistent with the original chart's font."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:43:59.797314"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All three annotation concepts are present, but the Warmer/Cooler labels are not explicitly added, arrow placement is too far from the y-axis, and the 20th-century-average bracket overlaps chart elements; chart data itself is preserved.",
+          "issues": [
+            "'Warmer' and 'Cooler' requested labels with arrows are not added as new labels; only arrows are added while the original axis words remain, so the annotation task is not followed exactly.",
+            "Up/down arrows are placed far left in the margin rather than near the top-left/bottom-left of the y-axis as requested (imprecise placement).",
+            "'20th century average' bracket/line points to the zero baseline but the bracket sits on top of/overlaps the baseline and nearby bars, reducing clarity.",
+            "Annotation styling (large gray arrows and bracket) is somewhat inconsistent with the chart\u2019s subtle label style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:47:50.661118"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "All three requested annotations are precisely placed, clearly visible, contain the exact requested content, preserve the original chart perfectly, and maintain stylistic consistency with the chart design.",
+          "issues": []
         }
       ]
     },
@@ -5175,6 +5251,44 @@
             "The arrows for 'Warmer' and 'Cooler' are not perfectly aligned with the text.",
             "The '20th century average' label and arrow overlap with the first bar of the chart."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:46:14.841592"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All requested annotations are present and generally refer to the intended elements, but placement is offset/ambiguous (especially y-axis arrows and baseline bracket), visibility is reduced by low contrast and marginal placement, and styling is somewhat inconsistent. The underlying chart content is preserved.",
+          "issues": [
+            "'Warmer' and 'Cooler' annotations use large vertical arrows placed in the left margin; arrows are not clearly anchored to the y-axis and appear offset from the axis.",
+            "The 'Cooler' arrow extends below the plot area and is partially outside the main chart region, reducing clarity.",
+            "'20th century average' label points to the zero baseline but the pointer/bracket is placed near an early-year bar and is not clearly indicating the entire baseline; bracket style is ambiguous.",
+            "Annotation text/lines are light gray and low-contrast against the background grid, making them less legible.",
+            "Font/weight and arrow styling do not fully match the original chart\u2019s typography and subtle axis styling."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:52:20.102834"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "All three requested annotations are properly placed, clearly visible, accurately labeled, preserve the original chart perfectly, and maintain consistent styling with the chart design.",
+          "issues": []
         }
       ]
     },
@@ -5330,6 +5444,48 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant, and consistent with the original chart's style. The original chart is perfectly preserved.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:39:58.182922"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Annotations are clearly visible and stylistically consistent. The Warmer/Cooler labels with arrows are correctly placed. However, the 20th century average label lacks the requested bracket/line indicator and could be better positioned along the baseline.",
+          "issues": [
+            "Missing bracket or line pointing to zero baseline for '20th century average' label",
+            "20th century average label placement could be more central along the baseline"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:42:05.429516"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Chart content is preserved, but the requested baseline label/leader is missing and the Warmer/Cooler arrow indicators are incorrect (triangles) and not positioned as specified; the baseline text is also truncated.",
+          "issues": [
+            "Missing required '20th century average' full label; only partial text '20th c' appears at right edge.",
+            "No bracket or line pointing to the zero baseline for the '20th century average' annotation.",
+            "'Warmer' and 'Cooler' indicators use triangle symbols rather than explicit up/down arrows as requested.",
+            "Warmer/Cooler indicators are placed far left of the y-axis area (in the margin) rather than near the top-left/bottom-left of the y-axis.",
+            "'20th c' text is clipped at the right edge, reducing readability.",
+            "Annotation styling (triangle icons) is not consistent with the chart\u2019s existing label/axis style. "
+          ]
         }
       ]
     },
@@ -5485,6 +5641,48 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant to the task, and the original chart is perfectly preserved. The styling is also consistent with the chart's design.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:39:16.766157"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All requested annotations are present and functional, but have minor placement and styling imperfections that prevent perfect scores",
+          "issues": [
+            "Baseline label placement not perfectly centered",
+            "Bracket indicator is basic compared to chart design",
+            "Minor font weight differences",
+            "Y-axis labels slightly offset from axis edge"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:41:40.703493"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All requested annotations are present, but the 20th-century-average callout targets the wrong y-level and the warmer/cooler indicators are not clear up/down arrows; minor crowding and style mismatch reduce clarity, while the underlying chart remains unchanged.",
+          "issues": [
+            "'20th century average' bracket is placed below the zero baseline (around -1) instead of pointing to the zero baseline/horizontal axis.",
+            "'Warmer' and 'Cooler' arrow indicators are not clearly upward/downward arrows; they appear as small triangular markers and are not explicitly directional.",
+            "'Warmer' label/marker sits very close to the +5\u00b0F tick label, creating slight crowding/overlap risk.",
+            "Annotation styling (arrow/triangle markers and bracket stroke) is darker and less consistent with the chart\u2019s light gray typography/grid aesthetic."
+          ]
         }
       ]
     },
@@ -5645,6 +5843,48 @@
             "The 'Cooler' label with a downward arrow indicator near the bottom-left of the y-axis is missing.",
             "The font of the added label is not consistent with the original chart's font.",
             "The placement of the '20th century average' label is slightly offset and not perfectly aligned with the zero baseline."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:40:43.038230"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All requested annotations are present and functional, but placement precision and styling consistency have minor imperfections that prevent perfect scores.",
+          "issues": [
+            "20th century average label placement not perfectly centered on zero line",
+            "Warmer/Cooler labels positioned slightly inward from optimal y-axis edge",
+            "Minor font weight differences from original chart text",
+            "Horizontal reference line extends slightly beyond optimal length"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:42:31.288807"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All three annotations are present, but the Warmer/Cooler arrow indicators are missing/incorrect, and the baseline callout is somewhat imprecise and faint. The underlying chart content appears preserved.",
+          "issues": [
+            "'Warmer' and 'Cooler' labels lack the requested arrow indicators (only small bracket/line marks shown).",
+            "'20th century average' callout line points near the zero baseline but is slightly offset and not clearly bracketed to the axis baseline.",
+            "Annotations are very light/low-contrast gray, reducing clarity against the background grid.",
+            "'20th century average' label and leader line sit over the plotting area and may slightly interfere with reading nearby bars/grid (overlap risk)."
           ]
         }
       ]
@@ -5985,6 +6225,27 @@
             "Annotations overlap chart area/bars and baseline region, reducing clarity.",
             "Styling (font, color, heavy black axis label) is inconsistent with the original chart\u2019s subtle gray typography and palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:33:17.501632"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are clearly visible and chart is preserved, but placement and styling issues prevent perfect scores. The Warmer label is misplaced and missing its arrow, and the styling doesn't match the chart's color scheme.",
+          "issues": [
+            "Warmer label placed in top-right instead of requested top-left",
+            "Warmer label missing upward arrow indicator",
+            "Text capitalization differs from request (20th Century vs 20th century)",
+            "Annotation styling uses black text instead of matching chart's color palette"
+          ]
         }
       ]
     },
@@ -6157,6 +6418,24 @@
           "issues": [
             "Missing annotation images"
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:14.299714"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
         }
       ]
     },
@@ -6322,6 +6601,49 @@
             "The font style of the added annotations does not perfectly match the original chart's font.",
             "The color of the added annotations is blue, which is not present in the original chart's color palette (red/purple)."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:30:09.717471"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All required annotations are present and convey the correct meaning, but have minor issues with placement precision, visibility due to overlaps, and color consistency with the original chart design.",
+          "issues": [
+            "Slight overlap of annotations with chart elements",
+            "Color styling differs from original chart palette",
+            "Placement is approximate rather than pixel-perfect"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:35:57.556047"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 1.0,
+            "Consistent": 1.0
+          },
+          "explanation": "The output does not preserve the original chart and the requested annotations are misplaced and stylistically inconsistent; arrows and baseline callout do not match the task requirements.",
+          "issues": [
+            "Annotated raster is not the same chart as the original (different data/encoding and appearance); original red/blue anomaly bars replaced by uniform blue bars.",
+            "'20th-Century Average' label is placed on/over the plotted bars and not clearly bracketed/pointing to the zero baseline as requested.",
+            "Warmer/Cooler annotations are not near the top-left/bottom-left of the y-axis; they appear near the plot area edges and one is on the right side.",
+            "Arrow indicators are incorrect: shown as chevrons/carets rather than clear up/down arrows, and directions/placement do not match requested y-axis indicators.",
+            "Annotation styling (colors: orange/blue, font) clashes with original chart\u2019s muted gray labels and overall style.",
+            "Text overlaps chart elements (e.g., '20th-Century Average' over bars), reducing clarity."
+          ]
         }
       ]
     },
@@ -6477,6 +6799,49 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant, and consistent with the original chart's style. The original chart is perfectly preserved.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:30:40.086762"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "All required annotations are present and correctly placed on appropriate chart elements, with accurate content. However, there are minor placement and styling issues that prevent perfect scores.",
+          "issues": [
+            "20th century average label has slight overlap with chart elements",
+            "Arrow alignment could be more precise",
+            "Minor font styling inconsistencies"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:36:16.807715"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 1.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are incomplete: arrows and baseline pointer are missing, and 'Cooler' is absent. Additionally, the annotated image changes the underlying chart data/encoding, so preservation fails; remaining text is readable but not precisely targeted.",
+          "issues": [
+            "Missing required bracket/line pointing to the zero baseline for '20th century average' (text placed near y-axis but no pointer to baseline).",
+            "Missing upward arrow indicator for 'Warmer' near the top-left of the y-axis (only text present).",
+            "Missing 'Cooler' label with downward arrow near the bottom-left of the y-axis (not present).",
+            "Annotated raster appears to be a different/altered chart (data bars greatly reduced/simplified compared to original), so original chart is not preserved.",
+            "'20th century average' text placement is not aligned to the zero baseline and sits in the left margin near y-axis ticks, making targeting unclear.",
+            "Annotation styling is somewhat consistent (gray text) but placement in margin and missing arrow/bracket reduces stylistic coherence."
+          ]
         }
       ]
     }

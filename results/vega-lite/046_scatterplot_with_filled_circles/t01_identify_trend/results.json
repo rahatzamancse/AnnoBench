@@ -399,7 +399,7 @@
             "Negative correlation label is placed over the data region and overlaps points/visual elements",
             "Trend arrow runs through the scatter points, causing overlap with chart marks",
             "Most efficient outlier arrow points generally to the top-left outlier but is not tightly anchored to the exact point",
-            "Annotation styling (dark thick arrow and serif-like text) differs from the chart’s lighter, sans-serif aesthetic"
+            "Annotation styling (dark thick arrow and serif-like text) differs from the chart\u2019s lighter, sans-serif aesthetic"
           ]
         }
       ]
@@ -1136,7 +1136,7 @@
             "Trend label text does not exactly match required wording ('Negative correlation: more HP = less MPG'); shown text appears different/partially obscured.",
             "'Most efficient: ~46 MPG' outlier is not clearly labeled with an arrow pointing to the ~46 MPG point; text is placed near top and overlaps with other text.",
             "Text elements overlap each other near the top, reducing readability.",
-            "Annotation styling (large black arrows/text) is not consistent with the chart’s lighter palette and typical annotation style."
+            "Annotation styling (large black arrows/text) is not consistent with the chart\u2019s lighter palette and typical annotation style."
           ]
         },
         {
@@ -1356,7 +1356,7 @@
             "Trend label text overlaps the scatter points/line area, reducing clarity.",
             "Most efficient annotation arrow appears as a short horizontal red line and does not clearly point to the ~46 MPG outlier point.",
             "Most efficient label is placed far from the outlier and lacks a clear connecting arrow to the point.",
-            "Annotation styling (red text/line and black line) is not consistent with the chart’s existing palette and typography."
+            "Annotation styling (red text/line and black line) is not consistent with the chart\u2019s existing palette and typography."
           ]
         },
         {
@@ -1575,7 +1575,7 @@
             "Red trend arrow and label overlap the scatter points, reducing clarity.",
             "Outlier annotation uses a horizontal left-pointing arrow and does not clearly point to the ~46 MPG dot; arrowhead appears to point away from the outlier.",
             "Outlier label is not placed with a clear arrow-to-point relationship (text is far/right of the point).",
-            "Annotation colors (red/green) are not consistent with the chart’s original blue/gray palette."
+            "Annotation colors (red/green) are not consistent with the chart\u2019s original blue/gray palette."
           ]
         }
       ]
@@ -3509,6 +3509,47 @@
             "The text for the trend arrow is not exactly 'Negative correlation: more HP = less MPG', it's 'Negative correlation: more HP = less MPG'. The text is cut off.",
             "The color of the trend arrow and text is red, which is not consistent with the original chart's color palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:28.875059"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "A downward trend arrow is present and generally aligned with the negative relationship, but its label is clipped and it overlaps the scatter. The required outlier callout (~46 MPG) is missing, making the annotation set incomplete. The underlying chart appears otherwise preserved.",
+          "issues": [
+            "Trend arrow label is clipped/cut off at the top edge and not fully readable",
+            "Missing the required annotation for the most fuel-efficient outlier near ~46 MPG (no arrow/text present)",
+            "Trend arrow is drawn in a dark gray/black that differs from the chart\u2019s blue palette",
+            "Trend arrow passes through/overlaps many data points, reducing clarity"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:50:51.830353"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Only half the required annotations were added. The trend arrow is present and readable but imprecisely placed, while the outlier annotation is completely missing, making this an incomplete execution of the task.",
+          "issues": [
+            "Missing outlier annotation for most efficient car at ~46 MPG",
+            "Incomplete task execution - only 1 of 2 required annotations present",
+            "Trend arrow placement not precisely from upper-left to lower-right"
+          ]
         }
       ],
       "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
@@ -3663,6 +3704,46 @@
           "issues": [
             "The downward-sloping trend arrow's text label 'Negative correlation: more HP = less MPG' slightly overlaps with some data points.",
             "The font style of the annotations is different from the axis labels and title of the original chart."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:46:37.864253"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotations are present with correct wording and directions, and the chart content is preserved. However, the main trend arrow/text overlap data points and styling is somewhat inconsistent, with only approximate placement.",
+          "issues": [
+            "Main negative-correlation arrow and its label overlap the scatter points, reducing clarity.",
+            "Trend arrow placement is approximate (not tightly aligned to the densest upper-left to lower-right trend line).",
+            "Annotation styling (thick dark arrow and serif-like text) differs from the chart\u2019s lighter, sans-serif aesthetic."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:53:04.724902"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both required annotations are present and functional. The trend line and outlier labeling convey the intended information clearly, though placement precision and styling consistency have minor imperfections.",
+          "issues": [
+            "Trend line placement is approximate rather than precisely aligned with data distribution",
+            "Minor font weight differences from chart's axis labels",
+            "Outlier arrow points to general area rather than exact highest MPG point"
           ]
         }
       ]
@@ -3820,6 +3901,46 @@
             "The trend arrow is slightly offset from the ideal line of best fit.",
             "The text for the outlier is slightly overlapping the arrow.",
             "The color of the arrows and text is not consistent with the original chart's color palette."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:44:24.477424"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotations are present, but the outlier label text is missing the 'Most efficient' wording and the trend label formatting differs from the exact requested text. Text overlaps data points and styling/colors diverge from the chart, though the underlying chart remains unchanged.",
+          "issues": [
+            "Trend label text does not exactly match requested ('Negative correlation: more HP = less MPG'); it is split across lines and uses 'more HP = less MPG' but not exactly as specified.",
+            "Outlier annotation text is incomplete: shows only '~46 MPG' and is missing 'Most efficient: ~46 MPG'.",
+            "Green outlier arrow points generally to the high-MPG area but the label is placed at the very top edge and not clearly tied to a specific point.",
+            "Red trend text overlaps the scatter points, reducing readability.",
+            "Annotation colors (red/green) and font styling are not consistent with the original chart's muted blue/gray style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:48:38.153919"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Both required annotations are present and well-placed, but the outlier label text doesn't exactly match the task specification, reducing relevance score.",
+          "issues": [
+            "Outlier text says '46 MPG' instead of requested 'Most efficient: ~46 MPG'"
           ]
         }
       ]
@@ -4482,7 +4603,7 @@
       "result": {
         "prompt": "Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
         "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
-        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // --- Show negative correlation: add a linear regression trend line ---\n  const xMean = d3.mean(data, d => +d.Horsepower);\n  const yMean = d3.mean(data, d => +d.Miles_per_Gallon);\n\n  const denom = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    return dx * dx;\n  });\n\n  const numer = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    const dy = (+d.Miles_per_Gallon) - yMean;\n    return dx * dy;\n  });\n\n  const slope = denom === 0 ? 0 : numer / denom;\n  const intercept = yMean - slope * xMean;\n\n  const x0 = x.domain()[0];\n  const x1 = x.domain()[1];\n  const y0 = slope * x0 + intercept;\n  const y1 = slope * x1 + intercept;\n\n  g.append(\"line\")\n    .attr(\"x1\", x(x0))\n    .attr(\"y1\", y(y0))\n    .attr(\"x2\", x(x1))\n    .attr(\"y2\", y(y1))\n    .attr(\"stroke\", \"#e45756\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"opacity\", 0.9);\n\n  // Optional small label to reinforce the negative relationship\n  g.append(\"text\")\n    .attr(\"x\", width - 4)\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"fill\", \"#e45756\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Trend: higher HP → lower MPG\");\n\n  // --- Label the most fuel-efficient outlier (~46 MPG) ---\n  const mpgMax = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mpgMax);\n\n  if (outlier) {\n    // Highlight point\n    g.append(\"circle\")\n      .attr(\"cx\", x(+outlier.Horsepower))\n      .attr(\"cy\", y(+outlier.Miles_per_Gallon))\n      .attr(\"r\", Math.sqrt(20 / Math.PI) + 2)\n      .attr(\"fill\", \"#f58518\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-width\", 0.6)\n      .attr(\"opacity\", 0.95);\n\n    // Annotation (label + leader line)\n    const px = x(+outlier.Horsepower);\n    const py = y(+outlier.Miles_per_Gallon);\n\n    const labelX = Math.min(width - 5, px + 55);\n    const labelY = Math.max(12, py - 18);\n\n    g.append(\"line\")\n      .attr(\"x1\", px)\n      .attr(\"y1\", py)\n      .attr(\"x2\", labelX - 4)\n      .attr(\"y2\", labelY + 3)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"#111\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"600\")\n      .text(`Most fuel-efficient (~${Math.round(+outlier.Miles_per_Gallon)} MPG)`);\n  }\n\n  // Axes\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // --- Show negative correlation: add a linear regression trend line ---\n  const xMean = d3.mean(data, d => +d.Horsepower);\n  const yMean = d3.mean(data, d => +d.Miles_per_Gallon);\n\n  const denom = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    return dx * dx;\n  });\n\n  const numer = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    const dy = (+d.Miles_per_Gallon) - yMean;\n    return dx * dy;\n  });\n\n  const slope = denom === 0 ? 0 : numer / denom;\n  const intercept = yMean - slope * xMean;\n\n  const x0 = x.domain()[0];\n  const x1 = x.domain()[1];\n  const y0 = slope * x0 + intercept;\n  const y1 = slope * x1 + intercept;\n\n  g.append(\"line\")\n    .attr(\"x1\", x(x0))\n    .attr(\"y1\", y(y0))\n    .attr(\"x2\", x(x1))\n    .attr(\"y2\", y(y1))\n    .attr(\"stroke\", \"#e45756\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"opacity\", 0.9);\n\n  // Optional small label to reinforce the negative relationship\n  g.append(\"text\")\n    .attr(\"x\", width - 4)\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"fill\", \"#e45756\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Trend: higher HP \u2192 lower MPG\");\n\n  // --- Label the most fuel-efficient outlier (~46 MPG) ---\n  const mpgMax = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mpgMax);\n\n  if (outlier) {\n    // Highlight point\n    g.append(\"circle\")\n      .attr(\"cx\", x(+outlier.Horsepower))\n      .attr(\"cy\", y(+outlier.Miles_per_Gallon))\n      .attr(\"r\", Math.sqrt(20 / Math.PI) + 2)\n      .attr(\"fill\", \"#f58518\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-width\", 0.6)\n      .attr(\"opacity\", 0.95);\n\n    // Annotation (label + leader line)\n    const px = x(+outlier.Horsepower);\n    const py = y(+outlier.Miles_per_Gallon);\n\n    const labelX = Math.min(width - 5, px + 55);\n    const labelY = Math.max(12, py - 18);\n\n    g.append(\"line\")\n      .attr(\"x1\", px)\n      .attr(\"y1\", py)\n      .attr(\"x2\", labelX - 4)\n      .attr(\"y2\", labelY + 3)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"#111\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"600\")\n      .text(`Most fuel-efficient (~${Math.round(+outlier.Miles_per_Gallon)} MPG)`);\n  }\n\n  // Axes\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -4945,6 +5066,25 @@
             "Outlier arrow points near the top cluster but not clearly to a single distinct outlier point at ~46 MPG",
             "Annotation styling (bright red/green arrows) is not consistent with the chart's muted blue/gray palette"
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:33:50.900161"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Both required annotations are present and functional, but there's a text discrepancy in the MPG value and minor placement imprecision.",
+          "issues": [
+            "Outlier label shows '~47 MPG' instead of requested '~46 MPG'",
+            "Trend arrow placement could be more precisely aligned"
+          ]
         }
       ]
     },
@@ -5123,6 +5263,25 @@
             "Outlier annotation uses a large marker and a short line but no clear arrow pointing to the point",
             "Outlier label is placed near the point but the pointer is imprecise and overlaps nearby area",
             "Annotation styling (gray trend line, black serif-like text, oversized marker) is not consistent with the chart's original style"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:33.015826"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Annotation partially complete with visible outlier labeling and trend indication, but missing required trend line label text",
+          "issues": [
+            "Missing required label 'Negative correlation: more HP = less MPG' for trend line",
+            "Trend line appears more like regression line than directional arrow"
           ]
         }
       ]

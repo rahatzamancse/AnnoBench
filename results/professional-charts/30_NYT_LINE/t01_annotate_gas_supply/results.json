@@ -4930,6 +4930,49 @@
             "The font style of the added text 'Russia invades Ukraine' and 'Maintenance shutdowns' does not perfectly match the original chart's font.",
             "The annotation 'Russia invades Ukraine' overlaps with the chart title."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:13.158120"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotations are present, but the Feb. 24 marker is not precisely aligned and the invasion text is cluttered without a clear pointer. The maintenance shading is too broad (extends into September) and its label placement overlaps axis elements; styling is slightly off though the underlying chart remains preserved.",
+          "issues": [
+            "Vertical dashed line is placed around late Feb/early Mar but not clearly aligned to Feb. 24 specifically (appears closer to Mar tick).",
+            "Labeling at top-left is cluttered/overlapping: 'Feb. 24' and 'Russia invades Ukraine' text overlaps the title/subtitle area, reducing readability.",
+            "The invasion annotation lacks a clear pointer/arrow to the line/date; it is just text near the top.",
+            "Shaded 'Maintenance shutdowns' region spans roughly Jul\u2013Sep and does not tightly focus on July\u2013August as requested.",
+            "'Maintenance shutdowns' label overlaps the x-axis/tick area near Jul\u2013Aug, making it less clean.",
+            "Annotation styling (dark dashed line and large gray band) is somewhat inconsistent with the chart\u2019s subtle grid/typography."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:50:15.917117"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "The shaded region is well-executed, but the vertical dashed line lacks the required labels and text annotations, making it incomplete despite good visual execution.",
+          "issues": [
+            "Dashed line placement appears slightly off from February 24th",
+            "Missing 'Feb. 24' label on the vertical line",
+            "Missing 'Russia invades Ukraine' annotation pointing to the dashed line"
+          ]
         }
       ],
       "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
@@ -5082,6 +5125,48 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant to the task, and the original chart is perfectly preserved. The styling is also consistent with the chart's design.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:44:05.225747"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotation types are present (dashed line with invasion note and a shaded maintenance period), but placement is approximate, some text overlaps the series, the maintenance window is too wide, and styling/labeling do not exactly match the specification. The underlying chart remains intact.",
+          "issues": [
+            "Vertical dashed line is slightly offset from the exact Feb. 24 position (not pixel-aligned to the date tick/scale).",
+            "Annotation text 'Russia invades Ukraine' overlaps the data line near late Feb/early Mar, reducing clarity.",
+            "Missing the requested separate label 'Feb. 24' at the top/near the line; only a bottom 'Feb.24' label is present.",
+            "Shaded 'Maintenance shutdowns' region spans roughly July through early September, not tightly around July\u2013August as requested.",
+            "Annotation styling (bright red text/line) is somewhat inconsistent with the chart\u2019s muted palette."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:48:02.493739"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotation includes invasion marker but fails to provide requested shaded region for maintenance period, only showing text label instead",
+          "issues": [
+            "Vertical line placement slightly imprecise for Feb 24",
+            "Missing shaded region for maintenance shutdowns - only text label provided",
+            "Feb 24 label positioning could be more precise"
+          ]
         }
       ]
     },
@@ -5232,6 +5317,43 @@
             "Consistent": 3.0
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant to the task, and the original chart is perfectly preserved. The styling is also consistent with the chart's design.",
+          "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:46:19.574407"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotations are present with correct text and meaning, and the underlying chart is preserved. However, the Feb. 24 marker is not precisely aligned and the arrow overlaps the series line; the maintenance shading window is somewhat imprecise and styling is slightly inconsistent.",
+          "issues": [
+            "Vertical dashed line appears slightly left of the Feb. 24 date (closer to late Feb/early Mar tick), so placement is not exact.",
+            "Arrow/annotation line crosses over the data line near late Feb/early Mar, creating overlap with a chart element.",
+            "Shaded 'Maintenance shutdowns' region starts around early July and extends into late Aug/early Sep; boundaries are approximate and may be wider than the requested July\u2013August window.",
+            "Annotation styling (gray dashed line, gray arrow, shaded band) is generally compatible but not fully matched to the chart\u2019s original palette/weight, and overlap reduces cleanliness."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:52:23.973945"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "The annotations are precisely placed and executed. The vertical dashed line is correctly positioned at February 24 with proper label and annotation pointing to the invasion date when flow was still high. The shaded region accurately covers the July-August maintenance shutdown period when gas flow dropped significantly. All elements are clearly visible, stylistically consistent with the chart design, and the original chart is perfectly preserved.",
           "issues": []
         }
       ]
@@ -5394,6 +5516,47 @@
             "The 'Maintenance shutdowns' label overlaps with the chart title.",
             "The style of the shaded region and the vertical line are not perfectly consistent with the original chart's aesthetic, particularly the dashed line style and the shading color/opacity."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:40:07.394625"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Both annotations are present and functional. The shaded region and vertical line with labels are clearly visible and relevant. Minor imprecision in the vertical line placement prevents a perfect precision score.",
+          "issues": [
+            "Vertical dashed line placement appears slightly offset from exact February 24th date"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:42:09.939853"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 2.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are present but the invasion marker is mispositioned and lacks the required pointing annotation; the maintenance shading is too broad. Text overlaps header area and styling/overlay slightly detracts from the original chart.",
+          "issues": [
+            "Vertical dashed line is placed around late Feb/early Mar but not precisely at Feb. 24, 2022 (appears closer to Mar tick).",
+            "Missing requested arrow/leader pointing from the 'Russia invades Ukraine' annotation to the date/line.",
+            "Top-left annotation text overlaps the chart title/subtitle area, reducing readability.",
+            "Shaded 'Maintenance shutdowns' region spans roughly July through early September, not tightly around July\u2013August as requested.",
+            "Shaded region slightly washes over plot area (though data still visible), altering original appearance.",
+            "Annotation typography/placement (top overlay) not fully consistent with original chart styling."
+          ]
         }
       ]
     },
@@ -5552,6 +5715,48 @@
             "The vertical dashed line for 'Russia invades Ukraine' is slightly to the right of Feb. 24, and the label 'Feb. 24' is missing. The shaded region for 'Maintenance shutdowns' extends slightly too far into June and September, and the text 'Maintenance shutdowns' overlaps with the chart title.",
             "The font of the added text annotations does not perfectly match the original chart's font."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:39:26.466399"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both required annotations are present and functional, but the vertical line placement is imprecise for the February 24th date, and there are minor styling inconsistencies.",
+          "issues": [
+            "Vertical dashed line positioned slightly later than February 24th, appears more in early March",
+            "Line placement not precisely aligned with the invasion date",
+            "Minor styling differences in annotation colors"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:41:46.478301"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotations are added, but the Feb. 24 marker lacks the exact 'Feb. 24' label and the line placement is not clearly exact. The maintenance shading is visible and labeled but appears overly wide. Original chart data and axes are preserved.",
+          "issues": [
+            "Vertical dashed line appears placed around late Feb/early Mar but not clearly aligned exactly to Feb. 24.",
+            "Missing the required 'Feb. 24' label on the dashed line.",
+            "Annotation text 'Russia invades Ukraine' is present but the pointer/arrow is subtle and placement is somewhat ambiguous.",
+            "Shaded 'Maintenance shutdowns' region spans roughly July through late Aug/early Sep; may be broader than the requested July\u2013August window.",
+            "Shaded region slightly washes over chart area (though still readable), and annotation styling (gray dashed line/shading) is somewhat different from original palette."
+          ]
         }
       ]
     },
@@ -5707,6 +5912,47 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, and relevant to the task. The original chart is perfectly preserved, and the annotations are stylistically consistent with the chart's design.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:40:55.054701"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations successfully convey the required information with good visibility and relevance, but have minor precision and consistency issues that prevent perfect scores.",
+          "issues": [
+            "Vertical line placement slightly imprecise relative to Feb 24 data point",
+            "Shaded region boundaries not perfectly aligned with shutdown period",
+            "Minor font weight inconsistencies with original chart text"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:42:36.582176"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both requested annotations are present with correct text and meaning, but placement is somewhat imprecise (Feb. 24 line and overly wide maintenance window) and there is overlap with the series line; the underlying chart remains intact.",
+          "issues": [
+            "Vertical dashed line for Feb. 24 appears slightly offset (placed near late Feb/early Mar tick rather than exactly at Feb. 24).",
+            "Arrow/leader line overlaps the data line around late Feb, reducing clarity.",
+            "Shaded 'Maintenance shutdowns' region spans roughly July through late Aug/early Sep; it is broader than the requested July\u2013August window.",
+            "Annotation styling (gray dashed line and shaded band) is generally compatible but the heavy shading and bold label feel slightly inconsistent with the original minimalist style."
+          ]
         }
       ]
     },
@@ -6047,6 +6293,26 @@
             "'Maintenance shutdowns' label overlaps the plotted line near the bottom right, reducing readability.",
             "Annotation styling (black heavy lines/border) does not match the original subtle grid/palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:33:26.914606"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Both required annotations are present and accurate. The vertical dashed line and shaded region correctly identify the invasion date and maintenance shutdown period. Minor issues with precise placement and styling consistency prevent perfect scores.",
+          "issues": [
+            "Vertical line placement may not be pixel-perfect aligned with Feb 24",
+            "Minor font styling inconsistencies with original chart",
+            "Annotation positioning could be more optimal"
+          ]
         }
       ]
     },
@@ -6215,6 +6481,24 @@
           "issues": [
             "Missing annotation images"
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:14.415224"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
         }
       ]
     },
@@ -6370,6 +6654,49 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant, and consistent with the original chart's style. The original chart is perfectly preserved.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:30:21.133053"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations successfully convey the required information with good visibility and preserved chart integrity, but have minor precision and styling inconsistencies",
+          "issues": [
+            "Vertical line placement slightly imprecise relative to Feb 24 data point",
+            "Shaded region extends beyond precise maintenance shutdown period",
+            "Minor font weight differences from original chart text"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:36:02.932929"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The Feb. 24 dashed marker and labels are present but the line placement is not exact and the invasion annotation lacks a pointer. The required July\u2013August shaded region is missing entirely, leaving only a label. Chart data itself is preserved.",
+          "issues": [
+            "Missing shaded region for 'Maintenance shutdowns' around July\u2013August 2022; only a text label is present.",
+            "No arrow/leader pointing from 'Russia invades Ukraine' annotation to the Feb. 24 line/date as requested.",
+            "Vertical dashed line appears slightly left of late-February position (closer to early/mid-Feb than Feb. 24).",
+            "'Maintenance shutdowns' label is placed but does not highlight the July\u2013August period with any enclosure/shading.",
+            "Annotation text near top slightly crowds subtitle area (tight spacing), reducing clarity.",
+            "Annotation styling (dark dashed line and text) is somewhat inconsistent with the chart\u2019s lighter grid/annotation style."
+          ]
         }
       ],
       "run_id": "batch_2026-03-25T17-29-54_955a3cb4_m0"
@@ -6524,6 +6851,42 @@
           "explanation": "Could not load annotation images for VLM evaluation.",
           "issues": [
             "Missing annotation images"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:30:40.203649"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:36:16.924340"
+          },
+          "scores": {
+            "Precise": 0,
+            "Visible": 0,
+            "Relevant": 0,
+            "Preservant": 0,
+            "Consistent": 0
+          },
+          "explanation": "Could not load annotation rasters for VLM evaluation.",
+          "issues": [
+            "Missing annotation rasters"
           ]
         }
       ],

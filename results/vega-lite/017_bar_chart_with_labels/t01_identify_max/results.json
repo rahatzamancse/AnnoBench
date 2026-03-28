@@ -551,8 +551,8 @@
           },
           "explanation": "The annotated chart attempts to mark the maximum and add an average reference line, but both are placed at an incorrect x-position (~45 instead of max=55 and avg=42). The dashed line overlaps the bar and styling differs from the original, with minor degradation of axis readability.",
           "issues": [
-            "Arrow/marker for maximum points to a vertical dashed line around x≈45 rather than the end of bar B at 55 (wrong target position).",
-            "Reference line is not at the average value (average of 28,55,43 is 42); drawn line appears around x≈45.",
+            "Arrow/marker for maximum points to a vertical dashed line around x\u224845 rather than the end of bar B at 55 (wrong target position).",
+            "Reference line is not at the average value (average of 28,55,43 is 42); drawn line appears around x\u224845.",
             "Dashed reference line overlaps the bar area (bar B), reducing clarity.",
             "Annotation changes/obscures axis tick labeling (tick near 40 appears altered/unclear), slightly affecting original chart readability.",
             "Styling (black dashed line and large 'Maximum' text) is not consistent with the original chart palette/typography."
@@ -754,7 +754,7 @@
             "Arrow/text for maximum is placed at the far right edge and appears partially clipped/cut off (\"M\" only visible), reducing clarity.",
             "Max annotation is not clearly labeling the maximum as requested (text not fully readable).",
             "Average reference line is slightly offset from the true average (should be at 42; line appears a bit right of 42).",
-            "Annotation styling (bright red/orange arrow and text) is not consistent with the chart’s original blue/gray palette."
+            "Annotation styling (bright red/orange arrow and text) is not consistent with the chart\u2019s original blue/gray palette."
           ]
         },
         {
@@ -2360,7 +2360,7 @@
             "Arrow points near the end of bar B but is slightly offset and not precisely anchored to the bar tip/value label.",
             "Text annotation 'Max: 55' is placed very close to the plot edge and overlaps/competes with the existing '55' value label area.",
             "Average reference line is drawn around ~42 but the true average of (28,55,43) is 42; line placement appears slightly off and not clearly labeled as average.",
-            "Reference line styling (red dashed) is not consistent with the chart’s original palette/style."
+            "Reference line styling (red dashed) is not consistent with the chart\u2019s original palette/style."
           ]
         },
         {
@@ -3521,6 +3521,47 @@
             "The text 'Max' is not clearly separated from the arrow and the bar, causing slight overlap.",
             "The font style and color of 'Max' and 'Avg: 42.0' are inconsistent with the original chart's text."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:44:17.457978"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Bar B is correctly targeted as the maximum and an average marker is present, but the max label is clipped/truncated, the average line is not a full reference line, and styling/placement issues reduce precision and clarity while the underlying chart remains unchanged.",
+          "issues": [
+            "Arrow points near the end of bar B but is slightly offset and the 'M' text is partially cut off at the right edge.",
+            "Maximum annotation text is truncated ('M' only) instead of clearly stating 'Max' or 'Maximum'.",
+            "Average reference line is drawn as a short dashed segment around x\u224842 rather than a full reference line across the plot area.",
+            "Annotation color (orange/red) does not match the chart's original blue/black styling."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:48:21.595363"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotation correctly identifies maximum and shows average line, but has minor placement and styling issues",
+          "issues": [
+            "Arrow placement not pixel-perfect at bar end",
+            "M label is quite small",
+            "Orange color doesn't match chart's blue theme"
+          ]
         }
       ]
     },
@@ -3675,6 +3716,47 @@
             "The arrow is not precisely pointing to the end of the bar, it's slightly above it.",
             "The text 'Maximum (B = 55)' is slightly overlapping with the 'Avg: 42.0' text.",
             "The font style of the annotations is not perfectly consistent with the original chart's font."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:46:29.910761"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The maximum category (B=55) is correctly identified and annotated, and an average reference line at ~42 is added. However, placement is slightly ambiguous and overlaps/visual clutter reduce readability, with some style mismatch versus the original chart.",
+          "issues": [
+            "Arrow points to the value label/marker near 55 rather than clearly to the end of bar B itself (slightly ambiguous target).",
+            "Text annotation overlaps the bar area and is close to the reference line, reducing clarity.",
+            "Reference line label ('Avg: 42.0') is placed over the plotting area and competes with other elements.",
+            "Annotation styling (black arrow/marker and gray dashed line) differs from the original chart palette/style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:52:46.029814"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotation correctly identifies maximum and adds average line as requested, but has placement imprecision and minor overlap issues",
+          "issues": [
+            "Arrow and text annotation overlap slightly with chart area",
+            "Reference line placement not pixel-perfect",
+            "Minor styling inconsistencies with original chart design"
           ]
         }
       ]
@@ -4808,6 +4890,26 @@
             "Average reference line appears at ~42 (between 40 and 50), but the true average of 28, 55, 43 is 42.0; line placement is close but not clearly exact/pixel-aligned.",
             "Reference line styling (thick bright red) is not consistent with the chart's muted blue/gray palette."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:33:34.344857"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotation correctly identifies the maximum value with text but fails to include the required arrow and reference line, making it significantly incomplete.",
+          "issues": [
+            "Missing arrow pointing to maximum value",
+            "Missing reference line at average value",
+            "Incomplete annotation - only text provided"
+          ]
         }
       ]
     },
@@ -4980,7 +5082,7 @@
             "Preservant": 2.0,
             "Consistent": 1.0
           },
-          "explanation": "The max category (B=55) is roughly indicated but imprecisely, the 'maximum' label is not readable, and the average line is placed incorrectly. The chart’s original appearance is altered (bar recolored), and annotations are stylistically inconsistent and partially overlapping.",
+          "explanation": "The max category (B=55) is roughly indicated but imprecisely, the 'maximum' label is not readable, and the average line is placed incorrectly. The chart\u2019s original appearance is altered (bar recolored), and annotations are stylistically inconsistent and partially overlapping.",
           "issues": [
             "Arrow does not precisely point to the end of bar B (55); it points near the value label area and is slightly offset.",
             "Text annotation is truncated/partially off-canvas (only 'Ma' visible), so 'maximum' is not clearly marked.",
@@ -4988,6 +5090,27 @@
             "Average reference line is incorrect: drawn along the bottom axis (y=0) rather than at the average value (~42) across categories.",
             "Bar B color changed to bright red, altering original encoding/style.",
             "Annotation styling (thick black arrow, red bar/line) clashes with original chart palette and design."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:23.188592"
+          },
+          "scores": {
+            "Precise": 1.0,
+            "Visible": 1.0,
+            "Relevant": 1.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The chart identifies the maximum category through color highlighting and includes a reference line, but fails to include the required arrow and text annotation for the maximum value, making it an incomplete implementation of the task requirements.",
+          "issues": [
+            "Missing arrow pointing to maximum category B",
+            "Missing text annotation marking the maximum",
+            "Reference line placement appears imprecise for average value",
+            "Incomplete annotation - only partial fulfillment of requirements"
           ]
         }
       ]
@@ -5458,6 +5581,48 @@
             "The arrow for the maximum value is slightly offset and not pixel-aligned with the bar.",
             "The text 'Maximum' slightly overlaps the bar's value '55'.",
             "The font style and color of the 'Avg: 42.0' text and the 'Maximum' text are inconsistent with the original chart's text style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:21.938113"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Correctly identifies B as the maximum and adds an average line at ~42, but the max label is clipped, placements are slightly imprecise, and styling differs from the original.",
+          "issues": [
+            "Arrow/text annotation for maximum is partially cut off at the right edge (\"Maximum\" truncated).",
+            "Maximum arrow points near the value label \"55\" rather than clearly to the end of bar B (slightly imprecise target).",
+            "Average reference line is drawn at ~42 but the label \"Avg: 42.0\" is placed at the very top and not clearly tied to the line; line does not span the full plot height (only partial).",
+            "Annotation styling (bright red/orange) does not match the chart\u2019s original palette/style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:50:35.925222"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotation contains required elements but has precision and styling issues that prevent a perfect score",
+          "issues": [
+            "Arrow placement imprecise - not directly pointing at bar B",
+            "Text label disconnected from arrow",
+            "Reference line appears slightly misaligned from average value",
+            "Red arrow color inconsistent with blue chart palette"
           ]
         }
       ],

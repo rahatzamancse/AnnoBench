@@ -1071,7 +1071,7 @@
             "Arrow for 'top-level packages (depth 1)' points to an outer light-orange arc segment rather than the light-blue ring (depth 1).",
             "Arrow for 'Individual classes (depth 3)' points to the orange ring area, not clearly to the outermost thin arcs (depth 3).",
             "Some arrows/leader lines cross over chart rings and segments, creating overlap with data marks (visible clutter).",
-            "Annotation styling (large white text, heavy leader lines, gradient-like center label) is not fully consistent with the original chart’s minimalist style."
+            "Annotation styling (large white text, heavy leader lines, gradient-like center label) is not fully consistent with the original chart\u2019s minimalist style."
           ]
         }
       ]
@@ -1833,7 +1833,7 @@
             "No label/arrow is provided for the outermost thin arcs (depth 3).",
             "The 'top-level packages (depth 1)' label overlaps the orange ring/chart area, reducing readability.",
             "Arrows are not clearly/precisely anchored to the intended rings (flare arrow is approximate; depth-1 arrow targeting is unclear).",
-            "Annotation styling (black text/lines) is somewhat inconsistent with the chart’s color palette and dark background, and some text has low contrast."
+            "Annotation styling (black text/lines) is somewhat inconsistent with the chart\u2019s color palette and dark background, and some text has low contrast."
           ]
         },
         {
@@ -2238,7 +2238,7 @@
             "Labels are placed over/inside chart area rather than outside with callouts; they do not clearly target specific rings.",
             "Some text overlaps chart segments (especially left side), reducing clarity.",
             "Label-to-ring mapping appears incorrect: 'root flare' text is placed near the outer green area rather than the innermost dark blue circle; other depth labels are not aligned to the specified colored rings.",
-            "Annotation styling (large bold black text) does not match the chart’s visual style/palette."
+            "Annotation styling (large bold black text) does not match the chart\u2019s visual style/palette."
           ]
         }
       ]
@@ -2428,7 +2428,7 @@
           "issues": [
             "Some arrows/labels are not precisely aligned to the exact ring boundaries (e.g., root vs depth-1 ring pointers are close and could be more exact).",
             "Text and arrows overlap chart area and sit on top of wedges; this reduces clarity (not fully separated).",
-            "Annotation styling (black arrows and bold text) is not consistent with the chart’s original minimalist style/color palette."
+            "Annotation styling (black arrows and bold text) is not consistent with the chart\u2019s original minimalist style/color palette."
           ]
         }
       ]
@@ -3653,6 +3653,44 @@
             "The label \"Root 'flare'\" is slightly offset from the innermost dark blue circle, and the arrow points to the outer edge of the circle rather than the center.",
             "The text for \"top-level packages (depth 1)\" is cut off at the beginning of the word \"top\"."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:45:50.051260"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are present and mostly point to the intended concentric levels, but there are visibility issues (cropped text) and imprecise arrow targeting for depth 2/3. Chart content itself is preserved, but styling is not well matched to the original.",
+          "issues": [
+            "Top-level packages (depth 1) label is partially cut off at the left edge (not fully visible).",
+            "Sub-packages (depth 2) arrow appears to point to the orange ring but is not tightly aligned to the ring boundary (slightly imprecise).",
+            "Individual classes (depth 3) arrow targets an outer arc region but the arrowhead lands near/into the orange area rather than clearly on the outermost thin arcs.",
+            "Annotations (black text/arrows) do not match the chart\u2019s color palette/style and feel visually inconsistent.",
+            "Some arrows cross over chart areas, adding visual clutter (though still readable)."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:51:40.208438"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "All four required labels are present with arrows pointing to the correct concentric rings. The root 'flare' label targets the dark blue center, top-level packages label points to the light blue ring, sub-packages label indicates the orange ring, and individual classes label points to the outermost thin arcs. Labels are clearly readable, arrows are well-positioned, text matches the task requirements exactly, and the styling is consistent with the chart design.",
+          "issues": []
         }
       ],
       "run_id": "gemini-2.5-flash_2026-03-25T22-39-27"
@@ -3805,6 +3843,43 @@
           },
           "explanation": "All annotations are precisely placed, clearly visible, relevant, and the chart is perfectly preserved. The annotations are also stylistically consistent with the original chart.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:44:44.824593"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Annotations are present and mostly target the correct concentric levels, but readability is hurt by clipping and overlap, and placement/alignment is somewhat imprecise. The underlying chart remains unchanged.",
+          "issues": [
+            "Some label text is clipped at the right edge (e.g., 'Individual\u2026'), reducing readability.",
+            "Bottom-right labels ('Root flare' and 'Top-level packages') overlap each other and partially overlap the chart area.",
+            "Arrows are generally pointing to the intended rings but are not tightly aligned to the exact ring boundaries (slightly approximate).",
+            "Annotation styling (bold black text/arrows) is not consistent with the chart\u2019s original minimalist style/palette."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:49:23.230941"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "All four required annotations are present with correct labels, precise arrow placement targeting the exact rings described in the task, clear visibility without overlaps, accurate content matching the sunburst structure, perfect chart preservation, and consistent styling with black arrows and text that complement the original design.",
+          "issues": []
         }
       ]
     },
@@ -3956,6 +4031,48 @@
           },
           "explanation": "The annotations are precisely placed, clearly visible, relevant, and the chart is perfectly preserved. The style is also consistent with the original chart.",
           "issues": []
+        },
+        {
+          "judge_model": {
+            "provider": "openai",
+            "model_name": "gpt-5.2",
+            "timestamp": "2026-03-28T01:47:00.798965"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "Chart is preserved, but two arrows target the wrong rings and the depth-3 arrow is ambiguous; labels are readable but overlap the chart and styling clashes with the original.",
+          "issues": [
+            "Top-level packages (depth 1) arrow points to the orange ring (depth 2) instead of the light blue ring (depth 1).",
+            "Sub-packages (depth 2) arrow points to the outer thin light-orange arcs (depth 3) rather than the orange ring (depth 2).",
+            "Individual classes (depth 3) arrow points to a thicker light-orange segment, not clearly the outermost thin arcs.",
+            "Some label text overlaps chart area (e.g., 'Root flare (depth 0)' sits on top of wedges), reducing clarity.",
+            "Annotation styling (black arrows and outlined text) is not consistent with the chart\u2019s clean, minimal palette."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:53:55.887093"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "Annotations are clearly visible and preserve the chart well, but have placement precision issues with some labels pointing to incorrect ring levels",
+          "issues": [
+            "Root label placed in outer ring instead of pointing to innermost dark blue circle",
+            "Individual classes label points to wrong ring level",
+            "Some arrows not precisely centered on target rings"
+          ]
         }
       ]
     },
@@ -5060,8 +5177,24 @@
             "All labels are stacked near the top and connected via the same vertical line, so each label does not unambiguously point to its specific ring segment.",
             "Label placements sit on top of chart areas (overlapping the sunburst rings), reducing clarity.",
             "Text does not exactly match requested wording (uses 'Top-Level Packages', 'Sub-Packages', 'Classes' with capitalization/hyphenation differences and adds parentheses formatting).",
-            "Annotation styling (black serif-like text and gray line) does not match the chart’s original palette/style."
+            "Annotation styling (black serif-like text and gray line) does not match the chart\u2019s original palette/style."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:34:36.738083"
+          },
+          "scores": {
+            "Precise": 3.0,
+            "Visible": 3.0,
+            "Relevant": 3.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "All annotations are precisely placed with arrows correctly pointing to their respective rings. The labels accurately identify each structural level (flare center, depth 1-3 rings) as requested. Text is clearly visible without overlaps, original chart is perfectly preserved, and the black text styling is consistent with the chart's clean design.",
+          "issues": []
         }
       ]
     },
@@ -5239,6 +5372,27 @@
             "Added black shapes do not target any specific ring of the sunburst (wrong location/target).",
             "Black marks are visually distracting and clash with the chart palette/style.",
             "Original chart is mostly intact, but added marks alter the image area (minor defacement)."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "claude",
+            "model_name": "claude-sonnet-4-20250514",
+            "timestamp": "2026-03-28T01:32:49.504792"
+          },
+          "scores": {
+            "Precise": 0.0,
+            "Visible": 0.0,
+            "Relevant": 0.0,
+            "Preservant": 3.0,
+            "Consistent": 0.0
+          },
+          "explanation": "The annotated chart is identical to the original with no visible annotations, labels, or arrows added as requested in the task.",
+          "issues": [
+            "No annotations present",
+            "Missing all required labels",
+            "No arrows drawn",
+            "Task requirements completely unfulfilled"
           ]
         }
       ]
