@@ -93,6 +93,7 @@
 	// ── Viz dimension selector ────────────────────────────────────────
 	let selectedDimension = $state<DimensionKey>('input_output');
 	let dimensionImpactColorBy = $state<'rubric' | 'feature'>('rubric');
+	let modelCompHeatmapColorBy = $state<'rubric' | 'feature'>('rubric');
 
 	const dimensionCategoryCompare = $derived.by((): ((a: string, b: string) => number) =>
 		selectedDimension === 'description_level'
@@ -1016,6 +1017,16 @@
 				compareDimensionValues: dimensionCategoryCompare,
 				reverseDimensionRows: selectedDimension === 'description_level'
 			}
+		);
+	});
+
+	const modelScoreFacetModel = $derived.by(() => {
+		const rubrics = getRubricsForResults(aggregationResults);
+		return buildRubricScoreFacetData(
+			aggregationResults,
+			rubrics,
+			(r) => r.model_name,
+			evaluatorScoreContext
 		);
 	});
 
@@ -2245,6 +2256,48 @@
 						<div>
 							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
 							<D3Chart spec={modelCompVlmBoxplotSpec} height="420px" exportFilename="model-comparison-vlm-boxplot" />
+						</div>
+					</div>
+					<div class="mt-8 border-t border-[var(--border-subtle)] pt-8">
+						<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+							<div class="min-w-0">
+								<h3 class="text-center text-xs font-medium text-[var(--text-muted)] sm:text-left">
+									Rubric score distribution by model (Human vs VLM-Judge)
+								</h3>
+							</div>
+							<div class="flex shrink-0 flex-wrap items-center justify-center gap-2 sm:justify-end">
+								<span class="text-xs font-medium text-[var(--text-muted)]">Color by</span>
+								<button
+									type="button"
+									onclick={() => (modelCompHeatmapColorBy = 'rubric')}
+									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
+										{modelCompHeatmapColorBy === 'rubric'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
+								>
+									Rubric
+								</button>
+								<button
+									type="button"
+									onclick={() => (modelCompHeatmapColorBy = 'feature')}
+									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
+										{modelCompHeatmapColorBy === 'feature'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
+								>
+									Feature
+								</button>
+							</div>
+						</div>
+						<div class="flex justify-center">
+							<RubricScoreFacetHeatmaps
+								model={modelScoreFacetModel}
+								rubricColors={CHART_SERIES_COLORS}
+								heatmapColorBy={modelCompHeatmapColorBy}
+								isDark={isDark}
+								dimensionTitle="Model"
+								exportFilename="model-performance-rubric-facet-heatmap"
+							/>
 						</div>
 					</div>
 				</div>
