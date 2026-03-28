@@ -9,9 +9,21 @@
     {
       "name": "source_0",
       "values": [
-        {"task": "A", "start": 1, "end": 3},
-        {"task": "B", "start": 3, "end": 8},
-        {"task": "C", "start": 8, "end": 10}
+        {
+          "task": "A",
+          "start": 1,
+          "end": 3
+        },
+        {
+          "task": "B",
+          "start": 3,
+          "end": 8
+        },
+        {
+          "task": "C",
+          "start": 8,
+          "end": 10
+        }
       ]
     },
     {
@@ -26,7 +38,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 20},
+    {
+      "name": "y_step",
+      "value": 20
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 0.1, 0.05) * y_step"
@@ -36,19 +51,38 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"start: \" + (format(datum[\"start\"], \"\")) + \"; task: \" + (isValid(datum[\"task\"]) ? isArray(datum[\"task\"]) ? join(datum[\"task\"], ' ') : datum[\"task\"] : \"\"+datum[\"task\"]) + \"; end: \" + (format(datum[\"end\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "start"},
-          "x2": {"scale": "x", "field": "end"},
-          "y": {"scale": "y", "field": "task"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "start"
+          },
+          "x2": {
+            "scale": "x",
+            "field": "end"
+          },
+          "y": {
+            "scale": "y",
+            "field": "task"
+          },
+          "height": {
+            "signal": "max(0.25, bandwidth('y'))"
+          }
         }
       }
     }
@@ -57,16 +91,35 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "data_0", "fields": ["start", "end"]},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "data_0",
+        "fields": [
+          "start",
+          "end"
+        ]
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "y",
       "type": "band",
-      "domain": {"data": "data_0", "field": "task", "sort": true},
-      "range": {"step": {"signal": "y_step"}},
+      "domain": {
+        "data": "data_0",
+        "field": "task",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     }
@@ -77,7 +130,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -93,7 +148,9 @@
       "title": "start, end",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {

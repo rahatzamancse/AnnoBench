@@ -3,8 +3,8 @@ Result Manager for AnnoBench.
 
 Per-task storage model: results are stored under
   results/<dataset_id>/<chart_id>/<task_id>/results.json
-with images in
-  results/<dataset_id>/<chart_id>/<task_id>/<images_id>/*.png
+with rasters in
+  results/<dataset_id>/<chart_id>/<task_id>/<rasters_id>/*.png
 
 A lightweight run index lives under results/runs/<run_id>.json
 for fast run listing without scanning every task file.
@@ -275,13 +275,57 @@ class RunSummary:
     chart_description_levels: list[str] | None = None
     prompt_level: str | None = None
     status: str = "completed"
+    model_names: list[str] = field(default_factory=list)
+    task_keys: list[list[str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
 # ======================================================================
-# Config key helpers
+# Unified matching keys (mirrored in frontend $lib/utils.ts)
+# ======================================================================
+
+def chart_key(dataset_id: str, chart_id: str) -> tuple[str, str]:
+    """Canonical identity for a chart: (dataset_id, chart_id)."""
+    return (dataset_id, chart_id)
+
+
+def task_key(dataset_id: str, chart_id: str, task_id: str) -> tuple[str, str, str]:
+    """Canonical identity for a task: (dataset_id, chart_id, task_id)."""
+    return (dataset_id, chart_id, task_id)
+
+
+def task_result_key(
+    dataset_id: str,
+    chart_id: str,
+    task_id: str,
+    model_name: str,
+    input_types: list[str] | tuple[str, ...],
+    output_type: str,
+    prompt_level: str,
+    chart_description_levels: list[str] | tuple[str, ...],
+) -> tuple:
+    """Canonical identity for a task result across the whole project.
+
+    Matches by: (dataset_id, chart_id, task_id, model_name,
+    input_types (sorted set), output_type, prompt_level,
+    chart_description_levels (sorted set)).
+    """
+    return (
+        dataset_id,
+        chart_id,
+        task_id,
+        model_name,
+        tuple(sorted(input_types)),
+        output_type,
+        prompt_level,
+        tuple(sorted(chart_description_levels)),
+    )
+
+
+# ======================================================================
+# Internal config key (per-task-file entry dedup, includes temperature)
 # ======================================================================
 
 def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, Any]) -> tuple:
@@ -289,9 +333,9 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
 
     Only includes fields that semantically affect the task output:
     model identity, generation parameters, and benchmark configuration.
-    Excludes model capability flags (supports_vision, supports_image_generation)
+    Excludes model capability flags (supports_vision, supports_raster_generation)
     that may change between code versions without affecting the task,
-    and operational limits (max_tokens, image_generation_quality).
+    and operational limits (max_tokens, raster_generation_quality).
     """
     mi = model_info or {}
     config = mi.get("config") or {}
@@ -299,7 +343,7 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
     return (
         mi.get("model_name", ""),
         config.get("temperature"),
-        config.get("image_generation_model", ""),
+        config.get("raster_generation_model", ""),
         tuple(sorted(bc.get("input_types") or ["vegalite"])),
         bc.get("output_type", "d3"),
         bc.get("prompt_level", "Execution"),
@@ -307,64 +351,37 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
     )
 
 
-def _expand_batch_task_index_entries(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand batch index rows to one dict per (dataset, chart, task, model)."""
+def _model_infos_from_run_index(run_index: dict[str, Any]) -> list[dict[str, Any]]:
+    """Models participating in the run (from the run index only; tasks do not repeat this)."""
+    mi_root = run_index.get("model_info") or {}
+    models_info = mi_root.get("models_info")
+    if models_info:
+        return [dict(x) for x in models_info if x]
+    if mi_root.get("model_name"):
+        return [dict(mi_root)]
+    return []
+
+
+def _expand_batch_task_index_entries(run_index: dict[str, Any]) -> list[dict[str, Any]]:
+    """Expand to one dict per (dataset, chart, task, model) using run-level model_info."""
+    tasks = run_index.get("tasks", [])
+    mis = _model_infos_from_run_index(run_index)
     out: list[dict[str, Any]] = []
     for t in tasks:
         ds = t["dataset_id"]
         cid = t["chart_id"]
         tid = t["task_id"]
-        if t.get("model_infos"):
-            for mi in t["model_infos"]:
+        if mis:
+            for mi in mis:
                 out.append({"dataset_id": ds, "chart_id": cid, "task_id": tid, "model_info": dict(mi)})
-        elif t.get("model_info"):
-            out.append({"dataset_id": ds, "chart_id": cid, "task_id": tid, "model_info": dict(t["model_info"])})
         else:
             out.append({"dataset_id": ds, "chart_id": cid, "task_id": tid, "model_info": {}})
     return out
 
 
-def _coalesce_batch_task_index_entries(
-    tasks: list[dict[str, Any]],
-    benchmark_config: dict[str, Any],
-) -> list[dict[str, Any]]:
-    """One index row per (dataset_id, chart_id, task_id) with model_infos[]."""
-    groups: dict[tuple[str, str, str], dict[str, Any]] = {}
-    for t in tasks:
-        ds = t["dataset_id"]
-        cid = t["chart_id"]
-        tid = t["task_id"]
-        key = (ds, cid, tid)
-        if key not in groups:
-            groups[key] = {"dataset_id": ds, "chart_id": cid, "task_id": tid, "model_infos": []}
-        g = groups[key]
-        mis: list = g["model_infos"]
-        to_add: list[dict[str, Any]] = []
-        if t.get("model_infos"):
-            to_add = [dict(x) for x in t["model_infos"]]
-        elif t.get("model_info"):
-            to_add = [dict(t["model_info"])]
-        for mi in to_add:
-            mk = _build_config_key(mi, benchmark_config)
-            if not any(_build_config_key(x, benchmark_config) == mk for x in mis):
-                mis.append(mi)
-    return list(groups.values())
-
-
 def _task_refs_for_run_side_effects(run_index: dict[str, Any]) -> list[dict[str, Any]]:
     """Refs with model_info for delete_run / clear_run_evaluations."""
-    run_mi = run_index.get("model_info", {})
-    if run_index.get("batch"):
-        return _expand_batch_task_index_entries(run_index.get("tasks", []))
-    return [
-        {
-            "dataset_id": t["dataset_id"],
-            "chart_id": t["chart_id"],
-            "task_id": t["task_id"],
-            "model_info": run_mi,
-        }
-        for t in run_index.get("tasks", [])
-    ]
+    return _expand_batch_task_index_entries(run_index)
 
 
 # ======================================================================
@@ -457,7 +474,7 @@ class ResultManager:
     Layout:
       results/runs/<run_id>.json               -- run-level index for fast listing
       results/<ds>/<chart>/<task>/results.json  -- all results for one task
-      results/<ds>/<chart>/<task>/<id>/*.png    -- images per result
+      results/<ds>/<chart>/<task>/<id>/*.png    -- rasters per result
     """
 
     def __init__(self, results_dir: Path | str | None = None):
@@ -581,7 +598,7 @@ class ResultManager:
                 self._batch_index_locks[batch_run_id] = threading.Lock()
             return self._batch_index_locks[batch_run_id]
 
-    def init_batch_run_index(
+    def init_run_index(
         self,
         batch_run_id: str,
         timestamp: str,
@@ -638,8 +655,6 @@ class ResultManager:
                 run_index = self._load_run_index(batch_run_id)
             except RunNotFoundError:
                 return
-            if not run_index.get("batch"):
-                return
             mi_root = run_index.setdefault("model_info", {})
             models_info = mi_root.setdefault("models_info", [])
             while len(models_info) <= model_index:
@@ -649,7 +664,7 @@ class ResultManager:
             mi_root["model_name"] = " · ".join(display)
             self._save_run_index(batch_run_id, run_index)
 
-    def save_task_incremental_for_batch(
+    def save_task_incremental(
         self,
         batch_run_id: str,
         model_info: dict[str, Any],
@@ -671,33 +686,23 @@ class ResultManager:
             _upsert_entry(task_data, entry)
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
-        mi = dict(model_info)
-        mk = _build_config_key(mi, benchmark_config)
         with self._batch_lock(batch_run_id):
             run_index = self._load_run_index(batch_run_id)
-            run_bc = run_index.get("benchmark_config", {})
-            tasks = _coalesce_batch_task_index_entries(run_index.get("tasks", []), run_bc)
+            tasks = list(run_index.get("tasks", []))
             key3 = (dataset_id, chart_id, task_id)
-            group: dict[str, Any] | None = None
-            for g in tasks:
-                if (g["dataset_id"], g["chart_id"], g["task_id"]) == key3:
-                    group = g
-                    break
-            if group is None:
+            if not any(
+                (t.get("dataset_id"), t.get("chart_id"), t.get("task_id")) == key3
+                for t in tasks
+            ):
                 tasks.append({
                     "dataset_id": dataset_id,
                     "chart_id": chart_id,
                     "task_id": task_id,
-                    "model_infos": [mi],
                 })
-            else:
-                mis: list = group["model_infos"]
-                if not any(_build_config_key(x, benchmark_config) == mk for x in mis):
-                    mis.append(mi)
-            run_index["tasks"] = tasks
-            self._save_run_index(batch_run_id, run_index)
+                run_index["tasks"] = tasks
+                self._save_run_index(batch_run_id, run_index)
 
-    def finalize_batch_sub_run(
+    def finalize_sub_run(
         self,
         batch_run_id: str,
         model_index: int,
@@ -710,8 +715,6 @@ class ResultManager:
             try:
                 run_index = self._load_run_index(batch_run_id)
             except RunNotFoundError:
-                return
-            if not run_index.get("batch"):
                 return
             subs = run_index.setdefault("sub_run_summaries", [])
             while len(subs) <= model_index:
@@ -780,12 +783,10 @@ class ResultManager:
         )
 
     def build_batch_run_rest_payload(self, run_id: str) -> dict[str, Any]:
-        """Full REST shape for a multi-model batch run (one index file)."""
+        """Full REST shape for a run."""
         run_index = self._load_run_index(run_id)
-        if not run_index.get("batch"):
-            raise RunNotFoundError(f"Not a batch run: {run_id}")
         run_bc = run_index.get("benchmark_config", {})
-        tasks = _expand_batch_task_index_entries(run_index.get("tasks", []))
+        tasks = _expand_batch_task_index_entries(run_index)
         by_model: dict[tuple, list[dict[str, Any]]] = {}
         for tref in tasks:
             mi = tref.get("model_info") or {}
@@ -879,11 +880,11 @@ class ResultManager:
 
             result_dict = dict(entry.get("result", {}))
             _merge_root_into_result(task_data, result_dict)
-            images = entry.get("images", {})
+            rasters = entry.get("rasters", {})
             vlm_evals = entry.get("vlm_evaluations", [])
             md = dict(result_dict.get("metadata", {}))
-            if images:
-                md["annotation_images"] = images
+            if rasters:
+                md["annotation_rasters"] = rasters
             if vlm_evals:
                 md["vlm_evaluations"] = vlm_evals
             result_dict["metadata"] = md
@@ -956,11 +957,11 @@ class ResultManager:
                     "inputs_used": (tr.get("metadata") or {}).get("inputs_used", []),
                     "status": "error" if has_error else "completed",
                     "error": evaluation.get("error") if has_error else None,
-                    "annotation_images": (tr.get("metadata") or {}).get("annotation_images"),
+                    "annotation_rasters": (tr.get("metadata") or {}).get("annotation_rasters"),
                     "output_render_error": (tr.get("metadata") or {}).get("output_render_error"),
                     "input_render_errors": (tr.get("metadata") or {}).get("input_render_errors"),
                     "duration_seconds": tr.get("duration_seconds"),
-                    "manual_evaluations": (tr.get("metadata") or {}).get("manual_evaluations") or {},
+                    "manual_evaluations": tr.get("manual_evaluations") or {},
                     "manual_evaluation_questions": manual_questions_for(ds, cid, tid),
                     "effective_rubric_scores": effective_rubric_scores,
                     "score_source": score_source,
@@ -1057,13 +1058,13 @@ class ResultManager:
         """Build an entry for the task_results array."""
         vlm_evaluations = task_result.metadata.get("_vlm_evaluations", [])
 
-        annotation_images = task_result.metadata.get("annotation_images", {})
-        images: dict[str, Any] = {}
+        annotation_rasters = task_result.metadata.get("annotation_rasters", {})
+        rasters: dict[str, Any] = {}
         for key in ("annotated", "original", "diff"):
-            if key in annotation_images:
-                images[key] = annotation_images[key]
-        if "input_images" in annotation_images:
-            images["input_images"] = annotation_images["input_images"]
+            if key in annotation_rasters:
+                rasters[key] = annotation_rasters[key]
+        if "input_rasters" in annotation_rasters:
+            rasters["input_rasters"] = annotation_rasters["input_rasters"]
 
         result_dict = _strip_root_fields_from_result_dict(task_result.to_dict())
         bc = {k: v for k, v in benchmark_config.items() if k not in _BENCHMARK_CONFIG_RUN_ONLY}
@@ -1072,7 +1073,7 @@ class ResultManager:
             "model_info": model_info,
             "benchmark_config": bc,
             "result": result_dict,
-            "images": images,
+            "rasters": rasters,
             "vlm_evaluations": vlm_evaluations,
         }
         if run_id:
@@ -1140,141 +1141,15 @@ class ResultManager:
     # Incremental save (used during benchmark runs)
     # ------------------------------------------------------------------
 
-    def init_run_index(
-        self,
-        run_id: str,
-        timestamp: str,
-        model_info: dict[str, Any],
-        benchmark_config: dict[str, Any],
-    ) -> None:
-        """Create the run index at the start of a benchmark run."""
-        run_index = {
-            "run_id": run_id,
-            "timestamp": timestamp,
-            "duration_seconds": 0.0,
-            "model_info": model_info,
-            "benchmark_config": benchmark_config,
-            "summary": BenchmarkSummary(
-                total_tasks=0, total_charts=0,
-            ).to_dict(),
-            "status": "running",
-            "tasks": [],
-        }
-        self._save_run_index(run_id, run_index)
-
-    def save_task_incremental(
-        self,
-        model_info: dict[str, Any],
-        benchmark_config: dict[str, Any],
-        run_id: str,
-        dataset_id: str,
-        chart_id: str,
-        task_result: TaskResult,
-    ) -> None:
-        """Save a single task result to disk and register it in the run index."""
-        task_id = task_result.task_id
-        path = self._get_task_results_path(dataset_id, chart_id, task_id)
-        with self._get_file_lock(path):
-            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-            _ensure_root_fields(task_data, task_result)
-            entry = self._build_entry(model_info, benchmark_config, task_result, run_id=run_id)
-            _upsert_entry(task_data, entry)
-            self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
-
-        run_index = self._load_run_index(run_id)
-        run_index.setdefault("tasks", []).append({
-            "dataset_id": dataset_id,
-            "chart_id": chart_id,
-            "task_id": task_id,
-        })
-        self._save_run_index(run_id, run_index)
-
-    def finalize_run(
-        self,
-        run_id: str,
-        summary: BenchmarkSummary,
-        duration_seconds: float,
-        status: str = "completed",
-    ) -> None:
-        """Update the run index with final summary, duration, and status."""
-        try:
-            run_index = self._load_run_index(run_id)
-        except RunNotFoundError:
-            return
-        run_index["summary"] = summary.to_dict()
-        run_index["duration_seconds"] = duration_seconds
-        run_index["status"] = status
-        self._save_run_index(run_id, run_index)
-        self._invalidate_cache()
 
     def get_run(self, run_id: str) -> BenchmarkRun:
-        """
-        Reconstruct a BenchmarkRun from the run index + per-task results.
-        """
+        """Reconstruct a BenchmarkRun from the run index + per-task results."""
         run_index = self._load_run_index(run_id)
         run_mi = run_index.get("model_info", {})
         run_bc = run_index.get("benchmark_config", {})
 
-        if run_index.get("batch"):
-            expanded = _expand_batch_task_index_entries(run_index.get("tasks", []))
-            chart_results = self._chart_results_from_task_refs(expanded, run_bc)
-            return BenchmarkRun(
-                run_id=run_index["run_id"],
-                timestamp=run_index.get("timestamp", ""),
-                duration_seconds=run_index.get("duration_seconds", 0.0),
-                model_info=run_mi,
-                benchmark_config=run_bc,
-                summary=BenchmarkSummary.from_dict(run_index.get("summary", {})),
-                chart_results=chart_results,
-            )
-
-        tasks_by_key: dict[tuple[str, str], list[TaskResult]] = {}
-        chart_meta: dict[tuple[str, str], dict[str, Any]] = {}
-
-        for task_ref in run_index.get("tasks", []):
-            ds = task_ref["dataset_id"]
-            cid = task_ref["chart_id"]
-            tid = task_ref["task_id"]
-
-            task_data = self._load_task_results_file(ds, cid, tid)
-            entry = _find_entry_by_config_key(task_data, run_mi, run_bc)
-            if entry is None:
-                continue
-
-            result_dict = entry.get("result", {})
-            _merge_root_into_result(task_data, result_dict)
-            images = entry.get("images", {})
-            vlm_evals = entry.get("vlm_evaluations", [])
-            md = dict(result_dict.get("metadata", {}))
-            if images:
-                md["annotation_images"] = images
-            if vlm_evals:
-                md["vlm_evaluations"] = vlm_evals
-            result_dict["metadata"] = md
-
-            task_result = TaskResult.from_dict(result_dict)
-            key = (ds, cid)
-            tasks_by_key.setdefault(key, []).append(task_result)
-
-            if key not in chart_meta:
-                chart_meta[key] = {
-                    "chart_type": "",
-                    "description": "",
-                    "chart_descriptions": [],
-                }
-
-        chart_results = []
-        for (ds, cid), trs in tasks_by_key.items():
-            meta = chart_meta[(ds, cid)]
-            chart_results.append(ChartResult(
-                chart_id=cid,
-                chart_type=meta["chart_type"],
-                task_results=trs,
-                dataset_id=ds,
-                description=meta["description"],
-                chart_descriptions=meta["chart_descriptions"],
-            ))
-
+        expanded = _expand_batch_task_index_entries(run_index)
+        chart_results = self._chart_results_from_task_refs(expanded, run_bc)
         return BenchmarkRun(
             run_id=run_index["run_id"],
             timestamp=run_index.get("timestamp", ""),
@@ -1302,18 +1177,29 @@ class ResultManager:
             config = data.get("benchmark_config") or {}
             task_list = data.get("tasks", [])
             chart_ids = {t["chart_id"] for t in task_list if "chart_id" in t}
-            if data.get("batch"):
-                display_name = model_info.get("model_name", "batch")
-                model_type = "batch"
-            else:
-                display_name = model_info.get("model_name", "unknown")
-                model_type = model_info.get("model_type", "unknown")
+
+            display_name = model_info.get("model_name", "batch")
+            models_info = model_info.get("models_info", [])
+            individual_names = [m.get("model_name", "") for m in models_info if m.get("model_name")]
+            model_names = individual_names if individual_names else [display_name]
+
+            run_mis = _model_infos_from_run_index(data)
+            tk: list[list[str]] = []
+            for t in task_list:
+                ds = t.get("dataset_id", "")
+                ch = t.get("chart_id", "")
+                tid = t.get("task_id", "")
+                for mi in run_mis:
+                    mn = mi.get("model_name", "")
+                    if mn:
+                        tk.append([ds, ch, tid, mn])
+
             return RunSummary(
                 run_id=data["run_id"],
                 timestamp=data.get("timestamp", ""),
                 duration_seconds=data.get("duration_seconds", 0.0),
                 model_name=display_name,
-                model_type=model_type,
+                model_type="batch",
                 total_tasks=summary_data.get("total_tasks", 0),
                 charts_count=len(chart_ids),
                 filename=f"{data['run_id']}.json",
@@ -1325,6 +1211,8 @@ class ResultManager:
                 chart_description_levels=config.get("chart_description_levels"),
                 prompt_level=config.get("prompt_level"),
                 status=data.get("status", "completed"),
+                model_names=model_names,
+                task_keys=tk,
             )
         except (KeyError, TypeError) as e:
             warnings.warn(f"Error reading run index for {run_id}: {e}")
@@ -1392,6 +1280,70 @@ class ResultManager:
             summaries = summaries[:limit]
         return summaries
 
+    def get_dashboard_aggregate(self) -> dict[str, Any]:
+        """Unique models from run index, VLM judge models, and manual evaluator identities from task files.
+
+        Manual identities prefer ``manual_evaluation_results.evaluator_id`` when set; otherwise the
+        ``participant_id`` key under ``manual_evaluations`` (one row per completed submission).
+        """
+        run_models: set[str] = set()
+
+        def add_benchmark_models_from_summary(s: RunSummary) -> None:
+            labels = [str(n).strip() for n in (s.model_names or []) if n and str(n).strip()]
+            if not labels and s.model_name and str(s.model_name).strip():
+                labels = [str(s.model_name).strip()]
+            for raw in labels:
+                if "·" in raw:
+                    for part in re.split(r"\s*·\s*", raw):
+                        p = part.strip()
+                        if p:
+                            run_models.add(p)
+                else:
+                    run_models.add(raw)
+
+        for s in self.list_runs():
+            add_benchmark_models_from_summary(s)
+        vlm_models: set[str] = set()
+        manual_evaluator_ids: set[str] = set()
+        for results_file in self.results_dir.rglob("results.json"):
+            if "runs" in results_file.parts:
+                continue
+            try:
+                task_data = load_json_file(results_file)
+            except (JSONParseError, OSError):
+                continue
+            for entry in task_data.get("task_results", []):
+                for vlm_eval in entry.get("vlm_evaluations", []) or []:
+                    judge = vlm_eval.get("judge_model") or {}
+                    name = judge.get("model_name")
+                    if isinstance(name, str) and name.strip():
+                        vlm_models.add(name.strip())
+                    else:
+                        legacy = vlm_eval.get("vlm_model")
+                        if isinstance(legacy, str) and legacy.strip():
+                            vlm_models.add(legacy.strip())
+                result_block = entry.get("result") or {}
+                evaluations = result_block.get("manual_evaluations") or {}
+                for participant_id, ev in evaluations.items():
+                    if not isinstance(ev, dict):
+                        continue
+                    mer = ev.get("manual_evaluation_results")
+                    if not isinstance(mer, dict):
+                        continue
+                    responses = mer.get("responses") or []
+                    if not responses:
+                        continue
+                    eid = mer.get("evaluator_id")
+                    if isinstance(eid, str) and eid.strip():
+                        manual_evaluator_ids.add(eid.strip())
+                    elif isinstance(participant_id, str) and participant_id.strip():
+                        manual_evaluator_ids.add(participant_id.strip())
+        return {
+            "run_model_names": sorted(run_models, key=str.lower),
+            "vlm_judge_model_names": sorted(vlm_models, key=str.lower),
+            "manual_evaluator_ids": sorted(manual_evaluator_ids, key=str.lower),
+        }
+
     def _iter_dataset_ids(self) -> list[str]:
         """List dataset directory names, excluding the runs index directory."""
         return [
@@ -1426,16 +1378,10 @@ class ResultManager:
             run_mi = run_index.get("model_info", {})
             run_bc = run_index.get("benchmark_config", {})
 
-            if run_index.get("batch"):
-                task_refs = [
-                    t for t in _expand_batch_task_index_entries(run_index.get("tasks", []))
-                    if t.get("chart_id") == chart_id and t.get("dataset_id") in dataset_ids
-                ]
-            else:
-                task_refs = [
-                    t for t in run_index.get("tasks", [])
-                    if t.get("chart_id") == chart_id and t.get("dataset_id") in dataset_ids
-                ]
+            task_refs = [
+                t for t in _expand_batch_task_index_entries(run_index)
+                if t.get("chart_id") == chart_id and t.get("dataset_id") in dataset_ids
+            ]
             if not task_refs:
                 continue
 
@@ -1465,10 +1411,10 @@ class ResultManager:
                     continue
                 result_dict = dict(entry.get("result", {}))
                 _merge_root_into_result(task_data, result_dict)
-                images = entry.get("images", {})
-                if images:
+                rasters = entry.get("rasters", {})
+                if rasters:
                     md = dict(result_dict.get("metadata", {}))
-                    md["annotation_images"] = images
+                    md["annotation_rasters"] = rasters
                     result_dict["metadata"] = md
                 row = dict(result_dict)
                 row["model_info"] = dict(entry.get("model_info") or entry_mi)
@@ -1528,10 +1474,10 @@ class ResultManager:
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
         md = dict(result_dict.get("metadata", {}))
-        images = entry.get("images", {})
+        rasters = entry.get("rasters", {})
         vlm_evals = entry.get("vlm_evaluations", [])
-        if images:
-            md["annotation_images"] = images
+        if rasters:
+            md["annotation_rasters"] = rasters
         if vlm_evals:
             md["vlm_evaluations"] = vlm_evals
         result_dict["metadata"] = md
@@ -1564,10 +1510,10 @@ class ResultManager:
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
         md = dict(result_dict.get("metadata", {}))
-        images = entry.get("images", {})
+        rasters = entry.get("rasters", {})
         vlm_evals = entry.get("vlm_evaluations", [])
-        if images:
-            md["annotation_images"] = images
+        if rasters:
+            md["annotation_rasters"] = rasters
         if vlm_evals:
             md["vlm_evaluations"] = vlm_evals
         result_dict["metadata"] = md
@@ -1607,27 +1553,21 @@ class ResultManager:
             if not ts:
                 continue
 
-            if run_index.get("batch"):
-                seen: set[tuple] = set()
-                for sub in run_index.get("sub_run_summaries") or []:
-                    smi = (sub or {}).get("model_info") or {}
-                    if not smi.get("model_name"):
-                        continue
-                    key = _build_config_key(smi, bc)
-                    seen.add(key)
-                    if key not in timestamps or ts > timestamps[key]:
-                        timestamps[key] = ts
-                for pmi in (run_index.get("model_info") or {}).get("models_info") or []:
-                    if not pmi.get("model_name"):
-                        continue
-                    key = _build_config_key(pmi, bc)
-                    if key in seen:
-                        continue
-                    if key not in timestamps or ts > timestamps[key]:
-                        timestamps[key] = ts
-            else:
-                mi = run_index.get("model_info", {})
-                key = _build_config_key(mi, bc)
+            seen: set[tuple] = set()
+            for sub in run_index.get("sub_run_summaries") or []:
+                smi = (sub or {}).get("model_info") or {}
+                if not smi.get("model_name"):
+                    continue
+                key = _build_config_key(smi, bc)
+                seen.add(key)
+                if key not in timestamps or ts > timestamps[key]:
+                    timestamps[key] = ts
+            for pmi in (run_index.get("model_info") or {}).get("models_info") or []:
+                if not pmi.get("model_name"):
+                    continue
+                key = _build_config_key(pmi, bc)
+                if key in seen:
+                    continue
                 if key not in timestamps or ts > timestamps[key]:
                     timestamps[key] = ts
         return timestamps
@@ -1653,11 +1593,11 @@ class ResultManager:
             for entry in task_data.get("task_results", []):
                 result_dict = dict(entry.get("result", {}))
                 _merge_root_into_result(task_data, result_dict)
-                images = entry.get("images", {})
+                rasters = entry.get("rasters", {})
                 vlm_evals = entry.get("vlm_evaluations", [])
                 md = dict(result_dict.get("metadata", {}))
-                if images:
-                    md["annotation_images"] = images
+                if rasters:
+                    md["annotation_rasters"] = rasters
                 if vlm_evals:
                     md["vlm_evaluations"] = vlm_evals
                 result_dict["metadata"] = md
@@ -1668,6 +1608,7 @@ class ResultManager:
                     "model_info": entry.get("model_info", {}),
                     "benchmark_config": entry.get("benchmark_config", {}),
                     "result": result_dict,
+                    "run_id": entry.get("run_id"),
                 })
         return results
 
@@ -1732,8 +1673,8 @@ class ResultManager:
     _VLM_ERROR_ISSUES = frozenset({
         "Could not parse VLM response",
         "Invalid JSON in VLM response",
-        "Missing annotation images",
-        "Could not load input or output images for VLM evaluation.",
+        "Missing annotation rasters",
+        "Could not load input or output rasters for VLM evaluation.",
     })
 
     def find_vlm_judge_errors(self) -> list[dict[str, Any]]:
@@ -1818,7 +1759,7 @@ class ResultManager:
                     entry = _find_entry_by_config_key(task_data, entry_mi, run_bc)
                     if entry is None:
                         continue
-                    self._cleanup_entry_images(ds, cid, tid, entry)
+                    self._cleanup_entry_rasters(ds, cid, tid, entry)
                     task_data["task_results"].remove(entry)
                     self._save_task_results_file(ds, cid, tid, task_data)
 
@@ -1876,14 +1817,14 @@ class ResultManager:
         task_id: str,
         entry_index: int,
     ) -> bool:
-        """Delete a specific task result entry by index, including its images."""
+        """Delete a specific task result entry by index, including its rasters."""
         path = self._get_task_results_path(dataset_id, chart_id, task_id)
         with self._get_file_lock(path):
             task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
             entries = task_data.get("task_results", [])
             if entry_index < 0 or entry_index >= len(entries):
                 return False
-            self._cleanup_entry_images(dataset_id, chart_id, task_id, entries[entry_index])
+            self._cleanup_entry_rasters(dataset_id, chart_id, task_id, entries[entry_index])
             entries.pop(entry_index)
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
             return True
@@ -1979,17 +1920,17 @@ class ResultManager:
                         })
         return tasks
 
-    def _cleanup_entry_images(
+    def _cleanup_entry_rasters(
         self,
         dataset_id: str,
         chart_id: str,
         task_id: str,
         entry: dict[str, Any],
     ) -> None:
-        """Remove the image directory for a task result entry."""
+        """Remove the raster directory for a task result entry."""
         import shutil
-        images = entry.get("images", {})
-        for val in images.values():
+        rasters = entry.get("rasters", {})
+        for val in rasters.values():
             img_path = val if isinstance(val, str) else None
             if img_path and "/" in img_path:
                 img_dir_name = img_path.split("/")[0]

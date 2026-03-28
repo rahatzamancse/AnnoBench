@@ -419,7 +419,7 @@ class DatasetManager:
         
         file_path = inputs[input_type]
         
-        # Return bytes for raster images, string for everything else
+        # Return bytes for raster input, string for everything else
         if input_type == "raster":
             with open(file_path, 'rb') as f:
                 return f.read()

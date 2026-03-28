@@ -9,7 +9,9 @@
     {
       "name": "source_0",
       "url": "data/seattle-weather.csv",
-      "format": {"type": "csv"},
+      "format": {
+        "type": "csv"
+      },
       "transform": [
         {
           "type": "filter",
@@ -22,20 +24,40 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["tick"],
-      "from": {"data": "source_0"},
+      "style": [
+        "tick"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "tick"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "tick"
+          },
           "description": {
             "signal": "\"precipitation: \" + (format(datum[\"precipitation\"], \"\"))"
           },
-          "yc": {"signal": "height", "mult": 0.5},
-          "height": {"signal": "0.75 * height"},
-          "xc": {"scale": "x", "field": "precipitation"},
-          "width": {"value": 1}
+          "yc": {
+            "signal": "height",
+            "mult": 0.5
+          },
+          "height": {
+            "signal": "0.75 * height"
+          },
+          "xc": {
+            "scale": "x",
+            "field": "precipitation"
+          },
+          "width": {
+            "value": 1
+          }
         }
       }
     }
@@ -44,8 +66,16 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "precipitation"},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "source_0",
+        "field": "precipitation"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     }
@@ -55,7 +85,9 @@
       "scale": "x",
       "orient": "bottom",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -71,7 +103,9 @@
       "title": "precipitation",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     }
   ]

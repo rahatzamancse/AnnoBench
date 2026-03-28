@@ -130,7 +130,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -167,12 +167,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -206,16 +206,16 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "cc5828604766/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "cc5828604766/input_vega.png"
         }
       },
@@ -226,12 +226,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -264,20 +264,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "fefb5d8815a4/annotated.png",
             "diff": "fefb5d8815a4/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "fefb5d8815a4/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "fefb5d8815a4/annotated.png",
         "diff": "fefb5d8815a4/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "fefb5d8815a4/input_vega.png"
         }
       },

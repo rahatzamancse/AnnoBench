@@ -2,7 +2,7 @@
 OpenAI model adapter.
 
 Uses the Responses API for text/vision and the image_generation tool for
-image output.  Contains only provider-specific API logic -- no domain
+raster (PNG) output.  Contains only provider-specific API logic -- no domain
 knowledge about prompts, tasks, or evaluation.
 """
 
@@ -17,7 +17,7 @@ from openai import OpenAI
 from PIL import Image
 from PIL.Image import Resampling
 
-from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage
 
 logger = logging.getLogger(__name__)
 
@@ -58,15 +58,15 @@ class OpenAIModel(LLMModel):
         self._supports_vision: bool = config.get("supports_vision", False) or any(
             vm in self._name.lower() for vm in VISION_MODELS
         )
-        self._supports_image_generation: bool = config.get(
-            "supports_image_generation", True
+        self._supports_raster_generation: bool = config.get(
+            "supports_raster_generation", True
         )
 
-        self._image_generation_model: str = config.get(
-            "image_generation_model", "gpt-image-1.5"
+        self._raster_generation_model: str = config.get(
+            "raster_generation_model", "gpt-image-1.5"
         )
-        self._image_generation_quality: str = config.get(
-            "image_generation_quality", "high"
+        self._raster_generation_quality: str = config.get(
+            "raster_generation_quality", "high"
         )
         self._timeout: int = config.get("timeout", 1800)
 
@@ -84,8 +84,8 @@ class OpenAIModel(LLMModel):
 
     @property
     @override
-    def supports_image_generation(self) -> bool:
-        return self._supports_image_generation
+    def supports_raster_generation(self) -> bool:
+        return self._supports_raster_generation
 
     # -- public API ----------------------------------------------------------
 
@@ -104,12 +104,12 @@ class OpenAIModel(LLMModel):
         prompt: str,
         /,
         *,
-        images: list[str] | None = None,
+        raster_paths: list[str] | None = None,
         system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
     ) -> ModelResponse:
-        input_content = self._build_input(prompt, images)
+        input_content = self._build_input(prompt, raster_paths)
 
         kwargs: dict[str, Any] = {
             "model": self._name,
@@ -134,27 +134,27 @@ class OpenAIModel(LLMModel):
         return ModelResponse(text=text, raw=raw, usage=token_usage)
 
     @override
-    def generate_image(
+    def generate_raster(
         self,
         prompt: str,
         /,
         *,
-        source_image: str | None = None,
+        source_raster_path: str | None = None,
         size: str = "1024x1024",
         quality: str = "high",
-    ) -> ImageResponse:
+    ) -> RasterResponse:
         resized_path: str | None = None
         try:
             input_content: Any
             output_size = size
 
-            if source_image:
-                img_path = Path(source_image)
+            if source_raster_path:
+                img_path = Path(source_raster_path)
                 if not img_path.exists():
-                    raise ValueError(f"Could not find source image: {source_image}")
+                    raise ValueError(f"Could not find source raster: {source_raster_path}")
 
-                output_size = self._get_closest_output_size(source_image)
-                resized_path = self._resize_to_output_aspect(source_image, output_size)
+                output_size = self._get_closest_output_size(source_raster_path)
+                resized_path = self._resize_to_output_aspect(source_raster_path, output_size)
 
                 image_base64 = _encode_image_base64(resized_path)
                 image_format = _get_image_format(resized_path)
@@ -179,9 +179,9 @@ class OpenAIModel(LLMModel):
                         {
                             "type": "input_text",
                             "text": (
-                                "Generate a NEW image from scratch based on "
+                                "Generate a NEW raster from scratch based on "
                                 "the following instructions. Do NOT attempt "
-                                "to edit an existing image.\n\n" + prompt
+                                "to edit an existing raster.\n\n" + prompt
                             ),
                         },
                     ],
@@ -192,7 +192,7 @@ class OpenAIModel(LLMModel):
                 input=input_content,
                 tools=[{
                     "type": "image_generation",
-                    "model": self._image_generation_model,
+                    "model": self._raster_generation_model,
                     "size": output_size,
                     "quality": quality,
                 }],
@@ -200,15 +200,15 @@ class OpenAIModel(LLMModel):
                 timeout=self._timeout,
             )
 
-            image_results = [
+            raster_gen_outputs = [
                 output.result
                 for output in response.output
                 if output.type == "image_generation_call"
             ]
-            if not image_results:
-                raise ValueError("No image data in response")
+            if not raster_gen_outputs:
+                raise ValueError("No raster data in response")
 
-            img_bytes = base64.b64decode(image_results[0])
+            img_bytes = base64.b64decode(raster_gen_outputs[0])
 
             usage = response.usage
             token_usage = TokenUsage(
@@ -216,10 +216,10 @@ class OpenAIModel(LLMModel):
                 output_tokens=usage.output_tokens if usage else 0,
                 total_tokens=usage.total_tokens if usage else 0,
             )
-            return ImageResponse(image_data=img_bytes, usage=token_usage)
+            return RasterResponse(raster_data=img_bytes, usage=token_usage)
 
         finally:
-            if resized_path and resized_path != source_image:
+            if resized_path and resized_path != source_raster_path:
                 try:
                     os.unlink(resized_path)
                 except OSError:
@@ -228,15 +228,15 @@ class OpenAIModel(LLMModel):
     # -- private helpers -----------------------------------------------------
 
     def _build_input(
-        self, prompt: str, images: list[str] | None,
+        self, prompt: str, raster_paths: list[str] | None,
     ) -> str | list[dict[str, Any]]:
-        if not images or not self._supports_vision:
+        if not raster_paths or not self._supports_vision:
             return prompt
 
         content: list[dict[str, Any]] = [
             {"type": "input_text", "text": prompt},
         ]
-        for img_path in images:
+        for img_path in raster_paths:
             image_base64 = _encode_image_base64(img_path)
             image_format = _get_image_format(img_path)
             content.append({
@@ -310,19 +310,19 @@ ProviderRegistry.register(
         "base_url_placeholder": "https://api.openai.com/v1",
         "api_key_docs_url": "https://platform.openai.com/api-keys",
         "models": [
-            {"value": "gpt-5.2", "label": "GPT-5.2", "vision": True, "pricing": {"input_per_1m": 1.75, "output_per_1m": 14.0, "image_input_tokens": 765}},
-            {"value": "gpt-5", "label": "GPT-5", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 10.0, "image_input_tokens": 765}},
-            {"value": "gpt-5-mini", "label": "GPT-5 Mini", "vision": True, "pricing": {"input_per_1m": 0.25, "output_per_1m": 2.0, "image_input_tokens": 765}},
-            {"value": "gpt-5-nano", "label": "GPT-5 Nano", "vision": True, "pricing": {"input_per_1m": 0.05, "output_per_1m": 0.4, "image_input_tokens": 765}},
-            {"value": "o3", "label": "o3", "vision": True, "pricing": {"input_per_1m": 2.0, "output_per_1m": 8.0, "image_input_tokens": 765}},
-            {"value": "o4-mini", "label": "o4-mini", "vision": True, "pricing": {"input_per_1m": 1.1, "output_per_1m": 4.4, "image_input_tokens": 765}},
-            {"value": "gpt-4.1", "label": "GPT-4.1", "vision": True, "pricing": {"input_per_1m": 2.0, "output_per_1m": 8.0, "image_input_tokens": 765}},
-            {"value": "gpt-4.1-mini", "label": "GPT-4.1 Mini", "vision": True, "pricing": {"input_per_1m": 0.4, "output_per_1m": 1.6, "image_input_tokens": 1659}},
-            {"value": "gpt-4.1-nano", "label": "GPT-4.1 Nano", "vision": True, "pricing": {"input_per_1m": 0.1, "output_per_1m": 0.4, "image_input_tokens": 2519}},
-            {"value": "gpt-4o", "label": "GPT-4o", "vision": True, "pricing": {"input_per_1m": 2.5, "output_per_1m": 10.0, "image_input_tokens": 765}},
-            {"value": "gpt-4o-mini", "label": "GPT-4o Mini", "vision": True, "pricing": {"input_per_1m": 0.15, "output_per_1m": 0.6, "image_input_tokens": 25501}},
+            {"value": "gpt-5.2", "label": "GPT-5.2", "vision": True, "pricing": {"input_per_1m": 1.75, "output_per_1m": 14.0, "raster_input_tokens": 765}},
+            {"value": "gpt-5", "label": "GPT-5", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 10.0, "raster_input_tokens": 765}},
+            {"value": "gpt-5-mini", "label": "GPT-5 Mini", "vision": True, "pricing": {"input_per_1m": 0.25, "output_per_1m": 2.0, "raster_input_tokens": 765}},
+            {"value": "gpt-5-nano", "label": "GPT-5 Nano", "vision": True, "pricing": {"input_per_1m": 0.05, "output_per_1m": 0.4, "raster_input_tokens": 765}},
+            {"value": "o3", "label": "o3", "vision": True, "pricing": {"input_per_1m": 2.0, "output_per_1m": 8.0, "raster_input_tokens": 765}},
+            {"value": "o4-mini", "label": "o4-mini", "vision": True, "pricing": {"input_per_1m": 1.1, "output_per_1m": 4.4, "raster_input_tokens": 765}},
+            {"value": "gpt-4.1", "label": "GPT-4.1", "vision": True, "pricing": {"input_per_1m": 2.0, "output_per_1m": 8.0, "raster_input_tokens": 765}},
+            {"value": "gpt-4.1-mini", "label": "GPT-4.1 Mini", "vision": True, "pricing": {"input_per_1m": 0.4, "output_per_1m": 1.6, "raster_input_tokens": 1659}},
+            {"value": "gpt-4.1-nano", "label": "GPT-4.1 Nano", "vision": True, "pricing": {"input_per_1m": 0.1, "output_per_1m": 0.4, "raster_input_tokens": 2519}},
+            {"value": "gpt-4o", "label": "GPT-4o", "vision": True, "pricing": {"input_per_1m": 2.5, "output_per_1m": 10.0, "raster_input_tokens": 765}},
+            {"value": "gpt-4o-mini", "label": "GPT-4o Mini", "vision": True, "pricing": {"input_per_1m": 0.15, "output_per_1m": 0.6, "raster_input_tokens": 25501}},
         ],
-        "image_generation_models": [
+        "raster_generation_models": [
             {"value": "gpt-image-1.5", "label": "GPT Image 1.5 (Recommended)", "pricing": {
                 "low": {"1024x1024": 0.009, "1024x1536": 0.013, "1536x1024": 0.013},
                 "medium": {"1024x1024": 0.034, "1024x1536": 0.05, "1536x1024": 0.05},
@@ -341,6 +341,6 @@ ProviderRegistry.register(
             {"value": "dall-e-3", "label": "DALL-E 3"},
             {"value": "dall-e-2", "label": "DALL-E 2"},
         ],
-        "default_image_generation_model": "gpt-image-1.5",
+        "default_raster_generation_model": "gpt-image-1.5",
     },
 )

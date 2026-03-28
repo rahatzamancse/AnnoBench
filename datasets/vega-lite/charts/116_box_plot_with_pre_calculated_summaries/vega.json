@@ -3,7 +3,10 @@
   "background": "white",
   "padding": 5,
   "width": 300,
-  "title": {"text": "Body Mass of Penguin Species (g)", "frame": "group"},
+  "title": {
+    "text": "Body Mass of Penguin Species (g)",
+    "frame": "group"
+  },
   "style": "cell",
   "data": [
     {
@@ -25,7 +28,10 @@
           "median": 3700,
           "q3": 3950,
           "upper": 4800,
-          "outliers": [2700, 4800]
+          "outliers": [
+            2700,
+            4800
+          ]
         },
         {
           "Species": "Gentoo",
@@ -72,7 +78,15 @@
       "name": "data_4",
       "source": "source_0",
       "transform": [
-        {"type": "flatten", "fields": ["outliers"], "as": ["outliers"]},
+        {
+          "type": "flatten",
+          "fields": [
+            "outliers"
+          ],
+          "as": [
+            "outliers"
+          ]
+        },
         {
           "type": "filter",
           "expr": "isValid(datum[\"outliers\"]) && isFinite(+datum[\"outliers\"])"
@@ -81,82 +95,166 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 20},
-    {"name": "height", "update": "bandspace(domain('y').length, 0, 0) * y_step"}
+    {
+      "name": "y_step",
+      "value": 20
+    },
+    {
+      "name": "height",
+      "update": "bandspace(domain('y').length, 0, 0) * y_step"
+    }
   ],
   "marks": [
     {
       "name": "layer_0_marks",
       "type": "rule",
-      "style": ["rule"],
-      "from": {"data": "data_1"},
+      "style": [
+        "rule"
+      ],
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "black"},
+          "stroke": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"lower: \" + (format(datum[\"lower\"], \"\")) + \"; Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"]) + \"; upper: \" + (format(datum[\"upper\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "lower"},
-          "x2": {"scale": "x", "field": "upper"},
-          "y": {"scale": "y", "field": "Species", "band": 0.5}
+          "x": {
+            "scale": "x",
+            "field": "lower"
+          },
+          "x2": {
+            "scale": "x",
+            "field": "upper"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Species",
+            "band": 0.5
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_2"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_2"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "field": "Species"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "scale": "color",
+            "field": "Species"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"q1: \" + (format(datum[\"q1\"], \"\")) + \"; Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"]) + \"; q3: \" + (format(datum[\"q3\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "q1"},
-          "x2": {"scale": "x", "field": "q3"},
-          "yc": {"scale": "y", "field": "Species", "band": 0.5},
-          "height": {"value": 14}
+          "x": {
+            "scale": "x",
+            "field": "q1"
+          },
+          "x2": {
+            "scale": "x",
+            "field": "q3"
+          },
+          "yc": {
+            "scale": "y",
+            "field": "Species",
+            "band": 0.5
+          },
+          "height": {
+            "value": 14
+          }
         }
       }
     },
     {
       "name": "layer_2_marks",
       "type": "rect",
-      "style": ["tick"],
-      "from": {"data": "data_3"},
+      "style": [
+        "tick"
+      ],
+      "from": {
+        "data": "data_3"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "white"},
-          "ariaRoleDescription": {"value": "tick"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "white"
+          },
+          "ariaRoleDescription": {
+            "value": "tick"
+          },
           "description": {
             "signal": "\"median: \" + (format(datum[\"median\"], \"\")) + \"; Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"])"
           },
-          "yc": {"scale": "y", "field": "Species", "band": 0.5},
-          "height": {"value": 14},
-          "xc": {"scale": "x", "field": "median"},
-          "width": {"value": 1}
+          "yc": {
+            "scale": "y",
+            "field": "Species",
+            "band": 0.5
+          },
+          "height": {
+            "value": 14
+          },
+          "xc": {
+            "scale": "x",
+            "field": "median"
+          },
+          "width": {
+            "value": 1
+          }
         }
       }
     },
     {
       "name": "layer_3_marks",
       "type": "symbol",
-      "style": ["point", "boxplot-outliers"],
-      "from": {"data": "data_4"},
+      "style": [
+        "point",
+        "boxplot-outliers"
+      ],
+      "from": {
+        "data": "data_4"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "transparent"},
-          "stroke": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "transparent"
+          },
+          "stroke": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"outliers: \" + (format(datum[\"outliers\"], \"\")) + \"; Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"])"
           },
-          "x": {"scale": "x", "field": "outliers"},
-          "y": {"scale": "y", "field": "Species", "band": 0.5}
+          "x": {
+            "scale": "x",
+            "field": "outliers"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Species",
+            "band": 0.5
+          }
         }
       }
     }
@@ -167,15 +265,38 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "lower"},
-          {"data": "data_1", "field": "upper"},
-          {"data": "data_2", "field": "q1"},
-          {"data": "data_2", "field": "q3"},
-          {"data": "data_3", "field": "median"},
-          {"data": "data_4", "field": "outliers"}
+          {
+            "data": "data_1",
+            "field": "lower"
+          },
+          {
+            "data": "data_1",
+            "field": "upper"
+          },
+          {
+            "data": "data_2",
+            "field": "q1"
+          },
+          {
+            "data": "data_2",
+            "field": "q3"
+          },
+          {
+            "data": "data_3",
+            "field": "median"
+          },
+          {
+            "data": "data_4",
+            "field": "outliers"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "zero": false,
       "nice": true
     },
@@ -184,21 +305,41 @@
       "type": "band",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "Species"},
-          {"data": "data_2", "field": "Species"},
-          {"data": "data_3", "field": "Species"},
-          {"data": "data_4", "field": "Species"}
+          {
+            "data": "data_1",
+            "field": "Species"
+          },
+          {
+            "data": "data_2",
+            "field": "Species"
+          },
+          {
+            "data": "data_3",
+            "field": "Species"
+          },
+          {
+            "data": "data_4",
+            "field": "Species"
+          }
         ],
         "sort": true
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0,
       "paddingOuter": 0
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "data_2", "field": "Species", "sort": true},
+      "domain": {
+        "data": "data_2",
+        "field": "Species",
+        "sort": true
+      },
       "range": "category"
     }
   ],
@@ -208,7 +349,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -223,9 +366,16 @@
       "grid": false,
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
-    {"scale": "y", "orient": "left", "grid": false, "zindex": 0}
+    {
+      "scale": "y",
+      "orient": "left",
+      "grid": false,
+      "zindex": 0
+    }
   ]
 }

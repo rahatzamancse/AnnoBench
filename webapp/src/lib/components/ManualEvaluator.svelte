@@ -64,19 +64,19 @@
 	// Derived values for visualization
 	const chartId = $derived(taskResult?.chart_id ?? taskInfo?.chartId ?? '');
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
-	const inputImageUrl = $derived(chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : '');
-	
-	function getAnnotationImageUrl(key: 'original' | 'annotated'): string | null {
-		const path = taskResult?.annotation_images?.[key];
+	const chartRasterUrl = $derived(chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : '');
+
+	function getAnnotationRasterUrl(key: 'original' | 'annotated'): string | null {
+		const path = taskResult?.annotation_rasters?.[key];
 		if (!path) return null;
 		const dsId = taskResult?.dataset_id ?? datasetsState.selectedDatasetId ?? '';
 		const cId = taskResult?.chart_id ?? chartId;
 		const tId = taskResult?.task_id ?? '';
 		if (!dsId || !cId || !tId) return null;
-		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(cId)}/${encodeURIComponent(tId)}/images/${path}`;
+		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(cId)}/${encodeURIComponent(tId)}/rasters/${path}`;
 	}
 
-	const outputImageUrl = $derived(getAnnotationImageUrl('annotated'));
+	const outputRasterUrl = $derived(getAnnotationRasterUrl('annotated'));
 	
 	// Determine output format for code rendering
 	function getOutputFormat(): string {
@@ -84,7 +84,7 @@
 			return taskResult.output_type;
 		}
 		if (!taskResult?.inputs_used || taskResult.inputs_used.length === 0) return 'json';
-		const codeFormats = taskResult.inputs_used.filter(f => f !== 'image');
+		const codeFormats = taskResult.inputs_used.filter(f => f !== 'raster');
 		return codeFormats.length > 0 ? codeFormats[0] : 'json';
 	}
 	
@@ -94,8 +94,8 @@
 	async function loadInputFormat() {
 		if (!chartId || !taskResult?.inputs_used || !chartApiBase) return;
 		
-		// Get first code format (skip 'image')
-		const codeFormat = taskResult.inputs_used.find(f => f !== 'image');
+		// Get first code format (skip 'raster')
+		const codeFormat = taskResult.inputs_used.find(f => f !== 'raster');
 		if (!codeFormat) return;
 		
 		loadingInput = true;
@@ -355,12 +355,12 @@
 								<span>Input</span>
 							</div>
 							<div class="viz-content">
-								{#if taskResult.inputs_used?.includes('image') || inputImageUrl}
-									<div class="viz-image-container">
+								{#if taskResult.inputs_used?.includes('raster') || chartRasterUrl}
+									<div class="viz-raster-container">
 										<img
-											src={inputImageUrl}
+											src={chartRasterUrl}
 											alt="Input chart"
-											class="viz-image"
+											class="viz-raster"
 											use:lightbox
 										/>
 									</div>
@@ -397,16 +397,16 @@
 								<span>Output</span>
 							</div>
 							<div class="viz-content">
-								{#if outputImageUrl}
-									<div class="viz-image-container">
+								{#if outputRasterUrl}
+									<div class="viz-raster-container">
 										<img
-											src={outputImageUrl}
+											src={outputRasterUrl}
 											alt="Output annotated chart"
-											class="viz-image"
+											class="viz-raster"
 											use:lightbox
 										/>
 									</div>
-								{:else if taskResult.model_output && taskResult.model_output !== '[IMAGE_OUTPUT]'}
+								{:else if taskResult.model_output && taskResult.model_output !== '[RASTER_OUTPUT]'}
 									<div class="viz-code-container">
 										<CodeViewer
 											content={taskResult.model_output}
@@ -414,8 +414,8 @@
 											class="viz-code"
 										/>
 									</div>
-								{:else if taskResult.model_output === '[IMAGE_OUTPUT]'}
-									<div class="viz-empty">Image output - loading failed</div>
+								{:else if taskResult.model_output === '[RASTER_OUTPUT]'}
+									<div class="viz-empty">Raster output - loading failed</div>
 								{:else}
 									<div class="viz-empty">No output available</div>
 								{/if}
@@ -899,7 +899,7 @@
 		overflow-x: hidden;
 	}
 
-	.viz-image-container {
+	.viz-raster-container {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -908,7 +908,7 @@
 		flex-shrink: 0;
 	}
 
-	.viz-image {
+	.viz-raster {
 		max-width: 100%;
 		max-height: 180px;
 		object-fit: contain;

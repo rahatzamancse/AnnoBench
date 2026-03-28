@@ -66,14 +66,14 @@ class OllamaModel(LLMModel):
         prompt: str,
         /,
         *,
-        images: list[str] | None = None,
+        raster_paths: list[str] | None = None,
         system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
     ) -> ModelResponse:
-        if images and self._supports_vision:
-            return self._generate_with_images(
-                prompt, images,
+        if raster_paths and self._supports_vision:
+            return self._generate_with_rasters(
+                prompt, raster_paths,
                 system_prompt=system_prompt,
                 temperature=temperature,
                 max_tokens=max_tokens,
@@ -127,20 +127,20 @@ class OllamaModel(LLMModel):
             ),
         )
 
-    def _generate_with_images(
+    def _generate_with_rasters(
         self,
         prompt: str,
-        image_paths: list[str],
+        raster_paths: list[str],
         *,
         system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
     ) -> ModelResponse:
         encoded: list[str] = []
-        for ip in image_paths:
-            path = Path(ip)
+        for rp in raster_paths:
+            path = Path(rp)
             if not path.exists():
-                return ModelResponse(text=f"Error: Could not load image {ip}")
+                return ModelResponse(text=f"Error: Could not load raster {rp}")
             encoded.append(base64.b64encode(path.read_bytes()).decode("utf-8"))
 
         messages: list[dict[str, Any]] = []
@@ -170,7 +170,7 @@ class OllamaModel(LLMModel):
             resp.raise_for_status()
             data = resp.json()
         except requests.exceptions.RequestException as e:
-            logger.error("Error calling Ollama API with image: %s", e)
+            logger.error("Error calling Ollama API with rasters: %s", e)
             return ModelResponse(text=f"Error: {e}")
 
         text = ""
@@ -212,7 +212,7 @@ ProviderRegistry.register(
             {"value": "deepseek-r1:14b", "label": "DeepSeek R1 14B", "vision": False},
             {"value": "deepseek-coder:6.7b", "label": "DeepSeek Coder 6.7B", "vision": False},
         ],
-        "image_generation_models": None,
-        "default_image_generation_model": None,
+        "raster_generation_models": None,
+        "default_raster_generation_model": None,
     },
 )

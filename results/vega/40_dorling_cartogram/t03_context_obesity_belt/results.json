@@ -128,7 +128,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -165,12 +165,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -204,16 +204,16 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Undefined data set name: \"circles\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hi.getData (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:46962)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28808\n    at Array.map (<anonymous>)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28795\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:29124)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "094c3fec01c5/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "094c3fec01c5/input_vega.png"
         }
       },
@@ -224,12 +224,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -262,20 +262,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "61bcaabc1da6/annotated.png",
             "diff": "61bcaabc1da6/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "61bcaabc1da6/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "61bcaabc1da6/annotated.png",
         "diff": "61bcaabc1da6/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "61bcaabc1da6/input_vega.png"
         }
       },
@@ -286,12 +286,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -304,17 +304,13 @@
         "output_type": "raster",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive",
-          "contextual-domain"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Annotate the 'obesity belt' pattern in the Southeast/Midwest.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A Dorling cartogram is a thematic map that uses sized circles to represent a quantity of interest per geographic region. This example visualizes the ratio of obese adults (BMI >= 30) by U.S. state in 1995. A redundant encoding uses both circle area and fill color to convey the obesity rate. Vega's force transform and geoCentroid expression function are used to compute the layout.\n\nTask: Annotate the 'obesity belt' pattern in the Southeast/Midwest.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "score": 0,
           "explanation": "Manual evaluation pending",
@@ -323,15 +319,15 @@
         },
         "duration_seconds": 8.462456226348877,
         "metadata": {
-          "image_generation_used": true,
+          "raster_generation_used": true,
           "input_tokens": 419,
           "output_tokens": 1291,
           "total_tokens": 1710,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "f50fa93ea15b/annotated.png",
             "original": "f50fa93ea15b/original.png",
             "diff": "f50fa93ea15b/diff.png"
@@ -340,7 +336,7 @@
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "f50fa93ea15b/annotated.png",
         "original": "f50fa93ea15b/original.png",
         "diff": "f50fa93ea15b/diff.png"

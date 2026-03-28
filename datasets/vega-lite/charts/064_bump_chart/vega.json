@@ -9,22 +9,70 @@
     {
       "name": "source_0",
       "values": [
-        {"build": 1, "result": "PASSED"},
-        {"build": 2, "result": "PASSED"},
-        {"build": 3, "result": "FAILED"},
-        {"build": 4, "result": "FAILED"},
-        {"build": 5, "result": "SKIPPED"},
-        {"build": 6, "result": "PASSED"},
-        {"build": 7, "result": "PASSED"},
-        {"build": 8, "result": "FAILED"},
-        {"build": 9, "result": "PASSED"},
-        {"build": 10, "result": "PASSED"},
-        {"build": 11, "result": "SKIPPED"},
-        {"build": 12, "result": "PASSED"},
-        {"build": 13, "result": "PASSED"},
-        {"build": 14, "result": "FAILED"},
-        {"build": 15, "result": "PASSED"},
-        {"build": 16, "result": "SKIPPED"}
+        {
+          "build": 1,
+          "result": "PASSED"
+        },
+        {
+          "build": 2,
+          "result": "PASSED"
+        },
+        {
+          "build": 3,
+          "result": "FAILED"
+        },
+        {
+          "build": 4,
+          "result": "FAILED"
+        },
+        {
+          "build": 5,
+          "result": "SKIPPED"
+        },
+        {
+          "build": 6,
+          "result": "PASSED"
+        },
+        {
+          "build": 7,
+          "result": "PASSED"
+        },
+        {
+          "build": 8,
+          "result": "FAILED"
+        },
+        {
+          "build": 9,
+          "result": "PASSED"
+        },
+        {
+          "build": 10,
+          "result": "PASSED"
+        },
+        {
+          "build": 11,
+          "result": "SKIPPED"
+        },
+        {
+          "build": 12,
+          "result": "PASSED"
+        },
+        {
+          "build": 13,
+          "result": "PASSED"
+        },
+        {
+          "build": 14,
+          "result": "FAILED"
+        },
+        {
+          "build": 15,
+          "result": "PASSED"
+        },
+        {
+          "build": 16,
+          "result": "SKIPPED"
+        }
       ]
     },
     {
@@ -39,7 +87,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 20},
+    {
+      "name": "y_step",
+      "value": 20
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 1, 0.5) * y_step"
@@ -49,17 +100,36 @@
     {
       "name": "layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": ["datum[\"build\"]"], "order": ["ascending"]},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": [
+          "datum[\"build\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#4c78a8"},
+          "stroke": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"build: \" + (format(datum[\"build\"], \"\")) + \"; result: \" + (isValid(datum[\"result\"]) ? isArray(datum[\"result\"]) ? join(datum[\"result\"], ' ') : datum[\"result\"] : \"\"+datum[\"result\"])"
           },
-          "x": {"scale": "x", "field": "build"},
-          "y": {"scale": "y", "field": "result"},
+          "x": {
+            "scale": "x",
+            "field": "build"
+          },
+          "y": {
+            "scale": "y",
+            "field": "result"
+          },
           "defined": {
             "signal": "isValid(datum[\"build\"]) && isFinite(+datum[\"build\"])"
           }
@@ -69,19 +139,42 @@
     {
       "name": "layer_1_marks",
       "type": "symbol",
-      "style": ["point"],
-      "sort": {"field": ["datum[\"build\"]"], "order": ["ascending"]},
-      "from": {"data": "data_0"},
+      "style": [
+        "point"
+      ],
+      "sort": {
+        "field": [
+          "datum[\"build\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
+      },
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 1},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 1
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"build: \" + (format(datum[\"build\"], \"\")) + \"; result: \" + (isValid(datum[\"result\"]) ? isArray(datum[\"result\"]) ? join(datum[\"result\"], ' ') : datum[\"result\"] : \"\"+datum[\"result\"])"
           },
-          "x": {"scale": "x", "field": "build"},
-          "y": {"scale": "y", "field": "result"}
+          "x": {
+            "scale": "x",
+            "field": "build"
+          },
+          "y": {
+            "scale": "y",
+            "field": "result"
+          }
         }
       }
     }
@@ -92,11 +185,22 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "build"},
-          {"data": "data_0", "field": "build"}
+          {
+            "data": "source_0",
+            "field": "build"
+          },
+          {
+            "data": "data_0",
+            "field": "build"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
@@ -105,12 +209,22 @@
       "type": "point",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "result"},
-          {"data": "data_0", "field": "result"}
+          {
+            "data": "source_0",
+            "field": "result"
+          },
+          {
+            "data": "data_0",
+            "field": "result"
+          }
         ],
         "sort": true
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "padding": 0.5
     }
   ],
@@ -120,7 +234,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -136,7 +252,9 @@
       "title": "build",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {

@@ -10,9 +10,17 @@
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}},
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      },
       "transform": [
-        {"type": "filter", "expr": "datum.symbol==='GOOG'"},
+        {
+          "type": "filter",
+          "expr": "datum.symbol==='GOOG'"
+        },
         {
           "type": "filter",
           "expr": "inrange(time(datetime(year(datum[\"date\"]), 0, 1, 0, 0, 0, 0)), [time(datetime(2006, 0, 1, 0, 0, 0, 0)), time(datetime(2007, 0, 1, 0, 0, 0, 0))])"
@@ -24,17 +32,31 @@
     {
       "name": "marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#4c78a8"},
+          "stroke": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "price"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
           }
@@ -46,14 +68,30 @@
     {
       "name": "x",
       "type": "time",
-      "domain": {"data": "source_0", "field": "date"},
-      "range": [0, {"signal": "width"}]
+      "domain": {
+        "data": "source_0",
+        "field": "date"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "price"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "price"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -73,7 +111,12 @@
                 "test": "time(datetime(2012, month(datum[\"value\"]), 1, 0, 0, 0, 0))===time(datetime(2012, 0, 1, 0, 0, 0, 0))",
                 "value": []
               },
-              {"value": [2, 2]}
+              {
+                "value": [
+                  2,
+                  2
+                ]
+              }
             ]
           }
         }
@@ -91,7 +134,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -120,7 +165,12 @@
                 "test": "time(datetime(2012, month(datum[\"value\"]), 1, 0, 0, 0, 0))===time(datetime(2012, 0, 1, 0, 0, 0, 0))",
                 "value": []
               },
-              {"value": [2, 2]}
+              {
+                "value": [
+                  2,
+                  2
+                ]
+              }
             ]
           }
         },
@@ -140,9 +190,16 @@
       "grid": false,
       "title": "price",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "config": {"axis": {"domainColor": "#ddd", "tickColor": "#ddd"}}
+  "config": {
+    "axis": {
+      "domainColor": "#ddd",
+      "tickColor": "#ddd"
+    }
+  }
 }

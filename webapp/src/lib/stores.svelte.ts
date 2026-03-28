@@ -177,9 +177,9 @@ export interface LLMConfig {
 	api_key?: string;
 	base_url?: string;
 	supports_vision: boolean;
-	supports_image_generation: boolean;  // Whether model can generate images as output
-	image_generation_model: string;  // Model to use for image generation (e.g., "gpt-image-1")
-	image_generation_quality: 'low' | 'medium' | 'high';
+	supports_raster_generation: boolean;  // Whether model can generate rasters as output
+	raster_generation_model: string;  // Provider raster-generation model id (e.g. gpt-image-1.5)
+	raster_generation_quality: 'low' | 'medium' | 'high';
 	temperature: number;
 	max_tokens: number;
 	timeout: number;
@@ -189,10 +189,10 @@ export interface LLMConfig {
 export interface ModelPricing {
 	input_per_1m: number;
 	output_per_1m: number;
-	image_input_tokens: number;
+	raster_input_tokens: number;
 }
 
-export type ImageGenPricing = Record<string, Record<string, number>>;
+export type RasterGenPricing = Record<string, Record<string, number>>;
 
 export interface ProviderModel {
 	value: string;
@@ -201,10 +201,10 @@ export interface ProviderModel {
 	pricing?: ModelPricing;
 }
 
-export interface ProviderImageGenModel {
+export interface ProviderRasterGenModel {
 	value: string;
 	label: string;
-	pricing?: ImageGenPricing;
+	pricing?: RasterGenPricing;
 }
 
 export interface ProviderMeta {
@@ -216,8 +216,8 @@ export interface ProviderMeta {
 	base_url_placeholder: string | null;
 	api_key_docs_url: string | null;
 	models: ProviderModel[];
-	image_generation_models: ProviderImageGenModel[] | null;
-	default_image_generation_model: string | null;
+	raster_generation_models: ProviderRasterGenModel[] | null;
+	default_raster_generation_model: string | null;
 }
 
 export const providersState = $state<{
@@ -247,11 +247,11 @@ export async function loadProviders(force = false): Promise<void> {
 	}
 }
 
-export interface AnnotationImages {
+export interface AnnotationRasters {
 	original?: string;
 	annotated?: string;
 	diff?: string;
-	input_images?: Record<string, string>;
+	input_rasters?: Record<string, string>;
 }
 
 // Manual Evaluation Types
@@ -356,7 +356,7 @@ export interface TaskResult {
 	inputs_used: string[];
 	status: 'pending' | 'running' | 'completed' | 'error';
 	error?: string;
-	annotation_images?: AnnotationImages;
+	annotation_rasters?: AnnotationRasters;
 	output_render_error?: string;
 	input_render_errors?: Record<string, string>;
 	duration_seconds?: number;
@@ -412,6 +412,8 @@ export interface RunSummary {
 	chart_description_levels?: string[] | null;
 	prompt_level?: string | null;
 	status?: string;
+	model_names: string[];
+	task_keys?: [string, string, string, string][];
 }
 
 // Active (running) benchmark run info
@@ -459,8 +461,7 @@ export interface BenchmarkRun {
 	summary: BenchmarkSummary;
 	results: TaskResult[];
 	tasks_rerunning?: TaskRerunningKey[];
-	batch?: boolean;
-	model_runs?: BatchModelRunSlice[];
+	model_runs: BatchModelRunSlice[];
 }
 
 // Default LLM config used when creating a new model entry
@@ -470,9 +471,9 @@ export const DEFAULT_LLM_CONFIG: LLMConfig = {
 	api_key: '',
 	base_url: '',
 	supports_vision: true,
-	supports_image_generation: true,
-	image_generation_model: 'gpt-image-1.5',
-	image_generation_quality: 'high',
+	supports_raster_generation: true,
+	raster_generation_model: 'gpt-image-1.5',
+	raster_generation_quality: 'high',
 	temperature: 0.1,
 	max_tokens: 16384,
 	timeout: 1800
@@ -493,14 +494,14 @@ export interface ModelRunState {
 	timestamp: string | null;
 	durationSeconds: number | null;
 	tasksRerunning: TaskRerunningKey[];
-	/** When set, persisted results live under the parent batch run JSON (GET uses parent id). */
-	parentBatchRunId: string | null;
+	/** The parent batch run id (GET uses this id to fetch all slices). */
+	parentBatchRunId: string;
 }
 
 function createEmptyModelRun(
 	runId: string,
 	modelName: string,
-	parentBatchRunId: string | null = null
+	parentBatchRunId: string
 ): ModelRunState {
 	return {
 		runId,
@@ -631,7 +632,7 @@ async function buildInputCodeEntriesForResult(
 ): Promise<InputCodeEntry[] | undefined> {
 	if (result.input_code?.length) return result.input_code;
 
-	const codeTypes = (result.inputs_used ?? []).filter((inputType) => inputType !== 'image');
+	const codeTypes = (result.inputs_used ?? []).filter((inputType) => inputType !== 'raster');
 	if (codeTypes.length === 0) return undefined;
 
 	const formats = await loadChartFormats(datasetId, result.chart_id);
@@ -726,7 +727,7 @@ export async function startBatchBenchmark(
 	outputType: string = 'd3',
 	promptLevel: string = 'Execution',
 	chartDescriptionLevels: string[] = []
-): Promise<{ batchRunId: string | null; runIds: string[] } | null> {
+): Promise<{ batchRunId: string; runIds: string[] } | null> {
 	if (datasetIds.length === 0) {
 		benchmarkState.status = 'error';
 		benchmarkState.error = 'No datasets selected';
@@ -772,7 +773,7 @@ export async function startBatchBenchmark(
 
 		const data = await response.json();
 		const runIds = (data.run_ids as string[]) ?? [];
-		const batchRunId = (data.batch_run_id as string | null | undefined) ?? null;
+		const batchRunId = (data.batch_run_id as string) ?? '';
 
 		benchmarkState.status = 'running';
 		benchmarkState.modelRuns = runIds.map((id, i) =>
@@ -885,40 +886,21 @@ async function loadRunIntoModelRun(runId: string) {
 	const data: BenchmarkRun = await response.json();
 	const modelRun = benchmarkState.modelRuns.find(mr => mr.runId === runId);
 
-	if (data.batch && data.model_runs?.length) {
-		const slice = data.model_runs.find((m) => m.run_id === runId);
-		if (!slice) throw new Error(`Batch slice not found: ${runId}`);
-		const hydratedResults = await hydrateResultsWithInputCode(slice.results);
-		if (modelRun) {
-			modelRun.status = 'complete';
-			modelRun.results = hydratedResults;
-			modelRun.summary = slice.summary;
-			modelRun.modelInfo = slice.model_info;
-			modelRun.benchmarkConfig = data.benchmark_config ?? null;
-			modelRun.timestamp = data.timestamp;
-			modelRun.durationSeconds = data.duration_seconds;
-			modelRun.progress = 1;
-			modelRun.error = null;
-			modelRun.tasksRerunning = (slice.tasks_rerunning ?? []) as TaskRerunningKey[];
-			modelRun.parentBatchRunId = data.run_id;
-			recomputeModelRunSummary(modelRun);
-		}
-		updateOverallStatus();
-		return;
-	}
-
-	const hydratedResults = await hydrateResultsWithInputCode(data.results);
+	const slice = data.model_runs.find((m) => m.run_id === runId);
+	if (!slice) throw new Error(`Batch slice not found: ${runId}`);
+	const hydratedResults = await hydrateResultsWithInputCode(slice.results);
 	if (modelRun) {
 		modelRun.status = 'complete';
 		modelRun.results = hydratedResults;
-		modelRun.summary = data.summary;
-		modelRun.modelInfo = data.model_info;
+		modelRun.summary = slice.summary;
+		modelRun.modelInfo = slice.model_info;
 		modelRun.benchmarkConfig = data.benchmark_config ?? null;
 		modelRun.timestamp = data.timestamp;
 		modelRun.durationSeconds = data.duration_seconds;
 		modelRun.progress = 1;
 		modelRun.error = null;
-		modelRun.tasksRerunning = (data.tasks_rerunning ?? []) as TaskRerunningKey[];
+		modelRun.tasksRerunning = (slice.tasks_rerunning ?? []) as TaskRerunningKey[];
+		modelRun.parentBatchRunId = data.run_id;
 		recomputeModelRunSummary(modelRun);
 	}
 	updateOverallStatus();
@@ -1014,65 +996,33 @@ export async function loadRun(runId: string) {
 
 		const data: BenchmarkRun = await response.json();
 
-		if (data.batch && data.model_runs?.length) {
-			// Always hydrate every slice: fetchId is the batch parent while runId is often a
-			// child (rerun polling, per-model refresh). Filtering to one slice wiped other models.
-			const modelRuns: ModelRunState[] = [];
-			for (const slice of data.model_runs) {
-				const hydratedResults = await hydrateResultsWithInputCode(slice.results);
-				const mr: ModelRunState = {
-					runId: slice.run_id,
-					modelName: (slice.model_info?.model_name as string) ?? 'unknown',
-					status: 'complete',
-					progress: 1,
-					currentTask: null,
-					results: hydratedResults,
-					summary: slice.summary,
-					error: null,
-					modelInfo: slice.model_info,
-					benchmarkConfig: data.benchmark_config ?? null,
-					timestamp: data.timestamp,
-					durationSeconds: data.duration_seconds,
-					tasksRerunning: (slice.tasks_rerunning ?? []) as TaskRerunningKey[],
-					parentBatchRunId: data.run_id
-				};
-				modelRuns.push(mr);
-				recomputeModelRunSummary(mr);
-			}
-
-			benchmarkState.status = 'complete';
-			benchmarkState.modelRuns = modelRuns;
-			benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
-			benchmarkState.error = null;
-
-			return data;
+		const modelRuns: ModelRunState[] = [];
+		for (const slice of data.model_runs) {
+			const hydratedResults = await hydrateResultsWithInputCode(slice.results);
+			const mr: ModelRunState = {
+				runId: slice.run_id,
+				modelName: (slice.model_info?.model_name as string) ?? 'unknown',
+				status: 'complete',
+				progress: 1,
+				currentTask: null,
+				results: hydratedResults,
+				summary: slice.summary,
+				error: null,
+				modelInfo: slice.model_info,
+				benchmarkConfig: data.benchmark_config ?? null,
+				timestamp: data.timestamp,
+				durationSeconds: data.duration_seconds,
+				tasksRerunning: (slice.tasks_rerunning ?? []) as TaskRerunningKey[],
+				parentBatchRunId: data.run_id
+			};
+			modelRuns.push(mr);
+			recomputeModelRunSummary(mr);
 		}
 
-		const hydratedResults = await hydrateResultsWithInputCode(data.results);
-		const modelName = (data.model_info?.model_name as string) ?? 'unknown';
-		const modelRun: ModelRunState = {
-			runId: data.run_id,
-			modelName,
-			status: 'complete',
-			progress: 1,
-			currentTask: null,
-			results: hydratedResults,
-			summary: data.summary,
-			error: null,
-			modelInfo: data.model_info,
-			benchmarkConfig: data.benchmark_config ?? null,
-			timestamp: data.timestamp,
-			durationSeconds: data.duration_seconds,
-			tasksRerunning: (data.tasks_rerunning ?? []) as TaskRerunningKey[],
-			parentBatchRunId: null
-		};
-
 		benchmarkState.status = 'complete';
-		benchmarkState.modelRuns = [modelRun];
+		benchmarkState.modelRuns = modelRuns;
 		benchmarkState.benchmarkConfig = data.benchmark_config ?? null;
 		benchmarkState.error = null;
-
-		recomputeModelRunSummary(modelRun);
 
 		return data;
 	} catch (e) {
@@ -1328,11 +1278,11 @@ export async function rerunTaskWithErrorFeed(
 export interface CostEstimate {
 	total_charts: number;
 	total_tasks: number;
-	tasks_with_image_input: number;
-	tasks_with_image_output: number;
+	tasks_with_raster_input: number;
+	tasks_with_raster_output: number;
 	estimated_prompt_tokens: number;
 	estimated_completion_tokens: number;
-	image_output_size_counts: Record<string, number>;
+	raster_output_size_counts: Record<string, number>;
 	task_type_counts: Record<string, number>;
 	input_type_counts: Record<string, number>;
 }
@@ -1389,6 +1339,7 @@ export interface PreviewTaskItem {
 	description: string;
 	chart_type: string;
 	tags: string[];
+	missing_reasons: string[];
 }
 
 export async function loadTasksPreview(
@@ -1682,6 +1633,8 @@ export interface AnalysisResult {
 	model_type: string;
 	model_info: Record<string, unknown>;
 	benchmark_config: Record<string, unknown>;
+	/** Present when the row was produced as part of a tracked benchmark run */
+	run_id?: string | null;
 	dataset_id: string;
 	chart_id: string;
 	task_id: string;

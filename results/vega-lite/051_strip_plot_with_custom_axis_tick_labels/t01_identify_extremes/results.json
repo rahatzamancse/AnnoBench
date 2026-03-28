@@ -126,7 +126,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -163,12 +163,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -181,11 +181,7 @@
         "output_type": "vegalite",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive",
-          "contextual-domain"
+          "basic-description"
         ]
       },
       "result": {
@@ -207,9 +203,9 @@
           "inputs_used": [
             "vegalite"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "6b4fbce195ea/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vegalite": "6b4fbce195ea/input_vegalite.png"
             },
             "diff": "6b4fbce195ea/diff.png"
@@ -218,10 +214,10 @@
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "6b4fbce195ea/annotated.png",
         "diff": "6b4fbce195ea/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vegalite": "6b4fbce195ea/input_vegalite.png"
         }
       },

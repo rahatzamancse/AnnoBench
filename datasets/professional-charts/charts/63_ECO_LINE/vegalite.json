@@ -3,8 +3,12 @@
   "background": "white",
   "width": 620,
   "height": 360,
-  "padding": { "left": 70, "right": 70, "top": 120, "bottom": 150 },
-
+  "padding": {
+    "left": 70,
+    "right": 70,
+    "top": 120,
+    "bottom": 150
+  },
   "title": {
     "text": "A lot to learn",
     "anchor": "start",
@@ -23,30 +27,91 @@
     "subtitleFontWeight": "normal",
     "subtitleColor": "#333"
   },
-
   "layer": [
-    {
-      "data": { "values": [{ "x": 0, "y": 0 }] },
-      "mark": { "type": "rule", "clip": true, "strokeWidth": 2.5, "color": "#111" },
-      "encoding": {
-        "y": { "datum": 0 }
-      }
-    },
-
     {
       "data": {
         "values": [
-          { "series": "English", "year": 2017, "value": -2.0, "seg": "solid" },
-          { "series": "English", "year": 2018, "value": -1.2, "seg": "solid" },
-          { "series": "English", "year": 2019, "value": 0.0, "seg": "solid" },
-          { "series": "English", "year": 2021, "value": -13.0, "seg": "solid" },
-          { "series": "English", "year": 2022, "value": -10.5, "seg": "solid" },
-
-          { "series": "Maths", "year": 2017, "value": -0.7, "seg": "solid" },
-          { "series": "Maths", "year": 2018, "value": -2.0, "seg": "solid" },
-          { "series": "Maths", "year": 2019, "value": 0.0, "seg": "solid" },
-          { "series": "Maths", "year": 2021, "value": -26.5, "seg": "solid" },
-          { "series": "Maths", "year": 2022, "value": -17.5, "seg": "solid" }
+          {
+            "x": 0,
+            "y": 0
+          }
+        ]
+      },
+      "mark": {
+        "type": "rule",
+        "clip": true,
+        "strokeWidth": 2.5,
+        "color": "#111"
+      },
+      "encoding": {
+        "y": {
+          "datum": 0
+        }
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {
+            "series": "English",
+            "year": 2017,
+            "value": -2.0,
+            "seg": "solid"
+          },
+          {
+            "series": "English",
+            "year": 2018,
+            "value": -1.2,
+            "seg": "solid"
+          },
+          {
+            "series": "English",
+            "year": 2019,
+            "value": 0.0,
+            "seg": "solid"
+          },
+          {
+            "series": "English",
+            "year": 2021,
+            "value": -13.0,
+            "seg": "solid"
+          },
+          {
+            "series": "English",
+            "year": 2022,
+            "value": -10.5,
+            "seg": "solid"
+          },
+          {
+            "series": "Maths",
+            "year": 2017,
+            "value": -0.7,
+            "seg": "solid"
+          },
+          {
+            "series": "Maths",
+            "year": 2018,
+            "value": -2.0,
+            "seg": "solid"
+          },
+          {
+            "series": "Maths",
+            "year": 2019,
+            "value": 0.0,
+            "seg": "solid"
+          },
+          {
+            "series": "Maths",
+            "year": 2021,
+            "value": -26.5,
+            "seg": "solid"
+          },
+          {
+            "series": "Maths",
+            "year": 2022,
+            "value": -17.5,
+            "seg": "solid"
+          }
         ]
       },
       "mark": {
@@ -59,10 +124,23 @@
         "x": {
           "field": "year",
           "type": "quantitative",
-          "scale": { "domain": [2017, 2022], "nice": false },
+          "scale": {
+            "domain": [
+              2017,
+              2022
+            ],
+            "nice": false
+          },
           "axis": {
             "title": null,
-            "values": [2017, 2018, 2019, 2020, 2021, 2022],
+            "values": [
+              2017,
+              2018,
+              2019,
+              2020,
+              2021,
+              2022
+            ],
             "labelExpr": "datum.value==2017 ? '2017' : slice(toString(datum.value), 2, 4)",
             "labelFont": "sans-serif",
             "labelFontSize": 22,
@@ -78,11 +156,24 @@
         "y": {
           "field": "value",
           "type": "quantitative",
-          "scale": { "domain": [-30, 10], "nice": false, "zero": false },
+          "scale": {
+            "domain": [
+              -30,
+              10
+            ],
+            "nice": false,
+            "zero": false
+          },
           "axis": {
             "orient": "right",
             "title": null,
-            "values": [10, 0, -10, -20, -30],
+            "values": [
+              10,
+              0,
+              -10,
+              -20,
+              -30
+            ],
             "labelFont": "sans-serif",
             "labelFontSize": 22,
             "labelColor": "#111",
@@ -96,20 +187,46 @@
         "color": {
           "field": "series",
           "type": "nominal",
-          "scale": { "domain": ["English", "Maths"], "range": ["#1B5A94", "#39B7CF"] },
+          "scale": {
+            "domain": [
+              "English",
+              "Maths"
+            ],
+            "range": [
+              "#1B5A94",
+              "#39B7CF"
+            ]
+          },
           "legend": null
         },
-        "detail": { "field": "series" }
+        "detail": {
+          "field": "series"
+        }
       }
     },
-
     {
       "data": {
         "values": [
-          { "series": "English", "year": 2019, "value": 0.0 },
-          { "series": "English", "year": 2021, "value": -13.0 },
-          { "series": "Maths", "year": 2019, "value": 0.0 },
-          { "series": "Maths", "year": 2021, "value": -26.5 }
+          {
+            "series": "English",
+            "year": 2019,
+            "value": 0.0
+          },
+          {
+            "series": "English",
+            "year": 2021,
+            "value": -13.0
+          },
+          {
+            "series": "Maths",
+            "year": 2019,
+            "value": 0.0
+          },
+          {
+            "series": "Maths",
+            "year": 2021,
+            "value": -26.5
+          }
         ]
       },
       "mark": {
@@ -117,55 +234,139 @@
         "strokeWidth": 5,
         "strokeCap": "round",
         "strokeJoin": "round",
-        "strokeDash": [10, 7]
+        "strokeDash": [
+          10,
+          7
+        ]
       },
       "encoding": {
-        "x": { "field": "year", "type": "quantitative" },
-        "y": { "field": "value", "type": "quantitative" },
+        "x": {
+          "field": "year",
+          "type": "quantitative"
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative"
+        },
         "color": {
           "field": "series",
           "type": "nominal",
-          "scale": { "domain": ["English", "Maths"], "range": ["#1B5A94", "#39B7CF"] },
+          "scale": {
+            "domain": [
+              "English",
+              "Maths"
+            ],
+            "range": [
+              "#1B5A94",
+              "#39B7CF"
+            ]
+          },
           "legend": null
         },
-        "detail": { "field": "series" }
+        "detail": {
+          "field": "series"
+        }
       }
     },
-
     {
       "data": {
         "values": [
-          { "series": "English", "year": 2017, "value": -2.0 },
-          { "series": "English", "year": 2018, "value": -1.2 },
-          { "series": "English", "year": 2019, "value": 0.0 },
-          { "series": "English", "year": 2021, "value": -13.0 },
-          { "series": "English", "year": 2022, "value": -10.5 },
-
-          { "series": "Maths", "year": 2017, "value": -0.7 },
-          { "series": "Maths", "year": 2018, "value": -2.0 },
-          { "series": "Maths", "year": 2019, "value": 0.0 },
-          { "series": "Maths", "year": 2021, "value": -26.5 },
-          { "series": "Maths", "year": 2022, "value": -17.5 }
+          {
+            "series": "English",
+            "year": 2017,
+            "value": -2.0
+          },
+          {
+            "series": "English",
+            "year": 2018,
+            "value": -1.2
+          },
+          {
+            "series": "English",
+            "year": 2019,
+            "value": 0.0
+          },
+          {
+            "series": "English",
+            "year": 2021,
+            "value": -13.0
+          },
+          {
+            "series": "English",
+            "year": 2022,
+            "value": -10.5
+          },
+          {
+            "series": "Maths",
+            "year": 2017,
+            "value": -0.7
+          },
+          {
+            "series": "Maths",
+            "year": 2018,
+            "value": -2.0
+          },
+          {
+            "series": "Maths",
+            "year": 2019,
+            "value": 0.0
+          },
+          {
+            "series": "Maths",
+            "year": 2021,
+            "value": -26.5
+          },
+          {
+            "series": "Maths",
+            "year": 2022,
+            "value": -17.5
+          }
         ]
       },
-      "mark": { "type": "point", "filled": true, "size": 140 },
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 140
+      },
       "encoding": {
-        "x": { "field": "year", "type": "quantitative" },
-        "y": { "field": "value", "type": "quantitative" },
+        "x": {
+          "field": "year",
+          "type": "quantitative"
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative"
+        },
         "color": {
           "field": "series",
           "type": "nominal",
-          "scale": { "domain": ["English", "Maths"], "range": ["#1B5A94", "#39B7CF"] },
+          "scale": {
+            "domain": [
+              "English",
+              "Maths"
+            ],
+            "range": [
+              "#1B5A94",
+              "#39B7CF"
+            ]
+          },
           "legend": null
         }
       }
     },
-
     {
       "data": {
         "values": [
-          { "text": "English", "year": 2021.25, "value": -8.5 },
-          { "text": "Maths", "year": 2021.25, "value": -27.5 }
+          {
+            "text": "English",
+            "year": 2021.25,
+            "value": -8.5
+          },
+          {
+            "text": "Maths",
+            "year": 2021.25,
+            "value": -27.5
+          }
         ]
       },
       "mark": {
@@ -177,53 +378,119 @@
         "color": "#111"
       },
       "encoding": {
-        "x": { "field": "year", "type": "quantitative" },
-        "y": { "field": "value", "type": "quantitative" },
-        "text": { "field": "text" }
+        "x": {
+          "field": "year",
+          "type": "quantitative"
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "text"
+        }
       }
     },
-
     {
-      "data": { "values": [{ "dummy": 1 }] },
-      "mark": { "type": "text", "align": "left", "baseline": "top" },
+      "data": {
+        "values": [
+          {
+            "dummy": 1
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top"
+      },
       "encoding": {
-        "x": { "value": 0 },
-        "y": { "value": 420 },
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": 420
+        },
         "text": {
           "value": "Source: “Post covid-19 test score recovery”, by\nClare Halloran et al., NBER working paper, 2023"
         },
-        "color": { "value": "#8A8A8A" }
+        "color": {
+          "value": "#8A8A8A"
+        }
       }
     },
-
     {
-      "data": { "values": [{ "dummy": 1 }] },
-      "mark": { "type": "text", "align": "right", "baseline": "top" },
+      "data": {
+        "values": [
+          {
+            "dummy": 1
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "top"
+      },
       "encoding": {
-        "x": { "value": 620 },
-        "y": { "value": 475 },
-        "text": { "value": "*Selected states" },
-        "color": { "value": "#8A8A8A" },
-        "size": { "value": 20 },
-        "font": { "value": "sans-serif" }
+        "x": {
+          "value": 620
+        },
+        "y": {
+          "value": 475
+        },
+        "text": {
+          "value": "*Selected states"
+        },
+        "color": {
+          "value": "#8A8A8A"
+        },
+        "size": {
+          "value": 20
+        },
+        "font": {
+          "value": "sans-serif"
+        }
       }
     },
-
     {
-      "data": { "values": [{ "dummy": 1 }] },
-      "mark": { "type": "text", "align": "left", "baseline": "top", "font": "serif", "fontSize": 26, "color": "#8A8A8A" },
+      "data": {
+        "values": [
+          {
+            "dummy": 1
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "top",
+        "font": "serif",
+        "fontSize": 26,
+        "color": "#8A8A8A"
+      },
       "encoding": {
-        "x": { "value": 0 },
-        "y": { "value": 495 },
-        "text": { "value": "The Economist" }
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": 495
+        },
+        "text": {
+          "value": "The Economist"
+        }
       }
     }
   ],
-
   "config": {
-    "view": { "stroke": null },
-    "axis": { "labelPadding": 8 },
-    "text": { "font": "sans-serif" }
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelPadding": 8
+    },
+    "text": {
+      "font": "sans-serif"
+    }
   }
 }
-

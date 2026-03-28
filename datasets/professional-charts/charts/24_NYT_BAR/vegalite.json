@@ -3,7 +3,12 @@
   "width": 620,
   "height": 360,
   "background": "white",
-  "padding": {"left": 70, "right": 20, "top": 70, "bottom": 45},
+  "padding": {
+    "left": 70,
+    "right": 20,
+    "top": 70,
+    "bottom": 45
+  },
   "title": {
     "text": "Budget Cuts in the G.O.P. Plan",
     "subtitle": "The bill’s caps on discretionary spending would result in larger and larger cuts each year,\nbeginning with a 13 percent reduction in 2024.",
@@ -18,37 +23,122 @@
   },
   "data": {
     "values": [
-      {"year": 2015, "base": 1.08, "cut": 0.0},
-      {"year": 2016, "base": 1.12, "cut": 0.0},
-      {"year": 2017, "base": 1.16, "cut": 0.0},
-      {"year": 2018, "base": 1.20, "cut": 0.0},
-      {"year": 2019, "base": 1.30, "cut": 0.0},
-      {"year": 2020, "base": 1.32, "cut": 0.0},
-      {"year": 2021, "base": 1.36, "cut": 0.0},
-      {"year": 2022, "base": 1.46, "cut": 0.0},
-      {"year": 2023, "base": 1.58, "cut": 0.0},
-      {"year": 2024, "base": 1.50, "cut": 0.18},
-      {"year": 2025, "base": 1.52, "cut": 0.22},
-      {"year": 2026, "base": 1.54, "cut": 0.26},
-      {"year": 2027, "base": 1.56, "cut": 0.30},
-      {"year": 2028, "base": 1.58, "cut": 0.34},
-      {"year": 2029, "base": 1.60, "cut": 0.38},
-      {"year": 2030, "base": 1.61, "cut": 0.44},
-      {"year": 2031, "base": 1.62, "cut": 0.50},
-      {"year": 2032, "base": 1.63, "cut": 0.54},
-      {"year": 2033, "base": 1.64, "cut": 0.58}
+      {
+        "year": 2015,
+        "base": 1.08,
+        "cut": 0.0
+      },
+      {
+        "year": 2016,
+        "base": 1.12,
+        "cut": 0.0
+      },
+      {
+        "year": 2017,
+        "base": 1.16,
+        "cut": 0.0
+      },
+      {
+        "year": 2018,
+        "base": 1.2,
+        "cut": 0.0
+      },
+      {
+        "year": 2019,
+        "base": 1.3,
+        "cut": 0.0
+      },
+      {
+        "year": 2020,
+        "base": 1.32,
+        "cut": 0.0
+      },
+      {
+        "year": 2021,
+        "base": 1.36,
+        "cut": 0.0
+      },
+      {
+        "year": 2022,
+        "base": 1.46,
+        "cut": 0.0
+      },
+      {
+        "year": 2023,
+        "base": 1.58,
+        "cut": 0.0
+      },
+      {
+        "year": 2024,
+        "base": 1.5,
+        "cut": 0.18
+      },
+      {
+        "year": 2025,
+        "base": 1.52,
+        "cut": 0.22
+      },
+      {
+        "year": 2026,
+        "base": 1.54,
+        "cut": 0.26
+      },
+      {
+        "year": 2027,
+        "base": 1.56,
+        "cut": 0.3
+      },
+      {
+        "year": 2028,
+        "base": 1.58,
+        "cut": 0.34
+      },
+      {
+        "year": 2029,
+        "base": 1.6,
+        "cut": 0.38
+      },
+      {
+        "year": 2030,
+        "base": 1.61,
+        "cut": 0.44
+      },
+      {
+        "year": 2031,
+        "base": 1.62,
+        "cut": 0.5
+      },
+      {
+        "year": 2032,
+        "base": 1.63,
+        "cut": 0.54
+      },
+      {
+        "year": 2033,
+        "base": 1.64,
+        "cut": 0.58
+      }
     ]
   },
   "layer": [
     {
-      "mark": {"type": "bar"},
+      "mark": {
+        "type": "bar"
+      },
       "encoding": {
         "x": {
           "field": "year",
           "type": "ordinal",
-          "scale": {"paddingInner": 0.08, "paddingOuter": 0.02},
+          "scale": {
+            "paddingInner": 0.08,
+            "paddingOuter": 0.02
+          },
           "axis": {
-            "values": [2015, 2023, 2033],
+            "values": [
+              2015,
+              2023,
+              2033
+            ],
             "labelFont": "sans-serif",
             "labelFontSize": 12,
             "labelColor": "#111111",
@@ -61,9 +151,20 @@
         "y": {
           "field": "base",
           "type": "quantitative",
-          "scale": {"domain": [0, 2.2], "nice": false},
+          "scale": {
+            "domain": [
+              0,
+              2.2
+            ],
+            "nice": false
+          },
           "axis": {
-            "values": [0.5, 1.0, 1.5, 2.0],
+            "values": [
+              0.5,
+              1.0,
+              1.5,
+              2.0
+            ],
             "grid": true,
             "gridColor": "#e6e6e6",
             "gridWidth": 1,
@@ -76,50 +177,106 @@
             "labelExpr": "'$' + format(datum.value, '.1f')"
           }
         },
-        "color": {"value": "#d9d9d9"}
+        "color": {
+          "value": "#d9d9d9"
+        }
       }
     },
     {
-      "mark": {"type": "bar"},
+      "mark": {
+        "type": "bar"
+      },
       "encoding": {
-        "x": {"field": "year", "type": "ordinal"},
-        "y": {"field": "base", "type": "quantitative"},
-        "y2": {"field": "top", "type": "quantitative"},
-        "color": {"value": "#8c1a86"}
+        "x": {
+          "field": "year",
+          "type": "ordinal"
+        },
+        "y": {
+          "field": "base",
+          "type": "quantitative"
+        },
+        "y2": {
+          "field": "top",
+          "type": "quantitative"
+        },
+        "color": {
+          "value": "#8c1a86"
+        }
       },
       "transform": [
-        {"calculate": "datum.base + datum.cut", "as": "top"}
+        {
+          "calculate": "datum.base + datum.cut",
+          "as": "top"
+        }
       ]
     },
     {
-      "mark": {"type": "rule", "strokeDash": [5, 5], "strokeWidth": 1.5, "color": "#333333"},
+      "mark": {
+        "type": "rule",
+        "strokeDash": [
+          5,
+          5
+        ],
+        "strokeWidth": 1.5,
+        "color": "#333333"
+      },
       "encoding": {
-        "x": {"datum": 2024, "type": "ordinal"}
+        "x": {
+          "datum": 2024,
+          "type": "ordinal"
+        }
       }
     },
     {
-      "mark": {"type": "text", "align": "left", "baseline": "bottom", "font": "sans-serif", "fontSize": 13, "color": "#111111"},
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "bottom",
+        "font": "sans-serif",
+        "fontSize": 13,
+        "color": "#111111"
+      },
       "encoding": {
-        "x": {"value": 0},
-        "y": {"value": -22},
-        "text": {"value": "Discretionary spending"}
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": -22
+        },
+        "text": {
+          "value": "Discretionary spending"
+        }
       }
     },
     {
-      "mark": {"type": "text", "align": "left", "baseline": "bottom", "font": "sans-serif", "fontSize": 12, "color": "#777777"},
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "bottom",
+        "font": "sans-serif",
+        "fontSize": 12,
+        "color": "#777777"
+      },
       "encoding": {
-        "x": {"value": 0},
-        "y": {"value": -6},
-        "text": {"value": "$2.0 trillion"}
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": -6
+        },
+        "text": {
+          "value": "$2.0 trillion"
+        }
       }
     }
   ],
   "config": {
-    "view": {"stroke": null},
+    "view": {
+      "stroke": null
+    },
     "axis": {
       "labelFont": "sans-serif",
       "title": null
     }
   }
 }
-

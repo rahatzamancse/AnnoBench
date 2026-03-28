@@ -10,15 +10,23 @@
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv"},
+      "format": {
+        "type": "csv"
+      },
       "transform": [
         {
           "type": "pivot",
           "field": "symbol",
           "value": "price",
-          "groupby": ["date"]
+          "groupby": [
+            "date"
+          ]
         },
-        {"type": "formula", "expr": "toDate(datum[\"date\"])", "as": "date"}
+        {
+          "type": "formula",
+          "expr": "toDate(datum[\"date\"])",
+          "as": "date"
+        }
       ]
     }
   ],
@@ -26,18 +34,34 @@
     {
       "name": "child__layer_AAPL_layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "white"},
-          "strokeWidth": {"value": 4},
+          "stroke": {
+            "value": "white"
+          },
+          "strokeWidth": {
+            "value": 4
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"AAPL\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "AAPL"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "AAPL"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"AAPL\"]) && isFinite(+datum[\"AAPL\"])"
           }
@@ -47,17 +71,32 @@
     {
       "name": "child__layer_AAPL_layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"scale": "stroke", "value": "AAPL"},
+          "stroke": {
+            "scale": "stroke",
+            "value": "AAPL"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"AAPL\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "AAPL"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "AAPL"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"AAPL\"]) && isFinite(+datum[\"AAPL\"])"
           }
@@ -67,18 +106,34 @@
     {
       "name": "child__layer_AMZN_layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "white"},
-          "strokeWidth": {"value": 4},
+          "stroke": {
+            "value": "white"
+          },
+          "strokeWidth": {
+            "value": 4
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"AMZN\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "AMZN"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "AMZN"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"AMZN\"]) && isFinite(+datum[\"AMZN\"])"
           }
@@ -88,17 +143,32 @@
     {
       "name": "child__layer_AMZN_layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"scale": "stroke", "value": "AMZN"},
+          "stroke": {
+            "scale": "stroke",
+            "value": "AMZN"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"AMZN\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "AMZN"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "AMZN"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"AMZN\"]) && isFinite(+datum[\"AMZN\"])"
           }
@@ -108,18 +178,34 @@
     {
       "name": "child__layer_GOOG_layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "white"},
-          "strokeWidth": {"value": 4},
+          "stroke": {
+            "value": "white"
+          },
+          "strokeWidth": {
+            "value": 4
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"GOOG\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "GOOG"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "GOOG"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"GOOG\"]) && isFinite(+datum[\"GOOG\"])"
           }
@@ -129,17 +215,32 @@
     {
       "name": "child__layer_GOOG_layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"scale": "stroke", "value": "GOOG"},
+          "stroke": {
+            "scale": "stroke",
+            "value": "GOOG"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"GOOG\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "GOOG"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "GOOG"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"GOOG\"]) && isFinite(+datum[\"GOOG\"])"
           }
@@ -149,18 +250,34 @@
     {
       "name": "child__layer_IBM_layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "white"},
-          "strokeWidth": {"value": 4},
+          "stroke": {
+            "value": "white"
+          },
+          "strokeWidth": {
+            "value": 4
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"IBM\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "IBM"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "IBM"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"IBM\"]) && isFinite(+datum[\"IBM\"])"
           }
@@ -170,17 +287,32 @@
     {
       "name": "child__layer_IBM_layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"scale": "stroke", "value": "IBM"},
+          "stroke": {
+            "scale": "stroke",
+            "value": "IBM"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"IBM\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "IBM"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "IBM"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"IBM\"]) && isFinite(+datum[\"IBM\"])"
           }
@@ -190,18 +322,34 @@
     {
       "name": "child__layer_MSFT_layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "white"},
-          "strokeWidth": {"value": 4},
+          "stroke": {
+            "value": "white"
+          },
+          "strokeWidth": {
+            "value": 4
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"MSFT\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "MSFT"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "MSFT"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"MSFT\"]) && isFinite(+datum[\"MSFT\"])"
           }
@@ -211,17 +359,32 @@
     {
       "name": "child__layer_MSFT_layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"scale": "stroke", "value": "MSFT"},
+          "stroke": {
+            "scale": "stroke",
+            "value": "MSFT"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"MSFT\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "MSFT"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "MSFT"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"MSFT\"]) && isFinite(+datum[\"MSFT\"])"
           }
@@ -233,24 +396,61 @@
     {
       "name": "x",
       "type": "time",
-      "domain": {"data": "source_0", "field": "date"},
-      "range": [0, {"signal": "width"}]
+      "domain": {
+        "data": "source_0",
+        "field": "date"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
       "domain": {
         "data": "source_0",
-        "fields": ["AAPL", "AMZN", "GOOG", "IBM", "MSFT"]
+        "fields": [
+          "AAPL",
+          "AMZN",
+          "GOOG",
+          "IBM",
+          "MSFT"
+        ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "stroke",
       "type": "ordinal",
-      "domain": {"fields": [["AAPL"], ["AMZN"], ["GOOG"], ["IBM"], ["MSFT"]]},
+      "domain": {
+        "fields": [
+          [
+            "AAPL"
+          ],
+          [
+            "AMZN"
+          ],
+          [
+            "GOOG"
+          ],
+          [
+            "IBM"
+          ],
+          [
+            "MSFT"
+          ]
+        ]
+      },
       "range": "category"
     }
   ],
@@ -260,7 +460,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -274,7 +476,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -290,7 +494,9 @@
       "title": "date",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -299,9 +505,16 @@
       "grid": false,
       "title": "price",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "legends": [{"stroke": "stroke", "symbolType": "stroke"}]
+  "legends": [
+    {
+      "stroke": "stroke",
+      "symbolType": "stroke"
+    }
+  ]
 }

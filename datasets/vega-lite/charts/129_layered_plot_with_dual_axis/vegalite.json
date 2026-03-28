@@ -1,30 +1,48 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "description": "A dual axis chart, created by setting y's scale resolution to `\"independent\"`",
-  "width": 400, "height": 300,
+  "width": 400,
+  "height": 300,
   "data": {
     "url": "data/weather.csv"
   },
-  "transform": [{"filter": "datum.location == \"Seattle\""}],
+  "transform": [
+    {
+      "filter": "datum.location == \"Seattle\""
+    }
+  ],
   "encoding": {
     "x": {
       "timeUnit": "month",
       "field": "date",
-      "axis": {"format": "%b", "title": null}
+      "axis": {
+        "format": "%b",
+        "title": null
+      }
     }
   },
   "layer": [
     {
-      "mark": {"opacity": 0.3, "type": "area", "color": "#85C5A6"},
+      "mark": {
+        "opacity": 0.3,
+        "type": "area",
+        "color": "#85C5A6"
+      },
       "encoding": {
         "y": {
           "aggregate": "average",
           "field": "temp_max",
-          "scale": {"domain": [0, 30]},
+          "scale": {
+            "domain": [
+              0,
+              30
+            ]
+          },
           "title": "Avg. Temperature (°C)",
-          "axis": {"titleColor": "#85C5A6"}
+          "axis": {
+            "titleColor": "#85C5A6"
+          }
         },
-
         "y2": {
           "aggregate": "average",
           "field": "temp_min"
@@ -32,16 +50,26 @@
       }
     },
     {
-      "mark": {"stroke": "#85A9C5", "type": "line", "interpolate": "monotone"},
+      "mark": {
+        "stroke": "#85A9C5",
+        "type": "line",
+        "interpolate": "monotone"
+      },
       "encoding": {
         "y": {
           "aggregate": "average",
           "field": "precipitation",
           "title": "Precipitation (inches)",
-          "axis": {"titleColor":"#85A9C5"}
+          "axis": {
+            "titleColor": "#85A9C5"
+          }
         }
       }
     }
   ],
-  "resolve": {"scale": {"y": "independent"}}
+  "resolve": {
+    "scale": {
+      "y": "independent"
+    }
+  }
 }

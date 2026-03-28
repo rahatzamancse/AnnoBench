@@ -146,6 +146,16 @@ function truncateDim(s: string, max = 28): string {
 	return `${s.slice(0, max - 1)}…`;
 }
 
+/** Y for score bin `bi` so lowest score sits at the bottom of the band (SVG y grows downward). */
+function innerTransposeScoreRowY(
+	y0: number,
+	binIndex: number,
+	nBins: number,
+	cellH: number
+): number {
+	return y0 + (nBins - 1 - binIndex) * cellH;
+}
+
 export interface BuildFacetChartOpts {
 	/** Fixed cell width (px). Omit to size from `targetPlotWidth` and bin count. */
 	cellW?: number;
@@ -639,9 +649,10 @@ function buildInnerHeatmapTransposeFacetSpec(
 					? rubricColors[di % rubricColors.length]
 					: rubricColors[cell.rubricIndex % rubricColors.length];
 
-			for (let bi = 0; bi < cell.bins.length; bi++) {
+			const nBins = cell.bins.length;
+			for (let bi = 0; bi < nBins; bi++) {
 				const b = cell.bins[bi];
-				const y = y0 + bi * cellH;
+				const y = innerTransposeScoreRowY(y0, bi, nBins, cellH);
 				const xHuman = g.x0;
 				const xVlm = g.x0 + cellW;
 
@@ -683,7 +694,10 @@ function buildInnerHeatmapTransposeFacetSpec(
 		const scoreRowTicks: { y: number; label: string }[] = [];
 		for (let bi = 0; bi < maxBins; bi++) {
 			const label = refBins[bi] != null ? String(refBins[bi]!.score) : String(bi);
-			scoreRowTicks.push({ y: y0 + bi * cellH + cellH / 2, label });
+			scoreRowTicks.push({
+				y: innerTransposeScoreRowY(y0, bi, maxBins, cellH) + cellH / 2,
+				label
+			});
 		}
 		return {
 			dimensionValue: r.dimensionValue,
@@ -834,9 +848,10 @@ function buildTransposedFacetInnerTransposeSpec(
 			const baseHexHuman = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
 			const baseHexVlm = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
 
-			for (let bi = 0; bi < cell.bins.length; bi++) {
+			const nBins = cell.bins.length;
+			for (let bi = 0; bi < nBins; bi++) {
 				const b = cell.bins[bi];
-				const y = y0 + bi * cellH;
+				const y = innerTransposeScoreRowY(y0, bi, nBins, cellH);
 				const xHuman = g.x0;
 				const xVlm = g.x0 + cellW;
 
@@ -877,7 +892,10 @@ function buildTransposedFacetInnerTransposeSpec(
 		const scoreRowTicks: { y: number; label: string }[] = [];
 		for (let bi = 0; bi < maxBins; bi++) {
 			const label = refBins[bi] != null ? String(refBins[bi]!.score) : String(bi);
-			scoreRowTicks.push({ y: y0 + bi * cellH + cellH / 2, label });
+			scoreRowTicks.push({
+				y: innerTransposeScoreRowY(y0, bi, maxBins, cellH) + cellH / 2,
+				label
+			});
 		}
 		return {
 			dimensionValue: name,

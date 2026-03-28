@@ -4,7 +4,7 @@
  * custom prices in the cost confirmation modal.
  */
 
-import { providersState, type ModelPricing, type ImageGenPricing } from './stores.svelte';
+import { providersState, type ModelPricing, type RasterGenPricing } from './stores.svelte';
 
 /**
  * Look up text-token pricing for a model name from the loaded providers.
@@ -23,18 +23,18 @@ export function getModelPricing(modelName: string): ModelPricing | null {
 }
 
 /**
- * Look up per-image generation pricing by image-generation model/quality/size.
- * If sizeCounts is provided, returns a weighted average per-image cost.
+ * Look up per-raster generation pricing by raster-generation model/quality/size.
+ * If sizeCounts is provided, returns a weighted average per-raster cost.
  */
-export function getImageGenPricing(
-	imageModelName: string,
+export function getRasterGenPricing(
+	rasterModelName: string,
 	quality: string = 'high',
 	sizeOrCounts: string | Record<string, number> = '1024x1024'
 ): number | null {
-	let pricing: ImageGenPricing | undefined;
+	let pricing: RasterGenPricing | undefined;
 	for (const provider of providersState.providers) {
-		for (const model of provider.image_generation_models ?? []) {
-			if (model.value === imageModelName && model.pricing) {
+		for (const model of provider.raster_generation_models ?? []) {
+			if (model.value === rasterModelName && model.pricing) {
 				pricing = model.pricing;
 				break;
 			}
@@ -57,41 +57,41 @@ export function getImageGenPricing(
 	}
 
 	let weightedTotal = 0;
-	let totalImages = 0;
+	let totalRasters = 0;
 	for (const [size, count] of entries) {
 		const unitPrice = qualityPricing[size] ?? qualityPricing['1024x1024'] ?? 0;
 		weightedTotal += unitPrice * count;
-		totalImages += count;
+		totalRasters += count;
 	}
-	return totalImages > 0 ? weightedTotal / totalImages : (qualityPricing['1024x1024'] ?? null);
+	return totalRasters > 0 ? weightedTotal / totalRasters : (qualityPricing['1024x1024'] ?? null);
 }
 
 export interface CostBreakdown {
 	textInputCost: number;
 	textOutputCost: number;
-	imageGenCost: number;
+	rasterGenCost: number;
 	totalCost: number;
 }
 
 export function calculateCost(
 	estimatedPromptTokens: number,
 	estimatedCompletionTokens: number,
-	tasksWithImageInput: number,
-	tasksWithImageOutput: number,
+	tasksWithRasterInput: number,
+	tasksWithRasterOutput: number,
 	inputPer1M: number,
 	outputPer1M: number,
-	imageInputTokensPerImage: number,
-	imageGenPricePerImage: number
+	rasterInputTokensPerRaster: number,
+	rasterGenPricePerRaster: number
 ): CostBreakdown {
-	const totalInputTokens = estimatedPromptTokens + tasksWithImageInput * imageInputTokensPerImage;
+	const totalInputTokens = estimatedPromptTokens + tasksWithRasterInput * rasterInputTokensPerRaster;
 	const textInputCost = (totalInputTokens / 1_000_000) * inputPer1M;
 	const textOutputCost = (estimatedCompletionTokens / 1_000_000) * outputPer1M;
-	const imageGenCost = tasksWithImageOutput * imageGenPricePerImage;
+	const rasterGenCost = tasksWithRasterOutput * rasterGenPricePerRaster;
 	return {
 		textInputCost,
 		textOutputCost,
-		imageGenCost,
-		totalCost: textInputCost + textOutputCost + imageGenCost
+		rasterGenCost,
+		totalCost: textInputCost + textOutputCost + rasterGenCost
 	};
 }
 

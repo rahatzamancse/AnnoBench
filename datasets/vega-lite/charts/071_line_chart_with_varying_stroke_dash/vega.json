@@ -10,7 +10,12 @@
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}}
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      }
     }
   ],
   "marks": [
@@ -21,31 +26,58 @@
         "facet": {
           "name": "faceted_path_main",
           "data": "source_0",
-          "groupby": ["symbol"]
+          "groupby": [
+            "symbol"
+          ]
         }
       },
       "encode": {
         "update": {
-          "width": {"field": {"group": "width"}},
-          "height": {"field": {"group": "height"}}
+          "width": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "height": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       },
       "marks": [
         {
           "name": "marks",
           "type": "line",
-          "style": ["line"],
-          "sort": {"field": "x"},
-          "from": {"data": "faceted_path_main"},
+          "style": [
+            "line"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "faceted_path_main"
+          },
           "encode": {
             "update": {
-              "stroke": {"value": "#4c78a8"},
-              "strokeDash": {"scale": "strokeDash", "field": "symbol"},
+              "stroke": {
+                "value": "#4c78a8"
+              },
+              "strokeDash": {
+                "scale": "strokeDash",
+                "field": "symbol"
+              },
               "description": {
                 "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\")) + \"; symbol: \" + (isValid(datum[\"symbol\"]) ? isArray(datum[\"symbol\"]) ? join(datum[\"symbol\"], ' ') : datum[\"symbol\"] : \"\"+datum[\"symbol\"])"
               },
-              "x": {"scale": "x", "field": "date"},
-              "y": {"scale": "y", "field": "price"},
+              "x": {
+                "scale": "x",
+                "field": "date"
+              },
+              "y": {
+                "scale": "y",
+                "field": "price"
+              },
               "defined": {
                 "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
               }
@@ -59,22 +91,65 @@
     {
       "name": "x",
       "type": "time",
-      "domain": {"data": "source_0", "field": "date"},
-      "range": [0, {"signal": "width"}]
+      "domain": {
+        "data": "source_0",
+        "field": "date"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "price"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "price"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "strokeDash",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "symbol", "sort": true},
-      "range": [[1, 0], [4, 2], [2, 1], [1, 1], [1, 2, 4, 2]]
+      "domain": {
+        "data": "source_0",
+        "field": "symbol",
+        "sort": true
+      },
+      "range": [
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          4,
+          2
+        ]
+      ]
     }
   ],
   "axes": [
@@ -83,7 +158,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -97,7 +174,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -113,7 +192,9 @@
       "title": "date",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -122,7 +203,9 @@
       "grid": false,
       "title": "price",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
@@ -131,7 +214,15 @@
       "strokeDash": "strokeDash",
       "symbolType": "stroke",
       "title": "symbol",
-      "encode": {"symbols": {"update": {"stroke": {"value": "#4c78a8"}}}}
+      "encode": {
+        "symbols": {
+          "update": {
+            "stroke": {
+              "value": "#4c78a8"
+            }
+          }
+        }
+      }
     }
   ]
 }

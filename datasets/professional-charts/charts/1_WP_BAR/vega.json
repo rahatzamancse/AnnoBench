@@ -3,29 +3,70 @@
   "description": "Total Digital Population, Unique Visitors (millions), May 2021",
   "width": 320,
   "height": 300,
-  "padding": { "left": 210, "right": 30, "top": 40, "bottom": 40 },
+  "padding": {
+    "left": 210,
+    "right": 30,
+    "top": 40,
+    "bottom": 40
+  },
   "background": "white",
   "data": [
     {
       "name": "table",
       "values": [
-        { "site": "CNN.com", "value": 131.4 },
-        { "site": "Vox Media", "value": 87.2 },
-        { "site": "The New York Times Brand", "value": 78.8 },
-        { "site": "Washingtonpost.com", "value": 75.0 },
-        { "site": "BuzzFeed", "value": 72.3 },
-        { "site": "USAToday.com", "value": 69.7 },
-        { "site": "The Wall Street Journal Online", "value": 47.2 },
-        { "site": "The Guardian US", "value": 43.5 },
-        { "site": "HuffPost US", "value": 29.6 }
+        {
+          "site": "CNN.com",
+          "value": 131.4
+        },
+        {
+          "site": "Vox Media",
+          "value": 87.2
+        },
+        {
+          "site": "The New York Times Brand",
+          "value": 78.8
+        },
+        {
+          "site": "Washingtonpost.com",
+          "value": 75.0
+        },
+        {
+          "site": "BuzzFeed",
+          "value": 72.3
+        },
+        {
+          "site": "USAToday.com",
+          "value": 69.7
+        },
+        {
+          "site": "The Wall Street Journal Online",
+          "value": 47.2
+        },
+        {
+          "site": "The Guardian US",
+          "value": 43.5
+        },
+        {
+          "site": "HuffPost US",
+          "value": 29.6
+        }
       ],
       "transform": [
-        { "type": "collect", "sort": { "field": "value", "order": "descending" } }
+        {
+          "type": "collect",
+          "sort": {
+            "field": "value",
+            "order": "descending"
+          }
+        }
       ]
     }
   ],
   "signals": [
-    { "name": "barH", "value": 24 }
+    {
+      "name": "barH",
+      "value": 24
+    }
   ],
   "title": {
     "text": "Total Digital Population, Unique Visitors (millions), May 2021",
@@ -39,7 +80,10 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": [0, 140],
+      "domain": [
+        0,
+        140
+      ],
       "range": "width",
       "nice": false,
       "zero": true
@@ -47,7 +91,10 @@
     {
       "name": "y",
       "type": "band",
-      "domain": { "data": "table", "field": "site" },
+      "domain": {
+        "data": "table",
+        "field": "site"
+      },
       "range": "height",
       "paddingInner": 0.35,
       "paddingOuter": 0.15
@@ -57,7 +104,15 @@
     {
       "scale": "x",
       "orient": "top",
-      "values": [0, 20, 40, 60, 80, 100, 120],
+      "values": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120
+      ],
       "title": null,
       "domain": true,
       "domainColor": "#777777",
@@ -92,40 +147,87 @@
   "marks": [
     {
       "type": "rect",
-      "from": { "data": "table" },
+      "from": {
+        "data": "table"
+      },
       "encode": {
         "enter": {
-          "y": { "scale": "y", "field": "site" },
-          "height": { "signal": "barH" },
-          "x": { "scale": "x", "value": 0 },
-          "x2": { "scale": "x", "field": "value" },
-          "fill": { "value": "#D7D7D2" }
+          "y": {
+            "scale": "y",
+            "field": "site"
+          },
+          "height": {
+            "signal": "barH"
+          },
+          "x": {
+            "scale": "x",
+            "value": 0
+          },
+          "x2": {
+            "scale": "x",
+            "field": "value"
+          },
+          "fill": {
+            "value": "#D7D7D2"
+          }
         },
         "update": {
-          "y": { "scale": "y", "field": "site" }
+          "y": {
+            "scale": "y",
+            "field": "site"
+          }
         }
       }
     },
     {
       "type": "text",
-      "from": { "data": "table" },
+      "from": {
+        "data": "table"
+      },
       "encode": {
         "enter": {
-          "y": { "scale": "y", "field": "site", "offset": 12 },
-          "x": { "scale": "x", "field": "value", "offset": 8 },
-          "text": { "signal": "format(datum.value, '.1f')" },
-          "align": { "value": "left" },
-          "baseline": { "value": "middle" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 13 },
-          "fill": { "value": "#444444" }
+          "y": {
+            "scale": "y",
+            "field": "site",
+            "offset": 12
+          },
+          "x": {
+            "scale": "x",
+            "field": "value",
+            "offset": 8
+          },
+          "text": {
+            "signal": "format(datum.value, '.1f')"
+          },
+          "align": {
+            "value": "left"
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 13
+          },
+          "fill": {
+            "value": "#444444"
+          }
         },
         "update": {
-          "y": { "scale": "y", "field": "site", "offset": 12 },
-          "x": { "scale": "x", "field": "value", "offset": 8 }
+          "y": {
+            "scale": "y",
+            "field": "site",
+            "offset": 12
+          },
+          "x": {
+            "scale": "x",
+            "field": "value",
+            "offset": 8
+          }
         }
       }
     }
   ]
 }
-

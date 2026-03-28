@@ -10,16 +10,32 @@
     {
       "name": "source_0",
       "url": "data/penguins.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
-        {"type": "filter", "expr": "datum['Beak Length (mm)']"},
+        {
+          "type": "filter",
+          "expr": "datum['Beak Length (mm)']"
+        },
         {
           "type": "window",
-          "params": [null],
-          "as": ["index"],
-          "ops": ["count"],
-          "fields": [null],
-          "sort": {"field": [], "order": []}
+          "params": [
+            null
+          ],
+          "as": [
+            "index"
+          ],
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "sort": {
+            "field": [],
+            "order": []
+          }
         },
         {
           "type": "fold",
@@ -29,21 +45,39 @@
             "Flipper Length (mm)",
             "Body Mass (g)"
           ],
-          "as": ["key", "value"]
+          "as": [
+            "key",
+            "value"
+          ]
         },
         {
           "type": "joinaggregate",
-          "as": ["min", "max"],
-          "ops": ["min", "max"],
-          "fields": ["value", "value"],
-          "groupby": ["key"]
+          "as": [
+            "min",
+            "max"
+          ],
+          "ops": [
+            "min",
+            "max"
+          ],
+          "fields": [
+            "value",
+            "value"
+          ],
+          "groupby": [
+            "key"
+          ]
         },
         {
           "type": "formula",
           "expr": "(datum.value - datum.min) / (datum.max-datum.min)",
           "as": "norm_val"
         },
-        {"type": "formula", "expr": "(datum.min + datum.max) / 2", "as": "mid"}
+        {
+          "type": "formula",
+          "expr": "(datum.min + datum.max) / 2",
+          "as": "mid"
+        }
       ]
     },
     {
@@ -52,10 +86,27 @@
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["key"],
-          "ops": ["min", "count", "max", "min"],
-          "fields": ["min", null, "max", "mid"],
-          "as": ["min_min", "__count", "max_max", "min_mid"]
+          "groupby": [
+            "key"
+          ],
+          "ops": [
+            "min",
+            "count",
+            "max",
+            "min"
+          ],
+          "fields": [
+            "min",
+            null,
+            "max",
+            "mid"
+          ],
+          "as": [
+            "min_min",
+            "__count",
+            "max_max",
+            "min_mid"
+          ]
         }
       ]
     }
@@ -64,17 +115,33 @@
     {
       "name": "layer_0_marks",
       "type": "rule",
-      "style": ["rule"],
-      "from": {"data": "data_0"},
+      "style": [
+        "rule"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#ccc"},
+          "stroke": {
+            "value": "#ccc"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"]) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "key", "band": 0.5},
-          "y": {"value": 0},
-          "y2": {"field": {"group": "height"}}
+          "x": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "y": {
+            "value": 0
+          },
+          "y2": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       }
     },
@@ -85,34 +152,63 @@
         "facet": {
           "name": "faceted_path_layer_1_main",
           "data": "source_0",
-          "groupby": ["Species", "index"]
+          "groupby": [
+            "Species",
+            "index"
+          ]
         }
       },
       "encode": {
         "update": {
-          "width": {"field": {"group": "width"}},
-          "height": {"field": {"group": "height"}}
+          "width": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "height": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       },
       "marks": [
         {
           "name": "layer_1_marks",
           "type": "line",
-          "style": ["line"],
-          "sort": {"field": "x"},
-          "from": {"data": "faceted_path_layer_1_main"},
+          "style": [
+            "line"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "faceted_path_layer_1_main"
+          },
           "encode": {
             "update": {
-              "stroke": {"scale": "color", "field": "Species"},
-              "opacity": {"value": 0.3},
+              "stroke": {
+                "scale": "color",
+                "field": "Species"
+              },
+              "opacity": {
+                "value": 0.3
+              },
               "tooltip": {
                 "signal": "{\"Beak Length (mm)\": format(datum[\"Beak Length (mm)\"], \"\"), \"Beak Depth (mm)\": format(datum[\"Beak Depth (mm)\"], \"\"), \"Flipper Length (mm)\": format(datum[\"Flipper Length (mm)\"], \"\"), \"Body Mass (g)\": format(datum[\"Body Mass (g)\"], \"\")}"
               },
               "description": {
                 "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"]) + \"; norm_val: \" + (format(datum[\"norm_val\"], \"\")) + \"; Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"]) + \"; index: \" + (isValid(datum[\"index\"]) ? isArray(datum[\"index\"]) ? join(datum[\"index\"], ' ') : datum[\"index\"] : \"\"+datum[\"index\"]) + \"; Beak Length (mm): \" + (format(datum[\"Beak Length (mm)\"], \"\")) + \"; Beak Depth (mm): \" + (format(datum[\"Beak Depth (mm)\"], \"\")) + \"; Flipper Length (mm): \" + (format(datum[\"Flipper Length (mm)\"], \"\")) + \"; Body Mass (g): \" + (format(datum[\"Body Mass (g)\"], \"\"))"
               },
-              "x": {"scale": "x", "field": "key", "band": 0.5},
-              "y": {"scale": "y", "field": "norm_val"},
+              "x": {
+                "scale": "x",
+                "field": "key",
+                "band": 0.5
+              },
+              "y": {
+                "scale": "y",
+                "field": "norm_val"
+              },
               "defined": {
                 "signal": "isValid(datum[\"norm_val\"]) && isFinite(+datum[\"norm_val\"])"
               }
@@ -124,111 +220,219 @@
     {
       "name": "layer_2_layer_0_marks",
       "type": "text",
-      "style": ["text", "label"],
-      "from": {"data": "data_0"},
+      "style": [
+        "text",
+        "label"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "black"},
+          "fill": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"]) + \"; Max of max: \" + (format(datum[\"max_max\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "key", "band": 0.5},
-          "y": {"value": 0},
-          "text": {"signal": "format(datum[\"max_max\"], \"\")"}
+          "x": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "y": {
+            "value": 0
+          },
+          "text": {
+            "signal": "format(datum[\"max_max\"], \"\")"
+          }
         }
       }
     },
     {
       "name": "layer_2_layer_1_marks",
       "type": "rect",
-      "style": ["tick", "tick"],
-      "from": {"data": "source_0"},
+      "style": [
+        "tick",
+        "tick"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "#ccc"},
-          "ariaRoleDescription": {"value": "tick"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "#ccc"
+          },
+          "ariaRoleDescription": {
+            "value": "tick"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"])"
           },
-          "xc": {"scale": "x", "field": "key", "band": 0.5},
-          "width": {"value": 8},
-          "yc": {"value": 0},
-          "height": {"value": 1}
+          "xc": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "width": {
+            "value": 8
+          },
+          "yc": {
+            "value": 0
+          },
+          "height": {
+            "value": 1
+          }
         }
       }
     },
     {
       "name": "layer_3_layer_0_marks",
       "type": "text",
-      "style": ["text", "label"],
-      "from": {"data": "data_0"},
+      "style": [
+        "text",
+        "label"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "black"},
+          "fill": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"]) + \"; Min of mid: \" + (format(datum[\"min_mid\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "key", "band": 0.5},
-          "y": {"value": 150},
-          "text": {"signal": "format(datum[\"min_mid\"], \"\")"}
+          "x": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "y": {
+            "value": 150
+          },
+          "text": {
+            "signal": "format(datum[\"min_mid\"], \"\")"
+          }
         }
       }
     },
     {
       "name": "layer_3_layer_1_marks",
       "type": "rect",
-      "style": ["tick", "tick"],
-      "from": {"data": "source_0"},
+      "style": [
+        "tick",
+        "tick"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "#ccc"},
-          "ariaRoleDescription": {"value": "tick"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "#ccc"
+          },
+          "ariaRoleDescription": {
+            "value": "tick"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"])"
           },
-          "xc": {"scale": "x", "field": "key", "band": 0.5},
-          "width": {"value": 8},
-          "yc": {"value": 150},
-          "height": {"value": 1}
+          "xc": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "width": {
+            "value": 8
+          },
+          "yc": {
+            "value": 150
+          },
+          "height": {
+            "value": 1
+          }
         }
       }
     },
     {
       "name": "layer_4_layer_0_marks",
       "type": "text",
-      "style": ["text", "label"],
-      "from": {"data": "data_0"},
+      "style": [
+        "text",
+        "label"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "black"},
+          "fill": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"]) + \"; Min of min: \" + (format(datum[\"min_min\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "key", "band": 0.5},
-          "y": {"value": 300},
-          "text": {"signal": "format(datum[\"min_min\"], \"\")"}
+          "x": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "y": {
+            "value": 300
+          },
+          "text": {
+            "signal": "format(datum[\"min_min\"], \"\")"
+          }
         }
       }
     },
     {
       "name": "layer_4_layer_1_marks",
       "type": "rect",
-      "style": ["tick", "tick"],
-      "from": {"data": "source_0"},
+      "style": [
+        "tick",
+        "tick"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "#ccc"},
-          "ariaRoleDescription": {"value": "tick"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "#ccc"
+          },
+          "ariaRoleDescription": {
+            "value": "tick"
+          },
           "description": {
             "signal": "\"key: \" + (isValid(datum[\"key\"]) ? isArray(datum[\"key\"]) ? join(datum[\"key\"], ' ') : datum[\"key\"] : \"\"+datum[\"key\"])"
           },
-          "xc": {"scale": "x", "field": "key", "band": 0.5},
-          "width": {"value": 8},
-          "yc": {"value": 300},
-          "height": {"value": 1}
+          "xc": {
+            "scale": "x",
+            "field": "key",
+            "band": 0.5
+          },
+          "width": {
+            "value": 8
+          },
+          "yc": {
+            "value": 300
+          },
+          "height": {
+            "value": 1
+          }
         }
       }
     }
@@ -239,27 +443,50 @@
       "type": "band",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "key"},
-          {"data": "source_0", "field": "key"}
+          {
+            "data": "data_0",
+            "field": "key"
+          },
+          {
+            "data": "source_0",
+            "field": "key"
+          }
         ],
         "sort": true
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "paddingInner": 0,
       "paddingOuter": 0
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "norm_val"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "norm_val"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "Species", "sort": true},
+      "domain": {
+        "data": "source_0",
+        "field": "Species",
+        "sort": true
+      },
       "range": "category"
     }
   ],
@@ -277,7 +504,15 @@
       "stroke": "color",
       "symbolType": "stroke",
       "title": "Species",
-      "encode": {"symbols": {"update": {"opacity": {"value": 0.3}}}}
+      "encode": {
+        "symbols": {
+          "update": {
+            "opacity": {
+              "value": 0.3
+            }
+          }
+        }
+      }
     }
   ],
   "config": {
@@ -288,9 +523,17 @@
       "title": null
     },
     "style": {
-      "label": {"baseline": "middle", "align": "right", "dx": -5},
-      "tick": {"orient": "horizontal"},
-      "cell": {"stroke": null}
+      "label": {
+        "baseline": "middle",
+        "align": "right",
+        "dx": -5
+      },
+      "tick": {
+        "orient": "horizontal"
+      },
+      "cell": {
+        "stroke": null
+      }
     }
   }
 }

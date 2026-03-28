@@ -1,18 +1,53 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { ChartColumn, FileQuestionMark, Sparkles, TrendingUp, Play, ArrowRight, History, Clock, Loader2, Square } from 'lucide-svelte';
+	import {
+		ChartColumn,
+		FileQuestionMark,
+		Sparkles,
+		TrendingUp,
+		Play,
+		ArrowRight,
+		History,
+		Clock,
+		Loader2,
+		Square,
+		ClipboardList,
+		Bot,
+		Gavel,
+		Users
+	} from 'lucide-svelte';
 	import { chartsState, datasetsState, runsState, activeRunsState, loadRunsList, loadActiveRuns, stopActiveRun } from '$lib/stores.svelte';
-	import { datasetApiBase, formatSeconds, formatTimestamp, batchParentBenchmarkRunId } from '$lib/utils';
+	import { API_BASE, datasetApiBase, formatSeconds, formatTimestamp, batchParentBenchmarkRunId } from '$lib/utils';
 	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
+
+	type DashboardAggregate = {
+		run_model_names: string[];
+		vlm_judge_model_names: string[];
+		manual_evaluator_ids: string[];
+	};
 
 	let totalTasks = $state(0);
 	let annotationTasks = $state(0);
 	let qaTasks = $state(0);
+	let dashboardAggregate = $state<DashboardAggregate | null>(null);
+	let dashboardAggregateError = $state<string | null>(null);
 	let pollingInterval: ReturnType<typeof setInterval> | null = null;
+
+	async function loadDashboardAggregate() {
+		try {
+			const response = await fetch(`${API_BASE}/benchmark/dashboard-aggregate`);
+			if (!response.ok) throw new Error('Failed to load dashboard aggregate');
+			dashboardAggregate = await response.json();
+			dashboardAggregateError = null;
+		} catch (e) {
+			dashboardAggregateError = e instanceof Error ? e.message : 'Unknown error';
+		}
+	}
 
 	onMount(() => {
 		loadRunsList();
 		loadActiveRuns();
+		loadDashboardAggregate();
 		pollingInterval = setInterval(() => {
 			loadActiveRuns();
 		}, 5000);
@@ -51,7 +86,7 @@
 			: '/charts'
 	);
 
-	const stats = $derived([
+	const headlineStats = $derived([
 		{
 			label: 'Total Charts',
 			value: chartsState.charts.length,
@@ -63,7 +98,10 @@
 			value: totalTasks,
 			icon: FileQuestionMark,
 			color: 'var(--color-aurora-purple)'
-		},
+		}
+	]);
+
+	const tailStats = $derived([
 		{
 			label: 'Q&A Tasks',
 			value: qaTasks,
@@ -90,7 +128,7 @@
 				Evaluate LLM capabilities in understanding and annotating charts. Explore datasets, configure
 				models, and run comprehensive benchmarks with beautiful visualizations.
 			</p>
-			<div class="flex gap-4">
+			<div class="flex flex-wrap gap-3">
 				<a
 					href="/benchmark"
 					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-3 font-medium text-white shadow-lg transition-all hover:scale-105 hover:shadow-[var(--glow-cyan)]"
@@ -105,6 +143,20 @@
 					Explore Charts
 					<ArrowRight class="h-5 w-5" />
 				</a>
+				<a
+					href="/analysis"
+					class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-6 py-3 font-medium text-[var(--text-primary)] transition-all hover:bg-[var(--bg-hover)]"
+				>
+					<TrendingUp class="h-5 w-5" />
+					Analysis
+				</a>
+				<a
+					href="/rubrics"
+					class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-6 py-3 font-medium text-[var(--text-primary)] transition-all hover:bg-[var(--bg-hover)]"
+				>
+					<ClipboardList class="h-5 w-5" />
+					Rubrics
+				</a>
 			</div>
 		</div>
 
@@ -113,9 +165,9 @@
 		<div class="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[var(--color-aurora-purple)]/10 blur-3xl"></div>
 	</div>
 
-	<!-- Stats Grid -->
-	<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-		{#each stats as stat}
+	<!-- Headline stats: Total Charts, Total Tasks -->
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+		{#each headlineStats as stat}
 			<div
 				class="glass group relative overflow-hidden rounded-xl p-6 transition-all hover:scale-[1.02] hover:border-[color:var(--stat-color)]/30"
 				style="--stat-color: {stat.color}"
@@ -133,7 +185,133 @@
 					</div>
 				</div>
 
-				<!-- Hover glow effect -->
+				<div
+					class="absolute -bottom-1/2 -right-1/2 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity group-hover:opacity-100"
+					style="background: {stat.color}"
+				></div>
+			</div>
+		{/each}
+	</div>
+
+	<!-- Models & evaluators (from stored runs and task results) -->
+	<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+		<div class="glass rounded-xl p-6">
+			<h3 class="mb-1 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
+				<Bot class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+				Models in benchmark runs
+			</h3>
+			<p class="mb-4 text-sm text-[var(--text-muted)]">
+				Unique model names from saved benchmark runs (run index).
+			</p>
+			{#if dashboardAggregateError}
+				<p class="text-sm text-red-400">{dashboardAggregateError}</p>
+			{:else if !dashboardAggregate}
+				<p class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+					<Loader2 class="h-4 w-4 animate-spin" />
+					Loading…
+				</p>
+			{:else if dashboardAggregate.run_model_names.length === 0}
+				<p class="text-sm text-[var(--text-muted)]">No runs recorded yet.</p>
+			{:else}
+				<ul class="max-h-56 space-y-2 overflow-y-auto text-sm">
+					{#each dashboardAggregate.run_model_names as name}
+						<li
+							class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-[var(--text-primary)]"
+						>
+							{name}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+
+		<div class="glass rounded-xl p-6">
+			<h3 class="mb-1 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
+				<Gavel class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+				VLM judge models
+			</h3>
+			<p class="mb-4 text-sm text-[var(--text-muted)]">
+				Models that appear in stored VLM-Judge evaluations across task results.
+			</p>
+			{#if dashboardAggregateError}
+				<p class="text-sm text-red-400">{dashboardAggregateError}</p>
+			{:else if !dashboardAggregate}
+				<p class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+					<Loader2 class="h-4 w-4 animate-spin" />
+					Loading…
+				</p>
+			{:else if dashboardAggregate.vlm_judge_model_names.length === 0}
+				<p class="text-sm text-[var(--text-muted)]">No VLM judge evaluations found.</p>
+			{:else}
+				<ul class="max-h-56 space-y-2 overflow-y-auto text-sm">
+					{#each dashboardAggregate.vlm_judge_model_names as name}
+						<li
+							class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-[var(--text-primary)]"
+						>
+							{name}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+
+		<div class="glass rounded-xl p-6">
+			<h3 class="mb-1 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
+				<Users class="h-5 w-5 text-[var(--color-aurora-green)]" />
+				Manual evaluators
+			</h3>
+			<p class="mb-4 text-sm text-[var(--text-muted)]">
+				One entry per person who submitted a manual evaluation: your Evaluator ID from
+				<a href="/settings" class="text-[var(--color-aurora-cyan)] underline hover:no-underline"
+					>Settings</a
+				>
+				when set, otherwise the anonymous participant key stored with each submission.
+			</p>
+			{#if dashboardAggregateError}
+				<p class="text-sm text-red-400">{dashboardAggregateError}</p>
+			{:else if !dashboardAggregate}
+				<p class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+					<Loader2 class="h-4 w-4 animate-spin" />
+					Loading…
+				</p>
+			{:else if dashboardAggregate.manual_evaluator_ids.length === 0}
+				<p class="text-sm text-[var(--text-muted)]">
+					No completed manual evaluations found in stored results yet.
+				</p>
+			{:else}
+				<ul class="max-h-56 space-y-2 overflow-y-auto text-sm">
+					{#each dashboardAggregate.manual_evaluator_ids as id}
+						<li
+							class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 font-mono text-[var(--text-primary)]"
+						>
+							{id}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+	</div>
+
+	<!-- Q&A / Annotation task counts -->
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+		{#each tailStats as stat}
+			<div
+				class="glass group relative overflow-hidden rounded-xl p-6 transition-all hover:scale-[1.02] hover:border-[color:var(--stat-color)]/30"
+				style="--stat-color: {stat.color}"
+			>
+				<div class="flex items-start justify-between">
+					<div>
+						<p class="text-sm font-medium text-[var(--text-muted)]">{stat.label}</p>
+						<p class="mt-2 text-3xl font-bold text-[var(--text-primary)]">{stat.value}</p>
+					</div>
+					<div
+						class="flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
+						style="background: linear-gradient(135deg, {stat.color}20, {stat.color}10)"
+					>
+						<stat.icon class="h-6 w-6" style="color: {stat.color}" />
+					</div>
+				</div>
+
 				<div
 					class="absolute -bottom-1/2 -right-1/2 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity group-hover:opacity-100"
 					style="background: {stat.color}"

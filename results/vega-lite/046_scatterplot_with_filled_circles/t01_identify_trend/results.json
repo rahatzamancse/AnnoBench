@@ -8,12 +8,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -26,10 +26,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -50,10 +47,10 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "012a271e0bc1/annotated.png",
             "diff": "012a271e0bc1/diff.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "012a271e0bc1/input_d3.png"
             }
           },
@@ -135,10 +132,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "012a271e0bc1/annotated.png",
         "diff": "012a271e0bc1/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "012a271e0bc1/input_d3.png"
         }
       },
@@ -212,12 +209,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -230,10 +227,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -254,10 +248,10 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "933a399de99e/annotated.png",
             "diff": "933a399de99e/diff.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "933a399de99e/input_d3.png"
             }
           },
@@ -339,10 +333,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "933a399de99e/annotated.png",
         "diff": "933a399de99e/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "933a399de99e/input_d3.png"
         }
       },
@@ -405,7 +399,7 @@
             "Negative correlation label is placed over the data region and overlaps points/visual elements",
             "Trend arrow runs through the scatter points, causing overlap with chart marks",
             "Most efficient outlier arrow points generally to the top-left outlier but is not tightly anchored to the exact point",
-            "Annotation styling (dark thick arrow and serif-like text) differs from the chart\u2019s lighter, sans-serif aesthetic"
+            "Annotation styling (dark thick arrow and serif-like text) differs from the chart’s lighter, sans-serif aesthetic"
           ]
         }
       ]
@@ -415,12 +409,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -433,16 +427,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -450,16 +441,16 @@
         },
         "duration_seconds": 9.705510139465332,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmpkkkph_iy.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmpkkkph_iy.png",
           "input_tokens": 393,
           "output_tokens": 1290,
           "total_tokens": 1683,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "927181a5f1d8/annotated.png",
             "original": "927181a5f1d8/original.png",
             "diff": "927181a5f1d8/diff.png"
@@ -541,7 +532,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "927181a5f1d8/annotated.png",
         "original": "927181a5f1d8/original.png",
         "diff": "927181a5f1d8/diff.png"
@@ -612,12 +603,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -630,10 +621,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -655,8 +643,8 @@
             "svg"
           ],
           "output_render_error": "Failed to render svg: SVG rendering failed: not well-formed (invalid token): line 1, column 0",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "svg": "a3def20a088b/input_svg.png"
             }
           },
@@ -737,8 +725,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "svg": "a3def20a088b/input_svg.png"
         }
       },
@@ -804,12 +792,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -822,16 +810,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Add a downward-sloping trend arrow from the upper-left to lower-right and label it 'Negative correlation: more HP = less MPG'. Also label the most fuel-efficient outlier near 46 MPG with an arrow and text 'Most efficient: ~46 MPG'.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -839,16 +824,16 @@
         },
         "duration_seconds": 36.01118302345276,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmprviexi5p.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmprviexi5p.png",
           "input_tokens": 2070,
           "output_tokens": 140,
           "total_tokens": 2210,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "c030e718273f/annotated.png",
             "original": "c030e718273f/original.png",
             "diff": "c030e718273f/diff.png"
@@ -930,7 +915,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "c030e718273f/annotated.png",
         "original": "c030e718273f/original.png",
         "diff": "c030e718273f/diff.png"
@@ -1001,12 +986,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1019,10 +1004,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1043,9 +1025,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "40500288e783/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "40500288e783/input_svg.png"
             },
             "diff": "40500288e783/diff.png"
@@ -1127,10 +1109,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "40500288e783/annotated.png",
         "diff": "40500288e783/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "40500288e783/input_svg.png"
         }
       },
@@ -1154,7 +1136,7 @@
             "Trend label text does not exactly match required wording ('Negative correlation: more HP = less MPG'); shown text appears different/partially obscured.",
             "'Most efficient: ~46 MPG' outlier is not clearly labeled with an arrow pointing to the ~46 MPG point; text is placed near top and overlaps with other text.",
             "Text elements overlap each other near the top, reducing readability.",
-            "Annotation styling (large black arrows/text) is not consistent with the chart\u2019s lighter palette and typical annotation style."
+            "Annotation styling (large black arrows/text) is not consistent with the chart’s lighter palette and typical annotation style."
           ]
         },
         {
@@ -1204,12 +1186,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1222,10 +1204,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1246,9 +1225,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "7b4aa3c73e9f/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "7b4aa3c73e9f/input_vega.png"
             },
             "diff": "7b4aa3c73e9f/diff.png"
@@ -1330,10 +1309,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "7b4aa3c73e9f/annotated.png",
         "diff": "7b4aa3c73e9f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "7b4aa3c73e9f/input_vega.png"
         }
       },
@@ -1377,7 +1356,7 @@
             "Trend label text overlaps the scatter points/line area, reducing clarity.",
             "Most efficient annotation arrow appears as a short horizontal red line and does not clearly point to the ~46 MPG outlier point.",
             "Most efficient label is placed far from the outlier and lacks a clear connecting arrow to the point.",
-            "Annotation styling (red text/line and black line) is not consistent with the chart\u2019s existing palette and typography."
+            "Annotation styling (red text/line and black line) is not consistent with the chart’s existing palette and typography."
           ]
         },
         {
@@ -1407,12 +1386,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1425,10 +1404,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1449,9 +1425,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "645d741342f3/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "645d741342f3/input_vega.png"
             },
             "diff": "645d741342f3/diff.png"
@@ -1533,10 +1509,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "645d741342f3/annotated.png",
         "diff": "645d741342f3/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "645d741342f3/input_vega.png"
         }
       },
@@ -1599,7 +1575,7 @@
             "Red trend arrow and label overlap the scatter points, reducing clarity.",
             "Outlier annotation uses a horizontal left-pointing arrow and does not clearly point to the ~46 MPG dot; arrowhead appears to point away from the outlier.",
             "Outlier label is not placed with a clear arrow-to-point relationship (text is far/right of the point).",
-            "Annotation colors (red/green) are not consistent with the chart\u2019s original blue/gray palette."
+            "Annotation colors (red/green) are not consistent with the chart’s original blue/gray palette."
           ]
         }
       ]
@@ -1609,12 +1585,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1627,10 +1603,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1656,8 +1629,8 @@
             "model_output": "```xml\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" class=\"marks\" width=\"346\" height=\"347\" viewBox=\"0 0 346 347\"><rect width=\"346\" height=\"347\" fill=\"white\"/><g fill=\"none\" stroke-miterlimit=\"10\" transform=\"translate(40,10)\"><g class=\"mark-group role-frame root\" role=\"graphics-object\" aria-roledescription=\"group mark container\"><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0.5,0.5h300v300h-300Z\" stroke=\"#ddd\"/><g><g class=\"mark-group role-axis\" aria-hidden=\"true\"><g transform=\"translate(0.5,300.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-grid\" pointer-events=\"none\"><line transform=\"translate(0,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(25,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(50,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(75,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(100,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(125,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(150,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(175,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(200,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(225,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(250,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(275,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(300,-300)\" x2=\"0\" y2=\"300\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" aria-hidden=\"true\"><g transform=\"translate(0.5,0.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-grid\" pointer-events=\"none\"><line transform=\"translate(0,300)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,270)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,240)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,210)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,180)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,150)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,120)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,90)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,60)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,30)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,0)\" x2=\"300\" y2=\"0\" stroke=\"#ddd\" stroke-width=\"1\" opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"X-axis titled 'Horsepower' for a linear scale with values from 0 to 240\"><g transform=\"translate(0.5,300.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-tick\" pointer-events=\"none\"><line transform=\"translate(0,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(25,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(50,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(75,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(100,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(125,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(150,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(175,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(200,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(225,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(250,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(275,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(300,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-label\" pointer-events=\"none\"><text text-anchor=\"start\" transform=\"translate(0,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text><text text-anchor=\"middle\" transform=\"translate(25,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"0\">20</text><text text-anchor=\"middle\" transform=\"translate(50,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">40</text><text text-anchor=\"middle\" transform=\"translate(75,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"0\">60</text><text text-anchor=\"middle\" transform=\"translate(100,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">80</text><text text-anchor=\"middle\" transform=\"translate(125,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"0\">100</text><text text-anchor=\"middle\" transform=\"translate(150,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">120</text><text text-anchor=\"middle\" transform=\"translate(175,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"0\">140</text><text text-anchor=\"middle\" transform=\"translate(200,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">160</text><text text-anchor=\"middle\" transform=\"translate(225,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"0\">180</text><text text-anchor=\"middle\" transform=\"translate(250,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">200</text><text text-anchor=\"middle\" transform=\"translate(275,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"0\">220</text><text text-anchor=\"end\" transform=\"translate(300,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">240</text></g><g class=\"mark-rule role-axis-domain\" pointer-events=\"none\"><line transform=\"translate(0,0)\" x2=\"300\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-title\" pointer-events=\"none\"><text text-anchor=\"middle\" transform=\"translate(150,30)\" font-family=\"sans-serif\" font-size=\"11px\" font-weight=\"bold\" fill=\"#000\" opacity=\"1\">Horsepower</text></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"Y-axis titled 'Miles_per_Gallon' for a linear scale with values from 0 to 50\"><g transform=\"translate(0.5,0.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-tick\" pointer-events=\"none\"><line transform=\"translate(0,300)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,270)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,240)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,210)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,180)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,150)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,120)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,90)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,60)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,30)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,0)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-label\" pointer-events=\"none\"><text text-anchor=\"end\" transform=\"translate(-7,303)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text><text text-anchor=\"end\" transform=\"translate(-7,273)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">5</text><text text-anchor=\"end\" transform=\"translate(-7,243)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">10</text><text text-anchor=\"end\" transform=\"translate(-7,213)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">15</text><text text-anchor=\"end\" transform=\"translate(-7,183)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">20</text><text text-anchor=\"end\" transform=\"translate(-7,153)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">25</text><text text-anchor=\"end\" transform=\"translate(-7,123)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">30</text><text text-anchor=\"end\" transform=\"translate(-7,93.00000000000001)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">35</text><text text-anchor=\"end\" transform=\"translate(-7,62.999999999999986)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">40</text><text text-anchor=\"end\" transform=\"translate(-7,32.99999999999999)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">45</text><text text-anchor=\"end\" transform=\"translate(-7,3)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">50</text></g><g class=\"mark-rule role-axis-domain\" pointer-events=\"none\"><line transform=\"translate(0,300)\" x2=\"0\" y2=\"-300\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-title\" pointer-events=\"none\"><text text-anchor=\"middle\" transform=\"translate(-23.724609375,150) rotate(-90) translate(0,-2)\" font-family=\"sans-serif\" font-size=\"11px\" font-weight=\"bold\" fill=\"#000\" opacity=\"1\">Miles_per_Gallon</text></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g><g class=\"mark-symbol role-mark marks\" role=\"graphics-object\" aria-roledescription=\"symbol mark container\"><path aria-label=\"Horsepower: 130; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(162.5,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 165; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(206.25,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 16\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,203.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 140; Miles_per_Gallon: 17\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(175,197.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 198; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(247.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 220; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(275,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 215; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(268.75,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 225; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(281.25,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 190; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(237.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 170; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(212.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 160; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(200,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 225; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(281.25,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 95; Miles_per_Gallon: 24\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(118.75,156)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 95; Miles_per_Gallon: 22\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(118.75,168.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 97; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(121.25,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 85; Miles_per_Gallon: 21\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(106.25,174.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 88; Miles_per_Gallon: 27\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(109.99999999999999,138)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 46; Miles_per_Gallon: 26\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(57.50000000000001,144)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 87; Miles_per_Gallon: 25\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(108.75,150)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 90; Miles_per_Gallon: 24\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(112.5,156)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 95; Miles_per_Gallon: 25\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(118.75,150)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 113; Miles_per_Gallon: 26\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(141.25,144)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 90; Miles_per_Gallon: 21\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(112.5,174.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 215; Miles_per_Gallon: 10\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(268.75,240)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 200; Miles_per_Gallon: 10\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(250,240)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 210; Miles_per_Gallon: 11\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(262.5,234)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 193; Miles_per_Gallon: 9\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(241.25,246.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 88; Miles_per_Gallon: 27\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(109.99999999999999,138)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 90; Miles_per_Gallon: 28\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(112.5,131.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 95; Miles_per_Gallon: 25\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(118.75,150)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 100; Miles_per_Gallon: 19\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(125,186)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 105; Miles_per_Gallon: 16\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(131.25,203.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 100; Miles_per_Gallon: 17\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(125,197.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 88; Miles_per_Gallon: 19\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(109.99999999999999,186)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 100; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(125,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 165; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(206.25,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 175; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(218.75,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 153; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(191.25,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 180; Miles_per_Gallon: 12\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(225,228)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 170; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(212.5,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 175; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(218.75,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 110; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(137.5,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 72; Miles_per_Gallon: 22\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(90,168.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 100; Miles_per_Gallon: 19\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(125,186)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 88; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(109.99999999999999,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 86; Miles_per_Gallon: 23\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(107.5,162)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 90; Miles_per_Gallon: 28\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(112.5,131.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 70; Miles_per_Gallon: 30\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(87.5,120)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 76; Miles_per_Gallon: 30\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(95,120)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 65; Miles_per_Gallon: 31\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(81.25,114)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 69; Miles_per_Gallon: 35\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(86.25,90.00000000000001)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 60; Miles_per_Gallon: 27\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(75,138)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 70; Miles_per_Gallon: 26\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(87.5,144)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 95; Miles_per_Gallon: 24\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(118.75,156)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 80; Miles_per_Gallon: 25\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(100,150)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 54; Miles_per_Gallon: 23\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(67.5,162)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 90; Miles_per_Gallon: 20\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(112.5,180)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 86; Miles_per_Gallon: 21\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(107.5,174.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 165; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(206.25,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 175; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(218.75,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 153; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(191.25,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 17\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,197.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 208; Miles_per_Gallon: 11\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(260,234)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 155; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(193.75,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 160; Miles_per_Gallon: 12\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(200,228)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 190; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(237.5,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 97; Miles_per_Gallon: 19\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(121.25,186)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 130; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(162.5,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 140; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(175,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 112; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(140,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 76; Miles_per_Gallon: 22\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(95,168.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 87; Miles_per_Gallon: 21\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(108.75,174.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 69; Miles_per_Gallon: 26\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(86.25,144)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 86; Miles_per_Gallon: 22\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(107.5,168.00000000000003)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 92; Miles_per_Gallon: 28\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(115.00000000000001,131.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 97; Miles_per_Gallon: 23\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(121.25,162)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 80; Miles_per_Gallon: 28\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(100,131.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 88; Miles_per_Gallon: 27\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(109.99999999999999,138)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 175; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(218.75,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 145; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(181.25,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 137; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(171.25,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 15\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,210)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 198; Miles_per_Gallon: 12\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(247.5,228)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 158; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(197.5,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 14\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,216)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 215; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(268.75,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 225; Miles_per_Gallon: 12\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(281.25,228)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 175; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(218.75,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 105; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(131.25,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 100; Miles_per_Gallon: 16\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(125,203.99999999999997)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 100; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(125,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 88; Miles_per_Gallon: 18\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(109.99999999999999,192)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 95; Miles_per_Gallon: 23\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(118.75,162)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 46; Miles_per_Gallon: 26\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(57.50000000000001,144)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 150; Miles_per_Gallon: 11\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(187.5,234)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 167; Miles_per_Gallon: 12\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(208.75,228)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 170; Miles_per_Gallon: 13\" role=\"graphics-symbol\" aria-roledescription=\"circle\" transform=\"translate(212.5,222)\" d=\"M2.739,0A2.739,2.739,0,1,1,-2.739,0A2.739,2.739,0,1,1,2.739,0\" fill=\"#4c78a8\" stroke-width=\"2\" opacity=\"0.7\"/><path aria-label=\"Horsepower: 180; Miles_per_Gallon: 12\" role",
             "error": "Failed to render svg: SVG rendering failed: not well-formed (invalid token): line 1, column 0"
           },
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "svg": "d94e3632a003/input_svg.png"
             }
           },
@@ -1738,8 +1711,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "svg": "d94e3632a003/input_svg.png"
         }
       },
@@ -1805,12 +1778,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1823,10 +1796,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1847,9 +1817,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "08f86fe256b6/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "08f86fe256b6/input_vega.png"
             },
             "diff": "08f86fe256b6/diff.png"
@@ -1931,10 +1901,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "08f86fe256b6/annotated.png",
         "diff": "08f86fe256b6/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "08f86fe256b6/input_vega.png"
         }
       },
@@ -2005,12 +1975,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2023,10 +1993,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2047,9 +2014,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "88a2081cad5b/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "88a2081cad5b/input_d3.png"
             },
             "diff": "88a2081cad5b/diff.png"
@@ -2131,10 +2098,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "88a2081cad5b/annotated.png",
         "diff": "88a2081cad5b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "88a2081cad5b/input_d3.png"
         }
       },
@@ -2202,12 +2169,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2220,10 +2187,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2244,9 +2208,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "91c240f3ad68/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "91c240f3ad68/input_d3.png"
             },
             "diff": "91c240f3ad68/diff.png"
@@ -2328,10 +2292,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "91c240f3ad68/annotated.png",
         "diff": "91c240f3ad68/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "91c240f3ad68/input_d3.png"
         }
       },
@@ -2408,12 +2372,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2426,10 +2390,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2450,9 +2411,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b78ddf2e774f/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "b78ddf2e774f/input_svg.png"
             },
             "diff": "b78ddf2e774f/diff.png"
@@ -2534,10 +2495,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "b78ddf2e774f/annotated.png",
         "diff": "b78ddf2e774f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "b78ddf2e774f/input_svg.png"
         }
       },
@@ -2608,12 +2569,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2626,10 +2587,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2651,8 +2609,8 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nTypeError: s.map is not a function\n    at bn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:18040)\n    at yn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17584)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17396)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20968\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "3d3abdd0dded/input_vega.png"
             }
           },
@@ -2733,8 +2691,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "3d3abdd0dded/input_vega.png"
         }
       },
@@ -2800,12 +2758,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2818,10 +2776,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2843,8 +2798,8 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "99a9634973d0/input_vega.png"
             }
           },
@@ -2925,8 +2880,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "99a9634973d0/input_vega.png"
         }
       },
@@ -2992,12 +2947,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3010,10 +2965,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3034,9 +2986,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "3448a5ab9ccb/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "3448a5ab9ccb/input_svg.png"
             },
             "diff": "3448a5ab9ccb/diff.png"
@@ -3118,10 +3070,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "3448a5ab9ccb/annotated.png",
         "diff": "3448a5ab9ccb/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "3448a5ab9ccb/input_svg.png"
         }
       },
@@ -3204,12 +3156,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3222,10 +3174,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3246,9 +3195,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "22c2f8bec28b/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "22c2f8bec28b/input_d3.png"
             },
             "diff": "22c2f8bec28b/diff.png"
@@ -3330,10 +3279,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "22c2f8bec28b/annotated.png",
         "diff": "22c2f8bec28b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "22c2f8bec28b/input_d3.png"
         }
       },
@@ -3411,12 +3360,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3448,21 +3397,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "baca99a5d802/annotated.png",
             "diff": "baca99a5d802/diff.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "baca99a5d802/input_d3.png"
             }
           },
           "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:11:50.363000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:37:50.859000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "baca99a5d802/annotated.png",
         "diff": "baca99a5d802/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "baca99a5d802/input_d3.png"
         }
       },
@@ -3496,12 +3518,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3533,20 +3555,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "7d903941cf18/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "7d903941cf18/input_d3.png"
             },
             "diff": "7d903941cf18/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:11:23.142000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:38:21.150000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "7d903941cf18/annotated.png",
         "diff": "7d903941cf18/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "7d903941cf18/input_d3.png"
         }
       },
@@ -3577,12 +3672,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3614,20 +3709,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "0b6f828c28a5/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "0b6f828c28a5/input_d3.png"
             },
             "diff": "0b6f828c28a5/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:12:02.326000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:38:07.575000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "0b6f828c28a5/annotated.png",
         "diff": "0b6f828c28a5/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "0b6f828c28a5/input_d3.png"
         }
       },
@@ -3661,12 +3829,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3679,8 +3847,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3701,21 +3868,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "6012942257a5/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "6012942257a5/input_d3.png"
             },
             "diff": "6012942257a5/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:35:19.703000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:30:42.883000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "6012942257a5/annotated.png",
         "diff": "6012942257a5/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "6012942257a5/input_d3.png"
         }
       },
@@ -3746,12 +3986,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3764,8 +4004,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3786,21 +4025,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "c30a60615265/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "c30a60615265/input_d3.png"
             },
             "diff": "c30a60615265/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:32:50.985000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:32:46.932000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "c30a60615265/annotated.png",
         "diff": "c30a60615265/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "c30a60615265/input_d3.png"
         }
       },
@@ -3832,12 +4144,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3850,8 +4162,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3872,21 +4183,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "e3916e9e7445/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "e3916e9e7445/input_d3.png"
             },
             "diff": "e3916e9e7445/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:11:32.133000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:38:37.343000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "e3916e9e7445/annotated.png",
         "diff": "e3916e9e7445/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "e3916e9e7445/input_d3.png"
         }
       },
@@ -3918,12 +4302,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3936,10 +4320,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3960,21 +4341,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "57df5f1881d6/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "57df5f1881d6/input_d3.png"
             },
             "diff": "57df5f1881d6/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:34:54.039000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:28:54.955000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "57df5f1881d6/annotated.png",
         "diff": "57df5f1881d6/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "57df5f1881d6/input_d3.png"
         }
       },
@@ -4004,12 +4458,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4022,16 +4476,13 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
         "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst width = 300;\nconst height = 300;\nconst margin = {top: 10, right: 20, bottom: 40, left: 50};\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n\n```\n\n\nChart Description: This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.\n\nTask: Show the negative correlation between horsepower and MPG, and label the most fuel-efficient outlier at ~46 MPG.",
-        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // --- Show negative correlation: add a linear regression trend line ---\n  const xMean = d3.mean(data, d => +d.Horsepower);\n  const yMean = d3.mean(data, d => +d.Miles_per_Gallon);\n\n  const denom = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    return dx * dx;\n  });\n\n  const numer = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    const dy = (+d.Miles_per_Gallon) - yMean;\n    return dx * dy;\n  });\n\n  const slope = denom === 0 ? 0 : numer / denom;\n  const intercept = yMean - slope * xMean;\n\n  const x0 = x.domain()[0];\n  const x1 = x.domain()[1];\n  const y0 = slope * x0 + intercept;\n  const y1 = slope * x1 + intercept;\n\n  g.append(\"line\")\n    .attr(\"x1\", x(x0))\n    .attr(\"y1\", y(y0))\n    .attr(\"x2\", x(x1))\n    .attr(\"y2\", y(y1))\n    .attr(\"stroke\", \"#e45756\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"opacity\", 0.9);\n\n  // Optional small label to reinforce the negative relationship\n  g.append(\"text\")\n    .attr(\"x\", width - 4)\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"fill\", \"#e45756\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Trend: higher HP \u2192 lower MPG\");\n\n  // --- Label the most fuel-efficient outlier (~46 MPG) ---\n  const mpgMax = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mpgMax);\n\n  if (outlier) {\n    // Highlight point\n    g.append(\"circle\")\n      .attr(\"cx\", x(+outlier.Horsepower))\n      .attr(\"cy\", y(+outlier.Miles_per_Gallon))\n      .attr(\"r\", Math.sqrt(20 / Math.PI) + 2)\n      .attr(\"fill\", \"#f58518\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-width\", 0.6)\n      .attr(\"opacity\", 0.95);\n\n    // Annotation (label + leader line)\n    const px = x(+outlier.Horsepower);\n    const py = y(+outlier.Miles_per_Gallon);\n\n    const labelX = Math.min(width - 5, px + 55);\n    const labelY = Math.max(12, py - 18);\n\n    g.append(\"line\")\n      .attr(\"x1\", px)\n      .attr(\"y1\", py)\n      .attr(\"x2\", labelX - 4)\n      .attr(\"y2\", labelY + 3)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"#111\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"600\")\n      .text(`Most fuel-efficient (~${Math.round(+outlier.Miles_per_Gallon)} MPG)`);\n  }\n\n  // Axes\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst width = 300;\nconst height = 300;\nconst margin = { top: 10, right: 20, bottom: 40, left: 50 };\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", width + margin.left + margin.right)\n  .attr(\"height\", height + margin.top + margin.bottom)\n  .style(\"background\", \"white\");\n\nconst g = svg.append(\"g\")\n  .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\nd3.json(\"../../data/cars.json\").then(raw => {\n  const data = raw.filter(d =>\n    d.Horsepower != null && isFinite(+d.Horsepower) &&\n    d.Miles_per_Gallon != null && isFinite(+d.Miles_per_Gallon)\n  );\n\n  const x = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Horsepower)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(data, d => +d.Miles_per_Gallon)]).nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickSize(height).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)).tickSize(-width).tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Points\n  g.selectAll(\"circle\")\n    .data(data)\n    .join(\"circle\")\n    .attr(\"cx\", d => x(+d.Horsepower))\n    .attr(\"cy\", d => y(+d.Miles_per_Gallon))\n    .attr(\"r\", Math.sqrt(20 / Math.PI))\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.7);\n\n  // --- Show negative correlation: add a linear regression trend line ---\n  const xMean = d3.mean(data, d => +d.Horsepower);\n  const yMean = d3.mean(data, d => +d.Miles_per_Gallon);\n\n  const denom = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    return dx * dx;\n  });\n\n  const numer = d3.sum(data, d => {\n    const dx = (+d.Horsepower) - xMean;\n    const dy = (+d.Miles_per_Gallon) - yMean;\n    return dx * dy;\n  });\n\n  const slope = denom === 0 ? 0 : numer / denom;\n  const intercept = yMean - slope * xMean;\n\n  const x0 = x.domain()[0];\n  const x1 = x.domain()[1];\n  const y0 = slope * x0 + intercept;\n  const y1 = slope * x1 + intercept;\n\n  g.append(\"line\")\n    .attr(\"x1\", x(x0))\n    .attr(\"y1\", y(y0))\n    .attr(\"x2\", x(x1))\n    .attr(\"y2\", y(y1))\n    .attr(\"stroke\", \"#e45756\")\n    .attr(\"stroke-width\", 2)\n    .attr(\"opacity\", 0.9);\n\n  // Optional small label to reinforce the negative relationship\n  g.append(\"text\")\n    .attr(\"x\", width - 4)\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"fill\", \"#e45756\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Trend: higher HP → lower MPG\");\n\n  // --- Label the most fuel-efficient outlier (~46 MPG) ---\n  const mpgMax = d3.max(data, d => +d.Miles_per_Gallon);\n  const outlier = data.find(d => +d.Miles_per_Gallon === mpgMax);\n\n  if (outlier) {\n    // Highlight point\n    g.append(\"circle\")\n      .attr(\"cx\", x(+outlier.Horsepower))\n      .attr(\"cy\", y(+outlier.Miles_per_Gallon))\n      .attr(\"r\", Math.sqrt(20 / Math.PI) + 2)\n      .attr(\"fill\", \"#f58518\")\n      .attr(\"stroke\", \"#000\")\n      .attr(\"stroke-width\", 0.6)\n      .attr(\"opacity\", 0.95);\n\n    // Annotation (label + leader line)\n    const px = x(+outlier.Horsepower);\n    const py = y(+outlier.Miles_per_Gallon);\n\n    const labelX = Math.min(width - 5, px + 55);\n    const labelY = Math.max(12, py - 18);\n\n    g.append(\"line\")\n      .attr(\"x1\", px)\n      .attr(\"y1\", py)\n      .attr(\"x2\", labelX - 4)\n      .attr(\"y2\", labelY + 3)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1);\n\n    g.append(\"text\")\n      .attr(\"x\", labelX)\n      .attr(\"y\", labelY)\n      .attr(\"fill\", \"#111\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"600\")\n      .text(`Most fuel-efficient (~${Math.round(+outlier.Miles_per_Gallon)} MPG)`);\n  }\n\n  // Axes\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .append(\"text\")\n    .attr(\"x\", width / 2).attr(\"y\", 30)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Horsepower\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2).attr(\"y\", -35)\n    .attr(\"fill\", \"black\").attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Miles_per_Gallon\");\n});\n```",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -4046,21 +4497,95 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "bb34d149582f/annotated.png",
-            "input_images": {
+            "diff": "bb34d149582f/diff.png",
+            "input_rasters": {
               "d3": "bb34d149582f/input_d3.png"
-            },
-            "diff": "bb34d149582f/diff.png"
+            }
           },
-          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
+          "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks.",
+          "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:32:20.972890+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:32:20.991168+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "bb34d149582f/annotated.png",
         "diff": "bb34d149582f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "bb34d149582f/input_d3.png"
         }
       },
@@ -4085,19 +4610,20 @@
             "The highlighted point is slightly offset from the exact center of the data point."
           ]
         }
-      ]
+      ],
+      "run_id": "gpt-5.2_2026-03-27T13-50-03"
     },
     {
       "model_info": {
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4110,10 +4636,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4134,21 +4657,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "a5b917cdb0dd/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "a5b917cdb0dd/input_d3.png"
             },
             "diff": "a5b917cdb0dd/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:34:02.098000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:33:42.448000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "a5b917cdb0dd/annotated.png",
         "diff": "a5b917cdb0dd/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "a5b917cdb0dd/input_d3.png"
         }
       },
@@ -4180,12 +4776,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4217,20 +4813,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b4ac4c1e2b38/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "b4ac4c1e2b38/input_d3.png"
             },
             "diff": "b4ac4c1e2b38/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:11:29.066878+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:11:29.086379+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "b4ac4c1e2b38/annotated.png",
         "diff": "b4ac4c1e2b38/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "b4ac4c1e2b38/input_d3.png"
         }
       },
@@ -4284,12 +4953,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4321,20 +4990,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "49222ee4fab5/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "49222ee4fab5/input_d3.png"
             },
             "diff": "49222ee4fab5/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:36:13.263000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:31:17.246000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "49222ee4fab5/annotated.png",
         "diff": "49222ee4fab5/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "49222ee4fab5/input_d3.png"
         }
       },
@@ -4390,12 +5132,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4408,8 +5150,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4430,21 +5171,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "85c0061f9ede/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "85c0061f9ede/input_d3.png"
             },
             "diff": "85c0061f9ede/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:33:23.260000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:30:57.882000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "85c0061f9ede/annotated.png",
         "diff": "85c0061f9ede/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "85c0061f9ede/input_d3.png"
         }
       },
@@ -4477,12 +5291,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4495,8 +5309,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4517,21 +5330,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "97764cae20e6/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "97764cae20e6/input_d3.png"
             },
             "diff": "97764cae20e6/diff.png"
           },
           "chart_description": "This scatterplot shows horsepower vs. miles per gallon for classic cars, with filled circle marks."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:34:28.275000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T11:32:19.319000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "97764cae20e6/annotated.png",
         "diff": "97764cae20e6/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "97764cae20e6/input_d3.png"
         }
       },
@@ -4702,7 +5588,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",

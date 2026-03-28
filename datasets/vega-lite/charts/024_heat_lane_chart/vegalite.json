@@ -1,7 +1,9 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "description": "Heat lane chart based on https://www.smashingmagazine.com/2022/07/accessibility-first-approach-chart-visual-design/",
-  "data": {"url": "data/cars.json"},
+  "data": {
+    "url": "data/cars.json"
+  },
   "height": 150,
   "width": 400,
   "title": "Heat Lane of Horsepower",
@@ -9,18 +11,46 @@
     {
       "bin": true,
       "field": "Horsepower",
-      "as": ["bin_Horsepower_start", "bin_Horsepower_end"]
+      "as": [
+        "bin_Horsepower_start",
+        "bin_Horsepower_end"
+      ]
     },
     {
-      "aggregate": [{"op": "count", "as": "count"}],
-      "groupby": ["bin_Horsepower_start", "bin_Horsepower_end"]
+      "aggregate": [
+        {
+          "op": "count",
+          "as": "count"
+        }
+      ],
+      "groupby": [
+        "bin_Horsepower_start",
+        "bin_Horsepower_end"
+      ]
     },
-    {"bin": true, "field": "count", "as": ["bin_count_start", "bin_count_end"]},
-    {"calculate": "-datum.bin_count_end/2", "as": "y2"},
-    {"calculate": "datum.bin_count_end/2", "as": "y"},
+    {
+      "bin": true,
+      "field": "count",
+      "as": [
+        "bin_count_start",
+        "bin_count_end"
+      ]
+    },
+    {
+      "calculate": "-datum.bin_count_end/2",
+      "as": "y2"
+    },
+    {
+      "calculate": "datum.bin_count_end/2",
+      "as": "y"
+    },
     {
       "joinaggregate": [
-        {"field": "bin_count_end", "op": "max", "as": "max_bin_count_end"}
+        {
+          "field": "bin_count_end",
+          "op": "max",
+          "as": "max_bin_count_end"
+        }
       ]
     }
   ],
@@ -29,11 +59,20 @@
       "field": "bin_Horsepower_start",
       "type": "quantitative",
       "title": "Horsepower",
-      "axis": {"grid": false}
+      "axis": {
+        "grid": false
+      }
     },
-    "x2": {"field": "bin_Horsepower_end"},
-    "y": {"field": "y", "axis": null},
-    "y2": {"field": "y2"}
+    "x2": {
+      "field": "bin_Horsepower_end"
+    },
+    "y": {
+      "field": "y",
+      "axis": null
+    },
+    "y2": {
+      "field": "y2"
+    }
   },
   "layer": [
     {
@@ -48,7 +87,9 @@
           "field": "max_bin_count_end",
           "type": "ordinal",
           "title": "count",
-          "scale": {"scheme": "lighttealblue"}
+          "scale": {
+            "scheme": "lighttealblue"
+          }
         }
       }
     },
@@ -61,7 +102,11 @@
         "y2Offset": 3
       },
       "encoding": {
-        "color": {"field": "bin_count_end", "type": "ordinal", "title": "count"}
+        "color": {
+          "field": "bin_count_end",
+          "type": "ordinal",
+          "title": "count"
+        }
       }
     }
   ]

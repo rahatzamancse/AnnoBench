@@ -1,0 +1,304 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "038_isotype_dot_plot_with_emoji",
+  "task_id": "t01_compare_countries",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Label each animal row with its count for both countries. Great Britain: 2 pigs, 3 cattle, 10 sheep; United States: 6 pigs, 9 cattle, 7 sheep. (2) Add a summary text noting that the US has roughly 3x more cattle and 3x more pigs than Britain, but fewer sheep \u2014 reflecting different agricultural traditions.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst sourceData = [\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"}\n];\n\nconst emojiMap = { cattle: \"\\u{1F404}\", pigs: \"\\u{1F416}\", sheep: \"\\u{1F40F}\" };\n\nconst rankCounts = {};\nconst data = sourceData.map(d => {\n  const key = `${d.country}|${d.animal}`;\n  rankCounts[key] = (rankCounts[key] || 0) + 1;\n  return { ...d, emoji: emojiMap[d.animal], rank: rankCounts[key] };\n});\n\nconst childWidth = 800;\nconst childHeight = 200;\nconst padding = 5;\nconst facetGap = 20;\nconst countries = [\"Great Britain\", \"United States\"];\nconst animalDomain = [...new Set(data.map(d => d.animal))];\nconst rankDomain = [...new Set(data.map(d => d.rank))].sort((a, b) => a - b);\n\nconst x = d3.scalePoint()\n  .domain(rankDomain)\n  .range([0, childWidth])\n  .padding(0.5);\n\nconst y = d3.scalePoint()\n  .domain(animalDomain)\n  .range([0, childHeight])\n  .padding(0.5);\n\nconst labelWidth = 100;\nconst totalWidth = labelWidth + childWidth;\nconst totalHeight = countries.length * childHeight + (countries.length - 1) * facetGap;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", totalWidth + padding * 2)\n  .attr(\"height\", totalHeight + padding * 2)\n  .style(\"background\", \"white\");\n\nconst root = svg.append(\"g\")\n  .attr(\"transform\", `translate(${padding},${padding})`);\n\ncountries.forEach((country, i) => {\n  const yOff = i * (childHeight + facetGap);\n  const facetData = data.filter(d => d.country === country);\n\n  root.append(\"text\")\n    .attr(\"x\", labelWidth - 10)\n    .attr(\"y\", yOff + childHeight / 2)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"dominant-baseline\", \"central\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(country);\n\n  const panel = root.append(\"g\")\n    .attr(\"transform\", `translate(${labelWidth},${yOff})`);\n\n  panel.selectAll(\"text.emoji\")\n    .data(facetData)\n    .join(\"text\")\n    .attr(\"class\", \"emoji\")\n    .attr(\"x\", d => x(d.rank))\n    .attr(\"y\", d => y(d.animal))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"central\")\n    .attr(\"fill\", \"black\")\n    .style(\"font-size\", \"65px\")\n    .text(d => d.emoji);\n});\n\n```\n\n\nTask: Add annotations: (1) Label each animal row with its count for both countries. Great Britain: 2 pigs, 3 cattle, 10 sheep; United States: 6 pigs, 9 cattle, 7 sheep. (2) Add a summary text noting that the US has roughly 3x more cattle and 3x more pigs than Britain, but fewer sheep \u2014 reflecting different agricultural traditions.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst sourceData = [\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"}\n];\n\nconst emojiMap = { cattle: \"\\u{1F404}\", pigs: \"\\u{1F416}\", sheep: \"\\u{1F40F}\" };\n\nconst rankCounts = {};\nconst data = sourceData.map(d => {\n  const key = `${d.country}|${d.animal}`;\n  rankCounts[key] = (rankCounts[key] || 0) + 1;\n  return { ...d, emoji: emojiMap[d.animal], rank: rankCounts[key] };\n});\n\nconst childWidth = 800;\nconst childHeight = 200;\nconst padding = 5;\nconst facetGap = 20;\nconst countries = [\"Great Britain\", \"United States\"];\nconst animalDomain = [...new Set(data.map(d => d.animal))];\nconst rankDomain = [...new Set(data.map(d => d.rank))].sort((a, b) => a - b);\n\nconst x = d3.scalePoint()\n  .domain(rankDomain)\n  .range([0, childWidth])\n  .padding(0.5);\n\nconst y = d3.scalePoint()\n  .domain(animalDomain)\n  .range([0, childHeight])\n  .padding(0.5);\n\nconst labelWidth = 100;\nconst totalWidth = labelWidth + childWidth;\nconst totalHeight = countries.length * childHeight + (countries.length - 1) * facetGap;\n\n// Calculate animal counts for each country\nconst animalCounts = {};\ncountries.forEach(country => {\n  animalCounts[country] = {};\n  animalDomain.forEach(animal => {\n    animalCounts[country][animal] = sourceData.filter(d => d.country === country && d.animal === animal).length;\n  });\n});\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", totalWidth + padding * 2)\n  .attr(\"height\", totalHeight + padding * 2 + 100) // Increased height for summary text\n  .style(\"background\", \"white\");\n\nconst root = svg.append(\"g\")\n  .attr(\"transform\", `translate(${padding},${padding})`);\n\ncountries.forEach((country, i) => {\n  const yOff = i * (childHeight + facetGap);\n  const facetData = data.filter(d => d.country === country);\n\n  root.append(\"text\")\n    .attr(\"x\", labelWidth - 10)\n    .attr(\"y\", yOff + childHeight / 2)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"dominant-baseline\", \"central\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(country);\n\n  const panel = root.append(\"g\")\n    .attr(\"transform\", `translate(${labelWidth},${yOff})`);\n\n  panel.selectAll(\"text.emoji\")\n    .data(facetData)\n    .join(\"text\")\n    .attr(\"class\", \"emoji\")\n    .attr(\"x\", d => x(d.rank))\n    .attr(\"y\", d => y(d.animal))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"central\")\n    .attr(\"fill\", \"black\")\n    .style(\"font-size\", \"65px\")\n    .text(d => d.emoji);\n\n  // Add animal count labels for each row\n  animalDomain.forEach(animal => {\n    panel.append(\"text\")\n      .attr(\"x\", childWidth + 10) // Position to the right of the emojis\n      .attr(\"y\", y(animal))\n      .attr(\"text-anchor\", \"start\")\n      .attr(\"dominant-baseline\", \"central\")\n      .style(\"font-size\", \"11px\")\n      .style(\"font-family\", \"sans-serif\")\n      .text(`${animalCounts[country][animal]} ${animal}`);\n  });\n});\n\n// Add summary text\nroot.append(\"text\")\n  .attr(\"x\", labelWidth)\n  .attr(\"y\", totalHeight + facetGap + 20) // Position below the last facet\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .style(\"font-weight\", \"bold\")\n  .text(\"Summary:\");\n\nroot.append(\"text\")\n  .attr(\"x\", labelWidth)\n  .attr(\"y\", totalHeight + facetGap + 40)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(\"The US has roughly 3x more cattle and 3x more pigs than Britain,\");\n\nroot.append(\"text\")\n  .attr(\"x\", labelWidth)\n  .attr(\"y\", totalHeight + facetGap + 60)\n  .attr(\"text-anchor\", \"start\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .text(\"but fewer sheep \u2014 reflecting different agricultural traditions.\");\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 11.577183246612549,
+        "metadata": {
+          "input_tokens": 1437,
+          "output_tokens": 1811,
+          "total_tokens": 3248,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "31852027d233/annotated.png",
+            "input_rasters": {
+              "d3": "31852027d233/input_d3.png"
+            },
+            "diff": "31852027d233/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "31852027d233/annotated.png",
+        "diff": "31852027d233/diff.png",
+        "input_rasters": {
+          "d3": "31852027d233/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-30-41_fd92c34b_m1"
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Label each animal row with its count for both countries. Great Britain: 2 pigs, 3 cattle, 10 sheep; United States: 6 pigs, 9 cattle, 7 sheep. (2) Add a summary text noting that the US has roughly 3x more cattle and 3x more pigs than Britain, but fewer sheep \u2014 reflecting different agricultural traditions.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst sourceData = [\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"}\n];\n\nconst emojiMap = { cattle: \"\\u{1F404}\", pigs: \"\\u{1F416}\", sheep: \"\\u{1F40F}\" };\n\nconst rankCounts = {};\nconst data = sourceData.map(d => {\n  const key = `${d.country}|${d.animal}`;\n  rankCounts[key] = (rankCounts[key] || 0) + 1;\n  return { ...d, emoji: emojiMap[d.animal], rank: rankCounts[key] };\n});\n\nconst childWidth = 800;\nconst childHeight = 200;\nconst padding = 5;\nconst facetGap = 20;\nconst countries = [\"Great Britain\", \"United States\"];\nconst animalDomain = [...new Set(data.map(d => d.animal))];\nconst rankDomain = [...new Set(data.map(d => d.rank))].sort((a, b) => a - b);\n\nconst x = d3.scalePoint()\n  .domain(rankDomain)\n  .range([0, childWidth])\n  .padding(0.5);\n\nconst y = d3.scalePoint()\n  .domain(animalDomain)\n  .range([0, childHeight])\n  .padding(0.5);\n\nconst labelWidth = 100;\nconst totalWidth = labelWidth + childWidth;\nconst totalHeight = countries.length * childHeight + (countries.length - 1) * facetGap;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", totalWidth + padding * 2)\n  .attr(\"height\", totalHeight + padding * 2)\n  .style(\"background\", \"white\");\n\nconst root = svg.append(\"g\")\n  .attr(\"transform\", `translate(${padding},${padding})`);\n\ncountries.forEach((country, i) => {\n  const yOff = i * (childHeight + facetGap);\n  const facetData = data.filter(d => d.country === country);\n\n  root.append(\"text\")\n    .attr(\"x\", labelWidth - 10)\n    .attr(\"y\", yOff + childHeight / 2)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"dominant-baseline\", \"central\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(country);\n\n  const panel = root.append(\"g\")\n    .attr(\"transform\", `translate(${labelWidth},${yOff})`);\n\n  panel.selectAll(\"text.emoji\")\n    .data(facetData)\n    .join(\"text\")\n    .attr(\"class\", \"emoji\")\n    .attr(\"x\", d => x(d.rank))\n    .attr(\"y\", d => y(d.animal))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"central\")\n    .attr(\"fill\", \"black\")\n    .style(\"font-size\", \"65px\")\n    .text(d => d.emoji);\n});\n\n```\n\n\nTask: Add annotations: (1) Label each animal row with its count for both countries. Great Britain: 2 pigs, 3 cattle, 10 sheep; United States: 6 pigs, 9 cattle, 7 sheep. (2) Add a summary text noting that the US has roughly 3x more cattle and 3x more pigs than Britain, but fewer sheep \u2014 reflecting different agricultural traditions.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n\nconst sourceData = [\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"pigs\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"cattle\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"Great Britain\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"pigs\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"cattle\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"},\n  {\"country\": \"United States\", \"animal\": \"sheep\"}\n];\n\nconst emojiMap = { cattle: \"\\u{1F404}\", pigs: \"\\u{1F416}\", sheep: \"\\u{1F40F}\" };\n\nconst rankCounts = {};\nconst data = sourceData.map(d => {\n  const key = `${d.country}|${d.animal}`;\n  rankCounts[key] = (rankCounts[key] || 0) + 1;\n  return { ...d, emoji: emojiMap[d.animal], rank: rankCounts[key] };\n});\n\nconst childWidth = 800;\nconst childHeight = 200;\nconst padding = 5;\nconst facetGap = 20;\nconst countries = [\"Great Britain\", \"United States\"];\nconst animalDomain = [...new Set(data.map(d => d.animal))];\nconst rankDomain = [...new Set(data.map(d => d.rank))].sort((a, b) => a - b);\n\nconst x = d3.scalePoint()\n  .domain(rankDomain)\n  .range([0, childWidth])\n  .padding(0.5);\n\nconst y = d3.scalePoint()\n  .domain(animalDomain)\n  .range([0, childHeight])\n  .padding(0.5);\n\n// --- Annotations data (counts per animal per country) ---\nconst countsByCountryAnimal = d3.rollup(\n  data,\n  v => v.length,\n  d => d.country,\n  d => d.animal\n);\n\n// (Optional) explicit counts as stated in the task (kept for clarity/consistency)\nconst statedCounts = new Map([\n  [\"Great Britain\", new Map([[\"pigs\", 2], [\"cattle\", 3], [\"sheep\", 10]])],\n  [\"United States\", new Map([[\"pigs\", 6], [\"cattle\", 9], [\"sheep\", 7]])]\n]);\n\nconst getCount = (country, animal) => {\n  // Prefer stated counts; fall back to computed counts if needed.\n  const stated = statedCounts.get(country)?.get(animal);\n  if (typeof stated === \"number\") return stated;\n  return countsByCountryAnimal.get(country)?.get(animal) ?? 0;\n};\n\n// Layout: add room for right-side row labels and a bottom summary\nconst labelWidth = 100;\nconst rowLabelWidth = 170; // space for \"pigs: 2\" etc.\nconst summaryHeight = 55;\n\nconst totalWidth = labelWidth + childWidth + rowLabelWidth;\nconst totalHeight = countries.length * childHeight + (countries.length - 1) * facetGap + summaryHeight;\n\nconst svg = d3.select(\"body\").append(\"svg\")\n  .attr(\"width\", totalWidth + padding * 2)\n  .attr(\"height\", totalHeight + padding * 2)\n  .style(\"background\", \"white\");\n\nconst root = svg.append(\"g\")\n  .attr(\"transform\", `translate(${padding},${padding})`);\n\ncountries.forEach((country, i) => {\n  const yOff = i * (childHeight + facetGap);\n  const facetData = data.filter(d => d.country === country);\n\n  // Country label (left)\n  root.append(\"text\")\n    .attr(\"x\", labelWidth - 10)\n    .attr(\"y\", yOff + childHeight / 2)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"dominant-baseline\", \"central\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(country);\n\n  const panel = root.append(\"g\")\n    .attr(\"transform\", `translate(${labelWidth},${yOff})`);\n\n  // Emoji marks\n  panel.selectAll(\"text.emoji\")\n    .data(facetData)\n    .join(\"text\")\n    .attr(\"class\", \"emoji\")\n    .attr(\"x\", d => x(d.rank))\n    .attr(\"y\", d => y(d.animal))\n    .attr(\"text-anchor\", \"middle\")\n    .attr(\"dominant-baseline\", \"central\")\n    .attr(\"fill\", \"black\")\n    .style(\"font-size\", \"65px\")\n    .text(d => d.emoji);\n\n  // (1) Row labels with counts (right side of each panel)\n  const rowLabels = animalDomain.map(animal => ({\n    country,\n    animal,\n    count: getCount(country, animal)\n  }));\n\n  panel.selectAll(\"text.row-count\")\n    .data(rowLabels, d => d.animal)\n    .join(\"text\")\n    .attr(\"class\", \"row-count\")\n    .attr(\"x\", childWidth + 10)\n    .attr(\"y\", d => y(d.animal))\n    .attr(\"text-anchor\", \"start\")\n    .attr(\"dominant-baseline\", \"central\")\n    .style(\"font-size\", \"12px\")\n    .style(\"font-family\", \"sans-serif\")\n    .attr(\"fill\", \"#111\")\n    .text(d => `${d.animal}: ${d.count}`);\n});\n\n// (2) Summary annotation text (bottom)\nconst summaryText =\n  \"Summary: The US has roughly 3\u00d7 more cattle and 3\u00d7 more pigs than Britain, but fewer sheep \u2014 reflecting different agricultural traditions.\";\n\nroot.append(\"text\")\n  .attr(\"x\", 0)\n  .attr(\"y\", countries.length * childHeight + (countries.length - 1) * facetGap + 30)\n  .attr(\"text-anchor\", \"start\")\n  .attr(\"dominant-baseline\", \"central\")\n  .style(\"font-size\", \"12px\")\n  .style(\"font-family\", \"sans-serif\")\n  .attr(\"fill\", \"#111\")\n  .text(summaryText);\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 22.219374656677246,
+        "metadata": {
+          "input_tokens": 1316,
+          "output_tokens": 1767,
+          "total_tokens": 3083,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "af895df246a1/annotated.png",
+            "input_rasters": {
+              "d3": "af895df246a1/input_d3.png"
+            },
+            "diff": "af895df246a1/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "af895df246a1/annotated.png",
+        "diff": "af895df246a1/diff.png",
+        "input_rasters": {
+          "d3": "af895df246a1/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-30-41_fd92c34b_m0"
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text"
+  ],
+  "tags": [
+    "difficulty-medium",
+    "annotation_type-text",
+    "annotation_ensemble-7",
+    "annotation_source-external"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors like a symbol is wrong, but still conveys the meaning; \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

@@ -9,9 +9,18 @@
     {
       "name": "source_0",
       "values": [
-        {"color": "red", "b": 28},
-        {"color": "green", "b": 55},
-        {"color": "blue", "b": 43}
+        {
+          "color": "red",
+          "b": 28
+        },
+        {
+          "color": "green",
+          "b": 55
+        },
+        {
+          "color": "blue",
+          "b": 43
+        }
       ]
     },
     {
@@ -20,10 +29,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["color"],
+          "groupby": [
+            "color"
+          ],
           "field": "b",
-          "sort": {"field": [], "order": []},
-          "as": ["b_start", "b_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "b_start",
+            "b_end"
+          ],
           "offset": "zero"
         },
         {
@@ -34,7 +51,10 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
+    {
+      "name": "x_step",
+      "value": 20
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 0.1, 0.05) * x_step"
@@ -44,19 +64,38 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"field": "color"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "field": "color"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"color: \" + (isValid(datum[\"color\"]) ? isArray(datum[\"color\"]) ? join(datum[\"color\"], ' ') : datum[\"color\"] : \"\"+datum[\"color\"]) + \"; b: \" + (format(datum[\"b\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "color"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
-          "y": {"scale": "y", "field": "b_end"},
-          "y2": {"scale": "y", "field": "b_start"}
+          "x": {
+            "scale": "x",
+            "field": "color"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
+          "y": {
+            "scale": "y",
+            "field": "b_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "b_start"
+          }
         }
       }
     }
@@ -65,16 +104,35 @@
     {
       "name": "x",
       "type": "band",
-      "domain": {"data": "data_0", "field": "color", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "data_0",
+        "field": "color",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "data_0", "fields": ["b_start", "b_end"]},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "data_0",
+        "fields": [
+          "b_start",
+          "b_end"
+        ]
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -85,7 +143,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -110,7 +170,9 @@
       "grid": false,
       "title": "b",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

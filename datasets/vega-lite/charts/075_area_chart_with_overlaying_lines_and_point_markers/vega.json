@@ -10,8 +10,18 @@
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}},
-      "transform": [{"type": "filter", "expr": "datum.symbol==='GOOG'"}]
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      },
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "datum.symbol==='GOOG'"
+        }
+      ]
     },
     {
       "name": "data_0",
@@ -27,10 +37,18 @@
         },
         {
           "type": "stack",
-          "groupby": ["date"],
+          "groupby": [
+            "date"
+          ],
           "field": "price",
-          "sort": {"field": [], "order": []},
-          "as": ["price_start", "price_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "price_start",
+            "price_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -41,10 +59,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["date"],
+          "groupby": [
+            "date"
+          ],
           "field": "price",
-          "sort": {"field": [], "order": []},
-          "as": ["price_start", "price_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "price_start",
+            "price_end"
+          ],
           "offset": "zero"
         },
         {
@@ -58,20 +84,41 @@
     {
       "name": "layer_0_marks",
       "type": "area",
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "data_0"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "orient": {"value": "vertical"},
-          "fill": {"value": "#4c78a8"},
+          "opacity": {
+            "value": 0.7
+          },
+          "orient": {
+            "value": "vertical"
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price_end"},
-          "y2": {"scale": "y", "field": "price_start"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "price_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "price_start"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
           }
@@ -81,17 +128,31 @@
     {
       "name": "layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "data_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#4c78a8"},
+          "stroke": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price_end"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "price_end"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
           }
@@ -101,18 +162,34 @@
     {
       "name": "layer_2_marks",
       "type": "symbol",
-      "style": ["point"],
-      "from": {"data": "data_1"},
+      "style": [
+        "point"
+      ],
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 1},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 1
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price_end"}
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "price_end"
+          }
         }
       }
     }
@@ -123,24 +200,52 @@
       "type": "time",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "date"},
-          {"data": "data_1", "field": "date"}
+          {
+            "data": "data_0",
+            "field": "date"
+          },
+          {
+            "data": "data_1",
+            "field": "date"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}]
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "price_start"},
-          {"data": "data_0", "field": "price_end"},
-          {"data": "data_1", "field": "price_start"},
-          {"data": "data_1", "field": "price_end"}
+          {
+            "data": "data_0",
+            "field": "price_start"
+          },
+          {
+            "data": "data_0",
+            "field": "price_end"
+          },
+          {
+            "data": "data_1",
+            "field": "price_start"
+          },
+          {
+            "data": "data_1",
+            "field": "price_end"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -151,7 +256,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -165,7 +272,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -181,7 +290,9 @@
       "title": "date",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -190,7 +301,9 @@
       "grid": false,
       "title": "price",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

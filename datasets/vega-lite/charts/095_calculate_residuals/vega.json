@@ -10,18 +10,32 @@
     {
       "name": "source_0",
       "url": "data/movies.json",
-      "format": {"type": "json", "parse": {"Release Date": "date"}},
+      "format": {
+        "type": "json",
+        "parse": {
+          "Release Date": "date"
+        }
+      },
       "transform": [
-        {"type": "filter", "expr": "datum['IMDB Rating'] != null"},
+        {
+          "type": "filter",
+          "expr": "datum['IMDB Rating'] != null"
+        },
         {
           "type": "filter",
           "expr": "time(datetime(year(datum[\"Release Date\"]), 0, 1, 0, 0, 0, 0)) <= time(datetime(2019, 0, 1, 0, 0, 0, 0))"
         },
         {
           "type": "joinaggregate",
-          "as": ["AverageRating"],
-          "ops": ["mean"],
-          "fields": ["IMDB Rating"]
+          "as": [
+            "AverageRating"
+          ],
+          "ops": [
+            "mean"
+          ],
+          "fields": [
+            "IMDB Rating"
+          ]
         },
         {
           "type": "formula",
@@ -39,19 +53,38 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["point"],
-      "from": {"data": "source_0"},
+      "style": [
+        "point"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "transparent"},
-          "stroke": {"scale": "color", "field": "RatingDelta"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "transparent"
+          },
+          "stroke": {
+            "scale": "color",
+            "field": "RatingDelta"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"Release Date: \" + (timeFormat(datum[\"Release Date\"], \"%b %d, %Y\")) + \"; Rating Delta: \" + (format(datum[\"RatingDelta\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "Release Date"},
-          "y": {"scale": "y", "field": "RatingDelta"}
+          "x": {
+            "scale": "x",
+            "field": "Release Date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "RatingDelta"
+          }
         }
       }
     }
@@ -60,21 +93,40 @@
     {
       "name": "x",
       "type": "time",
-      "domain": {"data": "source_0", "field": "Release Date"},
-      "range": [0, {"signal": "width"}]
+      "domain": {
+        "data": "source_0",
+        "field": "Release Date"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "RatingDelta"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "RatingDelta"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "color",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "RatingDelta"},
+      "domain": {
+        "data": "source_0",
+        "field": "RatingDelta"
+      },
       "range": "diverging",
       "domainMid": 0,
       "interpolate": "hcl",
@@ -87,7 +139,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -101,7 +155,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -117,7 +173,9 @@
       "title": "Release Date",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -126,7 +184,9 @@
       "grid": false,
       "title": "Rating Delta",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
@@ -134,8 +194,18 @@
     {
       "title": "Rating Delta",
       "stroke": "color",
-      "gradientLength": {"signal": "clamp(height, 64, 200)"},
-      "encode": {"gradient": {"update": {"opacity": {"value": 0.7}}}}
+      "gradientLength": {
+        "signal": "clamp(height, 64, 200)"
+      },
+      "encode": {
+        "gradient": {
+          "update": {
+            "opacity": {
+              "value": 0.7
+            }
+          }
+        }
+      }
     }
   ]
 }

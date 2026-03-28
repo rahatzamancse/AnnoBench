@@ -1,7 +1,7 @@
 """
 Vega-Lite Renderer
 
-Renders Vega-Lite specifications to PNG images using vl-convert-python.
+Renders Vega-Lite specifications to PNG rasters using vl-convert-python.
 
 Requirements:
 - vl-convert-python must be installed (pip install vl-convert-python)

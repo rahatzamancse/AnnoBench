@@ -7,7 +7,9 @@
     {
       "name": "source_0",
       "url": "data/movies.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "extent",
@@ -71,7 +73,10 @@
         {
           "type": "bin",
           "field": "US Gross",
-          "as": ["bin_maxbins_20_US Gross", "bin_maxbins_20_US Gross_end"],
+          "as": [
+            "bin_maxbins_20_US Gross",
+            "bin_maxbins_20_US Gross_end"
+          ],
           "signal": "child__column_US_Gross_bin_maxbins_20_US_Gross_bins",
           "extent": {
             "signal": "child__column_US_Gross_bin_maxbins_20_US_Gross_extent"
@@ -90,9 +95,15 @@
             "bin_maxbins_20_Worldwide Gross",
             "bin_maxbins_20_Worldwide Gross_end"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "filter",
@@ -110,9 +121,15 @@
             "bin_maxbins_20_Rotten Tomatoes Rating",
             "bin_maxbins_20_Rotten Tomatoes Rating_end"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "filter",
@@ -130,9 +147,15 @@
             "bin_maxbins_20_IMDB Rating",
             "bin_maxbins_20_IMDB Rating_end"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "filter",
@@ -146,10 +169,19 @@
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["bin_maxbins_20_US Gross", "bin_maxbins_20_US Gross_end"],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "groupby": [
+            "bin_maxbins_20_US Gross",
+            "bin_maxbins_20_US Gross_end"
+          ],
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "filter",
@@ -159,18 +191,43 @@
     }
   ],
   "signals": [
-    {"name": "concat_0_childWidth", "value": 150},
-    {"name": "concat_0_childHeight", "value": 50},
-    {"name": "concat_1_childWidth", "value": 150},
-    {"name": "concat_1_childHeight", "value": 50}
+    {
+      "name": "concat_0_childWidth",
+      "value": 150
+    },
+    {
+      "name": "concat_0_childHeight",
+      "value": 50
+    },
+    {
+      "name": "concat_1_childWidth",
+      "value": 150
+    },
+    {
+      "name": "concat_1_childHeight",
+      "value": 50
+    }
   ],
-  "layout": {"padding": 20, "columns": 1, "bounds": "full", "align": "each"},
+  "layout": {
+    "padding": 20,
+    "columns": 1,
+    "bounds": "full",
+    "align": "each"
+  },
   "marks": [
     {
       "type": "group",
       "name": "concat_0_group",
-      "title": {"text": "Ratings", "anchor": "start"},
-      "layout": {"padding": 20, "columns": 2, "bounds": "full", "align": "all"},
+      "title": {
+        "text": "Ratings",
+        "anchor": "start"
+      },
+      "layout": {
+        "padding": 20,
+        "columns": 2,
+        "bounds": "full",
+        "align": "all"
+      },
       "marks": [
         {
           "type": "group",
@@ -178,20 +235,32 @@
           "style": "cell",
           "encode": {
             "update": {
-              "width": {"signal": "concat_0_childWidth"},
-              "height": {"signal": "concat_0_childHeight"}
+              "width": {
+                "signal": "concat_0_childWidth"
+              },
+              "height": {
+                "signal": "concat_0_childHeight"
+              }
             }
           },
           "marks": [
             {
               "name": "child__column_Rotten_Tomatoes_Rating_marks",
               "type": "rect",
-              "style": ["bar"],
-              "from": {"data": "data_1"},
+              "style": [
+                "bar"
+              ],
+              "from": {
+                "data": "data_1"
+              },
               "encode": {
                 "update": {
-                  "fill": {"value": "#4c78a8"},
-                  "ariaRoleDescription": {"value": "bar"},
+                  "fill": {
+                    "value": "#4c78a8"
+                  },
+                  "ariaRoleDescription": {
+                    "value": "bar"
+                  },
                   "description": {
                     "signal": "\"Rotten Tomatoes Rating (binned): \" + (!isValid(datum[\"bin_maxbins_20_Rotten Tomatoes Rating\"]) || !isFinite(+datum[\"bin_maxbins_20_Rotten Tomatoes Rating\"]) ? \"null\" : format(datum[\"bin_maxbins_20_Rotten Tomatoes Rating\"], \"\") + \" – \" + format(datum[\"bin_maxbins_20_Rotten Tomatoes Rating_end\"], \"\")) + \"; Count: \" + (format(datum[\"__count\"], \"\"))"
                   },
@@ -227,7 +296,9 @@
               "orient": "left",
               "gridScale": "child__column_Rotten_Tomatoes_Rating_x",
               "grid": true,
-              "tickCount": {"signal": "ceil(concat_0_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_0_childHeight/40)"
+              },
               "domain": false,
               "labels": false,
               "aria": false,
@@ -243,7 +314,9 @@
               "title": "Rotten Tomatoes Rating (binned)",
               "labelFlush": true,
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_0_childWidth/10)"},
+              "tickCount": {
+                "signal": "ceil(concat_0_childWidth/10)"
+              },
               "zindex": 0
             },
             {
@@ -252,7 +325,9 @@
               "grid": false,
               "title": "Count",
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_0_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_0_childHeight/40)"
+              },
               "zindex": 0
             }
           ]
@@ -263,20 +338,32 @@
           "style": "cell",
           "encode": {
             "update": {
-              "width": {"signal": "concat_0_childWidth"},
-              "height": {"signal": "concat_0_childHeight"}
+              "width": {
+                "signal": "concat_0_childWidth"
+              },
+              "height": {
+                "signal": "concat_0_childHeight"
+              }
             }
           },
           "marks": [
             {
               "name": "child__column_IMDB_Rating_marks",
               "type": "rect",
-              "style": ["bar"],
-              "from": {"data": "data_2"},
+              "style": [
+                "bar"
+              ],
+              "from": {
+                "data": "data_2"
+              },
               "encode": {
                 "update": {
-                  "fill": {"value": "#4c78a8"},
-                  "ariaRoleDescription": {"value": "bar"},
+                  "fill": {
+                    "value": "#4c78a8"
+                  },
+                  "ariaRoleDescription": {
+                    "value": "bar"
+                  },
                   "description": {
                     "signal": "\"IMDB Rating (binned): \" + (!isValid(datum[\"bin_maxbins_20_IMDB Rating\"]) || !isFinite(+datum[\"bin_maxbins_20_IMDB Rating\"]) ? \"null\" : format(datum[\"bin_maxbins_20_IMDB Rating\"], \"\") + \" – \" + format(datum[\"bin_maxbins_20_IMDB Rating_end\"], \"\")) + \"; Count: \" + (format(datum[\"__count\"], \"\"))"
                   },
@@ -298,7 +385,10 @@
                     "scale": "child__column_IMDB_Rating_y",
                     "field": "__count"
                   },
-                  "y2": {"scale": "child__column_IMDB_Rating_y", "value": 0}
+                  "y2": {
+                    "scale": "child__column_IMDB_Rating_y",
+                    "value": 0
+                  }
                 }
               }
             }
@@ -309,7 +399,9 @@
               "orient": "left",
               "gridScale": "child__column_IMDB_Rating_x",
               "grid": true,
-              "tickCount": {"signal": "ceil(concat_0_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_0_childHeight/40)"
+              },
               "domain": false,
               "labels": false,
               "aria": false,
@@ -325,7 +417,9 @@
               "title": "IMDB Rating (binned)",
               "labelFlush": true,
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_0_childWidth/10)"},
+              "tickCount": {
+                "signal": "ceil(concat_0_childWidth/10)"
+              },
               "zindex": 0
             },
             {
@@ -334,7 +428,9 @@
               "grid": false,
               "title": "Count",
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_0_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_0_childHeight/40)"
+              },
               "zindex": 0
             }
           ]
@@ -344,8 +440,16 @@
     {
       "type": "group",
       "name": "concat_1_group",
-      "title": {"text": "Gross", "anchor": "start"},
-      "layout": {"padding": 20, "columns": 2, "bounds": "full", "align": "all"},
+      "title": {
+        "text": "Gross",
+        "anchor": "start"
+      },
+      "layout": {
+        "padding": 20,
+        "columns": 2,
+        "bounds": "full",
+        "align": "all"
+      },
       "marks": [
         {
           "type": "group",
@@ -353,20 +457,32 @@
           "style": "cell",
           "encode": {
             "update": {
-              "width": {"signal": "concat_1_childWidth"},
-              "height": {"signal": "concat_1_childHeight"}
+              "width": {
+                "signal": "concat_1_childWidth"
+              },
+              "height": {
+                "signal": "concat_1_childHeight"
+              }
             }
           },
           "marks": [
             {
               "name": "child__column_US_Gross_marks",
               "type": "rect",
-              "style": ["bar"],
-              "from": {"data": "data_3"},
+              "style": [
+                "bar"
+              ],
+              "from": {
+                "data": "data_3"
+              },
               "encode": {
                 "update": {
-                  "fill": {"value": "#4c78a8"},
-                  "ariaRoleDescription": {"value": "bar"},
+                  "fill": {
+                    "value": "#4c78a8"
+                  },
+                  "ariaRoleDescription": {
+                    "value": "bar"
+                  },
                   "description": {
                     "signal": "\"US Gross (binned): \" + (!isValid(datum[\"bin_maxbins_20_US Gross\"]) || !isFinite(+datum[\"bin_maxbins_20_US Gross\"]) ? \"null\" : format(datum[\"bin_maxbins_20_US Gross\"], \"\") + \" – \" + format(datum[\"bin_maxbins_20_US Gross_end\"], \"\")) + \"; Count: \" + (format(datum[\"__count\"], \"\"))"
                   },
@@ -388,7 +504,10 @@
                     "scale": "child__column_US_Gross_y",
                     "field": "__count"
                   },
-                  "y2": {"scale": "child__column_US_Gross_y", "value": 0}
+                  "y2": {
+                    "scale": "child__column_US_Gross_y",
+                    "value": 0
+                  }
                 }
               }
             }
@@ -399,7 +518,9 @@
               "orient": "left",
               "gridScale": "child__column_US_Gross_x",
               "grid": true,
-              "tickCount": {"signal": "ceil(concat_1_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_1_childHeight/40)"
+              },
               "domain": false,
               "labels": false,
               "aria": false,
@@ -415,7 +536,9 @@
               "title": "US Gross (binned)",
               "labelFlush": true,
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_1_childWidth/10)"},
+              "tickCount": {
+                "signal": "ceil(concat_1_childWidth/10)"
+              },
               "zindex": 0
             },
             {
@@ -424,7 +547,9 @@
               "grid": false,
               "title": "Count",
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_1_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_1_childHeight/40)"
+              },
               "zindex": 0
             }
           ]
@@ -435,20 +560,32 @@
           "style": "cell",
           "encode": {
             "update": {
-              "width": {"signal": "concat_1_childWidth"},
-              "height": {"signal": "concat_1_childHeight"}
+              "width": {
+                "signal": "concat_1_childWidth"
+              },
+              "height": {
+                "signal": "concat_1_childHeight"
+              }
             }
           },
           "marks": [
             {
               "name": "child__column_Worldwide_Gross_marks",
               "type": "rect",
-              "style": ["bar"],
-              "from": {"data": "data_0"},
+              "style": [
+                "bar"
+              ],
+              "from": {
+                "data": "data_0"
+              },
               "encode": {
                 "update": {
-                  "fill": {"value": "#4c78a8"},
-                  "ariaRoleDescription": {"value": "bar"},
+                  "fill": {
+                    "value": "#4c78a8"
+                  },
+                  "ariaRoleDescription": {
+                    "value": "bar"
+                  },
                   "description": {
                     "signal": "\"Worldwide Gross (binned): \" + (!isValid(datum[\"bin_maxbins_20_Worldwide Gross\"]) || !isFinite(+datum[\"bin_maxbins_20_Worldwide Gross\"]) ? \"null\" : format(datum[\"bin_maxbins_20_Worldwide Gross\"], \"\") + \" – \" + format(datum[\"bin_maxbins_20_Worldwide Gross_end\"], \"\")) + \"; Count: \" + (format(datum[\"__count\"], \"\"))"
                   },
@@ -470,7 +607,10 @@
                     "scale": "child__column_Worldwide_Gross_y",
                     "field": "__count"
                   },
-                  "y2": {"scale": "child__column_Worldwide_Gross_y", "value": 0}
+                  "y2": {
+                    "scale": "child__column_Worldwide_Gross_y",
+                    "value": 0
+                  }
                 }
               }
             }
@@ -481,7 +621,9 @@
               "orient": "left",
               "gridScale": "child__column_Worldwide_Gross_x",
               "grid": true,
-              "tickCount": {"signal": "ceil(concat_1_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_1_childHeight/40)"
+              },
               "domain": false,
               "labels": false,
               "aria": false,
@@ -497,7 +639,9 @@
               "title": "Worldwide Gross (binned)",
               "labelFlush": true,
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_1_childWidth/10)"},
+              "tickCount": {
+                "signal": "ceil(concat_1_childWidth/10)"
+              },
               "zindex": 0
             },
             {
@@ -506,7 +650,9 @@
               "grid": false,
               "title": "Count",
               "labelOverlap": true,
-              "tickCount": {"signal": "ceil(concat_1_childHeight/40)"},
+              "tickCount": {
+                "signal": "ceil(concat_1_childHeight/40)"
+              },
               "zindex": 0
             }
           ]
@@ -521,7 +667,12 @@
       "domain": {
         "signal": "[child__column_Rotten_Tomatoes_Rating_bin_maxbins_20_Rotten_Tomatoes_Rating_bins.start, child__column_Rotten_Tomatoes_Rating_bin_maxbins_20_Rotten_Tomatoes_Rating_bins.stop]"
       },
-      "range": [0, {"signal": "concat_0_childWidth"}],
+      "range": [
+        0,
+        {
+          "signal": "concat_0_childWidth"
+        }
+      ],
       "bins": {
         "signal": "child__column_Rotten_Tomatoes_Rating_bin_maxbins_20_Rotten_Tomatoes_Rating_bins"
       },
@@ -530,8 +681,16 @@
     {
       "name": "child__column_Rotten_Tomatoes_Rating_y",
       "type": "linear",
-      "domain": {"data": "data_1", "field": "__count"},
-      "range": [{"signal": "concat_0_childHeight"}, 0],
+      "domain": {
+        "data": "data_1",
+        "field": "__count"
+      },
+      "range": [
+        {
+          "signal": "concat_0_childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
@@ -541,7 +700,12 @@
       "domain": {
         "signal": "[child__column_IMDB_Rating_bin_maxbins_20_IMDB_Rating_bins.start, child__column_IMDB_Rating_bin_maxbins_20_IMDB_Rating_bins.stop]"
       },
-      "range": [0, {"signal": "concat_0_childWidth"}],
+      "range": [
+        0,
+        {
+          "signal": "concat_0_childWidth"
+        }
+      ],
       "bins": {
         "signal": "child__column_IMDB_Rating_bin_maxbins_20_IMDB_Rating_bins"
       },
@@ -550,8 +714,16 @@
     {
       "name": "child__column_IMDB_Rating_y",
       "type": "linear",
-      "domain": {"data": "data_2", "field": "__count"},
-      "range": [{"signal": "concat_0_childHeight"}, 0],
+      "domain": {
+        "data": "data_2",
+        "field": "__count"
+      },
+      "range": [
+        {
+          "signal": "concat_0_childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
@@ -561,15 +733,30 @@
       "domain": {
         "signal": "[child__column_US_Gross_bin_maxbins_20_US_Gross_bins.start, child__column_US_Gross_bin_maxbins_20_US_Gross_bins.stop]"
       },
-      "range": [0, {"signal": "concat_1_childWidth"}],
-      "bins": {"signal": "child__column_US_Gross_bin_maxbins_20_US_Gross_bins"},
+      "range": [
+        0,
+        {
+          "signal": "concat_1_childWidth"
+        }
+      ],
+      "bins": {
+        "signal": "child__column_US_Gross_bin_maxbins_20_US_Gross_bins"
+      },
       "zero": false
     },
     {
       "name": "child__column_US_Gross_y",
       "type": "linear",
-      "domain": {"data": "data_3", "field": "__count"},
-      "range": [{"signal": "concat_1_childHeight"}, 0],
+      "domain": {
+        "data": "data_3",
+        "field": "__count"
+      },
+      "range": [
+        {
+          "signal": "concat_1_childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
@@ -579,7 +766,12 @@
       "domain": {
         "signal": "[child__column_Worldwide_Gross_bin_maxbins_20_Worldwide_Gross_bins.start, child__column_Worldwide_Gross_bin_maxbins_20_Worldwide_Gross_bins.stop]"
       },
-      "range": [0, {"signal": "concat_1_childWidth"}],
+      "range": [
+        0,
+        {
+          "signal": "concat_1_childWidth"
+        }
+      ],
       "bins": {
         "signal": "child__column_Worldwide_Gross_bin_maxbins_20_Worldwide_Gross_bins"
       },
@@ -588,11 +780,26 @@
     {
       "name": "child__column_Worldwide_Gross_y",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "__count"},
-      "range": [{"signal": "concat_1_childHeight"}, 0],
+      "domain": {
+        "data": "data_0",
+        "field": "__count"
+      },
+      "range": [
+        {
+          "signal": "concat_1_childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
   ],
-  "config": {"axisX": {"titleLimit": 150}, "axisY": {"minExtent": 40}}
+  "config": {
+    "axisX": {
+      "titleLimit": 150
+    },
+    "axisY": {
+      "minExtent": 40
+    }
+  }
 }

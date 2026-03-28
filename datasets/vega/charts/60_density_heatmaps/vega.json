@@ -5,42 +5,84 @@
   "height": 250,
   "padding": 5,
   "autosize": "pad",
-
   "signals": [
     {
-      "name": "fieldX", "value": "Acceleration",
-      "bind": {"input": "select", "options": ["Acceleration", "Displacement", "Horsepower"]}
+      "name": "fieldX",
+      "value": "Acceleration",
+      "bind": {
+        "input": "select",
+        "options": [
+          "Acceleration",
+          "Displacement",
+          "Horsepower"
+        ]
+      }
     },
     {
-      "name": "bandwidthX", "value": -1,
-      "bind": {"input": "range", "min": -1, "max": 100, "step": 1}
+      "name": "bandwidthX",
+      "value": -1,
+      "bind": {
+        "input": "range",
+        "min": -1,
+        "max": 100,
+        "step": 1
+      }
     },
     {
-      "name": "bandwidthY", "value": -1,
-      "bind": {"input": "range", "min": -1, "max": 100, "step": 1}
+      "name": "bandwidthY",
+      "value": -1,
+      "bind": {
+        "input": "range",
+        "min": -1,
+        "max": 100,
+        "step": 1
+      }
     },
     {
-      "name": "resolve", "value": "independent",
-      "bind": {"input": "select", "options": ["independent", "shared"]}
+      "name": "resolve",
+      "value": "independent",
+      "bind": {
+        "input": "select",
+        "options": [
+          "independent",
+          "shared"
+        ]
+      }
     },
     {
-      "name": "counts", "value": false,
-      "bind": {"input": "checkbox"}
+      "name": "counts",
+      "value": false,
+      "bind": {
+        "input": "checkbox"
+      }
     },
     {
-      "name": "smooth", "value": true,
-      "bind": {"input": "checkbox"}
+      "name": "smooth",
+      "value": true,
+      "bind": {
+        "input": "checkbox"
+      }
     },
     {
-      "name": "cellSize", "value": 4,
-      "bind": {"input": "select", "options": [1, 2, 4, 8, 16]}
+      "name": "cellSize",
+      "value": 4,
+      "bind": {
+        "input": "select",
+        "options": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      }
     },
     {
-      "name": "title", "value": "Density",
+      "name": "title",
+      "value": "Density",
       "update": "[if(resolve == 'shared', 'Global' + if(counts, ' Count', ' Prob.'), 'Local Density'), '(Normalized)']"
     }
   ],
-
   "data": [
     {
       "name": "source",
@@ -58,25 +100,47 @@
       "transform": [
         {
           "type": "kde2d",
-          "groupby": ["Origin"],
-          "size": [{"signal": "width"}, {"signal": "height"}],
-          "x": {"expr": "scale('x', datum[fieldX])"},
-          "y": {"expr": "scale('y', datum.Miles_per_Gallon)"},
-          "bandwidth": {"signal": "[bandwidthX, bandwidthY]"},
-          "cellSize": {"signal": "cellSize"},
-          "counts": {"signal": "counts"}
+          "groupby": [
+            "Origin"
+          ],
+          "size": [
+            {
+              "signal": "width"
+            },
+            {
+              "signal": "height"
+            }
+          ],
+          "x": {
+            "expr": "scale('x', datum[fieldX])"
+          },
+          "y": {
+            "expr": "scale('y', datum.Miles_per_Gallon)"
+          },
+          "bandwidth": {
+            "signal": "[bandwidthX, bandwidthY]"
+          },
+          "cellSize": {
+            "signal": "cellSize"
+          },
+          "counts": {
+            "signal": "counts"
+          }
         },
         {
           "type": "heatmap",
           "field": "grid",
-          "resolve": {"signal": "resolve"},
-          "color": {"expr": "scale('density', datum.$value / datum.$max)"},
+          "resolve": {
+            "signal": "resolve"
+          },
+          "color": {
+            "expr": "scale('density', datum.$value / datum.$max)"
+          },
           "opacity": 1
         }
       ]
     }
   ],
-
   "scales": [
     {
       "name": "x",
@@ -84,7 +148,12 @@
       "round": true,
       "nice": true,
       "zero": true,
-      "domain": {"data": "source", "field": {"signal": "fieldX"}},
+      "domain": {
+        "data": "source",
+        "field": {
+          "signal": "fieldX"
+        }
+      },
       "range": "width"
     },
     {
@@ -93,18 +162,25 @@
       "round": true,
       "nice": true,
       "zero": true,
-      "domain": {"data": "source", "field": "Miles_per_Gallon"},
+      "domain": {
+        "data": "source",
+        "field": "Miles_per_Gallon"
+      },
       "range": "height"
     },
     {
       "name": "density",
       "type": "linear",
       "zero": true,
-      "domain": [0, 1],
-      "range": {"scheme": "viridis"}
+      "domain": [
+        0,
+        1
+      ],
+      "range": {
+        "scheme": "viridis"
+      }
     }
   ],
-
   "axes": [
     {
       "scale": "y",
@@ -115,21 +191,22 @@
       "offset": 2
     }
   ],
-
   "legends": [
     {
       "fill": "density",
-      "title": {"signal": "title"},
-      "gradientLength": {"signal": "height - 28"}
+      "title": {
+        "signal": "title"
+      },
+      "gradientLength": {
+        "signal": "height - 28"
+      }
     }
   ],
-
   "layout": {
     "bounds": "flush",
     "columns": 3,
     "padding": 10
   },
-
   "marks": [
     {
       "type": "group",
@@ -140,21 +217,26 @@
           "groupby": "Origin"
         }
       },
-
-      "sort": {"field": "datum.Origin", "order": "ascending"},
-
+      "sort": {
+        "field": "datum.Origin",
+        "order": "ascending"
+      },
       "title": {
-        "text": {"signal": "parent.Origin"},
+        "text": {
+          "signal": "parent.Origin"
+        },
         "frame": "group"
       },
-
       "encode": {
         "update": {
-          "width": {"signal": "width"},
-          "height": {"signal": "height"}
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "signal": "height"
+          }
         }
       },
-
       "axes": [
         {
           "scale": "x",
@@ -162,23 +244,40 @@
           "orient": "bottom",
           "tickCount": 5,
           "labelFlush": true,
-          "title": {"signal": "fieldX"}
+          "title": {
+            "signal": "fieldX"
+          }
         }
       ],
-
       "marks": [
         {
           "type": "image",
-          "from": {"data": "facet"},
+          "from": {
+            "data": "facet"
+          },
           "encode": {
             "update": {
-              "x": {"value": 0},
-              "y": {"value": 0},
-              "image": {"field": "image"},
-              "width": {"signal": "width"},
-              "height": {"signal": "height"},
-              "aspect": {"value": false},
-              "smooth": {"signal": "smooth"}
+              "x": {
+                "value": 0
+              },
+              "y": {
+                "value": 0
+              },
+              "image": {
+                "field": "image"
+              },
+              "width": {
+                "signal": "width"
+              },
+              "height": {
+                "signal": "height"
+              },
+              "aspect": {
+                "value": false
+              },
+              "smooth": {
+                "signal": "smooth"
+              }
             }
           }
         }

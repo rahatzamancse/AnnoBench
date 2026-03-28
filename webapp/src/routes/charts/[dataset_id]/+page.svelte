@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark, BarChart3, Layers, ListChecks, Tag, FlaskConical, ClipboardCheck } from 'lucide-svelte';
+	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark, BarChart3, Layers, ListChecks, Tag, FlaskConical, ClipboardCheck, ChevronDown } from 'lucide-svelte';
 	import { chartsState, datasetsState, loadCharts, selectDataset, configState, loadConfig } from '$lib/stores.svelte';
 	import { datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, getTagDistributionGroups } from '$lib/utils';
 
@@ -26,6 +26,12 @@
 	} | null;
 	let datasetStats = $state<DatasetStats>(null);
 	let statsLoading = $state(false);
+	let datasetStatsExpanded = $state(true);
+
+	$effect(() => {
+		datasetId;
+		datasetStatsExpanded = true;
+	});
 
 	$effect(() => {
 		if (chartApiBase) {
@@ -198,16 +204,16 @@
 			.join(' ');
 	}
 
-	let useFallbackImage = $state<Record<string, boolean>>({});
-	let imageLoadFailed = $state<Record<string, boolean>>({});
+	let useFallbackRasterSrc = $state<Record<string, boolean>>({});
+	let rasterPreviewFailed = $state<Record<string, boolean>>({});
 
-	function handleImageError(chartId: string) {
-		if (!useFallbackImage[chartId]) {
+	function handleRasterPreviewError(chartId: string) {
+		if (!useFallbackRasterSrc[chartId]) {
 			// thumbnail.png failed, reactively switch src to render.png
-			useFallbackImage[chartId] = true;
+			useFallbackRasterSrc[chartId] = true;
 		} else {
 			// render.png also failed, show placeholder
-			imageLoadFailed[chartId] = true;
+			rasterPreviewFailed[chartId] = true;
 		}
 	}
 </script>
@@ -228,12 +234,32 @@
 	{#if statsLoading}
 		<div class="glass rounded-xl p-6 animate-shimmer h-48"></div>
 	{:else if datasetStats}
-		<div class="glass rounded-xl p-6 space-y-6">
-			<h2 class="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
-				<BarChart3 class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
-				Dataset statistics
-			</h2>
+		<div class="glass rounded-xl overflow-hidden">
+			<button
+				type="button"
+				class="flex w-full items-center justify-between gap-3 p-6 text-left transition-colors hover:bg-[var(--bg-hover)]/40"
+				onclick={() => (datasetStatsExpanded = !datasetStatsExpanded)}
+				aria-expanded={datasetStatsExpanded}
+				aria-controls="dataset-stats-panel"
+				id="dataset-stats-heading"
+			>
+				<h2 class="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
+					<BarChart3 class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+					Dataset statistics
+				</h2>
+				<ChevronDown
+					class="h-5 w-5 shrink-0 text-[var(--text-muted)] transition-transform duration-200 {datasetStatsExpanded ? 'rotate-180' : ''}"
+					aria-hidden="true"
+				/>
+			</button>
 
+			{#if datasetStatsExpanded}
+				<div
+					id="dataset-stats-panel"
+					class="space-y-6 border-t border-[var(--border-subtle)] px-6 pb-6 pt-6"
+					role="region"
+					aria-labelledby="dataset-stats-heading"
+				>
 			<!-- KPIs -->
 			<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
 				<div class="rounded-lg bg-[var(--bg-input)] p-4">
@@ -409,6 +435,8 @@
 					</div>
 				</div>
 			{/if}
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -501,13 +529,13 @@
 					<!-- Chart Preview -->
 					<div class="relative aspect-video overflow-hidden bg-[var(--bg-elevated)]">
 						<img
-							src="{chartApiBase}/charts/{chart.chart_id}/file/{useFallbackImage[chart.chart_id] ? 'render.png' : 'thumbnail.png'}"
+							src="{chartApiBase}/charts/{chart.chart_id}/file/{useFallbackRasterSrc[chart.chart_id] ? 'render.png' : 'thumbnail.png'}"
 							alt={chart.chart_id}
 							class="h-full w-full object-contain bg-white rounded transition-transform group-hover:scale-105"
-							class:hidden={imageLoadFailed[chart.chart_id]}
-							onerror={() => handleImageError(chart.chart_id)}
+							class:hidden={rasterPreviewFailed[chart.chart_id]}
+							onerror={() => handleRasterPreviewError(chart.chart_id)}
 						/>
-						{#if imageLoadFailed[chart.chart_id]}
+						{#if rasterPreviewFailed[chart.chart_id]}
 							<div class="flex h-full items-center justify-center absolute inset-0">
 								<ChartColumn class="h-16 w-16 text-[var(--text-primary)]/20" />
 							</div>

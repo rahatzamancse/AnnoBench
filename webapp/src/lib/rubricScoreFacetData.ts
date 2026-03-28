@@ -54,15 +54,23 @@ function maxTotalScoreForKeyword(
  * Raw manual responses + VLM scores per score bin, per (dimension × rubric) facet.
  * Uses the same evaluator filters and mean/all mode as the main Analysis charts.
  */
+export interface BuildRubricScoreFacetDataOpts {
+	compareDimensionValues?: (a: string, b: string) => number;
+	/** Rows render top-to-bottom; set true so ascending numeric order reads bottom-to-top. */
+	reverseDimensionRows?: boolean;
+}
+
 export function buildRubricScoreFacetData(
 	results: AnalysisResult[],
 	rubrics: string[],
 	getDimensionValue: (r: AnalysisResult) => string,
-	ctx: EvaluatorScoreContext
+	ctx: EvaluatorScoreContext,
+	opts: BuildRubricScoreFacetDataOpts = {}
 ): RubricScoreFacetModel | null {
 	if (rubrics.length === 0 || results.length === 0) return null;
 
-	const dimensionValues = [...new Set(results.map((r) => getDimensionValue(r)))].sort();
+	const cmp = opts.compareDimensionValues ?? ((a, b) => a.localeCompare(b));
+	const dimensionValues = [...new Set(results.map((r) => getDimensionValue(r)))].sort(cmp);
 
 	const rows: RubricScoreFacetRow[] = [];
 
@@ -112,6 +120,8 @@ export function buildRubricScoreFacetData(
 
 		rows.push({ dimensionValue, cells });
 	}
+
+	if (opts.reverseDimensionRows) rows.reverse();
 
 	return { rubrics, rows };
 }

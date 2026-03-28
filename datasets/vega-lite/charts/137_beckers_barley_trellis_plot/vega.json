@@ -4,17 +4,31 @@
   "background": "white",
   "padding": 5,
   "data": [
-    {"name": "source_0", "url": "data/barley.json", "format": {"type": "json"}},
+    {
+      "name": "source_0",
+      "url": "data/barley.json",
+      "format": {
+        "type": "json"
+      }
+    },
     {
       "name": "trellis_barley_facet_domain",
       "source": "source_0",
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["site"],
-          "fields": ["yield"],
-          "ops": ["median"],
-          "as": ["median_yield"]
+          "groupby": [
+            "site"
+          ],
+          "fields": [
+            "yield"
+          ],
+          "ops": [
+            "median"
+          ],
+          "as": [
+            "median_yield"
+          ]
         }
       ]
     },
@@ -48,10 +62,20 @@
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["variety", "year", "site"],
-          "ops": ["median"],
-          "fields": ["yield"],
-          "as": ["median_yield"]
+          "groupby": [
+            "variety",
+            "year",
+            "site"
+          ],
+          "ops": [
+            "median"
+          ],
+          "fields": [
+            "yield"
+          ],
+          "as": [
+            "median_yield"
+          ]
         },
         {
           "type": "filter",
@@ -61,28 +85,49 @@
     }
   ],
   "signals": [
-    {"name": "trellis_barley_child_width", "value": 300},
-    {"name": "trellis_barley_y_step", "value": 12},
+    {
+      "name": "trellis_barley_child_width",
+      "value": 300
+    },
+    {
+      "name": "trellis_barley_y_step",
+      "value": 12
+    },
     {
       "name": "trellis_barley_child_height",
       "update": "bandspace(domain('trellis_barley_y').length, 1, 0.5) * trellis_barley_y_step"
     }
   ],
-  "layout": {"padding": 20, "bounds": "full", "align": "all", "columns": 2},
+  "layout": {
+    "padding": 20,
+    "bounds": "full",
+    "align": "all",
+    "columns": 2
+  },
   "marks": [
     {
       "name": "facet-title",
       "type": "group",
       "role": "column-title",
-      "title": {"text": "site", "style": "guide-title", "offset": 10}
+      "title": {
+        "text": "site",
+        "style": "guide-title",
+        "offset": 10
+      }
     },
     {
       "name": "trellis_barley_row_header",
       "type": "group",
       "role": "row-header",
-      "from": {"data": "trellis_barley_facet_domain_row"},
+      "from": {
+        "data": "trellis_barley_facet_domain_row"
+      },
       "encode": {
-        "update": {"height": {"signal": "trellis_barley_child_height"}}
+        "update": {
+          "height": {
+            "signal": "trellis_barley_child_height"
+          }
+        }
       },
       "axes": [
         {
@@ -98,8 +143,16 @@
       "name": "trellis_barley_column_footer",
       "type": "group",
       "role": "column-footer",
-      "from": {"data": "trellis_barley_facet_domain_column"},
-      "encode": {"update": {"width": {"signal": "trellis_barley_child_width"}}},
+      "from": {
+        "data": "trellis_barley_facet_domain_column"
+      },
+      "encode": {
+        "update": {
+          "width": {
+            "signal": "trellis_barley_child_width"
+          }
+        }
+      },
       "axes": [
         {
           "scale": "trellis_barley_x",
@@ -108,7 +161,9 @@
           "title": "Median of yield",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(trellis_barley_child_width/40)"},
+          "tickCount": {
+            "signal": "ceil(trellis_barley_child_width/40)"
+          },
           "zindex": 0
         }
       ]
@@ -129,17 +184,29 @@
         "facet": {
           "name": "trellis_barley_facet",
           "data": "source_0",
-          "groupby": ["site"],
+          "groupby": [
+            "site"
+          ],
           "aggregate": {
-            "fields": ["yield"],
-            "ops": ["median"],
-            "as": ["median_yield_by_site"]
+            "fields": [
+              "yield"
+            ],
+            "ops": [
+              "median"
+            ],
+            "as": [
+              "median_yield_by_site"
+            ]
           }
         }
       },
       "sort": {
-        "field": ["datum[\"median_yield_by_site\"]"],
-        "order": ["ascending"]
+        "field": [
+          "datum[\"median_yield_by_site\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
       },
       "data": [
         {
@@ -148,10 +215,19 @@
           "transform": [
             {
               "type": "aggregate",
-              "groupby": ["variety", "year"],
-              "ops": ["median"],
-              "fields": ["yield"],
-              "as": ["median_yield"]
+              "groupby": [
+                "variety",
+                "year"
+              ],
+              "ops": [
+                "median"
+              ],
+              "fields": [
+                "yield"
+              ],
+              "as": [
+                "median_yield"
+              ]
             },
             {
               "type": "filter",
@@ -162,26 +238,47 @@
       ],
       "encode": {
         "update": {
-          "width": {"signal": "trellis_barley_child_width"},
-          "height": {"signal": "trellis_barley_child_height"}
+          "width": {
+            "signal": "trellis_barley_child_width"
+          },
+          "height": {
+            "signal": "trellis_barley_child_height"
+          }
         }
       },
       "marks": [
         {
           "name": "trellis_barley_child_marks",
           "type": "symbol",
-          "style": ["point"],
-          "from": {"data": "data_0"},
+          "style": [
+            "point"
+          ],
+          "from": {
+            "data": "data_0"
+          },
           "encode": {
             "update": {
-              "fill": {"value": "transparent"},
-              "stroke": {"scale": "trellis_barley_color", "field": "year"},
-              "ariaRoleDescription": {"value": "point"},
+              "fill": {
+                "value": "transparent"
+              },
+              "stroke": {
+                "scale": "trellis_barley_color",
+                "field": "year"
+              },
+              "ariaRoleDescription": {
+                "value": "point"
+              },
               "description": {
                 "signal": "\"Median of yield: \" + (format(datum[\"median_yield\"], \"\")) + \"; variety: \" + (isValid(datum[\"variety\"]) ? isArray(datum[\"variety\"]) ? join(datum[\"variety\"], ' ') : datum[\"variety\"] : \"\"+datum[\"variety\"]) + \"; year: \" + (isValid(datum[\"year\"]) ? isArray(datum[\"year\"]) ? join(datum[\"year\"], ' ') : datum[\"year\"] : \"\"+datum[\"year\"])"
               },
-              "x": {"scale": "trellis_barley_x", "field": "median_yield"},
-              "y": {"scale": "trellis_barley_y", "field": "variety"}
+              "x": {
+                "scale": "trellis_barley_x",
+                "field": "median_yield"
+              },
+              "y": {
+                "scale": "trellis_barley_y",
+                "field": "variety"
+              }
             }
           }
         }
@@ -192,7 +289,9 @@
           "orient": "bottom",
           "gridScale": "trellis_barley_y",
           "grid": true,
-          "tickCount": {"signal": "ceil(trellis_barley_child_width/40)"},
+          "tickCount": {
+            "signal": "ceil(trellis_barley_child_width/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -208,8 +307,16 @@
     {
       "name": "trellis_barley_x",
       "type": "linear",
-      "domain": {"data": "data_2", "field": "median_yield"},
-      "range": [0, {"signal": "trellis_barley_child_width"}],
+      "domain": {
+        "data": "data_2",
+        "field": "median_yield"
+      },
+      "range": [
+        0,
+        {
+          "signal": "trellis_barley_child_width"
+        }
+      ],
       "zero": false,
       "nice": true
     },
@@ -219,15 +326,27 @@
       "domain": {
         "data": "source_0",
         "field": "variety",
-        "sort": {"op": "median", "field": "yield", "order": "descending"}
+        "sort": {
+          "op": "median",
+          "field": "yield",
+          "order": "descending"
+        }
       },
-      "range": {"step": {"signal": "trellis_barley_y_step"}},
+      "range": {
+        "step": {
+          "signal": "trellis_barley_y_step"
+        }
+      },
       "padding": 0.5
     },
     {
       "name": "trellis_barley_color",
       "type": "ordinal",
-      "domain": {"data": "data_2", "field": "year", "sort": true},
+      "domain": {
+        "data": "data_2",
+        "field": "year",
+        "sort": true
+      },
       "range": "category"
     }
   ],
@@ -236,7 +355,15 @@
       "stroke": "trellis_barley_color",
       "symbolType": "circle",
       "title": "year",
-      "encode": {"symbols": {"update": {"fill": {"value": "transparent"}}}}
+      "encode": {
+        "symbols": {
+          "update": {
+            "fill": {
+              "value": "transparent"
+            }
+          }
+        }
+      }
     }
   ]
 }

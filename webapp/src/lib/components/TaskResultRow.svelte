@@ -10,7 +10,6 @@
 		ClipboardCheck,
 		Copy,
 		User,
-		Image,
 		Code,
 		ScrollText,
 		RotateCcw,
@@ -41,9 +40,33 @@
 		onSelectVlmModel?: (modelName: string) => void;
 		onRunVlmJudge?: (result: TaskResult) => void;
 		vlmJudgeRunning?: boolean;
+		/** Increment from parent to expand this row (bulk control). */
+		expandAllTick?: number;
+		/** Increment from parent to collapse this row (bulk control). */
+		collapseAllTick?: number;
 	}
 
-	let { result, runId, chartApiBase = '', onOpenManualEval, onDeleteManualEval, onSaveGodModeEval, onOpenFullPrompt, onRerunTask, onRerunWithErrorFeed, isRerunning = false, isRerunningWithErrorFeed = false, showChartId = true, selectedVlmModel, globalVlmModel = null, onSelectVlmModel, onRunVlmJudge, vlmJudgeRunning = false }: Props = $props();
+	let {
+		result,
+		runId,
+		chartApiBase = '',
+		onOpenManualEval,
+		onDeleteManualEval,
+		onSaveGodModeEval,
+		onOpenFullPrompt,
+		onRerunTask,
+		onRerunWithErrorFeed,
+		isRerunning = false,
+		isRerunningWithErrorFeed = false,
+		showChartId = true,
+		selectedVlmModel,
+		globalVlmModel = null,
+		onSelectVlmModel,
+		onRunVlmJudge,
+		vlmJudgeRunning = false,
+		expandAllTick = 0,
+		collapseAllTick = 0
+	}: Props = $props();
 
 	const vlmEvals = $derived(result.vlm_evaluations ?? []);
 
@@ -84,6 +107,25 @@
 	let copiedOutput = $state(false);
 	let diffExpanded = $state(false);
 
+	let prevExpandAllTick: number | null = null;
+	let prevCollapseAllTick: number | null = null;
+
+	$effect(() => {
+		const t = expandAllTick;
+		if (prevExpandAllTick !== null && t > prevExpandAllTick) {
+			expanded = true;
+		}
+		prevExpandAllTick = t;
+	});
+
+	$effect(() => {
+		const t = collapseAllTick;
+		if (prevCollapseAllTick !== null && t > prevCollapseAllTick) {
+			expanded = false;
+		}
+		prevCollapseAllTick = t;
+	});
+
 	async function copyModelOutput(text: string) {
 		try {
 			await navigator.clipboard.writeText(text);
@@ -103,9 +145,9 @@
 		}
 	}
 
-	function getImageUrl(relativePath: string): string {
+	function getRasterUrl(relativePath: string): string {
 		const dsId = result.dataset_id ?? '';
-		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(result.chart_id)}/${encodeURIComponent(result.task_id)}/images/${relativePath}`;
+		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(result.chart_id)}/${encodeURIComponent(result.task_id)}/rasters/${relativePath}`;
 	}
 
 	function hasInputCode(r: TaskResult): boolean {
@@ -113,13 +155,13 @@
 	}
 
 function hasInputContent(r: TaskResult): boolean {
-	const hasRasterInput = r.inputs_used?.includes('image') && r.annotation_images?.original;
-	const hasInputImages = r.annotation_images?.input_images && Object.keys(r.annotation_images.input_images).length > 0;
-	return !!(hasRasterInput || hasInputImages || hasInputCode(r));
+	const hasRasterInput = r.inputs_used?.includes('raster') && r.annotation_rasters?.original;
+	const hasInputRasters = r.annotation_rasters?.input_rasters && Object.keys(r.annotation_rasters.input_rasters).length > 0;
+	return !!(hasRasterInput || hasInputRasters || hasInputCode(r));
 }
 
 function hasOutputVisual(r: TaskResult): boolean {
-	return !!(r.annotation_images?.annotated || r.output_render_error);
+	return !!(r.annotation_rasters?.annotated || r.output_render_error);
 }
 
 	function getInputFormat(r: TaskResult): string {
@@ -129,8 +171,8 @@ function hasOutputVisual(r: TaskResult): boolean {
 	function getOutputFormat(r: TaskResult): string {
 		if (r.output_type) return r.output_type;
 		if (r.task_type === 'qa') return 'text';
-		if (r.task_id.endsWith('_image')) return 'image';
-		const codeFormats = r.inputs_used?.filter((f) => f !== 'image') ?? [];
+		if (r.task_id.endsWith('_raster')) return 'raster';
+		const codeFormats = r.inputs_used?.filter((f) => f !== 'raster') ?? [];
 		if (codeFormats.length > 0) return codeFormats[0];
 		return 'json';
 	}
@@ -512,7 +554,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 							<span class="rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-cyan)]">{getInputFormat(result)}</span>
 						</div>
 
-						{#if result.inputs_used?.includes('image') && result.annotation_images?.original}
+						{#if result.inputs_used?.includes('raster') && result.annotation_rasters?.original}
 							<div>
 								<div class="bg-[var(--bg-input)]/80 px-3 py-1.5">
 									<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">raster</span>
@@ -520,7 +562,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 								<div class="p-3">
 									<div class="rounded bg-black/20 p-2">
 										<img
-											src={getImageUrl(result.annotation_images.original)}
+											src={getRasterUrl(result.annotation_rasters.original)}
 											alt="Raster input"
 											class="w-full h-auto rounded bg-white object-contain"
 											use:lightbox
@@ -531,17 +573,17 @@ function hasOutputVisual(r: TaskResult): boolean {
 						{/if}
 
 						{#each result.input_code ?? [] as entry, idx}
-							{@const inputImage = result.annotation_images?.input_images?.[entry.type]}
+							{@const inputRaster = result.annotation_rasters?.input_rasters?.[entry.type]}
 							{@const renderError = result.input_render_errors?.[entry.type]}
 							<div>
 								<div class="bg-[var(--bg-input)]/80 px-3 py-1.5">
 									<span class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{entry.type}</span>
 								</div>
 								<div class="space-y-2 p-3">
-									{#if inputImage}
+									{#if inputRaster}
 										<div class="rounded bg-black/20 p-2">
 											<img
-												src={getImageUrl(inputImage)}
+												src={getRasterUrl(inputRaster)}
 												alt="{entry.type} rendered"
 												class="w-full h-auto rounded bg-white object-contain"
 												use:lightbox
@@ -581,10 +623,10 @@ function hasOutputVisual(r: TaskResult): boolean {
 							<span class="rounded bg-[var(--color-aurora-purple)]/20 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
 						</div>
 						<div class="space-y-3 p-3">
-							{#if result.annotation_images?.annotated}
+							{#if result.annotation_rasters?.annotated}
 								<div class="rounded bg-black/20 p-2">
 									<img
-										src={getImageUrl(result.annotation_images.annotated)}
+										src={getRasterUrl(result.annotation_rasters.annotated)}
 										alt="Model output rendered"
 										class="w-full h-auto rounded bg-white object-contain"
 										use:lightbox
@@ -630,10 +672,10 @@ function hasOutputVisual(r: TaskResult): boolean {
 						<span class="rounded bg-[var(--color-aurora-purple)]/20 px-1.5 py-0.5 text-[10px] text-[var(--color-aurora-purple)]">{getOutputFormat(result)}</span>
 					</div>
 					<div class="space-y-3 p-3">
-						{#if result.annotation_images?.annotated}
+						{#if result.annotation_rasters?.annotated}
 							<div class="rounded bg-black/20 p-2">
 								<img
-									src={getImageUrl(result.annotation_images.annotated)}
+									src={getRasterUrl(result.annotation_rasters.annotated)}
 									alt="Model output rendered"
 									class="w-full h-auto rounded bg-white object-contain"
 									use:lightbox
@@ -671,7 +713,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 				</div>
 			{/if}
 
-		{#if result.annotation_images?.diff}
+		{#if result.annotation_rasters?.diff}
 			<div class="rounded-lg border border-[var(--color-aurora-cyan)]/30 overflow-hidden">
 				<button
 					onclick={() => (diffExpanded = !diffExpanded)}
@@ -687,7 +729,7 @@ function hasOutputVisual(r: TaskResult): boolean {
 				{#if diffExpanded}
 					<div class="p-2 bg-black/20">
 						<img
-							src={getImageUrl(result.annotation_images.diff)}
+							src={getRasterUrl(result.annotation_rasters.diff)}
 							alt="Diff between input and output"
 							class="max-h-72 mx-auto h-auto rounded bg-white object-contain"
 							use:lightbox

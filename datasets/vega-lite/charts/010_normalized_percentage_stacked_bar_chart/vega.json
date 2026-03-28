@@ -8,9 +8,14 @@
     {
       "name": "source_0",
       "url": "data/population.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
-        {"type": "filter", "expr": "datum.year == 2000"},
+        {
+          "type": "filter",
+          "expr": "datum.year == 2000"
+        },
         {
           "type": "formula",
           "expr": "datum.sex == 2 ? 'Female' : 'Male'",
@@ -18,17 +23,38 @@
         },
         {
           "type": "aggregate",
-          "groupby": ["age", "gender"],
-          "ops": ["sum"],
-          "fields": ["people"],
-          "as": ["sum_people"]
+          "groupby": [
+            "age",
+            "gender"
+          ],
+          "ops": [
+            "sum"
+          ],
+          "fields": [
+            "people"
+          ],
+          "as": [
+            "sum_people"
+          ]
         },
         {
           "type": "stack",
-          "groupby": ["age"],
+          "groupby": [
+            "age"
+          ],
           "field": "sum_people",
-          "sort": {"field": ["gender"], "order": ["descending"]},
-          "as": ["sum_people_start", "sum_people_end"],
+          "sort": {
+            "field": [
+              "gender"
+            ],
+            "order": [
+              "descending"
+            ]
+          },
+          "as": [
+            "sum_people_start",
+            "sum_people_end"
+          ],
           "offset": "normalize"
         },
         {
@@ -39,7 +65,10 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 17},
+    {
+      "name": "x_step",
+      "value": 17
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 0.1, 0.05) * x_step"
@@ -49,19 +78,39 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "source_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "field": "gender"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "scale": "color",
+            "field": "gender"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"age: \" + (isValid(datum[\"age\"]) ? isArray(datum[\"age\"]) ? join(datum[\"age\"], ' ') : datum[\"age\"] : \"\"+datum[\"age\"]) + \"; population: \" + (format(datum[\"sum_people_end\"]-datum[\"sum_people_start\"], \".0%\")) + \"; gender: \" + (isValid(datum[\"gender\"]) ? isArray(datum[\"gender\"]) ? join(datum[\"gender\"], ' ') : datum[\"gender\"] : \"\"+datum[\"gender\"])"
           },
-          "x": {"scale": "x", "field": "age"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
-          "y": {"scale": "y", "field": "sum_people_end"},
-          "y2": {"scale": "y", "field": "sum_people_start"}
+          "x": {
+            "scale": "x",
+            "field": "age"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
+          "y": {
+            "scale": "y",
+            "field": "sum_people_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "sum_people_start"
+          }
         }
       }
     }
@@ -70,24 +119,47 @@
     {
       "name": "x",
       "type": "band",
-      "domain": {"data": "source_0", "field": "age", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "age",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": [0, 1],
-      "range": [{"signal": "height"}, 0],
+      "domain": [
+        0,
+        1
+      ],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "gender", "sort": true},
-      "range": ["#675193", "#ca8861"]
+      "domain": {
+        "data": "source_0",
+        "field": "gender",
+        "sort": true
+      },
+      "range": [
+        "#675193",
+        "#ca8861"
+      ]
     }
   ],
   "axes": [
@@ -96,7 +168,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -122,9 +196,17 @@
       "title": "population",
       "format": ".0%",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "legends": [{"fill": "color", "symbolType": "square", "title": "gender"}]
+  "legends": [
+    {
+      "fill": "color",
+      "symbolType": "square",
+      "title": "gender"
+    }
+  ]
 }

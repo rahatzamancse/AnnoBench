@@ -600,12 +600,7 @@ class RunDetailScreen(Screen):
         run_mi = run_index.get("model_info", {})
         run_bc = run_index.get("benchmark_config", {})
 
-        if run_index.get("batch"):
-            self._task_refs = _expand_batch_task_index_entries(run_index.get("tasks", []))
-        else:
-            self._task_refs = [
-                {**t, "model_info": run_mi} for t in run_index.get("tasks", [])
-            ]
+        self._task_refs = _expand_batch_task_index_entries(run_index)
         for i, tref in enumerate(self._task_refs):
             ds = tref["dataset_id"]
             cid = tref["chart_id"]

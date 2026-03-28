@@ -3,7 +3,12 @@
   "description": "Used cars and trucks drove spring inflation spike (recreated without annotations).",
   "width": 560,
   "height": 430,
-  "padding": { "top": 70, "right": 18, "bottom": 58, "left": 68 },
+  "padding": {
+    "top": 70,
+    "right": 18,
+    "bottom": 58,
+    "left": 68
+  },
   "background": "white",
   "title": {
     "text": "Used cars and trucks drove spring inflation spike",
@@ -18,29 +23,92 @@
   },
   "data": {
     "values": [
-      { "month": "JAN.", "total": 0.3, "used": 0.02, "capType": "other" },
-      { "month": "FEB.", "total": 0.4, "used": 0.03, "capType": "other" },
-      { "month": "MARCH", "total": 0.6, "used": 0.02, "capType": "spring" },
-      { "month": "APRIL", "total": 0.8, "used": 0.28, "capType": "spring" },
-      { "month": "MAY", "total": 0.6, "used": 0.22, "capType": "spring" },
-      { "month": "JUNE", "total": 0.9, "used": 0.34, "capType": "spring" },
-      { "month": "JULY", "total": 0.5, "used": 0.02, "capType": "spring" },
-      { "month": "AUG.", "total": 0.3, "used": 0.04, "capType": "other" },
-      { "month": "SEPT.", "total": 0.4, "used": 0.02, "capType": "other" }
+      {
+        "month": "JAN.",
+        "total": 0.3,
+        "used": 0.02,
+        "capType": "other"
+      },
+      {
+        "month": "FEB.",
+        "total": 0.4,
+        "used": 0.03,
+        "capType": "other"
+      },
+      {
+        "month": "MARCH",
+        "total": 0.6,
+        "used": 0.02,
+        "capType": "spring"
+      },
+      {
+        "month": "APRIL",
+        "total": 0.8,
+        "used": 0.28,
+        "capType": "spring"
+      },
+      {
+        "month": "MAY",
+        "total": 0.6,
+        "used": 0.22,
+        "capType": "spring"
+      },
+      {
+        "month": "JUNE",
+        "total": 0.9,
+        "used": 0.34,
+        "capType": "spring"
+      },
+      {
+        "month": "JULY",
+        "total": 0.5,
+        "used": 0.02,
+        "capType": "spring"
+      },
+      {
+        "month": "AUG.",
+        "total": 0.3,
+        "used": 0.04,
+        "capType": "other"
+      },
+      {
+        "month": "SEPT.",
+        "total": 0.4,
+        "used": 0.02,
+        "capType": "other"
+      }
     ]
   },
   "transform": [
-    { "calculate": "datum.total - datum.used", "as": "excluding" },
-    { "calculate": "0", "as": "zero" }
+    {
+      "calculate": "datum.total - datum.used",
+      "as": "excluding"
+    },
+    {
+      "calculate": "0",
+      "as": "zero"
+    }
   ],
   "layer": [
     {
-      "mark": { "type": "bar" },
+      "mark": {
+        "type": "bar"
+      },
       "encoding": {
         "x": {
           "field": "month",
           "type": "ordinal",
-          "sort": ["JAN.", "FEB.", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUG.", "SEPT."],
+          "sort": [
+            "JAN.",
+            "FEB.",
+            "MARCH",
+            "APRIL",
+            "MAY",
+            "JUNE",
+            "JULY",
+            "AUG.",
+            "SEPT."
+          ],
           "axis": {
             "title": null,
             "domain": false,
@@ -54,12 +122,23 @@
         "y": {
           "field": "excluding",
           "type": "quantitative",
-          "scale": { "domain": [0, 0.95], "nice": false },
+          "scale": {
+            "domain": [
+              0,
+              0.95
+            ],
+            "nice": false
+          },
           "axis": {
             "title": null,
             "domain": false,
             "ticks": false,
-            "values": [0, 0.25, 0.5, 0.75],
+            "values": [
+              0,
+              0.25,
+              0.5,
+              0.75
+            ],
             "labelFont": "Sans-Serif",
             "labelFontSize": 12,
             "labelColor": "#4a4a4a",
@@ -68,27 +147,59 @@
             "gridWidth": 1
           }
         },
-        "color": { "value": "#e9e9e9" },
-        "size": { "value": 34 }
+        "color": {
+          "value": "#e9e9e9"
+        },
+        "size": {
+          "value": 34
+        }
       }
     },
     {
-      "mark": { "type": "bar" },
+      "mark": {
+        "type": "bar"
+      },
       "encoding": {
         "x": {
           "field": "month",
           "type": "ordinal",
-          "sort": ["JAN.", "FEB.", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUG.", "SEPT."]
+          "sort": [
+            "JAN.",
+            "FEB.",
+            "MARCH",
+            "APRIL",
+            "MAY",
+            "JUNE",
+            "JULY",
+            "AUG.",
+            "SEPT."
+          ]
         },
-        "y": { "field": "total", "type": "quantitative" },
-        "y2": { "field": "excluding" },
+        "y": {
+          "field": "total",
+          "type": "quantitative"
+        },
+        "y2": {
+          "field": "excluding"
+        },
         "color": {
           "field": "capType",
           "type": "nominal",
-          "scale": { "domain": ["spring", "other"], "range": ["#f7da86", "#9fb6bc"] },
+          "scale": {
+            "domain": [
+              "spring",
+              "other"
+            ],
+            "range": [
+              "#f7da86",
+              "#9fb6bc"
+            ]
+          },
           "legend": null
         },
-        "size": { "value": 34 }
+        "size": {
+          "value": 34
+        }
       }
     },
     {
@@ -105,10 +216,27 @@
         "x": {
           "field": "month",
           "type": "ordinal",
-          "sort": ["JAN.", "FEB.", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUG.", "SEPT."]
+          "sort": [
+            "JAN.",
+            "FEB.",
+            "MARCH",
+            "APRIL",
+            "MAY",
+            "JUNE",
+            "JULY",
+            "AUG.",
+            "SEPT."
+          ]
         },
-        "y": { "field": "total", "type": "quantitative" },
-        "text": { "field": "total", "type": "quantitative", "format": ".1f" }
+        "y": {
+          "field": "total",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "total",
+          "type": "quantitative",
+          "format": ".1f"
+        }
       }
     },
     {
@@ -123,36 +251,78 @@
         "baseline": "middle"
       },
       "encoding": {
-        "x": { "value": 280 },
-        "y": { "value": 300 },
-        "text": { "value": "INFLATION EXCLUDING USED VEHICLES" }
+        "x": {
+          "value": 280
+        },
+        "y": {
+          "value": 300
+        },
+        "text": {
+          "value": "INFLATION EXCLUDING USED VEHICLES"
+        }
       }
     },
     {
-      "mark": { "type": "text", "font": "Sans-Serif", "fontSize": 12, "fill": "#333333" },
+      "mark": {
+        "type": "text",
+        "font": "Sans-Serif",
+        "fontSize": 12,
+        "fill": "#333333"
+      },
       "encoding": {
-        "x": { "value": 0 },
-        "y": { "value": 476 },
-        "text": { "value": "Source: Bureau of Labor Statistics" },
-        "align": { "value": "left" },
-        "baseline": { "value": "bottom" }
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": 476
+        },
+        "text": {
+          "value": "Source: Bureau of Labor Statistics"
+        },
+        "align": {
+          "value": "left"
+        },
+        "baseline": {
+          "value": "bottom"
+        }
       }
     },
     {
-      "mark": { "type": "text", "font": "Sans-Serif", "fontSize": 12, "fill": "#333333" },
+      "mark": {
+        "type": "text",
+        "font": "Sans-Serif",
+        "fontSize": 12,
+        "fill": "#333333"
+      },
       "encoding": {
-        "x": { "value": 560 },
-        "y": { "value": 476 },
-        "text": { "value": "THE WASHINGTON POST" },
-        "align": { "value": "right" },
-        "baseline": { "value": "bottom" }
+        "x": {
+          "value": 560
+        },
+        "y": {
+          "value": 476
+        },
+        "text": {
+          "value": "THE WASHINGTON POST"
+        },
+        "align": {
+          "value": "right"
+        },
+        "baseline": {
+          "value": "bottom"
+        }
       }
     }
   ],
   "config": {
-    "view": { "stroke": null },
-    "bar": { "cornerRadius": 0 },
-    "axis": { "labelFont": "Sans-Serif", "titleFont": "Sans-Serif" }
+    "view": {
+      "stroke": null
+    },
+    "bar": {
+      "cornerRadius": 0
+    },
+    "axis": {
+      "labelFont": "Sans-Serif",
+      "titleFont": "Sans-Serif"
+    }
   }
 }
-

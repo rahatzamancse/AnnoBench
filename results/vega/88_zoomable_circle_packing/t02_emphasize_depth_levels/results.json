@@ -126,7 +126,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -163,12 +163,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -201,20 +201,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "e1076d87cda9/annotated.png",
             "diff": "e1076d87cda9/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "e1076d87cda9/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "e1076d87cda9/annotated.png",
         "diff": "e1076d87cda9/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "e1076d87cda9/input_vega.png"
         }
       },
@@ -225,12 +225,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -264,16 +264,16 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized function: pathArrow\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at CallExpression (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:25475)\n    at f (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:24925)\n    at d (https://cdn.jsdelivr.net/npm/vega-expression@6.1.0/+esm:7:26108)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:11036)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "28c8cd72e0bf/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "28c8cd72e0bf/input_vega.png"
         }
       },

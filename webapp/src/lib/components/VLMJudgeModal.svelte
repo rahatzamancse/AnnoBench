@@ -79,9 +79,9 @@
 			api_key: apiKey || undefined,
 			base_url: baseUrl || undefined,
 			supports_vision: supportsVision,
-			supports_image_generation: false,
-			image_generation_model: '',
-			image_generation_quality: 'high',
+			supports_raster_generation: false,
+			raster_generation_model: '',
+			raster_generation_quality: 'high',
 			temperature,
 			max_tokens: 8192,
 			timeout: 1800

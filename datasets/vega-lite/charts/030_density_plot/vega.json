@@ -9,13 +9,18 @@
     {
       "name": "source_0",
       "url": "data/movies.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "kde",
           "field": "IMDB Rating",
           "bandwidth": 0.3,
-          "as": ["value", "density"],
+          "as": [
+            "value",
+            "density"
+          ],
           "resolve": "shared"
         },
         {
@@ -28,10 +33,18 @@
         },
         {
           "type": "stack",
-          "groupby": ["value"],
+          "groupby": [
+            "value"
+          ],
           "field": "density",
-          "sort": {"field": [], "order": []},
-          "as": ["density_start", "density_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "density_start",
+            "density_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -41,19 +54,38 @@
     {
       "name": "marks",
       "type": "area",
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "orient": {"value": "vertical"},
-          "fill": {"value": "#4c78a8"},
+          "orient": {
+            "value": "vertical"
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"IMDB Rating: \" + (format(datum[\"value\"], \"\")) + \"; density: \" + (format(datum[\"density\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "value"},
-          "y": {"scale": "y", "field": "density_end"},
-          "y2": {"scale": "y", "field": "density_start"},
+          "x": {
+            "scale": "x",
+            "field": "value"
+          },
+          "y": {
+            "scale": "y",
+            "field": "density_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "density_start"
+          },
           "defined": {
             "signal": "isValid(datum[\"value\"]) && isFinite(+datum[\"value\"]) && isValid(datum[\"density\"]) && isFinite(+datum[\"density\"])"
           }
@@ -65,8 +97,16 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "value"},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "source_0",
+        "field": "value"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": false
     },
@@ -75,9 +115,17 @@
       "type": "linear",
       "domain": {
         "data": "source_0",
-        "fields": ["density_start", "density_end"]
+        "fields": [
+          "density_start",
+          "density_end"
+        ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -88,7 +136,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -102,7 +152,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -118,7 +170,9 @@
       "title": "IMDB Rating",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -127,7 +181,9 @@
       "grid": false,
       "title": "density",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

@@ -12,19 +12,31 @@
       "url": "data/windvectors.csv",
       "format": {
         "type": "csv",
-        "parse": {"longitude": "number", "latitude": "number"}
+        "parse": {
+          "longitude": "number",
+          "latitude": "number"
+        }
       },
       "transform": [
         {
           "type": "geojson",
-          "fields": ["longitude", "latitude"],
+          "fields": [
+            "longitude",
+            "latitude"
+          ],
           "signal": "geojson_0"
         },
         {
           "type": "geopoint",
           "projection": "projection",
-          "fields": ["longitude", "latitude"],
-          "as": ["x", "y"]
+          "fields": [
+            "longitude",
+            "latitude"
+          ],
+          "as": [
+            "x",
+            "y"
+          ]
         },
         {
           "type": "filter",
@@ -36,8 +48,12 @@
   "projections": [
     {
       "name": "projection",
-      "size": {"signal": "[width, height]"},
-      "fit": {"signal": "geojson_0"},
+      "size": {
+        "signal": "[width, height]"
+      },
+      "fit": {
+        "signal": "geojson_0"
+      },
       "type": "equalEarth"
     }
   ],
@@ -45,17 +61,38 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["point"],
-      "from": {"data": "source_0"},
+      "style": [
+        "point"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "shape": {"value": "wedge"},
-          "fill": {"scale": "color", "field": "dir"},
-          "x": {"field": "x"},
-          "y": {"field": "y"},
-          "size": {"scale": "size", "field": "speed"},
-          "angle": {"scale": "angle", "field": "dir"}
+          "opacity": {
+            "value": 0.7
+          },
+          "shape": {
+            "value": "wedge"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "dir"
+          },
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "field": "y"
+          },
+          "size": {
+            "scale": "size",
+            "field": "speed"
+          },
+          "angle": {
+            "scale": "angle",
+            "field": "dir"
+          }
         }
       }
     }
@@ -64,23 +101,40 @@
     {
       "name": "color",
       "type": "linear",
-      "domain": [0, 360],
-      "range": {"scheme": "rainbow"},
+      "domain": [
+        0,
+        360
+      ],
+      "range": {
+        "scheme": "rainbow"
+      },
       "interpolate": "hcl",
       "zero": true
     },
     {
       "name": "size",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "speed"},
-      "range": [4, 500],
+      "domain": {
+        "data": "source_0",
+        "field": "speed"
+      },
+      "range": [
+        4,
+        500
+      ],
       "zero": true
     },
     {
       "name": "angle",
       "type": "linear",
-      "domain": [0, 360],
-      "range": [180, 540],
+      "domain": [
+        0,
+        360
+      ],
+      "range": [
+        180,
+        540
+      ],
       "zero": true
     }
   ],
@@ -92,15 +146,30 @@
       "encode": {
         "symbols": {
           "update": {
-            "fill": {"value": "black"},
-            "fillOpacity": {"value": 0.7},
-            "opacity": {"value": 0.7},
-            "stroke": {"value": "transparent"}
+            "fill": {
+              "value": "black"
+            },
+            "fillOpacity": {
+              "value": 0.7
+            },
+            "opacity": {
+              "value": 0.7
+            },
+            "stroke": {
+              "value": "transparent"
+            }
           }
         }
       },
       "aria": false
     }
   ],
-  "config": {"aria": false, "style": {"cell": {"fill": "black"}}}
+  "config": {
+    "aria": false,
+    "style": {
+      "cell": {
+        "fill": "black"
+      }
+    }
+  }
 }

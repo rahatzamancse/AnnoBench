@@ -3,10 +3,17 @@
   "description": "U.S. mergers and acquisitions (stacked bars) — recreated without annotations or captions.",
   "width": 480,
   "height": 300,
-  "padding": { "left": 50, "right": 16, "top": 46, "bottom": 56 },
+  "padding": {
+    "left": 50,
+    "right": 16,
+    "top": 46,
+    "bottom": 56
+  },
   "background": "white",
-  "autosize": { "type": "pad", "contains": "padding" },
-
+  "autosize": {
+    "type": "pad",
+    "contains": "padding"
+  },
   "title": {
     "text": "U.S. mergers and acquisitions",
     "anchor": "start",
@@ -15,48 +22,123 @@
     "fontWeight": "bold",
     "offset": 6
   },
-
   "data": [
     {
       "name": "table",
       "values": [
-        { "label": "'10", "successful": 0.75, "withdrawn": 0.12 },
-        { "label": "'11", "successful": 0.95, "withdrawn": 0.10 },
-        { "label": "'12", "successful": 0.90, "withdrawn": 0.13 },
-        { "label": "'13", "successful": 0.98, "withdrawn": 0.16 },
-        { "label": "'14", "successful": 1.35, "withdrawn": 0.28 },
-        { "label": "'15", "successful": 1.78, "withdrawn": 0.22 },
-        { "label": "'16", "successful": 1.90, "withdrawn": 0.38 },
-        { "label": "'17", "successful": 1.58, "withdrawn": 0.16 },
-        { "label": "'18", "successful": 1.76, "withdrawn": 0.12 },
-        { "label": "'19", "successful": 1.55, "withdrawn": 0.09 },
-        { "label": "'20", "successful": 1.38, "withdrawn": 0.14 },
-        { "label": "'21", "successful": 2.62, "withdrawn": 0.14 },
-        { "label": "'22", "successful": 1.62, "withdrawn": 0.14 },
-        { "label": "'23 YTD", "successful": 0.28, "withdrawn": 0.08 }
+        {
+          "label": "'10",
+          "successful": 0.75,
+          "withdrawn": 0.12
+        },
+        {
+          "label": "'11",
+          "successful": 0.95,
+          "withdrawn": 0.1
+        },
+        {
+          "label": "'12",
+          "successful": 0.9,
+          "withdrawn": 0.13
+        },
+        {
+          "label": "'13",
+          "successful": 0.98,
+          "withdrawn": 0.16
+        },
+        {
+          "label": "'14",
+          "successful": 1.35,
+          "withdrawn": 0.28
+        },
+        {
+          "label": "'15",
+          "successful": 1.78,
+          "withdrawn": 0.22
+        },
+        {
+          "label": "'16",
+          "successful": 1.9,
+          "withdrawn": 0.38
+        },
+        {
+          "label": "'17",
+          "successful": 1.58,
+          "withdrawn": 0.16
+        },
+        {
+          "label": "'18",
+          "successful": 1.76,
+          "withdrawn": 0.12
+        },
+        {
+          "label": "'19",
+          "successful": 1.55,
+          "withdrawn": 0.09
+        },
+        {
+          "label": "'20",
+          "successful": 1.38,
+          "withdrawn": 0.14
+        },
+        {
+          "label": "'21",
+          "successful": 2.62,
+          "withdrawn": 0.14
+        },
+        {
+          "label": "'22",
+          "successful": 1.62,
+          "withdrawn": 0.14
+        },
+        {
+          "label": "'23 YTD",
+          "successful": 0.28,
+          "withdrawn": 0.08
+        }
       ]
     },
     {
       "name": "stacked",
       "source": "table",
       "transform": [
-        { "type": "fold", "fields": ["successful", "withdrawn"], "as": ["series", "value"] },
+        {
+          "type": "fold",
+          "fields": [
+            "successful",
+            "withdrawn"
+          ],
+          "as": [
+            "series",
+            "value"
+          ]
+        },
         {
           "type": "stack",
-          "groupby": ["label"],
+          "groupby": [
+            "label"
+          ],
           "field": "value",
-          "sort": { "field": "series", "order": "ascending" },
-          "as": ["y0", "y1"]
+          "sort": {
+            "field": "series",
+            "order": "ascending"
+          },
+          "as": [
+            "y0",
+            "y1"
+          ]
         }
       ]
     }
   ],
-
   "scales": [
     {
       "name": "x",
       "type": "band",
-      "domain": { "data": "table", "field": "label" },
+      "domain": {
+        "data": "table",
+        "field": "label"
+      },
       "range": "width",
       "paddingInner": 0.35,
       "paddingOuter": 0.15
@@ -64,7 +146,10 @@
     {
       "name": "y",
       "type": "linear",
-      "domain": [0, 3],
+      "domain": [
+        0,
+        3
+      ],
       "nice": false,
       "range": "height",
       "zero": true
@@ -72,16 +157,25 @@
     {
       "name": "color",
       "type": "ordinal",
-      "domain": ["successful", "withdrawn"],
-      "range": ["#9FBFD3", "#B07A18"]
+      "domain": [
+        "successful",
+        "withdrawn"
+      ],
+      "range": [
+        "#9FBFD3",
+        "#B07A18"
+      ]
     }
   ],
-
   "axes": [
     {
       "orient": "left",
       "scale": "y",
-      "values": [1, 2, 3],
+      "values": [
+        1,
+        2,
+        3
+      ],
       "tickSize": 0,
       "labelFont": "sans-serif",
       "labelFontSize": 11,
@@ -90,7 +184,10 @@
       "grid": true,
       "gridColor": "#d9d9d9",
       "gridWidth": 1,
-      "gridDash": [2, 3]
+      "gridDash": [
+        2,
+        3
+      ]
     },
     {
       "orient": "bottom",
@@ -104,7 +201,6 @@
       "labelExpr": "indexof([\"'10\",\"'15\",\"'20\",\"'23 YTD\"], datum.value) >= 0 ? datum.value : ''"
     }
   ],
-
   "legends": [
     {
       "title": "Total value of...",
@@ -127,41 +223,74 @@
       "offset": 0
     }
   ],
-
   "marks": [
     {
       "type": "rect",
-      "from": { "data": "stacked" },
+      "from": {
+        "data": "stacked"
+      },
       "encode": {
         "enter": {
-          "x": { "scale": "x", "field": "label" },
-          "width": { "scale": "x", "band": 1 },
-          "y": { "scale": "y", "field": "y1" },
-          "y2": { "scale": "y", "field": "y0" },
-          "fill": { "scale": "color", "field": "series" }
+          "x": {
+            "scale": "x",
+            "field": "label"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "y1"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "y0"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          }
         }
       }
     },
-
     {
       "type": "text",
       "encode": {
         "enter": {
-          "x": { "value": 0 },
-          "y": { "value": -8 },
-          "text": { "value": "$3 trillion" },
-          "align": { "value": "left" },
-          "baseline": { "value": "top" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 12 },
-          "fill": { "value": "#6f6f6f" }
+          "x": {
+            "value": 0
+          },
+          "y": {
+            "value": -8
+          },
+          "text": {
+            "value": "$3 trillion"
+          },
+          "align": {
+            "value": "left"
+          },
+          "baseline": {
+            "value": "top"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#6f6f6f"
+          }
         }
       }
     }
   ],
-
   "config": {
-    "style": { "cell": { "stroke": "transparent" } }
+    "style": {
+      "cell": {
+        "stroke": "transparent"
+      }
+    }
   }
 }
-

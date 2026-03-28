@@ -10,9 +10,21 @@
     {
       "name": "source_0",
       "values": [
-        {"category": "Sky", "value": 75, "order": 3},
-        {"category": "Shady side of a pyramid", "value": 10, "order": 1},
-        {"category": "Sunny side of a pyramid", "value": 15, "order": 2}
+        {
+          "category": "Sky",
+          "value": 75,
+          "order": 3
+        },
+        {
+          "category": "Shady side of a pyramid",
+          "value": 10,
+          "order": 1
+        },
+        {
+          "category": "Sunny side of a pyramid",
+          "value": 15,
+          "order": 2
+        }
       ]
     },
     {
@@ -23,8 +35,18 @@
           "type": "stack",
           "groupby": [],
           "field": "value",
-          "sort": {"field": ["order"], "order": ["ascending"]},
-          "as": ["value_start", "value_end"],
+          "sort": {
+            "field": [
+              "order"
+            ],
+            "order": [
+              "ascending"
+            ]
+          },
+          "as": [
+            "value_start",
+            "value_end"
+          ],
           "offset": "zero"
         },
         {
@@ -38,20 +60,43 @@
     {
       "name": "marks",
       "type": "arc",
-      "style": ["arc"],
-      "from": {"data": "data_0"},
+      "style": [
+        "arc"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "outerRadius": {"value": 80},
-          "fill": {"scale": "color", "field": "category"},
+          "outerRadius": {
+            "value": 80
+          },
+          "fill": {
+            "scale": "color",
+            "field": "category"
+          },
           "description": {
             "signal": "\"value: \" + (format(datum[\"value\"], \"\")) + \"; category: \" + (isValid(datum[\"category\"]) ? isArray(datum[\"category\"]) ? join(datum[\"category\"], ' ') : datum[\"category\"] : \"\"+datum[\"category\"]) + \"; order: \" + (isValid(datum[\"order\"]) ? isArray(datum[\"order\"]) ? join(datum[\"order\"], ' ') : datum[\"order\"] : \"\"+datum[\"order\"])"
           },
-          "x": {"signal": "width", "mult": 0.5},
-          "y": {"signal": "height", "mult": 0.5},
-          "innerRadius": {"value": 0},
-          "startAngle": {"scale": "theta", "field": "value_end"},
-          "endAngle": {"scale": "theta", "field": "value_start"}
+          "x": {
+            "signal": "width",
+            "mult": 0.5
+          },
+          "y": {
+            "signal": "height",
+            "mult": 0.5
+          },
+          "innerRadius": {
+            "value": 0
+          },
+          "startAngle": {
+            "scale": "theta",
+            "field": "value_end"
+          },
+          "endAngle": {
+            "scale": "theta",
+            "field": "value_start"
+          }
         }
       }
     }
@@ -60,15 +105,32 @@
     {
       "name": "theta",
       "type": "linear",
-      "domain": {"data": "data_0", "fields": ["value_start", "value_end"]},
-      "range": [2.35619449, 8.639379797],
+      "domain": {
+        "data": "data_0",
+        "fields": [
+          "value_start",
+          "value_end"
+        ]
+      },
+      "range": [
+        2.35619449,
+        8.639379797
+      ],
       "zero": true
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": ["Sky", "Shady side of a pyramid", "Sunny side of a pyramid"],
-      "range": ["#416D9D", "#674028", "#DEAC58"]
+      "domain": [
+        "Sky",
+        "Shady side of a pyramid",
+        "Sunny side of a pyramid"
+      ],
+      "range": [
+        "#416D9D",
+        "#674028",
+        "#DEAC58"
+      ]
     }
   ],
   "legends": [

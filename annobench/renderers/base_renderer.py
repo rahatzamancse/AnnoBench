@@ -19,8 +19,8 @@ class RendererError(Exception):
 class RendererResult:
     """Result of a rendering operation."""
     success: bool
-    image_data: Optional[bytes] = None  # PNG image bytes
-    image_base64: Optional[str] = None  # Base64 encoded PNG
+    raster_data: Optional[bytes] = None  # PNG bytes
+    raster_base64: Optional[str] = None  # Base64 encoded PNG
     error: Optional[str] = None
     logs: Optional[str] = None  # Stdout/stderr from the rendering process
 
@@ -29,8 +29,8 @@ class RendererResult:
         """Create a successful result from PNG bytes."""
         return cls(
             success=True,
-            image_data=png_bytes,
-            image_base64=base64.b64encode(png_bytes).decode("utf-8"),
+            raster_data=png_bytes,
+            raster_base64=base64.b64encode(png_bytes).decode("utf-8"),
             logs=logs,
         )
 
@@ -118,14 +118,14 @@ class BaseRenderer(ABC):
     @abstractmethod
     async def render(self, code: str, **kwargs) -> RendererResult:
         """
-        Render code to a PNG image.
+        Render code to a PNG raster.
 
         Args:
             code: The source code to render.
             **kwargs: Additional renderer-specific options.
 
         Returns:
-            RendererResult containing the PNG image or error information.
+            RendererResult containing the PNG raster or error information.
         """
         pass
 

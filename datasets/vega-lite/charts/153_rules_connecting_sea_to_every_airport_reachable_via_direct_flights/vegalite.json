@@ -37,8 +37,12 @@
           "field": "latitude",
           "type": "quantitative"
         },
-        "size": {"value": 5},
-        "color": {"value": "gray"}
+        "size": {
+          "value": 5
+        },
+        "color": {
+          "value": "gray"
+        }
       }
     },
     {
@@ -46,7 +50,12 @@
         "url": "data/flights-airport.csv"
       },
       "transform": [
-        {"filter": {"field": "origin", "equal": "SEA"}},
+        {
+          "filter": {
+            "field": "origin",
+            "equal": "SEA"
+          }
+        },
         {
           "lookup": "origin",
           "from": {
@@ -54,9 +63,15 @@
               "url": "data/airports.csv"
             },
             "key": "iata",
-            "fields": ["latitude", "longitude"]
+            "fields": [
+              "latitude",
+              "longitude"
+            ]
           },
-          "as": ["origin_latitude", "origin_longitude"]
+          "as": [
+            "origin_latitude",
+            "origin_longitude"
+          ]
         },
         {
           "lookup": "destination",
@@ -65,9 +80,15 @@
               "url": "data/airports.csv"
             },
             "key": "iata",
-            "fields": ["latitude", "longitude"]
+            "fields": [
+              "latitude",
+              "longitude"
+            ]
           },
-          "as": ["dest_latitude", "dest_longitude"]
+          "as": [
+            "dest_latitude",
+            "dest_longitude"
+          ]
         }
       ],
       "projection": {
@@ -83,8 +104,12 @@
           "field": "origin_latitude",
           "type": "quantitative"
         },
-        "longitude2": {"field": "dest_longitude"},
-        "latitude2": {"field": "dest_latitude"}
+        "longitude2": {
+          "field": "dest_longitude"
+        },
+        "latitude2": {
+          "field": "dest_latitude"
+        }
       }
     }
   ]

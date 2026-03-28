@@ -39,9 +39,9 @@ class RevisitStudyMetadata:
 
 
 class RevisitExportError(Exception):
-    def __init__(self, message: str, missing_images: list[str] | None = None):
+    def __init__(self, message: str, missing_rasters: list[str] | None = None):
         super().__init__(message)
-        self.missing_images = missing_images
+        self.missing_rasters = missing_rasters
 
 
 def _sanitize_prefix(run_id: str) -> str:
@@ -64,37 +64,37 @@ def _preprocess_template(content: str, env: dict[str, str]) -> str:
     return re.sub(r"\{\{(\w+)\}\}", repl, content)
 
 
-def _get_task_images(
+def _get_task_rasters(
     task_dir: Path,
     task_result: TaskResult,
 ) -> dict[str, Path | None]:
-    """Resolve input and output image paths from a task_dir."""
-    images: dict[str, Path | None] = {"input": None, "output": None}
-    annotation_images = task_result.metadata.get("annotation_images", {})
+    """Resolve input and output raster paths from a task_dir."""
+    rasters: dict[str, Path | None] = {"input": None, "output": None}
+    annotation_rasters = task_result.metadata.get("annotation_rasters", {})
 
-    original_path = annotation_images.get("original")
+    original_path = annotation_rasters.get("original")
     if original_path:
         full = task_dir / original_path
         if full.exists():
-            images["input"] = full
+            rasters["input"] = full
 
-    if images["input"] is None:
-        input_images = annotation_images.get("input_images") or {}
-        for rel_path in input_images.values():
+    if rasters["input"] is None:
+        input_rasters = annotation_rasters.get("input_rasters") or {}
+        for rel_path in input_rasters.values():
             if not rel_path:
                 continue
             full = task_dir / rel_path
             if full.exists():
-                images["input"] = full
+                rasters["input"] = full
                 break
 
-    annotated_path = annotation_images.get("annotated")
+    annotated_path = annotation_rasters.get("annotated")
     if annotated_path:
         full = task_dir / annotated_path
         if full.exists():
-            images["output"] = full
+            rasters["output"] = full
 
-    return images
+    return rasters
 
 
 def _build_revisit_config(
@@ -116,9 +116,9 @@ def _build_revisit_config(
     qa_rubric = get_rubric("qa")
 
     base_components = {
-        "image-output-base": {
+        "raster-output-base": {
             "type": "website",
-            "path": f"{study_name}/assets/image-output-stimulus.html",
+            "path": f"{study_name}/assets/raster-output-stimulus.html",
             "instruction": "",
             "instructionLocation": "sidebar",
             "nextButtonLocation": "sidebar",
@@ -309,7 +309,7 @@ def export_revisit_study(
     env = _template_env(study_name, metadata)
 
     buf = io.BytesIO()
-    missing_images: list[str] = []
+    missing_rasters: list[str] = []
     task_components: list[dict] = []
 
     def _add_template_file(zf: zipfile.ZipFile, src: Path, arcname: str) -> None:
@@ -348,17 +348,17 @@ def export_revisit_study(
             seen_components.add(component_key)
 
             task_dir = entry.result_manager.get_task_dir(entry.dataset_id, chart_id, task_id)
-            images = _get_task_images(task_dir, task_result)
+            rasters = _get_task_rasters(task_dir, task_result)
 
-            if images["input"] is None:
-                missing_images.append(f"{prefix}/{task_key}: input image")
+            if rasters["input"] is None:
+                missing_rasters.append(f"{prefix}/{task_key}: input raster")
                 continue
 
             rel_dir = f"{prefix}/{chart_id}/{task_id}"
             input_zip_path = f"{assets_prefix}/{rel_dir}/input.png"
-            zf.write(images["input"], input_zip_path)
+            zf.write(rasters["input"], input_zip_path)
 
-            output_image = images["output"]
+            output_raster = rasters["output"]
 
             meta = {
                 "datasetId": entry.dataset_id,
@@ -368,29 +368,29 @@ def export_revisit_study(
                 "benchmarkConfig": entry.benchmark_config,
             }
 
-            if output_image is not None:
+            if output_raster is not None:
                 output_zip_path = f"{assets_prefix}/{rel_dir}/output.png"
-                zf.write(output_image, output_zip_path)
+                zf.write(output_raster, output_zip_path)
 
                 task_components.append({
                     "key": component_key,
                     "task_key": task_key,
-                    "base": "image-output-base",
+                    "base": "raster-output-base",
                     "parameters": {
                         "taskPrompt": task_result.prompt,
                         "taskType": task_type,
                         "chartId": chart_id,
                         "taskId": task_id,
                         "configGroup": entry.group_prefix,
-                        "inputImage": f"{rel_dir}/input.png",
-                        "outputImage": f"{rel_dir}/output.png",
+                        "inputRaster": f"{rel_dir}/input.png",
+                        "outputRaster": f"{rel_dir}/output.png",
                         "meta": meta,
                     },
                 })
             else:
                 model_output = task_result.model_output or ""
-                if model_output == "[IMAGE_OUTPUT]":
-                    missing_images.append(f"{prefix}/{task_key}: output image")
+                if model_output == "[RASTER_OUTPUT]":
+                    missing_rasters.append(f"{prefix}/{task_key}: output raster")
                     continue
 
                 text_base = "text-output-annotation-base" if task_type == "annotation" else "text-output-base"
@@ -404,7 +404,7 @@ def export_revisit_study(
                         "chartId": chart_id,
                         "taskId": task_id,
                         "configGroup": entry.group_prefix,
-                        "inputImage": f"{rel_dir}/input.png",
+                        "inputRaster": f"{rel_dir}/input.png",
                         "modelOutput": model_output,
                         "meta": meta,
                     },
@@ -413,7 +413,7 @@ def export_revisit_study(
         if not task_components:
             raise RevisitExportError(
                 "No valid tasks found across the selected runs to export",
-                missing_images=missing_images or None,
+                missing_rasters=missing_rasters or None,
             )
 
         if chunk_size is not None and chunk_size > 0:

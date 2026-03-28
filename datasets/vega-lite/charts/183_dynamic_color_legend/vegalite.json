@@ -1,13 +1,45 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "title": "Seattle Weather, 2012-2015",
-  "data": {"url": "data/seattle-weather.csv"},
+  "data": {
+    "url": "data/seattle-weather.csv"
+  },
   "params": [
-    {"name": "color_rain", "value": "#4682b4", "bind": {"input": "color"}},
-    {"name": "color_sun", "value": "#4682b4", "bind": {"input": "color"}},
-    {"name": "color_fog", "value": "#4682b4", "bind": {"input": "color"}},
-    {"name": "color_drizzle", "value": "#4682b4", "bind": {"input": "color"}},
-    {"name": "color_snow", "value": "#4682b4", "bind": {"input": "color"}}
+    {
+      "name": "color_rain",
+      "value": "#4682b4",
+      "bind": {
+        "input": "color"
+      }
+    },
+    {
+      "name": "color_sun",
+      "value": "#4682b4",
+      "bind": {
+        "input": "color"
+      }
+    },
+    {
+      "name": "color_fog",
+      "value": "#4682b4",
+      "bind": {
+        "input": "color"
+      }
+    },
+    {
+      "name": "color_drizzle",
+      "value": "#4682b4",
+      "bind": {
+        "input": "color"
+      }
+    },
+    {
+      "name": "color_snow",
+      "value": "#4682b4",
+      "bind": {
+        "input": "color"
+      }
+    }
   ],
   "vconcat": [
     {
@@ -19,13 +51,29 @@
             "field": "weather",
             "type": "nominal",
             "scale": {
-              "domain": ["sun", "fog", "drizzle", "rain", "snow"],
+              "domain": [
+                "sun",
+                "fog",
+                "drizzle",
+                "rain",
+                "snow"
+              ],
               "range": [
-                {"expr": "color_sun"},
-                {"expr": "color_fog"},
-                {"expr": "color_drizzle"},
-                {"expr": "color_rain"},
-                {"expr": "color_snow"}
+                {
+                  "expr": "color_sun"
+                },
+                {
+                  "expr": "color_fog"
+                },
+                {
+                  "expr": "color_drizzle"
+                },
+                {
+                  "expr": "color_rain"
+                },
+                {
+                  "expr": "color_snow"
+                }
               ]
             }
           },
@@ -34,19 +82,31 @@
         "size": {
           "title": "Precipitation",
           "field": "precipitation",
-          "scale": {"domain": [-1, 50]},
+          "scale": {
+            "domain": [
+              -1,
+              50
+            ]
+          },
           "type": "quantitative"
         },
         "x": {
           "field": "date",
           "timeUnit": "monthdate",
           "title": "Date",
-          "axis": {"format": "%b"}
+          "axis": {
+            "format": "%b"
+          }
         },
         "y": {
           "title": "Maximum Daily Temperature (C)",
           "field": "temp_max",
-          "scale": {"domain": [-5, 40]},
+          "scale": {
+            "domain": [
+              -5,
+              40
+            ]
+          },
           "type": "quantitative"
         }
       },
@@ -54,9 +114,23 @@
       "height": 300,
       "mark": "point",
       "params": [
-        {"name": "brush", "select": {"type": "interval", "encodings": ["x"]}}
+        {
+          "name": "brush",
+          "select": {
+            "type": "interval",
+            "encodings": [
+              "x"
+            ]
+          }
+        }
       ],
-      "transform": [{"filter": {"param": "click"}}]
+      "transform": [
+        {
+          "filter": {
+            "param": "click"
+          }
+        }
+      ]
     },
     {
       "encoding": {
@@ -64,19 +138,37 @@
           "condition": {
             "param": "click",
             "field": "weather"
-
           },
           "value": "lightgray"
         },
-        "x": {"aggregate": "count"},
-        "y": {"title": "Weather", "field": "weather"}
+        "x": {
+          "aggregate": "count"
+        },
+        "y": {
+          "title": "Weather",
+          "field": "weather"
+        }
       },
       "width": 600,
       "mark": "bar",
       "params": [
-        {"name": "click", "select": {"type": "point", "encodings": ["color"]}}
+        {
+          "name": "click",
+          "select": {
+            "type": "point",
+            "encodings": [
+              "color"
+            ]
+          }
+        }
       ],
-      "transform": [{"filter": {"param": "brush"}}]
+      "transform": [
+        {
+          "filter": {
+            "param": "brush"
+          }
+        }
+      ]
     }
   ]
 }

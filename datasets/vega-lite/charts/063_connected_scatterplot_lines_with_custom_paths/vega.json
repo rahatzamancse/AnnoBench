@@ -9,7 +9,9 @@
     {
       "name": "source_0",
       "url": "data/driving.json",
-      "format": {"type": "json"}
+      "format": {
+        "type": "json"
+      }
     },
     {
       "name": "data_0",
@@ -26,17 +28,36 @@
     {
       "name": "layer_0_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": ["datum[\"year\"]"], "order": ["ascending"]},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": [
+          "datum[\"year\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#4c78a8"},
+          "stroke": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"miles: \" + (format(datum[\"miles\"], \"\")) + \"; gas: \" + (format(datum[\"gas\"], \"\")) + \"; year: \" + (isValid(datum[\"year\"]) ? isArray(datum[\"year\"]) ? join(datum[\"year\"], ' ') : datum[\"year\"] : \"\"+datum[\"year\"])"
           },
-          "x": {"scale": "x", "field": "miles"},
-          "y": {"scale": "y", "field": "gas"},
+          "x": {
+            "scale": "x",
+            "field": "miles"
+          },
+          "y": {
+            "scale": "y",
+            "field": "gas"
+          },
           "defined": {
             "signal": "isValid(datum[\"miles\"]) && isFinite(+datum[\"miles\"]) && isValid(datum[\"gas\"]) && isFinite(+datum[\"gas\"])"
           }
@@ -46,19 +67,42 @@
     {
       "name": "layer_1_marks",
       "type": "symbol",
-      "style": ["point"],
-      "sort": {"field": ["datum[\"year\"]"], "order": ["ascending"]},
-      "from": {"data": "data_0"},
+      "style": [
+        "point"
+      ],
+      "sort": {
+        "field": [
+          "datum[\"year\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
+      },
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 1},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 1
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"miles: \" + (format(datum[\"miles\"], \"\")) + \"; gas: \" + (format(datum[\"gas\"], \"\")) + \"; year: \" + (isValid(datum[\"year\"]) ? isArray(datum[\"year\"]) ? join(datum[\"year\"], ' ') : datum[\"year\"] : \"\"+datum[\"year\"])"
           },
-          "x": {"scale": "x", "field": "miles"},
-          "y": {"scale": "y", "field": "gas"}
+          "x": {
+            "scale": "x",
+            "field": "miles"
+          },
+          "y": {
+            "scale": "y",
+            "field": "gas"
+          }
         }
       }
     }
@@ -69,11 +113,22 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "miles"},
-          {"data": "data_0", "field": "miles"}
+          {
+            "data": "source_0",
+            "field": "miles"
+          },
+          {
+            "data": "data_0",
+            "field": "miles"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "zero": false,
       "nice": true
     },
@@ -82,11 +137,22 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "gas"},
-          {"data": "data_0", "field": "gas"}
+          {
+            "data": "source_0",
+            "field": "gas"
+          },
+          {
+            "data": "data_0",
+            "field": "gas"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "zero": false,
       "nice": true
     }
@@ -97,7 +163,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -111,7 +179,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -127,7 +197,9 @@
       "title": "miles",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -136,7 +208,9 @@
       "grid": false,
       "title": "gas",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

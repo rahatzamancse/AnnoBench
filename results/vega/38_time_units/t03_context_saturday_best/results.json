@@ -128,7 +128,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -165,12 +165,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -204,16 +204,16 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: data('flights')[? dayofweek(datum.unit0) == 6 && timeunit[0] == 'day'][0]\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Oe (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:7229)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38301\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38289)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)\n    at vegaToSvg (ext:<anon>:33:16)",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "51f3253f4e03/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "51f3253f4e03/input_vega.png"
         }
       },
@@ -224,12 +224,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -262,20 +262,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "dd2814fe925e/annotated.png",
             "diff": "dd2814fe925e/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "dd2814fe925e/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "dd2814fe925e/annotated.png",
         "diff": "dd2814fe925e/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "dd2814fe925e/input_vega.png"
         }
       },

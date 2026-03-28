@@ -9,20 +9,34 @@
     {
       "name": "source_0",
       "url": "data/barley.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["year", "site"],
-          "ops": ["median"],
-          "fields": ["yield"],
-          "as": ["median_yield"]
+          "groupby": [
+            "year",
+            "site"
+          ],
+          "ops": [
+            "median"
+          ],
+          "fields": [
+            "yield"
+          ],
+          "as": [
+            "median_yield"
+          ]
         }
       ]
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 50},
+    {
+      "name": "x_step",
+      "value": 50
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 1, 0.5) * x_step"
@@ -36,30 +50,55 @@
         "facet": {
           "name": "faceted_path_main",
           "data": "source_0",
-          "groupby": ["site"]
+          "groupby": [
+            "site"
+          ]
         }
       },
       "encode": {
         "update": {
-          "width": {"field": {"group": "width"}},
-          "height": {"field": {"group": "height"}}
+          "width": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "height": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       },
       "marks": [
         {
           "name": "marks",
           "type": "line",
-          "style": ["line"],
-          "sort": {"field": "x"},
-          "from": {"data": "faceted_path_main"},
+          "style": [
+            "line"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "faceted_path_main"
+          },
           "encode": {
             "update": {
-              "stroke": {"scale": "color", "field": "site"},
+              "stroke": {
+                "scale": "color",
+                "field": "site"
+              },
               "description": {
                 "signal": "\"year: \" + (isValid(datum[\"year\"]) ? isArray(datum[\"year\"]) ? join(datum[\"year\"], ' ') : datum[\"year\"] : \"\"+datum[\"year\"]) + \"; Median of yield: \" + (format(datum[\"median_yield\"], \"\")) + \"; site: \" + (isValid(datum[\"site\"]) ? isArray(datum[\"site\"]) ? join(datum[\"site\"], ' ') : datum[\"site\"] : \"\"+datum[\"site\"])"
               },
-              "x": {"scale": "x", "field": "year"},
-              "y": {"scale": "y", "field": "median_yield"},
+              "x": {
+                "scale": "x",
+                "field": "year"
+              },
+              "y": {
+                "scale": "y",
+                "field": "median_yield"
+              },
               "defined": {
                 "signal": "isValid(datum[\"median_yield\"]) && isFinite(+datum[\"median_yield\"])"
               }
@@ -73,22 +112,42 @@
     {
       "name": "x",
       "type": "point",
-      "domain": {"data": "source_0", "field": "year", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "year",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "padding": 0.5
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "median_yield"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "median_yield"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "site", "sort": true},
+      "domain": {
+        "data": "source_0",
+        "field": "site",
+        "sort": true
+      },
       "range": "category"
     }
   ],
@@ -98,7 +157,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -123,9 +184,17 @@
       "grid": false,
       "title": "Median of yield",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "legends": [{"stroke": "color", "symbolType": "stroke", "title": "site"}]
+  "legends": [
+    {
+      "stroke": "color",
+      "symbolType": "stroke",
+      "title": "site"
+    }
+  ]
 }

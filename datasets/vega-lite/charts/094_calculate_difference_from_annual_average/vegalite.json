@@ -5,24 +5,36 @@
     "url": "data/movies.json"
   },
   "transform": [
-      {"filter": "datum['IMDB Rating'] != null"},
-      {"timeUnit": "year", "field": "Release Date", "as": "year"},
-      {
-        "joinaggregate": [{
+    {
+      "filter": "datum['IMDB Rating'] != null"
+    },
+    {
+      "timeUnit": "year",
+      "field": "Release Date",
+      "as": "year"
+    },
+    {
+      "joinaggregate": [
+        {
           "op": "mean",
           "field": "IMDB Rating",
           "as": "AverageYearRating"
-        }],
-        "groupby": [
-          "year"
-        ]
-      },
-      {
-        "filter": "(datum['IMDB Rating'] - datum.AverageYearRating) > 2.5"
-      }
+        }
+      ],
+      "groupby": [
+        "year"
+      ]
+    },
+    {
+      "filter": "(datum['IMDB Rating'] - datum.AverageYearRating) > 2.5"
+    }
   ],
-  "layer": [{
-      "mark": {"type": "bar", "clip": true},
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "clip": true
+      },
       "encoding": {
         "x": {
           "field": "IMDB Rating",
@@ -46,7 +58,9 @@
           "field": "Title",
           "type": "ordinal"
         },
-        "color": {"value": "red"}
+        "color": {
+          "value": "red"
+        }
       }
     }
   ]

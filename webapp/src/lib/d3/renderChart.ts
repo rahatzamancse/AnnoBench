@@ -12,6 +12,8 @@ import type {
 const BAR_CAT_GAP = 0.3;
 const BAR_GAP_RATIO = 0;
 const ANIM_MS = 600;
+/** When hovering a series, non-matching marks fade to this opacity. */
+const SERIES_DIM_OPACITY = 0.12;
 
 function easeCubicOut(t: number): number {
 	return 1 - (1 - t) ** 3;
@@ -161,7 +163,7 @@ function renderGroupedBar(
 	let lx = 0;
 	for (let si = 0; si < nSer; si++) {
 		const s = series[si]!;
-		const lg = legend.append('g').attr('transform', `translate(${lx},0)`);
+		const lg = legend.append('g').attr('transform', `translate(${lx},0)`).attr('class', 'gbar-legend-item').attr('data-si', String(si));
 		lg.append('rect').attr('width', 14).attr('height', 10).attr('fill', s.color).attr('opacity', 0.85).attr('rx', 2);
 		const t = lg
 			.append('text')
@@ -177,23 +179,22 @@ function renderGroupedBar(
 	const usable = bandW * (1 - BAR_CAT_GAP);
 	const barW = nSer > 0 ? usable / nSer : 0;
 
-	const ciG = g.append('g').attr('class', 'ci-layer');
-	for (let di = 0; di < categories.length; di++) {
-		const xBandStart = x0(categories[di]) ?? 0;
-		const cx0 = xBandStart + (bandW - usable) / 2;
-		for (let si = 0; si < nSer; si++) {
-			const s = series[si]!;
-			const v = s.values[di] ?? 0;
-			const xBar = cx0 + si * barW;
-			const wBar = barW;
-			const y0p = y(0);
-			const y1p = y(v);
-			g.append('path')
-				.attr('fill', s.color)
-				.attr('opacity', 0.85)
-				.attr('d', roundedTopBarPath(xBar, y1p, wBar, y0p, 3));
-		}
+	const cellsLayer = g.append('g').attr('class', 'gbar-cells');
+	const hitsLayer = g.append('g').attr('class', 'gbar-hits');
+
+	function applyGroupedBarSeriesFocus(activeSi: number | null) {
+		cellsLayer.selectAll('g.gbar-cell').style('opacity', function () {
+			const s = +(d3.select(this).attr('data-si') ?? -1);
+			if (activeSi === null) return '1';
+			return s === activeSi ? '1' : String(SERIES_DIM_OPACITY);
+		});
+		legend.selectAll('g.gbar-legend-item').style('opacity', function () {
+			const s = +(d3.select(this).attr('data-si') ?? -1);
+			if (activeSi === null) return '1';
+			return s === activeSi ? '1' : String(SERIES_DIM_OPACITY);
+		});
 	}
+
 	for (let di = 0; di < categories.length; di++) {
 		const xBandStart = x0(categories[di]) ?? 0;
 		const cx0 = xBandStart + (bandW - usable) / 2;
@@ -204,12 +205,33 @@ function renderGroupedBar(
 			const high = s.errorHigh[di] ?? v;
 			const xBar = cx0 + si * barW;
 			const wBar = barW;
+			const y0p = y(0);
+			const y1p = y(v);
 			const cx = xBar + wBar / 2;
 			const capW = Math.min(wBar * 0.3, 6);
 			const ciColor = s.color;
 			const hy = y(high);
 			const ly = y(low);
-			ciG
+
+			const cell = cellsLayer.append('g').attr('class', 'gbar-cell').attr('data-si', String(si)).attr('data-di', String(di));
+			cell
+				.append('path')
+				.attr('fill', s.color)
+				.attr('opacity', 0.85)
+				.attr('d', roundedTopBarPath(xBar, y1p, wBar, y0p, 3));
+			const topY = Math.min(y1p, hy);
+			const labelY = Math.max(11, topY - 5);
+			cell
+				.append('text')
+				.attr('x', cx)
+				.attr('y', labelY)
+				.attr('text-anchor', 'middle')
+				.attr('dominant-baseline', 'alphabetic')
+				.attr('fill', theme.textPrimary)
+				.attr('font-size', 10)
+				.attr('font-weight', '600')
+				.text(v.toFixed(2));
+			cell
 				.append('line')
 				.attr('x1', cx)
 				.attr('x2', cx)
@@ -218,7 +240,7 @@ function renderGroupedBar(
 				.attr('stroke', ciColor)
 				.attr('stroke-width', 1.5)
 				.attr('opacity', 0.7);
-			ciG
+			cell
 				.append('line')
 				.attr('x1', cx - capW)
 				.attr('x2', cx + capW)
@@ -227,7 +249,7 @@ function renderGroupedBar(
 				.attr('stroke', ciColor)
 				.attr('stroke-width', 2)
 				.attr('opacity', 0.7);
-			ciG
+			cell
 				.append('line')
 				.attr('x1', cx - capW)
 				.attr('x2', cx + capW)
@@ -236,45 +258,34 @@ function renderGroupedBar(
 				.attr('stroke', ciColor)
 				.attr('stroke-width', 2)
 				.attr('opacity', 0.7);
+
+			const catLabel = categories[di]!;
+			hitsLayer
+				.append('rect')
+				.attr('x', xBar)
+				.attr('y', 0)
+				.attr('width', wBar)
+				.attr('height', innerH)
+				.attr('fill', 'transparent')
+				.style('cursor', 'crosshair')
+				.on('pointerenter', (evt: PointerEvent) => {
+					applyGroupedBarSeriesFocus(si);
+					const val = s.values[di] ?? 0;
+					const n = s.counts[di] ?? 0;
+					const marker = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:4px;vertical-align:middle;"></span>`;
+					const nSuffix = tooltipShowN ? ` <span style="color:${theme.textMuted}">(n=${n})</span>` : '';
+					const html = `<strong style="color:${theme.textPrimary}">${catLabel}</strong><br/>${marker}<span style="color:${theme.textSecondary}">${s.name}:</span> <strong style="color:${theme.textPrimary}">${val.toFixed(2)}</strong>${nSuffix}`;
+					showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
+				})
+				.on('pointermove', (evt: PointerEvent) => {
+					showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
+				})
+				.on('pointerleave', () => {
+					applyGroupedBarSeriesFocus(null);
+					hideTooltip(tooltipEl);
+				});
 		}
 	}
-
-	const overlay = g
-		.append('g')
-		.attr('class', 'hover-overlay')
-		.selectAll('rect')
-		.data(categories)
-		.join('rect')
-		.attr('x', (d) => x0(d) ?? 0)
-		.attr('y', 0)
-		.attr('width', x0.bandwidth())
-		.attr('height', innerH)
-		.attr('fill', theme.axisPointerShadow)
-		.attr('opacity', 0)
-		.style('cursor', 'crosshair');
-
-	overlay
-		.on('mouseenter', function (evt: PointerEvent, d) {
-			d3.select(this).attr('opacity', 1);
-			const di = categories.indexOf(d);
-			let html = `<strong style="color:${theme.textPrimary}">${d}</strong><br/>`;
-			for (let si = 0; si < nSer; si++) {
-				const s = series[si]!;
-				const val = s.values[di] ?? 0;
-				const n = s.counts[di] ?? 0;
-				const marker = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:4px;vertical-align:middle;"></span>`;
-				const nSuffix = tooltipShowN ? ` <span style="color:${theme.textMuted}">(n=${n})</span>` : '';
-				html += `${marker}<span style="color:${theme.textSecondary}">${s.name}:</span> <strong style="color:${theme.textPrimary}">${val.toFixed(2)}</strong>${nSuffix}<br/>`;
-			}
-			showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
-		})
-		.on('mousemove', function (evt: PointerEvent) {
-			showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
-		})
-		.on('mouseleave', function () {
-			d3.select(this).attr('opacity', 0);
-			hideTooltip(tooltipEl);
-		});
 }
 
 function cellProfile(
@@ -355,7 +366,7 @@ function renderViolin(
 	const legend = svg.append('g').attr('transform', `translate(${M.left},8)`);
 	let lx = 0;
 	for (let si = 0; si < nSer; si++) {
-		const lg = legend.append('g').attr('transform', `translate(${lx},0)`);
+		const lg = legend.append('g').attr('transform', `translate(${lx},0)`).attr('class', 'vio-legend-item').attr('data-si', String(si));
 		lg.append('rect').attr('width', 14).attr('height', 10).attr('fill', seriesColors[si]!).attr('opacity', 0.85).attr('rx', 2);
 		const t = lg
 			.append('text')
@@ -371,6 +382,22 @@ function renderViolin(
 	const usable = bandW * (1 - BAR_CAT_GAP);
 	const slotW = nSer > 0 ? usable / nSer : 0;
 
+	const vPlot = g.append('g').attr('class', 'violin-plot');
+	const vHits = g.append('g').attr('class', 'violin-hits');
+
+	function applyViolinSeriesFocus(activeSi: number | null) {
+		vPlot.selectAll('g.vcell').style('opacity', function () {
+			const s = +(d3.select(this).attr('data-si') ?? -1);
+			if (activeSi === null) return '1';
+			return s === activeSi ? '1' : String(SERIES_DIM_OPACITY);
+		});
+		legend.selectAll('g.vio-legend-item').style('opacity', function () {
+			const s = +(d3.select(this).attr('data-si') ?? -1);
+			if (activeSi === null) return '1';
+			return s === activeSi ? '1' : String(SERIES_DIM_OPACITY);
+		});
+	}
+
 	for (let xi = 0; xi < xCats.length; xi++) {
 		const xBandStart = x0(xCats[xi]!) ?? 0;
 		const cx0 = xBandStart + (bandW - usable) / 2;
@@ -380,10 +407,11 @@ function renderViolin(
 			const cx = cx0 + si * slotW + slotW / 2;
 			const halfW = slotW * 0.42;
 			if (!profile || profile.n === 0) continue;
+			const cell = vPlot.append('g').attr('class', 'vcell').attr('data-si', String(si)).attr('data-xi', String(xi));
 			if (profile.kde.length === 0) {
 				if (profile.n === 1) {
 					const py = y(profile.avg);
-					g.append('circle').attr('cx', cx).attr('cy', py).attr('r', 3).attr('fill', color).attr('opacity', 0.85);
+					cell.append('circle').attr('cx', cx).attr('cy', py).attr('r', 3).attr('fill', color).attr('opacity', 0.85);
 				}
 				continue;
 			}
@@ -397,11 +425,12 @@ function renderViolin(
 				pts.push([cx + pt.d * halfW, py]);
 			}
 			const line = d3.line()(pts) ?? '';
-			g.append('path').attr('d', line).attr('fill', color).attr('opacity', 0.3);
-			g.append('path').attr('d', line).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.8);
+			cell.append('path').attr('d', line).attr('fill', color).attr('opacity', 0.3);
+			cell.append('path').attr('d', line).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.8);
 			const medY = y(profile.med);
 			const avgY = y(profile.avg);
-			g.append('line')
+			cell
+				.append('line')
 				.attr('x1', cx - halfW * 0.5)
 				.attr('x2', cx + halfW * 0.5)
 				.attr('y1', medY)
@@ -409,7 +438,8 @@ function renderViolin(
 				.attr('stroke', color)
 				.attr('stroke-width', 2)
 				.attr('opacity', 0.9);
-			g.append('circle')
+			cell
+				.append('circle')
 				.attr('cx', cx)
 				.attr('cy', avgY)
 				.attr('r', 2.5)
@@ -420,42 +450,44 @@ function renderViolin(
 		}
 	}
 
-	const overlay = g
-		.selectAll('rect.vhover')
-		.data(xCats)
-		.join('rect')
-		.attr('class', 'vhover')
-		.attr('x', (d) => x0(d) ?? 0)
-		.attr('y', 0)
-		.attr('width', x0.bandwidth())
-		.attr('height', innerH)
-		.attr('fill', theme.axisPointerShadow)
-		.attr('opacity', 0)
-		.style('cursor', 'crosshair');
-
-	overlay
-		.on('mouseenter', function (evt: PointerEvent, xLabel) {
-			d3.select(this).attr('opacity', 1);
-			const catIdx = xCats.indexOf(xLabel);
-			let html = `<strong style="color:${theme.textPrimary}">${xLabel}</strong><br/>`;
-			for (let si = 0; si < nSer; si++) {
-				const profile = cellProfile(spec, catIdx, si);
-				if (!profile || profile.n === 0) continue;
-				const seriesLabel = seriesLabels[si]!;
-				const c = seriesColors[si]!;
-				html += `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px;"></span>`;
-				html += `<span style="color:${theme.textSecondary}">${seriesLabel}:</span> `;
-				html += `<span style="color:${theme.textPrimary}">n=${profile.n}, med=${profile.med.toFixed(2)}, \u03BC=${profile.avg.toFixed(2)}, \u03C3=${profile.s.toFixed(2)}</span><br/>`;
-			}
-			showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
-		})
-		.on('mousemove', (evt: PointerEvent) => {
-			showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
-		})
-		.on('mouseleave', function () {
-			d3.select(this).attr('opacity', 0);
-			hideTooltip(tooltipEl);
-		});
+	for (let xi = 0; xi < xCats.length; xi++) {
+		const xBandStart = x0(xCats[xi]!) ?? 0;
+		const cx0 = xBandStart + (bandW - usable) / 2;
+		const xLabel = xCats[xi]!;
+		for (let si = 0; si < nSer; si++) {
+			const profile = cellProfile(spec, xi, si);
+			vHits
+				.append('rect')
+				.attr('x', cx0 + si * slotW)
+				.attr('y', 0)
+				.attr('width', slotW)
+				.attr('height', innerH)
+				.attr('fill', 'transparent')
+				.style('cursor', 'crosshair')
+				.on('pointerenter', (evt: PointerEvent) => {
+					applyViolinSeriesFocus(si);
+					if (!profile || profile.n === 0) {
+						const html = `<strong style="color:${theme.textPrimary}">${xLabel}</strong><br/><span style="color:${theme.textMuted}">${seriesLabels[si]}: no data</span>`;
+						showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
+						return;
+					}
+					const seriesLabel = seriesLabels[si]!;
+					const c = seriesColors[si]!;
+					let html = `<strong style="color:${theme.textPrimary}">${xLabel}</strong><br/>`;
+					html += `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px;"></span>`;
+					html += `<span style="color:${theme.textSecondary}">${seriesLabel}:</span> `;
+					html += `<span style="color:${theme.textPrimary}">n=${profile.n}, med=${profile.med.toFixed(2)}, \u03BC=${profile.avg.toFixed(2)}, \u03C3=${profile.s.toFixed(2)}</span>`;
+					showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
+				})
+				.on('pointermove', (evt: PointerEvent) => {
+					showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
+				})
+				.on('pointerleave', () => {
+					applyViolinSeriesFocus(null);
+					hideTooltip(tooltipEl);
+				});
+		}
+	}
 }
 
 function boxCell(spec: BoxplotChartSpec, xi: number, si: number): BoxplotChartSpec['cells'][number] | undefined {
@@ -532,7 +564,7 @@ function renderBoxplot(
 	const legend = svg.append('g').attr('transform', `translate(${M.left},8)`);
 	let lx = 0;
 	for (let si = 0; si < nSer; si++) {
-		const lg = legend.append('g').attr('transform', `translate(${lx},0)`);
+		const lg = legend.append('g').attr('transform', `translate(${lx},0)`).attr('class', 'box-legend-item').attr('data-si', String(si));
 		lg.append('rect').attr('width', 14).attr('height', 10).attr('fill', seriesColors[si]!).attr('opacity', 0.85).attr('rx', 2);
 		const t = lg
 			.append('text')
@@ -548,6 +580,22 @@ function renderBoxplot(
 	const usable = bandW * (1 - BAR_CAT_GAP);
 	const slotW = nSer > 0 ? usable / nSer : 0;
 
+	const bPlot = g.append('g').attr('class', 'box-plot');
+	const bHits = g.append('g').attr('class', 'box-hits');
+
+	function applyBoxplotSeriesFocus(activeSi: number | null) {
+		bPlot.selectAll('g.bcell').style('opacity', function () {
+			const s = +(d3.select(this).attr('data-si') ?? -1);
+			if (activeSi === null) return '1';
+			return s === activeSi ? '1' : String(SERIES_DIM_OPACITY);
+		});
+		legend.selectAll('g.box-legend-item').style('opacity', function () {
+			const s = +(d3.select(this).attr('data-si') ?? -1);
+			if (activeSi === null) return '1';
+			return s === activeSi ? '1' : String(SERIES_DIM_OPACITY);
+		});
+	}
+
 	for (let xi = 0; xi < xCats.length; xi++) {
 		const xBandStart = x0(xCats[xi]!) ?? 0;
 		const cx0 = xBandStart + (bandW - usable) / 2;
@@ -557,9 +605,10 @@ function renderBoxplot(
 			const cx = cx0 + si * slotW + slotW / 2;
 			const halfW = slotW * 0.35;
 			if (!stat || stat.n === 0) continue;
+			const cell = bPlot.append('g').attr('class', 'bcell').attr('data-si', String(si)).attr('data-xi', String(xi));
 			if (stat.n === 1) {
 				const py = y(stat.avg);
-				g.append('circle').attr('cx', cx).attr('cy', py).attr('r', 3).attr('fill', color).attr('opacity', 0.85);
+				cell.append('circle').attr('cx', cx).attr('cy', py).attr('r', 3).attr('fill', color).attr('opacity', 0.85);
 				continue;
 			}
 			const q1Y = y(stat.q1);
@@ -567,9 +616,10 @@ function renderBoxplot(
 			const q3Y = y(stat.q3);
 			const wLoY = y(stat.wLo);
 			const wHiY = y(stat.wHi);
-			g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', wLoY).attr('y2', q1Y).attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.7);
-			g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', q3Y).attr('y2', wHiY).attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.7);
-			g.append('line')
+			cell.append('line').attr('x1', cx).attr('x2', cx).attr('y1', wLoY).attr('y2', q1Y).attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.7);
+			cell.append('line').attr('x1', cx).attr('x2', cx).attr('y1', q3Y).attr('y2', wHiY).attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.7);
+			cell
+				.append('line')
 				.attr('x1', cx - halfW * 0.5)
 				.attr('x2', cx + halfW * 0.5)
 				.attr('y1', wLoY)
@@ -577,7 +627,8 @@ function renderBoxplot(
 				.attr('stroke', color)
 				.attr('stroke-width', 2)
 				.attr('opacity', 0.7);
-			g.append('line')
+			cell
+				.append('line')
 				.attr('x1', cx - halfW * 0.5)
 				.attr('x2', cx + halfW * 0.5)
 				.attr('y1', wHiY)
@@ -587,7 +638,8 @@ function renderBoxplot(
 				.attr('opacity', 0.7);
 			const boxTop = Math.min(q1Y, q3Y);
 			const boxH = Math.abs(q1Y - q3Y);
-			g.append('rect')
+			cell
+				.append('rect')
 				.attr('x', cx - halfW)
 				.attr('y', boxTop)
 				.attr('width', halfW * 2)
@@ -596,7 +648,8 @@ function renderBoxplot(
 				.attr('opacity', 0.3)
 				.attr('stroke', color)
 				.attr('stroke-width', 1.5);
-			g.append('line')
+			cell
+				.append('line')
 				.attr('x1', cx - halfW)
 				.attr('x2', cx + halfW)
 				.attr('y1', q2Y)
@@ -606,7 +659,8 @@ function renderBoxplot(
 				.attr('opacity', 0.95);
 			for (const ov of stat.outliers) {
 				const oy = y(ov);
-				g.append('circle')
+				cell
+					.append('circle')
 					.attr('cx', cx)
 					.attr('cy', oy)
 					.attr('r', 2)
@@ -618,42 +672,44 @@ function renderBoxplot(
 		}
 	}
 
-	const overlay = g
-		.selectAll('rect.bhover')
-		.data(xCats)
-		.join('rect')
-		.attr('class', 'bhover')
-		.attr('x', (d) => x0(d) ?? 0)
-		.attr('y', 0)
-		.attr('width', x0.bandwidth())
-		.attr('height', innerH)
-		.attr('fill', theme.axisPointerShadow)
-		.attr('opacity', 0)
-		.style('cursor', 'crosshair');
-
-	overlay
-		.on('mouseenter', function (evt: PointerEvent, xLabel) {
-			d3.select(this).attr('opacity', 1);
-			const catIdx = xCats.indexOf(xLabel);
-			let html = `<strong style="color:${theme.textPrimary}">${xLabel}</strong><br/>`;
-			for (let si = 0; si < nSer; si++) {
-				const stat = boxCell(spec, catIdx, si);
-				if (!stat || stat.n === 0) continue;
-				const seriesLabel = seriesLabels[si]!;
-				const c = seriesColors[si]!;
-				html += `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px;"></span>`;
-				html += `<span style="color:${theme.textSecondary}">${seriesLabel}:</span> `;
-				html += `<span style="color:${theme.textPrimary}">n=${stat.n}, Q1=${stat.q1.toFixed(2)}, med=${stat.q2.toFixed(2)}, Q3=${stat.q3.toFixed(2)}</span><br/>`;
-			}
-			showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
-		})
-		.on('mousemove', (evt: PointerEvent) => {
-			showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
-		})
-		.on('mouseleave', function () {
-			d3.select(this).attr('opacity', 0);
-			hideTooltip(tooltipEl);
-		});
+	for (let xi = 0; xi < xCats.length; xi++) {
+		const xBandStart = x0(xCats[xi]!) ?? 0;
+		const cx0 = xBandStart + (bandW - usable) / 2;
+		const xLabel = xCats[xi]!;
+		for (let si = 0; si < nSer; si++) {
+			const stat = boxCell(spec, xi, si);
+			bHits
+				.append('rect')
+				.attr('x', cx0 + si * slotW)
+				.attr('y', 0)
+				.attr('width', slotW)
+				.attr('height', innerH)
+				.attr('fill', 'transparent')
+				.style('cursor', 'crosshair')
+				.on('pointerenter', (evt: PointerEvent) => {
+					applyBoxplotSeriesFocus(si);
+					if (!stat || stat.n === 0) {
+						const html = `<strong style="color:${theme.textPrimary}">${xLabel}</strong><br/><span style="color:${theme.textMuted}">${seriesLabels[si]}: no data</span>`;
+						showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
+						return;
+					}
+					const seriesLabel = seriesLabels[si]!;
+					const c = seriesColors[si]!;
+					let html = `<strong style="color:${theme.textPrimary}">${xLabel}</strong><br/>`;
+					html += `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px;"></span>`;
+					html += `<span style="color:${theme.textSecondary}">${seriesLabel}:</span> `;
+					html += `<span style="color:${theme.textPrimary}">n=${stat.n}, Q1=${stat.q1.toFixed(2)}, med=${stat.q2.toFixed(2)}, Q3=${stat.q3.toFixed(2)}</span>`;
+					showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
+				})
+				.on('pointermove', (evt: PointerEvent) => {
+					showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
+				})
+				.on('pointerleave', () => {
+					applyBoxplotSeriesFocus(null);
+					hideTooltip(tooltipEl);
+				});
+		}
+	}
 }
 
 function heatmapColorScale(colors: readonly string[], t: d3.ScaleLinear<number, number>) {

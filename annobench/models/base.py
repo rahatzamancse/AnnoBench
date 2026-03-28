@@ -25,8 +25,8 @@ class ModelResponse:
 
 
 @dataclass(frozen=True, slots=True)
-class ImageResponse:
-    image_data: bytes
+class RasterResponse:
+    raster_data: bytes
     raw: Any = None
     usage: TokenUsage | None = None
 
@@ -47,12 +47,12 @@ class LLMModel(ABC):
 
     @property
     def supports_vision(self) -> bool:
-        """Whether the model accepts image inputs."""
+        """Whether the model accepts raster inputs (vision)."""
         return False
 
     @property
-    def supports_image_generation(self) -> bool:
-        """Whether the model can produce images."""
+    def supports_raster_generation(self) -> bool:
+        """Whether the model can produce rasters (e.g. PNG)."""
         return False
 
     @abstractmethod
@@ -61,7 +61,7 @@ class LLMModel(ABC):
         prompt: str,
         /,
         *,
-        images: list[str] | None = None,
+        raster_paths: list[str] | None = None,
         system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
@@ -70,35 +70,35 @@ class LLMModel(ABC):
 
         Args:
             prompt: The user prompt.
-            images: Optional list of image file paths (for vision models).
+            raster_paths: Optional paths to raster files (for vision models).
             system_prompt: Optional system-level instruction.
             temperature: Sampling temperature.
             max_tokens: Maximum tokens to generate.
         """
         ...
 
-    def generate_image(
+    def generate_raster(
         self,
         prompt: str,
         /,
         *,
-        source_image: str | None = None,
+        source_raster_path: str | None = None,
         size: str = "1024x1024",
         quality: str = "high",
-    ) -> ImageResponse:
-        """Generate or edit an image.
+    ) -> RasterResponse:
+        """Generate or edit a raster (e.g. PNG).
 
         The default implementation raises :class:`NotImplementedError`.
-        Override in models that support image generation.
+        Override in models that support raster generation.
 
         Args:
             prompt: The generation/editing instruction.
-            source_image: Optional path to a source image for editing.
+            source_raster_path: Optional path to a source raster for editing.
             size: Desired output size (e.g. ``"1024x1024"``).
             quality: Quality level (e.g. ``"high"``).
         """
         raise NotImplementedError(
-            f"{type(self).__name__} does not support image generation"
+            f"{type(self).__name__} does not support raster generation"
         )
 
     @abstractmethod

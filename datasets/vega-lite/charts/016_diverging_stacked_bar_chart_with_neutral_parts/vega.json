@@ -267,21 +267,45 @@
         },
         {
           "type": "stack",
-          "groupby": ["question"],
+          "groupby": [
+            "question"
+          ],
           "field": "percentage",
-          "sort": {"field": [], "order": []},
-          "as": ["v1", "v2"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "v1",
+            "v2"
+          ],
           "offset": "zero"
         },
         {
           "type": "joinaggregate",
-          "as": ["offset"],
-          "ops": ["sum"],
-          "fields": ["signed_percentage"],
-          "groupby": ["question"]
+          "as": [
+            "offset"
+          ],
+          "ops": [
+            "sum"
+          ],
+          "fields": [
+            "signed_percentage"
+          ],
+          "groupby": [
+            "question"
+          ]
         },
-        {"type": "formula", "expr": "datum.v1 - datum.offset", "as": "nx"},
-        {"type": "formula", "expr": "datum.v2 - datum.offset", "as": "nx2"},
+        {
+          "type": "formula",
+          "expr": "datum.v1 - datum.offset",
+          "as": "nx"
+        },
+        {
+          "type": "formula",
+          "expr": "datum.v2 - datum.offset",
+          "as": "nx2"
+        },
         {
           "type": "filter",
           "expr": "isValid(datum[\"nx\"]) && isFinite(+datum[\"nx\"])"
@@ -290,7 +314,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 20},
+    {
+      "name": "y_step",
+      "value": 20
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 0.1, 0.05) * y_step"
@@ -300,19 +327,39 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "field": "type"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "scale": "color",
+            "field": "type"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"Percentage: \" + (format(datum[\"nx\"], \"\")) + \"; Question: \" + (isValid(datum[\"question\"]) ? isArray(datum[\"question\"]) ? join(datum[\"question\"], ' ') : datum[\"question\"] : \"\"+datum[\"question\"]) + \"; nx2: \" + (format(datum[\"nx2\"], \"\")) + \"; Response: \" + (isValid(datum[\"type\"]) ? isArray(datum[\"type\"]) ? join(datum[\"type\"], ' ') : datum[\"type\"] : \"\"+datum[\"type\"])"
           },
-          "x": {"scale": "x", "field": "nx"},
-          "x2": {"scale": "x", "field": "nx2"},
-          "y": {"scale": "y", "field": "question"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "nx"
+          },
+          "x2": {
+            "scale": "x",
+            "field": "nx2"
+          },
+          "y": {
+            "scale": "y",
+            "field": "question"
+          },
+          "height": {
+            "signal": "max(0.25, bandwidth('y'))"
+          }
         }
       }
     }
@@ -321,16 +368,35 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "data_0", "fields": ["nx", "nx2"]},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "data_0",
+        "fields": [
+          "nx",
+          "nx2"
+        ]
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "y",
       "type": "band",
-      "domain": {"data": "data_0", "field": "question", "sort": true},
-      "range": {"step": {"signal": "y_step"}},
+      "domain": {
+        "data": "data_0",
+        "field": "question",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     },
@@ -344,7 +410,13 @@
         "Agree",
         "Strongly agree"
       ],
-      "range": ["#c30d24", "#f3a583", "#cccccc", "#94c6da", "#1770ab"]
+      "range": [
+        "#c30d24",
+        "#f3a583",
+        "#cccccc",
+        "#94c6da",
+        "#1770ab"
+      ]
     }
   ],
   "axes": [
@@ -353,7 +425,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -369,7 +443,9 @@
       "title": "Percentage",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -384,5 +460,11 @@
       "zindex": 0
     }
   ],
-  "legends": [{"title": "Response", "fill": "color", "symbolType": "square"}]
+  "legends": [
+    {
+      "title": "Response",
+      "fill": "color",
+      "symbolType": "square"
+    }
+  ]
 }

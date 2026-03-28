@@ -7,11 +7,29 @@
     {
       "name": "source_0",
       "url": "data/normal-2d.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
-        {"type": "quantile", "field": "u", "step": 0.01, "as": ["p", "v"]},
-        {"type": "formula", "expr": "quantileUniform(datum.p)", "as": "unif"},
-        {"type": "formula", "expr": "quantileNormal(datum.p)", "as": "norm"}
+        {
+          "type": "quantile",
+          "field": "u",
+          "step": 0.01,
+          "as": [
+            "p",
+            "v"
+          ]
+        },
+        {
+          "type": "formula",
+          "expr": "quantileUniform(datum.p)",
+          "as": "unif"
+        },
+        {
+          "type": "formula",
+          "expr": "quantileNormal(datum.p)",
+          "as": "norm"
+        }
       ]
     },
     {
@@ -35,8 +53,17 @@
       ]
     }
   ],
-  "signals": [{"name": "childWidth", "value": 300}],
-  "layout": {"padding": 20, "bounds": "full", "align": "each"},
+  "signals": [
+    {
+      "name": "childWidth",
+      "value": 300
+    }
+  ],
+  "layout": {
+    "padding": 20,
+    "bounds": "full",
+    "align": "each"
+  },
   "marks": [
     {
       "type": "group",
@@ -44,27 +71,49 @@
       "style": "cell",
       "encode": {
         "update": {
-          "width": {"signal": "childWidth"},
-          "height": {"signal": "height"}
+          "width": {
+            "signal": "childWidth"
+          },
+          "height": {
+            "signal": "height"
+          }
         }
       },
       "marks": [
         {
           "name": "concat_0_marks",
           "type": "symbol",
-          "style": ["point"],
-          "from": {"data": "data_0"},
+          "style": [
+            "point"
+          ],
+          "from": {
+            "data": "data_0"
+          },
           "encode": {
             "update": {
-              "opacity": {"value": 0.7},
-              "fill": {"value": "transparent"},
-              "stroke": {"value": "#4c78a8"},
-              "ariaRoleDescription": {"value": "point"},
+              "opacity": {
+                "value": 0.7
+              },
+              "fill": {
+                "value": "transparent"
+              },
+              "stroke": {
+                "value": "#4c78a8"
+              },
+              "ariaRoleDescription": {
+                "value": "point"
+              },
               "description": {
                 "signal": "\"unif: \" + (format(datum[\"unif\"], \"\")) + \"; v: \" + (format(datum[\"v\"], \"\"))"
               },
-              "x": {"scale": "concat_0_x", "field": "unif"},
-              "y": {"scale": "concat_0_y", "field": "v"}
+              "x": {
+                "scale": "concat_0_x",
+                "field": "unif"
+              },
+              "y": {
+                "scale": "concat_0_y",
+                "field": "v"
+              }
             }
           }
         }
@@ -75,7 +124,9 @@
           "orient": "bottom",
           "gridScale": "concat_0_y",
           "grid": true,
-          "tickCount": {"signal": "ceil(childWidth/40)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -89,7 +140,9 @@
           "orient": "left",
           "gridScale": "concat_0_x",
           "grid": true,
-          "tickCount": {"signal": "ceil(height/40)"},
+          "tickCount": {
+            "signal": "ceil(height/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -105,7 +158,9 @@
           "title": "unif",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childWidth/40)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/40)"
+          },
           "zindex": 0
         },
         {
@@ -114,7 +169,9 @@
           "grid": false,
           "title": "v",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(height/40)"},
+          "tickCount": {
+            "signal": "ceil(height/40)"
+          },
           "zindex": 0
         }
       ]
@@ -125,27 +182,49 @@
       "style": "cell",
       "encode": {
         "update": {
-          "width": {"signal": "childWidth"},
-          "height": {"signal": "height"}
+          "width": {
+            "signal": "childWidth"
+          },
+          "height": {
+            "signal": "height"
+          }
         }
       },
       "marks": [
         {
           "name": "concat_1_marks",
           "type": "symbol",
-          "style": ["point"],
-          "from": {"data": "data_1"},
+          "style": [
+            "point"
+          ],
+          "from": {
+            "data": "data_1"
+          },
           "encode": {
             "update": {
-              "opacity": {"value": 0.7},
-              "fill": {"value": "transparent"},
-              "stroke": {"value": "#4c78a8"},
-              "ariaRoleDescription": {"value": "point"},
+              "opacity": {
+                "value": 0.7
+              },
+              "fill": {
+                "value": "transparent"
+              },
+              "stroke": {
+                "value": "#4c78a8"
+              },
+              "ariaRoleDescription": {
+                "value": "point"
+              },
               "description": {
                 "signal": "\"norm: \" + (format(datum[\"norm\"], \"\")) + \"; v: \" + (format(datum[\"v\"], \"\"))"
               },
-              "x": {"scale": "concat_1_x", "field": "norm"},
-              "y": {"scale": "concat_1_y", "field": "v"}
+              "x": {
+                "scale": "concat_1_x",
+                "field": "norm"
+              },
+              "y": {
+                "scale": "concat_1_y",
+                "field": "v"
+              }
             }
           }
         }
@@ -156,7 +235,9 @@
           "orient": "bottom",
           "gridScale": "concat_1_y",
           "grid": true,
-          "tickCount": {"signal": "ceil(childWidth/40)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -170,7 +251,9 @@
           "orient": "left",
           "gridScale": "concat_1_x",
           "grid": true,
-          "tickCount": {"signal": "ceil(height/40)"},
+          "tickCount": {
+            "signal": "ceil(height/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -186,7 +269,9 @@
           "title": "norm",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childWidth/40)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/40)"
+          },
           "zindex": 0
         },
         {
@@ -195,7 +280,9 @@
           "grid": false,
           "title": "v",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(height/40)"},
+          "tickCount": {
+            "signal": "ceil(height/40)"
+          },
           "zindex": 0
         }
       ]
@@ -205,32 +292,64 @@
     {
       "name": "concat_0_x",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "unif"},
-      "range": [0, {"signal": "childWidth"}],
+      "domain": {
+        "data": "data_0",
+        "field": "unif"
+      },
+      "range": [
+        0,
+        {
+          "signal": "childWidth"
+        }
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "concat_0_y",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "v"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "data_0",
+        "field": "v"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "concat_1_x",
       "type": "linear",
-      "domain": {"data": "data_1", "field": "norm"},
-      "range": [0, {"signal": "childWidth"}],
+      "domain": {
+        "data": "data_1",
+        "field": "norm"
+      },
+      "range": [
+        0,
+        {
+          "signal": "childWidth"
+        }
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "concat_1_y",
       "type": "linear",
-      "domain": {"data": "data_1", "field": "v"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "data_1",
+        "field": "v"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }

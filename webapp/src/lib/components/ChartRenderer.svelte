@@ -18,8 +18,8 @@
 
 	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
 
-	// Direct URL to the rendered image
-	const imageUrl = $derived(
+	// Direct URL to the rendered chart raster (thumbnail / preview)
+	const rasterUrl = $derived(
 		`${chartApiBase}/charts/${chartId}/render/${format}?width=${width}&height=${height}`
 	);
 
@@ -60,7 +60,7 @@
 		{/if}
 		<div class="flex items-center justify-center p-4 bg-[var(--bg-elevated)] rounded-lg min-h-[300px]">
 			<img
-				src={imageUrl}
+				src={rasterUrl}
 				alt="{format} Chart - {chartId}"
 				class="max-w-full max-h-[500px] object-contain bg-white rounded"
 				class:opacity-0={loading}

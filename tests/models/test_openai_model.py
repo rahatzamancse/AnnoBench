@@ -141,7 +141,7 @@ class TestOpenAIModelTextGeneration:
         call_kwargs = mock_create.call_args[1]
         assert call_kwargs["temperature"] == 0.7
 
-    def test_generate_text_with_image(self, mocker):
+    def test_generate_text_with_raster(self, mocker):
         config = {"model_name": "gpt-4o", "api_key": "test-key", "supports_vision": True}
         model = OpenAIModel(config)
 
@@ -155,7 +155,7 @@ class TestOpenAIModelTextGeneration:
             tmp_path = tmp.name
 
         try:
-            result = model.generate_text("Describe this", images=[tmp_path])
+            result = model.generate_text("Describe this", raster_paths=[tmp_path])
             assert result.text == "This is a bar chart"
 
             call_kwargs = mock_create.call_args[1]
@@ -165,7 +165,7 @@ class TestOpenAIModelTextGeneration:
         finally:
             Path(tmp_path).unlink()
 
-    def test_generate_text_ignores_image_when_no_vision(self, mocker):
+    def test_generate_text_ignores_raster_when_no_vision(self, mocker):
         config = {
             "model_name": "gpt-3.5-turbo",
             "api_key": "test-key",
@@ -183,28 +183,28 @@ class TestOpenAIModelTextGeneration:
             tmp_path = tmp.name
 
         try:
-            model.generate_text("Test", images=[tmp_path])
+            model.generate_text("Test", raster_paths=[tmp_path])
             call_kwargs = mock_create.call_args[1]
             assert isinstance(call_kwargs["input"], str)
         finally:
             Path(tmp_path).unlink()
 
 
-class TestOpenAIModelImageGeneration:
-    def test_supports_image_generation_property(self):
+class TestOpenAIModelRasterGeneration:
+    def test_supports_raster_generation_property(self):
         model = OpenAIModel({"model_name": "gpt-4o", "api_key": "k"})
-        assert model.supports_image_generation is True
+        assert model.supports_raster_generation is True
 
-    def test_generate_image_success(self, mocker):
+    def test_generate_raster_success(self, mocker):
         config = {"model_name": "gpt-4o", "api_key": "test-key"}
         model = OpenAIModel(config)
 
         import base64
-        fake_image = base64.b64encode(b"\x89PNG\r\n\x1a\n").decode()
+        fake_raster_b64 = base64.b64encode(b"\x89PNG\r\n\x1a\n").decode()
 
         mock_output = mocker.Mock()
         mock_output.type = "image_generation_call"
-        mock_output.result = fake_image
+        mock_output.result = fake_raster_b64
 
         mock_resp = mocker.Mock()
         mock_resp.output = [mock_output]
@@ -212,9 +212,9 @@ class TestOpenAIModelImageGeneration:
 
         mocker.patch.object(model.client.responses, "create", return_value=mock_resp)
 
-        result = model.generate_image("Generate a chart")
+        result = model.generate_raster("Generate a chart")
 
-        assert result.image_data == b"\x89PNG\r\n\x1a\n"
+        assert result.raster_data == b"\x89PNG\r\n\x1a\n"
         assert result.usage is not None
         assert result.usage.input_tokens == 10
 

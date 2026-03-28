@@ -7,7 +7,7 @@ This package provides tools for benchmarking LLM models on chart understanding t
 __version__ = "0.1.0"
 
 from .evaluators import EvaluatorFactory, BaseEvaluator
-from .models import LLMModel, ModelFactory, ModelResponse, ImageResponse, TokenUsage
+from .models import LLMModel, ModelFactory, ModelResponse, RasterResponse, TokenUsage
 from .runners import LLMRunner
 from .dataset_manager import (
     DatasetManager,
@@ -41,7 +41,7 @@ __all__ = [
     "LLMModel",
     "ModelFactory",
     "ModelResponse",
-    "ImageResponse",
+    "RasterResponse",
     "TokenUsage",
     "LLMRunner",
     "DatasetManager",

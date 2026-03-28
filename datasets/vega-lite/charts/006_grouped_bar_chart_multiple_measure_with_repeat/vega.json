@@ -8,14 +8,27 @@
     {
       "name": "source_0",
       "url": "data/movies.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Major Genre"],
-          "ops": ["sum", "sum"],
-          "fields": ["US Gross", "Worldwide Gross"],
-          "as": ["sum_US Gross", "sum_Worldwide Gross"]
+          "groupby": [
+            "Major Genre"
+          ],
+          "ops": [
+            "sum",
+            "sum"
+          ],
+          "fields": [
+            "US Gross",
+            "Worldwide Gross"
+          ],
+          "as": [
+            "sum_US Gross",
+            "sum_Worldwide Gross"
+          ]
         }
       ]
     }
@@ -34,60 +47,100 @@
     {
       "name": "child__layer_Worldwide_Gross_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "source_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "value": "Worldwide Gross"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "scale": "color",
+            "value": "Worldwide Gross"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"Major Genre: \" + (isValid(datum[\"Major Genre\"]) ? isArray(datum[\"Major Genre\"]) ? join(datum[\"Major Genre\"], ' ') : datum[\"Major Genre\"] : \"\"+datum[\"Major Genre\"]) + \"; Total Gross: \" + (format(datum[\"sum_Worldwide Gross\"], \"\"))"
           },
           "x": {
             "scale": "x",
             "field": "Major Genre",
-            "offset": {"scale": "xOffset", "value": "Worldwide Gross"}
+            "offset": {
+              "scale": "xOffset",
+              "value": "Worldwide Gross"
+            }
           },
-          "width": {"signal": "max(0.25, bandwidth('xOffset'))"},
+          "width": {
+            "signal": "max(0.25, bandwidth('xOffset'))"
+          },
           "y": [
             {
               "test": "!isValid(datum[\"sum_Worldwide Gross\"]) || !isFinite(+datum[\"sum_Worldwide Gross\"])",
               "scale": "y",
               "value": 0
             },
-            {"scale": "y", "field": "sum_Worldwide Gross"}
+            {
+              "scale": "y",
+              "field": "sum_Worldwide Gross"
+            }
           ],
-          "y2": {"scale": "y", "value": 0}
+          "y2": {
+            "scale": "y",
+            "value": 0
+          }
         }
       }
     },
     {
       "name": "child__layer_US_Gross_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "source_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "value": "US Gross"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "scale": "color",
+            "value": "US Gross"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"Major Genre: \" + (isValid(datum[\"Major Genre\"]) ? isArray(datum[\"Major Genre\"]) ? join(datum[\"Major Genre\"], ' ') : datum[\"Major Genre\"] : \"\"+datum[\"Major Genre\"]) + \"; Total Gross: \" + (format(datum[\"sum_US Gross\"], \"\"))"
           },
           "x": {
             "scale": "x",
             "field": "Major Genre",
-            "offset": {"scale": "xOffset", "value": "US Gross"}
+            "offset": {
+              "scale": "xOffset",
+              "value": "US Gross"
+            }
           },
-          "width": {"signal": "max(0.25, bandwidth('xOffset'))"},
+          "width": {
+            "signal": "max(0.25, bandwidth('xOffset'))"
+          },
           "y": [
             {
               "test": "!isValid(datum[\"sum_US Gross\"]) || !isFinite(+datum[\"sum_US Gross\"])",
               "scale": "y",
               "value": 0
             },
-            {"scale": "y", "field": "sum_US Gross"}
+            {
+              "scale": "y",
+              "field": "sum_US Gross"
+            }
           ],
-          "y2": {"scale": "y", "value": 0}
+          "y2": {
+            "scale": "y",
+            "value": 0
+          }
         }
       }
     }
@@ -96,8 +149,16 @@
     {
       "name": "x",
       "type": "band",
-      "domain": {"data": "source_0", "field": "Major Genre", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "Major Genre",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0.2,
       "paddingOuter": 0.2
     },
@@ -106,22 +167,50 @@
       "type": "linear",
       "domain": {
         "data": "source_0",
-        "fields": ["sum_Worldwide Gross", "sum_US Gross"]
+        "fields": [
+          "sum_Worldwide Gross",
+          "sum_US Gross"
+        ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "xOffset",
       "type": "band",
-      "domain": {"fields": [["Worldwide Gross"], ["US Gross"]]},
-      "range": {"step": 20}
+      "domain": {
+        "fields": [
+          [
+            "Worldwide Gross"
+          ],
+          [
+            "US Gross"
+          ]
+        ]
+      },
+      "range": {
+        "step": 20
+      }
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"fields": [["Worldwide Gross"], ["US Gross"]]},
+      "domain": {
+        "fields": [
+          [
+            "Worldwide Gross"
+          ],
+          [
+            "US Gross"
+          ]
+        ]
+      },
       "range": "category"
     }
   ],
@@ -131,7 +220,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -156,9 +247,17 @@
       "grid": false,
       "title": "Total Gross",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "legends": [{"fill": "color", "symbolType": "square", "title": "Gross"}]
+  "legends": [
+    {
+      "fill": "color",
+      "symbolType": "square",
+      "title": "Gross"
+    }
+  ]
 }

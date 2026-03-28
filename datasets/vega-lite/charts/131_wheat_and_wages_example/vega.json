@@ -9,24 +9,45 @@
     {
       "name": "source_1",
       "values": [
-        {"year": "1600"},
-        {"year": "1650"},
-        {"year": "1700"},
-        {"year": "1750"},
-        {"year": "1800"}
+        {
+          "year": "1600"
+        },
+        {
+          "year": "1650"
+        },
+        {
+          "year": "1700"
+        },
+        {
+          "year": "1750"
+        },
+        {
+          "year": "1800"
+        }
       ]
     },
     {
       "name": "source_2",
       "url": "data/monarchs.json",
-      "format": {"type": "json"}
+      "format": {
+        "type": "json"
+      }
     },
     {
       "name": "source_0",
       "url": "data/wheat.json",
-      "format": {"type": "json", "parse": {"year": "number"}},
+      "format": {
+        "type": "json",
+        "parse": {
+          "year": "number"
+        }
+      },
       "transform": [
-        {"type": "formula", "expr": "+datum.year + 5", "as": "year_end"}
+        {
+          "type": "formula",
+          "expr": "+datum.year + 5",
+          "as": "year_end"
+        }
       ]
     },
     {
@@ -35,10 +56,19 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["year", "year"],
+          "groupby": [
+            "year",
+            "year"
+          ],
           "field": "wheat",
-          "sort": {"field": [], "order": []},
-          "as": ["wheat_start", "wheat_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "wheat_start",
+            "wheat_end"
+          ],
           "offset": "zero"
         },
         {
@@ -61,10 +91,18 @@
         },
         {
           "type": "stack",
-          "groupby": ["year"],
+          "groupby": [
+            "year"
+          ],
           "field": "wages",
-          "sort": {"field": [], "order": []},
-          "as": ["wages_start", "wages_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "wages_start",
+            "wages_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -88,7 +126,11 @@
           "expr": "((!datum.commonwealth && datum.index % 2) ? -1: 1) * 2 + 95",
           "as": "offset"
         },
-        {"type": "formula", "expr": "95", "as": "y"},
+        {
+          "type": "formula",
+          "expr": "95",
+          "as": "y"
+        },
         {
           "type": "filter",
           "expr": "isValid(datum[\"start\"]) && isFinite(+datum[\"start\"]) && isValid(datum[\"y\"]) && isFinite(+datum[\"y\"])"
@@ -120,13 +162,23 @@
     {
       "name": "layer_0_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_1"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#aaa"},
-          "stroke": {"value": "#999"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "value": "#aaa"
+          },
+          "stroke": {
+            "value": "#999"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"year: \" + (!isValid(datum[\"year\"]) || !isFinite(+datum[\"year\"]) ? \"null\" : format(datum[\"year\"], \"d\") + \" – \" + format(datum[\"year_end\"], \"d\")) + \"; wheat: \" + (format(datum[\"wheat\"], \"\"))"
           },
@@ -144,47 +196,93 @@
               "signal": "0.5 + (abs(scale(\"x\", datum[\"year_end\"]) - scale(\"x\", datum[\"year\"])) < 0.25 ? 0.5 * (0.25 - (abs(scale(\"x\", datum[\"year_end\"]) - scale(\"x\", datum[\"year\"])))) : -0.5)"
             }
           },
-          "y": {"scale": "y", "field": "wheat_end"},
-          "y2": {"scale": "y", "field": "wheat_start"}
+          "y": {
+            "scale": "y",
+            "field": "wheat_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "wheat_start"
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "rule",
-      "style": ["rule"],
-      "from": {"data": "data_3"},
+      "style": [
+        "rule"
+      ],
+      "from": {
+        "data": "data_3"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.5},
-          "stroke": {"value": "#000"},
-          "strokeWidth": {"value": 0.6},
+          "opacity": {
+            "value": 0.5
+          },
+          "stroke": {
+            "value": "#000"
+          },
+          "strokeWidth": {
+            "value": 0.6
+          },
           "description": {
             "signal": "\"year: \" + (format(datum[\"year\"], \"d\"))"
           },
-          "x": {"scale": "x", "field": "year"},
-          "y": {"value": 0},
-          "y2": {"field": {"group": "height"}}
+          "x": {
+            "scale": "x",
+            "field": "year"
+          },
+          "y": {
+            "value": 0
+          },
+          "y2": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       }
     },
     {
       "name": "layer_2_marks",
       "type": "area",
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "data_2"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "data_2"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "orient": {"value": "vertical"},
-          "fill": {"value": "#a4cedb"},
+          "opacity": {
+            "value": 0.7
+          },
+          "orient": {
+            "value": "vertical"
+          },
+          "fill": {
+            "value": "#a4cedb"
+          },
           "description": {
             "signal": "\"year: \" + (format(datum[\"year\"], \"d\")) + \"; wages: \" + (format(datum[\"wages\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "year"},
-          "y": {"scale": "y", "field": "wages_end"},
-          "y2": {"scale": "y", "field": "wages_start"},
+          "x": {
+            "scale": "x",
+            "field": "year"
+          },
+          "y": {
+            "scale": "y",
+            "field": "wages_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "wages_start"
+          },
           "defined": {
             "signal": "isValid(datum[\"year\"]) && isFinite(+datum[\"year\"]) && isValid(datum[\"wages\"]) && isFinite(+datum[\"wages\"])"
           }
@@ -194,18 +292,34 @@
     {
       "name": "layer_3_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "stroke": {"value": "#000"},
+          "opacity": {
+            "value": 0.7
+          },
+          "stroke": {
+            "value": "#000"
+          },
           "description": {
             "signal": "\"year: \" + (format(datum[\"year\"], \"d\")) + \"; wages: \" + (format(datum[\"wages\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "year"},
-          "y": {"scale": "y", "field": "wages"},
+          "x": {
+            "scale": "x",
+            "field": "year"
+          },
+          "y": {
+            "scale": "y",
+            "field": "wages"
+          },
           "defined": {
             "signal": "isValid(datum[\"year\"]) && isFinite(+datum[\"year\"]) && isValid(datum[\"wages\"]) && isFinite(+datum[\"wages\"])"
           }
@@ -215,17 +329,32 @@
     {
       "name": "layer_4_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#EE8182"},
+          "stroke": {
+            "value": "#EE8182"
+          },
           "description": {
             "signal": "\"year: \" + (format(datum[\"year\"], \"d\")) + \"; wages: \" + (format(datum[\"wages\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "year"},
-          "y": {"scale": "y", "field": "wages", "offset": -2},
+          "x": {
+            "scale": "x",
+            "field": "year"
+          },
+          "y": {
+            "scale": "y",
+            "field": "wages",
+            "offset": -2
+          },
           "defined": {
             "signal": "isValid(datum[\"year\"]) && isFinite(+datum[\"year\"]) && isValid(datum[\"wages\"]) && isFinite(+datum[\"wages\"])"
           }
@@ -235,42 +364,84 @@
     {
       "name": "layer_5_marks",
       "type": "rect",
-      "style": ["rect"],
-      "from": {"data": "data_4"},
+      "style": [
+        "rect"
+      ],
+      "from": {
+        "data": "data_4"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "#000"},
-          "fill": {"scale": "fill", "field": "commonwealth"},
+          "stroke": {
+            "value": "#000"
+          },
+          "fill": {
+            "scale": "fill",
+            "field": "commonwealth"
+          },
           "description": {
             "signal": "\"start: \" + (format(datum[\"start\"], \"d\")) + \"; y: \" + (format(datum[\"y\"], \"\")) + \"; end: \" + (format(datum[\"end\"], \"\")) + \"; offset: \" + (format(datum[\"offset\"], \"\")) + \"; commonwealth: \" + (isValid(datum[\"commonwealth\"]) ? isArray(datum[\"commonwealth\"]) ? join(datum[\"commonwealth\"], ' ') : datum[\"commonwealth\"] : \"\"+datum[\"commonwealth\"])"
           },
-          "x": {"scale": "x", "field": "start"},
-          "x2": {"scale": "x", "field": "end"},
-          "y": {"scale": "y", "field": "y"},
-          "y2": {"scale": "y", "field": "offset"}
+          "x": {
+            "scale": "x",
+            "field": "start"
+          },
+          "x2": {
+            "scale": "x",
+            "field": "end"
+          },
+          "y": {
+            "scale": "y",
+            "field": "y"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "offset"
+          }
         }
       }
     },
     {
       "name": "layer_6_marks",
       "type": "text",
-      "style": ["text"],
-      "from": {"data": "data_5"},
+      "style": [
+        "text"
+      ],
+      "from": {
+        "data": "data_5"
+      },
       "encode": {
         "update": {
-          "baseline": {"value": "bottom"},
-          "fontSize": {"value": 9},
-          "fontStyle": {"value": "italic"},
-          "fill": {"value": "black"},
+          "baseline": {
+            "value": "bottom"
+          },
+          "fontSize": {
+            "value": 9
+          },
+          "fontStyle": {
+            "value": "italic"
+          },
+          "fill": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"x: \" + (format(datum[\"x\"], \"d\")) + \"; off2: \" + (format(datum[\"off2\"], \"\")) + \"; name: \" + (isValid(datum[\"name\"]) ? isArray(datum[\"name\"]) ? join(datum[\"name\"], ' ') : datum[\"name\"] : \"\"+datum[\"name\"])"
           },
-          "x": {"scale": "x", "field": "x"},
-          "y": {"scale": "y", "field": "off2", "offset": 16},
+          "x": {
+            "scale": "x",
+            "field": "x"
+          },
+          "y": {
+            "scale": "y",
+            "field": "off2",
+            "offset": 16
+          },
           "text": {
             "signal": "isValid(datum[\"name\"]) ? datum[\"name\"] : \"\"+datum[\"name\"]"
           },
-          "align": {"value": "center"}
+          "align": {
+            "value": "center"
+          }
         }
       }
     }
@@ -281,17 +452,46 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "year"},
-          {"data": "data_1", "field": "year_end"},
-          {"data": "data_3", "field": "year"},
-          {"data": "data_2", "field": "year"},
-          {"data": "source_0", "field": "year"},
-          {"data": "data_4", "field": "start"},
-          {"data": "data_4", "field": "end"},
-          {"data": "data_5", "field": "x"}
+          {
+            "data": "data_1",
+            "field": "year"
+          },
+          {
+            "data": "data_1",
+            "field": "year_end"
+          },
+          {
+            "data": "data_3",
+            "field": "year"
+          },
+          {
+            "data": "data_2",
+            "field": "year"
+          },
+          {
+            "data": "source_0",
+            "field": "year"
+          },
+          {
+            "data": "data_4",
+            "field": "start"
+          },
+          {
+            "data": "data_4",
+            "field": "end"
+          },
+          {
+            "data": "data_5",
+            "field": "x"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": false
     },
@@ -300,25 +500,61 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "wheat_start"},
-          {"data": "data_1", "field": "wheat_end"},
-          {"data": "data_2", "field": "wages_start"},
-          {"data": "data_2", "field": "wages_end"},
-          {"data": "source_0", "field": "wages"},
-          {"data": "data_4", "field": "y"},
-          {"data": "data_4", "field": "offset"},
-          {"data": "data_5", "field": "off2"}
+          {
+            "data": "data_1",
+            "field": "wheat_start"
+          },
+          {
+            "data": "data_1",
+            "field": "wheat_end"
+          },
+          {
+            "data": "data_2",
+            "field": "wages_start"
+          },
+          {
+            "data": "data_2",
+            "field": "wages_end"
+          },
+          {
+            "data": "source_0",
+            "field": "wages"
+          },
+          {
+            "data": "data_4",
+            "field": "y"
+          },
+          {
+            "data": "data_4",
+            "field": "offset"
+          },
+          {
+            "data": "data_5",
+            "field": "off2"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "fill",
       "type": "ordinal",
-      "domain": {"data": "data_4", "field": "commonwealth", "sort": true},
-      "range": ["black", "white"]
+      "domain": {
+        "data": "data_4",
+        "field": "commonwealth",
+        "sort": true
+      },
+      "range": [
+        "black",
+        "white"
+      ]
     }
   ],
   "axes": [
@@ -327,7 +563,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -352,7 +590,9 @@
       "orient": "left",
       "grid": false,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 1
     }
   ],
@@ -363,6 +603,10 @@
       "gridOpacity": 0.25,
       "domain": false
     },
-    "style": {"cell": {"stroke": "transparent"}}
+    "style": {
+      "cell": {
+        "stroke": "transparent"
+      }
+    }
   }
 }

@@ -10,33 +10,97 @@
     {
       "name": "source_0",
       "values": [
-        {"x": 1, "y": 28},
-        {"x": 2, "y": 55},
-        {"x": 3, "y": 43},
-        {"x": 4, "y": 91},
-        {"x": 5, "y": 81},
-        {"x": 6, "y": 53},
-        {"x": 7, "y": 19},
-        {"x": 8, "y": 87},
-        {"x": 9, "y": 52},
-        {"x": 10, "y": 48},
-        {"x": 11, "y": 24},
-        {"x": 12, "y": 49},
-        {"x": 13, "y": 87},
-        {"x": 14, "y": 66},
-        {"x": 15, "y": 17},
-        {"x": 16, "y": 27},
-        {"x": 17, "y": 68},
-        {"x": 18, "y": 16},
-        {"x": 19, "y": 49},
-        {"x": 20, "y": 15}
+        {
+          "x": 1,
+          "y": 28
+        },
+        {
+          "x": 2,
+          "y": 55
+        },
+        {
+          "x": 3,
+          "y": 43
+        },
+        {
+          "x": 4,
+          "y": 91
+        },
+        {
+          "x": 5,
+          "y": 81
+        },
+        {
+          "x": 6,
+          "y": 53
+        },
+        {
+          "x": 7,
+          "y": 19
+        },
+        {
+          "x": 8,
+          "y": 87
+        },
+        {
+          "x": 9,
+          "y": 52
+        },
+        {
+          "x": 10,
+          "y": 48
+        },
+        {
+          "x": 11,
+          "y": 24
+        },
+        {
+          "x": 12,
+          "y": 49
+        },
+        {
+          "x": 13,
+          "y": 87
+        },
+        {
+          "x": 14,
+          "y": 66
+        },
+        {
+          "x": 15,
+          "y": 17
+        },
+        {
+          "x": 16,
+          "y": 27
+        },
+        {
+          "x": 17,
+          "y": 68
+        },
+        {
+          "x": 18,
+          "y": 16
+        },
+        {
+          "x": 19,
+          "y": 49
+        },
+        {
+          "x": 20,
+          "y": 15
+        }
       ]
     },
     {
       "name": "data_0",
       "source": "source_0",
       "transform": [
-        {"type": "formula", "expr": "toNumber(datum[\"x\"])", "as": "x"}
+        {
+          "type": "formula",
+          "expr": "toNumber(datum[\"x\"])",
+          "as": "x"
+        }
       ]
     },
     {
@@ -53,10 +117,18 @@
         },
         {
           "type": "stack",
-          "groupby": ["x"],
+          "groupby": [
+            "x"
+          ],
           "field": "y",
-          "sort": {"field": [], "order": []},
-          "as": ["y_start", "y_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "y_start",
+            "y_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -65,7 +137,11 @@
       "name": "data_2",
       "source": "data_0",
       "transform": [
-        {"type": "formula", "expr": "datum.y - 50", "as": "ny"},
+        {
+          "type": "formula",
+          "expr": "datum.y - 50",
+          "as": "ny"
+        },
         {
           "type": "impute",
           "field": "ny",
@@ -76,10 +152,18 @@
         },
         {
           "type": "stack",
-          "groupby": ["x"],
+          "groupby": [
+            "x"
+          ],
           "field": "ny",
-          "sort": {"field": [], "order": []},
-          "as": ["ny_start", "ny_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "ny_start",
+            "ny_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -90,20 +174,41 @@
       "name": "layer_0_marks",
       "type": "area",
       "clip": true,
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "data_1"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.6},
-          "orient": {"value": "vertical"},
-          "fill": {"value": "#4c78a8"},
+          "opacity": {
+            "value": 0.6
+          },
+          "orient": {
+            "value": "vertical"
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"x: \" + (format(datum[\"x\"], \"\")) + \"; y: \" + (format(datum[\"y\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "x"},
-          "y": {"scale": "y", "field": "y_end"},
-          "y2": {"scale": "y", "field": "y_start"},
+          "x": {
+            "scale": "x",
+            "field": "x"
+          },
+          "y": {
+            "scale": "y",
+            "field": "y_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "y_start"
+          },
           "defined": {
             "signal": "isValid(datum[\"x\"]) && isFinite(+datum[\"x\"]) && isValid(datum[\"y\"]) && isFinite(+datum[\"y\"])"
           }
@@ -114,20 +219,41 @@
       "name": "layer_1_marks",
       "type": "area",
       "clip": true,
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "data_2"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "data_2"
+      },
       "encode": {
         "update": {
-          "orient": {"value": "vertical"},
-          "fill": {"value": "#4c78a8"},
-          "opacity": {"value": 0.3},
+          "orient": {
+            "value": "vertical"
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "opacity": {
+            "value": 0.3
+          },
           "description": {
             "signal": "\"x: \" + (format(datum[\"x\"], \"\")) + \"; ny: \" + (format(datum[\"ny\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "x"},
-          "y": {"scale": "y", "field": "ny_end"},
-          "y2": {"scale": "y", "field": "ny_start"},
+          "x": {
+            "scale": "x",
+            "field": "x"
+          },
+          "y": {
+            "scale": "y",
+            "field": "ny_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "ny_start"
+          },
           "defined": {
             "signal": "isValid(datum[\"x\"]) && isFinite(+datum[\"x\"]) && isValid(datum[\"ny\"]) && isFinite(+datum[\"ny\"])"
           }
@@ -141,19 +267,38 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "x"},
-          {"data": "data_2", "field": "x"}
+          {
+            "data": "data_1",
+            "field": "x"
+          },
+          {
+            "data": "data_2",
+            "field": "x"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": false,
       "zero": false
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": [0, 50],
-      "range": [{"signal": "height"}, 0],
+      "domain": [
+        0,
+        50
+      ],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "zero": true
     }
   ],
@@ -163,7 +308,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -177,7 +324,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -193,7 +342,9 @@
       "title": "x",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -202,9 +353,17 @@
       "grid": false,
       "title": "y",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "config": {"style": {"area": {"interpolate": "monotone"}}}
+  "config": {
+    "style": {
+      "area": {
+        "interpolate": "monotone"
+      }
+    }
+  }
 }

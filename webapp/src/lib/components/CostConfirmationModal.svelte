@@ -3,7 +3,7 @@
 	import type { CostEstimate, LLMConfig } from '$lib/stores.svelte';
 	import {
 		getModelPricing,
-		getImageGenPricing,
+		getRasterGenPricing,
 		calculateCost,
 		type CostBreakdown
 	} from '$lib/pricing';
@@ -22,24 +22,24 @@
 		estimate: CostEstimate;
 		customInputPer1M: number;
 		customOutputPer1M: number;
-		customImageGenPrice: number;
+		customRasterGenPrice: number;
 	}
 
 	function initPerModelCosts(): PerModelCost[] {
 		return llmConfigs.map((config, i) => {
 			const est = estimates[i] ?? estimates[0];
 			const mp = getModelPricing(config.model_name);
-			const imgPrice = getImageGenPricing(
-				config.image_generation_model,
-				config.image_generation_quality ?? 'high',
-				est.image_output_size_counts ?? '1024x1024'
+			const rasterPrice = getRasterGenPricing(
+				config.raster_generation_model,
+				config.raster_generation_quality ?? 'high',
+				est.raster_output_size_counts ?? '1024x1024'
 			);
 			return {
 				config,
 				estimate: est,
 				customInputPer1M: mp?.input_per_1m ?? 0,
 				customOutputPer1M: mp?.output_per_1m ?? 0,
-				customImageGenPrice: imgPrice ?? 0
+				customRasterGenPrice: rasterPrice ?? 0
 			};
 		});
 	}
@@ -48,16 +48,16 @@
 
 	function getCostBreakdown(pmc: PerModelCost): CostBreakdown {
 		const mp = getModelPricing(pmc.config.model_name);
-		const imageInputTokensPerImage = mp?.image_input_tokens ?? 0;
+		const rasterInputTokensPerRaster = mp?.raster_input_tokens ?? 0;
 		return calculateCost(
 			pmc.estimate.estimated_prompt_tokens,
 			pmc.estimate.estimated_completion_tokens,
-			pmc.estimate.tasks_with_image_input,
-			pmc.estimate.tasks_with_image_output,
+			pmc.estimate.tasks_with_raster_input,
+			pmc.estimate.tasks_with_raster_output,
 			pmc.customInputPer1M,
 			pmc.customOutputPer1M,
-			imageInputTokensPerImage,
-			pmc.customImageGenPrice
+			rasterInputTokensPerRaster,
+			pmc.customRasterGenPrice
 		);
 	}
 
@@ -154,16 +154,16 @@
 						<span class="flex items-center gap-1 text-[var(--text-muted)]"><Cpu class="h-3 w-3" />Output tokens (max)</span>
 						<span class="font-mono text-[var(--text-primary)]">~{formatTokens(pmc.estimate.estimated_completion_tokens)}</span>
 					</div>
-					{#if pmc.estimate.tasks_with_image_input > 0}
+					{#if pmc.estimate.tasks_with_raster_input > 0}
 						<div class="flex justify-between">
-							<span class="flex items-center gap-1 text-[var(--text-muted)]"><Image class="h-3 w-3" />Image inputs</span>
-							<span class="font-mono text-[var(--text-primary)]">{pmc.estimate.tasks_with_image_input}</span>
+							<span class="flex items-center gap-1 text-[var(--text-muted)]"><Image class="h-3 w-3" />Raster inputs</span>
+							<span class="font-mono text-[var(--text-primary)]">{pmc.estimate.tasks_with_raster_input}</span>
 						</div>
 					{/if}
-					{#if pmc.estimate.tasks_with_image_output > 0}
+					{#if pmc.estimate.tasks_with_raster_output > 0}
 						<div class="flex justify-between">
-							<span class="flex items-center gap-1 text-[var(--color-aurora-purple)]"><Image class="h-3 w-3" />Images to generate</span>
-							<span class="font-mono text-[var(--color-aurora-purple)]">{pmc.estimate.tasks_with_image_output}</span>
+							<span class="flex items-center gap-1 text-[var(--color-aurora-purple)]"><Image class="h-3 w-3" />Rasters to generate</span>
+							<span class="font-mono text-[var(--color-aurora-purple)]">{pmc.estimate.tasks_with_raster_output}</span>
 						</div>
 					{/if}
 				</div>

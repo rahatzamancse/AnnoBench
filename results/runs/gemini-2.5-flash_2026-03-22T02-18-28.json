@@ -3,19 +3,25 @@
   "timestamp": "2026-03-22T02:18:28.592348",
   "duration_seconds": 91.240908,
   "model_info": {
+    "models_info": [
+      {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      }
+    ],
     "model_name": "gemini-2.5-flash",
-    "model_type": "text",
-    "supports_vision": true,
-    "supports_image_generation": true,
-    "supports_thinking": false,
-    "config": {
-      "type": "google",
-      "image_generation_model": "gemini-2.5-flash-image",
-      "image_generation_quality": "high",
-      "temperature": 0.1,
-      "max_tokens": 16384,
-      "timeout": 1800
-    }
+    "batch": true
   },
   "benchmark_config": {
     "dataset_ids": [
@@ -188,6 +194,40 @@
       "dataset_id": "vega",
       "chart_id": "66_budget_forecasts",
       "task_id": "t02_context_label_surplus_era"
+    }
+  ],
+  "batch": true,
+  "parallel": false,
+  "batch_expected_sub_runs": 1,
+  "batch_completed_sub_runs": 1,
+  "sub_run_summaries": [
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "summary": {
+        "total_tasks": 15,
+        "total_charts": 15,
+        "qa_tasks": 0,
+        "annotation_tasks": 15,
+        "errors": 0,
+        "rubric_averages": {},
+        "rubric_counts": {}
+      },
+      "duration_seconds": 91.240908,
+      "status": "completed"
     }
   ]
 }

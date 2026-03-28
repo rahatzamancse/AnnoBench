@@ -2,35 +2,59 @@
   "$schema": "https://vega.github.io/schema/vega/v6.json",
   "background": "white",
   "padding": 5,
-  "title": {"text": "Distribution of Body Mass of Penguins", "anchor": "start"},
+  "title": {
+    "text": "Distribution of Body Mass of Penguins",
+    "anchor": "start"
+  },
   "data": [
     {
       "name": "source_0",
       "url": "data/penguins.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "kde",
           "field": "Body Mass (g)",
-          "groupby": ["Species"],
-          "extent": [2500, 6500],
-          "as": ["value", "density"],
+          "groupby": [
+            "Species"
+          ],
+          "extent": [
+            2500,
+            6500
+          ],
+          "as": [
+            "value",
+            "density"
+          ],
           "resolve": "shared"
         },
         {
           "type": "impute",
           "field": "density",
-          "groupby": ["Species"],
+          "groupby": [
+            "Species"
+          ],
           "key": "value",
           "method": "value",
           "value": 0
         },
         {
           "type": "stack",
-          "groupby": ["value", "Species"],
+          "groupby": [
+            "value",
+            "Species"
+          ],
           "field": "density",
-          "sort": {"field": [], "order": []},
-          "as": ["density_start", "density_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "density_start",
+            "density_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -38,16 +62,31 @@
     {
       "name": "row_domain",
       "source": "source_0",
-      "transform": [{"type": "aggregate", "groupby": ["Species"]}]
+      "transform": [
+        {
+          "type": "aggregate",
+          "groupby": [
+            "Species"
+          ]
+        }
+      ]
     }
   ],
   "signals": [
-    {"name": "child_width", "value": 400},
-    {"name": "child_height", "value": 80}
+    {
+      "name": "child_width",
+      "value": 400
+    },
+    {
+      "name": "child_height",
+      "value": 80
+    }
   ],
   "layout": {
     "padding": 20,
-    "offset": {"rowTitle": 10},
+    "offset": {
+      "rowTitle": 10
+    },
     "columns": 1,
     "bounds": "full",
     "align": "all"
@@ -68,8 +107,13 @@
       "name": "row_header",
       "type": "group",
       "role": "row-header",
-      "from": {"data": "row_domain"},
-      "sort": {"field": "datum[\"Species\"]", "order": "ascending"},
+      "from": {
+        "data": "row_domain"
+      },
+      "sort": {
+        "field": "datum[\"Species\"]",
+        "order": "ascending"
+      },
       "title": {
         "text": {
           "signal": "isValid(parent[\"Species\"]) ? parent[\"Species\"] : \"\"+parent[\"Species\"]"
@@ -79,7 +123,13 @@
         "frame": "group",
         "offset": 10
       },
-      "encode": {"update": {"height": {"signal": "child_height"}}},
+      "encode": {
+        "update": {
+          "height": {
+            "signal": "child_height"
+          }
+        }
+      },
       "axes": [
         {
           "scale": "y",
@@ -87,7 +137,9 @@
           "grid": false,
           "title": "density",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(child_height/40)"},
+          "tickCount": {
+            "signal": "ceil(child_height/40)"
+          },
           "zindex": 0
         }
       ]
@@ -96,7 +148,13 @@
       "name": "column_footer",
       "type": "group",
       "role": "column-footer",
-      "encode": {"update": {"width": {"signal": "child_width"}}},
+      "encode": {
+        "update": {
+          "width": {
+            "signal": "child_width"
+          }
+        }
+      },
       "axes": [
         {
           "scale": "x",
@@ -105,7 +163,9 @@
           "title": "Body Mass (g)",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(child_width/40)"},
+          "tickCount": {
+            "signal": "ceil(child_width/40)"
+          },
           "zindex": 0
         }
       ]
@@ -115,32 +175,68 @@
       "type": "group",
       "style": "cell",
       "from": {
-        "facet": {"name": "facet", "data": "source_0", "groupby": ["Species"]}
+        "facet": {
+          "name": "facet",
+          "data": "source_0",
+          "groupby": [
+            "Species"
+          ]
+        }
       },
-      "sort": {"field": ["datum[\"Species\"]"], "order": ["ascending"]},
+      "sort": {
+        "field": [
+          "datum[\"Species\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
+      },
       "encode": {
         "update": {
-          "width": {"signal": "child_width"},
-          "height": {"signal": "child_height"}
+          "width": {
+            "signal": "child_width"
+          },
+          "height": {
+            "signal": "child_height"
+          }
         }
       },
       "marks": [
         {
           "name": "child_marks",
           "type": "area",
-          "style": ["area"],
-          "sort": {"field": "x"},
-          "from": {"data": "facet"},
+          "style": [
+            "area"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "facet"
+          },
           "encode": {
             "update": {
-              "orient": {"value": "vertical"},
-              "fill": {"value": "#4c78a8"},
+              "orient": {
+                "value": "vertical"
+              },
+              "fill": {
+                "value": "#4c78a8"
+              },
               "description": {
                 "signal": "\"Body Mass (g): \" + (format(datum[\"value\"], \"\")) + \"; density: \" + (format(datum[\"density\"], \"\"))"
               },
-              "x": {"scale": "x", "field": "value"},
-              "y": {"scale": "y", "field": "density_end"},
-              "y2": {"scale": "y", "field": "density_start"},
+              "x": {
+                "scale": "x",
+                "field": "value"
+              },
+              "y": {
+                "scale": "y",
+                "field": "density_end"
+              },
+              "y2": {
+                "scale": "y",
+                "field": "density_start"
+              },
               "defined": {
                 "signal": "isValid(datum[\"value\"]) && isFinite(+datum[\"value\"]) && isValid(datum[\"density\"]) && isFinite(+datum[\"density\"])"
               }
@@ -154,7 +250,9 @@
           "orient": "bottom",
           "gridScale": "y",
           "grid": true,
-          "tickCount": {"signal": "ceil(child_width/40)"},
+          "tickCount": {
+            "signal": "ceil(child_width/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -168,7 +266,9 @@
           "orient": "left",
           "gridScale": "x",
           "grid": true,
-          "tickCount": {"signal": "ceil(child_height/40)"},
+          "tickCount": {
+            "signal": "ceil(child_height/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -184,8 +284,16 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "value"},
-      "range": [0, {"signal": "child_width"}],
+      "domain": {
+        "data": "source_0",
+        "field": "value"
+      },
+      "range": [
+        0,
+        {
+          "signal": "child_width"
+        }
+      ],
       "nice": true,
       "zero": false
     },
@@ -194,9 +302,17 @@
       "type": "linear",
       "domain": {
         "data": "source_0",
-        "fields": ["density_start", "density_end"]
+        "fields": [
+          "density_start",
+          "density_end"
+        ]
       },
-      "range": [{"signal": "child_height"}, 0],
+      "range": [
+        {
+          "signal": "child_height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }

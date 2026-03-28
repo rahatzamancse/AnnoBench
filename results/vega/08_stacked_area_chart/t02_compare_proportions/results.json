@@ -126,7 +126,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -163,12 +163,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -201,20 +201,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "131386ec8d0b/annotated.png",
             "diff": "131386ec8d0b/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "131386ec8d0b/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "131386ec8d0b/annotated.png",
         "diff": "131386ec8d0b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "131386ec8d0b/input_vega.png"
         }
       },
@@ -225,12 +225,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -263,20 +263,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "309903efdbe0/annotated.png",
             "diff": "309903efdbe0/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "309903efdbe0/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "309903efdbe0/annotated.png",
         "diff": "309903efdbe0/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "309903efdbe0/input_vega.png"
         }
       },
@@ -287,12 +287,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -305,10 +305,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -329,9 +326,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b5d0dbde3297/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "b5d0dbde3297/input_d3.png"
             },
             "diff": "b5d0dbde3297/diff.png"
@@ -413,10 +410,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "b5d0dbde3297/annotated.png",
         "diff": "b5d0dbde3297/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "b5d0dbde3297/input_d3.png"
         }
       },
@@ -482,7 +479,7 @@
             "Two annotation labels overlap each other, making the text hard to read",
             "Label text is duplicated/garbled due to overlap (not clearly showing dominant series and percentage share)",
             "Arrows/markers are not clearly tied to a specific series dominance at the indicated points (ambiguous target within stacked area)",
-            "Annotation styling (black markers/arrows and grey callout) is not consistent with the chart\u2019s color palette"
+            "Annotation styling (black markers/arrows and grey callout) is not consistent with the chart’s color palette"
           ]
         }
       ]
@@ -492,12 +489,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -510,10 +507,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -534,9 +528,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "5c86aa862151/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "5c86aa862151/input_d3.png"
             },
             "diff": "5c86aa862151/diff.png"
@@ -618,10 +612,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "5c86aa862151/annotated.png",
         "diff": "5c86aa862151/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "5c86aa862151/input_d3.png"
         }
       },
@@ -685,7 +679,7 @@
             "Right-side annotation text is clipped/partially outside the canvas, reducing readability.",
             "Arrows point generally to areas but not precisely to a specific point/peak for the dominant series share.",
             "Task asks to annotate two points with dominant series and percentage share; second annotation does not provide the required series name and percentage.",
-            "Annotation styling (black arrows/text) does not match the chart\u2019s color palette and style."
+            "Annotation styling (black arrows/text) does not match the chart’s color palette and style."
           ]
         }
       ]
@@ -695,12 +689,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -713,16 +707,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Annotate the two areas with arrows and labels and show the dominant series and its percentage share.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Annotate the two areas with arrows and labels and show the dominant series and its percentage share.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -730,16 +721,16 @@
         },
         "duration_seconds": 7.375982999801636,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmpsz2clmhb.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmpsz2clmhb.png",
           "input_tokens": 359,
           "output_tokens": 1291,
           "total_tokens": 1650,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "13dcb01ba84a/annotated.png",
             "original": "13dcb01ba84a/original.png",
             "diff": "13dcb01ba84a/diff.png"
@@ -821,7 +812,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "13dcb01ba84a/annotated.png",
         "original": "13dcb01ba84a/original.png",
         "diff": "13dcb01ba84a/diff.png"
@@ -842,10 +833,10 @@
           },
           "explanation": "Annotations are present and generally point to the intended series regions, but placement is approximate and overlaps the chart. The stated percentage shares are not clearly supported by the original chart, and styling is somewhat inconsistent, though the underlying chart remains unchanged.",
           "issues": [
-            "Arrows and labels overlap the plotted area (especially the orange label/arrow near x\u22483 and the blue label/arrow near x\u224810), reducing clarity.",
+            "Arrows and labels overlap the plotted area (especially the orange label/arrow near x≈3 and the blue label/arrow near x≈10), reducing clarity.",
             "Arrow tips are not precisely anchored to an unambiguous single point/peak; placement appears approximate.",
             "Percentages (~45%, ~58%) are not verifiable from the chart and may be inaccurate for the indicated points, so dominance/share claims are uncertain.",
-            "Annotation styling (large white text and thick arrows) is not fully consistent with the original chart\u2019s minimalist style and color palette."
+            "Annotation styling (large white text and thick arrows) is not fully consistent with the original chart’s minimalist style and color palette."
           ]
         },
         {
@@ -902,12 +893,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -920,16 +911,13 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Annotate the two areas with arrows and labels and show the dominant series and its percentage share.",
         "full_prompt": "Provide the SVG code with the changes asked.\nReturn the COMPLETE modified SVG code.\n\nFormat your response as:\n```xml\n<svg ...>\n  ... complete SVG code with asked changes ...\n</svg>\n```\n\nSVG Code:\n```xml\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" class=\"marks\" width=\"538\" height=\"232\" viewBox=\"0 0 538 232\"><g fill=\"none\" stroke-miterlimit=\"10\" transform=\"translate(30,10)\"><g class=\"mark-group role-frame root\" role=\"graphics-object\" aria-roledescription=\"group mark container\"><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h500v200h-500Z\"/><g><g class=\"mark-group role-scope\" role=\"graphics-object\" aria-roledescription=\"group mark container\"><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/><g><g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\"><path d=\"M0,200C18.519,200,37.037,200,55.556,200C74.074,200,92.593,200,111.111,200C129.63,200,148.148,200,166.667,200C185.185,200,203.704,200,222.222,200C240.741,200,259.259,200,277.778,200C296.296,200,314.815,200,333.333,200C351.852,200,370.37,200,388.889,200C407.407,200,425.926,200,444.444,200C462.963,200,481.481,200,500,200L500,138.75C481.481,126.875,462.963,115,444.444,115C425.926,115,407.407,178.75,388.889,178.75C370.37,178.75,351.852,91.25,333.333,91.25C314.815,91.25,296.296,170,277.778,170C259.259,170,240.741,135,222.222,135C203.704,135,185.185,176.25,166.667,176.25C148.148,176.25,129.63,98.75,111.111,98.75C92.593,98.75,74.074,135.208,55.556,146.25C37.037,157.292,18.519,161.146,0,165Z\" fill=\"#4c78a8\" fill-opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/></g><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/><g><g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\"><path d=\"M0,165C18.519,161.146,37.037,157.292,55.556,146.25C74.074,135.208,92.593,98.75,111.111,98.75C129.63,98.75,148.148,176.25,166.667,176.25C185.185,176.25,203.704,135,222.222,135C240.741,135,259.259,170,277.778,170C296.296,170,314.815,91.25,333.333,91.25C351.852,91.25,370.37,178.75,388.889,178.75C407.407,178.75,425.926,115,444.444,115C462.963,115,481.481,126.875,500,138.75L500,120C481.481,107.5,462.963,95,444.444,95C425.926,95,407.407,145,388.889,145C370.37,145,351.852,8.75,333.333,8.75C314.815,8.75,296.296,108.75,277.778,108.75C259.259,108.75,240.741,80,222.222,75C203.704,70,185.185,72.5,166.667,67.5C148.148,62.5,129.63,32.5,111.111,32.5C92.593,32.5,74.074,32.5,55.556,32.5C37.037,32.5,18.519,64.375,0,96.25Z\" fill=\"#f58518\" fill-opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"X-axis for a discrete scale with 10 values: 0, 1, 2, 3, 4, ending with 9\"><g transform=\"translate(0.5,200.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-tick\" pointer-events=\"none\"><line transform=\"translate(0,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(56,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(111,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(167,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(222,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(278,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(333,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(389,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(444,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(500,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-label\" pointer-events=\"none\"><text text-anchor=\"middle\" transform=\"translate(0,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text><text text-anchor=\"middle\" transform=\"translate(55.55555555555556,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">1</text><text text-anchor=\"middle\" transform=\"translate(111.11111111111111,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">2</text><text text-anchor=\"middle\" transform=\"translate(166.66666666666669,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">3</text><text text-anchor=\"middle\" transform=\"translate(222.22222222222223,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">4</text><text text-anchor=\"middle\" transform=\"translate(277.77777777777777,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">5</text><text text-anchor=\"middle\" transform=\"translate(333.33333333333337,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">6</text><text text-anchor=\"middle\" transform=\"translate(388.8888888888889,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">7</text><text text-anchor=\"middle\" transform=\"translate(444.44444444444446,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">8</text><text text-anchor=\"middle\" transform=\"translate(500,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">9</text></g><g class=\"mark-rule role-axis-domain\" pointer-events=\"none\"><line transform=\"translate(0,0)\" x2=\"500\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"Y-axis for a linear scale with values from 0 to 160\"><g transform=\"translate(0.5,0.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-tick\" pointer-events=\"none\"><line transform=\"translate(0,200)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,175)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,150)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,125)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,100)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,75)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,50)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,25)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,0)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-label\" pointer-events=\"none\"><text text-anchor=\"end\" transform=\"translate(-7,203)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text><text text-anchor=\"end\" transform=\"translate(-7,178)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">20</text><text text-anchor=\"end\" transform=\"translate(-7,153)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">40</text><text text-anchor=\"end\" transform=\"translate(-7,128)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">60</text><text text-anchor=\"end\" transform=\"translate(-7,103)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">80</text><text text-anchor=\"end\" transform=\"translate(-7,78)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">100</text><text text-anchor=\"end\" transform=\"translate(-7,53)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">120</text><text text-anchor=\"end\" transform=\"translate(-7,28)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">140</text><text text-anchor=\"end\" transform=\"translate(-7,3)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">160</text></g><g class=\"mark-rule role-axis-domain\" pointer-events=\"none\"><line transform=\"translate(0,200)\" x2=\"0\" y2=\"-200\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/></g></g></g></svg>\n```\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Annotate the two areas with arrows and labels and show the dominant series and its percentage share.",
-        "model_output": "```xml\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" class=\"marks\" width=\"538\" height=\"232\" viewBox=\"0 0 538 232\">\n  <defs>\n    <marker id=\"arrowhead\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\" markerUnits=\"strokeWidth\">\n      <path d=\"M0,0 L10,3.5 L0,7 Z\" fill=\"#111\"/>\n    </marker>\n    <style>\n      .anno-label { font-family: sans-serif; font-size: 11px; fill: #111; }\n      .anno-box { fill: #fff; stroke: #111; stroke-width: 1; opacity: 0.95; }\n      .anno-arrow { stroke: #111; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }\n    </style>\n  </defs>\n\n  <g fill=\"none\" stroke-miterlimit=\"10\" transform=\"translate(30,10)\">\n    <g class=\"mark-group role-frame root\" role=\"graphics-object\" aria-roledescription=\"group mark container\">\n      <g transform=\"translate(0,0)\">\n        <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h500v200h-500Z\"/>\n\n        <g>\n          <g class=\"mark-group role-scope\" role=\"graphics-object\" aria-roledescription=\"group mark container\">\n            <g transform=\"translate(0,0)\">\n              <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/>\n\n              <g>\n                <g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\">\n                  <path d=\"M0,200C18.519,200,37.037,200,55.556,200C74.074,200,92.593,200,111.111,200C129.63,200,148.148,200,166.667,200C185.185,200,203.704,200,222.222,200C240.741,200,259.259,200,277.778,200C296.296,200,314.815,200,333.333,200C351.852,200,370.37,200,388.889,200C407.407,200,425.926,200,444.444,200C462.963,200,481.481,200,500,200L500,138.75C481.481,126.875,462.963,115,444.444,115C425.926,115,407.407,178.75,388.889,178.75C370.37,178.75,351.852,91.25,333.333,91.25C314.815,91.25,296.296,170,277.778,170C259.259,170,240.741,135,222.222,135C203.704,135,185.185,176.25,166.667,176.25C148.148,176.25,129.63,98.75,111.111,98.75C92.593,98.75,74.074,135.208,55.556,146.25C37.037,157.292,18.519,161.146,0,165Z\" fill=\"#4c78a8\" fill-opacity=\"1\"/>\n                </g>\n              </g>\n\n              <path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/>\n            </g>\n\n            <g transform=\"translate(0,0)\">\n              <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/>\n\n              <g>\n                <g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\">\n                  <path d=\"M0,165C18.519,161.146,37.037,157.292,55.556,146.25C74.074,135.208,92.593,98.75,111.111,98.75C129.63,98.75,148.148,176.25,166.667,176.25C185.185,176.25,203.704,135,222.222,135C240.741,135,259.259,170,277.778,170C296.296,170,314.815,91.25,333.333,91.25C351.852,91.25,370.37,178.75,388.889,178.75C407.407,178.75,425.926,115,444.444,115C462.963,115,481.481,126.875,500,138.75L500,120C481.481,107.5,462.963,95,444.444,95C425.926,95,407.407,145,388.889,145C370.37,145,351.852,8.75,333.333,8.75C314.815,8.75,296.296,108.75,277.778,108.75C259.259,108.75,240.741,80,222.222,75C203.704,70,185.185,72.5,166.667,67.5C148.148,62.5,129.63,32.5,111.111,32.5C92.593,32.5,74.074,32.5,55.556,32.5C37.037,32.5,18.519,64.375,0,96.25Z\" fill=\"#f58518\" fill-opacity=\"1\"/>\n                </g>\n              </g>\n\n              <path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/>\n            </g>\n\n            <!-- Annotations (two points) -->\n            <!-- Point A: x=333.333..., dominant series = orange; share = 82.5 / 91.25 \u2248 90.4% -->\n            <g class=\"annotation\" aria-label=\"Annotation at x=6 showing dominant series and share\">\n              <path class=\"anno-arrow\" d=\"M250,18 L333.33333333333337,8.75\"/>\n              <rect class=\"anno-box\" x=\"160\" y=\"6\" width=\"92\" height=\"24\" rx=\"3\" ry=\"3\"/>\n              <text class=\"anno-label\" x=\"166\" y=\"22\">Orange: 90.4%</text>\n            </g>\n\n            <!-- Point B: x=444.444..., dominant series = blue; share = (200-115)/(200-95)=85/105 \u2248 81.0% -->\n            <g class=\"annotation\" aria-label=\"Annotation at x=8 showing dominant series and share\">\n              <path class=\"anno-arrow\" d=\"M470,60 L444.44444444444446,115\"/>\n              <rect class=\"anno-box\" x=\"392\" y=\"44\" width=\"86\" height=\"24\" rx=\"3\" ry=\"3\"/>\n              <text class=\"anno-label\" x=\"398\" y=\"60\">Blue: 81.0%</text>\n            </g>\n\n            <g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"X-axis for a discrete scale with 10 values: 0, 1, 2, 3, 4, ending with 9\">\n              <g transform=\"translate(0.5,200.5)\">\n                <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/>\n                <g>\n                  <g class=\"mark-rule role-axis-tick\" pointer-events=\"none\">\n                    <line transform=\"translate(0,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(56,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(111,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(167,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(222,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(278,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(333,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(389,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(444,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(500,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                  <g class=\"mark-text role-axis-label\" pointer-events=\"none\">\n                    <text text-anchor=\"middle\" transform=\"translate(0,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text>\n                    <text text-anchor=\"middle\" transform=\"translate(55.55555555555556,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">1</text>\n                    <text text-anchor=\"middle\" transform=\"translate(111.11111111111111,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">2</text>\n                    <text text-anchor=\"middle\" transform=\"translate(166.66666666666669,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">3</text>\n                    <text text-anchor=\"middle\" transform=\"translate(222.22222222222223,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">4</text>\n                    <text text-anchor=\"middle\" transform=\"translate(277.77777777777777,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">5</text>\n                    <text text-anchor=\"middle\" transform=\"translate(333.33333333333337,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">6</text>\n                    <text text-anchor=\"middle\" transform=\"translate(388.8888888888889,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">7</text>\n                    <text text-anchor=\"middle\" transform=\"translate(444.44444444444446,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">8</text>\n                    <text text-anchor=\"middle\" transform=\"translate(500,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">9</text>\n                  </g>\n                  <g class=\"mark-rule role-axis-domain\" pointer-events=\"none\">\n                    <line transform=\"translate(0,0)\" x2=\"500\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                </g>\n                <path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/>\n              </g>\n            </g>\n\n            <g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"Y-axis for a linear scale with values from 0 to 160\">\n              <g transform=\"translate(0.5,0.5)\">\n                <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/>\n                <g>\n                  <g class=\"mark-rule role-axis-tick\" pointer-events=\"none\">\n                    <line transform=\"translate(0,200)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,175)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,150)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,125)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,100)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,75)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,50)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,25)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,0)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                  <g class=\"mark-text role-axis-label\" pointer-events=\"none\">\n                    <text text-anchor=\"end\" transform=\"translate(-7,203)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,178)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">20</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,153)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">40</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,128)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">60</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,103)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">80</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,78)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">100</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,53)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">120</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,28)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">140</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,3)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">160</text>\n                  </g>\n                  <g class=\"mark-rule role-axis-domain\" pointer-events=\"none\">\n                    <line transform=\"translate(0,200)\" x2=\"0\" y2=\"-200\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                </g>\n                <path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/>\n              </g>\n            </g>\n          </g>\n\n          <path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/>\n        </g>\n      </g>\n    </g>\n  </g>\n</svg>\n```",
+        "model_output": "```xml\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" class=\"marks\" width=\"538\" height=\"232\" viewBox=\"0 0 538 232\">\n  <defs>\n    <marker id=\"arrowhead\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\" markerUnits=\"strokeWidth\">\n      <path d=\"M0,0 L10,3.5 L0,7 Z\" fill=\"#111\"/>\n    </marker>\n    <style>\n      .anno-label { font-family: sans-serif; font-size: 11px; fill: #111; }\n      .anno-box { fill: #fff; stroke: #111; stroke-width: 1; opacity: 0.95; }\n      .anno-arrow { stroke: #111; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }\n    </style>\n  </defs>\n\n  <g fill=\"none\" stroke-miterlimit=\"10\" transform=\"translate(30,10)\">\n    <g class=\"mark-group role-frame root\" role=\"graphics-object\" aria-roledescription=\"group mark container\">\n      <g transform=\"translate(0,0)\">\n        <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h500v200h-500Z\"/>\n\n        <g>\n          <g class=\"mark-group role-scope\" role=\"graphics-object\" aria-roledescription=\"group mark container\">\n            <g transform=\"translate(0,0)\">\n              <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/>\n\n              <g>\n                <g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\">\n                  <path d=\"M0,200C18.519,200,37.037,200,55.556,200C74.074,200,92.593,200,111.111,200C129.63,200,148.148,200,166.667,200C185.185,200,203.704,200,222.222,200C240.741,200,259.259,200,277.778,200C296.296,200,314.815,200,333.333,200C351.852,200,370.37,200,388.889,200C407.407,200,425.926,200,444.444,200C462.963,200,481.481,200,500,200L500,138.75C481.481,126.875,462.963,115,444.444,115C425.926,115,407.407,178.75,388.889,178.75C370.37,178.75,351.852,91.25,333.333,91.25C314.815,91.25,296.296,170,277.778,170C259.259,170,240.741,135,222.222,135C203.704,135,185.185,176.25,166.667,176.25C148.148,176.25,129.63,98.75,111.111,98.75C92.593,98.75,74.074,135.208,55.556,146.25C37.037,157.292,18.519,161.146,0,165Z\" fill=\"#4c78a8\" fill-opacity=\"1\"/>\n                </g>\n              </g>\n\n              <path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/>\n            </g>\n\n            <g transform=\"translate(0,0)\">\n              <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/>\n\n              <g>\n                <g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\">\n                  <path d=\"M0,165C18.519,161.146,37.037,157.292,55.556,146.25C74.074,135.208,92.593,98.75,111.111,98.75C129.63,98.75,148.148,176.25,166.667,176.25C185.185,176.25,203.704,135,222.222,135C240.741,135,259.259,170,277.778,170C296.296,170,314.815,91.25,333.333,91.25C351.852,91.25,370.37,178.75,388.889,178.75C407.407,178.75,425.926,115,444.444,115C462.963,115,481.481,126.875,500,138.75L500,120C481.481,107.5,462.963,95,444.444,95C425.926,95,407.407,145,388.889,145C370.37,145,351.852,8.75,333.333,8.75C314.815,8.75,296.296,108.75,277.778,108.75C259.259,108.75,240.741,80,222.222,75C203.704,70,185.185,72.5,166.667,67.5C148.148,62.5,129.63,32.5,111.111,32.5C92.593,32.5,74.074,32.5,55.556,32.5C37.037,32.5,18.519,64.375,0,96.25Z\" fill=\"#f58518\" fill-opacity=\"1\"/>\n                </g>\n              </g>\n\n              <path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/>\n            </g>\n\n            <!-- Annotations (two points) -->\n            <!-- Point A: x=333.333..., dominant series = orange; share = 82.5 / 91.25 ≈ 90.4% -->\n            <g class=\"annotation\" aria-label=\"Annotation at x=6 showing dominant series and share\">\n              <path class=\"anno-arrow\" d=\"M250,18 L333.33333333333337,8.75\"/>\n              <rect class=\"anno-box\" x=\"160\" y=\"6\" width=\"92\" height=\"24\" rx=\"3\" ry=\"3\"/>\n              <text class=\"anno-label\" x=\"166\" y=\"22\">Orange: 90.4%</text>\n            </g>\n\n            <!-- Point B: x=444.444..., dominant series = blue; share = (200-115)/(200-95)=85/105 ≈ 81.0% -->\n            <g class=\"annotation\" aria-label=\"Annotation at x=8 showing dominant series and share\">\n              <path class=\"anno-arrow\" d=\"M470,60 L444.44444444444446,115\"/>\n              <rect class=\"anno-box\" x=\"392\" y=\"44\" width=\"86\" height=\"24\" rx=\"3\" ry=\"3\"/>\n              <text class=\"anno-label\" x=\"398\" y=\"60\">Blue: 81.0%</text>\n            </g>\n\n            <g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"X-axis for a discrete scale with 10 values: 0, 1, 2, 3, 4, ending with 9\">\n              <g transform=\"translate(0.5,200.5)\">\n                <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/>\n                <g>\n                  <g class=\"mark-rule role-axis-tick\" pointer-events=\"none\">\n                    <line transform=\"translate(0,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(56,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(111,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(167,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(222,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(278,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(333,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(389,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(444,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(500,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                  <g class=\"mark-text role-axis-label\" pointer-events=\"none\">\n                    <text text-anchor=\"middle\" transform=\"translate(0,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text>\n                    <text text-anchor=\"middle\" transform=\"translate(55.55555555555556,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">1</text>\n                    <text text-anchor=\"middle\" transform=\"translate(111.11111111111111,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">2</text>\n                    <text text-anchor=\"middle\" transform=\"translate(166.66666666666669,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">3</text>\n                    <text text-anchor=\"middle\" transform=\"translate(222.22222222222223,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">4</text>\n                    <text text-anchor=\"middle\" transform=\"translate(277.77777777777777,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">5</text>\n                    <text text-anchor=\"middle\" transform=\"translate(333.33333333333337,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">6</text>\n                    <text text-anchor=\"middle\" transform=\"translate(388.8888888888889,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">7</text>\n                    <text text-anchor=\"middle\" transform=\"translate(444.44444444444446,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">8</text>\n                    <text text-anchor=\"middle\" transform=\"translate(500,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">9</text>\n                  </g>\n                  <g class=\"mark-rule role-axis-domain\" pointer-events=\"none\">\n                    <line transform=\"translate(0,0)\" x2=\"500\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                </g>\n                <path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/>\n              </g>\n            </g>\n\n            <g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"Y-axis for a linear scale with values from 0 to 160\">\n              <g transform=\"translate(0.5,0.5)\">\n                <path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/>\n                <g>\n                  <g class=\"mark-rule role-axis-tick\" pointer-events=\"none\">\n                    <line transform=\"translate(0,200)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,175)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,150)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,125)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,100)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,75)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,50)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,25)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                    <line transform=\"translate(0,0)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                  <g class=\"mark-text role-axis-label\" pointer-events=\"none\">\n                    <text text-anchor=\"end\" transform=\"translate(-7,203)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,178)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">20</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,153)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">40</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,128)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">60</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,103)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">80</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,78)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">100</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,53)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">120</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,28)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">140</text>\n                    <text text-anchor=\"end\" transform=\"translate(-7,3)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">160</text>\n                  </g>\n                  <g class=\"mark-rule role-axis-domain\" pointer-events=\"none\">\n                    <line transform=\"translate(0,200)\" x2=\"0\" y2=\"-200\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/>\n                  </g>\n                </g>\n                <path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/>\n              </g>\n            </g>\n          </g>\n\n          <path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/>\n        </g>\n      </g>\n    </g>\n  </g>\n</svg>\n```",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -944,9 +932,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "962b19dc10d4/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "962b19dc10d4/input_svg.png"
             },
             "diff": "962b19dc10d4/diff.png"
@@ -1028,10 +1016,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "962b19dc10d4/annotated.png",
         "diff": "962b19dc10d4/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "962b19dc10d4/input_svg.png"
         }
       },
@@ -1054,7 +1042,7 @@
             "Arrows are not precisely anchored to the exact point/segment; they point generally near peaks rather than pixel-aligned targets",
             "Callout boxes and arrows overlap the plotted area (covering parts of the orange region)",
             "Task asks to annotate two points with the dominant series and its percentage share; provided percentages (Orange: 90.4%, Blue: 81.0%) are not verifiable from the chart and may be inaccurate",
-            "Annotation styling (white callout boxes) does not match the original chart\u2019s minimalist style/color palette"
+            "Annotation styling (white callout boxes) does not match the original chart’s minimalist style/color palette"
           ]
         },
         {
@@ -1101,12 +1089,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1119,10 +1107,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1148,8 +1133,8 @@
             "model_output": "```xml\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\" class=\"marks\" width=\"538\" height=\"232\" viewBox=\"0 0 538 232\"><g fill=\"none\" stroke-miterlimit=\"10\" transform=\"translate(30,10)\"><g class=\"mark-group role-frame root\" role=\"graphics-object\" aria-roledescription=\"group mark container\"><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h500v200h-500Z\"/><g><g class=\"mark-group role-scope\" role=\"graphics-object\" aria-roledescription=\"group mark container\"><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/><g><g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\"><path d=\"M0,200C18.519,200,37.037,200,55.556,200C74.074,200,92.593,200,111.111,200C129.63,200,148.148,200,166.667,200C185.185,200,203.704,200,222.222,200C240.741,200,259.259,200,277.778,200C296.296,200,314.815,200,333.333,200C351.852,200,370.37,200,388.889,200C407.407,200,425.926,200,444.444,200C462.963,200,481.481,200,500,200L500,138.75C481.481,126.875,462.963,115,444.444,115C425.926,115,407.407,178.75,388.889,178.75C370.37,178.75,351.852,91.25,333.333,91.25C314.815,91.25,296.296,170,277.778,170C259.259,170,240.741,135,222.222,135C203.704,135,185.185,176.25,166.667,176.25C148.148,176.25,129.63,98.75,111.111,98.75C92.593,98.75,74.074,135.208,55.556,146.25C37.037,157.292,18.519,161.146,0,165Z\" fill=\"#4c78a8\" fill-opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/></g><g transform=\"translate(0,0)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\"/><g><g class=\"mark-area role-mark\" role=\"graphics-symbol\" aria-roledescription=\"area mark container\"><path d=\"M0,165C18.519,161.146,37.037,157.292,55.556,146.25C74.074,135.208,92.593,98.75,111.111,98.75C129.63,98.75,148.148,176.25,166.667,176.25C185.185,176.25,203.704,135,222.222,135C240.741,135,259.259,170,277.778,170C296.296,170,314.815,91.25,333.333,91.25C351.852,91.25,370.37,178.75,388.889,178.75C407.407,178.75,425.926,115,444.444,115C462.963,115,481.481,126.875,500,138.75L500,120C481.481,107.5,462.963,95,444.444,95C425.926,95,407.407,145,388.889,145C370.37,145,351.852,8.75,333.333,8.75C314.815,8.75,296.296,108.75,277.778,108.75C259.259,108.75,240.741,80,222.222,75C203.704,70,185.185,72.5,166.667,67.5C148.148,62.5,129.63,32.5,111.111,32.5C92.593,32.5,74.074,32.5,55.556,32.5C37.037,32.5,18.519,64.375,0,96.25Z\" fill=\"#f58518\" fill-opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"X-axis for a discrete scale with 10 values: 0, 1, 2, 3, 4, ending with 9\"><g transform=\"translate(0.5,200.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-tick\" pointer-events=\"none\"><line transform=\"translate(0,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(56,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(111,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(167,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(222,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(278,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(333,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(389,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(444,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(500,0)\" x2=\"0\" y2=\"5\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-label\" pointer-events=\"none\"><text text-anchor=\"middle\" transform=\"translate(0,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text><text text-anchor=\"middle\" transform=\"translate(55.55555555555556,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">1</text><text text-anchor=\"middle\" transform=\"translate(111.11111111111111,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">2</text><text text-anchor=\"middle\" transform=\"translate(166.66666666666669,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">3</text><text text-anchor=\"middle\" transform=\"translate(222.22222222222223,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">4</text><text text-anchor=\"middle\" transform=\"translate(277.77777777777777,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">5</text><text text-anchor=\"middle\" transform=\"translate(333.33333333333337,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">6</text><text text-anchor=\"middle\" transform=\"translate(388.8888888888889,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">7</text><text text-anchor=\"middle\" transform=\"translate(444.44444444444446,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">8</text><text text-anchor=\"middle\" transform=\"translate(500,15)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">9</text></g><g class=\"mark-rule role-axis-domain\" pointer-events=\"none\"><line transform=\"translate(0,0)\" x2=\"500\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g><g class=\"mark-group role-axis\" role=\"graphics-symbol\" aria-roledescription=\"axis\" aria-label=\"Y-axis for a linear scale with values from 0 to 160\"><g transform=\"translate(0.5,0.5)\"><path class=\"background\" aria-hidden=\"true\" d=\"M0,0h0v0h0Z\" pointer-events=\"none\"/><g><g class=\"mark-rule role-axis-tick\" pointer-events=\"none\"><line transform=\"translate(0,200)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,175)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,150)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,125)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,100)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,75)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,50)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,25)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/><line transform=\"translate(0,0)\" x2=\"-5\" y2=\"0\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g><g class=\"mark-text role-axis-label\" pointer-events=\"none\"><text text-anchor=\"end\" transform=\"translate(-7,203)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">0</text><text text-anchor=\"end\" transform=\"translate(-7,178)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">20</text><text text-anchor=\"end\" transform=\"translate(-7,153)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">40</text><text text-anchor=\"end\" transform=\"translate(-7,128)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">60</text><text text-anchor=\"end\" transform=\"translate(-7,103)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">80</text><text text-anchor=\"end\" transform=\"translate(-7,78)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">100</text><text text-anchor=\"end\" transform=\"translate(-7,53)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">120</text><text text-anchor=\"end\" transform=\"translate(-7,28)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">140</text><text text-anchor=\"end\" transform=\"translate(-7,3)\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\" opacity=\"1\">160</text></g><g class=\"mark-rule role-axis-domain\" pointer-events=\"none\"><line transform=\"translate(0,200)\" x2=\"0\" y2=\"-200\" stroke=\"#888\" stroke-width=\"1\" opacity=\"1\"/></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" pointer-events=\"none\" display=\"none\"/></g></g></g><path class=\"foreground\" aria-hidden=\"true\" d=\"\" display=\"none\"/></g><g class=\"mark-group role-annotation\" aria-roledescription=\"annotation group\"><g transform=\"translate(333.33333333333337,91.25)\"><path d=\"M0,0L-20,-20\" stroke=\"#000\" stroke-width=\"1\" marker-end=\"url(#arrowhead)\"/><text x=\"-25\" y=\"-25\" text-anchor=\"end\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\">Series 1: 50%</text></g><g transform=\"translate(333.33333333333337,8.75)\"><path d=\"M0,0L-20,-20\" stroke=\"#000\" stroke-width=\"1\" marker-end=\"url(#arrowhead)\"/><text x=\"-25\" y=\"-25\" text-anchor=\"end\" font-family=\"sans-serif\" font-size=\"10px\" fill=\"#000\">Series 2: 50%</text></g><defs><marker id=\"arrowhead\" markerWidth=\"10\" markerHeight=\"7\" refX=\"0\" refY=\"3.5\" orient=\"auto\"><polygon points=\"0 0, 10 3.5, 0 7\" fill=\"#000\"/></marker></defs></g></g></svg>\n```",
             "error": "Failed to render svg: SVG rendering failed: mismatched tag: line 1, column 9067"
           },
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "svg": "bf472d50c474/input_svg.png"
             }
           },
@@ -1230,8 +1215,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "svg": "bf472d50c474/input_svg.png"
         }
       },
@@ -1297,12 +1282,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1315,16 +1300,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Annotate the two areas with arrows and labels and show the dominant series and its percentage share.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.\n\nTask: Annotate the two areas with arrows and labels and show the dominant series and its percentage share.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -1332,16 +1314,16 @@
         },
         "duration_seconds": 42.324742794036865,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmpltdtqi85.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmpltdtqi85.png",
           "input_tokens": 4375,
           "output_tokens": 161,
           "total_tokens": 4536,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b5fb290dc2d7/annotated.png",
             "original": "b5fb290dc2d7/original.png",
             "diff": "b5fb290dc2d7/diff.png"
@@ -1423,7 +1405,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "b5fb290dc2d7/annotated.png",
         "original": "b5fb290dc2d7/original.png",
         "diff": "b5fb290dc2d7/diff.png"
@@ -1488,7 +1470,7 @@
             "Arrows point generally to the regions but are not precisely anchored to the exact points of dominance (slightly offset/approximate).",
             "Text and arrows overlap the plotted area (covering data regions), reducing clarity.",
             "Percentages (~65%, ~70%) are not verifiable from the chart and may be inaccurate/overconfident for 'percentage share'.",
-            "Annotation styling (large white text with outline and thick curved arrows) is not consistent with the original chart\u2019s minimal style."
+            "Annotation styling (large white text with outline and thick curved arrows) is not consistent with the original chart’s minimal style."
           ]
         }
       ]
@@ -1498,12 +1480,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1516,10 +1498,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1540,9 +1519,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "44ec49cd7b03/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "44ec49cd7b03/input_vega.png"
             },
             "diff": "44ec49cd7b03/diff.png"
@@ -1624,10 +1603,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "44ec49cd7b03/annotated.png",
         "diff": "44ec49cd7b03/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "44ec49cd7b03/input_vega.png"
         }
       },
@@ -1702,12 +1681,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1720,10 +1699,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1744,9 +1720,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "7d1289a4b622/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "7d1289a4b622/input_vega.png"
             },
             "diff": "7d1289a4b622/diff.png"
@@ -1828,10 +1804,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "7d1289a4b622/annotated.png",
         "diff": "7d1289a4b622/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "7d1289a4b622/input_vega.png"
         }
       },
@@ -1899,12 +1875,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1917,10 +1893,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1941,9 +1914,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "50aec9c177ac/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "50aec9c177ac/input_svg.png"
             },
             "diff": "50aec9c177ac/diff.png"
@@ -2025,10 +1998,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "50aec9c177ac/annotated.png",
         "diff": "50aec9c177ac/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "50aec9c177ac/input_svg.png"
         }
       },
@@ -2088,7 +2061,7 @@
             "Text is low-contrast and small against the dark background, reducing readability.",
             "Labels appear to overlap/encroach on the filled area near the top, making them harder to read.",
             "Percentage values/series dominance are not clearly verifiable from the chart; risk of inaccuracy.",
-            "Annotation styling (text/arrow color and weight) does not clearly match the chart\u2019s palette and typography."
+            "Annotation styling (text/arrow color and weight) does not clearly match the chart’s palette and typography."
           ]
         }
       ]
@@ -2098,12 +2071,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2116,10 +2089,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2140,9 +2110,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "86b81238efc1/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "86b81238efc1/input_vega.png"
             },
             "diff": "86b81238efc1/diff.png"
@@ -2224,10 +2194,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "86b81238efc1/annotated.png",
         "diff": "86b81238efc1/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "86b81238efc1/input_vega.png"
         }
       },
@@ -2292,7 +2262,7 @@
             "Arrows/labels are not precisely anchored to specific points; arrowheads appear to float within the orange area rather than pointing to an exact data point/vertex.",
             "Text and arrows overlap the filled area, reducing clarity (not cleanly separated from chart elements).",
             "Task asks to annotate two points with the dominant series and its percentage share; labels use generic 'Series 0/1' without clear confirmation they correspond to the dominant series at the intended points.",
-            "Annotation styling (dark gray/black text and arrows) does not match the chart\u2019s color palette and is low-contrast against the orange fill."
+            "Annotation styling (dark gray/black text and arrows) does not match the chart’s color palette and is low-contrast against the orange fill."
           ]
         }
       ]
@@ -2302,12 +2272,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2320,10 +2290,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2344,9 +2311,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "fa976ed3cdbc/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "fa976ed3cdbc/input_d3.png"
             },
             "diff": "fa976ed3cdbc/diff.png"
@@ -2428,10 +2395,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "fa976ed3cdbc/annotated.png",
         "diff": "fa976ed3cdbc/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "fa976ed3cdbc/input_d3.png"
         }
       },
@@ -2494,7 +2461,7 @@
           "explanation": "Arrows generally point to plausible locations on the stacked area, but labeling is incomplete/partially off-canvas and styling differs from the original. Chart data itself is preserved.",
           "issues": [
             "Left annotation text is partially cut off at the top edge (not fully visible).",
-            "Annotations use black arrows/markers and serif-like text that do not match the chart\u2019s original styling/palette.",
+            "Annotations use black arrows/markers and serif-like text that do not match the chart’s original styling/palette.",
             "Arrow/label placement is approximate rather than pixel-aligned to the exact dominant-share points.",
             "Only one label text is clearly readable; the second label content is not visible, so dominant series and percentage share are not fully communicated for both points."
           ]
@@ -2506,12 +2473,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2524,10 +2491,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2548,9 +2512,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "39d050e991f3/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "39d050e991f3/input_d3.png"
             },
             "diff": "39d050e991f3/diff.png"
@@ -2632,10 +2596,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "39d050e991f3/annotated.png",
         "diff": "39d050e991f3/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "39d050e991f3/input_d3.png"
         }
       },
@@ -2659,7 +2623,7 @@
             "Right-side label/marker placement is ambiguous and not precisely pointing to the intended dominant series point.",
             "Text labels ('1 (68%)' and '0 (57%)') are unclear/possibly incorrect for 'dominant series' naming and do not explicitly indicate which series (by color/name) is dominant.",
             "Labels sit on/over the filled areas, reducing separation from chart elements (overlap).",
-            "Annotation styling (serif-like font and triangle marker) does not match the chart\u2019s default style."
+            "Annotation styling (serif-like font and triangle marker) does not match the chart’s default style."
           ]
         },
         {
@@ -2714,12 +2678,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2732,10 +2696,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2756,9 +2717,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "2c56f861c9fe/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "2c56f861c9fe/input_svg.png"
             },
             "diff": "2c56f861c9fe/diff.png"
@@ -2840,10 +2801,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "2c56f861c9fe/annotated.png",
         "diff": "2c56f861c9fe/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "2c56f861c9fe/input_svg.png"
         }
       },
@@ -2919,12 +2880,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2937,10 +2898,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2962,8 +2920,8 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Mark transforms should not generate new data.\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:21015\n    at Array.forEach (<anonymous>)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20947)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)\n    at vegaToView (ext:<anon>:3:24)",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "4685a2ef6909/input_vega.png"
             }
           },
@@ -3044,8 +3002,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "4685a2ef6909/input_vega.png"
         }
       },
@@ -3111,12 +3069,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3129,10 +3087,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3153,9 +3108,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "bb1829baf05f/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "bb1829baf05f/input_vega.png"
             },
             "diff": "bb1829baf05f/diff.png"
@@ -3237,10 +3192,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "bb1829baf05f/annotated.png",
         "diff": "bb1829baf05f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "bb1829baf05f/input_vega.png"
         }
       },
@@ -3314,12 +3269,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3332,10 +3287,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3356,9 +3308,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "7fc092aea43d/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "7fc092aea43d/input_svg.png"
             },
             "diff": "7fc092aea43d/diff.png"
@@ -3440,10 +3392,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "7fc092aea43d/annotated.png",
         "diff": "7fc092aea43d/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "7fc092aea43d/input_svg.png"
         }
       },
@@ -3518,12 +3470,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3536,10 +3488,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3561,8 +3510,8 @@
             "d3"
           ],
           "output_render_error": "Failed to render d3: Code contains potentially unsafe operation: Function(",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "d3": "e5bab9b65b1c/input_d3.png"
             }
           },
@@ -3643,8 +3592,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "d3": "e5bab9b65b1c/input_d3.png"
         }
       },
@@ -3710,12 +3659,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3747,21 +3696,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "d8d05813c4dd/annotated.png",
             "diff": "d8d05813c4dd/diff.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "d8d05813c4dd/input_d3.png"
             }
           },
           "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:20:11.628693+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:20:11.645502+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "d8d05813c4dd/annotated.png",
         "diff": "d8d05813c4dd/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "d8d05813c4dd/input_d3.png"
         }
       },
@@ -3793,12 +3815,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3830,20 +3852,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "5de8ef3a9cf0/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "5de8ef3a9cf0/input_d3.png"
             },
             "diff": "5de8ef3a9cf0/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:18:32.045367+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:18:32.061476+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "5de8ef3a9cf0/annotated.png",
         "diff": "5de8ef3a9cf0/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "5de8ef3a9cf0/input_d3.png"
         }
       },
@@ -3876,12 +3971,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3913,20 +4008,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "5f349dcb5e62/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "5f349dcb5e62/input_d3.png"
             },
             "diff": "5f349dcb5e62/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:58:00.160000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:12:44.346000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "5f349dcb5e62/annotated.png",
         "diff": "5f349dcb5e62/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "5f349dcb5e62/input_d3.png"
         }
       },
@@ -3957,12 +4125,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3975,8 +4143,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3997,21 +4164,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "363a8a0709c9/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "363a8a0709c9/input_d3.png"
             },
             "diff": "363a8a0709c9/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:09:07.983000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:11:16.137000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "363a8a0709c9/annotated.png",
         "diff": "363a8a0709c9/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "363a8a0709c9/input_d3.png"
         }
       },
@@ -4045,12 +4285,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4063,8 +4303,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4085,21 +4324,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "620f964e8825/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "620f964e8825/input_d3.png"
             },
             "diff": "620f964e8825/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:16:31.198696+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:16:31.211765+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "620f964e8825/annotated.png",
         "diff": "620f964e8825/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "620f964e8825/input_d3.png"
         }
       },
@@ -4132,12 +4444,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4150,8 +4462,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4172,21 +4483,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "00ba378c877a/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "00ba378c877a/input_d3.png"
             },
             "diff": "00ba378c877a/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:10:53.299000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:08:57.482000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "00ba378c877a/annotated.png",
         "diff": "00ba378c877a/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "00ba378c877a/input_d3.png"
         }
       },
@@ -4214,12 +4598,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4232,10 +4616,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4256,21 +4637,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "fce1ae7fb2ca/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "fce1ae7fb2ca/input_d3.png"
             },
             "diff": "fce1ae7fb2ca/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T23:57:19.856000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:10:34.454000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "fce1ae7fb2ca/annotated.png",
         "diff": "fce1ae7fb2ca/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "fce1ae7fb2ca/input_d3.png"
         }
       },
@@ -4300,12 +4754,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4318,10 +4772,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4342,21 +4793,95 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "0ca62de4d595/annotated.png",
-            "input_images": {
+            "diff": "0ca62de4d595/diff.png",
+            "input_rasters": {
               "d3": "0ca62de4d595/input_d3.png"
-            },
-            "diff": "0ca62de4d595/diff.png"
+            }
           },
-          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
+          "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series.",
+          "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:09:51.446000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:11:23.688000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "0ca62de4d595/annotated.png",
         "diff": "0ca62de4d595/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "0ca62de4d595/input_d3.png"
         }
       },
@@ -4377,19 +4902,20 @@
           "explanation": "The annotated chart accurately transforms the original chart to show relative proportions, which is relevant to the task. The transformation is precise, visible, and preserves the original data's integrity while maintaining a consistent style.",
           "issues": []
         }
-      ]
+      ],
+      "run_id": "gpt-5.2_2026-03-27T13-50-03"
     },
     {
       "model_info": {
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4402,10 +4928,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4426,21 +4949,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "6085d4feed32/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "6085d4feed32/input_d3.png"
             },
             "diff": "6085d4feed32/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:31:09.519477+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:31:09.534850+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "6085d4feed32/annotated.png",
         "diff": "6085d4feed32/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "6085d4feed32/input_d3.png"
         }
       },
@@ -4472,12 +5068,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4509,20 +5105,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "50dcecfee856/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "50dcecfee856/input_d3.png"
             },
             "diff": "50dcecfee856/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:10:36.199000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:05:23.805000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "50dcecfee856/annotated.png",
         "diff": "50dcecfee856/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "50dcecfee856/input_d3.png"
         }
       },
@@ -4564,8 +5233,8 @@
           "issues": [
             "Annotations do not use arrows as requested (only text labels placed on the areas).",
             "Labels use series indices ('1' and '0') instead of clearly naming the dominant series; task asks for dominant series and its percentage share.",
-            "At x\u22486 the dominant series appears to be the blue area, but the label '0 (57%)' is placed in the orange region, making the dominant-series identification ambiguous/likely incorrect.",
-            "Typography/style (large serif-like black text) does not match the chart\u2019s original styling; no consistent annotation style cues."
+            "At x≈6 the dominant series appears to be the blue area, but the label '0 (57%)' is placed in the orange region, making the dominant-series identification ambiguous/likely incorrect.",
+            "Typography/style (large serif-like black text) does not match the chart’s original styling; no consistent annotation style cues."
           ]
         }
       ]
@@ -4575,12 +5244,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4612,17 +5281,90 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "d3": "eb86011a43de/input_d3.png"
             }
           },
           "output_render_error": "Failed to render d3: Rendering error: d3.group / groupBy is not a function"
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:10:59.808000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:10:40.912000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "d3": "eb86011a43de/input_d3.png"
         }
       },
@@ -4670,12 +5412,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4688,8 +5430,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4710,21 +5451,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "af666ebaba25/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "af666ebaba25/input_d3.png"
             },
             "diff": "af666ebaba25/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:05:30.417000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:12:24.236000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "af666ebaba25/annotated.png",
         "diff": "af666ebaba25/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "af666ebaba25/input_d3.png"
         }
       },
@@ -4756,12 +5570,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4774,8 +5588,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4796,21 +5609,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "03f925c9674e/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "03f925c9674e/input_d3.png"
             },
             "diff": "03f925c9674e/diff.png"
           },
           "chart_description": "A stacked area chart depicts the sum of series of quantitative values using layered areas, while still enabling inspection of individual series."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:05:36.034000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:04:50.530000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "03f925c9674e/annotated.png",
         "diff": "03f925c9674e/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "03f925c9674e/input_d3.png"
         }
       },

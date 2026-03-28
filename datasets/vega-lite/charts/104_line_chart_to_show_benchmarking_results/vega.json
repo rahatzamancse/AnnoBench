@@ -442,14 +442,33 @@
       "transform": [
         {
           "type": "window",
-          "params": [null],
-          "as": ["row"],
-          "ops": ["row_number"],
-          "fields": [null],
-          "sort": {"field": [], "order": []}
+          "params": [
+            null
+          ],
+          "as": [
+            "row"
+          ],
+          "ops": [
+            "row_number"
+          ],
+          "fields": [
+            null
+          ],
+          "sort": {
+            "field": [],
+            "order": []
+          }
         },
-        {"type": "formula", "expr": "1000/datum.data", "as": "fps"},
-        {"type": "formula", "expr": "'Falcon'", "as": "system"}
+        {
+          "type": "formula",
+          "expr": "1000/datum.data",
+          "as": "fps"
+        },
+        {
+          "type": "formula",
+          "expr": "'Falcon'",
+          "as": "system"
+        }
       ]
     },
     {
@@ -458,14 +477,33 @@
       "transform": [
         {
           "type": "window",
-          "params": [null],
-          "as": ["row"],
-          "ops": ["row_number"],
-          "fields": [null],
-          "sort": {"field": [], "order": []}
+          "params": [
+            null
+          ],
+          "as": [
+            "row"
+          ],
+          "ops": [
+            "row_number"
+          ],
+          "fields": [
+            null
+          ],
+          "sort": {
+            "field": [],
+            "order": []
+          }
         },
-        {"type": "formula", "expr": "1000/datum.data", "as": "fps"},
-        {"type": "formula", "expr": "'Square Crossfilter (3M)'", "as": "system"}
+        {
+          "type": "formula",
+          "expr": "1000/datum.data",
+          "as": "fps"
+        },
+        {
+          "type": "formula",
+          "expr": "'Square Crossfilter (3M)'",
+          "as": "system"
+        }
       ]
     }
   ],
@@ -477,31 +515,58 @@
         "facet": {
           "name": "faceted_path_layer_0_main",
           "data": "data_0",
-          "groupby": ["system"]
+          "groupby": [
+            "system"
+          ]
         }
       },
       "encode": {
         "update": {
-          "width": {"field": {"group": "width"}},
-          "height": {"field": {"group": "height"}}
+          "width": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "height": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       },
       "marks": [
         {
           "name": "layer_0_marks",
           "type": "line",
-          "style": ["line"],
-          "sort": {"field": "x"},
-          "from": {"data": "faceted_path_layer_0_main"},
+          "style": [
+            "line"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "faceted_path_layer_0_main"
+          },
           "encode": {
             "update": {
-              "stroke": {"scale": "color", "field": "system"},
+              "stroke": {
+                "scale": "color",
+                "field": "system"
+              },
               "description": {
                 "signal": "\"Trial: \" + (format(datum[\"row\"], \"\")) + \"; Frames Per Second (fps): \" + (format(datum[\"fps\"], \"\")) + \"; System: \" + (isValid(datum[\"system\"]) ? isArray(datum[\"system\"]) ? join(datum[\"system\"], ' ') : datum[\"system\"] : \"\"+datum[\"system\"])"
               },
-              "x": {"scale": "x", "field": "row"},
-              "y": {"scale": "y", "field": "fps"},
-              "strokeWidth": {"value": 1},
+              "x": {
+                "scale": "x",
+                "field": "row"
+              },
+              "y": {
+                "scale": "y",
+                "field": "fps"
+              },
+              "strokeWidth": {
+                "value": 1
+              },
               "defined": {
                 "signal": "isValid(datum[\"row\"]) && isFinite(+datum[\"row\"]) && isValid(datum[\"fps\"]) && isFinite(+datum[\"fps\"])"
               }
@@ -517,31 +582,58 @@
         "facet": {
           "name": "faceted_path_layer_1_main",
           "data": "data_1",
-          "groupby": ["system"]
+          "groupby": [
+            "system"
+          ]
         }
       },
       "encode": {
         "update": {
-          "width": {"field": {"group": "width"}},
-          "height": {"field": {"group": "height"}}
+          "width": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "height": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       },
       "marks": [
         {
           "name": "layer_1_marks",
           "type": "line",
-          "style": ["line"],
-          "sort": {"field": "x"},
-          "from": {"data": "faceted_path_layer_1_main"},
+          "style": [
+            "line"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "faceted_path_layer_1_main"
+          },
           "encode": {
             "update": {
-              "stroke": {"scale": "color", "field": "system"},
+              "stroke": {
+                "scale": "color",
+                "field": "system"
+              },
               "description": {
                 "signal": "\"Trial: \" + (format(datum[\"row\"], \"\")) + \"; Frames Per Second (fps): \" + (format(datum[\"fps\"], \"\")) + \"; System: \" + (isValid(datum[\"system\"]) ? isArray(datum[\"system\"]) ? join(datum[\"system\"], ' ') : datum[\"system\"] : \"\"+datum[\"system\"])"
               },
-              "x": {"scale": "x", "field": "row"},
-              "y": {"scale": "y", "field": "fps"},
-              "strokeWidth": {"value": 1},
+              "x": {
+                "scale": "x",
+                "field": "row"
+              },
+              "y": {
+                "scale": "y",
+                "field": "fps"
+              },
+              "strokeWidth": {
+                "value": 1
+              },
               "defined": {
                 "signal": "isValid(datum[\"row\"]) && isFinite(+datum[\"row\"]) && isValid(datum[\"fps\"]) && isFinite(+datum[\"fps\"])"
               }
@@ -557,11 +649,22 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "row"},
-          {"data": "data_1", "field": "row"}
+          {
+            "data": "data_0",
+            "field": "row"
+          },
+          {
+            "data": "data_1",
+            "field": "row"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": false,
       "zero": false
     },
@@ -570,11 +673,22 @@
       "type": "log",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "fps"},
-          {"data": "data_1", "field": "fps"}
+          {
+            "data": "data_0",
+            "field": "fps"
+          },
+          {
+            "data": "data_1",
+            "field": "fps"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true
     },
     {
@@ -582,8 +696,14 @@
       "type": "ordinal",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "system"},
-          {"data": "data_1", "field": "system"}
+          {
+            "data": "data_0",
+            "field": "system"
+          },
+          {
+            "data": "data_1",
+            "field": "system"
+          }
         ],
         "sort": true
       },
@@ -598,7 +718,9 @@
       "title": "Trial",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {

@@ -9,15 +9,24 @@
     {
       "name": "source_0",
       "url": "data/world-110m.json",
-      "format": {"type": "topojson", "feature": "countries"}
+      "format": {
+        "type": "topojson",
+        "feature": "countries"
+      }
     }
   ],
   "projections": [
     {
       "name": "projection",
-      "size": {"signal": "[width, height]"},
-      "fit": {"signal": "data('source_0')"},
-      "type": {"signal": "projection"}
+      "size": {
+        "signal": "[width, height]"
+      },
+      "fit": {
+        "signal": "data('source_0')"
+      },
+      "type": {
+        "signal": "projection"
+      }
     }
   ],
   "signals": [
@@ -50,16 +59,31 @@
     {
       "name": "marks",
       "type": "shape",
-      "style": ["geoshape"],
-      "from": {"data": "source_0"},
+      "style": [
+        "geoshape"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "lightgray"},
-          "stroke": {"value": "gray"},
-          "ariaRoleDescription": {"value": "geoshape"}
+          "fill": {
+            "value": "lightgray"
+          },
+          "stroke": {
+            "value": "gray"
+          },
+          "ariaRoleDescription": {
+            "value": "geoshape"
+          }
         }
       },
-      "transform": [{"type": "geoshape", "projection": "projection"}]
+      "transform": [
+        {
+          "type": "geoshape",
+          "projection": "projection"
+        }
+      ]
     }
   ]
 }

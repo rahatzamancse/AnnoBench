@@ -6,7 +6,9 @@
     {
       "name": "source_0",
       "url": "data/cars.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "extent",
@@ -34,7 +36,10 @@
         {
           "type": "bin",
           "field": "Horsepower",
-          "as": ["bin_maxbins_10_Horsepower", "bin_maxbins_10_Horsepower_end"],
+          "as": [
+            "bin_maxbins_10_Horsepower",
+            "bin_maxbins_10_Horsepower_end"
+          ],
           "signal": "child__Horsepower_bin_maxbins_10_Horsepower_bins",
           "extent": {
             "signal": "child__Horsepower_bin_maxbins_10_Horsepower_extent"
@@ -90,9 +95,15 @@
             "bin_maxbins_10_Displacement_end",
             "Origin"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "stack",
@@ -101,8 +112,18 @@
             "bin_maxbins_10_Displacement_end"
           ],
           "field": "__count",
-          "sort": {"field": ["Origin"], "order": ["descending"]},
-          "as": ["__count_start", "__count_end"],
+          "sort": {
+            "field": [
+              "Origin"
+            ],
+            "order": [
+              "descending"
+            ]
+          },
+          "as": [
+            "__count_start",
+            "__count_end"
+          ],
           "offset": "zero"
         },
         {
@@ -122,9 +143,15 @@
             "bin_maxbins_10_Horsepower_end",
             "Origin"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "stack",
@@ -133,8 +160,18 @@
             "bin_maxbins_10_Horsepower_end"
           ],
           "field": "__count",
-          "sort": {"field": ["Origin"], "order": ["descending"]},
-          "as": ["__count_start", "__count_end"],
+          "sort": {
+            "field": [
+              "Origin"
+            ],
+            "order": [
+              "descending"
+            ]
+          },
+          "as": [
+            "__count_start",
+            "__count_end"
+          ],
           "offset": "zero"
         },
         {
@@ -154,9 +191,15 @@
             "bin_maxbins_10_Miles_per_Gallon_end",
             "Origin"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "stack",
@@ -165,8 +208,18 @@
             "bin_maxbins_10_Miles_per_Gallon_end"
           ],
           "field": "__count",
-          "sort": {"field": ["Origin"], "order": ["descending"]},
-          "as": ["__count_start", "__count_end"],
+          "sort": {
+            "field": [
+              "Origin"
+            ],
+            "order": [
+              "descending"
+            ]
+          },
+          "as": [
+            "__count_start",
+            "__count_end"
+          ],
           "offset": "zero"
         },
         {
@@ -186,9 +239,15 @@
             "bin_maxbins_10_Acceleration_end",
             "Origin"
           ],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "stack",
@@ -197,8 +256,18 @@
             "bin_maxbins_10_Acceleration_end"
           ],
           "field": "__count",
-          "sort": {"field": ["Origin"], "order": ["descending"]},
-          "as": ["__count_start", "__count_end"],
+          "sort": {
+            "field": [
+              "Origin"
+            ],
+            "order": [
+              "descending"
+            ]
+          },
+          "as": [
+            "__count_start",
+            "__count_end"
+          ],
           "offset": "zero"
         },
         {
@@ -209,10 +278,21 @@
     }
   ],
   "signals": [
-    {"name": "childWidth", "value": 300},
-    {"name": "childHeight", "value": 300}
+    {
+      "name": "childWidth",
+      "value": 300
+    },
+    {
+      "name": "childHeight",
+      "value": 300
+    }
   ],
-  "layout": {"padding": 20, "columns": 2, "bounds": "full", "align": "all"},
+  "layout": {
+    "padding": 20,
+    "columns": 2,
+    "bounds": "full",
+    "align": "all"
+  },
   "marks": [
     {
       "type": "group",
@@ -220,20 +300,33 @@
       "style": "cell",
       "encode": {
         "update": {
-          "width": {"signal": "childWidth"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "childWidth"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__Horsepower_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_1"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_1"
+          },
           "encode": {
             "update": {
-              "fill": {"scale": "color", "field": "Origin"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "scale": "color",
+                "field": "Origin"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"Horsepower (binned): \" + (!isValid(datum[\"bin_maxbins_10_Horsepower\"]) || !isFinite(+datum[\"bin_maxbins_10_Horsepower\"]) ? \"null\" : format(datum[\"bin_maxbins_10_Horsepower\"], \"\") + \" – \" + format(datum[\"bin_maxbins_10_Horsepower_end\"], \"\")) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\")) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"])"
               },
@@ -251,8 +344,14 @@
                   "signal": "0.5 + (abs(scale(\"child__Horsepower_x\", datum[\"bin_maxbins_10_Horsepower_end\"]) - scale(\"child__Horsepower_x\", datum[\"bin_maxbins_10_Horsepower\"])) < 0.25 ? 0.5 * (0.25 - (abs(scale(\"child__Horsepower_x\", datum[\"bin_maxbins_10_Horsepower_end\"]) - scale(\"child__Horsepower_x\", datum[\"bin_maxbins_10_Horsepower\"])))) : -0.5)"
                 }
               },
-              "y": {"scale": "child__Horsepower_y", "field": "__count_end"},
-              "y2": {"scale": "child__Horsepower_y", "field": "__count_start"}
+              "y": {
+                "scale": "child__Horsepower_y",
+                "field": "__count_end"
+              },
+              "y2": {
+                "scale": "child__Horsepower_y",
+                "field": "__count_start"
+              }
             }
           }
         }
@@ -263,7 +362,9 @@
           "orient": "left",
           "gridScale": "child__Horsepower_x",
           "grid": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -279,7 +380,9 @@
           "title": "Horsepower (binned)",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childWidth/10)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/10)"
+          },
           "zindex": 0
         },
         {
@@ -288,7 +391,9 @@
           "grid": false,
           "title": "Count of Records",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "zindex": 0
         }
       ]
@@ -299,20 +404,33 @@
       "style": "cell",
       "encode": {
         "update": {
-          "width": {"signal": "childWidth"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "childWidth"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__Miles_per_Gallon_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_2"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_2"
+          },
           "encode": {
             "update": {
-              "fill": {"scale": "color", "field": "Origin"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "scale": "color",
+                "field": "Origin"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"Miles_per_Gallon (binned): \" + (!isValid(datum[\"bin_maxbins_10_Miles_per_Gallon\"]) || !isFinite(+datum[\"bin_maxbins_10_Miles_per_Gallon\"]) ? \"null\" : format(datum[\"bin_maxbins_10_Miles_per_Gallon\"], \"\") + \" – \" + format(datum[\"bin_maxbins_10_Miles_per_Gallon_end\"], \"\")) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\")) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"])"
               },
@@ -348,7 +466,9 @@
           "orient": "left",
           "gridScale": "child__Miles_per_Gallon_x",
           "grid": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -364,7 +484,9 @@
           "title": "Miles_per_Gallon (binned)",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childWidth/10)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/10)"
+          },
           "zindex": 0
         },
         {
@@ -373,7 +495,9 @@
           "grid": false,
           "title": "Count of Records",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "zindex": 0
         }
       ]
@@ -384,20 +508,33 @@
       "style": "cell",
       "encode": {
         "update": {
-          "width": {"signal": "childWidth"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "childWidth"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__Acceleration_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_3"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_3"
+          },
           "encode": {
             "update": {
-              "fill": {"scale": "color", "field": "Origin"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "scale": "color",
+                "field": "Origin"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"Acceleration (binned): \" + (!isValid(datum[\"bin_maxbins_10_Acceleration\"]) || !isFinite(+datum[\"bin_maxbins_10_Acceleration\"]) ? \"null\" : format(datum[\"bin_maxbins_10_Acceleration\"], \"\") + \" – \" + format(datum[\"bin_maxbins_10_Acceleration_end\"], \"\")) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\")) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"])"
               },
@@ -415,8 +552,14 @@
                   "signal": "0.5 + (abs(scale(\"child__Acceleration_x\", datum[\"bin_maxbins_10_Acceleration_end\"]) - scale(\"child__Acceleration_x\", datum[\"bin_maxbins_10_Acceleration\"])) < 0.25 ? 0.5 * (0.25 - (abs(scale(\"child__Acceleration_x\", datum[\"bin_maxbins_10_Acceleration_end\"]) - scale(\"child__Acceleration_x\", datum[\"bin_maxbins_10_Acceleration\"])))) : -0.5)"
                 }
               },
-              "y": {"scale": "child__Acceleration_y", "field": "__count_end"},
-              "y2": {"scale": "child__Acceleration_y", "field": "__count_start"}
+              "y": {
+                "scale": "child__Acceleration_y",
+                "field": "__count_end"
+              },
+              "y2": {
+                "scale": "child__Acceleration_y",
+                "field": "__count_start"
+              }
             }
           }
         }
@@ -427,7 +570,9 @@
           "orient": "left",
           "gridScale": "child__Acceleration_x",
           "grid": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -443,7 +588,9 @@
           "title": "Acceleration (binned)",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childWidth/10)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/10)"
+          },
           "zindex": 0
         },
         {
@@ -452,7 +599,9 @@
           "grid": false,
           "title": "Count of Records",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "zindex": 0
         }
       ]
@@ -463,20 +612,33 @@
       "style": "cell",
       "encode": {
         "update": {
-          "width": {"signal": "childWidth"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "childWidth"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__Displacement_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_0"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_0"
+          },
           "encode": {
             "update": {
-              "fill": {"scale": "color", "field": "Origin"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "scale": "color",
+                "field": "Origin"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"Displacement (binned): \" + (!isValid(datum[\"bin_maxbins_10_Displacement\"]) || !isFinite(+datum[\"bin_maxbins_10_Displacement\"]) ? \"null\" : format(datum[\"bin_maxbins_10_Displacement\"], \"\") + \" – \" + format(datum[\"bin_maxbins_10_Displacement_end\"], \"\")) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\")) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"])"
               },
@@ -494,8 +656,14 @@
                   "signal": "0.5 + (abs(scale(\"child__Displacement_x\", datum[\"bin_maxbins_10_Displacement_end\"]) - scale(\"child__Displacement_x\", datum[\"bin_maxbins_10_Displacement\"])) < 0.25 ? 0.5 * (0.25 - (abs(scale(\"child__Displacement_x\", datum[\"bin_maxbins_10_Displacement_end\"]) - scale(\"child__Displacement_x\", datum[\"bin_maxbins_10_Displacement\"])))) : -0.5)"
                 }
               },
-              "y": {"scale": "child__Displacement_y", "field": "__count_end"},
-              "y2": {"scale": "child__Displacement_y", "field": "__count_start"}
+              "y": {
+                "scale": "child__Displacement_y",
+                "field": "__count_end"
+              },
+              "y2": {
+                "scale": "child__Displacement_y",
+                "field": "__count_start"
+              }
             }
           }
         }
@@ -506,7 +674,9 @@
           "orient": "left",
           "gridScale": "child__Displacement_x",
           "grid": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -522,7 +692,9 @@
           "title": "Displacement (binned)",
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childWidth/10)"},
+          "tickCount": {
+            "signal": "ceil(childWidth/10)"
+          },
           "zindex": 0
         },
         {
@@ -531,7 +703,9 @@
           "grid": false,
           "title": "Count of Records",
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(childHeight/40)"},
+          "tickCount": {
+            "signal": "ceil(childHeight/40)"
+          },
           "zindex": 0
         }
       ]
@@ -543,10 +717,22 @@
       "type": "ordinal",
       "domain": {
         "fields": [
-          {"data": "data_1", "field": "Origin"},
-          {"data": "data_2", "field": "Origin"},
-          {"data": "data_3", "field": "Origin"},
-          {"data": "data_0", "field": "Origin"}
+          {
+            "data": "data_1",
+            "field": "Origin"
+          },
+          {
+            "data": "data_2",
+            "field": "Origin"
+          },
+          {
+            "data": "data_3",
+            "field": "Origin"
+          },
+          {
+            "data": "data_0",
+            "field": "Origin"
+          }
         ],
         "sort": true
       },
@@ -558,15 +744,33 @@
       "domain": {
         "signal": "[child__Horsepower_bin_maxbins_10_Horsepower_bins.start, child__Horsepower_bin_maxbins_10_Horsepower_bins.stop]"
       },
-      "range": [0, {"signal": "childWidth"}],
-      "bins": {"signal": "child__Horsepower_bin_maxbins_10_Horsepower_bins"},
+      "range": [
+        0,
+        {
+          "signal": "childWidth"
+        }
+      ],
+      "bins": {
+        "signal": "child__Horsepower_bin_maxbins_10_Horsepower_bins"
+      },
       "zero": false
     },
     {
       "name": "child__Horsepower_y",
       "type": "linear",
-      "domain": {"data": "data_1", "fields": ["__count_start", "__count_end"]},
-      "range": [{"signal": "childHeight"}, 0],
+      "domain": {
+        "data": "data_1",
+        "fields": [
+          "__count_start",
+          "__count_end"
+        ]
+      },
+      "range": [
+        {
+          "signal": "childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
@@ -576,7 +780,12 @@
       "domain": {
         "signal": "[child__Miles_per_Gallon_bin_maxbins_10_Miles_per_Gallon_bins.start, child__Miles_per_Gallon_bin_maxbins_10_Miles_per_Gallon_bins.stop]"
       },
-      "range": [0, {"signal": "childWidth"}],
+      "range": [
+        0,
+        {
+          "signal": "childWidth"
+        }
+      ],
       "bins": {
         "signal": "child__Miles_per_Gallon_bin_maxbins_10_Miles_per_Gallon_bins"
       },
@@ -585,8 +794,19 @@
     {
       "name": "child__Miles_per_Gallon_y",
       "type": "linear",
-      "domain": {"data": "data_2", "fields": ["__count_start", "__count_end"]},
-      "range": [{"signal": "childHeight"}, 0],
+      "domain": {
+        "data": "data_2",
+        "fields": [
+          "__count_start",
+          "__count_end"
+        ]
+      },
+      "range": [
+        {
+          "signal": "childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
@@ -596,7 +816,12 @@
       "domain": {
         "signal": "[child__Acceleration_bin_maxbins_10_Acceleration_bins.start, child__Acceleration_bin_maxbins_10_Acceleration_bins.stop]"
       },
-      "range": [0, {"signal": "childWidth"}],
+      "range": [
+        0,
+        {
+          "signal": "childWidth"
+        }
+      ],
       "bins": {
         "signal": "child__Acceleration_bin_maxbins_10_Acceleration_bins"
       },
@@ -605,8 +830,19 @@
     {
       "name": "child__Acceleration_y",
       "type": "linear",
-      "domain": {"data": "data_3", "fields": ["__count_start", "__count_end"]},
-      "range": [{"signal": "childHeight"}, 0],
+      "domain": {
+        "data": "data_3",
+        "fields": [
+          "__count_start",
+          "__count_end"
+        ]
+      },
+      "range": [
+        {
+          "signal": "childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
@@ -616,7 +852,12 @@
       "domain": {
         "signal": "[child__Displacement_bin_maxbins_10_Displacement_bins.start, child__Displacement_bin_maxbins_10_Displacement_bins.stop]"
       },
-      "range": [0, {"signal": "childWidth"}],
+      "range": [
+        0,
+        {
+          "signal": "childWidth"
+        }
+      ],
       "bins": {
         "signal": "child__Displacement_bin_maxbins_10_Displacement_bins"
       },
@@ -625,11 +866,28 @@
     {
       "name": "child__Displacement_y",
       "type": "linear",
-      "domain": {"data": "data_0", "fields": ["__count_start", "__count_end"]},
-      "range": [{"signal": "childHeight"}, 0],
+      "domain": {
+        "data": "data_0",
+        "fields": [
+          "__count_start",
+          "__count_end"
+        ]
+      },
+      "range": [
+        {
+          "signal": "childHeight"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
   ],
-  "legends": [{"fill": "color", "symbolType": "square", "title": "Origin"}]
+  "legends": [
+    {
+      "fill": "color",
+      "symbolType": "square",
+      "title": "Origin"
+    }
+  ]
 }

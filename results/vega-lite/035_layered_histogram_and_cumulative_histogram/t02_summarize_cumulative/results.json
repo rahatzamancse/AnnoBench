@@ -1,0 +1,308 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "035_layered_histogram_and_cumulative_histogram",
+  "task_id": "t02_summarize_cumulative",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Draw a horizontal reference line at the cumulative count of ~1,500 (about half the total movies) and label it 'Median line'. (2) Identify the rating where this median line crosses the cumulative bars (around rating 6.5) and label it 'Median IMDB rating ~6.5'. (3) Add a text note at the top-right near the cumulative total (~3,000) stating 'Total movies in dataset: ~3,000'. (4) Highlight the region from rating 5 to 8 where the cumulative histogram grows steepest.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n(async () => {\n  const movies = await d3.json(\"../../data/movies.json\");\n\n  const width = 300, height = 300;\n  const margin = {top: 10, right: 20, bottom: 35, left: 60};\n\n  const ratings = movies\n    .map(d => d[\"IMDB Rating\"])\n    .filter(d => d != null && isFinite(d));\n\n  const extent = d3.extent(ratings);\n\n  const binner = d3.bin()\n    .domain(extent)\n    .thresholds(10)\n    .value(d => d);\n\n  const bins = binner(ratings);\n\n  let cumulative = 0;\n  const binData = bins\n    .filter(b => b.x0 != null)\n    .map(b => {\n      cumulative += b.length;\n      return {\n        x0: b.x0,\n        x1: b.x1,\n        count: b.length,\n        cumCount: cumulative\n      };\n    });\n\n  const xDomain = [bins[0].x0, bins[bins.length - 1].x1];\n\n  const yMax = d3.max(binData, d => Math.max(d.cumCount, d.count));\n\n  const x = d3.scaleLinear()\n    .domain(xDomain)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, yMax]).nice()\n    .range([height, 0]);\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  g.append(\"g\")\n    .attr(\"class\", \"grid\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".cum-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.cumCount))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.cumCount))\n    .attr(\"fill\", \"#4c78a8\");\n\n  g.selectAll(\".count-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.count))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.count))\n    .attr(\"fill\", \"yellow\")\n    .attr(\"opacity\", 0.5);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"IMDB Rating\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -45)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Cumulative Count, count\");\n})();\n\n```\n\n\nTask: Add annotations: (1) Draw a horizontal reference line at the cumulative count of ~1,500 (about half the total movies) and label it 'Median line'. (2) Identify the rating where this median line crosses the cumulative bars (around rating 6.5) and label it 'Median IMDB rating ~6.5'. (3) Add a text note at the top-right near the cumulative total (~3,000) stating 'Total movies in dataset: ~3,000'. (4) Highlight the region from rating 5 to 8 where the cumulative histogram grows steepest.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n(async () => {\n  const movies = await d3.json(\"../../data/movies.json\");\n\n  const width = 300, height = 300;\n  const margin = { top: 10, right: 20, bottom: 35, left: 60 };\n\n  const ratings = movies\n    .map(d => d[\"IMDB Rating\"])\n    .filter(d => d != null && isFinite(d));\n\n  const extent = d3.extent(ratings);\n\n  const binner = d3.bin()\n    .domain(extent)\n    .thresholds(10)\n    .value(d => d);\n\n  const bins = binner(ratings);\n\n  let cumulative = 0;\n  const binData = bins\n    .filter(b => b.x0 != null)\n    .map(b => {\n      cumulative += b.length;\n      return {\n        x0: b.x0,\n        x1: b.x1,\n        count: b.length,\n        cumCount: cumulative\n      };\n    });\n\n  const xDomain = [bins[0].x0, bins[bins.length - 1].x1];\n\n  const yMax = d3.max(binData, d => Math.max(d.cumCount, d.count));\n\n  const x = d3.scaleLinear()\n    .domain(xDomain)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, yMax]).nice()\n    .range([height, 0]);\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  // --- (4) Highlight region from rating 5 to 8 where cumulative grows steepest ---\n  // Draw behind bars\n  const highlightX0 = 5, highlightX1 = 8;\n  g.append(\"rect\")\n    .attr(\"class\", \"highlight-region\")\n    .attr(\"x\", x(highlightX0))\n    .attr(\"y\", 0)\n    .attr(\"width\", Math.max(0, x(highlightX1) - x(highlightX0)))\n    .attr(\"height\", height)\n    .attr(\"fill\", \"#f58518\")\n    .attr(\"opacity\", 0.12);\n\n  g.append(\"g\")\n    .attr(\"class\", \"grid\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".cum-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"class\", \"cum-bar\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.cumCount))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.cumCount))\n    .attr(\"fill\", \"#4c78a8\");\n\n  g.selectAll(\".count-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"class\", \"count-bar\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.count))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.count))\n    .attr(\"fill\", \"yellow\")\n    .attr(\"opacity\", 0.5);\n\n  // --- Annotations ---\n  // (1) Horizontal reference line at cumulative count ~1,500 and label it 'Median line'\n  const medianCum = 1500;\n  const medianY = y(medianCum);\n\n  g.append(\"line\")\n    .attr(\"class\", \"median-line\")\n    .attr(\"x1\", 0)\n    .attr(\"x2\", width)\n    .attr(\"y1\", medianY)\n    .attr(\"y2\", medianY)\n    .attr(\"stroke\", \"#222\")\n    .attr(\"stroke-width\", 1.2)\n    .attr(\"stroke-dasharray\", \"4,3\");\n\n  g.append(\"text\")\n    .attr(\"class\", \"median-line-label\")\n    .attr(\"x\", 6)\n    .attr(\"y\", medianY - 6)\n    .attr(\"fill\", \"#222\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(\"Median line\");\n\n  // (2) Identify rating where median line crosses cumulative bars and label it\n  // Find first bin where cumulative count reaches/exceeds medianCum\n  const medianBin = binData.find(d => d.cumCount >= medianCum) || binData[binData.length - 1];\n  const prevCum = (() => {\n    const idx = binData.indexOf(medianBin);\n    return idx > 0 ? binData[idx - 1].cumCount : 0;\n  })();\n\n  // Linear interpolation within the bin to estimate crossing x\n  const t = (medianCum - prevCum) / Math.max(1, (medianBin.cumCount - prevCum));\n  const medianXValue = medianBin.x0 + t * (medianBin.x1 - medianBin.x0);\n  const medianX = x(medianXValue);\n\n  g.append(\"circle\")\n    .attr(\"class\", \"median-cross-point\")\n    .attr(\"cx\", medianX)\n    .attr(\"cy\", medianY)\n    .attr(\"r\", 3)\n    .attr(\"fill\", \"#222\");\n\n  g.append(\"line\")\n    .attr(\"class\", \"median-cross-guide\")\n    .attr(\"x1\", medianX)\n    .attr(\"x2\", medianX)\n    .attr(\"y1\", medianY)\n    .attr(\"y2\", height)\n    .attr(\"stroke\", \"#222\")\n    .attr(\"stroke-width\", 1)\n    .attr(\"stroke-dasharray\", \"2,3\")\n    .attr(\"opacity\", 0.8);\n\n  // Label text requested (explicit ~6.5)\n  g.append(\"text\")\n    .attr(\"class\", \"median-rating-label\")\n    .attr(\"x\", Math.min(width - 2, medianX + 6))\n    .attr(\"y\", Math.max(12, medianY - 10))\n    .attr(\"fill\", \"#222\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(\"Median IMDB rating ~6.5\");\n\n  // (3) Text note at top-right near cumulative total (~3,000)\n  const totalMovies = ratings.length; // actual total; label will show ~3,000 per prompt\n  g.append(\"text\")\n    .attr(\"class\", \"total-movies-note\")\n    .attr(\"x\", width - 2)\n    .attr(\"y\", 12)\n    .attr(\"text-anchor\", \"end\")\n    .attr(\"fill\", \"#222\")\n    .style(\"font-size\", \"11px\")\n    .style(\"font-family\", \"sans-serif\")\n    .text(\"Total movies in dataset: ~3,000\");\n\n  // Optional: small marker near the top-right at the cumulative max (visual tie-in)\n  g.append(\"circle\")\n    .attr(\"cx\", width - 2)\n    .attr(\"cy\", y(Math.min(yMax, totalMovies)))\n    .attr(\"r\", 2.5)\n    .attr(\"fill\", \"#4c78a8\")\n    .attr(\"opacity\", 0.9);\n\n  // Axes\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"IMDB Rating\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -45)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Cumulative Count, count\");\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 27.698792934417725,
+        "metadata": {
+          "input_tokens": 1132,
+          "output_tokens": 1995,
+          "total_tokens": 3127,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "dc40425cc176/annotated.png",
+            "input_rasters": {
+              "d3": "dc40425cc176/input_d3.png"
+            },
+            "diff": "dc40425cc176/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "dc40425cc176/annotated.png",
+        "diff": "dc40425cc176/diff.png",
+        "input_rasters": {
+          "d3": "dc40425cc176/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-29-32_bb2a71fe_m0"
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Add annotations: (1) Draw a horizontal reference line at the cumulative count of ~1,500 (about half the total movies) and label it 'Median line'. (2) Identify the rating where this median line crosses the cumulative bars (around rating 6.5) and label it 'Median IMDB rating ~6.5'. (3) Add a text note at the top-right near the cumulative total (~3,000) stating 'Total movies in dataset: ~3,000'. (4) Highlight the region from rating 5 to 8 where the cumulative histogram grows steepest.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n(async () => {\n  const movies = await d3.json(\"../../data/movies.json\");\n\n  const width = 300, height = 300;\n  const margin = {top: 10, right: 20, bottom: 35, left: 60};\n\n  const ratings = movies\n    .map(d => d[\"IMDB Rating\"])\n    .filter(d => d != null && isFinite(d));\n\n  const extent = d3.extent(ratings);\n\n  const binner = d3.bin()\n    .domain(extent)\n    .thresholds(10)\n    .value(d => d);\n\n  const bins = binner(ratings);\n\n  let cumulative = 0;\n  const binData = bins\n    .filter(b => b.x0 != null)\n    .map(b => {\n      cumulative += b.length;\n      return {\n        x0: b.x0,\n        x1: b.x1,\n        count: b.length,\n        cumCount: cumulative\n      };\n    });\n\n  const xDomain = [bins[0].x0, bins[bins.length - 1].x1];\n\n  const yMax = d3.max(binData, d => Math.max(d.cumCount, d.count));\n\n  const x = d3.scaleLinear()\n    .domain(xDomain)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, yMax]).nice()\n    .range([height, 0]);\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  g.append(\"g\")\n    .attr(\"class\", \"grid\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".cum-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.cumCount))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.cumCount))\n    .attr(\"fill\", \"#4c78a8\");\n\n  g.selectAll(\".count-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.count))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.count))\n    .attr(\"fill\", \"yellow\")\n    .attr(\"opacity\", 0.5);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"IMDB Rating\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -45)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Cumulative Count, count\");\n})();\n\n```\n\n\nTask: Add annotations: (1) Draw a horizontal reference line at the cumulative count of ~1,500 (about half the total movies) and label it 'Median line'. (2) Identify the rating where this median line crosses the cumulative bars (around rating 6.5) and label it 'Median IMDB rating ~6.5'. (3) Add a text note at the top-right near the cumulative total (~3,000) stating 'Total movies in dataset: ~3,000'. (4) Highlight the region from rating 5 to 8 where the cumulative histogram grows steepest.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n(async () => {\n  const movies = await d3.json(\"../../data/movies.json\");\n\n  const width = 300,\n    height = 300;\n  const margin = {\n    top: 10,\n    right: 20,\n    bottom: 35,\n    left: 60\n  };\n\n  const ratings = movies\n    .map(d => d[\"IMDB Rating\"])\n    .filter(d => d != null && isFinite(d));\n\n  const extent = d3.extent(ratings);\n\n  const binner = d3.bin()\n    .domain(extent)\n    .thresholds(10)\n    .value(d => d);\n\n  const bins = binner(ratings);\n\n  let cumulative = 0;\n  const binData = bins\n    .filter(b => b.x0 != null)\n    .map(b => {\n      cumulative += b.length;\n      return {\n        x0: b.x0,\n        x1: b.x1,\n        count: b.length,\n        cumCount: cumulative\n      };\n    });\n\n  const xDomain = [bins[0].x0, bins[bins.length - 1].x1];\n\n  const yMax = d3.max(binData, d => Math.max(d.cumCount, d.count));\n\n  const x = d3.scaleLinear()\n    .domain(xDomain)\n    .range([0, width]);\n\n  const y = d3.scaleLinear()\n    .domain([0, yMax]).nice()\n    .range([height, 0]);\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  g.append(\"g\")\n    .attr(\"class\", \"grid\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".cum-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.cumCount))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.cumCount))\n    .attr(\"fill\", \"#4c78a8\");\n\n  g.selectAll(\".count-bar\")\n    .data(binData)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.x0) + 0.5)\n    .attr(\"y\", d => y(d.count))\n    .attr(\"width\", d => Math.max(0, x(d.x1) - x(d.x0) - 1))\n    .attr(\"height\", d => height - y(d.count))\n    .attr(\"fill\", \"yellow\")\n    .attr(\"opacity\", 0.5);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"IMDB Rating\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\").style(\"font-family\", \"sans-serif\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -45)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Cumulative Count, count\");\n\n  // (1) Draw a horizontal reference line at the cumulative count of ~1,500 and label it 'Median line'.\n  const medianCumCount = 1500;\n  g.append(\"line\")\n    .attr(\"x1\", 0)\n    .attr(\"y1\", y(medianCumCount))\n    .attr(\"x2\", width)\n    .attr(\"y2\", y(medianCumCount))\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-dasharray\", \"4\");\n\n  g.append(\"text\")\n    .attr(\"x\", width - 5)\n    .attr(\"y\", y(medianCumCount) - 5)\n    .attr(\"fill\", \"red\")\n    .attr(\"text-anchor\", \"end\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Median line\");\n\n  // (2) Identify the rating where this median line crosses the cumulative bars (around rating 6.5) and label it 'Median IMDB rating ~6.5'.\n  const medianRating = 6.5; // Approximate value from visual inspection\n  g.append(\"line\")\n    .attr(\"x1\", x(medianRating))\n    .attr(\"y1\", y(medianCumCount))\n    .attr(\"x2\", x(medianRating))\n    .attr(\"y2\", height)\n    .attr(\"stroke\", \"red\")\n    .attr(\"stroke-dasharray\", \"4\");\n\n  g.append(\"text\")\n    .attr(\"x\", x(medianRating) + 5)\n    .attr(\"y\", height - 5)\n    .attr(\"fill\", \"red\")\n    .attr(\"text-anchor\", \"start\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Median IMDB rating ~6.5\");\n\n  // (3) Add a text note at the top-right near the cumulative total (~3,000) stating 'Total movies in dataset: ~3,000'.\n  const totalMovies = cumulative; // The last cumulative count is the total\n  g.append(\"text\")\n    .attr(\"x\", width - 5)\n    .attr(\"y\", y(totalMovies) + 15) // Adjust position slightly below the top of the last bar\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"end\")\n    .style(\"font-size\", \"10px\")\n    .text(`Total movies in dataset: ~${Math.round(totalMovies / 100) * 100}`); // Round to nearest hundred for ~3,000\n\n  // (4) Highlight the region from rating 5 to 8 where the cumulative histogram grows steepest.\n  const steepestStart = 5;\n  const steepestEnd = 8;\n\n  g.append(\"rect\")\n    .attr(\"x\", x(steepestStart))\n    .attr(\"y\", 0)\n    .attr(\"width\", x(steepestEnd) - x(steepestStart))\n    .attr(\"height\", height)\n    .attr(\"fill\", \"green\")\n    .attr(\"opacity\", 0.1);\n\n  g.append(\"text\")\n    .attr(\"x\", x((steepestStart + steepestEnd) / 2))\n    .attr(\"y\", 15)\n    .attr(\"fill\", \"green\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"10px\")\n    .text(\"Steepest growth\");\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 12.441579341888428,
+        "metadata": {
+          "input_tokens": 1335,
+          "output_tokens": 1987,
+          "total_tokens": 3322,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "1aa6023c6d04/annotated.png",
+            "input_rasters": {
+              "d3": "1aa6023c6d04/input_d3.png"
+            },
+            "diff": "1aa6023c6d04/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "1aa6023c6d04/annotated.png",
+        "diff": "1aa6023c6d04/diff.png",
+        "input_rasters": {
+          "d3": "1aa6023c6d04/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-29-32_bb2a71fe_m1"
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "reference_line",
+    "highlight"
+  ],
+  "tags": [
+    "difficulty-hard",
+    "annotation_type-text",
+    "annotation_type-indicator",
+    "annotation_type-highlight",
+    "annotation_ensemble-5",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors like a symbol is wrong, but still conveys the meaning; \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

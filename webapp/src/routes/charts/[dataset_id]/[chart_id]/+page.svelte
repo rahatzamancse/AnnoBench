@@ -85,6 +85,33 @@
 	let manualEvalRunId = $state('');
 	let submittingManualEval = $state<string | null>(null);
 
+	let chartAllResultsExpandTick = $state(0);
+	let chartAllResultsCollapseTick = $state(0);
+	let chartHistoryTaskRowExpandTick = $state<Record<string, number>>({});
+	let chartHistoryTaskRowCollapseTick = $state<Record<string, number>>({});
+
+	function bumpChartAllResultsExpand() {
+		chartAllResultsExpandTick += 1;
+	}
+
+	function bumpChartAllResultsCollapse() {
+		chartAllResultsCollapseTick += 1;
+	}
+
+	function bumpHistoryTaskRowsExpand(runId: string) {
+		chartHistoryTaskRowExpandTick = {
+			...chartHistoryTaskRowExpandTick,
+			[runId]: (chartHistoryTaskRowExpandTick[runId] ?? 0) + 1
+		};
+	}
+
+	function bumpHistoryTaskRowsCollapse(runId: string) {
+		chartHistoryTaskRowCollapseTick = {
+			...chartHistoryTaskRowCollapseTick,
+			[runId]: (chartHistoryTaskRowCollapseTick[runId] ?? 0) + 1
+		};
+	}
+
 	// Formats that can be rendered as charts
 	const renderableFormats = ['svg', 'vegalite', 'vega', 'd3', 'ggplot2'] as const;
 	type RenderableFormat = (typeof renderableFormats)[number];
@@ -767,10 +794,10 @@
 						class="w-full h-full object-contain bg-white rounded"
 						use:lightbox
 						onerror={(e) => {
-							const img = e.target as HTMLImageElement;
-							if (!img.dataset.fallback) {
-								img.dataset.fallback = '1';
-								img.src = `${chartApiBase}/charts/${chartId}/file/render.png`;
+							const rasterEl = e.target as HTMLImageElement;
+							if (!rasterEl.dataset.fallback) {
+								rasterEl.dataset.fallback = '1';
+								rasterEl.src = `${chartApiBase}/charts/${chartId}/file/render.png`;
 							}
 						}}
 					/>
@@ -851,8 +878,8 @@
 		{#if selectedFormat && chartData.formats[selectedFormat]}
 			{@const formatData = chartData.formats[selectedFormat]}
 			
-			{#if formatData.type === 'image'}
-				<!-- Raster image - just show the image -->
+			{#if formatData.type === 'raster'}
+				<!-- Chart raster (PNG) -->
 				<div class="glass overflow-hidden rounded-xl">
 					<div class="bg-[var(--bg-elevated)] p-4">
 						<img
@@ -1261,14 +1288,33 @@
 			</div>
 		{:else if allResultsByTask.length > 0}
 			<div class="space-y-6">
-				<div class="flex items-center justify-between">
+				<div class="flex flex-wrap items-center justify-between gap-4">
 					<h2 class="text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
 						<Users class="h-5 w-5 text-[var(--color-aurora-green)]" />
 						All Results
 					</h2>
-					<span class="text-sm text-[var(--text-muted)]">
-						{totalResultCount} result{totalResultCount !== 1 ? 's' : ''} across {allResultsByTask.length} task(s)
-					</span>
+					<div class="flex flex-wrap items-center gap-4">
+						<div class="flex items-center gap-2 text-xs">
+							<button
+								type="button"
+								class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+								onclick={bumpChartAllResultsExpand}
+							>
+								Expand all
+							</button>
+							<span class="text-[var(--text-primary)]/20" aria-hidden="true">|</span>
+							<button
+								type="button"
+								class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+								onclick={bumpChartAllResultsCollapse}
+							>
+								Collapse all
+							</button>
+						</div>
+						<span class="text-sm text-[var(--text-muted)]">
+							{totalResultCount} result{totalResultCount !== 1 ? 's' : ''} across {allResultsByTask.length} task(s)
+						</span>
+					</div>
 				</div>
 
 				<div class="space-y-4">
@@ -1316,6 +1362,14 @@
 													<span class="text-[var(--color-aurora-amber)]">{entry.benchmark_config.prompt_level}</span>
 												</span>
 											{/if}
+											{#if Array.isArray(entry.benchmark_config?.chart_description_levels) && entry.benchmark_config.chart_description_levels.length > 0}
+												{#each entry.benchmark_config.chart_description_levels as descLevel}
+													<span class="inline-flex items-center gap-1 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+														<span class="text-[var(--text-primary)]/30">desc:</span>
+														<span class="text-[var(--color-aurora-cyan)]">{String(descLevel)}</span>
+													</span>
+												{/each}
+											{/if}
 											{#if entry.duration_seconds}
 												<span class="text-[10px] text-[var(--text-muted)]">{entry.duration_seconds.toFixed(1)}s</span>
 											{/if}
@@ -1347,6 +1401,8 @@
 												);
 												await loadChartResults();
 											}}
+											expandAllTick={chartAllResultsExpandTick}
+											collapseAllTick={chartAllResultsCollapseTick}
 										/>
 									</div>
 								{/each}
@@ -1410,7 +1466,24 @@
 										{/if}
 									</span>
 								</div>
-								<div class="flex items-center gap-4 text-sm text-[var(--text-muted)]">
+								<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--text-muted)]">
+									<div class="flex items-center gap-2 text-xs">
+										<button
+											type="button"
+											class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+											onclick={() => bumpHistoryTaskRowsExpand(run.run_id)}
+										>
+											Expand all
+										</button>
+										<span class="text-[var(--text-primary)]/20" aria-hidden="true">|</span>
+										<button
+											type="button"
+											class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+											onclick={() => bumpHistoryTaskRowsCollapse(run.run_id)}
+										>
+											Collapse all
+										</button>
+									</div>
 									<span class="flex items-center gap-1">
 										<Clock class="h-4 w-4" />
 										{formatTimestamp(run.timestamp)}
@@ -1459,6 +1532,8 @@
 										);
 										await loadChartResults();
 									}}
+									expandAllTick={chartHistoryTaskRowExpandTick[run.run_id] ?? 0}
+									collapseAllTick={chartHistoryTaskRowCollapseTick[run.run_id] ?? 0}
 								/>
 								{/each}
 							</div>

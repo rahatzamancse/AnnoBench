@@ -85,12 +85,14 @@ class ClaudeModel(LLMModel):
         prompt: str,
         /,
         *,
-        images: list[str] | None = None,
+        raster_paths: list[str] | None = None,
         system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
     ) -> ModelResponse:
-        content = _build_content(prompt, images if self._supports_vision else None)
+        content = _build_content(
+            prompt, raster_paths if self._supports_vision else None
+        )
 
         kwargs: dict[str, Any] = {
             "model": self._name,
@@ -120,13 +122,13 @@ class ClaudeModel(LLMModel):
 
 
 def _build_content(
-    prompt: str, images: list[str] | None,
+    prompt: str, raster_paths: list[str] | None,
 ) -> str | list[dict[str, Any]]:
-    if not images:
+    if not raster_paths:
         return prompt
 
     content: list[dict[str, Any]] = []
-    for img_path in images:
+    for img_path in raster_paths:
         image_data = base64.standard_b64encode(
             Path(img_path).read_bytes()
         ).decode("utf-8")
@@ -167,14 +169,14 @@ ProviderRegistry.register(
         "base_url_placeholder": "https://api.anthropic.com",
         "api_key_docs_url": "https://console.anthropic.com/settings/keys",
         "models": [
-            {"value": "claude-sonnet-4-20250514", "label": "Claude Sonnet 4", "vision": True, "pricing": {"input_per_1m": 3, "output_per_1m": 15, "image_input_tokens": 1000}},
-            {"value": "claude-opus-4-20250514", "label": "Claude Opus 4", "vision": True, "pricing": {"input_per_1m": 15, "output_per_1m": 75, "image_input_tokens": 1000}},
-            {"value": "claude-3.7-sonnet-20250219", "label": "Claude 3.7 Sonnet", "vision": True, "pricing": {"input_per_1m": 3, "output_per_1m": 15, "image_input_tokens": 1000}},
-            {"value": "claude-3.5-sonnet-20241022", "label": "Claude 3.5 Sonnet", "vision": True, "pricing": {"input_per_1m": 3, "output_per_1m": 15, "image_input_tokens": 1000}},
-            {"value": "claude-3-opus-20240229", "label": "Claude 3 Opus", "vision": True, "pricing": {"input_per_1m": 15, "output_per_1m": 75, "image_input_tokens": 1000}},
-            {"value": "claude-3-haiku-20240307", "label": "Claude 3 Haiku", "vision": True, "pricing": {"input_per_1m": 0.25, "output_per_1m": 1.25, "image_input_tokens": 1000}},
+            {"value": "claude-sonnet-4-20250514", "label": "Claude Sonnet 4", "vision": True, "pricing": {"input_per_1m": 3, "output_per_1m": 15, "raster_input_tokens": 1000}},
+            {"value": "claude-opus-4-20250514", "label": "Claude Opus 4", "vision": True, "pricing": {"input_per_1m": 15, "output_per_1m": 75, "raster_input_tokens": 1000}},
+            {"value": "claude-3.7-sonnet-20250219", "label": "Claude 3.7 Sonnet", "vision": True, "pricing": {"input_per_1m": 3, "output_per_1m": 15, "raster_input_tokens": 1000}},
+            {"value": "claude-3.5-sonnet-20241022", "label": "Claude 3.5 Sonnet", "vision": True, "pricing": {"input_per_1m": 3, "output_per_1m": 15, "raster_input_tokens": 1000}},
+            {"value": "claude-3-opus-20240229", "label": "Claude 3 Opus", "vision": True, "pricing": {"input_per_1m": 15, "output_per_1m": 75, "raster_input_tokens": 1000}},
+            {"value": "claude-3-haiku-20240307", "label": "Claude 3 Haiku", "vision": True, "pricing": {"input_per_1m": 0.25, "output_per_1m": 1.25, "raster_input_tokens": 1000}},
         ],
-        "image_generation_models": None,
-        "default_image_generation_model": None,
+        "raster_generation_models": None,
+        "default_raster_generation_model": None,
     },
 )

@@ -1,5 +1,5 @@
 """
-Pixel-level diff between original and annotated chart images.
+Pixel-level diff between original and annotated chart rasters.
 """
 
 from dataclasses import dataclass, field
@@ -30,8 +30,8 @@ def sanitize_for_json(obj: Any) -> Any:
 @dataclass
 class DiffResult:
     """Result of visual diff computation."""
-    diff_image: np.ndarray | None
-    diff_image_path: str | None
+    diff_raster: np.ndarray | None
+    diff_raster_path: str | None
     added_mask: np.ndarray | None
     modification_score: float
     added_regions: list[dict[str, Any]]
@@ -39,7 +39,7 @@ class DiffResult:
 
 
 class DiffProcessor:
-    """Compute pixel-level differences between original and annotated chart images."""
+    """Compute pixel-level differences between original and annotated chart rasters."""
 
     def __init__(self, config: dict[str, Any] | None = None):
         self.config = config or {}
@@ -53,14 +53,14 @@ class DiffProcessor:
         annotated_path: str,
         output_path: str | None = None,
     ) -> DiffResult:
-        """Compute pixel-level difference between two images on disk."""
+        """Compute pixel-level difference between two rasters on disk."""
         original = cv2.imread(original_path)
         annotated = cv2.imread(annotated_path)
 
         if original is None:
-            raise ValueError(f"Could not load original image: {original_path}")
+            raise ValueError(f"Could not load original raster: {original_path}")
         if annotated is None:
-            raise ValueError(f"Could not load annotated image: {annotated_path}")
+            raise ValueError(f"Could not load annotated raster: {annotated_path}")
 
         if original.shape != annotated.shape:
             annotated = cv2.resize(annotated, (original.shape[1], original.shape[0]))
@@ -105,8 +105,8 @@ class DiffProcessor:
             saved_path = output_path
 
         return DiffResult(
-            diff_image=diff_colored,
-            diff_image_path=saved_path,
+            diff_raster=diff_colored,
+            diff_raster_path=saved_path,
             added_mask=added_mask,
             modification_score=modification_score,
             added_regions=added_regions,

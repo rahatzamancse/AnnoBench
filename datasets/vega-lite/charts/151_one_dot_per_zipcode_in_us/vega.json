@@ -9,7 +9,9 @@
     {
       "name": "source_0",
       "url": "data/zipcodes.csv",
-      "format": {"type": "csv"},
+      "format": {
+        "type": "csv"
+      },
       "transform": [
         {
           "type": "formula",
@@ -18,14 +20,23 @@
         },
         {
           "type": "geojson",
-          "fields": ["longitude", "latitude"],
+          "fields": [
+            "longitude",
+            "latitude"
+          ],
           "signal": "geojson_0"
         },
         {
           "type": "geopoint",
           "projection": "projection",
-          "fields": ["longitude", "latitude"],
-          "as": ["x", "y"]
+          "fields": [
+            "longitude",
+            "latitude"
+          ],
+          "as": [
+            "x",
+            "y"
+          ]
         }
       ]
     }
@@ -33,8 +44,12 @@
   "projections": [
     {
       "name": "projection",
-      "size": {"signal": "[width, height]"},
-      "fit": {"signal": "geojson_0"},
+      "size": {
+        "signal": "[width, height]"
+      },
+      "fit": {
+        "signal": "geojson_0"
+      },
       "type": "albersUsa"
     }
   ],
@@ -42,20 +57,39 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["circle"],
-      "from": {"data": "source_0"},
+      "style": [
+        "circle"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"scale": "color", "field": "digit"},
-          "ariaRoleDescription": {"value": "circle"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "scale": "color",
+            "field": "digit"
+          },
+          "ariaRoleDescription": {
+            "value": "circle"
+          },
           "description": {
             "signal": "\"longitude: \" + (format(datum[\"longitude\"], \"\")) + \"; latitude: \" + (format(datum[\"latitude\"], \"\")) + \"; digit: \" + (isValid(datum[\"digit\"]) ? isArray(datum[\"digit\"]) ? join(datum[\"digit\"], ' ') : datum[\"digit\"] : \"\"+datum[\"digit\"])"
           },
-          "x": {"field": "x"},
-          "y": {"field": "y"},
-          "size": {"value": 1},
-          "shape": {"value": "circle"}
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "field": "y"
+          },
+          "size": {
+            "value": 1
+          },
+          "shape": {
+            "value": "circle"
+          }
         }
       }
     }
@@ -64,7 +98,11 @@
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "digit", "sort": true},
+      "domain": {
+        "data": "source_0",
+        "field": "digit",
+        "sort": true
+      },
       "range": "category"
     }
   ],
@@ -73,7 +111,15 @@
       "fill": "color",
       "symbolType": "circle",
       "title": "digit",
-      "encode": {"symbols": {"update": {"opacity": {"value": 0.7}}}}
+      "encode": {
+        "symbols": {
+          "update": {
+            "opacity": {
+              "value": 0.7
+            }
+          }
+        }
+      }
     }
   ]
 }

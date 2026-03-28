@@ -8,19 +8,34 @@
     {
       "name": "source_0",
       "url": "data/github.csv",
-      "format": {"type": "csv", "parse": {"time": "date"}},
+      "format": {
+        "type": "csv",
+        "parse": {
+          "time": "date"
+        }
+      },
       "transform": [
         {
           "field": "time",
           "type": "timeunit",
-          "units": ["hours"],
-          "as": ["hours_time", "hours_time_end"]
+          "units": [
+            "hours"
+          ],
+          "as": [
+            "hours_time",
+            "hours_time_end"
+          ]
         },
         {
           "field": "time",
           "type": "timeunit",
-          "units": ["day"],
-          "as": ["day_time", "day_time_end"]
+          "units": [
+            "day"
+          ],
+          "as": [
+            "day_time",
+            "day_time_end"
+          ]
         },
         {
           "type": "formula",
@@ -35,10 +50,19 @@
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["hours_time", "day_time"],
-          "ops": ["sum"],
-          "fields": ["count"],
-          "as": ["sum_count"]
+          "groupby": [
+            "hours_time",
+            "day_time"
+          ],
+          "ops": [
+            "sum"
+          ],
+          "fields": [
+            "count"
+          ],
+          "as": [
+            "sum_count"
+          ]
         },
         {
           "type": "filter",
@@ -48,12 +72,18 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
+    {
+      "name": "x_step",
+      "value": 20
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 1, 0.5) * x_step"
     },
-    {"name": "y_step", "value": 20},
+    {
+      "name": "y_step",
+      "value": 20
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 1, 0.5) * y_step"
@@ -63,19 +93,38 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["circle"],
-      "from": {"data": "data_0"},
+      "style": [
+        "circle"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "circle"},
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "circle"
+          },
           "description": {
             "signal": "\"time (hours): \" + (isValid(datum[\"time\"]) ? isArray(datum[\"time\"]) ? join(datum[\"time\"], ' ') : datum[\"time\"] : \"\"+datum[\"time\"]) + \"; time (day): \" + (isValid(datum[\"time\"]) ? isArray(datum[\"time\"]) ? join(datum[\"time\"], ' ') : datum[\"time\"] : \"\"+datum[\"time\"]) + \"; Sum of count: \" + (format(datum[\"sum_count\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "hours_time"},
-          "y": {"scale": "y", "field": "day_time"},
-          "size": {"scale": "size", "field": "sum_count"},
-          "shape": {"value": "circle"}
+          "x": {
+            "scale": "x",
+            "field": "hours_time"
+          },
+          "y": {
+            "scale": "y",
+            "field": "day_time"
+          },
+          "size": {
+            "scale": "size",
+            "field": "sum_count"
+          },
+          "shape": {
+            "value": "circle"
+          }
         }
       }
     }
@@ -84,8 +133,16 @@
     {
       "name": "x",
       "type": "point",
-      "domain": {"data": "data_0", "field": "hours_time", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "data_0",
+        "field": "hours_time",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "padding": 0.5
     },
     {
@@ -94,16 +151,29 @@
       "domain": {
         "data": "source_0",
         "field": "day_time",
-        "sort": {"op": "min", "field": "y_day_time_sort_index"}
+        "sort": {
+          "op": "min",
+          "field": "y_day_time_sort_index"
+        }
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "padding": 0.5
     },
     {
       "name": "size",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "sum_count"},
-      "range": [4, 361],
+      "domain": {
+        "data": "data_0",
+        "field": "sum_count"
+      },
+      "range": [
+        4,
+        361
+      ],
       "zero": true
     }
   ],
@@ -143,8 +213,12 @@
       "encode": {
         "symbols": {
           "update": {
-            "fill": {"value": "#4c78a8"},
-            "stroke": {"value": "transparent"}
+            "fill": {
+              "value": "#4c78a8"
+            },
+            "stroke": {
+              "value": "transparent"
+            }
           }
         }
       }

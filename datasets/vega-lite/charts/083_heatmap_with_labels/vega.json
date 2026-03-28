@@ -7,14 +7,25 @@
     {
       "name": "source_0",
       "url": "data/cars.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Origin", "Cylinders"],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["num_cars"]
+          "groupby": [
+            "Origin",
+            "Cylinders"
+          ],
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "num_cars"
+          ]
         }
       ]
     },
@@ -30,49 +41,101 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
-    {"name": "width", "update": "bandspace(domain('x').length, 0, 0) * x_step"},
-    {"name": "y_step", "value": 20},
-    {"name": "height", "update": "bandspace(domain('y').length, 0, 0) * y_step"}
+    {
+      "name": "x_step",
+      "value": 20
+    },
+    {
+      "name": "width",
+      "update": "bandspace(domain('x').length, 0, 0) * x_step"
+    },
+    {
+      "name": "y_step",
+      "value": 20
+    },
+    {
+      "name": "height",
+      "update": "bandspace(domain('y').length, 0, 0) * y_step"
+    }
   ],
   "marks": [
     {
       "name": "layer_0_marks",
       "type": "rect",
-      "style": ["rect"],
-      "from": {"data": "data_0"},
+      "style": [
+        "rect"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "field": "num_cars"},
+          "fill": {
+            "scale": "color",
+            "field": "num_cars"
+          },
           "description": {
             "signal": "\"Cylinders: \" + (isValid(datum[\"Cylinders\"]) ? isArray(datum[\"Cylinders\"]) ? join(datum[\"Cylinders\"], ' ') : datum[\"Cylinders\"] : \"\"+datum[\"Cylinders\"]) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"]) + \"; Count of Records: \" + (format(datum[\"num_cars\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "Cylinders"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
-          "y": {"scale": "y", "field": "Origin"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "Cylinders"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Origin"
+          },
+          "height": {
+            "signal": "max(0.25, bandwidth('y'))"
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "text",
-      "style": ["text"],
-      "from": {"data": "source_0"},
+      "style": [
+        "text"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
           "fill": [
-            {"test": "datum['num_cars'] < 40", "value": "black"},
-            {"value": "white"}
+            {
+              "test": "datum['num_cars'] < 40",
+              "value": "black"
+            },
+            {
+              "value": "white"
+            }
           ],
           "description": {
             "signal": "\"Cylinders: \" + (isValid(datum[\"Cylinders\"]) ? isArray(datum[\"Cylinders\"]) ? join(datum[\"Cylinders\"], ' ') : datum[\"Cylinders\"] : \"\"+datum[\"Cylinders\"]) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"]) + \"; num_cars: \" + (format(datum[\"num_cars\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "Cylinders", "band": 0.5},
-          "y": {"scale": "y", "field": "Origin", "band": 0.5},
-          "text": {"signal": "format(datum[\"num_cars\"], \"\")"},
-          "align": {"value": "center"},
-          "baseline": {"value": "middle"}
+          "x": {
+            "scale": "x",
+            "field": "Cylinders",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "Origin",
+            "band": 0.5
+          },
+          "text": {
+            "signal": "format(datum[\"num_cars\"], \"\")"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "middle"
+          }
         }
       }
     }
@@ -83,12 +146,22 @@
       "type": "band",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "Cylinders"},
-          {"data": "source_0", "field": "Cylinders"}
+          {
+            "data": "data_0",
+            "field": "Cylinders"
+          },
+          {
+            "data": "source_0",
+            "field": "Cylinders"
+          }
         ],
         "sort": true
       },
-      "range": {"step": {"signal": "x_step"}},
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0,
       "paddingOuter": 0
     },
@@ -97,19 +170,32 @@
       "type": "band",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "Origin"},
-          {"data": "source_0", "field": "Origin"}
+          {
+            "data": "data_0",
+            "field": "Origin"
+          },
+          {
+            "data": "source_0",
+            "field": "Origin"
+          }
         ],
         "sort": true
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0,
       "paddingOuter": 0
     },
     {
       "name": "color",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "num_cars"},
+      "domain": {
+        "data": "data_0",
+        "field": "num_cars"
+      },
       "range": "heatmap",
       "interpolate": "hcl",
       "zero": false
@@ -168,5 +254,10 @@
       "fill": "color"
     }
   ],
-  "config": {"axis": {"grid": true, "tickBand": "extent"}}
+  "config": {
+    "axis": {
+      "grid": true,
+      "tickBand": "extent"
+    }
+  }
 }

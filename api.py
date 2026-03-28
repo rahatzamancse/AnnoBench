@@ -41,7 +41,6 @@ from annobench.dataset_manager import (
 )
 from annobench.result_manager import (
     ResultManager,
-    BenchmarkRun,
     TaskResult as TaskResultData,
     RunNotFoundError,
     _merge_root_into_result,
@@ -125,9 +124,9 @@ class LLMConfig(BaseModel):
     api_key: Optional[str] = None
     base_url: Optional[str] = None
     supports_vision: bool = False
-    supports_image_generation: bool = False
-    image_generation_model: str = "gpt-image-1.5"
-    image_generation_quality: str = "high"
+    supports_raster_generation: bool = False
+    raster_generation_model: str = "gpt-image-1.5"
+    raster_generation_quality: str = "high"
     temperature: float = 0.1
     max_tokens: int = 16384
     timeout: int = 1800
@@ -219,11 +218,11 @@ class RerunTaskRequest(BaseModel):
 class CostEstimateResponse(BaseModel):
     total_charts: int
     total_tasks: int
-    tasks_with_image_input: int
-    tasks_with_image_output: int
+    tasks_with_raster_input: int
+    tasks_with_raster_output: int
     estimated_prompt_tokens: int
     estimated_completion_tokens: int
-    image_output_size_counts: Dict[str, int]
+    raster_output_size_counts: Dict[str, int]
     task_type_counts: Dict[str, int]
     input_type_counts: Dict[str, int]
 
@@ -254,17 +253,15 @@ def _inject_tasks_rerunning_per_batch_slice(payload: Dict[str, Any]) -> None:
 
 def _benchmark_run_rest_response(run_id: str) -> Dict[str, Any]:
     try:
-        idx = result_manager._load_run_index(run_id)
+        result_manager._load_run_index(run_id)
     except RunNotFoundError:
         raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
-    if idx.get("batch"):
-        payload = result_manager.build_batch_run_rest_payload(run_id)
-        _inject_tasks_rerunning_per_batch_slice(payload)
-        return payload
-    return _format_benchmark_run_response(result_manager.get_run(run_id))
+    payload = result_manager.build_batch_run_rest_payload(run_id)
+    _inject_tasks_rerunning_per_batch_slice(payload)
+    return payload
 
 
-def _estimate_image_output_size_from_raster_path(raster_path: Path) -> str:
+def _estimate_raster_output_size_from_path(raster_path: Path) -> str:
     size_buckets = {
         "1024x1024": (1024, 1024),
         "1536x1024": (1536, 1024),
@@ -295,12 +292,12 @@ def _runner_config_from_model_info(model_info: Dict[str, Any], api_key: Optional
         "provider": provider,
         "model_name": model_info["model_name"],
         "supports_vision": model_info.get("supports_vision", False),
-        "supports_image_generation": model_info.get("supports_image_generation", False),
+        "supports_raster_generation": model_info.get("supports_raster_generation", False),
         "temperature": config.get("temperature", 0.1),
         "max_tokens": config.get("max_tokens", 16384),
         "timeout": config.get("timeout", 1800),
-        "image_generation_model": config.get("image_generation_model", "gpt-image-1.5"),
-        "image_generation_quality": config.get("image_generation_quality", "high"),
+        "raster_generation_model": config.get("raster_generation_model", "gpt-image-1.5"),
+        "raster_generation_quality": config.get("raster_generation_quality", "high"),
     }
     if config.get("base_url"):
         llm_config["base_url"] = config["base_url"]
@@ -357,7 +354,7 @@ async def get_chart(dataset_id: str, chart_id: str):
     for format_type, file_path in chart_inputs.items():
         if format_type == "raster":
             formats[format_type] = {
-                "type": "image",
+                "type": "raster",
                 "path": str(file_path),
                 "url": f"/datasets/{dataset_id}/charts/{chart_id}/file/{file_path.name}",
             }
@@ -502,7 +499,7 @@ async def estimate_benchmark_cost(request: CostEstimateRequest):
     total_prompt_chars = 0
     task_type_counts: Dict[str, int] = {}
     input_type_counts: Dict[str, int] = {}
-    image_output_size_counts: Dict[str, int] = {}
+    raster_output_size_counts: Dict[str, int] = {}
     has_raster_task_count = 0
     raster_output_task_count = 0
 
@@ -554,13 +551,13 @@ async def estimate_benchmark_cost(request: CostEstimateRequest):
                         pass
 
             has_raster_input = "raster" in chart_inputs
-            estimated_image_output_size = "1024x1024"
+            estimated_raster_output_size = "1024x1024"
             if has_raster_input:
                 try:
                     raster_path = Path(chart_inputs["raster"])
-                    estimated_image_output_size = _estimate_image_output_size_from_raster_path(raster_path)
+                    estimated_raster_output_size = _estimate_raster_output_size_from_path(raster_path)
                 except Exception:
-                    estimated_image_output_size = "1024x1024"
+                    estimated_raster_output_size = "1024x1024"
 
             chart_desc_chars = 0
             if request.chart_description_levels:
@@ -579,8 +576,8 @@ async def estimate_benchmark_cost(request: CostEstimateRequest):
 
                 if task.output_format == "visualization" and request.output_type == "raster":
                     raster_output_task_count += 1
-                    image_output_size_counts[estimated_image_output_size] = (
-                        image_output_size_counts.get(estimated_image_output_size, 0) + 1
+                    raster_output_size_counts[estimated_raster_output_size] = (
+                        raster_output_size_counts.get(estimated_raster_output_size, 0) + 1
                     )
 
                 prompt_text = select_prompt_text(task.prompts, request.prompt_level) if task.prompts else ""
@@ -590,16 +587,16 @@ async def estimate_benchmark_cost(request: CostEstimateRequest):
 
     estimates = []
     for llm_config in request.llm_configs:
-        tasks_with_image_input = has_raster_task_count if llm_config.supports_vision else 0
+        tasks_with_raster_input = has_raster_task_count if llm_config.supports_vision else 0
         estimated_completion_tokens = llm_config.max_tokens * total_tasks
         estimates.append(CostEstimateResponse(
             total_charts=total_charts,
             total_tasks=total_tasks,
-            tasks_with_image_input=tasks_with_image_input,
-            tasks_with_image_output=raster_output_task_count,
+            tasks_with_raster_input=tasks_with_raster_input,
+            tasks_with_raster_output=raster_output_task_count,
             estimated_prompt_tokens=estimated_prompt_tokens,
             estimated_completion_tokens=estimated_completion_tokens,
-            image_output_size_counts=image_output_size_counts,
+            raster_output_size_counts=raster_output_size_counts,
             task_type_counts=task_type_counts,
             input_type_counts=input_type_counts,
         ).model_dump())
@@ -626,6 +623,7 @@ class PreviewTaskItem(BaseModel):
     description: str
     chart_type: str
     tags: List[str] = []
+    missing_reasons: List[str] = []
 
 
 @router.post("/benchmark/preview-tasks")
@@ -637,16 +635,27 @@ async def preview_tasks(request: PreviewTasksRequest):
         dm = _get_dataset_manager(dataset_id)
         charts = dm.list_charts()
         for chart in charts:
+            reasons_for_chart: List[str] = []
+
             chart_inputs = dm.get_chart_inputs(chart.chart_id, effective_input_types)
-            if not chart_inputs:
-                continue
+            if not chart_inputs and effective_input_types:
+                missing_types = [t for t in effective_input_types if t not in chart.available_formats]
+                reasons_for_chart.append(f"Input type(s) not available: {', '.join(missing_types)}")
+
+            if request.chart_description_levels:
+                chart_levels = {d.get("level") for d in chart.chart_descriptions}
+                missing_levels = [l for l in request.chart_description_levels if l not in chart_levels]
+                if missing_levels:
+                    reasons_for_chart.append(f"Chart description(s) not available: {', '.join(missing_levels)}")
 
             chart_tasks = dm.list_tasks(chart.chart_id)
             for task in chart_tasks:
+                reasons = list(reasons_for_chart)
+
                 if request.prompt_level and not any(
                     p.get("level") == request.prompt_level for p in task.prompts
                 ):
-                    continue
+                    reasons.append(f"Prompt level '{request.prompt_level}' not available")
 
                 items.append({
                     "dataset_id": dataset_id,
@@ -656,6 +665,7 @@ async def preview_tasks(request: PreviewTasksRequest):
                     "description": task.description,
                     "chart_type": chart.chart_type,
                     "tags": task.tags or [],
+                    "missing_reasons": reasons,
                 })
     return items
 
@@ -677,9 +687,9 @@ async def check_model_availability(llm_config: LLMConfig):
         "type": cfg["provider"],
         "model_name": cfg["model_name"],
         "supports_vision": cfg.get("supports_vision", False),
-        "supports_image_generation": cfg.get("supports_image_generation", False),
-        "image_generation_model": cfg.get("image_generation_model", "gpt-image-1.5"),
-        "image_generation_quality": cfg.get("image_generation_quality", "high"),
+        "supports_raster_generation": cfg.get("supports_raster_generation", False),
+        "raster_generation_model": cfg.get("raster_generation_model", "gpt-image-1.5"),
+        "raster_generation_quality": cfg.get("raster_generation_quality", "high"),
         "temperature": cfg.get("temperature", 0.1),
         "max_tokens": cfg.get("max_tokens", 16384),
         "timeout": cfg.get("timeout", 1800),
@@ -720,10 +730,6 @@ async def start_batch_benchmark(request: BatchBenchmarkRequest):
 
     configs = [c.model_dump() for c in request.llm_configs]
 
-    if len(configs) == 1:
-        run_id = run_manager.start_run(llm_config=configs[0], **shared_kwargs)
-        return {"batch_run_id": None, "run_ids": [run_id], "status": "starting"}
-
     start_ts = datetime.now()
     batch_run_id = result_manager.generate_batch_run_id(start_ts)
     benchmark_config = {
@@ -734,7 +740,7 @@ async def start_batch_benchmark(request: BatchBenchmarkRequest):
         "prompt_level": request.prompt_level,
         "chart_description_levels": request.chart_description_levels,
     }
-    result_manager.init_batch_run_index(
+    result_manager.init_run_index(
         batch_run_id,
         start_ts.isoformat(),
         benchmark_config,
@@ -742,7 +748,7 @@ async def start_batch_benchmark(request: BatchBenchmarkRequest):
         request.parallel,
     )
 
-    if request.parallel:
+    if request.parallel or len(configs) == 1:
         run_ids = [
             run_manager.start_run(
                 llm_config=cfg,
@@ -830,6 +836,12 @@ async def list_benchmark_runs(
         limit=limit,
     )
     return {"runs": [r.to_dict() for r in runs], "total": len(runs)}
+
+
+@router.get("/benchmark/dashboard-aggregate")
+async def get_benchmark_dashboard_aggregate():
+    """Models used in saved runs, VLM judge models, and manual evaluator IDs (from stored results)."""
+    return result_manager.get_dashboard_aggregate()
 
 
 @router.get("/benchmark/runs/by-chart")
@@ -922,10 +934,10 @@ async def submit_manual_evaluation_direct(
     result_dict = dict(entry.get("result", {}))
     _merge_root_into_result(task_data, result_dict)
     md = dict(result_dict.get("metadata", {}))
-    images = entry.get("images", {})
+    rasters = entry.get("rasters", {})
     vlm_evals = entry.get("vlm_evaluations", [])
-    if images:
-        md["annotation_images"] = images
+    if rasters:
+        md["annotation_rasters"] = rasters
     if vlm_evals:
         md["vlm_evaluations"] = vlm_evals
     result_dict["metadata"] = md
@@ -993,14 +1005,14 @@ async def delete_manual_evaluation(
     }
 
 
-@router.get("/benchmark/results/{dataset_id}/{chart_id}/{task_id}/images/{image_path:path}")
-async def get_task_image(dataset_id: str, chart_id: str, task_id: str, image_path: str):
-    """Serve an image from a task result folder."""
+@router.get("/benchmark/results/{dataset_id}/{chart_id}/{task_id}/rasters/{raster_relpath:path}")
+async def get_task_raster(dataset_id: str, chart_id: str, task_id: str, raster_relpath: str):
+    """Serve a raster file from a task result folder."""
     task_dir = result_manager.get_task_dir(dataset_id, chart_id, task_id)
-    full_path = task_dir / image_path
+    full_path = task_dir / raster_relpath
 
     if not full_path.exists():
-        raise HTTPException(status_code=404, detail=f"Image not found: {image_path}")
+        raise HTTPException(status_code=404, detail=f"Raster not found: {raster_relpath}")
 
     try:
         full_path.resolve().relative_to(task_dir.resolve())
@@ -1044,10 +1056,10 @@ def _execute_rerun_sync(
         rd = dict(old_entry.get("result", {}))
         _merge_root_into_result(task_data, rd)
         md = dict(rd.get("metadata", {}))
-        images = old_entry.get("images", {})
+        old_rasters = old_entry.get("rasters", {})
         vlm_evals = old_entry.get("vlm_evaluations", [])
-        if images:
-            md["annotation_images"] = images
+        if old_rasters:
+            md["annotation_rasters"] = old_rasters
         if vlm_evals:
             md["vlm_evaluations"] = vlm_evals
         rd["metadata"] = md
@@ -1307,9 +1319,9 @@ async def post_revisit_study(request: RevisitStudyRequest):
             rd = dict(entry.get("result", {}))
             _merge_root_into_result(task_data, rd)
             md = dict(rd.get("metadata", {}))
-            images = entry.get("images", {})
-            if images:
-                md["annotation_images"] = images
+            rasters = entry.get("rasters", {})
+            if rasters:
+                md["annotation_rasters"] = rasters
             rd["metadata"] = md
             task_result = TaskResultData.from_dict(rd)
             entries.append(RevisitTaskEntry(
@@ -1345,8 +1357,8 @@ async def post_revisit_study(request: RevisitStudyRequest):
         zip_bytes = export_revisit_study(entries, metadata, chunk_size=chunk_size)
     except RevisitExportError as e:
         detail: Any = {"message": str(e)}
-        if e.missing_images:
-            detail["missing"] = e.missing_images
+        if e.missing_rasters:
+            detail["missing"] = e.missing_rasters
         raise HTTPException(status_code=400, detail=detail)
 
     return Response(
@@ -1526,10 +1538,10 @@ def _load_task_result_for_judge(
     result_dict = dict(entry.get("result", {}))
     _merge_root_into_result(task_data, result_dict)
     md = dict(result_dict.get("metadata", {}))
-    images = entry.get("images", {})
+    rasters = entry.get("rasters", {})
     vlm_evals = entry.get("vlm_evaluations", [])
-    if images:
-        md["annotation_images"] = images
+    if rasters:
+        md["annotation_rasters"] = rasters
     if vlm_evals:
         md["vlm_evaluations"] = vlm_evals
     result_dict["metadata"] = md
@@ -1560,11 +1572,11 @@ async def run_vlm_judge_for_task(
         "model_output": task.model_output,
         "expected_answers": task.expected_answers,
         "expected_annotations": task.expected_annotations,
-        "annotation_images": task.metadata.get("annotation_images"),
+        "annotation_rasters": task.metadata.get("annotation_rasters"),
     }
 
     try:
-        judge_result = judge.judge_task(task_data_for_judge, str(task_dir))
+        judge_result = judge.judge_task(task_data_for_judge, task_dir=str(task_dir))
     except Exception as e:
         judge_result = {
             "scores": {},
@@ -1689,11 +1701,11 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
                     "model_output": task.model_output,
                     "expected_answers": task.expected_answers,
                     "expected_annotations": task.expected_annotations,
-                    "annotation_images": task.metadata.get("annotation_images"),
+                    "annotation_rasters": task.metadata.get("annotation_rasters"),
                 }
 
                 try:
-                    result = judge.judge_task(task_data, str(task_dir))
+                    result = judge.judge_task(task_data, task_dir=str(task_dir))
                 except Exception as e:
                     result = {
                         "task_id": task_id,
@@ -1797,6 +1809,7 @@ async def get_analysis_results():
             "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
             "status": "error" if task.evaluation.get("error") else "completed",
             "timestamp": timestamp,
+            "run_id": raw.get("run_id"),
         })
 
     return {"results": all_results, "total": len(all_results)}
@@ -1907,7 +1920,7 @@ def _format_task_results_from_chart_result(
             "status": "error" if task.evaluation.get("error") else "completed",
             "error": task.evaluation.get("error"),
             "duration_seconds": task.duration_seconds,
-            "annotation_images": task.metadata.get("annotation_images"),
+            "annotation_rasters": task.metadata.get("annotation_rasters"),
             "output_render_error": task.metadata.get("output_render_error"),
             "input_render_errors": task.metadata.get("input_render_errors"),
             "manual_evaluations": task.manual_evaluations or {},
@@ -1933,7 +1946,7 @@ def _format_entries_from_task_data(
 
     Unlike _format_task_results_from_chart_result (which works with run-level
     ChartResult data), this reads the raw per-task results.json format where
-    each entry wraps model_info, benchmark_config, result, images, and vlm_evaluations.
+    each entry wraps model_info, benchmark_config, result, rasters, and vlm_evaluations.
     """
     chart_id = task_data.get("chart_id", "")
     results: List[Dict[str, Any]] = []
@@ -1944,11 +1957,11 @@ def _format_entries_from_task_data(
         result_dict = dict(entry.get("result", {}))
         _merge_root_into_result(task_data, result_dict)
 
-        images = entry.get("images", {})
+        rasters = entry.get("rasters", {})
         vlm_evals = entry.get("vlm_evaluations", [])
         md = dict(result_dict.get("metadata", {}))
-        if images:
-            md["annotation_images"] = images
+        if rasters:
+            md["annotation_rasters"] = rasters
         if vlm_evals:
             md["vlm_evaluations"] = vlm_evals
         result_dict["metadata"] = md
@@ -1981,7 +1994,7 @@ def _format_entries_from_task_data(
             "status": "error" if task.evaluation.get("error") else "completed",
             "error": task.evaluation.get("error"),
             "duration_seconds": task.duration_seconds,
-            "annotation_images": task.metadata.get("annotation_images"),
+            "annotation_rasters": task.metadata.get("annotation_rasters"),
             "output_render_error": task.metadata.get("output_render_error"),
             "input_render_errors": task.metadata.get("input_render_errors"),
             "manual_evaluations": task.manual_evaluations or {},
@@ -1997,53 +2010,6 @@ def _format_entries_from_task_data(
         results.append(row)
     return results
 
-
-def _format_benchmark_run_response(run: BenchmarkRun) -> Dict[str, Any]:
-    task_results = []
-    for chart_result in run.chart_results:
-        task_results.extend(
-            _format_task_results_from_chart_result(chart_result.to_dict(), dataset_id=chart_result.dataset_id)
-        )
-
-    rubric_sums: Dict[str, float] = {}
-    rubric_counts: Dict[str, int] = {}
-    for tr in task_results:
-        for kw, val in tr.get("effective_rubric_scores", {}).items():
-            rubric_sums[kw] = rubric_sums.get(kw, 0.0) + val
-            rubric_counts[kw] = rubric_counts.get(kw, 0) + 1
-
-    rubric_averages = {
-        kw: rubric_sums[kw] / rubric_counts[kw]
-        for kw in rubric_sums
-    }
-
-    config_key = _build_config_key(run.model_info, run.benchmark_config)
-    with _pending_reruns_lock:
-        tasks_rerunning = [
-            {"chart_id": rk[1], "task_id": rk[2]}
-            for rk in _pending_reruns
-            if len(rk) >= 4 and rk[3] == config_key
-        ]
-
-    return {
-        "run_id": run.run_id,
-        "results": task_results,
-        "tasks_rerunning": tasks_rerunning,
-        "summary": {
-            "total_tasks": run.summary.total_tasks,
-            "completed": run.summary.total_tasks - run.summary.errors,
-            "errors": run.summary.errors,
-            "qa_tasks": run.summary.qa_tasks,
-            "annotation_tasks": run.summary.annotation_tasks,
-            "rubric_averages": rubric_averages,
-            "rubric_counts": rubric_counts,
-            "tasks_pending_manual": sum(1 for tr in task_results if tr["score_source"] == "none"),
-        },
-        "model_info": run.model_info,
-        "timestamp": run.timestamp,
-        "duration_seconds": run.duration_seconds,
-        "benchmark_config": run.benchmark_config,
-    }
 
 
 # =============================================================================
@@ -2202,7 +2168,7 @@ async def render_chart_by_id(
         raise HTTPException(status_code=400, detail=result.error or "Rendering failed")
 
     return Response(
-        content=result.image_data,
+        content=result.raster_data,
         media_type="image/png",
         headers={"Cache-Control": "max-age=3600"},
     )

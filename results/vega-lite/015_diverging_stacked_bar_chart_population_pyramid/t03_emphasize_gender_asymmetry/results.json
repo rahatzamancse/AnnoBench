@@ -8,12 +8,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -26,10 +26,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -50,9 +47,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b552edde39a8/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "b552edde39a8/input_d3.png"
             },
             "diff": "b552edde39a8/diff.png"
@@ -61,14 +58,138 @@
         },
         "manual_evaluations": null
       },
-      "images": {
+      "rasters": {
         "annotated": "b552edde39a8/annotated.png",
         "diff": "b552edde39a8/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "b552edde39a8/input_d3.png"
         }
       },
       "vlm_evaluations": []
+    },
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "At the top of the pyramid (oldest ages), the female (purple) bars visibly extend further than the male (orange) bars. Add arrows and text annotations highlighting this asymmetry for ages 75+. Explain that women's longer life expectancy (approximately 79 vs 74 years in 2000) creates a pronounced 'widow effect' in the oldest cohorts. Also highlight the near-symmetry in the younger age groups at the bottom to contrast.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst padding = 5;\nconst width = 300;\nconst height = 200;\nconst margin = { top: 30, right: 20, bottom: 40, left: 40 };\n\n(async () => {\n  const raw = await d3.json(\"../../data/population.json\");\n\n  const filtered = raw.filter(d => d.year === 2000);\n  const withGender = filtered.map(d => ({\n    ...d,\n    gender: d.sex === 2 ? \"Female\" : \"Male\",\n    signed_people: d.sex === 2 ? -d.people : d.people\n  }));\n\n  const rolled = d3.rollups(withGender, v => d3.sum(v, d => d.signed_people), d => d.age, d => d.gender);\n  const data = rolled.flatMap(([age, genders]) =>\n    genders.map(([gender, sum]) => ({ age, gender, sum_signed_people: sum }))\n  ).filter(d => d.sum_signed_people != null && isFinite(d.sum_signed_people));\n\n  const ageDomain = [...new Set(withGender.map(d => d.age))].sort((a, b) => b - a);\n\n  const stacked = [];\n  const ageGroups = d3.groups(data, d => d.age);\n  ageGroups.forEach(([age, items]) => {\n    items.sort((a, b) => a.gender.localeCompare(b.gender));\n    let pos = 0, neg = 0;\n    items.forEach(d => {\n      const start = d.sum_signed_people >= 0 ? pos : neg;\n      const end = start + d.sum_signed_people;\n      if (d.sum_signed_people >= 0) pos = end; else neg = end;\n      stacked.push({ ...d, start, end });\n    });\n  });\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([d3.min(stacked, d => d.start), d3.max(stacked, d => d.end)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(ageDomain)\n    .range([0, height])\n    .paddingInner(0.1)\n    .paddingOuter(0.05);\n\n  const color = d3.scaleOrdinal()\n    .domain([\"Female\", \"Male\"])\n    .range([\"#675193\", \"#ca8861\"]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickFormat(d3.format(\"~s\")));\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height + 5})`)\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 28)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"population\");\n\n  g.selectAll(\"rect\")\n    .data(stacked)\n    .join(\"rect\")\n    .attr(\"x\", d => x(Math.min(d.start, d.end)))\n    .attr(\"width\", d => Math.abs(x(d.end) - x(d.start)))\n    .attr(\"y\", d => y(d.age))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", d => color(d.gender));\n\n  const legend = g.append(\"g\")\n    .attr(\"transform\", `translate(${width / 2 - 80}, -20)`);\n\n  [\"Female\", \"Male\"].forEach((label, i) => {\n    const lg = legend.append(\"g\")\n      .attr(\"transform\", `translate(${i * 90}, 0)`);\n    lg.append(\"rect\")\n      .attr(\"width\", 12)\n      .attr(\"height\", 12)\n      .attr(\"fill\", color(label));\n    lg.append(\"text\")\n      .attr(\"x\", 16)\n      .attr(\"y\", 10)\n      .attr(\"font-size\", \"11px\")\n      .text(label);\n  });\n})();\n\n```\n\n\nTask: At the top of the pyramid (oldest ages), the female (purple) bars visibly extend further than the male (orange) bars. Add arrows and text annotations highlighting this asymmetry for ages 75+. Explain that women's longer life expectancy (approximately 79 vs 74 years in 2000) creates a pronounced 'widow effect' in the oldest cohorts. Also highlight the near-symmetry in the younger age groups at the bottom to contrast.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst padding = 5;\nconst width = 300;\nconst height = 200;\nconst margin = { top: 30, right: 20, bottom: 40, left: 40 };\n\n(async () => {\n  const raw = await d3.json(\"../../data/population.json\");\n\n  const filtered = raw.filter(d => d.year === 2000);\n  const withGender = filtered.map(d => ({\n    ...d,\n    gender: d.sex === 2 ? \"Female\" : \"Male\",\n    signed_people: d.sex === 2 ? -d.people : d.people\n  }));\n\n  const rolled = d3.rollups(\n    withGender,\n    v => d3.sum(v, d => d.signed_people),\n    d => d.age,\n    d => d.gender\n  );\n\n  const data = rolled\n    .flatMap(([age, genders]) =>\n      genders.map(([gender, sum]) => ({ age, gender, sum_signed_people: sum }))\n    )\n    .filter(d => d.sum_signed_people != null && isFinite(d.sum_signed_people));\n\n  const ageDomain = [...new Set(withGender.map(d => d.age))].sort((a, b) => b - a);\n\n  // Manual stacking around 0 (female negative, male positive)\n  const stacked = [];\n  const ageGroups = d3.groups(data, d => d.age);\n  ageGroups.forEach(([age, items]) => {\n    items.sort((a, b) => a.gender.localeCompare(b.gender));\n    let pos = 0,\n      neg = 0;\n    items.forEach(d => {\n      const start = d.sum_signed_people >= 0 ? pos : neg;\n      const end = start + d.sum_signed_people;\n      if (d.sum_signed_people >= 0) pos = end;\n      else neg = end;\n      stacked.push({ ...d, start, end });\n    });\n  });\n\n  const svg = d3\n    .select(\"body\")\n    .append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg\n    .append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3\n    .scaleLinear()\n    .domain([d3.min(stacked, d => d.start), d3.max(stacked, d => d.end)])\n    .nice()\n    .range([0, width]);\n\n  const y = d3\n    .scaleBand()\n    .domain(ageDomain)\n    .range([0, height])\n    .paddingInner(0.1)\n    .paddingOuter(0.05);\n\n  const color = d3\n    .scaleOrdinal()\n    .domain([\"Female\", \"Male\"])\n    .range([\"#675193\", \"#ca8861\"]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickFormat(d3.format(\"~s\")));\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height + 5})`)\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 28)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"population\");\n\n  g.selectAll(\"rect\")\n    .data(stacked)\n    .join(\"rect\")\n    .attr(\"x\", d => x(Math.min(d.start, d.end)))\n    .attr(\"width\", d => Math.abs(x(d.end) - x(d.start)))\n    .attr(\"y\", d => y(d.age))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", d => color(d.gender));\n\n  const legend = g.append(\"g\").attr(\"transform\", `translate(${width / 2 - 80}, -20)`);\n\n  [\"Female\", \"Male\"].forEach((label, i) => {\n    const lg = legend.append(\"g\").attr(\"transform\", `translate(${i * 90}, 0)`);\n    lg.append(\"rect\").attr(\"width\", 12).attr(\"height\", 12).attr(\"fill\", color(label));\n    lg.append(\"text\").attr(\"x\", 16).attr(\"y\", 10).attr(\"font-size\", \"11px\").text(label);\n  });\n\n  // -----------------------------\n  // Annotations: asymmetry at 75+ and near-symmetry at younger ages\n  // -----------------------------\n\n  // Helpers\n  const centerX = x(0);\n  const bandCenterY = age => (y(age) != null ? y(age) + y.bandwidth() / 2 : null);\n\n  // Aggregate totals by age for each gender (absolute magnitude)\n  const totalsByAge = d3.rollup(\n    stacked,\n    v => ({\n      Female: d3.sum(v.filter(d => d.gender === \"Female\"), d => Math.abs(d.sum_signed_people)),\n      Male: d3.sum(v.filter(d => d.gender === \"Male\"), d => Math.abs(d.sum_signed_people))\n    }),\n    d => d.age\n  );\n\n  // Find a representative \"oldest cohort\" age within 75+ that exists in the data\n  const ages75plus = ageDomain.filter(a => +a >= 75);\n  const oldestAge = ages75plus.length ? ages75plus[0] : null;\n\n  // Find a representative \"young cohort\" age near the bottom (prefer 10, else 5, else youngest)\n  const preferredYoung = [10, 5, 0];\n  let youngAge = preferredYoung.find(a => ageDomain.includes(a));\n  if (youngAge == null) youngAge = ageDomain.length ? ageDomain[ageDomain.length - 1] : null;\n\n  // Define arrow marker\n  const defs = svg.append(\"defs\");\n  defs\n    .append(\"marker\")\n    .attr(\"id\", \"arrowhead\")\n    .attr(\"viewBox\", \"0 -5 10 10\")\n    .attr(\"refX\", 9)\n    .attr(\"refY\", 0)\n    .attr(\"markerWidth\", 6)\n    .attr(\"markerHeight\", 6)\n    .attr(\"orient\", \"auto\")\n    .append(\"path\")\n    .attr(\"d\", \"M0,-5L10,0L0,5\")\n    .attr(\"fill\", \"#333\");\n\n  const ann = g.append(\"g\").attr(\"class\", \"annotations\");\n\n  // --- Oldest ages (75+) asymmetry annotation ---\n  if (oldestAge != null && totalsByAge.has(oldestAge)) {\n    const t = totalsByAge.get(oldestAge);\n    const yOld = bandCenterY(oldestAge);\n\n    // Endpoints for female (left) and male (right) bar extents at that age\n    const xFemaleEnd = x(-t.Female);\n    const xMaleEnd = x(t.Male);\n\n    // Place callout text to the right of the plot, pointing to the female-heavy top\n    const calloutX = width + 8;\n    const calloutY = Math.max(10, yOld - 18);\n\n    // Arrow pointing toward the female extent (left side) to emphasize longer female bar\n    ann\n      .append(\"line\")\n      .attr(\"x1\", calloutX)\n      .attr(\"y1\", calloutY + 6)\n      .attr(\"x2\", Math.max(0, xFemaleEnd + 2))\n      .attr(\"y2\", yOld)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1.2)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Secondary arrow pointing toward the male extent for contrast\n    ann\n      .append(\"line\")\n      .attr(\"x1\", calloutX)\n      .attr(\"y1\", calloutY + 18)\n      .attr(\"x2\", Math.min(width, xMaleEnd - 2))\n      .attr(\"y2\", yOld)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1.2)\n      .attr(\"marker-end\", \"url(#arrowhead)\")\n      .attr(\"opacity\", 0.85);\n\n    ann\n      .append(\"text\")\n      .attr(\"x\", calloutX)\n      .attr(\"y\", calloutY)\n      .attr(\"fill\", \"#111\")\n      .attr(\"font-size\", \"10.5px\")\n      .attr(\"text-anchor\", \"start\")\n      .selectAll(\"tspan\")\n      .data([\n        \"Ages 75+: female bars extend further\",\n        \"than male bars (pronounced asymmetry).\",\n        \"Women's longer life expectancy in 2000\",\n        \"(~79 vs ~74 years) creates a strong\",\n        \"“widow effect” in the oldest cohorts.\"\n      ])\n      .join(\"tspan\")\n      .attr(\"x\", calloutX)\n      .attr(\"dy\", (d, i) => (i === 0 ? 0 : 12))\n      .text(d => d);\n\n    // Optional subtle bracket line across the top cohort to visually cue comparison\n    ann\n      .append(\"line\")\n      .attr(\"x1\", xFemaleEnd)\n      .attr(\"x2\", xMaleEnd)\n      .attr(\"y1\", yOld)\n      .attr(\"y2\", yOld)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-dasharray\", \"2,2\")\n      .attr(\"opacity\", 0.6);\n  }\n\n  // --- Younger ages near-symmetry annotation ---\n  if (youngAge != null && totalsByAge.has(youngAge)) {\n    const t = totalsByAge.get(youngAge);\n    const yYoung = bandCenterY(youngAge);\n\n    const xFemaleEnd = x(-t.Female);\n    const xMaleEnd = x(t.Male);\n\n    // Put this note near the bottom-left, pointing to the near-symmetric base\n    const noteX = 6;\n    const noteY = Math.min(height - 28, yYoung + 18);\n\n    // Arrow to the center (near symmetry around 0)\n    ann\n      .append(\"line\")\n      .attr(\"x1\", noteX + 110)\n      .attr(\"y1\", noteY - 10)\n      .attr(\"x2\", centerX)\n      .attr(\"y2\", yYoung)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-width\", 1.2)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Small dashed guide showing similar extents\n    ann\n      .append(\"line\")\n      .attr(\"x1\", xFemaleEnd)\n      .attr(\"x2\", xMaleEnd)\n      .attr(\"y1\", yYoung)\n      .attr(\"y2\", yYoung)\n      .attr(\"stroke\", \"#333\")\n      .attr(\"stroke-dasharray\", \"2,2\")\n      .attr(\"opacity\", 0.45);\n\n    ann\n      .append(\"text\")\n      .attr(\"x\", noteX)\n      .attr(\"y\", noteY)\n      .attr(\"fill\", \"#111\")\n      .attr(\"font-size\", \"10.5px\")\n      .attr(\"text-anchor\", \"start\")\n      .selectAll(\"tspan\")\n      .data([\n        \"Younger ages: near-symmetry\",\n        \"between male and female cohorts\",\n        \"contrasts with the 75+ imbalance.\"\n      ])\n      .join(\"tspan\")\n      .attr(\"x\", noteX)\n      .attr(\"dy\", (d, i) => (i === 0 ? 0 : 12))\n      .text(d => d);\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 32.42358469963074,
+        "metadata": {
+          "input_tokens": 1089,
+          "output_tokens": 2565,
+          "total_tokens": 3654,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "321c9a21a3b5/annotated.png",
+            "input_rasters": {
+              "d3": "321c9a21a3b5/input_d3.png"
+            },
+            "diff": "321c9a21a3b5/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "321c9a21a3b5/annotated.png",
+        "diff": "321c9a21a3b5/diff.png",
+        "input_rasters": {
+          "d3": "321c9a21a3b5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-29-32_bb2a71fe_m0"
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "At the top of the pyramid (oldest ages), the female (purple) bars visibly extend further than the male (orange) bars. Add arrows and text annotations highlighting this asymmetry for ages 75+. Explain that women's longer life expectancy (approximately 79 vs 74 years in 2000) creates a pronounced 'widow effect' in the oldest cohorts. Also highlight the near-symmetry in the younger age groups at the bottom to contrast.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\nconst padding = 5;\nconst width = 300;\nconst height = 200;\nconst margin = { top: 30, right: 20, bottom: 40, left: 40 };\n\n(async () => {\n  const raw = await d3.json(\"../../data/population.json\");\n\n  const filtered = raw.filter(d => d.year === 2000);\n  const withGender = filtered.map(d => ({\n    ...d,\n    gender: d.sex === 2 ? \"Female\" : \"Male\",\n    signed_people: d.sex === 2 ? -d.people : d.people\n  }));\n\n  const rolled = d3.rollups(withGender, v => d3.sum(v, d => d.signed_people), d => d.age, d => d.gender);\n  const data = rolled.flatMap(([age, genders]) =>\n    genders.map(([gender, sum]) => ({ age, gender, sum_signed_people: sum }))\n  ).filter(d => d.sum_signed_people != null && isFinite(d.sum_signed_people));\n\n  const ageDomain = [...new Set(withGender.map(d => d.age))].sort((a, b) => b - a);\n\n  const stacked = [];\n  const ageGroups = d3.groups(data, d => d.age);\n  ageGroups.forEach(([age, items]) => {\n    items.sort((a, b) => a.gender.localeCompare(b.gender));\n    let pos = 0, neg = 0;\n    items.forEach(d => {\n      const start = d.sum_signed_people >= 0 ? pos : neg;\n      const end = start + d.sum_signed_people;\n      if (d.sum_signed_people >= 0) pos = end; else neg = end;\n      stacked.push({ ...d, start, end });\n    });\n  });\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([d3.min(stacked, d => d.start), d3.max(stacked, d => d.end)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(ageDomain)\n    .range([0, height])\n    .paddingInner(0.1)\n    .paddingOuter(0.05);\n\n  const color = d3.scaleOrdinal()\n    .domain([\"Female\", \"Male\"])\n    .range([\"#675193\", \"#ca8861\"]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickFormat(d3.format(\"~s\")));\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height + 5})`)\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 28)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"population\");\n\n  g.selectAll(\"rect\")\n    .data(stacked)\n    .join(\"rect\")\n    .attr(\"x\", d => x(Math.min(d.start, d.end)))\n    .attr(\"width\", d => Math.abs(x(d.end) - x(d.start)))\n    .attr(\"y\", d => y(d.age))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", d => color(d.gender));\n\n  const legend = g.append(\"g\")\n    .attr(\"transform\", `translate(${width / 2 - 80}, -20)`);\n\n  [\"Female\", \"Male\"].forEach((label, i) => {\n    const lg = legend.append(\"g\")\n      .attr(\"transform\", `translate(${i * 90}, 0)`);\n    lg.append(\"rect\")\n      .attr(\"width\", 12)\n      .attr(\"height\", 12)\n      .attr(\"fill\", color(label));\n    lg.append(\"text\")\n      .attr(\"x\", 16)\n      .attr(\"y\", 10)\n      .attr(\"font-size\", \"11px\")\n      .text(label);\n  });\n})();\n\n```\n\n\nTask: At the top of the pyramid (oldest ages), the female (purple) bars visibly extend further than the male (orange) bars. Add arrows and text annotations highlighting this asymmetry for ages 75+. Explain that women's longer life expectancy (approximately 79 vs 74 years in 2000) creates a pronounced 'widow effect' in the oldest cohorts. Also highlight the near-symmetry in the younger age groups at the bottom to contrast.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\nconst padding = 5;\nconst width = 300;\nconst height = 200;\nconst margin = { top: 30, right: 20, bottom: 40, left: 40 };\n\n(async () => {\n  const raw = await d3.json(\"../../data/population.json\");\n\n  const filtered = raw.filter(d => d.year === 2000);\n  const withGender = filtered.map(d => ({\n    ...d,\n    gender: d.sex === 2 ? \"Female\" : \"Male\",\n    signed_people: d.sex === 2 ? -d.people : d.people\n  }));\n\n  const rolled = d3.rollups(withGender, v => d3.sum(v, d => d.signed_people), d => d.age, d => d.gender);\n  const data = rolled.flatMap(([age, genders]) =>\n    genders.map(([gender, sum]) => ({ age, gender, sum_signed_people: sum }))\n  ).filter(d => d.sum_signed_people != null && isFinite(d.sum_signed_people));\n\n  const ageDomain = [...new Set(withGender.map(d => d.age))].sort((a, b) => b - a);\n\n  const stacked = [];\n  const ageGroups = d3.groups(data, d => d.age);\n  ageGroups.forEach(([age, items]) => {\n    items.sort((a, b) => a.gender.localeCompare(b.gender));\n    let pos = 0, neg = 0;\n    items.forEach(d => {\n      const start = d.sum_signed_people >= 0 ? pos : neg;\n      const end = start + d.sum_signed_people;\n      if (d.sum_signed_people >= 0) pos = end; else neg = end;\n      stacked.push({ ...d, start, end });\n    });\n  });\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleLinear()\n    .domain([d3.min(stacked, d => d.start), d3.max(stacked, d => d.end)]).nice()\n    .range([0, width]);\n\n  const y = d3.scaleBand()\n    .domain(ageDomain)\n    .range([0, height])\n    .paddingInner(0.1)\n    .paddingOuter(0.05);\n\n  const color = d3.scaleOrdinal()\n    .domain([\"Female\", \"Male\"])\n    .range([\"#675193\", \"#ca8861\"]);\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).ticks(Math.ceil(width / 40)).tickFormat(d3.format(\"~s\")));\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height + 5})`)\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 28)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"population\");\n\n  g.selectAll(\"rect\")\n    .data(stacked)\n    .join(\"rect\")\n    .attr(\"x\", d => x(Math.min(d.start, d.end)))\n    .attr(\"width\", d => Math.abs(x(d.end) - x(d.start)))\n    .attr(\"y\", d => y(d.age))\n    .attr(\"height\", y.bandwidth())\n    .attr(\"fill\", d => color(d.gender));\n\n  const legend = g.append(\"g\")\n    .attr(\"transform\", `translate(${width / 2 - 80}, -20)`);\n\n  [\"Female\", \"Male\"].forEach((label, i) => {\n    const lg = legend.append(\"g\")\n      .attr(\"transform\", `translate(${i * 90}, 0)`);\n    lg.append(\"rect\")\n      .attr(\"width\", 12)\n      .attr(\"height\", 12)\n      .attr(\"fill\", color(label));\n    lg.append(\"text\")\n      .attr(\"x\", 16)\n      .attr(\"y\", 10)\n      .attr(\"font-size\", \"11px\")\n      .text(label);\n  });\n\n  // Add annotations for older ages (75+)\n  const oldestFemaleBar = stacked.find(d => d.age === \"75+\" && d.gender === \"Female\");\n  const oldestMaleBar = stacked.find(d => d.age === \"75+\" && d.gender === \"Male\");\n\n  if (oldestFemaleBar && oldestMaleBar) {\n    // Arrow for female bar\n    g.append(\"line\")\n      .attr(\"x1\", x(oldestFemaleBar.end))\n      .attr(\"y1\", y(oldestFemaleBar.age) + y.bandwidth() / 2)\n      .attr(\"x2\", x(oldestFemaleBar.end) + 20)\n      .attr(\"y2\", y(oldestFemaleBar.age) + y.bandwidth() / 2)\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Arrow for male bar\n    g.append(\"line\")\n      .attr(\"x1\", x(oldestMaleBar.end))\n      .attr(\"y1\", y(oldestMaleBar.age) + y.bandwidth() / 2)\n      .attr(\"x2\", x(oldestMaleBar.end) - 20)\n      .attr(\"y2\", y(oldestMaleBar.age) + y.bandwidth() / 2)\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead-left)\");\n\n    // Define arrowhead markers\n    svg.append(\"defs\").append(\"marker\")\n      .attr(\"id\", \"arrowhead\")\n      .attr(\"viewBox\", \"-0 -5 10 10\")\n      .attr(\"refX\", 5)\n      .attr(\"refY\", 0)\n      .attr(\"orient\", \"auto\")\n      .attr(\"markerWidth\", 6)\n      .attr(\"markerHeight\", 6)\n      .append(\"path\")\n      .attr(\"d\", \"M 0 -5 L 10 0 L 0 5 z\")\n      .attr(\"fill\", \"black\");\n\n    svg.append(\"defs\").append(\"marker\")\n      .attr(\"id\", \"arrowhead-left\")\n      .attr(\"viewBox\", \"-0 -5 10 10\")\n      .attr(\"refX\", 5)\n      .attr(\"refY\", 0)\n      .attr(\"orient\", \"auto\")\n      .attr(\"markerWidth\", 6)\n      .attr(\"markerHeight\", 6)\n      .append(\"path\")\n      .attr(\"d\", \"M 10 -5 L 0 0 L 10 5 z\")\n      .attr(\"fill\", \"black\");\n\n    // Text annotation for older ages\n    g.append(\"text\")\n      .attr(\"x\", x(oldestFemaleBar.end) + 25)\n      .attr(\"y\", y(oldestFemaleBar.age) + y.bandwidth() / 2 - 10)\n      .attr(\"fill\", \"black\")\n      .attr(\"text-anchor\", \"start\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"bold\")\n      .text(\"Women's longer life expectancy (approx. 79 vs 74 years in 2000)\");\n\n    g.append(\"text\")\n      .attr(\"x\", x(oldestFemaleBar.end) + 25)\n      .attr(\"y\", y(oldestFemaleBar.age) + y.bandwidth() / 2 + 5)\n      .attr(\"fill\", \"black\")\n      .attr(\"text-anchor\", \"start\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"bold\")\n      .text(\"creates a pronounced 'widow effect' in the oldest cohorts.\");\n  }\n\n  // Add annotation for younger ages\n  const youngestAge = ageDomain[ageDomain.length - 1]; // Assuming ageDomain is sorted descending\n  const youngestFemaleBar = stacked.find(d => d.age === youngestAge && d.gender === \"Female\");\n  const youngestMaleBar = stacked.find(d => d.age === youngestAge && d.gender === \"Male\");\n\n  if (youngestFemaleBar && youngestMaleBar) {\n    g.append(\"text\")\n      .attr(\"x\", width / 2)\n      .attr(\"y\", y(youngestFemaleBar.age) + y.bandwidth() + 15)\n      .attr(\"fill\", \"black\")\n      .attr(\"text-anchor\", \"middle\")\n      .style(\"font-size\", \"10px\")\n      .style(\"font-weight\", \"bold\")\n      .text(\"Near-symmetry in younger age groups\");\n  }\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 13.171169996261597,
+        "metadata": {
+          "input_tokens": 1310,
+          "output_tokens": 2300,
+          "total_tokens": 3610,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "65d461a0ac7d/annotated.png",
+            "input_rasters": {
+              "d3": "65d461a0ac7d/input_d3.png"
+            },
+            "diff": "65d461a0ac7d/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "65d461a0ac7d/annotated.png",
+        "diff": "65d461a0ac7d/diff.png",
+        "input_rasters": {
+          "d3": "65d461a0ac7d/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-29-32_bb2a71fe_m1"
     }
   ],
   "task_type": "annotation",
@@ -213,7 +334,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",

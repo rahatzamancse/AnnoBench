@@ -8,12 +8,17 @@
     {
       "name": "source_0",
       "url": "data/population_engineers_hurricanes.csv",
-      "format": {"type": "csv"}
+      "format": {
+        "type": "csv"
+      }
     },
     {
       "name": "source_1",
       "url": "data/us-10m.json",
-      "format": {"type": "topojson", "feature": "states"}
+      "format": {
+        "type": "topojson",
+        "feature": "states"
+      }
     },
     {
       "name": "data_0",
@@ -23,10 +28,17 @@
           "type": "lookup",
           "from": "source_1",
           "key": "id",
-          "fields": ["id"],
-          "as": ["geo"]
+          "fields": [
+            "id"
+          ],
+          "as": [
+            "geo"
+          ]
         },
-        {"type": "filter", "expr": "isValid(datum[\"geo\"])"},
+        {
+          "type": "filter",
+          "expr": "isValid(datum[\"geo\"])"
+        },
         {
           "type": "geojson",
           "geojson": "geo",
@@ -46,10 +58,17 @@
           "type": "lookup",
           "from": "source_1",
           "key": "id",
-          "fields": ["id"],
-          "as": ["geo"]
+          "fields": [
+            "id"
+          ],
+          "as": [
+            "geo"
+          ]
         },
-        {"type": "filter", "expr": "isValid(datum[\"geo\"])"},
+        {
+          "type": "filter",
+          "expr": "isValid(datum[\"geo\"])"
+        },
         {
           "type": "geojson",
           "geojson": "geo",
@@ -69,10 +88,17 @@
           "type": "lookup",
           "from": "source_1",
           "key": "id",
-          "fields": ["id"],
-          "as": ["geo"]
+          "fields": [
+            "id"
+          ],
+          "as": [
+            "geo"
+          ]
         },
-        {"type": "filter", "expr": "isValid(datum[\"geo\"])"},
+        {
+          "type": "filter",
+          "expr": "isValid(datum[\"geo\"])"
+        },
         {
           "type": "geojson",
           "geojson": "geo",
@@ -88,15 +114,27 @@
   "projections": [
     {
       "name": "projection",
-      "size": {"signal": "[width, childHeight]"},
+      "size": {
+        "signal": "[width, childHeight]"
+      },
       "fit": {
         "signal": "[child__row_population_geojson_0, child__row_engineers_geojson_0, child__row_hurricanes_geojson_0]"
       },
       "type": "albersUsa"
     }
   ],
-  "signals": [{"name": "childHeight", "value": 300}],
-  "layout": {"padding": 20, "columns": 1, "bounds": "full", "align": "all"},
+  "signals": [
+    {
+      "name": "childHeight",
+      "value": 300
+    }
+  ],
+  "layout": {
+    "padding": 20,
+    "columns": 1,
+    "bounds": "full",
+    "align": "all"
+  },
   "marks": [
     {
       "type": "group",
@@ -104,23 +142,33 @@
       "style": "view",
       "encode": {
         "update": {
-          "width": {"signal": "width"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__row_population_marks",
           "type": "shape",
-          "style": ["geoshape"],
-          "from": {"data": "data_0"},
+          "style": [
+            "geoshape"
+          ],
+          "from": {
+            "data": "data_0"
+          },
           "encode": {
             "update": {
               "fill": {
                 "scale": "child__row_population_color",
                 "field": "population"
               },
-              "ariaRoleDescription": {"value": "geoshape"},
+              "ariaRoleDescription": {
+                "value": "geoshape"
+              },
               "description": {
                 "signal": "\"population: \" + (format(datum[\"population\"], \"\")) + \"; geo: \" + (isValid(datum[\"geo\"]) ? datum[\"geo\"] : \"\"+datum[\"geo\"])"
               }
@@ -138,7 +186,9 @@
       "legends": [
         {
           "fill": "child__row_population_color",
-          "gradientLength": {"signal": "clamp(childHeight, 64, 200)"},
+          "gradientLength": {
+            "signal": "clamp(childHeight, 64, 200)"
+          },
           "title": "population"
         }
       ]
@@ -149,23 +199,33 @@
       "style": "view",
       "encode": {
         "update": {
-          "width": {"signal": "width"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__row_engineers_marks",
           "type": "shape",
-          "style": ["geoshape"],
-          "from": {"data": "data_1"},
+          "style": [
+            "geoshape"
+          ],
+          "from": {
+            "data": "data_1"
+          },
           "encode": {
             "update": {
               "fill": {
                 "scale": "child__row_engineers_color",
                 "field": "engineers"
               },
-              "ariaRoleDescription": {"value": "geoshape"},
+              "ariaRoleDescription": {
+                "value": "geoshape"
+              },
               "description": {
                 "signal": "\"engineers: \" + (format(datum[\"engineers\"], \"\")) + \"; geo: \" + (isValid(datum[\"geo\"]) ? datum[\"geo\"] : \"\"+datum[\"geo\"])"
               }
@@ -183,7 +243,9 @@
       "legends": [
         {
           "fill": "child__row_engineers_color",
-          "gradientLength": {"signal": "clamp(childHeight, 64, 200)"},
+          "gradientLength": {
+            "signal": "clamp(childHeight, 64, 200)"
+          },
           "title": "engineers"
         }
       ]
@@ -194,23 +256,33 @@
       "style": "view",
       "encode": {
         "update": {
-          "width": {"signal": "width"},
-          "height": {"signal": "childHeight"}
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "signal": "childHeight"
+          }
         }
       },
       "marks": [
         {
           "name": "child__row_hurricanes_marks",
           "type": "shape",
-          "style": ["geoshape"],
-          "from": {"data": "data_2"},
+          "style": [
+            "geoshape"
+          ],
+          "from": {
+            "data": "data_2"
+          },
           "encode": {
             "update": {
               "fill": {
                 "scale": "child__row_hurricanes_color",
                 "field": "hurricanes"
               },
-              "ariaRoleDescription": {"value": "geoshape"},
+              "ariaRoleDescription": {
+                "value": "geoshape"
+              },
               "description": {
                 "signal": "\"hurricanes: \" + (format(datum[\"hurricanes\"], \"\")) + \"; geo: \" + (isValid(datum[\"geo\"]) ? datum[\"geo\"] : \"\"+datum[\"geo\"])"
               }
@@ -228,7 +300,9 @@
       "legends": [
         {
           "fill": "child__row_hurricanes_color",
-          "gradientLength": {"signal": "clamp(childHeight, 64, 200)"},
+          "gradientLength": {
+            "signal": "clamp(childHeight, 64, 200)"
+          },
           "title": "hurricanes"
         }
       ]
@@ -238,7 +312,10 @@
     {
       "name": "child__row_population_color",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "population"},
+      "domain": {
+        "data": "data_0",
+        "field": "population"
+      },
       "range": "heatmap",
       "interpolate": "hcl",
       "zero": false
@@ -246,7 +323,10 @@
     {
       "name": "child__row_engineers_color",
       "type": "linear",
-      "domain": {"data": "data_1", "field": "engineers"},
+      "domain": {
+        "data": "data_1",
+        "field": "engineers"
+      },
       "range": "heatmap",
       "interpolate": "hcl",
       "zero": false
@@ -254,7 +334,10 @@
     {
       "name": "child__row_hurricanes_color",
       "type": "linear",
-      "domain": {"data": "data_2", "field": "hurricanes"},
+      "domain": {
+        "data": "data_2",
+        "field": "hurricanes"
+      },
       "range": "heatmap",
       "interpolate": "hcl",
       "zero": false

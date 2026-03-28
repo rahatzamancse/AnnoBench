@@ -53,10 +53,18 @@
         },
         "x": {
           "type": "quantitative",
-          "scale": {"domain": [-3, 3]},
+          "scale": {
+            "domain": [
+              -3,
+              3
+            ]
+          },
           "axis": {
             "title": "",
-            "gridDash": [3, 3],
+            "gridDash": [
+              3,
+              3
+            ],
             "gridColor": {
               "condition": {
                 "test": "datum.value === 0",
@@ -71,8 +79,12 @@
         {
           "mark": "rule",
           "encoding": {
-            "x": {"field": "lo"},
-            "x2": {"field": "hi"}
+            "x": {
+              "field": "lo"
+            },
+            "x2": {
+              "field": "hi"
+            }
           }
         },
         {
@@ -82,12 +94,17 @@
             "opacity": 1
           },
           "encoding": {
-            "x": {"field": "mean"},
+            "x": {
+              "field": "mean"
+            },
             "color": {
               "field": "measure",
               "type": "nominal",
               "scale": {
-                "range": ["black", "white"]
+                "range": [
+                  "black",
+                  "white"
+                ]
               },
               "legend": null
             }
@@ -113,7 +130,9 @@
       "encoding": {
         "x": {
           "type": "quantitative",
-          "scale": {"zero": false},
+          "scale": {
+            "zero": false
+          },
           "axis": null
         }
       },
@@ -121,8 +140,12 @@
         {
           "mark": "rule",
           "encoding": {
-            "x": {"field": "from"},
-            "x2": {"field": "to"}
+            "x": {
+              "field": "from"
+            },
+            "x2": {
+              "field": "to"
+            }
           }
         },
         {
@@ -133,7 +156,9 @@
             "fill": "black"
           },
           "encoding": {
-            "x": {"field": "to"},
+            "x": {
+              "field": "to"
+            },
             "shape": {
               "condition": {
                 "test": "datum.to > 0",
@@ -148,11 +173,20 @@
             "type": "text",
             "align": "right",
             "style": "arrow-label",
-            "text": ["Polestar", "More Valuable"]
+            "text": [
+              "Polestar",
+              "More Valuable"
+            ]
           },
-          "transform": [{"filter": "datum.label === 'PoleStar'"}],
+          "transform": [
+            {
+              "filter": "datum.label === 'PoleStar'"
+            }
+          ],
           "encoding": {
-            "x": {"field": "from"}
+            "x": {
+              "field": "from"
+            }
           }
         },
         {
@@ -160,22 +194,41 @@
             "type": "text",
             "align": "left",
             "style": "arrow-label",
-            "text": ["Voyager / Voyager 2", "More Valuable"]
+            "text": [
+              "Voyager / Voyager 2",
+              "More Valuable"
+            ]
           },
-          "transform": [{"filter": "datum.label !== 'PoleStar'"}],
+          "transform": [
+            {
+              "filter": "datum.label !== 'PoleStar'"
+            }
+          ],
           "encoding": {
-            "x": {"field": "from"}
+            "x": {
+              "field": "from"
+            }
           }
         }
       ]
     }
   ],
   "config": {
-    "view": {"stroke": "transparent"},
-    "style": {
-      "arrow-label": {"dy": 12, "fontSize": 9.5},
-      "arrow-label2": {"dy": 24, "fontSize": 9.5}
+    "view": {
+      "stroke": "transparent"
     },
-    "title": {"fontSize": 12}
+    "style": {
+      "arrow-label": {
+        "dy": 12,
+        "fontSize": 9.5
+      },
+      "arrow-label2": {
+        "dy": 24,
+        "fontSize": 9.5
+      }
+    },
+    "title": {
+      "fontSize": 12
+    }
   }
 }

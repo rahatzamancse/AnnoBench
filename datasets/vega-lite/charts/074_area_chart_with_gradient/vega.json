@@ -10,9 +10,17 @@
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}},
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      },
       "transform": [
-        {"type": "filter", "expr": "datum.symbol==='GOOG'"},
+        {
+          "type": "filter",
+          "expr": "datum.symbol==='GOOG'"
+        },
         {
           "type": "impute",
           "field": "price",
@@ -23,10 +31,18 @@
         },
         {
           "type": "stack",
-          "groupby": ["date"],
+          "groupby": [
+            "date"
+          ],
           "field": "price",
-          "sort": {"field": [], "order": []},
-          "as": ["price_start", "price_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "price_start",
+            "price_end"
+          ],
           "offset": "zero"
         }
       ]
@@ -36,13 +52,23 @@
     {
       "name": "layer_0_marks",
       "type": "area",
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "orient": {"value": "vertical"},
+          "opacity": {
+            "value": 0.7
+          },
+          "orient": {
+            "value": "vertical"
+          },
           "fill": {
             "value": {
               "x1": 1,
@@ -51,17 +77,32 @@
               "y2": 0,
               "gradient": "linear",
               "stops": [
-                {"offset": 0, "color": "white"},
-                {"offset": 1, "color": "darkgreen"}
+                {
+                  "offset": 0,
+                  "color": "white"
+                },
+                {
+                  "offset": 1,
+                  "color": "darkgreen"
+                }
               ]
             }
           },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price_end"},
-          "y2": {"scale": "y", "field": "price_start"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "price_end"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "price_start"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
           }
@@ -71,17 +112,31 @@
     {
       "name": "layer_1_marks",
       "type": "line",
-      "style": ["line"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "line"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "darkgreen"},
+          "stroke": {
+            "value": "darkgreen"
+          },
           "description": {
             "signal": "\"date: \" + (timeFormat(datum[\"date\"], \"%b %d, %Y\")) + \"; price: \" + (format(datum[\"price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "price_end"},
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "price_end"
+          },
           "defined": {
             "signal": "isValid(datum[\"date\"]) && isFinite(+datum[\"date\"]) && isValid(datum[\"price\"]) && isFinite(+datum[\"price\"])"
           }
@@ -93,14 +148,33 @@
     {
       "name": "x",
       "type": "time",
-      "domain": {"data": "source_0", "field": "date"},
-      "range": [0, {"signal": "width"}]
+      "domain": {
+        "data": "source_0",
+        "field": "date"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "fields": ["price_start", "price_end"]},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "fields": [
+          "price_start",
+          "price_end"
+        ]
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -111,7 +185,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -125,7 +201,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -141,7 +219,9 @@
       "title": "date",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -150,7 +230,9 @@
       "grid": false,
       "title": "price",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

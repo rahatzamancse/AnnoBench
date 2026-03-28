@@ -1,7 +1,7 @@
 """
 D3 Renderer
 
-Renders D3.js code to PNG images using Playwright headless browser.
+Renders D3.js code to PNG rasters using Playwright headless browser.
 
 Requirements:
 - playwright must be installed (pip install playwright)

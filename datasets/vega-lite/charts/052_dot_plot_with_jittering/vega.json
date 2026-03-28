@@ -9,9 +9,15 @@
     {
       "name": "source_0",
       "url": "data/cars.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
-        {"type": "formula", "expr": "random()", "as": "random"},
+        {
+          "type": "formula",
+          "expr": "random()",
+          "as": "random"
+        },
         {
           "type": "filter",
           "expr": "isValid(datum[\"Horsepower\"]) && isFinite(+datum[\"Horsepower\"]) && isValid(datum[\"random\"]) && isFinite(+datum[\"random\"])"
@@ -20,7 +26,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 50},
+    {
+      "name": "y_step",
+      "value": 50
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 0.2, 0.2) * y_step"
@@ -30,22 +39,40 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["point"],
-      "from": {"data": "source_0"},
+      "style": [
+        "point"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "transparent"},
-          "stroke": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "transparent"
+          },
+          "stroke": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"Horsepower: \" + (format(datum[\"Horsepower\"], \"\")) + \"; Cylinders: \" + (isValid(datum[\"Cylinders\"]) ? isArray(datum[\"Cylinders\"]) ? join(datum[\"Cylinders\"], ' ') : datum[\"Cylinders\"] : \"\"+datum[\"Cylinders\"]) + \"; random: \" + (format(datum[\"random\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "Horsepower"},
+          "x": {
+            "scale": "x",
+            "field": "Horsepower"
+          },
           "y": {
             "scale": "y",
             "field": "Cylinders",
-            "offset": {"scale": "yOffset", "field": "random"}
+            "offset": {
+              "scale": "yOffset",
+              "field": "random"
+            }
           }
         }
       }
@@ -55,24 +82,48 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "Horsepower"},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "source_0",
+        "field": "Horsepower"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "y",
       "type": "band",
-      "domain": {"data": "source_0", "field": "Cylinders", "sort": true},
-      "range": {"step": {"signal": "y_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "Cylinders",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0.2,
       "paddingOuter": 0.2
     },
     {
       "name": "yOffset",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "random"},
-      "range": [0, {"signal": "bandwidth('y')"}],
+      "domain": {
+        "data": "source_0",
+        "field": "random"
+      },
+      "range": [
+        0,
+        {
+          "signal": "bandwidth('y')"
+        }
+      ],
       "zero": false
     }
   ],
@@ -82,7 +133,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -98,7 +151,9 @@
       "title": "Horsepower",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {

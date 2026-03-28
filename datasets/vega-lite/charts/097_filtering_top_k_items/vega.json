@@ -9,28 +9,94 @@
     {
       "name": "source_0",
       "values": [
-        {"student": "A", "score": 100},
-        {"student": "B", "score": 56},
-        {"student": "C", "score": 88},
-        {"student": "D", "score": 65},
-        {"student": "E", "score": 45},
-        {"student": "F", "score": 23},
-        {"student": "G", "score": 66},
-        {"student": "H", "score": 67},
-        {"student": "I", "score": 13},
-        {"student": "J", "score": 12},
-        {"student": "K", "score": 50},
-        {"student": "L", "score": 78},
-        {"student": "M", "score": 66},
-        {"student": "N", "score": 30},
-        {"student": "O", "score": 97},
-        {"student": "P", "score": 75},
-        {"student": "Q", "score": 24},
-        {"student": "R", "score": 42},
-        {"student": "S", "score": 76},
-        {"student": "T", "score": 78},
-        {"student": "U", "score": 21},
-        {"student": "V", "score": 46}
+        {
+          "student": "A",
+          "score": 100
+        },
+        {
+          "student": "B",
+          "score": 56
+        },
+        {
+          "student": "C",
+          "score": 88
+        },
+        {
+          "student": "D",
+          "score": 65
+        },
+        {
+          "student": "E",
+          "score": 45
+        },
+        {
+          "student": "F",
+          "score": 23
+        },
+        {
+          "student": "G",
+          "score": 66
+        },
+        {
+          "student": "H",
+          "score": 67
+        },
+        {
+          "student": "I",
+          "score": 13
+        },
+        {
+          "student": "J",
+          "score": 12
+        },
+        {
+          "student": "K",
+          "score": 50
+        },
+        {
+          "student": "L",
+          "score": 78
+        },
+        {
+          "student": "M",
+          "score": 66
+        },
+        {
+          "student": "N",
+          "score": 30
+        },
+        {
+          "student": "O",
+          "score": 97
+        },
+        {
+          "student": "P",
+          "score": 75
+        },
+        {
+          "student": "Q",
+          "score": 24
+        },
+        {
+          "student": "R",
+          "score": 42
+        },
+        {
+          "student": "S",
+          "score": 76
+        },
+        {
+          "student": "T",
+          "score": 78
+        },
+        {
+          "student": "U",
+          "score": 21
+        },
+        {
+          "student": "V",
+          "score": 46
+        }
       ]
     },
     {
@@ -39,13 +105,31 @@
       "transform": [
         {
           "type": "window",
-          "params": [null],
-          "as": ["rank"],
-          "ops": ["rank"],
-          "fields": [null],
-          "sort": {"field": ["score"], "order": ["descending"]}
+          "params": [
+            null
+          ],
+          "as": [
+            "rank"
+          ],
+          "ops": [
+            "rank"
+          ],
+          "fields": [
+            null
+          ],
+          "sort": {
+            "field": [
+              "score"
+            ],
+            "order": [
+              "descending"
+            ]
+          }
         },
-        {"type": "filter", "expr": "datum.rank <= 5"}
+        {
+          "type": "filter",
+          "expr": "datum.rank <= 5"
+        }
       ]
     },
     {
@@ -54,10 +138,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["student"],
+          "groupby": [
+            "student"
+          ],
           "field": "score",
-          "sort": {"field": [], "order": []},
-          "as": ["score_start", "score_end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "score_start",
+            "score_end"
+          ],
           "offset": "zero"
         },
         {
@@ -68,7 +160,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 20},
+    {
+      "name": "y_step",
+      "value": 20
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 0.1, 0.05) * y_step"
@@ -78,19 +173,38 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_1"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"score: \" + (format(datum[\"score\"], \"\")) + \"; student: \" + (isValid(datum[\"student\"]) ? isArray(datum[\"student\"]) ? join(datum[\"student\"], ' ') : datum[\"student\"] : \"\"+datum[\"student\"])"
           },
-          "x": {"scale": "x", "field": "score_end"},
-          "x2": {"scale": "x", "field": "score_start"},
-          "y": {"scale": "y", "field": "student"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "score_end"
+          },
+          "x2": {
+            "scale": "x",
+            "field": "score_start"
+          },
+          "y": {
+            "scale": "y",
+            "field": "student"
+          },
+          "height": {
+            "signal": "max(0.25, bandwidth('y'))"
+          }
         }
       }
     }
@@ -99,8 +213,19 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "data_1", "fields": ["score_start", "score_end"]},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "data_1",
+        "fields": [
+          "score_start",
+          "score_end"
+        ]
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
@@ -110,9 +235,17 @@
       "domain": {
         "data": "data_0",
         "field": "student",
-        "sort": {"op": "average", "field": "score", "order": "descending"}
+        "sort": {
+          "op": "average",
+          "field": "score",
+          "order": "descending"
+        }
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     }
@@ -123,7 +256,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -139,7 +274,9 @@
       "title": "score",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {

@@ -1,7 +1,7 @@
 """
 ggplot2 Renderer
 
-Renders R/ggplot2 code to PNG images using Rscript.
+Renders R/ggplot2 code to PNG rasters using Rscript.
 
 Requirements:
 - R must be installed and available in PATH
@@ -136,8 +136,8 @@ cat("RENDER_SUCCESS\\n")
 
         Args:
             code: R/ggplot2 code to render.
-            width: Output image width in pixels.
-            height: Output image height in pixels.
+            width: Output raster width in pixels.
+            height: Output raster height in pixels.
 
         Returns:
             RendererResult with PNG data or error.

@@ -8,34 +8,68 @@
     {
       "name": "source_0",
       "url": "data/seattle-weather.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}},
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      },
       "transform": [
         {
           "field": "date",
           "type": "timeunit",
-          "units": ["month"],
-          "as": ["month_date", "month_date_end"]
+          "units": [
+            "month"
+          ],
+          "as": [
+            "month_date",
+            "month_date_end"
+          ]
         },
         {
           "type": "aggregate",
-          "groupby": ["month_date", "weather"],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "groupby": [
+            "month_date",
+            "weather"
+          ],
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         },
         {
           "type": "stack",
-          "groupby": ["month_date"],
+          "groupby": [
+            "month_date"
+          ],
           "field": "__count",
-          "sort": {"field": ["weather"], "order": ["descending"]},
-          "as": ["__count_start", "__count_end"],
+          "sort": {
+            "field": [
+              "weather"
+            ],
+            "order": [
+              "descending"
+            ]
+          },
+          "as": [
+            "__count_start",
+            "__count_end"
+          ],
           "offset": "zero"
         }
       ]
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
+    {
+      "name": "x_step",
+      "value": 20
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 0.1, 0.05) * x_step"
@@ -48,7 +82,10 @@
         "facet": {
           "data": "source_0",
           "name": "stack_group_main",
-          "groupby": ["month_date", "month_date_end"],
+          "groupby": [
+            "month_date",
+            "month_date_end"
+          ],
           "aggregate": {
             "fields": [
               "__count_start",
@@ -56,23 +93,39 @@
               "__count_end",
               "__count_end"
             ],
-            "ops": ["min", "max", "min", "max"]
+            "ops": [
+              "min",
+              "max",
+              "min",
+              "max"
+            ]
           }
         }
       },
       "encode": {
         "update": {
-          "x": {"scale": "x", "field": "month_date"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
+          "x": {
+            "scale": "x",
+            "field": "month_date"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
           "y": {
             "signal": "min(scale('y',datum[\"min___count_start\"]),scale('y',datum[\"max___count_start\"]),scale('y',datum[\"min___count_end\"]),scale('y',datum[\"max___count_end\"]))"
           },
           "y2": {
             "signal": "max(scale('y',datum[\"min___count_start\"]),scale('y',datum[\"max___count_start\"]),scale('y',datum[\"min___count_end\"]),scale('y',datum[\"max___count_end\"]))"
           },
-          "clip": {"value": true},
-          "cornerRadiusTopLeft": {"value": 3},
-          "cornerRadiusTopRight": {"value": 3}
+          "clip": {
+            "value": true
+          },
+          "cornerRadiusTopLeft": {
+            "value": 3
+          },
+          "cornerRadiusTopRight": {
+            "value": 3
+          }
         }
       },
       "marks": [
@@ -80,26 +133,54 @@
           "type": "group",
           "encode": {
             "update": {
-              "y": {"field": {"group": "y"}, "mult": -1},
-              "width": {"field": {"group": "width"}}
+              "y": {
+                "field": {
+                  "group": "y"
+                },
+                "mult": -1
+              },
+              "width": {
+                "field": {
+                  "group": "width"
+                }
+              }
             }
           },
           "marks": [
             {
               "name": "marks",
               "type": "rect",
-              "style": ["bar"],
-              "from": {"data": "stack_group_main"},
+              "style": [
+                "bar"
+              ],
+              "from": {
+                "data": "stack_group_main"
+              },
               "encode": {
                 "update": {
-                  "fill": {"scale": "color", "field": "weather"},
-                  "ariaRoleDescription": {"value": "bar"},
+                  "fill": {
+                    "scale": "color",
+                    "field": "weather"
+                  },
+                  "ariaRoleDescription": {
+                    "value": "bar"
+                  },
                   "description": {
                     "signal": "\"date (month): \" + (isValid(datum[\"date\"]) ? isArray(datum[\"date\"]) ? join(datum[\"date\"], ' ') : datum[\"date\"] : \"\"+datum[\"date\"]) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\")) + \"; weather: \" + (isValid(datum[\"weather\"]) ? isArray(datum[\"weather\"]) ? join(datum[\"weather\"], ' ') : datum[\"weather\"] : \"\"+datum[\"weather\"])"
                   },
-                  "width": {"field": {"group": "width"}},
-                  "y": {"scale": "y", "field": "__count_end"},
-                  "y2": {"scale": "y", "field": "__count_start"}
+                  "width": {
+                    "field": {
+                      "group": "width"
+                    }
+                  },
+                  "y": {
+                    "scale": "y",
+                    "field": "__count_end"
+                  },
+                  "y2": {
+                    "scale": "y",
+                    "field": "__count_start"
+                  }
                 }
               }
             }
@@ -112,8 +193,16 @@
     {
       "name": "x",
       "type": "band",
-      "domain": {"data": "source_0", "field": "month_date", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "month_date",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     },
@@ -122,16 +211,28 @@
       "type": "linear",
       "domain": {
         "data": "source_0",
-        "fields": ["__count_start", "__count_end"]
+        "fields": [
+          "__count_start",
+          "__count_end"
+        ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "weather", "sort": true},
+      "domain": {
+        "data": "source_0",
+        "field": "weather",
+        "sort": true
+      },
       "range": "category"
     }
   ],
@@ -141,7 +242,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -171,9 +274,17 @@
       "grid": false,
       "title": "Count of Records",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "legends": [{"fill": "color", "symbolType": "square", "title": "weather"}]
+  "legends": [
+    {
+      "fill": "color",
+      "symbolType": "square",
+      "title": "weather"
+    }
+  ]
 }

@@ -8,7 +8,12 @@
     {
       "name": "source_0",
       "url": "data/seattle-weather.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}}
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      }
     },
     {
       "name": "data_0",
@@ -17,15 +22,28 @@
         {
           "field": "date",
           "type": "timeunit",
-          "units": ["month"],
-          "as": ["month_date", "month_date_end"]
+          "units": [
+            "month"
+          ],
+          "as": [
+            "month_date",
+            "month_date_end"
+          ]
         },
         {
           "type": "aggregate",
-          "groupby": ["month_date"],
-          "ops": ["mean"],
-          "fields": ["precipitation"],
-          "as": ["mean_precipitation"]
+          "groupby": [
+            "month_date"
+          ],
+          "ops": [
+            "mean"
+          ],
+          "fields": [
+            "precipitation"
+          ],
+          "as": [
+            "mean_precipitation"
+          ]
         },
         {
           "type": "filter",
@@ -40,9 +58,15 @@
         {
           "type": "aggregate",
           "groupby": [],
-          "ops": ["mean"],
-          "fields": ["precipitation"],
-          "as": ["mean_precipitation"]
+          "ops": [
+            "mean"
+          ],
+          "fields": [
+            "precipitation"
+          ],
+          "as": [
+            "mean_precipitation"
+          ]
         },
         {
           "type": "filter",
@@ -52,7 +76,10 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
+    {
+      "name": "x_step",
+      "value": 20
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 0.1, 0.05) * x_step"
@@ -62,37 +89,73 @@
     {
       "name": "layer_0_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"date (month): \" + (isValid(datum[\"date\"]) ? isArray(datum[\"date\"]) ? join(datum[\"date\"], ' ') : datum[\"date\"] : \"\"+datum[\"date\"]) + \"; Mean of precipitation: \" + (format(datum[\"mean_precipitation\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "month_date"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
-          "y": {"scale": "y", "field": "mean_precipitation"},
-          "y2": {"scale": "y", "value": 0}
+          "x": {
+            "scale": "x",
+            "field": "month_date"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
+          "y": {
+            "scale": "y",
+            "field": "mean_precipitation"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "rule",
-      "style": ["rule"],
-      "from": {"data": "data_1"},
+      "style": [
+        "rule"
+      ],
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "red"},
+          "stroke": {
+            "value": "red"
+          },
           "description": {
             "signal": "\"Mean of precipitation: \" + (format(datum[\"mean_precipitation\"], \"\"))"
           },
-          "x": {"field": {"group": "width"}},
-          "x2": {"value": 0},
-          "y": {"scale": "y", "field": "mean_precipitation"},
-          "strokeWidth": {"value": 3}
+          "x": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "x2": {
+            "value": 0
+          },
+          "y": {
+            "scale": "y",
+            "field": "mean_precipitation"
+          },
+          "strokeWidth": {
+            "value": 3
+          }
         }
       }
     }
@@ -101,8 +164,16 @@
     {
       "name": "x",
       "type": "band",
-      "domain": {"data": "data_0", "field": "month_date", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "data_0",
+        "field": "month_date",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     },
@@ -111,11 +182,22 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "mean_precipitation"},
-          {"data": "data_1", "field": "mean_precipitation"}
+          {
+            "data": "data_0",
+            "field": "mean_precipitation"
+          },
+          {
+            "data": "data_1",
+            "field": "mean_precipitation"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -126,7 +208,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -156,7 +240,9 @@
       "grid": false,
       "title": "Mean of precipitation",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

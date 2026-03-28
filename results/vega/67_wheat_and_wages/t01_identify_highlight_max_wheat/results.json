@@ -126,7 +126,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -163,12 +163,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -201,20 +201,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "313a2cb337ce/annotated.png",
             "diff": "313a2cb337ce/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "313a2cb337ce/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "313a2cb337ce/annotated.png",
         "diff": "313a2cb337ce/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "313a2cb337ce/input_vega.png"
         }
       },
@@ -225,12 +225,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -247,7 +247,7 @@
       "result": {
         "prompt": "In Playfair's wheat and wages chart, identify the peak wheat price, which appears around 1800-1820 reaching above 80 shillings. Circle or highlight the tallest bar and add a label indicating the approximate peak price.",
         "full_prompt": "Provide the vega specification with the changes asked. Use vega specification, not vegalite specification.\nReturn the COMPLETE modified Vega specification as valid JSON.\n\nFormat your response as:\n```json\n{\n  \"$schema\": \"...\",\n  ... complete spec with asked changes ...\n}\n```\n\nVega Specification:\n```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of William Playfair's classic chart of wheat prices and wages.\",\n  \"width\": 900,\n  \"height\": 465,\n  \"padding\": 5,\n\n  \"data\": [\n    {\n      \"name\": \"wheat\",\n      \"url\": \"data/wheat.json\"\n    },\n    {\n      \"name\": \"wheat-filtered\",\n      \"source\": \"wheat\",\n      \"transform\": [\n        { \"type\": \"filter\", \"expr\": \"!!datum.wages\" }\n      ]\n    },\n    {\n      \"name\": \"monarchs\",\n      \"url\": \"data/monarchs.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"((!datum.commonwealth && datum.index % 2) ? -1: 1) * 2 + 95\",\n          \"as\": \"offset\"\n        }\n      ]\n    }\n  ],\n\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [1565, 1825],\n      \"zero\": false\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": true,\n      \"domain\": {\"data\": \"wheat\", \"field\": \"wheat\"}\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"range\": [\"black\", \"white\"],\n      \"domain\": {\"data\": \"monarchs\", \"field\": \"commonwealth\"}\n    }\n  ],\n\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"format\": \"04d\",\n      \"zindex\": 1\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"tickCount\": 5,\n      \"offset\": 5,\n      \"tickSize\": 0,\n      \"gridColor\": \"#fff\",\n      \"gridWidth\": 1,\n      \"gridOpacity\": 0.25,\n      \"labelFontStyle\": \"italic\"\n    }\n  ],\n\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"wheat\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n          \"width\": {\"value\": 17},\n          \"y\": {\"scale\": \"y\", \"field\": \"wheat\"},\n          \"y2\": {\"scale\": \"y\", \"value\": 0},\n          \"fill\": {\"value\": \"#aaa\"},\n          \"stroke\": {\"value\": \"#5d5d5d\"},\n          \"strokeWidth\": {\"value\": 0.25}\n        }\n      }\n    },\n    {\n      \"type\": \"area\",\n      \"from\": {\"data\": \"wheat-filtered\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"linear\"},\n          \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"wages\"},\n          \"y2\": {\"scale\": \"y\", \"value\": 0},\n          \"fill\": {\"value\": \"#B3D9E6\"},\n          \"fillOpacity\": {\"value\": 0.8}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"wheat-filtered\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"linear\"},\n          \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"wages\"},\n          \"stroke\": {\"value\": \"#ff7e79\"},\n          \"strokeWidth\": {\"value\": 3}\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\"data\": \"wheat-filtered\"},\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\"value\": \"linear\"},\n          \"x\": {\"scale\": \"x\", \"field\": \"year\"},\n          \"y\": {\"scale\": \"y\", \"field\": \"wages\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 1}\n        }\n      }\n    },\n    {\n      \"name\" : \"monarch_rects\",\n      \"type\": \"rect\",\n      \"from\": {\"data\": \"monarchs\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"scale\": \"x\", \"field\": \"start\"},\n          \"x2\": {\"scale\": \"x\", \"field\": \"end\"},\n          \"y\": {\"scale\": \"y\", \"value\": 95},\n          \"y2\": {\"scale\": \"y\", \"field\": \"offset\"},\n          \"fill\": {\"scale\": \"c\", \"field\": \"commonwealth\"},\n          \"stroke\": {\"value\": \"#000\"},\n          \"strokeWidth\": {\"value\": 2}\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\"data\": \"monarch_rects\"},\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\"field\": \"x\"},\n          \"dx\": {\"field\": \"width\", \"mult\": 0.5},\n          \"y\": {\"field\": \"y2\", \"offset\": 14},\n          \"text\": {\"field\": \"datum.name\"},\n          \"align\": {\"value\": \"center\"},\n          \"fill\": {\"value\": \"black\"},\n          \"font\": {\"value\": \"Helvetica Neue, Arial\"},\n          \"fontSize\": {\"value\": 10},\n          \"fontStyle\": {\"value\": \"italic\"}\n        }\n      }\n    }\n  ]\n}\n\n```\n\n\nTask: In Playfair's wheat and wages chart, identify the peak wheat price, which appears around 1800-1820 reaching above 80 shillings. Circle or highlight the tallest bar and add a label indicating the approximate peak price.",
-        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of William Playfair's classic chart of wheat prices and wages. Modified to highlight and label the peak wheat price (tallest bar).\",\n  \"width\": 900,\n  \"height\": 465,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"wheat\",\n      \"url\": \"data/wheat.json\"\n    },\n    {\n      \"name\": \"wheat-filtered\",\n      \"source\": \"wheat\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"!!datum.wages\"\n        }\n      ]\n    },\n    {\n      \"name\": \"monarchs\",\n      \"url\": \"data/monarchs.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"((!datum.commonwealth && datum.index % 2) ? -1: 1) * 2 + 95\",\n          \"as\": \"offset\"\n        }\n      ]\n    },\n    {\n      \"name\": \"wheat-peak\",\n      \"source\": \"wheat\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"wheat\"],\n          \"ops\": [\"max\"],\n          \"as\": [\"peakWheat\"]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"wheat\",\n          \"key\": \"wheat\",\n          \"fields\": [\"peakWheat\"],\n          \"values\": [\"year\", \"wheat\"],\n          \"as\": [\"year\", \"wheat\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [1565, 1825],\n      \"zero\": false\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"wheat\",\n        \"field\": \"wheat\"\n      }\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"range\": [\"black\", \"white\"],\n      \"domain\": {\n        \"data\": \"monarchs\",\n        \"field\": \"commonwealth\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"format\": \"04d\",\n      \"zindex\": 1\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"tickCount\": 5,\n      \"offset\": 5,\n      \"tickSize\": 0,\n      \"gridColor\": \"#fff\",\n      \"gridWidth\": 1,\n      \"gridOpacity\": 0.25,\n      \"labelFontStyle\": \"italic\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"wheat\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"width\": {\n            \"value\": 17\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"value\": 0\n          },\n          \"fill\": {\n            \"value\": \"#aaa\"\n          },\n          \"stroke\": {\n            \"value\": \"#5d5d5d\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.25\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"area\",\n      \"from\": {\n        \"data\": \"wheat-filtered\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"linear\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wages\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"value\": 0\n          },\n          \"fill\": {\n            \"value\": \"#B3D9E6\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.8\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"wheat-filtered\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"linear\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wages\"\n          },\n          \"stroke\": {\n            \"value\": \"#ff7e79\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"wheat-filtered\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"linear\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wages\"\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"monarch_rects\",\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"monarchs\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"start\"\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"field\": \"end\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 95\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"offset\"\n          },\n          \"fill\": {\n            \"scale\": \"c\",\n            \"field\": \"commonwealth\"\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"monarch_rects\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"dx\": {\n            \"field\": \"width\",\n            \"mult\": 0.5\n          },\n          \"y\": {\n            \"field\": \"y2\",\n            \"offset\": 14\n          },\n          \"text\": {\n            \"field\": \"datum.name\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"fill\": {\n            \"value\": \"black\"\n          },\n          \"font\": {\n            \"value\": \"Helvetica Neue, Arial\"\n          },\n          \"fontSize\": {\n            \"value\": 10\n          },\n          \"fontStyle\": {\n            \"value\": \"italic\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"peak_circle\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"wheat-peak\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\"\n          },\n          \"size\": {\n            \"value\": 900\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"stroke\": {\n            \"value\": \"#d62728\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"peak_label_bg\",\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"wheat-peak\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\",\n            \"offset\": 10\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\",\n            \"offset\": -34\n          },\n          \"width\": {\n            \"value\": 150\n          },\n          \"height\": {\n            \"value\": 22\n          },\n          \"cornerRadius\": {\n            \"value\": 3\n          },\n          \"fill\": {\n            \"value\": \"white\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.85\n          },\n          \"stroke\": {\n            \"value\": \"#d62728\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"peak_label\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"wheat-peak\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\",\n            \"offset\": 16\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\",\n            \"offset\": -18\n          },\n          \"text\": {\n            \"signal\": \"'Peak wheat \u2248 ' + format(datum.wheat, '.0f') + ' shillings'\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fill\": {\n            \"value\": \"#d62728\"\n          },\n          \"font\": {\n            \"value\": \"Helvetica Neue, Arial\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
+        "model_output": "```json\n{\n  \"$schema\": \"https://vega.github.io/schema/vega/v6.json\",\n  \"description\": \"A recreation of William Playfair's classic chart of wheat prices and wages. Modified to highlight and label the peak wheat price (tallest bar).\",\n  \"width\": 900,\n  \"height\": 465,\n  \"padding\": 5,\n  \"data\": [\n    {\n      \"name\": \"wheat\",\n      \"url\": \"data/wheat.json\"\n    },\n    {\n      \"name\": \"wheat-filtered\",\n      \"source\": \"wheat\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"!!datum.wages\"\n        }\n      ]\n    },\n    {\n      \"name\": \"monarchs\",\n      \"url\": \"data/monarchs.json\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"((!datum.commonwealth && datum.index % 2) ? -1: 1) * 2 + 95\",\n          \"as\": \"offset\"\n        }\n      ]\n    },\n    {\n      \"name\": \"wheat-peak\",\n      \"source\": \"wheat\",\n      \"transform\": [\n        {\n          \"type\": \"aggregate\",\n          \"fields\": [\"wheat\"],\n          \"ops\": [\"max\"],\n          \"as\": [\"peakWheat\"]\n        },\n        {\n          \"type\": \"lookup\",\n          \"from\": \"wheat\",\n          \"key\": \"wheat\",\n          \"fields\": [\"peakWheat\"],\n          \"values\": [\"year\", \"wheat\"],\n          \"as\": [\"year\", \"wheat\"]\n        }\n      ]\n    }\n  ],\n  \"scales\": [\n    {\n      \"name\": \"x\",\n      \"type\": \"linear\",\n      \"range\": \"width\",\n      \"domain\": [1565, 1825],\n      \"zero\": false\n    },\n    {\n      \"name\": \"y\",\n      \"type\": \"linear\",\n      \"range\": \"height\",\n      \"zero\": true,\n      \"domain\": {\n        \"data\": \"wheat\",\n        \"field\": \"wheat\"\n      }\n    },\n    {\n      \"name\": \"c\",\n      \"type\": \"ordinal\",\n      \"range\": [\"black\", \"white\"],\n      \"domain\": {\n        \"data\": \"monarchs\",\n        \"field\": \"commonwealth\"\n      }\n    }\n  ],\n  \"axes\": [\n    {\n      \"orient\": \"bottom\",\n      \"scale\": \"x\",\n      \"tickCount\": 5,\n      \"format\": \"04d\",\n      \"zindex\": 1\n    },\n    {\n      \"orient\": \"right\",\n      \"scale\": \"y\",\n      \"grid\": true,\n      \"domain\": false,\n      \"zindex\": 1,\n      \"tickCount\": 5,\n      \"offset\": 5,\n      \"tickSize\": 0,\n      \"gridColor\": \"#fff\",\n      \"gridWidth\": 1,\n      \"gridOpacity\": 0.25,\n      \"labelFontStyle\": \"italic\"\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"wheat\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"width\": {\n            \"value\": 17\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"value\": 0\n          },\n          \"fill\": {\n            \"value\": \"#aaa\"\n          },\n          \"stroke\": {\n            \"value\": \"#5d5d5d\"\n          },\n          \"strokeWidth\": {\n            \"value\": 0.25\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"area\",\n      \"from\": {\n        \"data\": \"wheat-filtered\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"linear\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wages\"\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"value\": 0\n          },\n          \"fill\": {\n            \"value\": \"#B3D9E6\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.8\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"wheat-filtered\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"linear\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wages\"\n          },\n          \"stroke\": {\n            \"value\": \"#ff7e79\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"line\",\n      \"from\": {\n        \"data\": \"wheat-filtered\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"interpolate\": {\n            \"value\": \"linear\"\n          },\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wages\"\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"monarch_rects\",\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"monarchs\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"start\"\n          },\n          \"x2\": {\n            \"scale\": \"x\",\n            \"field\": \"end\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"value\": 95\n          },\n          \"y2\": {\n            \"scale\": \"y\",\n            \"field\": \"offset\"\n          },\n          \"fill\": {\n            \"scale\": \"c\",\n            \"field\": \"commonwealth\"\n          },\n          \"stroke\": {\n            \"value\": \"#000\"\n          },\n          \"strokeWidth\": {\n            \"value\": 2\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"monarch_rects\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"field\": \"x\"\n          },\n          \"dx\": {\n            \"field\": \"width\",\n            \"mult\": 0.5\n          },\n          \"y\": {\n            \"field\": \"y2\",\n            \"offset\": 14\n          },\n          \"text\": {\n            \"field\": \"datum.name\"\n          },\n          \"align\": {\n            \"value\": \"center\"\n          },\n          \"fill\": {\n            \"value\": \"black\"\n          },\n          \"font\": {\n            \"value\": \"Helvetica Neue, Arial\"\n          },\n          \"fontSize\": {\n            \"value\": 10\n          },\n          \"fontStyle\": {\n            \"value\": \"italic\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"peak_circle\",\n      \"type\": \"symbol\",\n      \"from\": {\n        \"data\": \"wheat-peak\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\"\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\"\n          },\n          \"size\": {\n            \"value\": 900\n          },\n          \"shape\": {\n            \"value\": \"circle\"\n          },\n          \"fill\": {\n            \"value\": null\n          },\n          \"stroke\": {\n            \"value\": \"#d62728\"\n          },\n          \"strokeWidth\": {\n            \"value\": 3\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"peak_label_bg\",\n      \"type\": \"rect\",\n      \"from\": {\n        \"data\": \"wheat-peak\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\",\n            \"offset\": 10\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\",\n            \"offset\": -34\n          },\n          \"width\": {\n            \"value\": 150\n          },\n          \"height\": {\n            \"value\": 22\n          },\n          \"cornerRadius\": {\n            \"value\": 3\n          },\n          \"fill\": {\n            \"value\": \"white\"\n          },\n          \"fillOpacity\": {\n            \"value\": 0.85\n          },\n          \"stroke\": {\n            \"value\": \"#d62728\"\n          },\n          \"strokeWidth\": {\n            \"value\": 1\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"peak_label\",\n      \"type\": \"text\",\n      \"from\": {\n        \"data\": \"wheat-peak\"\n      },\n      \"encode\": {\n        \"enter\": {\n          \"x\": {\n            \"scale\": \"x\",\n            \"field\": \"year\",\n            \"offset\": 16\n          },\n          \"y\": {\n            \"scale\": \"y\",\n            \"field\": \"wheat\",\n            \"offset\": -18\n          },\n          \"text\": {\n            \"signal\": \"'Peak wheat ≈ ' + format(datum.wheat, '.0f') + ' shillings'\"\n          },\n          \"align\": {\n            \"value\": \"left\"\n          },\n          \"baseline\": {\n            \"value\": \"middle\"\n          },\n          \"fill\": {\n            \"value\": \"#d62728\"\n          },\n          \"font\": {\n            \"value\": \"Helvetica Neue, Arial\"\n          },\n          \"fontSize\": {\n            \"value\": 12\n          },\n          \"fontWeight\": {\n            \"value\": \"bold\"\n          }\n        }\n      }\n    }\n  ]\n}\n```",
         "evaluation": {
           "score": 0,
           "explanation": "Manual evaluation pending",
@@ -263,20 +263,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "ec924a561cb9/annotated.png",
             "diff": "ec924a561cb9/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "ec924a561cb9/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "ec924a561cb9/annotated.png",
         "diff": "ec924a561cb9/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "ec924a561cb9/input_vega.png"
         }
       },
@@ -287,12 +287,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -305,10 +305,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -329,9 +326,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "9f929960747b/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "9f929960747b/input_d3.png"
             },
             "diff": "9f929960747b/diff.png"
@@ -340,10 +337,10 @@
         },
         "manual_evaluations": null
       },
-      "images": {
+      "rasters": {
         "annotated": "9f929960747b/annotated.png",
         "diff": "9f929960747b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "9f929960747b/input_d3.png"
         }
       },

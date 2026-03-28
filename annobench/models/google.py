@@ -1,7 +1,7 @@
 """
 Google Gemini model adapter.
 
-Uses the Google Gen AI SDK for text/vision and image generation.
+Uses the Google Gen AI SDK for text/vision and raster generation.
 Contains only provider-specific API logic -- no domain knowledge
 about prompts, tasks, or evaluation.
 """
@@ -14,7 +14,7 @@ from typing import Any, override
 from google import genai
 from google.genai import types
 
-from .base import ImageResponse, LLMModel, ModelResponse, TokenUsage
+from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +34,7 @@ THINKING_MODELS = [
     "gemini-2.5-flash",
 ]
 
-IMAGE_GENERATION_MODELS = [
+RASTER_GENERATION_MODEL_IDS = [
     "gemini-2.5-flash-image",
     "gemini-3.1-flash-image-preview",
     "gemini-3-pro-image-preview",
@@ -61,11 +61,11 @@ class GoogleModel(LLMModel):
         self._supports_vision: bool = config.get("supports_vision", False) or any(
             vm in self._name.lower() for vm in VISION_MODELS
         )
-        self._supports_image_generation: bool = config.get(
-            "supports_image_generation", False
-        ) or any(im in self._name.lower() for im in IMAGE_GENERATION_MODELS)
-        self._image_generation_model: str = config.get(
-            "image_generation_model", "gemini-2.5-flash-image"
+        self._supports_raster_generation: bool = config.get(
+            "supports_raster_generation", False
+        ) or any(im in self._name.lower() for im in RASTER_GENERATION_MODEL_IDS)
+        self._raster_generation_model: str = config.get(
+            "raster_generation_model", "gemini-2.5-flash-image"
         )
         self._is_thinking_model: bool = any(
             tm in self._name.lower() for tm in THINKING_MODELS
@@ -85,8 +85,8 @@ class GoogleModel(LLMModel):
 
     @property
     @override
-    def supports_image_generation(self) -> bool:
-        return self._supports_image_generation
+    def supports_raster_generation(self) -> bool:
+        return self._supports_raster_generation
 
     # -- public API ----------------------------------------------------------
 
@@ -105,12 +105,14 @@ class GoogleModel(LLMModel):
         prompt: str,
         /,
         *,
-        images: list[str] | None = None,
+        raster_paths: list[str] | None = None,
         system_prompt: str | None = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
     ) -> ModelResponse:
-        contents = _build_contents(prompt, images if self._supports_vision else None)
+        contents = _build_contents(
+            prompt, raster_paths if self._supports_vision else None
+        )
 
         gen_config = types.GenerateContentConfig(
             temperature=temperature,
@@ -157,21 +159,21 @@ class GoogleModel(LLMModel):
         return ModelResponse(text=text, raw=raw, usage=token_usage)
 
     @override
-    def generate_image(
+    def generate_raster(
         self,
         prompt: str,
         /,
         *,
-        source_image: str | None = None,
+        source_raster_path: str | None = None,
         size: str = "1024x1024",
         quality: str = "high",
-    ) -> ImageResponse:
+    ) -> RasterResponse:
         contents: list[Any] = []
-        if source_image:
-            img_path = Path(source_image)
+        if source_raster_path:
+            img_path = Path(source_raster_path)
             if not img_path.exists():
-                raise ValueError(f"Could not find source image: {source_image}")
-            mime_type = _get_mime_type(source_image)
+                raise ValueError(f"Could not find source raster: {source_raster_path}")
+            mime_type = _get_mime_type(source_raster_path)
             contents.append(
                 types.Part.from_bytes(data=img_path.read_bytes(), mime_type=mime_type)
             )
@@ -182,7 +184,7 @@ class GoogleModel(LLMModel):
         )
 
         response = self.client.models.generate_content(
-            model=self._image_generation_model,
+            model=self._raster_generation_model,
             contents=contents,
             config=gen_config,
         )
@@ -201,22 +203,22 @@ class GoogleModel(LLMModel):
                     output_tokens=usage.candidates_token_count if usage else 0,
                     total_tokens=usage.total_token_count if usage else 0,
                 )
-                return ImageResponse(image_data=img_bytes, usage=token_usage)
+                return RasterResponse(raster_data=img_bytes, usage=token_usage)
 
-        raise ValueError("No image data in response")
+        raise ValueError("No raster data in response")
 
 
 # -- module-level helpers ----------------------------------------------------
 
 
 def _build_contents(
-    prompt: str, images: list[str] | None,
+    prompt: str, raster_paths: list[str] | None,
 ) -> str | list[Any]:
-    if not images:
+    if not raster_paths:
         return prompt
 
     parts: list[Any] = []
-    for img_path in images:
+    for img_path in raster_paths:
         path = Path(img_path)
         if not path.exists():
             continue
@@ -252,17 +254,17 @@ ProviderRegistry.register(
         "base_url_placeholder": "https://generativelanguage.googleapis.com",
         "api_key_docs_url": "https://aistudio.google.com/apikey",
         "models": [
-            {"value": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "vision": True, "pricing": {"input_per_1m": 0.30, "output_per_1m": 2.50, "image_input_tokens": 258}},
-            {"value": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 10, "image_input_tokens": 258}},
-            {"value": "gemini-2.0-flash", "label": "Gemini 2.0 Flash", "vision": True, "pricing": {"input_per_1m": 0.10, "output_per_1m": 0.40, "image_input_tokens": 258}},
-            {"value": "gemini-1.5-pro", "label": "Gemini 1.5 Pro", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 5, "image_input_tokens": 258}},
-            {"value": "gemini-1.5-flash", "label": "Gemini 1.5 Flash", "vision": True, "pricing": {"input_per_1m": 0.075, "output_per_1m": 0.30, "image_input_tokens": 258}},
+            {"value": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "vision": True, "pricing": {"input_per_1m": 0.30, "output_per_1m": 2.50, "raster_input_tokens": 258}},
+            {"value": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 10, "raster_input_tokens": 258}},
+            {"value": "gemini-2.0-flash", "label": "Gemini 2.0 Flash", "vision": True, "pricing": {"input_per_1m": 0.10, "output_per_1m": 0.40, "raster_input_tokens": 258}},
+            {"value": "gemini-1.5-pro", "label": "Gemini 1.5 Pro", "vision": True, "pricing": {"input_per_1m": 1.25, "output_per_1m": 5, "raster_input_tokens": 258}},
+            {"value": "gemini-1.5-flash", "label": "Gemini 1.5 Flash", "vision": True, "pricing": {"input_per_1m": 0.075, "output_per_1m": 0.30, "raster_input_tokens": 258}},
         ],
-        "image_generation_models": [
+        "raster_generation_models": [
             {"value": "gemini-2.5-flash-image", "label": "Gemini 2.5 Flash Image (Recommended)"},
             {"value": "gemini-3.1-flash-image-preview", "label": "Gemini 3.1 Flash Image"},
             {"value": "gemini-3-pro-image-preview", "label": "Gemini 3 Pro Image"},
         ],
-        "default_image_generation_model": "gemini-2.5-flash-image",
+        "default_raster_generation_model": "gemini-2.5-flash-image",
     },
 )

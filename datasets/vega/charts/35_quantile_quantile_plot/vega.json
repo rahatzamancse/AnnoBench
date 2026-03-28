@@ -2,13 +2,24 @@
   "$schema": "https://vega.github.io/schema/vega/v6.json",
   "description": "A quantile-quantile plot example, comparing distributions by quantile values.",
   "padding": 5,
-
   "signals": [
-    { "name": "plotWidth", "value": 250 },
-    { "name": "height", "update": "plotWidth" },
     {
-      "name": "numQuantiles", "value": 100,
-      "bind": {"input": "range", "min": 20, "max": 200, "step": 1}
+      "name": "plotWidth",
+      "value": 250
+    },
+    {
+      "name": "height",
+      "update": "plotWidth"
+    },
+    {
+      "name": "numQuantiles",
+      "value": 100,
+      "bind": {
+        "input": "range",
+        "min": 20,
+        "max": 200,
+        "step": 1
+      }
     },
     {
       "name": "url",
@@ -22,11 +33,12 @@
       }
     }
   ],
-
   "data": [
     {
       "name": "points",
-      "url": {"signal": "url"}
+      "url": {
+        "signal": "url"
+      }
     },
     {
       "name": "quantiles",
@@ -35,7 +47,9 @@
         {
           "type": "quantile",
           "field": "u",
-          "step": {"signal": "1 / (numQuantiles + 1)"}
+          "step": {
+            "signal": "1 / (numQuantiles + 1)"
+          }
         },
         {
           "type": "formula",
@@ -50,37 +64,47 @@
       ]
     }
   ],
-
   "scales": [
     {
       "name": "y",
-      "domain": {"data": "points", "field": "u"},
+      "domain": {
+        "data": "points",
+        "field": "u"
+      },
       "range": "height",
       "nice": true
     }
   ],
-
   "layout": {
     "columns": 2,
     "padding": 10
   },
-
   "marks": [
     {
       "type": "group",
       "encode": {
         "update": {
-          "width": {"signal": "plotWidth"},
-          "height": {"signal": "plotWidth"}
+          "width": {
+            "signal": "plotWidth"
+          },
+          "height": {
+            "signal": "plotWidth"
+          }
         }
       },
       "signals": [
-        {"name": "width", "update": "plotWidth"}
+        {
+          "name": "width",
+          "update": "plotWidth"
+        }
       ],
       "scales": [
         {
           "name": "x",
-          "domain": [0, 1],
+          "domain": [
+            0,
+            1
+          ],
           "range": "width"
         }
       ],
@@ -102,13 +126,25 @@
       "marks": [
         {
           "type": "symbol",
-          "from": {"data": "quantiles"},
+          "from": {
+            "data": "quantiles"
+          },
           "encode": {
             "update": {
-              "x": {"scale": "x", "field": "quniform"},
-              "y": {"scale": "y", "field": "value"},
-              "fill": {"value": "steelblue"},
-              "size": {"value": 16}
+              "x": {
+                "scale": "x",
+                "field": "quniform"
+              },
+              "y": {
+                "scale": "y",
+                "field": "value"
+              },
+              "fill": {
+                "value": "steelblue"
+              },
+              "size": {
+                "value": 16
+              }
             }
           }
         }
@@ -118,17 +154,27 @@
       "type": "group",
       "encode": {
         "update": {
-          "width": {"signal": "plotWidth"},
-          "height": {"signal": "plotWidth"}
+          "width": {
+            "signal": "plotWidth"
+          },
+          "height": {
+            "signal": "plotWidth"
+          }
         }
       },
       "signals": [
-        {"name": "width", "update": "plotWidth"}
+        {
+          "name": "width",
+          "update": "plotWidth"
+        }
       ],
       "scales": [
         {
           "name": "x",
-          "domain": [-3, 3],
+          "domain": [
+            -3,
+            3
+          ],
           "range": "width"
         }
       ],
@@ -136,7 +182,10 @@
         {
           "scale": "y",
           "orient": "left",
-          "domain": false, "labels": false, "ticks": false, "grid": true
+          "domain": false,
+          "labels": false,
+          "ticks": false,
+          "grid": true
         },
         {
           "scale": "x",
@@ -148,13 +197,25 @@
       "marks": [
         {
           "type": "symbol",
-          "from": {"data": "quantiles"},
+          "from": {
+            "data": "quantiles"
+          },
           "encode": {
             "update": {
-              "x": {"scale": "x", "field": "qnormal"},
-              "y": {"scale": "y", "field": "value"},
-              "fill": {"value": "steelblue"},
-              "size": {"value": 16}
+              "x": {
+                "scale": "x",
+                "field": "qnormal"
+              },
+              "y": {
+                "scale": "y",
+                "field": "value"
+              },
+              "fill": {
+                "value": "steelblue"
+              },
+              "size": {
+                "value": 16
+              }
             }
           }
         }

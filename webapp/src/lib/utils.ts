@@ -37,7 +37,7 @@ async function getBiggerPicture() {
 }
 
 /**
- * Svelte action to make an image clickable and open in a fullscreen lightbox
+ * Svelte action to make a raster preview (<img>) clickable and open in a fullscreen lightbox
  * Usage: <img src="..." use:lightbox />
  * Or with alt text: <img src="..." alt="Description" use:lightbox />
  */
@@ -207,8 +207,58 @@ export function batchParentBenchmarkRunId(runId: string): string {
 	return m ? m[1]! : runId;
 }
 
+// ── Unified matching keys ─────────────────────────────────────────
+// These 3 functions define canonical identity across the whole project.
+// Backend mirrors: chart_key(), task_key(), task_result_key() in result_manager.py.
+
+export function chartKey(datasetId: string, chartId: string): string {
+	return `${datasetId}::${chartId}`;
+}
+
+export function taskKey(datasetId: string, chartId: string, taskId: string): string {
+	return `${datasetId}::${chartId}::${taskId}`;
+}
+
+export function taskResultKey(
+	datasetId: string,
+	chartId: string,
+	taskId: string,
+	modelName: string,
+	inputTypes: string[],
+	outputType: string,
+	promptLevel: string,
+	chartDescriptionLevels: string[]
+): string {
+	const sortedInputs = [...inputTypes].sort().join(',');
+	const sortedCdl = [...chartDescriptionLevels].sort().join(',');
+	return `${datasetId}::${chartId}::${taskId}::${modelName}::${sortedInputs}::${outputType}::${promptLevel}::${sortedCdl}`;
+}
+
+export function taskResultKeyFromResult(r: {
+	dataset_id: string;
+	chart_id: string;
+	task_id: string;
+	model_name: string;
+	inputs_used: string[];
+	output_type: string;
+	prompt_level: string | null;
+	chart_description_levels: string[] | null;
+}): string {
+	return taskResultKey(
+		r.dataset_id,
+		r.chart_id,
+		r.task_id,
+		r.model_name,
+		r.inputs_used,
+		r.output_type,
+		r.prompt_level ?? '',
+		r.chart_description_levels ?? []
+	);
+}
+
 /**
  * Hashable config identity for matching task rows (mirrors annobench `_build_config_key`).
+ * Used internally on the benchmark page for per-task-file entry lookup.
  */
 export function buildTaskConfigKey(
 	modelInfo: Record<string, unknown> | undefined,
@@ -222,7 +272,7 @@ export function buildTaskConfigKey(
 	return JSON.stringify([
 		mi.model_name ?? '',
 		config.temperature ?? null,
-		config.image_generation_model ?? '',
+		config.raster_generation_model ?? '',
 		inputTypes,
 		bc.output_type ?? 'd3',
 		bc.prompt_level ?? 'Execution',

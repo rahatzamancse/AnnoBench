@@ -33,8 +33,8 @@
 		providersState.providers.find((p) => p.id === draft.provider)
 	);
 	const currentModels = $derived(currentProviderMeta?.models ?? []);
-	const currentImageGenModels = $derived(currentProviderMeta?.image_generation_models ?? []);
-	const providerHasImageGen = $derived((currentProviderMeta?.image_generation_models?.length ?? 0) > 0);
+	const currentRasterGenModels = $derived(currentProviderMeta?.raster_generation_models ?? []);
+	const providerHasRasterGen = $derived((currentProviderMeta?.raster_generation_models?.length ?? 0) > 0);
 
 	function handleProviderChange(e: Event) {
 		const prov = (e.target as HTMLSelectElement).value;
@@ -42,8 +42,8 @@
 		if (meta) {
 			draft.provider = meta.id;
 			draft.model_name = meta.default_model;
-			draft.supports_image_generation = (meta.image_generation_models?.length ?? 0) > 0;
-			draft.image_generation_model = meta.default_image_generation_model ?? '';
+			draft.supports_raster_generation = (meta.raster_generation_models?.length ?? 0) > 0;
+			draft.raster_generation_model = meta.default_raster_generation_model ?? '';
 		}
 		updateVisionSupport();
 		checkResult = null;
@@ -157,39 +157,39 @@
 					</p>
 				</div>
 
-				<!-- Image Generation Toggle -->
+				<!-- Image generation toggle -->
 				<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
 					<div class="flex items-center gap-3">
-						<div class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_image_generation ? 'bg-purple-500/20' : 'bg-[var(--bg-hover)]'}">
-							<Image class="h-3.5 w-3.5 {draft.supports_image_generation ? 'text-purple-400' : 'text-[var(--text-muted)]'}" />
+						<div class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_raster_generation ? 'bg-purple-500/20' : 'bg-[var(--bg-hover)]'}">
+							<Image class="h-3.5 w-3.5 {draft.supports_raster_generation ? 'text-purple-400' : 'text-[var(--text-muted)]'}" />
 						</div>
-						<p class="text-sm text-[var(--text-primary)]">Image Generation</p>
+						<p class="text-sm text-[var(--text-primary)]">Image generation</p>
 					</div>
 					<label class="relative inline-flex cursor-pointer items-center">
-						<input type="checkbox" bind:checked={draft.supports_image_generation} class="peer sr-only" />
+						<input type="checkbox" bind:checked={draft.supports_raster_generation} class="peer sr-only" />
 						<div class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-purple-500/50 peer-checked:after:translate-x-full peer-checked:after:bg-purple-400 peer-focus:outline-none"></div>
 					</label>
 				</div>
 
-				{#if draft.supports_image_generation && providerHasImageGen && currentImageGenModels.length > 0}
+				{#if draft.supports_raster_generation && providerHasRasterGen && currentRasterGenModels.length > 0}
 					<div class="grid grid-cols-2 gap-3">
 						<div>
-							<label for="mcm-img-model" class="mb-1 block text-xs text-[var(--text-muted)]">Image Gen Model</label>
+							<label for="mcm-raster-model" class="mb-1 block text-xs text-[var(--text-muted)]">Image gen model</label>
 							<select
-								id="mcm-img-model"
-								bind:value={draft.image_generation_model}
+								id="mcm-raster-model"
+								bind:value={draft.raster_generation_model}
 								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-purple-500 focus:outline-none"
 							>
-								{#each currentImageGenModels as imgModel}
-									<option value={imgModel.value}>{imgModel.label}</option>
+								{#each currentRasterGenModels as rasterModel}
+									<option value={rasterModel.value}>{rasterModel.label}</option>
 								{/each}
 							</select>
 						</div>
 						<div>
-							<label for="mcm-img-quality" class="mb-1 block text-xs text-[var(--text-muted)]">Quality</label>
+							<label for="mcm-raster-quality" class="mb-1 block text-xs text-[var(--text-muted)]">Quality</label>
 							<select
-								id="mcm-img-quality"
-								bind:value={draft.image_generation_quality}
+								id="mcm-raster-quality"
+								bind:value={draft.raster_generation_quality}
 								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-purple-500 focus:outline-none"
 							>
 								<option value="low">Low</option>

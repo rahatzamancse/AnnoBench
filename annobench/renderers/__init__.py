@@ -1,9 +1,9 @@
 """
 Chart Renderers Module
 
-A plugin-based system for rendering chart code into images.
+A plugin-based system for rendering chart code into rasters (PNG).
 Each renderer handles a specific format (ggplot2, matplotlib, etc.)
-and converts code into PNG images.
+and converts code into PNG files.
 
 To add a new renderer:
 1. Create a new file in this directory (e.g., matplotlib_renderer.py)

@@ -8,12 +8,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -26,10 +26,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -50,9 +47,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "72f7a67c215f/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "72f7a67c215f/input_d3.png"
             },
             "diff": "72f7a67c215f/diff.png"
@@ -134,10 +131,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "72f7a67c215f/annotated.png",
         "diff": "72f7a67c215f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "72f7a67c215f/input_d3.png"
         }
       },
@@ -200,7 +197,7 @@
             "Text labels are not placed at the x=3 and x=5 gap locations; they are positioned near the top of the plot rather than adjacent to the break points.",
             "Vertical dashed reference markers at x=3 and x=5 extend upward but do not clearly connect to the line break locations (no explicit arrow/connector to the gap).",
             "Added dashed interpolation lines overlap the plotted data region and may be slightly confusing with the existing solid line style.",
-            "Annotation styling (gray dashed lines and different text styling) is not fully consistent with the original chart\u2019s solid blue line aesthetic."
+            "Annotation styling (gray dashed lines and different text styling) is not fully consistent with the original chart’s solid blue line aesthetic."
           ]
         }
       ]
@@ -210,12 +207,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -228,10 +225,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -252,9 +246,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "67b924ce8832/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "67b924ce8832/input_d3.png"
             },
             "diff": "67b924ce8832/diff.png"
@@ -336,10 +330,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "67b924ce8832/annotated.png",
         "diff": "67b924ce8832/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "67b924ce8832/input_d3.png"
         }
       },
@@ -401,7 +395,7 @@
           "explanation": "Annotations are readable and the original chart is preserved, but label placement is not at the specified x positions and the interpolation path is not indicated per-gap as requested; styling is also inconsistent with the original.",
           "issues": [
             "Text labels are not placed at x=3 and x=5; they are positioned near the top of the plot rather than anchored to the gap locations.",
-            "Interpolation indicators are drawn as a single dashed polyline (2\u21924\u21926) rather than separate reference lines/arrows bridging each gap (2\u21924 for x=3 and 4\u21926 for x=5).",
+            "Interpolation indicators are drawn as a single dashed polyline (2→4→6) rather than separate reference lines/arrows bridging each gap (2→4 for x=3 and 4→6 for x=5).",
             "Annotation styling (red text and dashed red line) does not match the original chart palette/style."
           ]
         }
@@ -412,12 +406,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -430,16 +424,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -447,16 +438,16 @@
         },
         "duration_seconds": 11.311951398849487,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmp1lslrfii.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmp1lslrfii.png",
           "input_tokens": 432,
           "output_tokens": 1291,
           "total_tokens": 1723,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "76b32b179c5e/annotated.png",
             "original": "76b32b179c5e/original.png",
             "diff": "76b32b179c5e/diff.png"
@@ -538,7 +529,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "76b32b179c5e/annotated.png",
         "original": "76b32b179c5e/original.png",
         "diff": "76b32b179c5e/diff.png"
@@ -616,12 +607,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -634,10 +625,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -658,9 +646,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "9f40fb674cca/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "9f40fb674cca/input_svg.png"
             },
             "diff": "9f40fb674cca/diff.png"
@@ -742,10 +730,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "9f40fb674cca/annotated.png",
         "diff": "9f40fb674cca/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "9f40fb674cca/input_svg.png"
         }
       },
@@ -803,9 +791,9 @@
           },
           "explanation": "Annotations are present and readable, and the original chart is preserved, but both labels are misplaced (not at x=3 and x=5) and the interpolation path is not depicted as separate gap-bridging references; styling and overlap issues reduce visibility and consistency.",
           "issues": [
-            "Text label 'Missing value at x=3' is not placed at x=3; it is positioned near x\u22482.",
-            "Text label 'Missing value at x=5' is not placed at x=5; it is positioned near x\u22484.",
-            "Interpolation indication uses a single dashed line spanning multiple segments rather than clearly connecting the two valid points on either side of each gap separately (x=2\u21944 and x=4\u21946).",
+            "Text label 'Missing value at x=3' is not placed at x=3; it is positioned near x≈2.",
+            "Text label 'Missing value at x=5' is not placed at x=5; it is positioned near x≈4.",
+            "Interpolation indication uses a single dashed line spanning multiple segments rather than clearly connecting the two valid points on either side of each gap separately (x=2↔4 and x=4↔6).",
             "Dashed interpolation line overlaps the plotted data line/markers (notably near the point at x=2), reducing clarity.",
             "Dashed gray line style is not clearly consistent with the original solid blue series styling."
           ]
@@ -817,12 +805,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -835,16 +823,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.\n\nTask: Annotate the chart by: (1) Adding a text label at x=3 (where the line breaks) stating 'Missing value at x=3', (2) Adding a text label at x=5 stating 'Missing value at x=5', and (3) Adding a reference line or arrow connecting the two valid points on either side of each gap to indicate the expected interpolation path if data were available.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -852,16 +837,16 @@
         },
         "duration_seconds": 31.29654359817505,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmp72hwvcej.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmp72hwvcej.png",
           "input_tokens": 2150,
           "output_tokens": 176,
           "total_tokens": 2326,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "eb010c0d5515/annotated.png",
             "original": "eb010c0d5515/original.png",
             "diff": "eb010c0d5515/diff.png"
@@ -943,7 +928,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "eb010c0d5515/annotated.png",
         "original": "eb010c0d5515/original.png",
         "diff": "eb010c0d5515/diff.png"
@@ -999,10 +984,10 @@
           },
           "explanation": "The chart is preserved, and the labels mention missing values at x=3 and x=5, but the labels are not located at those x positions and the dashed arrows do not connect the valid points across each gap to show the intended interpolation path. Styling is also not fully consistent with the original.",
           "issues": [
-            "Text labels are not placed at x=3 and x=5; they are positioned around x\u22482.6 and x\u22486.2 instead.",
+            "Text labels are not placed at x=3 and x=5; they are positioned around x≈2.6 and x≈6.2 instead.",
             "Reference indicators are dashed arrows pointing from the middle points toward existing points, rather than a reference line/arrow connecting the two valid points on either side of each gap (expected interpolation path).",
             "Arrows/lines do not clearly indicate interpolation across the gaps at x=3 and x=5; they suggest directionality away from the gap points.",
-            "Annotation styling (black dashed arrows and large black text) differs from the chart\u2019s original blue/gray aesthetic.",
+            "Annotation styling (black dashed arrows and large black text) differs from the chart’s original blue/gray aesthetic.",
             "Some annotation elements overlap/compete with the plotted region (arrows pass through central area near points), making placement suboptimal though still readable."
           ]
         }
@@ -1013,12 +998,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1031,10 +1016,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1055,9 +1037,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "843b5580c6d2/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "843b5580c6d2/input_svg.png"
             },
             "diff": "843b5580c6d2/diff.png"
@@ -1139,10 +1121,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "843b5580c6d2/annotated.png",
         "diff": "843b5580c6d2/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "843b5580c6d2/input_svg.png"
         }
       },
@@ -1162,10 +1144,10 @@
           },
           "explanation": "Annotations convey the idea of missing values and an expected path, but label placement is imprecise and overlapping, the interpolation guidance is not clearly separated per gap, and styling diverges from the original chart.",
           "issues": [
-            "Text labels are not placed at x=3 and x=5; they appear around x\u22482.5 and x\u22484.8 and overlap each other.",
+            "Text labels are not placed at x=3 and x=5; they appear around x≈2.5 and x≈4.8 and overlap each other.",
             "Labels overlap/are crowded near the top, reducing clarity.",
-            "Interpolation indication is drawn as a dashed red V-shape across existing points rather than clearly showing separate reference lines/arrows bridging each gap (2\u21924 for missing x=3, and 4\u21926 for missing x=5).",
-            "Annotation color/style (red dashed line and large arrowheads) does not match the original chart\u2019s blue line/marker styling."
+            "Interpolation indication is drawn as a dashed red V-shape across existing points rather than clearly showing separate reference lines/arrows bridging each gap (2→4 for missing x=3, and 4→6 for missing x=5).",
+            "Annotation color/style (red dashed line and large arrowheads) does not match the original chart’s blue line/marker styling."
           ]
         },
         {
@@ -1216,12 +1198,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1234,10 +1216,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1258,9 +1237,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "95c9c0b8ea6f/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "95c9c0b8ea6f/input_vega.png"
             },
             "diff": "95c9c0b8ea6f/diff.png"
@@ -1342,10 +1321,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "95c9c0b8ea6f/annotated.png",
         "diff": "95c9c0b8ea6f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "95c9c0b8ea6f/input_vega.png"
         }
       },
@@ -1410,8 +1389,8 @@
           "issues": [
             "Text labels are placed at the very top and not clearly anchored to x=3 and x=5 positions on the plot area.",
             "The two red labels overlap each other, reducing readability.",
-            "Interpolation indication is shown as a dashed line, but no explicit reference line/arrow is drawn specifically across each gap (x=2\u21924 and x=4\u21926) as separate connectors.",
-            "Annotation styling (bright red text and gray dashed line) is not consistent with the original chart\u2019s blue/black styling."
+            "Interpolation indication is shown as a dashed line, but no explicit reference line/arrow is drawn specifically across each gap (x=2→4 and x=4→6) as separate connectors.",
+            "Annotation styling (bright red text and gray dashed line) is not consistent with the original chart’s blue/black styling."
           ]
         }
       ]
@@ -1421,12 +1400,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1439,10 +1418,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1463,9 +1439,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "dced7e73568d/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "dced7e73568d/input_vega.png"
             },
             "diff": "dced7e73568d/diff.png"
@@ -1547,10 +1523,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "dced7e73568d/annotated.png",
         "diff": "dced7e73568d/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "dced7e73568d/input_vega.png"
         }
       },
@@ -1610,7 +1586,7 @@
           "issues": [
             "Text labels are not placed exactly at x=3 and x=5; they are positioned around the middle of the plot rather than anchored to the gap locations.",
             "Dashed interpolation lines overlap the plotted line/markers at the endpoints (e.g., near x=2,y=30; x=4,y=15; x=6,y=40), reducing clarity.",
-            "Annotation styling (red text and orange dashed lines) does not match the original chart\u2019s blue palette and styling."
+            "Annotation styling (red text and orange dashed lines) does not match the original chart’s blue palette and styling."
           ]
         }
       ]
@@ -1620,12 +1596,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1638,10 +1614,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1662,9 +1635,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "94c823659031/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "94c823659031/input_svg.png"
             },
             "diff": "94c823659031/diff.png"
@@ -1746,10 +1719,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "94c823659031/annotated.png",
         "diff": "94c823659031/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "94c823659031/input_svg.png"
         }
       },
@@ -1810,10 +1783,10 @@
           },
           "explanation": "Annotations are present and generally convey missing values and an implied interpolation, but placement is offset from the specified x positions, styling diverges from the original, and the dashed red path/text overlap makes readability suboptimal.",
           "issues": [
-            "Text labels are not placed at x=3 and x=5 (they appear around x\u22482.6 and x\u22484.8 instead).",
+            "Text labels are not placed at x=3 and x=5 (they appear around x≈2.6 and x≈4.8 instead).",
             "Interpolation indicators are dashed red line segments rather than explicit reference lines/arrows connecting the valid points on either side of each gap; no arrowheads are shown.",
             "Red annotation text/lines overlap the plotted dashed interpolation path and sit close to data/line elements, reducing clarity.",
-            "Annotation styling (red dashed lines and red text) does not match the original chart\u2019s blue line/marker style and default text color."
+            "Annotation styling (red dashed lines and red text) does not match the original chart’s blue line/marker style and default text color."
           ]
         }
       ]
@@ -1823,12 +1796,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1841,10 +1814,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1865,9 +1835,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "7a7212692a03/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "7a7212692a03/input_vega.png"
             },
             "diff": "7a7212692a03/diff.png"
@@ -1949,10 +1919,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "7a7212692a03/annotated.png",
         "diff": "7a7212692a03/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "7a7212692a03/input_vega.png"
         }
       },
@@ -2017,11 +1987,11 @@
           },
           "explanation": "Annotations are generally on the right chart and indicate missing values and an expected path, but label placement is imprecise and the two labels overlap. The interpolation cue is not clearly separated into per-gap reference lines/arrows, and styling is not fully consistent, though the underlying chart remains preserved.",
           "issues": [
-            "Text label for x=3 is not placed at x=3; it appears near the top around x\u22482\u20133 rather than anchored at the break location.",
-            "Text label for x=5 is not placed at x=5; it appears near the top around x\u22484\u20135 and is not clearly anchored to x=5.",
+            "Text label for x=3 is not placed at x=3; it appears near the top around x≈2–3 rather than anchored at the break location.",
+            "Text label for x=5 is not placed at x=5; it appears near the top around x≈4–5 and is not clearly anchored to x=5.",
             "The two orange text labels overlap each other, reducing readability.",
-            "Interpolation indication is drawn as a dashed line but does not explicitly show separate reference lines/arrows across each gap (x=2\u21924 and x=4\u21926); it forms a continuous V-shaped path without arrows.",
-            "Annotation styling (orange dashed line and orange text) differs from the original chart\u2019s blue series styling."
+            "Interpolation indication is drawn as a dashed line but does not explicitly show separate reference lines/arrows across each gap (x=2→4 and x=4→6); it forms a continuous V-shaped path without arrows.",
+            "Annotation styling (orange dashed line and orange text) differs from the original chart’s blue series styling."
           ]
         }
       ]
@@ -2031,12 +2001,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2049,10 +2019,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2073,9 +2040,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "ee9df22b460e/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "ee9df22b460e/input_d3.png"
             },
             "diff": "ee9df22b460e/diff.png"
@@ -2157,10 +2124,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "ee9df22b460e/annotated.png",
         "diff": "ee9df22b460e/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "ee9df22b460e/input_d3.png"
         }
       },
@@ -2224,7 +2191,7 @@
             "Text labels are not placed exactly at x=3 and x=5; they are offset from the gap locations.",
             "Interpolation indication uses a dashed red line with added hollow markers at x=3 and x=5, which introduces new data-like points rather than only a reference line/arrow between valid points.",
             "Annotations overlap/come very close to the plotted line segments and points, reducing clarity.",
-            "Styling (red dashed line and red text) does not match the original chart\u2019s blue/gray palette and font styling."
+            "Styling (red dashed line and red text) does not match the original chart’s blue/gray palette and font styling."
           ]
         }
       ]
@@ -2234,12 +2201,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2252,10 +2219,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2276,9 +2240,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "cae8a0f7e094/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "cae8a0f7e094/input_d3.png"
             },
             "diff": "cae8a0f7e094/diff.png"
@@ -2360,10 +2324,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "cae8a0f7e094/annotated.png",
         "diff": "cae8a0f7e094/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "cae8a0f7e094/input_d3.png"
         }
       },
@@ -2383,8 +2347,8 @@
           },
           "explanation": "Labels are readable and roughly correspond to the missing x positions, but placement is not exact. The added gray connecting lines alter the perceived data encoding and lack arrow/reference styling, and the red/gray styling is inconsistent with the original.",
           "issues": [
-            "Interpolation/reference lines are drawn as solid gray lines connecting points (2\u21924 and 4\u21926), which changes the original chart by adding new line segments rather than just indicating gaps with a reference/arrow.",
-            "No arrows are used; the task asked for a reference line or arrow indicating expected interpolation across each gap\u2014current lines could be interpreted as actual data connections.",
+            "Interpolation/reference lines are drawn as solid gray lines connecting points (2→4 and 4→6), which changes the original chart by adding new line segments rather than just indicating gaps with a reference/arrow.",
+            "No arrows are used; the task asked for a reference line or arrow indicating expected interpolation across each gap—current lines could be interpreted as actual data connections.",
             "Text labels are placed near the bottom of the plot rather than clearly anchored at x=3 and x=5 positions (not tightly aligned to the break locations).",
             "Annotation text color (red) and added line color/style (gray) do not match the original chart palette/style (blue line/markers)."
           ]
@@ -2436,12 +2400,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2454,10 +2418,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2478,9 +2439,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "da903c259dc4/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "da903c259dc4/input_svg.png"
             },
             "diff": "da903c259dc4/diff.png"
@@ -2562,10 +2523,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "da903c259dc4/annotated.png",
         "diff": "da903c259dc4/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "da903c259dc4/input_svg.png"
         }
       },
@@ -2638,12 +2599,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2656,10 +2617,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2680,9 +2638,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "c16da027e59b/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "c16da027e59b/input_vega.png"
             },
             "diff": "c16da027e59b/diff.png"
@@ -2764,10 +2722,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "c16da027e59b/annotated.png",
         "diff": "c16da027e59b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "c16da027e59b/input_vega.png"
         }
       },
@@ -2828,11 +2786,11 @@
           },
           "explanation": "The annotated chart fails to place the two required labels at x=3 and x=5 and does not add the interpolation reference lines/arrows. The single visible label is misplaced and visually cluttered, though the underlying chart data remains unchanged.",
           "issues": [
-            "Both required labels are not placed at the specified x positions (x=3 and x=5); text appears near the upper-left around x\u22481\u20132.",
+            "Both required labels are not placed at the specified x positions (x=3 and x=5); text appears near the upper-left around x≈1–2.",
             "Only one label is present and it reads 'Missing value at x=5'; the 'Missing value at x=3' label is missing.",
             "The label text overlaps itself/appears duplicated, reducing legibility.",
             "No reference lines/arrows are drawn to indicate interpolation across the gaps.",
-            "Annotation styling (bold/black text) does not match the chart\u2019s existing style and is visually intrusive."
+            "Annotation styling (bold/black text) does not match the chart’s existing style and is visually intrusive."
           ]
         }
       ]
@@ -2842,12 +2800,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2860,10 +2818,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2884,9 +2839,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "52fc357b86d8/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "52fc357b86d8/input_vega.png"
             },
             "diff": "52fc357b86d8/diff.png"
@@ -2968,10 +2923,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "52fc357b86d8/annotated.png",
         "diff": "52fc357b86d8/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "52fc357b86d8/input_vega.png"
         }
       },
@@ -3015,7 +2970,7 @@
             "Text labels are placed along the bottom near the x-axis rather than at x=3 and x=5 near the line breaks/gaps",
             "Two labels overlap/merge into each other, reducing clarity",
             "No reference line/arrow is drawn to connect the valid points across each gap (missing required interpolation indicator)",
-            "Annotation text styling (large black text) does not match the chart\u2019s existing blue/gray styling"
+            "Annotation text styling (large black text) does not match the chart’s existing blue/gray styling"
           ]
         },
         {
@@ -3045,12 +3000,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3063,10 +3018,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3087,9 +3039,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "ed2441cef1d6/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "ed2441cef1d6/input_svg.png"
             },
             "diff": "ed2441cef1d6/diff.png"
@@ -3171,10 +3123,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "ed2441cef1d6/annotated.png",
         "diff": "ed2441cef1d6/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "ed2441cef1d6/input_svg.png"
         }
       },
@@ -3250,12 +3202,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3268,10 +3220,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3293,8 +3242,8 @@
             "d3"
           ],
           "output_render_error": "Failed to render d3: Code contains potentially unsafe operation: Function(",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "d3": "c56547c95277/input_d3.png"
             }
           },
@@ -3375,8 +3324,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "d3": "c56547c95277/input_d3.png"
         }
       },
@@ -3442,12 +3391,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3479,21 +3428,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b547b73c9650/annotated.png",
             "diff": "b547b73c9650/diff.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "b547b73c9650/input_d3.png"
             }
           },
           "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:24:18.588000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:27:14.197000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "b547b73c9650/annotated.png",
         "diff": "b547b73c9650/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "b547b73c9650/input_d3.png"
         }
       },
@@ -3527,12 +3549,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3564,20 +3586,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "e0ef181537e4/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "e0ef181537e4/input_d3.png"
             },
             "diff": "e0ef181537e4/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:23:57.930000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:28:36.072000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "e0ef181537e4/annotated.png",
         "diff": "e0ef181537e4/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "e0ef181537e4/input_d3.png"
         }
       },
@@ -3609,12 +3704,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3646,20 +3741,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "1f0e68a2db3c/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "1f0e68a2db3c/input_d3.png"
             },
             "diff": "1f0e68a2db3c/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:25:21.694000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:25:31.797000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "1f0e68a2db3c/annotated.png",
         "diff": "1f0e68a2db3c/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "1f0e68a2db3c/input_d3.png"
         }
       },
@@ -3693,12 +3861,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3711,8 +3879,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3733,21 +3900,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "bbdef3e671c5/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "bbdef3e671c5/input_d3.png"
             },
             "diff": "bbdef3e671c5/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:17:33.072398+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:17:33.085064+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "bbdef3e671c5/annotated.png",
         "diff": "bbdef3e671c5/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "bbdef3e671c5/input_d3.png"
         }
       },
@@ -3781,12 +4021,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3799,8 +4039,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3821,21 +4060,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "02924cce2489/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "02924cce2489/input_d3.png"
             },
             "diff": "02924cce2489/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:23:20.370000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:28:42.915000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "02924cce2489/annotated.png",
         "diff": "02924cce2489/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "02924cce2489/input_d3.png"
         }
       },
@@ -3867,12 +4179,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3885,8 +4197,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -3907,21 +4218,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "57fe2c95ee18/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "57fe2c95ee18/input_d3.png"
             },
             "diff": "57fe2c95ee18/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:17:04.286570+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:17:04.300735+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "57fe2c95ee18/annotated.png",
         "diff": "57fe2c95ee18/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "57fe2c95ee18/input_d3.png"
         }
       },
@@ -3953,12 +4337,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3971,10 +4355,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3995,21 +4376,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "abb4d842a894/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "abb4d842a894/input_d3.png"
             },
             "diff": "abb4d842a894/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:36:23.916518+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:36:23.929894+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "abb4d842a894/annotated.png",
         "diff": "abb4d842a894/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "abb4d842a894/input_d3.png"
         }
       },
@@ -4040,12 +4494,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4058,10 +4512,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4082,21 +4533,95 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "a8afc7fdc83c/annotated.png",
-            "input_images": {
+            "diff": "a8afc7fdc83c/diff.png",
+            "input_rasters": {
               "d3": "a8afc7fdc83c/input_d3.png"
-            },
-            "diff": "a8afc7fdc83c/diff.png"
+            }
           },
-          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
+          "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line.",
+          "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:32:29.468334+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:32:29.481893+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "a8afc7fdc83c/annotated.png",
         "diff": "a8afc7fdc83c/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "a8afc7fdc83c/input_d3.png"
         }
       },
@@ -4119,19 +4644,20 @@
             "The color of the annotation text is red, which is not consistent with the original chart's color palette."
           ]
         }
-      ]
+      ],
+      "run_id": "gpt-5.2_2026-03-27T13-50-03"
     },
     {
       "model_info": {
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4144,10 +4670,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4168,21 +4691,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "bb2eac1935dd/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "bb2eac1935dd/input_d3.png"
             },
             "diff": "bb2eac1935dd/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:23:05.882000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:26:25.391000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "bb2eac1935dd/annotated.png",
         "diff": "bb2eac1935dd/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "bb2eac1935dd/input_d3.png"
         }
       },
@@ -4212,12 +4808,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4249,20 +4845,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "df1bc00705cb/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "df1bc00705cb/input_d3.png"
             },
             "diff": "df1bc00705cb/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:24:25.411000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:27:32.025000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "df1bc00705cb/annotated.png",
         "diff": "df1bc00705cb/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "df1bc00705cb/input_d3.png"
         }
       },
@@ -4302,9 +4971,9 @@
           },
           "explanation": "Annotations are readable and the original chart is preserved, but label placement is imprecise (not at x=3 and x=5) and styling/content only partially matches the requested gap indicators.",
           "issues": [
-            "Text labels are not placed at x=3 and x=5; both labels are positioned around y\u224820 and not aligned to the specific x locations.",
-            "Interpolation indicators are dashed lines without arrows/reference markers explicitly highlighting the gaps at x=3 and x=5; they connect 2\u21924 and 4\u21926 but do not clearly indicate 'either side of each gap' with a reference line/arrow per gap.",
-            "Annotation styling (red text, gray dashed lines) differs from the original chart\u2019s blue/black styling, reducing stylistic consistency."
+            "Text labels are not placed at x=3 and x=5; both labels are positioned around y≈20 and not aligned to the specific x locations.",
+            "Interpolation indicators are dashed lines without arrows/reference markers explicitly highlighting the gaps at x=3 and x=5; they connect 2→4 and 4→6 but do not clearly indicate 'either side of each gap' with a reference line/arrow per gap.",
+            "Annotation styling (red text, gray dashed lines) differs from the original chart’s blue/black styling, reducing stylistic consistency."
           ]
         }
       ]
@@ -4314,12 +4983,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4351,17 +5020,90 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "d3": "f6696ca8af57/input_d3.png"
             }
           },
           "output_render_error": "Failed to render d3: Rendering error: d3.line( - :.x(  ~y( _ ) strokeDasharray is not function"
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:25:01.253000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:27:20.124000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "d3": "f6696ca8af57/input_d3.png"
         }
       },
@@ -4409,12 +5151,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4427,8 +5169,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4449,21 +5190,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "46ae9d2cc0e3/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "46ae9d2cc0e3/input_d3.png"
             },
             "diff": "46ae9d2cc0e3/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:22:29.271000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:28:50.788000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "46ae9d2cc0e3/annotated.png",
         "diff": "46ae9d2cc0e3/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "46ae9d2cc0e3/input_d3.png"
         }
       },
@@ -4495,12 +5309,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4513,8 +5327,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4535,21 +5348,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "4a2d646381e0/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "4a2d646381e0/input_d3.png"
             },
             "diff": "4a2d646381e0/diff.png"
           },
           "chart_description": "This line chart with point markers shows a series with invalid (null) values at x=3 and x=5, causing visible gaps in the line."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:22:36.688000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:26:07.472000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "4a2d646381e0/annotated.png",
         "diff": "4a2d646381e0/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "4a2d646381e0/input_d3.png"
         }
       },
@@ -4719,7 +5605,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",

@@ -9,20 +9,39 @@
     {
       "name": "source_0",
       "url": "data/unemployment-across-industries.json",
-      "format": {"type": "json", "parse": {"date": "date"}},
+      "format": {
+        "type": "json",
+        "parse": {
+          "date": "date"
+        }
+      },
       "transform": [
         {
           "field": "date",
           "type": "timeunit",
-          "units": ["year", "month"],
-          "as": ["yearmonth_date", "yearmonth_date_end"]
+          "units": [
+            "year",
+            "month"
+          ],
+          "as": [
+            "yearmonth_date",
+            "yearmonth_date_end"
+          ]
         },
         {
           "type": "aggregate",
-          "groupby": ["yearmonth_date"],
-          "ops": ["sum"],
-          "fields": ["count"],
-          "as": ["sum_count"]
+          "groupby": [
+            "yearmonth_date"
+          ],
+          "ops": [
+            "sum"
+          ],
+          "fields": [
+            "count"
+          ],
+          "as": [
+            "sum_count"
+          ]
         }
       ]
     }
@@ -31,19 +50,38 @@
     {
       "name": "marks",
       "type": "area",
-      "style": ["area"],
-      "sort": {"field": "x"},
-      "from": {"data": "source_0"},
+      "style": [
+        "area"
+      ],
+      "sort": {
+        "field": "x"
+      },
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "orient": {"value": "vertical"},
-          "fill": {"value": "#4c78a8"},
+          "orient": {
+            "value": "vertical"
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
           "description": {
             "signal": "\"date (year-month): \" + (timeFormat(datum[\"yearmonth_date\"], \"%Y\")) + \"; count: \" + (format(datum[\"sum_count\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "yearmonth_date"},
-          "y": {"scale": "y", "field": "sum_count"},
-          "y2": {"scale": "y", "value": 0},
+          "x": {
+            "scale": "x",
+            "field": "yearmonth_date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "sum_count"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
           "defined": {
             "signal": "isValid(datum[\"yearmonth_date\"]) && isFinite(+datum[\"yearmonth_date\"]) && isValid(datum[\"sum_count\"]) && isFinite(+datum[\"sum_count\"])"
           }
@@ -55,14 +93,30 @@
     {
       "name": "x",
       "type": "time",
-      "domain": {"data": "source_0", "field": "yearmonth_date"},
-      "range": [0, {"signal": "width"}]
+      "domain": {
+        "data": "source_0",
+        "field": "yearmonth_date"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ]
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "sum_count"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "sum_count"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -73,7 +127,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "tickMinStep": {
         "signal": "datetime(2001, 1, 1, 0, 0, 0, 0) - datetime(2001, 0, 1, 0, 0, 0, 0)"
       },
@@ -90,7 +146,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -107,7 +165,9 @@
       "format": "%Y",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "tickMinStep": {
         "signal": "datetime(2001, 1, 1, 0, 0, 0, 0) - datetime(2001, 0, 1, 0, 0, 0, 0)"
       },
@@ -119,7 +179,9 @@
       "grid": false,
       "title": "count",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

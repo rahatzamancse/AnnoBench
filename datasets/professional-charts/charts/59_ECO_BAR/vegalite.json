@@ -3,7 +3,12 @@
   "width": 1180,
   "height": 520,
   "background": "white",
-  "padding": { "left": 60, "right": 70, "top": 120, "bottom": 70 },
+  "padding": {
+    "left": 60,
+    "right": 70,
+    "top": 120,
+    "bottom": 70
+  },
   "title": {
     "anchor": "start",
     "offset": 18,
@@ -19,7 +24,12 @@
     "subtitleColor": "#111"
   },
   "data": {
-    "sequence": { "start": 1956, "stop": 2024, "step": 1, "as": "year" }
+    "sequence": {
+      "start": 1956,
+      "stop": 2024,
+      "step": 1,
+      "as": "year"
+    }
   },
   "transform": [
     {
@@ -42,38 +52,91 @@
       "calculate": "datum.year < 1965 ? (28 + 6*sin(datum.year*0.55) + 5*cos(datum.year*0.85)) : datum.year < 1977 ? (22 + 5*sin(datum.year*0.6) + 4*cos(datum.year*0.9)) : datum.year < 1999 ? (60 + 10*sin(datum.year*0.45) + 7*cos(datum.year*0.7)) : (14 + 4*sin(datum.year*0.5) + 4*cos(datum.year*0.8))",
       "as": "bOther"
     },
-    { "calculate": "max(0.2, datum.bEnglish)", "as": "bEnglish" },
-    { "calculate": "max(0.0, datum.bPartly)", "as": "bPartly" },
-    { "calculate": "max(0.2, datum.bFrench)", "as": "bFrench" },
-    { "calculate": "max(0.2, datum.bGerman)", "as": "bGerman" },
-    { "calculate": "max(0.2, datum.bOther)", "as": "bOther" },
+    {
+      "calculate": "max(0.2, datum.bEnglish)",
+      "as": "bEnglish"
+    },
+    {
+      "calculate": "max(0.0, datum.bPartly)",
+      "as": "bPartly"
+    },
+    {
+      "calculate": "max(0.2, datum.bFrench)",
+      "as": "bFrench"
+    },
+    {
+      "calculate": "max(0.2, datum.bGerman)",
+      "as": "bGerman"
+    },
+    {
+      "calculate": "max(0.2, datum.bOther)",
+      "as": "bOther"
+    },
     {
       "calculate": "datum.bEnglish + datum.bPartly + datum.bFrench + datum.bGerman + datum.bOther",
       "as": "total"
     },
-    { "calculate": "100 * datum.bEnglish / datum.total", "as": "English" },
-    { "calculate": "100 * datum.bPartly / datum.total", "as": "Partly English" },
-    { "calculate": "100 * datum.bFrench / datum.total", "as": "French" },
-    { "calculate": "100 * datum.bGerman / datum.total", "as": "German" },
-    { "calculate": "100 * datum.bOther / datum.total", "as": "Other" },
     {
-      "fold": ["English", "Partly English", "French", "German", "Other"],
-      "as": ["language", "value"]
+      "calculate": "100 * datum.bEnglish / datum.total",
+      "as": "English"
+    },
+    {
+      "calculate": "100 * datum.bPartly / datum.total",
+      "as": "Partly English"
+    },
+    {
+      "calculate": "100 * datum.bFrench / datum.total",
+      "as": "French"
+    },
+    {
+      "calculate": "100 * datum.bGerman / datum.total",
+      "as": "German"
+    },
+    {
+      "calculate": "100 * datum.bOther / datum.total",
+      "as": "Other"
+    },
+    {
+      "fold": [
+        "English",
+        "Partly English",
+        "French",
+        "German",
+        "Other"
+      ],
+      "as": [
+        "language",
+        "value"
+      ]
     }
   ],
   "layer": [
     {
-      "mark": { "type": "rect" },
+      "mark": {
+        "type": "rect"
+      },
       "encoding": {
-        "x": { "value": 0 },
-        "x2": { "value": 1180 },
-        "y": { "value": 0 },
-        "y2": { "value": 520 },
-        "color": { "value": "#f1ede5" }
+        "x": {
+          "value": 0
+        },
+        "x2": {
+          "value": 1180
+        },
+        "y": {
+          "value": 0
+        },
+        "y2": {
+          "value": 520
+        },
+        "color": {
+          "value": "#f1ede5"
+        }
       }
     },
     {
-      "mark": { "type": "bar" },
+      "mark": {
+        "type": "bar"
+      },
       "encoding": {
         "x": {
           "field": "year",
@@ -87,7 +150,23 @@
             "tickSize": 10,
             "tickWidth": 2,
             "labelPadding": 10,
-            "values": [1956, 1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2023],
+            "values": [
+              1956,
+              1960,
+              1965,
+              1970,
+              1975,
+              1980,
+              1985,
+              1990,
+              1995,
+              2000,
+              2005,
+              2010,
+              2015,
+              2020,
+              2023
+            ],
             "labelExpr": "datum.value==1956 ? '1956' : datum.value==2000 ? '2000' : datum.value==2020 ? '20*' : substring(toString(datum.value),2,4)"
           }
         },
@@ -95,7 +174,12 @@
           "field": "value",
           "type": "quantitative",
           "stack": "zero",
-          "scale": { "domain": [0, 100] },
+          "scale": {
+            "domain": [
+              0,
+              100
+            ]
+          },
           "axis": {
             "orient": "right",
             "domain": false,
@@ -106,7 +190,13 @@
             "labelFont": "sans-serif",
             "labelFontSize": 22,
             "labelColor": "#111",
-            "values": [0, 25, 50, 75, 100],
+            "values": [
+              0,
+              25,
+              50,
+              75,
+              100
+            ],
             "labelPadding": 10
           }
         },
@@ -114,8 +204,20 @@
           "field": "language",
           "type": "nominal",
           "scale": {
-            "domain": ["English", "Partly English", "French", "German", "Other"],
-            "range": ["#1f5f9a", "#3ec1d6", "#b1003a", "#e4a3a3", "#e9e4db"]
+            "domain": [
+              "English",
+              "Partly English",
+              "French",
+              "German",
+              "Other"
+            ],
+            "range": [
+              "#1f5f9a",
+              "#3ec1d6",
+              "#b1003a",
+              "#e4a3a3",
+              "#e9e4db"
+            ]
           },
           "legend": {
             "orient": "top",
@@ -132,17 +234,34 @@
         "order": {
           "field": "language",
           "type": "nominal",
-          "sort": ["English", "Partly English", "French", "German", "Other"]
+          "sort": [
+            "English",
+            "Partly English",
+            "French",
+            "German",
+            "Other"
+          ]
         }
       }
     },
     {
-      "mark": { "type": "bar", "height": 7 },
+      "mark": {
+        "type": "bar",
+        "height": 7
+      },
       "encoding": {
-        "x": { "value": 0 },
-        "y": { "value": -104 },
-        "x2": { "value": 55 },
-        "color": { "value": "#e31a1c" }
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": -104
+        },
+        "x2": {
+          "value": 55
+        },
+        "color": {
+          "value": "#e31a1c"
+        }
       }
     },
     {
@@ -154,7 +273,17 @@
         "align": "left",
         "baseline": "alphabetic"
       },
-      "encoding": { "x": { "value": 0 }, "y": { "value": 584 }, "text": { "value": "Sources: Kaggle; The Economist" } }
+      "encoding": {
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": 584
+        },
+        "text": {
+          "value": "Sources: Kaggle; The Economist"
+        }
+      }
     },
     {
       "mark": {
@@ -166,15 +295,24 @@
         "baseline": "alphabetic"
       },
       "encoding": {
-        "x": { "value": 1180 },
-        "y": { "value": 584 },
-        "text": { "value": "*Includes all entries, not just finalists" }
+        "x": {
+          "value": 1180
+        },
+        "y": {
+          "value": 584
+        },
+        "text": {
+          "value": "*Includes all entries, not just finalists"
+        }
       }
     }
   ],
   "config": {
-    "view": { "stroke": null },
-    "axis": { "title": null }
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "title": null
+    }
   }
 }
-

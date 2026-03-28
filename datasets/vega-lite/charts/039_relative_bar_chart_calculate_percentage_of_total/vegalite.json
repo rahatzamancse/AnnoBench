@@ -3,25 +3,46 @@
   "description": "A bar graph showing what activites consume what percentage of the day.",
   "data": {
     "values": [
-      {"Activity": "Sleeping", "Time": 8},
-      {"Activity": "Eating", "Time": 2},
-      {"Activity": "TV", "Time": 4},
-      {"Activity": "Work", "Time": 8},
-      {"Activity": "Exercise", "Time": 2}
+      {
+        "Activity": "Sleeping",
+        "Time": 8
+      },
+      {
+        "Activity": "Eating",
+        "Time": 2
+      },
+      {
+        "Activity": "TV",
+        "Time": 4
+      },
+      {
+        "Activity": "Work",
+        "Time": 8
+      },
+      {
+        "Activity": "Exercise",
+        "Time": 2
+      }
     ]
   },
-  "transform": [{
-    "joinaggregate": [{
-      "op": "sum",
-      "field": "Time",
-      "as": "TotalTime"
-    }]
+  "transform": [
+    {
+      "joinaggregate": [
+        {
+          "op": "sum",
+          "field": "Time",
+          "as": "TotalTime"
+        }
+      ]
+    },
+    {
+      "calculate": "datum.Time/datum.TotalTime * 100",
+      "as": "PercentOfTotal"
+    }
+  ],
+  "height": {
+    "step": 12
   },
-  {
-    "calculate": "datum.Time/datum.TotalTime * 100",
-    "as": "PercentOfTotal"
-  }],
-  "height": {"step": 12},
   "mark": "bar",
   "encoding": {
     "x": {
@@ -29,6 +50,9 @@
       "type": "quantitative",
       "title": "% of total Time"
     },
-    "y": {"field": "Activity", "type": "nominal"}
+    "y": {
+      "field": "Activity",
+      "type": "nominal"
+    }
   }
 }

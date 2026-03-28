@@ -13,7 +13,7 @@
 		BarChart3
 	} from 'lucide-svelte';
 	import { onMount } from 'svelte';
-	import { API_BASE } from '$lib/utils';
+	import { API_BASE, GOD_MODE } from '$lib/utils';
 	import { scoringRubricsState, loadScoringRubrics } from '$lib/stores.svelte';
 	import { computeAgreementStats, type AgreementResult } from '$lib/agreement';
 	import { buildAgreementHeatmapSpec } from '$lib/agreementCharts';
@@ -85,7 +85,6 @@
 		totalSkipped: number;
 		uniqueCharts: Set<string>;
 		uniqueTasks: Set<string>;
-		configGroups: Set<string>;
 		datasets: Set<string>;
 	}
 
@@ -117,7 +116,6 @@
 			totalSkipped: 0,
 			uniqueCharts: new Set(),
 			uniqueTasks: new Set(),
-			configGroups: new Set(),
 			datasets: new Set()
 		};
 
@@ -162,7 +160,6 @@
 
 				if (chartId) data.uniqueCharts.add(chartId);
 				if (taskId) data.uniqueTasks.add(taskId);
-				if (configGroup) data.configGroups.add(configGroup);
 				if (datasetId) data.datasets.add(datasetId);
 			}
 
@@ -301,7 +298,7 @@
 	}
 
 	async function handleImport() {
-		if (!rawData || importing) return;
+		if (!GOD_MODE || !rawData || importing) return;
 		importing = true;
 		importError = null;
 		importResult = null;
@@ -458,23 +455,6 @@
 						</div>
 					</div>
 
-					<!-- Config groups & datasets tags -->
-					{#if preview.configGroups.size > 0}
-						<div class="mt-4">
-							<h3 class="mb-2 text-xs font-medium text-[var(--text-primary)]/50">
-								Model Configurations
-							</h3>
-							<div class="flex flex-wrap gap-1.5">
-								{#each [...preview.configGroups].sort() as group}
-									<span
-										class="rounded bg-[var(--color-aurora-purple)]/10 px-2 py-1 text-xs text-[var(--color-aurora-purple)]"
-									>
-										{group}
-									</span>
-								{/each}
-							</div>
-						</div>
-					{/if}
 					{#if preview.datasets.size > 0}
 						<div class="mt-3">
 							<h3 class="mb-2 text-xs font-medium text-[var(--text-primary)]/50">Datasets</h3>
@@ -831,20 +811,28 @@
 
 			<!-- Import button -->
 			{#if preview && !importResult}
-				<button
-					type="button"
-					disabled={!preview || preview.totalTrials === 0 || importing}
-					onclick={handleImport}
-					class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-3 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
-				>
-					{#if importing}
-						<Loader2 class="h-4 w-4 animate-spin" />
-						Importing...
-					{:else}
-						<FileUp class="h-5 w-5" />
-						Import {preview.totalTrials} Evaluation{preview.totalTrials !== 1 ? 's' : ''}
-					{/if}
-				</button>
+				{#if GOD_MODE}
+					<button
+						type="button"
+						disabled={!preview || preview.totalTrials === 0 || importing}
+						onclick={handleImport}
+						class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-3 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+					>
+						{#if importing}
+							<Loader2 class="h-4 w-4 animate-spin" />
+							Importing...
+						{:else}
+							<FileUp class="h-5 w-5" />
+							Import {preview.totalTrials} Evaluation{preview.totalTrials !== 1 ? 's' : ''}
+						{/if}
+					</button>
+				{:else if preview.totalTrials > 0}
+					<div
+						class="rounded-lg border border-white/10 bg-white/[0.02] p-4 text-sm text-[var(--text-primary)]/50"
+					>
+						Server import is disabled to stop polluting current available data. Please close and launch the project from Github to import your own revisit results. 
+					</div>
+				{/if}
 			{/if}
 		</div>
 	</div>

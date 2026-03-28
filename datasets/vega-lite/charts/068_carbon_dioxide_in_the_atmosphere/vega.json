@@ -9,10 +9,23 @@
     {
       "name": "source_0",
       "url": "data/co2-concentration.csv",
-      "format": {"type": "csv", "parse": {"Date": "utc:'%Y-%m-%d'"}},
+      "format": {
+        "type": "csv",
+        "parse": {
+          "Date": "utc:'%Y-%m-%d'"
+        }
+      },
       "transform": [
-        {"type": "formula", "expr": "year(datum.Date)", "as": "year"},
-        {"type": "formula", "expr": "floor(datum.year / 10)", "as": "decade"},
+        {
+          "type": "formula",
+          "expr": "year(datum.Date)",
+          "as": "year"
+        },
+        {
+          "type": "formula",
+          "expr": "floor(datum.year / 10)",
+          "as": "decade"
+        },
         {
           "type": "formula",
           "expr": "(datum.year % 10) + (month(datum.Date)/12)",
@@ -31,8 +44,15 @@
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["decade"],
-          "ops": ["max", "argmax", "min", "argmin"],
+          "groupby": [
+            "decade"
+          ],
+          "ops": [
+            "max",
+            "argmax",
+            "min",
+            "argmin"
+          ],
           "fields": [
             "scaled_date",
             "scaled_date",
@@ -77,30 +97,55 @@
         "facet": {
           "name": "faceted_path_layer_0_main",
           "data": "source_0",
-          "groupby": ["decade"]
+          "groupby": [
+            "decade"
+          ]
         }
       },
       "encode": {
         "update": {
-          "width": {"field": {"group": "width"}},
-          "height": {"field": {"group": "height"}}
+          "width": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "height": {
+            "field": {
+              "group": "height"
+            }
+          }
         }
       },
       "marks": [
         {
           "name": "layer_0_marks",
           "type": "line",
-          "style": ["line"],
-          "sort": {"field": "x"},
-          "from": {"data": "faceted_path_layer_0_main"},
+          "style": [
+            "line"
+          ],
+          "sort": {
+            "field": "x"
+          },
+          "from": {
+            "data": "faceted_path_layer_0_main"
+          },
           "encode": {
             "update": {
-              "stroke": {"scale": "color", "field": "decade"},
+              "stroke": {
+                "scale": "color",
+                "field": "decade"
+              },
               "description": {
                 "signal": "\"Year into Decade: \" + (format(datum[\"scaled_date\"], \"\")) + \"; CO2 concentration in ppm: \" + (format(datum[\"CO2\"], \"\")) + \"; decade: \" + (isValid(datum[\"decade\"]) ? isArray(datum[\"decade\"]) ? join(datum[\"decade\"], ' ') : datum[\"decade\"] : \"\"+datum[\"decade\"])"
               },
-              "x": {"scale": "x", "field": "scaled_date"},
-              "y": {"scale": "y", "field": "CO2"},
+              "x": {
+                "scale": "x",
+                "field": "scaled_date"
+              },
+              "y": {
+                "scale": "y",
+                "field": "CO2"
+              },
               "defined": {
                 "signal": "isValid(datum[\"scaled_date\"]) && isFinite(+datum[\"scaled_date\"]) && isValid(datum[\"CO2\"]) && isFinite(+datum[\"CO2\"])"
               }
@@ -112,15 +157,30 @@
     {
       "name": "layer_1_marks",
       "type": "text",
-      "style": ["text"],
+      "style": [
+        "text"
+      ],
       "aria": false,
-      "from": {"data": "data_2"},
+      "from": {
+        "data": "data_2"
+      },
       "encode": {
         "update": {
-          "baseline": {"value": "top"},
-          "fill": {"scale": "color", "field": "decade"},
-          "x": {"scale": "x", "field": "min_scaled_date"},
-          "y": {"scale": "y", "field": "argmin_scaled_date[\"CO2\"]"},
+          "baseline": {
+            "value": "top"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "decade"
+          },
+          "x": {
+            "scale": "x",
+            "field": "min_scaled_date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "argmin_scaled_date[\"CO2\"]"
+          },
           "text": {
             "signal": "isValid(datum[\"argmin_scaled_date\"][\"year\"]) ? datum[\"argmin_scaled_date\"][\"year\"] : \"\"+datum[\"argmin_scaled_date\"][\"year\"]"
           }
@@ -130,18 +190,33 @@
     {
       "name": "layer_2_marks",
       "type": "text",
-      "style": ["text"],
+      "style": [
+        "text"
+      ],
       "aria": false,
-      "from": {"data": "data_1"},
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "field": "decade"},
-          "x": {"scale": "x", "field": "max_scaled_date"},
-          "y": {"scale": "y", "field": "argmax_scaled_date[\"CO2\"]"},
+          "fill": {
+            "scale": "color",
+            "field": "decade"
+          },
+          "x": {
+            "scale": "x",
+            "field": "max_scaled_date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "argmax_scaled_date[\"CO2\"]"
+          },
           "text": {
             "signal": "isValid(datum[\"argmax_scaled_date\"][\"year\"]) ? datum[\"argmax_scaled_date\"][\"year\"] : \"\"+datum[\"argmax_scaled_date\"][\"year\"]"
           },
-          "baseline": {"value": "middle"}
+          "baseline": {
+            "value": "middle"
+          }
         }
       }
     }
@@ -152,12 +227,26 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "scaled_date"},
-          {"data": "data_2", "field": "min_scaled_date"},
-          {"data": "data_1", "field": "max_scaled_date"}
+          {
+            "data": "source_0",
+            "field": "scaled_date"
+          },
+          {
+            "data": "data_2",
+            "field": "min_scaled_date"
+          },
+          {
+            "data": "data_1",
+            "field": "max_scaled_date"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": false
     },
@@ -166,12 +255,26 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "CO2"},
-          {"data": "data_2", "field": "argmin_scaled_date[\"CO2\"]"},
-          {"data": "data_1", "field": "argmax_scaled_date[\"CO2\"]"}
+          {
+            "data": "source_0",
+            "field": "CO2"
+          },
+          {
+            "data": "data_2",
+            "field": "argmin_scaled_date[\"CO2\"]"
+          },
+          {
+            "data": "data_1",
+            "field": "argmax_scaled_date[\"CO2\"]"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "zero": false,
       "nice": true
     },
@@ -180,13 +283,24 @@
       "type": "ordinal",
       "domain": {
         "fields": [
-          {"data": "source_0", "field": "decade"},
-          {"data": "data_2", "field": "decade"},
-          {"data": "data_1", "field": "decade"}
+          {
+            "data": "source_0",
+            "field": "decade"
+          },
+          {
+            "data": "data_2",
+            "field": "decade"
+          },
+          {
+            "data": "data_1",
+            "field": "decade"
+          }
         ],
         "sort": true
       },
-      "range": {"scheme": "magma"},
+      "range": {
+        "scheme": "magma"
+      },
       "interpolate": "hcl"
     }
   ],
@@ -210,7 +324,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -235,9 +351,19 @@
       "grid": false,
       "title": "CO2 concentration in ppm",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
-  "config": {"style": {"text": {"align": "left", "dx": 3, "dy": 1}}}
+  "config": {
+    "style": {
+      "text": {
+        "align": "left",
+        "dx": 3,
+        "dy": 1
+      }
+    }
+  }
 }

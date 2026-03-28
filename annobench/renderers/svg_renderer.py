@@ -1,7 +1,7 @@
 """
 SVG Renderer
 
-Renders SVG content to PNG images using cairosvg.
+Renders SVG content to PNG rasters using cairosvg.
 
 Requirements:
 - cairosvg must be installed (pip install cairosvg)

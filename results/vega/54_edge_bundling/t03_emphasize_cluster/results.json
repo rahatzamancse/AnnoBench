@@ -128,7 +128,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -165,12 +165,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -203,20 +203,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "57c2b1a207c9/annotated.png",
             "diff": "57c2b1a207c9/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "57c2b1a207c9/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "57c2b1a207c9/annotated.png",
         "diff": "57c2b1a207c9/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "57c2b1a207c9/input_vega.png"
         }
       },
@@ -227,12 +227,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -266,16 +266,16 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Expression parse error: (data('dataClusterEdgeBundlePoint').length ? (function(){var mx=data('dataClusterEdgeBundlePoint')[0].mx,my=data('dataClusterEdgeBundlePoint')[0].my;var x0=datum.x1+40,y0=datum.y0+20;var a=Math.atan2(my-y0,mx-x0);var s=10;var b=Math.PI/7;var x1=mx - s*Math.cos(a-b), y1=my - s*Math.sin(a-b);var x2=mx - s*Math.cos(a+b), y2=my - s*Math.sin(a+b);return 'M'+mx+','+my+'L'+x1+','+y1+'L'+x2+','+y2+'Z';})() : (function(){var mx=datum.cx,my=datum.cy;var x0=datum.x1+40,y0=datum.y0+20;var a=Math.atan2(my-y0,mx-x0);var s=10;var b=Math.PI/7;var x1=mx - s*Math.cos(a-b), y1=my - s*Math.sin(a-b);var x2=mx - s*Math.cos(a+b), y2=my - s*Math.sin(a+b);return 'M'+mx+','+my+'L'+x1+','+y1+'L'+x2+','+y2+'Z';})())\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at de (https://cdn.jsdelivr.net/npm/vega-functions@6.1.0/+esm:7:10896)\n    at Q (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3887)\n    at K (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3619)\n    at J (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:3525)\n    at En (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:20845)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38366\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38354)\n    at yi.parse (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43114)",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "f83344eb7a05/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "f83344eb7a05/input_vega.png"
         }
       },

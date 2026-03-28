@@ -41,9 +41,9 @@ class TestOllamaModelInit:
         model = OllamaModel({"model_name": "custom", "supports_vision": True})
         assert model.supports_vision is True
 
-    def test_no_image_generation(self):
+    def test_no_raster_generation(self):
         model = OllamaModel({"model_name": "llama3"})
-        assert model.supports_image_generation is False
+        assert model.supports_raster_generation is False
 
     def test_timeout_config(self):
         model = OllamaModel({"model_name": "llama3", "timeout": 60})
@@ -151,7 +151,7 @@ class TestOllamaModelTextGeneration:
 
 
 class TestOllamaModelVisionGeneration:
-    def test_generate_text_with_image(self, mocker):
+    def test_generate_text_with_raster(self, mocker):
         mock_resp = mocker.Mock()
         mock_resp.raise_for_status = mocker.Mock()
         mock_resp.json.return_value = {
@@ -170,7 +170,7 @@ class TestOllamaModelVisionGeneration:
             tmp_path = tmp.name
 
         try:
-            result = model.generate_text("Describe this", images=[tmp_path])
+            result = model.generate_text("Describe this", raster_paths=[tmp_path])
 
             assert result.text == "This is a bar chart"
             call_url = mock_post.call_args.args[0]
@@ -178,13 +178,13 @@ class TestOllamaModelVisionGeneration:
         finally:
             Path(tmp_path).unlink()
 
-    def test_generate_text_invalid_image(self):
+    def test_generate_text_invalid_raster_path(self):
         model = OllamaModel({"model_name": "llava", "supports_vision": True})
-        result = model.generate_text("Describe", images=["/nonexistent.png"])
+        result = model.generate_text("Describe", raster_paths=["/nonexistent.png"])
 
         assert "Error" in result.text
 
-    def test_text_model_ignores_images(self, mocker):
+    def test_text_model_ignores_rasters(self, mocker):
         mock_resp = mocker.Mock()
         mock_resp.raise_for_status = mocker.Mock()
         mock_resp.json.return_value = {"response": "Text only"}
@@ -199,7 +199,7 @@ class TestOllamaModelVisionGeneration:
             tmp_path = tmp.name
 
         try:
-            result = model.generate_text("Test", images=[tmp_path])
+            result = model.generate_text("Test", raster_paths=[tmp_path])
 
             assert result.text == "Text only"
             call_url = mock_post.call_args.args[0]
@@ -207,7 +207,7 @@ class TestOllamaModelVisionGeneration:
         finally:
             Path(tmp_path).unlink()
 
-    def test_vision_model_without_images_uses_generate(self, mocker):
+    def test_vision_model_without_rasters_uses_generate(self, mocker):
         mock_resp = mocker.Mock()
         mock_resp.raise_for_status = mocker.Mock()
         mock_resp.json.return_value = {"response": "4"}
@@ -222,8 +222,8 @@ class TestOllamaModelVisionGeneration:
         assert call_url.endswith("/api/generate")
 
 
-class TestOllamaModelImageGeneration:
-    def test_generate_image_not_supported(self):
+class TestOllamaModelRasterGeneration:
+    def test_generate_raster_not_supported(self):
         model = OllamaModel({"model_name": "llama3"})
         with pytest.raises(NotImplementedError):
-            model.generate_image("Generate a chart")
+            model.generate_raster("Generate a chart")

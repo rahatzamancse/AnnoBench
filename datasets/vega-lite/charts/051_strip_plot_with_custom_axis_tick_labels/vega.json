@@ -5,17 +5,31 @@
   "width": 300,
   "style": "cell",
   "data": [
-    {"name": "source_0", "url": "data/movies.json", "format": {"type": "json"}},
+    {
+      "name": "source_0",
+      "url": "data/movies.json",
+      "format": {
+        "type": "json"
+      }
+    },
     {
       "name": "data_0",
       "source": "source_0",
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Major Genre"],
-          "ops": ["mean"],
-          "fields": ["IMDB Rating"],
-          "as": ["mean_IMDB Rating"]
+          "groupby": [
+            "Major Genre"
+          ],
+          "ops": [
+            "mean"
+          ],
+          "fields": [
+            "IMDB Rating"
+          ],
+          "as": [
+            "mean_IMDB Rating"
+          ]
         },
         {
           "type": "filter",
@@ -25,7 +39,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 20},
+    {
+      "name": "y_step",
+      "value": 20
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 1, 0.5) * y_step"
@@ -35,19 +52,37 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["circle"],
-      "from": {"data": "data_0"},
+      "style": [
+        "circle"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "size": {"value": 80},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "circle"},
+          "size": {
+            "value": 80
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "circle"
+          },
           "description": {
             "signal": "\"Mean of IMDB Rating: \" + (format(datum[\"mean_IMDB Rating\"], \"\")) + \"; Major Genre: \" + (isValid(datum[\"Major Genre\"]) ? isArray(datum[\"Major Genre\"]) ? join(datum[\"Major Genre\"], ' ') : datum[\"Major Genre\"] : \"\"+datum[\"Major Genre\"])"
           },
-          "x": {"scale": "x", "field": "mean_IMDB Rating"},
-          "y": {"scale": "y", "field": "Major Genre"},
-          "shape": {"value": "circle"}
+          "x": {
+            "scale": "x",
+            "field": "mean_IMDB Rating"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Major Genre"
+          },
+          "shape": {
+            "value": "circle"
+          }
         }
       }
     }
@@ -56,8 +91,16 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": [0, 10],
-      "range": [0, {"signal": "width"}],
+      "domain": [
+        0,
+        10
+      ],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "zero": true
     },
     {
@@ -66,9 +109,16 @@
       "domain": {
         "data": "source_0",
         "field": "Major Genre",
-        "sort": {"op": "mean", "field": "IMDB Rating"}
+        "sort": {
+          "op": "mean",
+          "field": "IMDB Rating"
+        }
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "padding": 0.5
     }
   ],
@@ -76,7 +126,11 @@
     {
       "scale": "x",
       "orient": "bottom",
-      "values": [0, 5, 10],
+      "values": [
+        0,
+        5,
+        10
+      ],
       "gridScale": "y",
       "grid": true,
       "domain": false,
@@ -92,7 +146,11 @@
       "orient": "bottom",
       "grid": false,
       "labelFlush": false,
-      "values": [0, 5, 10],
+      "values": [
+        0,
+        5,
+        10
+      ],
       "labelOverlap": true,
       "encode": {
         "labels": {
@@ -105,6 +163,11 @@
       },
       "zindex": 0
     },
-    {"scale": "y", "orient": "left", "grid": false, "zindex": 0}
+    {
+      "scale": "y",
+      "orient": "left",
+      "grid": false,
+      "zindex": 0
+    }
   ]
 }

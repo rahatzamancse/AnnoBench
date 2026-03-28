@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from annobench.models.base import LLMModel, ModelResponse, TokenUsage, ImageResponse
+from annobench.models.base import LLMModel, ModelResponse, RasterResponse, TokenUsage
 from annobench.runners.llm_runner import LLMRunner
 
 
@@ -18,12 +18,12 @@ class DummyModel(LLMModel):
         self, *,
         name: str = "dummy",
         vision: bool = False,
-        image_gen: bool = False,
+        raster_gen: bool = False,
         available: bool = True,
     ) -> None:
         self._name = name
         self._vision = vision
-        self._image_gen = image_gen
+        self._raster_gen = raster_gen
         self._available = available
 
     @property
@@ -35,8 +35,8 @@ class DummyModel(LLMModel):
         return self._vision
 
     @property
-    def supports_image_generation(self) -> bool:
-        return self._image_gen
+    def supports_raster_generation(self) -> bool:
+        return self._raster_gen
 
     def generate_text(self, prompt, /, **kwargs) -> ModelResponse:
         return ModelResponse(
@@ -44,9 +44,9 @@ class DummyModel(LLMModel):
             usage=TokenUsage(input_tokens=5, output_tokens=3, total_tokens=8),
         )
 
-    def generate_image(self, prompt, /, **kwargs) -> ImageResponse:
-        return ImageResponse(
-            image_data=b"\x89PNG\r\n\x1a\n",
+    def generate_raster(self, prompt, /, **kwargs) -> RasterResponse:
+        return RasterResponse(
+            raster_data=b"\x89PNG\r\n\x1a\n",
             usage=TokenUsage(input_tokens=10, output_tokens=0, total_tokens=10),
         )
 
@@ -95,9 +95,9 @@ class TestLLMRunnerDelegation:
         runner2 = LLMRunner(DummyModel(vision=False))
         assert runner2.supports_vision is False
 
-    def test_supports_image_generation_delegates(self):
-        runner = LLMRunner(DummyModel(image_gen=True))
-        assert runner.supports_image_generation is True
+    def test_supports_raster_generation_delegates(self):
+        runner = LLMRunner(DummyModel(raster_gen=True))
+        assert runner.supports_raster_generation is True
 
     def test_is_available_delegates(self):
         assert LLMRunner(DummyModel(available=True)).is_available() is True
@@ -115,17 +115,17 @@ class TestLLMRunnerGenerate:
         assert result["metadata"]["output_tokens"] == 3
         assert result["metadata"]["total_tokens"] == 8
 
-    def test_generate_routes_to_image(self):
-        runner = LLMRunner(DummyModel(image_gen=True))
+    def test_generate_routes_to_raster(self):
+        runner = LLMRunner(DummyModel(raster_gen=True))
         result = runner.generate("Annotate this chart", output_type="raster")
 
-        assert result["response"] == "[IMAGE_OUTPUT]"
-        assert result["metadata"]["image_generation_used"] is True
-        assert "output_image_path" in result["metadata"]
-        Path(result["metadata"]["output_image_path"]).unlink()
+        assert result["response"] == "[RASTER_OUTPUT]"
+        assert result["metadata"]["raster_generation_used"] is True
+        assert "output_raster_path" in result["metadata"]
+        Path(result["metadata"]["output_raster_path"]).unlink()
 
-    def test_generate_text_when_no_image_gen(self):
-        runner = LLMRunner(DummyModel(image_gen=False))
+    def test_generate_text_when_no_raster_gen(self):
+        runner = LLMRunner(DummyModel(raster_gen=False))
         result = runner.generate("Annotate this chart", output_type="raster")
 
         assert result["response"] == "dummy response"

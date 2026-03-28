@@ -81,7 +81,7 @@
 		if (text.includes('moderation_blocked') || text.includes('safety'))
 			return 'Moderation Blocked (400)';
 		if (text.includes('bad_format')) return 'Bad Format';
-		if (text.includes('no image data')) return 'No Image Data';
+		if (text.includes('no raster data')) return 'No Raster Data';
 		return 'Other';
 	}
 
@@ -92,8 +92,8 @@
 		if (text.includes('429') || text.includes('quota')) return 'Quota Exceeded (429)';
 		if (text.includes('could not parse')) return 'Parse Error';
 		if (text.includes('invalid json')) return 'Invalid JSON';
-		if (text.includes('missing annotation')) return 'Missing Images';
-		if (text.includes('could not load')) return 'Missing Images';
+		if (text.includes('missing annotation')) return 'Missing Rasters';
+		if (text.includes('could not load')) return 'Missing Rasters';
 		return 'Other';
 	}
 
@@ -335,7 +335,7 @@
 		if (type.includes('Moderation')) return 'text-rose-400';
 		if (type.includes('Bad Format') || type.includes('Parse') || type.includes('JSON'))
 			return 'text-violet-400';
-		if (type.includes('No Image') || type.includes('Missing')) return 'text-sky-400';
+		if (type.includes('No Raster') || type.includes('Missing')) return 'text-sky-400';
 		return 'text-[var(--text-muted)]';
 	}
 
@@ -347,7 +347,7 @@
 		if (type.includes('Moderation')) return 'bg-rose-400/10 border-rose-400/20';
 		if (type.includes('Bad Format') || type.includes('Parse') || type.includes('JSON'))
 			return 'bg-violet-400/10 border-violet-400/20';
-		if (type.includes('No Image') || type.includes('Missing'))
+		if (type.includes('No Raster') || type.includes('Missing'))
 			return 'bg-sky-400/10 border-sky-400/20';
 		return 'bg-[var(--bg-elevated)] border-[var(--border-subtle)]';
 	}

@@ -3,7 +3,12 @@
   "description": "Estimated number of places with protests (bar chart; no weekend shading/label).",
   "width": 320,
   "height": 280,
-  "padding": { "left": 44, "right": 10, "top": 34, "bottom": 34 },
+  "padding": {
+    "left": 44,
+    "right": 10,
+    "top": 34,
+    "bottom": 34
+  },
   "background": "white",
   "title": {
     "text": "Estimated number of places with protests",
@@ -17,28 +22,76 @@
     {
       "name": "series",
       "values": [
-        { "date": "2020-05-26", "value": 2 },
-        { "date": "2020-05-27", "value": 5 },
-        { "date": "2020-05-28", "value": 35 },
-        { "date": "2020-05-29", "value": 92 },
-        { "date": "2020-05-30", "value": 160 },
-        { "date": "2020-05-31", "value": 182 },
-        { "date": "2020-06-01", "value": 130 },
-        { "date": "2020-06-02", "value": 156 },
-        { "date": "2020-06-03", "value": 92 },
-        { "date": "2020-06-04", "value": 36 },
-        { "date": "2020-06-05", "value": 50 },
-        { "date": "2020-06-06", "value": 95 },
-        { "date": "2020-06-07", "value": 72 }
+        {
+          "date": "2020-05-26",
+          "value": 2
+        },
+        {
+          "date": "2020-05-27",
+          "value": 5
+        },
+        {
+          "date": "2020-05-28",
+          "value": 35
+        },
+        {
+          "date": "2020-05-29",
+          "value": 92
+        },
+        {
+          "date": "2020-05-30",
+          "value": 160
+        },
+        {
+          "date": "2020-05-31",
+          "value": 182
+        },
+        {
+          "date": "2020-06-01",
+          "value": 130
+        },
+        {
+          "date": "2020-06-02",
+          "value": 156
+        },
+        {
+          "date": "2020-06-03",
+          "value": 92
+        },
+        {
+          "date": "2020-06-04",
+          "value": 36
+        },
+        {
+          "date": "2020-06-05",
+          "value": 50
+        },
+        {
+          "date": "2020-06-06",
+          "value": 95
+        },
+        {
+          "date": "2020-06-07",
+          "value": 72
+        }
       ],
-      "transform": [{ "type": "formula", "as": "d", "expr": "toDate(datum.date)" }]
+      "transform": [
+        {
+          "type": "formula",
+          "as": "d",
+          "expr": "toDate(datum.date)"
+        }
+      ]
     }
   ],
   "scales": [
     {
       "name": "x",
       "type": "band",
-      "domain": { "data": "series", "field": "d" },
+      "domain": {
+        "data": "series",
+        "field": "d"
+      },
       "range": "width",
       "paddingInner": 0.25,
       "paddingOuter": 0.1
@@ -46,7 +99,10 @@
     {
       "name": "y",
       "type": "linear",
-      "domain": [0, 210],
+      "domain": [
+        0,
+        210
+      ],
       "nice": false,
       "range": "height"
     }
@@ -55,7 +111,13 @@
     {
       "orient": "left",
       "scale": "y",
-      "values": [0, 50, 100, 150, 200],
+      "values": [
+        0,
+        50,
+        100,
+        150,
+        200
+      ],
       "tickSize": 3,
       "tickColor": "#777",
       "labelFont": "sans-serif",
@@ -90,17 +152,32 @@
   "marks": [
     {
       "type": "rect",
-      "from": { "data": "series" },
+      "from": {
+        "data": "series"
+      },
       "encode": {
         "update": {
-          "x": { "scale": "x", "field": "d" },
-          "width": { "scale": "x", "band": 1 },
-          "y": { "scale": "y", "field": "value" },
-          "y2": { "scale": "y", "value": 0 },
-          "fill": { "value": "#ffd21a" }
+          "x": {
+            "scale": "x",
+            "field": "d"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "value": "#ffd21a"
+          }
         }
       }
     }
   ]
 }
-

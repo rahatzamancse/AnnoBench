@@ -8,7 +8,29 @@
   "data": [
     {
       "name": "source_0",
-      "values": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4]
+      "values": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
     },
     {
       "name": "data_0",
@@ -16,18 +38,34 @@
       "transform": [
         {
           "type": "window",
-          "params": [null],
-          "as": ["id"],
-          "ops": ["rank"],
-          "fields": [null],
-          "sort": {"field": [], "order": []},
-          "groupby": ["data"]
+          "params": [
+            null
+          ],
+          "as": [
+            "id"
+          ],
+          "ops": [
+            "rank"
+          ],
+          "fields": [
+            null
+          ],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "groupby": [
+            "data"
+          ]
         }
       ]
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
+    {
+      "name": "x_step",
+      "value": 20
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 1, 0.5) * x_step"
@@ -37,19 +75,37 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["circle"],
-      "from": {"data": "data_0"},
+      "style": [
+        "circle"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 1},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "circle"},
+          "opacity": {
+            "value": 1
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "circle"
+          },
           "description": {
             "signal": "\"data: \" + (isValid(datum[\"data\"]) ? isArray(datum[\"data\"]) ? join(datum[\"data\"], ' ') : datum[\"data\"] : \"\"+datum[\"data\"]) + \"; id: \" + (isValid(datum[\"id\"]) ? isArray(datum[\"id\"]) ? join(datum[\"id\"], ' ') : datum[\"id\"] : \"\"+datum[\"id\"])"
           },
-          "x": {"scale": "x", "field": "data"},
-          "y": {"scale": "y", "field": "id"},
-          "shape": {"value": "circle"}
+          "x": {
+            "scale": "x",
+            "field": "data"
+          },
+          "y": {
+            "scale": "y",
+            "field": "id"
+          },
+          "shape": {
+            "value": "circle"
+          }
         }
       }
     }
@@ -58,8 +114,16 @@
     {
       "name": "x",
       "type": "point",
-      "domain": {"data": "data_0", "field": "data", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "data_0",
+        "field": "data",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "padding": 0.5
     },
     {
@@ -68,9 +132,16 @@
       "domain": {
         "data": "data_0",
         "field": "id",
-        "sort": {"order": "descending"}
+        "sort": {
+          "order": "descending"
+        }
       },
-      "range": [0, {"signal": "height"}],
+      "range": [
+        0,
+        {
+          "signal": "height"
+        }
+      ],
       "padding": 0.5
     }
   ],

@@ -4,7 +4,12 @@
   "width": 1200,
   "height": 520,
   "background": "white",
-  "padding": { "left": 60, "right": 120, "top": 150, "bottom": 90 },
+  "padding": {
+    "left": 60,
+    "right": 120,
+    "top": 150,
+    "bottom": 90
+  },
   "title": {
     "text": "(Probably) right the first time",
     "subtitle": "Forecasts of year China’s GDP will overtake the United States’",
@@ -19,35 +24,104 @@
   },
   "data": {
     "values": [
-      { "maker": "Goldman Sachs", "yearMade": 2003, "overtakeYear": 2041 },
-      { "maker": "Goldman Sachs", "yearMade": 2008, "overtakeYear": 2027 },
-      { "maker": "Goldman Sachs", "yearMade": 2009, "overtakeYear": 2027 },
-      { "maker": "Goldman Sachs", "yearMade": 2011, "overtakeYear": 2026 },
-      { "maker": "Goldman Sachs", "yearMade": 2022, "overtakeYear": 2035 },
-
-      { "maker": "OECD", "yearMade": 2018, "overtakeYear": 2025 },
-      { "maker": "OECD", "yearMade": 2021, "overtakeYear": 2030 },
-
-      { "maker": "EIU", "yearMade": 2012, "overtakeYear": 2021 },
-      { "maker": "EIU", "yearMade": 2014, "overtakeYear": 2024 },
-      { "maker": "EIU", "yearMade": 2015, "overtakeYear": 2032 },
-      { "maker": "EIU", "yearMade": 2020, "overtakeYear": 2029 },
-      { "maker": "EIU", "yearMade": 2021, "overtakeYear": 2032 },
-      { "maker": "EIU", "yearMade": 2022, "overtakeYear": 2037 },
-      { "maker": "EIU", "yearMade": 2023, "overtakeYear": 2039 },
-
-      { "maker": "The Economist", "yearMade": 2010, "overtakeYear": 2019 }
+      {
+        "maker": "Goldman Sachs",
+        "yearMade": 2003,
+        "overtakeYear": 2041
+      },
+      {
+        "maker": "Goldman Sachs",
+        "yearMade": 2008,
+        "overtakeYear": 2027
+      },
+      {
+        "maker": "Goldman Sachs",
+        "yearMade": 2009,
+        "overtakeYear": 2027
+      },
+      {
+        "maker": "Goldman Sachs",
+        "yearMade": 2011,
+        "overtakeYear": 2026
+      },
+      {
+        "maker": "Goldman Sachs",
+        "yearMade": 2022,
+        "overtakeYear": 2035
+      },
+      {
+        "maker": "OECD",
+        "yearMade": 2018,
+        "overtakeYear": 2025
+      },
+      {
+        "maker": "OECD",
+        "yearMade": 2021,
+        "overtakeYear": 2030
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2012,
+        "overtakeYear": 2021
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2014,
+        "overtakeYear": 2024
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2015,
+        "overtakeYear": 2032
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2020,
+        "overtakeYear": 2029
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2021,
+        "overtakeYear": 2032
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2022,
+        "overtakeYear": 2037
+      },
+      {
+        "maker": "EIU",
+        "yearMade": 2023,
+        "overtakeYear": 2039
+      },
+      {
+        "maker": "The Economist",
+        "yearMade": 2010,
+        "overtakeYear": 2019
+      }
     ]
   },
   "layer": [
     {
-      "mark": { "type": "rect" },
+      "mark": {
+        "type": "rect"
+      },
       "encoding": {
-        "x": { "value": -60 },
-        "y": { "value": -142 },
-        "x2": { "value": 35 },
-        "y2": { "value": -134 },
-        "color": { "value": "#e11c1c" }
+        "x": {
+          "value": -60
+        },
+        "y": {
+          "value": -142
+        },
+        "x2": {
+          "value": 35
+        },
+        "y2": {
+          "value": -134
+        },
+        "color": {
+          "value": "#e11c1c"
+        }
       }
     },
     {
@@ -70,7 +144,14 @@
         "x": {
           "field": "yearMade",
           "type": "quantitative",
-          "scale": { "domain": [2003, 2023], "nice": false, "zero": false },
+          "scale": {
+            "domain": [
+              2003,
+              2023
+            ],
+            "nice": false,
+            "zero": false
+          },
           "axis": {
             "title": "Year forecast was made",
             "titleFont": "sans-serif",
@@ -87,8 +168,27 @@
             "tickSize": 12,
             "grid": false,
             "values": [
-              2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012,
-              2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021,
+              2022,
+              2023
             ],
             "labelExpr": "datum.value==2003 ? '2003' : ((datum.value%5==0 || datum.value==2023) ? substring(toString(datum.value),2,4) : '')"
           }
@@ -96,7 +196,14 @@
         "y": {
           "field": "overtakeYear",
           "type": "quantitative",
-          "scale": { "domain": [2015, 2045], "nice": false, "zero": false },
+          "scale": {
+            "domain": [
+              2015,
+              2045
+            ],
+            "nice": false,
+            "zero": false
+          },
           "axis": {
             "orient": "right",
             "title": "Predicted overtake year",
@@ -114,22 +221,50 @@
             "grid": true,
             "gridColor": "#d8d8d8",
             "gridWidth": 1,
-            "values": [2015, 2020, 2025, 2030, 2035, 2040, 2045]
+            "values": [
+              2015,
+              2020,
+              2025,
+              2030,
+              2035,
+              2040,
+              2045
+            ]
           }
         }
       }
     },
     {
-      "mark": { "type": "point", "filled": true, "size": 260 },
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 260
+      },
       "encoding": {
-        "x": { "field": "yearMade", "type": "quantitative" },
-        "y": { "field": "overtakeYear", "type": "quantitative" },
+        "x": {
+          "field": "yearMade",
+          "type": "quantitative"
+        },
+        "y": {
+          "field": "overtakeYear",
+          "type": "quantitative"
+        },
         "color": {
           "field": "maker",
           "type": "nominal",
           "scale": {
-            "domain": ["Goldman Sachs", "OECD", "EIU", "The Economist"],
-            "range": ["#6b6a58", "#bdb9ad", "#f44336", "#f3a3a4"]
+            "domain": [
+              "Goldman Sachs",
+              "OECD",
+              "EIU",
+              "The Economist"
+            ],
+            "range": [
+              "#6b6a58",
+              "#bdb9ad",
+              "#f44336",
+              "#f3a3a4"
+            ]
           },
           "legend": {
             "title": "Made by:",
@@ -148,8 +283,12 @@
     }
   ],
   "config": {
-    "view": { "stroke": null },
-    "axis": { "labelColor": "#000000", "titleColor": "#000000" }
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#000000",
+      "titleColor": "#000000"
+    }
   }
 }
-

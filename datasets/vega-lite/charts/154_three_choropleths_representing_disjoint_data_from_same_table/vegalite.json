@@ -1,7 +1,13 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "description": "the population per state, engineers per state, and hurricanes per state",
-  "repeat": {"row": ["population", "engineers", "hurricanes"]},
+  "repeat": {
+    "row": [
+      "population",
+      "engineers",
+      "hurricanes"
+    ]
+  },
   "resolve": {
     "scale": {
       "color": "independent"
@@ -29,7 +35,9 @@
         "as": "geo"
       }
     ],
-    "projection": {"type": "albersUsa"},
+    "projection": {
+      "type": "albersUsa"
+    },
     "mark": "geoshape",
     "encoding": {
       "shape": {
@@ -37,7 +45,9 @@
         "type": "geojson"
       },
       "color": {
-        "field": {"repeat": "row"},
+        "field": {
+          "repeat": "row"
+        },
         "type": "quantitative"
       }
     }

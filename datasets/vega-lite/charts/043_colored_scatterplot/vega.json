@@ -10,7 +10,9 @@
     {
       "name": "source_0",
       "url": "data/penguins.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "filter",
@@ -23,20 +25,42 @@
     {
       "name": "marks",
       "type": "symbol",
-      "style": ["point"],
-      "from": {"data": "source_0"},
+      "style": [
+        "point"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "transparent"},
-          "stroke": {"scale": "color", "field": "Species"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "transparent"
+          },
+          "stroke": {
+            "scale": "color",
+            "field": "Species"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"Flipper Length (mm): \" + (format(datum[\"Flipper Length (mm)\"], \"\")) + \"; Body Mass (g): \" + (format(datum[\"Body Mass (g)\"], \"\")) + \"; Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"])"
           },
-          "x": {"scale": "x", "field": "Flipper Length (mm)"},
-          "y": {"scale": "y", "field": "Body Mass (g)"},
-          "shape": {"scale": "shape", "field": "Species"}
+          "x": {
+            "scale": "x",
+            "field": "Flipper Length (mm)"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Body Mass (g)"
+          },
+          "shape": {
+            "scale": "shape",
+            "field": "Species"
+          }
         }
       }
     }
@@ -45,29 +69,53 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "Flipper Length (mm)"},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "source_0",
+        "field": "Flipper Length (mm)"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "zero": false,
       "nice": true
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "Body Mass (g)"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "Body Mass (g)"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "zero": false,
       "nice": true
     },
     {
       "name": "color",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "Species", "sort": true},
+      "domain": {
+        "data": "source_0",
+        "field": "Species",
+        "sort": true
+      },
       "range": "category"
     },
     {
       "name": "shape",
       "type": "ordinal",
-      "domain": {"data": "source_0", "field": "Species", "sort": true},
+      "domain": {
+        "data": "source_0",
+        "field": "Species",
+        "sort": true
+      },
       "range": "symbol"
     }
   ],
@@ -77,7 +125,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -91,7 +141,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -107,7 +159,9 @@
       "title": "Flipper Length (mm)",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -116,7 +170,9 @@
       "grid": false,
       "title": "Body Mass (g)",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ],
@@ -128,8 +184,12 @@
       "encode": {
         "symbols": {
           "update": {
-            "fill": {"value": "transparent"},
-            "opacity": {"value": 0.7}
+            "fill": {
+              "value": "transparent"
+            },
+            "opacity": {
+              "value": 0.7
+            }
           }
         }
       },

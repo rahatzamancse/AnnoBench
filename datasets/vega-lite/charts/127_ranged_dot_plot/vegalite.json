@@ -1,18 +1,29 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "description": "A ranged dot plot that uses 'layer' to convey changing life expectancy for the five most populous countries (between 1955 and 2000).",
-  "data": {"url": "data/countries.json"},
+  "data": {
+    "url": "data/countries.json"
+  },
   "transform": [
     {
       "filter": {
         "field": "country",
-        "oneOf": ["China", "India", "United States", "Indonesia", "Brazil"]
+        "oneOf": [
+          "China",
+          "India",
+          "United States",
+          "Indonesia",
+          "Brazil"
+        ]
       }
     },
     {
       "filter": {
         "field": "year",
-        "oneOf": [1955, 2000]
+        "oneOf": [
+          1955,
+          2000
+        ]
       }
     }
   ],
@@ -42,7 +53,9 @@
           "field": "country",
           "type": "nominal"
         },
-        "color": {"value": "#db646f"}
+        "color": {
+          "value": "#db646f"
+        }
       }
     },
     {
@@ -55,13 +68,23 @@
           "field": "year",
           "type": "ordinal",
           "scale": {
-            "domain": [1955, 2000],
-            "range": ["#e6959c", "#911a24"]
+            "domain": [
+              1955,
+              2000
+            ],
+            "range": [
+              "#e6959c",
+              "#911a24"
+            ]
           },
           "title": "Year"
         },
-        "size": {"value": 100},
-        "opacity": {"value": 1}
+        "size": {
+          "value": 100
+        },
+        "opacity": {
+          "value": 1
+        }
       }
     }
   ]

@@ -10,7 +10,12 @@
     {
       "name": "source_0",
       "url": "data/ohlc.json",
-      "format": {"type": "json", "parse": {"date": "date"}}
+      "format": {
+        "type": "json",
+        "parse": {
+          "date": "date"
+        }
+      }
     },
     {
       "name": "data_0",
@@ -37,42 +42,82 @@
     {
       "name": "layer_0_marks",
       "type": "rule",
-      "style": ["rule"],
-      "from": {"data": "data_0"},
+      "style": [
+        "rule"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
           "stroke": [
-            {"test": "datum.open < datum.close", "value": "#06982d"},
-            {"value": "#ae1325"}
+            {
+              "test": "datum.open < datum.close",
+              "value": "#06982d"
+            },
+            {
+              "value": "#ae1325"
+            }
           ],
           "description": {
             "signal": "\"Date in 2009: \" + (timeFormat(datum[\"date\"], \"%m/%d\")) + \"; low: \" + (format(datum[\"low\"], \"\")) + \"; high: \" + (format(datum[\"high\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "date"},
-          "y": {"scale": "y", "field": "low"},
-          "y2": {"scale": "y", "field": "high"}
+          "x": {
+            "scale": "x",
+            "field": "date"
+          },
+          "y": {
+            "scale": "y",
+            "field": "low"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "high"
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_1"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
           "fill": [
-            {"test": "datum.open < datum.close", "value": "#06982d"},
-            {"value": "#ae1325"}
+            {
+              "test": "datum.open < datum.close",
+              "value": "#06982d"
+            },
+            {
+              "value": "#ae1325"
+            }
           ],
-          "ariaRoleDescription": {"value": "bar"},
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"Date in 2009: \" + (timeFormat(datum[\"date\"], \"%m/%d\")) + \"; open: \" + (format(datum[\"open\"], \"\")) + \"; close: \" + (format(datum[\"close\"], \"\"))"
           },
-          "xc": {"scale": "x", "field": "date"},
-          "width": {"value": 5},
-          "y": {"scale": "y", "field": "open"},
-          "y2": {"scale": "y", "field": "close"}
+          "xc": {
+            "scale": "x",
+            "field": "date"
+          },
+          "width": {
+            "value": 5
+          },
+          "y": {
+            "scale": "y",
+            "field": "open"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "close"
+          }
         }
       }
     }
@@ -83,11 +128,22 @@
       "type": "time",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "date"},
-          {"data": "data_1", "field": "date"}
+          {
+            "data": "data_0",
+            "field": "date"
+          },
+          {
+            "data": "data_1",
+            "field": "date"
+          }
         ]
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "padding": 5
     },
     {
@@ -95,13 +151,30 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "low"},
-          {"data": "data_0", "field": "high"},
-          {"data": "data_1", "field": "open"},
-          {"data": "data_1", "field": "close"}
+          {
+            "data": "data_0",
+            "field": "low"
+          },
+          {
+            "data": "data_0",
+            "field": "high"
+          },
+          {
+            "data": "data_1",
+            "field": "open"
+          },
+          {
+            "data": "data_1",
+            "field": "close"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "zero": false,
       "nice": true
     }
@@ -112,7 +185,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -126,7 +201,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -146,7 +223,9 @@
       "labelBaseline": "top",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -155,7 +234,9 @@
       "grid": false,
       "title": "Price",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

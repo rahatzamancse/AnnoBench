@@ -9,12 +9,22 @@
     {
       "name": "source_0",
       "url": "data/penguins.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Species"],
-          "ops": ["q1", "q3", "median", "min", "max"],
+          "groupby": [
+            "Species"
+          ],
+          "ops": [
+            "q1",
+            "q3",
+            "median",
+            "min",
+            "max"
+          ],
           "fields": [
             "Body Mass (g)",
             "Body Mass (g)",
@@ -74,92 +84,174 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
-    {"name": "width", "update": "bandspace(domain('x').length, 0, 0) * x_step"}
+    {
+      "name": "x_step",
+      "value": 20
+    },
+    {
+      "name": "width",
+      "update": "bandspace(domain('x').length, 0, 0) * x_step"
+    }
   ],
   "marks": [
     {
       "name": "layer_0_marks",
       "type": "rule",
-      "style": ["rule", "boxplot-rule"],
+      "style": [
+        "rule",
+        "boxplot-rule"
+      ],
       "aria": false,
-      "from": {"data": "data_0"},
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "black"},
+          "stroke": {
+            "value": "black"
+          },
           "tooltip": {
             "signal": "{\"Max of Body Mass (g)\": format(datum[\"upper_whisker_Body Mass (g)\"], \"\"), \"Q3 of Body Mass (g)\": format(datum[\"upper_box_Body Mass (g)\"], \"\"), \"Median of Body Mass (g)\": format(datum[\"mid_box_Body Mass (g)\"], \"\"), \"Q1 of Body Mass (g)\": format(datum[\"lower_box_Body Mass (g)\"], \"\"), \"Min of Body Mass (g)\": format(datum[\"lower_whisker_Body Mass (g)\"], \"\"), \"Species\": isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], '\\n') : datum[\"Species\"] : \"\"+datum[\"Species\"]}"
           },
-          "x": {"scale": "x", "field": "Species", "band": 0.5},
-          "y": {"scale": "y", "field": "lower_whisker_Body Mass (g)"},
-          "y2": {"scale": "y", "field": "lower_box_Body Mass (g)"}
+          "x": {
+            "scale": "x",
+            "field": "Species",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "lower_whisker_Body Mass (g)"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "lower_box_Body Mass (g)"
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "rule",
-      "style": ["rule", "boxplot-rule"],
+      "style": [
+        "rule",
+        "boxplot-rule"
+      ],
       "aria": false,
-      "from": {"data": "data_1"},
+      "from": {
+        "data": "data_1"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "black"},
+          "stroke": {
+            "value": "black"
+          },
           "tooltip": {
             "signal": "{\"Max of Body Mass (g)\": format(datum[\"upper_whisker_Body Mass (g)\"], \"\"), \"Q3 of Body Mass (g)\": format(datum[\"upper_box_Body Mass (g)\"], \"\"), \"Median of Body Mass (g)\": format(datum[\"mid_box_Body Mass (g)\"], \"\"), \"Q1 of Body Mass (g)\": format(datum[\"lower_box_Body Mass (g)\"], \"\"), \"Min of Body Mass (g)\": format(datum[\"lower_whisker_Body Mass (g)\"], \"\"), \"Species\": isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], '\\n') : datum[\"Species\"] : \"\"+datum[\"Species\"]}"
           },
-          "x": {"scale": "x", "field": "Species", "band": 0.5},
-          "y": {"scale": "y", "field": "upper_box_Body Mass (g)"},
-          "y2": {"scale": "y", "field": "upper_whisker_Body Mass (g)"}
+          "x": {
+            "scale": "x",
+            "field": "Species",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "upper_box_Body Mass (g)"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "upper_whisker_Body Mass (g)"
+          }
         }
       }
     },
     {
       "name": "layer_2_marks",
       "type": "rect",
-      "style": ["bar", "boxplot-box"],
-      "from": {"data": "data_2"},
+      "style": [
+        "bar",
+        "boxplot-box"
+      ],
+      "from": {
+        "data": "data_2"
+      },
       "encode": {
         "update": {
-          "ariaRoleDescription": {"value": "box"},
-          "fill": {"scale": "color", "field": "Species"},
+          "ariaRoleDescription": {
+            "value": "box"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "Species"
+          },
           "tooltip": {
             "signal": "{\"Max of Body Mass (g)\": format(datum[\"upper_whisker_Body Mass (g)\"], \"\"), \"Q3 of Body Mass (g)\": format(datum[\"upper_box_Body Mass (g)\"], \"\"), \"Median of Body Mass (g)\": format(datum[\"mid_box_Body Mass (g)\"], \"\"), \"Q1 of Body Mass (g)\": format(datum[\"lower_box_Body Mass (g)\"], \"\"), \"Min of Body Mass (g)\": format(datum[\"lower_whisker_Body Mass (g)\"], \"\"), \"Species\": isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], '\\n') : datum[\"Species\"] : \"\"+datum[\"Species\"]}"
           },
           "description": {
             "signal": "\"Species: \" + (isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], ' ') : datum[\"Species\"] : \"\"+datum[\"Species\"]) + \"; Body Mass (g): \" + (format(datum[\"lower_box_Body Mass (g)\"], \"\")) + \"; upper_box_Body Mass (g): \" + (format(datum[\"upper_box_Body Mass (g)\"], \"\")) + \"; Max of Body Mass (g): \" + (format(datum[\"upper_whisker_Body Mass (g)\"], \"\")) + \"; Q3 of Body Mass (g): \" + (format(datum[\"upper_box_Body Mass (g)\"], \"\")) + \"; Median of Body Mass (g): \" + (format(datum[\"mid_box_Body Mass (g)\"], \"\")) + \"; Q1 of Body Mass (g): \" + (format(datum[\"lower_box_Body Mass (g)\"], \"\")) + \"; Min of Body Mass (g): \" + (format(datum[\"lower_whisker_Body Mass (g)\"], \"\"))"
           },
-          "xc": {"scale": "x", "field": "Species", "band": 0.5},
-          "width": {"value": 14},
-          "y": {"scale": "y", "field": "lower_box_Body Mass (g)"},
-          "y2": {"scale": "y", "field": "upper_box_Body Mass (g)"}
+          "xc": {
+            "scale": "x",
+            "field": "Species",
+            "band": 0.5
+          },
+          "width": {
+            "value": 14
+          },
+          "y": {
+            "scale": "y",
+            "field": "lower_box_Body Mass (g)"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "upper_box_Body Mass (g)"
+          }
         }
       }
     },
     {
       "name": "layer_3_marks",
       "type": "rect",
-      "style": ["tick", "boxplot-median"],
+      "style": [
+        "tick",
+        "boxplot-median"
+      ],
       "aria": false,
-      "from": {"data": "data_3"},
+      "from": {
+        "data": "data_3"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
+          "opacity": {
+            "value": 0.7
+          },
           "fill": [
             {
               "test": "datum['lower_box_Body Mass (g)'] >= datum['upper_box_Body Mass (g)']",
               "scale": "color",
               "field": "Species"
             },
-            {"value": "white"}
+            {
+              "value": "white"
+            }
           ],
           "tooltip": {
             "signal": "{\"Max of Body Mass (g)\": format(datum[\"upper_whisker_Body Mass (g)\"], \"\"), \"Q3 of Body Mass (g)\": format(datum[\"upper_box_Body Mass (g)\"], \"\"), \"Median of Body Mass (g)\": format(datum[\"mid_box_Body Mass (g)\"], \"\"), \"Q1 of Body Mass (g)\": format(datum[\"lower_box_Body Mass (g)\"], \"\"), \"Min of Body Mass (g)\": format(datum[\"lower_whisker_Body Mass (g)\"], \"\"), \"Species\": isValid(datum[\"Species\"]) ? isArray(datum[\"Species\"]) ? join(datum[\"Species\"], '\\n') : datum[\"Species\"] : \"\"+datum[\"Species\"]}"
           },
-          "xc": {"scale": "x", "field": "Species", "band": 0.5},
-          "width": {"value": 14},
-          "yc": {"scale": "y", "field": "mid_box_Body Mass (g)"},
-          "height": {"value": 1}
+          "xc": {
+            "scale": "x",
+            "field": "Species",
+            "band": 0.5
+          },
+          "width": {
+            "value": 14
+          },
+          "yc": {
+            "scale": "y",
+            "field": "mid_box_Body Mass (g)"
+          },
+          "height": {
+            "value": 1
+          }
         }
       }
     }
@@ -170,14 +262,30 @@
       "type": "band",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "Species"},
-          {"data": "data_1", "field": "Species"},
-          {"data": "data_2", "field": "Species"},
-          {"data": "data_3", "field": "Species"}
+          {
+            "data": "data_0",
+            "field": "Species"
+          },
+          {
+            "data": "data_1",
+            "field": "Species"
+          },
+          {
+            "data": "data_2",
+            "field": "Species"
+          },
+          {
+            "data": "data_3",
+            "field": "Species"
+          }
         ],
         "sort": true
       },
-      "range": {"step": {"signal": "x_step"}},
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0,
       "paddingOuter": 0
     },
@@ -186,16 +294,42 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "lower_whisker_Body Mass (g)"},
-          {"data": "data_0", "field": "lower_box_Body Mass (g)"},
-          {"data": "data_1", "field": "upper_box_Body Mass (g)"},
-          {"data": "data_1", "field": "upper_whisker_Body Mass (g)"},
-          {"data": "data_2", "field": "lower_box_Body Mass (g)"},
-          {"data": "data_2", "field": "upper_box_Body Mass (g)"},
-          {"data": "data_3", "field": "mid_box_Body Mass (g)"}
+          {
+            "data": "data_0",
+            "field": "lower_whisker_Body Mass (g)"
+          },
+          {
+            "data": "data_0",
+            "field": "lower_box_Body Mass (g)"
+          },
+          {
+            "data": "data_1",
+            "field": "upper_box_Body Mass (g)"
+          },
+          {
+            "data": "data_1",
+            "field": "upper_whisker_Body Mass (g)"
+          },
+          {
+            "data": "data_2",
+            "field": "lower_box_Body Mass (g)"
+          },
+          {
+            "data": "data_2",
+            "field": "upper_box_Body Mass (g)"
+          },
+          {
+            "data": "data_3",
+            "field": "mid_box_Body Mass (g)"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "zero": false,
       "nice": true
     },
@@ -204,8 +338,14 @@
       "type": "ordinal",
       "domain": {
         "fields": [
-          {"data": "data_2", "field": "Species"},
-          {"data": "data_3", "field": "Species"}
+          {
+            "data": "data_2",
+            "field": "Species"
+          },
+          {
+            "data": "data_3",
+            "field": "Species"
+          }
         ],
         "sort": true
       },
@@ -218,7 +358,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -243,7 +385,9 @@
       "grid": false,
       "title": "Body Mass (g)",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

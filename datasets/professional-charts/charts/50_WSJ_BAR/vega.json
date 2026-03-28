@@ -3,31 +3,71 @@
   "description": "Performance during the pandemic bull market and current bear market",
   "width": 720,
   "height": 230,
-  "padding": { "left": 20, "right": 20, "top": 18, "bottom": 55 },
+  "padding": {
+    "left": 20,
+    "right": 20,
+    "top": 18,
+    "bottom": 55
+  },
   "background": "white",
   "data": [
     {
       "name": "stocks",
       "values": [
-        { "name": "Nvidia", "bear": -48, "bull": 466 },
-        { "name": "Apple", "bear": -28, "bull": 224 },
-        { "name": "Alphabet", "bear": -27, "bull": 175 },
-        { "name": "Microsoft", "bear": -28, "bull": 146 },
-        { "name": "Meta Platforms", "bear": -51, "bull": 129 }
+        {
+          "name": "Nvidia",
+          "bear": -48,
+          "bull": 466
+        },
+        {
+          "name": "Apple",
+          "bear": -28,
+          "bull": 224
+        },
+        {
+          "name": "Alphabet",
+          "bear": -27,
+          "bull": 175
+        },
+        {
+          "name": "Microsoft",
+          "bear": -28,
+          "bull": 146
+        },
+        {
+          "name": "Meta Platforms",
+          "bear": -51,
+          "bull": 129
+        }
       ]
     }
   ],
   "signals": [
-    { "name": "junction", "value": 160 },
-    { "name": "leftEdge", "value": 20 },
-    { "name": "rightEdge", "value": 420 },
-    { "name": "textPanelX", "value": 470 }
+    {
+      "name": "junction",
+      "value": 160
+    },
+    {
+      "name": "leftEdge",
+      "value": 20
+    },
+    {
+      "name": "rightEdge",
+      "value": 420
+    },
+    {
+      "name": "textPanelX",
+      "value": 470
+    }
   ],
   "scales": [
     {
       "name": "y",
       "type": "band",
-      "domain": { "data": "stocks", "field": "name" },
+      "domain": {
+        "data": "stocks",
+        "field": "name"
+      },
       "range": "height",
       "paddingInner": 0.35,
       "paddingOuter": 0.15
@@ -35,16 +75,36 @@
     {
       "name": "bearX",
       "type": "linear",
-      "domain": [-60, 0],
-      "range": [{ "signal": "junction" }, { "signal": "leftEdge" }],
+      "domain": [
+        -60,
+        0
+      ],
+      "range": [
+        {
+          "signal": "junction"
+        },
+        {
+          "signal": "leftEdge"
+        }
+      ],
       "nice": false,
       "zero": false
     },
     {
       "name": "bullX",
       "type": "linear",
-      "domain": [0, 480],
-      "range": [{ "signal": "junction" }, { "signal": "rightEdge" }],
+      "domain": [
+        0,
+        480
+      ],
+      "range": [
+        {
+          "signal": "junction"
+        },
+        {
+          "signal": "rightEdge"
+        }
+      ],
       "nice": false,
       "zero": true
     }
@@ -55,10 +115,18 @@
       "name": "legend",
       "encode": {
         "enter": {
-          "x": { "value": 0 },
-          "y": { "value": -8 },
-          "width": { "signal": "width" },
-          "height": { "value": 24 }
+          "x": {
+            "value": 0
+          },
+          "y": {
+            "value": -8
+          },
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "value": 24
+          }
         }
       },
       "marks": [
@@ -66,11 +134,21 @@
           "type": "rect",
           "encode": {
             "enter": {
-              "x": { "value": 10 },
-              "y": { "value": 6 },
-              "width": { "value": 10 },
-              "height": { "value": 10 },
-              "fill": { "value": "#6b6b6b" }
+              "x": {
+                "value": 10
+              },
+              "y": {
+                "value": 6
+              },
+              "width": {
+                "value": 10
+              },
+              "height": {
+                "value": 10
+              },
+              "fill": {
+                "value": "#6b6b6b"
+              }
             }
           }
         },
@@ -78,13 +156,27 @@
           "type": "text",
           "encode": {
             "enter": {
-              "x": { "value": 26 },
-              "y": { "value": 14 },
-              "text": { "value": "Current bear market" },
-              "fill": { "value": "#333333" },
-              "font": { "value": "sans-serif" },
-              "fontSize": { "value": 12 },
-              "baseline": { "value": "middle" }
+              "x": {
+                "value": 26
+              },
+              "y": {
+                "value": 14
+              },
+              "text": {
+                "value": "Current bear market"
+              },
+              "fill": {
+                "value": "#333333"
+              },
+              "font": {
+                "value": "sans-serif"
+              },
+              "fontSize": {
+                "value": 12
+              },
+              "baseline": {
+                "value": "middle"
+              }
             }
           }
         },
@@ -92,11 +184,21 @@
           "type": "rect",
           "encode": {
             "enter": {
-              "x": { "value": 150 },
-              "y": { "value": 6 },
-              "width": { "value": 10 },
-              "height": { "value": 10 },
-              "fill": { "value": "#e3c342" }
+              "x": {
+                "value": 150
+              },
+              "y": {
+                "value": 6
+              },
+              "width": {
+                "value": 10
+              },
+              "height": {
+                "value": 10
+              },
+              "fill": {
+                "value": "#e3c342"
+              }
             }
           }
         },
@@ -104,109 +206,232 @@
           "type": "text",
           "encode": {
             "enter": {
-              "x": { "value": 166 },
-              "y": { "value": 14 },
-              "text": { "value": "Pandemic bull market" },
-              "fill": { "value": "#333333" },
-              "font": { "value": "sans-serif" },
-              "fontSize": { "value": 12 },
-              "baseline": { "value": "middle" }
+              "x": {
+                "value": 166
+              },
+              "y": {
+                "value": 14
+              },
+              "text": {
+                "value": "Pandemic bull market"
+              },
+              "fill": {
+                "value": "#333333"
+              },
+              "font": {
+                "value": "sans-serif"
+              },
+              "fontSize": {
+                "value": 12
+              },
+              "baseline": {
+                "value": "middle"
+              }
             }
           }
         }
       ]
     },
-
     {
       "type": "rect",
-      "from": { "data": "stocks" },
+      "from": {
+        "data": "stocks"
+      },
       "encode": {
         "enter": {
-          "y": { "scale": "y", "field": "name" },
-          "height": { "scale": "y", "band": 1 },
-          "x": { "scale": "bearX", "field": "bear" },
-          "x2": { "scale": "bearX", "value": 0 },
-          "fill": { "value": "#6b6b6b" }
+          "y": {
+            "scale": "y",
+            "field": "name"
+          },
+          "height": {
+            "scale": "y",
+            "band": 1
+          },
+          "x": {
+            "scale": "bearX",
+            "field": "bear"
+          },
+          "x2": {
+            "scale": "bearX",
+            "value": 0
+          },
+          "fill": {
+            "value": "#6b6b6b"
+          }
         }
       }
     },
-
     {
       "type": "rect",
-      "from": { "data": "stocks" },
+      "from": {
+        "data": "stocks"
+      },
       "encode": {
         "enter": {
-          "y": { "scale": "y", "field": "name" },
-          "height": { "scale": "y", "band": 1 },
-          "x": { "scale": "bullX", "value": 0 },
-          "x2": { "scale": "bullX", "field": "bull" },
-          "fill": { "value": "#e3c342" }
+          "y": {
+            "scale": "y",
+            "field": "name"
+          },
+          "height": {
+            "scale": "y",
+            "band": 1
+          },
+          "x": {
+            "scale": "bullX",
+            "value": 0
+          },
+          "x2": {
+            "scale": "bullX",
+            "field": "bull"
+          },
+          "fill": {
+            "value": "#e3c342"
+          }
         }
       }
     },
-
     {
       "type": "text",
-      "from": { "data": "stocks" },
+      "from": {
+        "data": "stocks"
+      },
       "encode": {
         "enter": {
-          "x": { "signal": "junction", "offset": 10 },
-          "y": { "scale": "y", "field": "name", "band": 0.5 },
-          "text": { "field": "name" },
-          "fill": { "value": "#111111" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 13 },
-          "fontWeight": { "value": "bold" },
-          "baseline": { "value": "middle" },
-          "align": { "value": "left" }
+          "x": {
+            "signal": "junction",
+            "offset": 10
+          },
+          "y": {
+            "scale": "y",
+            "field": "name",
+            "band": 0.5
+          },
+          "text": {
+            "field": "name"
+          },
+          "fill": {
+            "value": "#111111"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 13
+          },
+          "fontWeight": {
+            "value": "bold"
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "align": {
+            "value": "left"
+          }
         }
       }
     },
-
     {
       "type": "text",
-      "from": { "data": "stocks" },
+      "from": {
+        "data": "stocks"
+      },
       "encode": {
         "enter": {
-          "x": { "scale": "bearX", "field": "bear", "offset": -6 },
-          "y": { "scale": "y", "field": "name", "band": 0.5 },
-          "text": { "signal": "format(datum.bear, '+d') + '%'" },
-          "fill": { "value": "#6b6b6b" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 12 },
-          "baseline": { "value": "middle" },
-          "align": { "value": "right" }
+          "x": {
+            "scale": "bearX",
+            "field": "bear",
+            "offset": -6
+          },
+          "y": {
+            "scale": "y",
+            "field": "name",
+            "band": 0.5
+          },
+          "text": {
+            "signal": "format(datum.bear, '+d') + '%'"
+          },
+          "fill": {
+            "value": "#6b6b6b"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "align": {
+            "value": "right"
+          }
         }
       }
     },
-
     {
       "type": "text",
-      "from": { "data": "stocks" },
+      "from": {
+        "data": "stocks"
+      },
       "encode": {
         "enter": {
-          "x": { "scale": "bullX", "field": "bull", "offset": 6 },
-          "y": { "scale": "y", "field": "name", "band": 0.5 },
-          "text": { "signal": "format(datum.bull, '+d')" },
-          "fill": { "value": "#333333" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 12 },
-          "baseline": { "value": "middle" },
-          "align": { "value": "left" }
+          "x": {
+            "scale": "bullX",
+            "field": "bull",
+            "offset": 6
+          },
+          "y": {
+            "scale": "y",
+            "field": "name",
+            "band": 0.5
+          },
+          "text": {
+            "signal": "format(datum.bull, '+d')"
+          },
+          "fill": {
+            "value": "#333333"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "align": {
+            "value": "left"
+          }
         }
       }
     },
-
     {
       "type": "rule",
       "encode": {
         "enter": {
-          "x": { "scale": "bearX", "value": -22 },
-          "y": { "value": 10 },
-          "y2": { "signal": "height - 10" },
-          "stroke": { "value": "#111111" },
-          "strokeWidth": { "value": 2 },
-          "strokeDash": { "value": [2, 3] }
+          "x": {
+            "scale": "bearX",
+            "value": -22
+          },
+          "y": {
+            "value": 10
+          },
+          "y2": {
+            "signal": "height - 10"
+          },
+          "stroke": {
+            "value": "#111111"
+          },
+          "strokeWidth": {
+            "value": 2
+          },
+          "strokeDash": {
+            "value": [
+              2,
+              3
+            ]
+          }
         }
       }
     },
@@ -214,29 +439,63 @@
       "type": "rule",
       "encode": {
         "enter": {
-          "x": { "scale": "bullX", "value": 114 },
-          "y": { "value": 10 },
-          "y2": { "signal": "height - 10" },
-          "stroke": { "value": "#111111" },
-          "strokeWidth": { "value": 2 },
-          "strokeDash": { "value": [2, 3] }
+          "x": {
+            "scale": "bullX",
+            "value": 114
+          },
+          "y": {
+            "value": 10
+          },
+          "y2": {
+            "signal": "height - 10"
+          },
+          "stroke": {
+            "value": "#111111"
+          },
+          "strokeWidth": {
+            "value": 2
+          },
+          "strokeDash": {
+            "value": [
+              2,
+              3
+            ]
+          }
         }
       }
     },
-
     {
       "type": "text",
       "encode": {
         "enter": {
-          "x": { "scale": "bearX", "value": -22 },
-          "y": { "signal": "height + 22" },
-          "text": { "value": "S&P 500\nbear market\n-22%" },
-          "fill": { "value": "#333333" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 11 },
-          "align": { "value": "center" },
-          "baseline": { "value": "top" },
-          "lineHeight": { "value": 13 }
+          "x": {
+            "scale": "bearX",
+            "value": -22
+          },
+          "y": {
+            "signal": "height + 22"
+          },
+          "text": {
+            "value": "S&P 500\nbear market\n-22%"
+          },
+          "fill": {
+            "value": "#333333"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 11
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "top"
+          },
+          "lineHeight": {
+            "value": 13
+          }
         }
       }
     },
@@ -244,35 +503,71 @@
       "type": "text",
       "encode": {
         "enter": {
-          "x": { "scale": "bullX", "value": 114 },
-          "y": { "signal": "height + 22" },
-          "text": { "value": "S&P 500\nbull market\n+114%" },
-          "fill": { "value": "#333333" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 11 },
-          "align": { "value": "center" },
-          "baseline": { "value": "top" },
-          "lineHeight": { "value": 13 }
+          "x": {
+            "scale": "bullX",
+            "value": 114
+          },
+          "y": {
+            "signal": "height + 22"
+          },
+          "text": {
+            "value": "S&P 500\nbull market\n+114%"
+          },
+          "fill": {
+            "value": "#333333"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 11
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "top"
+          },
+          "lineHeight": {
+            "value": 13
+          }
         }
       }
     },
-
     {
       "type": "text",
       "encode": {
         "enter": {
-          "x": { "signal": "textPanelX" },
-          "y": { "value": 95 },
+          "x": {
+            "signal": "textPanelX"
+          },
+          "y": {
+            "value": 95
+          },
           "text": {
             "value": "Performance during the\npandemic bull market and\ncurrent bear market"
           },
-          "fill": { "value": "#333333" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 14 },
-          "fontWeight": { "value": "bold" },
-          "align": { "value": "left" },
-          "baseline": { "value": "top" },
-          "lineHeight": { "value": 18 }
+          "fill": {
+            "value": "#333333"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 14
+          },
+          "fontWeight": {
+            "value": "bold"
+          },
+          "align": {
+            "value": "left"
+          },
+          "baseline": {
+            "value": "top"
+          },
+          "lineHeight": {
+            "value": 18
+          }
         }
       }
     },
@@ -280,20 +575,35 @@
       "type": "text",
       "encode": {
         "enter": {
-          "x": { "signal": "textPanelX" },
-          "y": { "value": 158 },
+          "x": {
+            "signal": "textPanelX"
+          },
+          "y": {
+            "value": 158
+          },
           "text": {
             "value": "Note: Bull-market performance\nwas March 23, 2020, through the\nindex’s record close on Jan. 3, 2022.\nBear market is since Jan. 3.\n\nSource: FactSet"
           },
-          "fill": { "value": "#777777" },
-          "font": { "value": "sans-serif" },
-          "fontSize": { "value": 11 },
-          "align": { "value": "left" },
-          "baseline": { "value": "top" },
-          "lineHeight": { "value": 14 }
+          "fill": {
+            "value": "#777777"
+          },
+          "font": {
+            "value": "sans-serif"
+          },
+          "fontSize": {
+            "value": 11
+          },
+          "align": {
+            "value": "left"
+          },
+          "baseline": {
+            "value": "top"
+          },
+          "lineHeight": {
+            "value": 14
+          }
         }
       }
     }
   ]
 }
-

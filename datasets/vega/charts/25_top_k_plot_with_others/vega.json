@@ -5,28 +5,45 @@
   "height": 410,
   "padding": 5,
   "autosize": "fit",
-
   "signals": [
     {
-      "name": "k", "value": 20,
-      "bind": {"input": "range", "min": 10, "max": 30, "step": 1}
+      "name": "k",
+      "value": 20,
+      "bind": {
+        "input": "range",
+        "min": 10,
+        "max": 30,
+        "step": 1
+      }
     },
     {
-      "name": "op", "value": "average",
-      "bind": {"input": "select", "options": ["average", "median", "sum"]}
+      "name": "op",
+      "value": "average",
+      "bind": {
+        "input": "select",
+        "options": [
+          "average",
+          "median",
+          "sum"
+        ]
+      }
     },
     {
       "name": "label",
-      "value": {"average": "Average", "median": "Median", "sum": "Total"}
+      "value": {
+        "average": "Average",
+        "median": "Median",
+        "sum": "Total"
+      }
     }
   ],
-
   "title": {
-    "text": {"signal": "'Top Directors by ' + label[op] + ' Worldwide Gross'"},
+    "text": {
+      "signal": "'Top Directors by ' + label[op] + ' Worldwide Gross'"
+    },
     "anchor": "start",
     "frame": "group"
   },
-
   "data": [
     {
       "name": "source",
@@ -44,15 +61,33 @@
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Director"],
-          "ops": [{"signal": "op"}],
-          "fields": ["Worldwide Gross"],
-          "as": ["Gross"]
+          "groupby": [
+            "Director"
+          ],
+          "ops": [
+            {
+              "signal": "op"
+            }
+          ],
+          "fields": [
+            "Worldwide Gross"
+          ],
+          "as": [
+            "Gross"
+          ]
         },
         {
           "type": "window",
-          "sort": {"field": "Gross", "order": "descending"},
-          "ops": ["row_number"], "as": ["rank"]
+          "sort": {
+            "field": "Gross",
+            "order": "descending"
+          },
+          "ops": [
+            "row_number"
+          ],
+          "as": [
+            "rank"
+          ]
         }
       ]
     },
@@ -64,8 +99,12 @@
           "type": "lookup",
           "from": "ranks",
           "key": "Director",
-          "values": ["rank"],
-          "fields": ["Director"]
+          "values": [
+            "rank"
+          ],
+          "fields": [
+            "Director"
+          ]
         },
         {
           "type": "formula",
@@ -74,35 +113,60 @@
         },
         {
           "type": "aggregate",
-          "groupby": ["Category"],
-          "ops": [{"signal": "op"}],
-          "fields": ["Worldwide Gross"],
-          "as": ["Gross"]
+          "groupby": [
+            "Category"
+          ],
+          "ops": [
+            {
+              "signal": "op"
+            }
+          ],
+          "fields": [
+            "Worldwide Gross"
+          ],
+          "as": [
+            "Gross"
+          ]
         }
       ]
     }
   ],
-
   "marks": [
     {
       "type": "rect",
-      "from": {"data": "directors"},
+      "from": {
+        "data": "directors"
+      },
       "encode": {
         "update": {
-          "x": {"scale": "x", "value": 0},
-          "x2": {"scale": "x", "field": "Gross"},
-          "y": {"scale": "y", "field": "Category"},
-          "height": {"scale": "y", "band": 1}
+          "x": {
+            "scale": "x",
+            "value": 0
+          },
+          "x2": {
+            "scale": "x",
+            "field": "Gross"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Category"
+          },
+          "height": {
+            "scale": "y",
+            "band": 1
+          }
         }
       }
     }
   ],
-
   "scales": [
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "directors", "field": "Gross"},
+      "domain": {
+        "data": "directors",
+        "field": "Gross"
+      },
       "range": "width",
       "nice": true
     },
@@ -110,14 +174,18 @@
       "name": "y",
       "type": "band",
       "domain": {
-        "data": "directors", "field": "Category",
-        "sort": {"op": "max", "field": "Gross", "order": "descending"}
+        "data": "directors",
+        "field": "Category",
+        "sort": {
+          "op": "max",
+          "field": "Gross",
+          "order": "descending"
+        }
       },
       "range": "height",
       "padding": 0.1
     }
   ],
-
   "axes": [
     {
       "scale": "x",

@@ -8,14 +8,27 @@
     {
       "name": "source_0",
       "url": "data/movies.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Major Genre"],
-          "ops": ["count", "mean"],
-          "fields": [null, "IMDB Rating"],
-          "as": ["__count", "mean_IMDB Rating"]
+          "groupby": [
+            "Major Genre"
+          ],
+          "ops": [
+            "count",
+            "mean"
+          ],
+          "fields": [
+            null,
+            "IMDB Rating"
+          ],
+          "as": [
+            "__count",
+            "mean_IMDB Rating"
+          ]
         }
       ]
     },
@@ -31,7 +44,10 @@
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 16},
+    {
+      "name": "y_step",
+      "value": 16
+    },
     {
       "name": "height",
       "update": "bandspace(domain('y').length, 0.1, 0.05) * y_step"
@@ -41,40 +57,75 @@
     {
       "name": "layer_0_marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "data_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#ddd"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "value": "#ddd"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"Mean IMDB Ratings: \" + (format(datum[\"mean_IMDB Rating\"], \"\")) + \"; Major Genre: \" + (isValid(datum[\"Major Genre\"]) ? isArray(datum[\"Major Genre\"]) ? join(datum[\"Major Genre\"], ' ') : datum[\"Major Genre\"] : \"\"+datum[\"Major Genre\"])"
           },
-          "x": {"scale": "x", "field": "mean_IMDB Rating"},
-          "x2": {"scale": "x", "value": 0},
-          "y": {"scale": "y", "field": "Major Genre"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "mean_IMDB Rating"
+          },
+          "x2": {
+            "scale": "x",
+            "value": 0
+          },
+          "y": {
+            "scale": "y",
+            "field": "Major Genre"
+          },
+          "height": {
+            "signal": "max(0.25, bandwidth('y'))"
+          }
         }
       }
     },
     {
       "name": "layer_1_marks",
       "type": "text",
-      "style": ["text"],
-      "from": {"data": "source_0"},
+      "style": [
+        "text"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "align": {"value": "left"},
-          "fill": {"value": "black"},
+          "align": {
+            "value": "left"
+          },
+          "fill": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"Major Genre: \" + (isValid(datum[\"Major Genre\"]) ? isArray(datum[\"Major Genre\"]) ? join(datum[\"Major Genre\"], ' ') : datum[\"Major Genre\"] : \"\"+datum[\"Major Genre\"]) + \"; Count of Records: \" + (format(datum[\"__count\"], \"\"))"
           },
-          "x": {"value": 5},
-          "y": {"scale": "y", "field": "Major Genre", "band": 0.5},
+          "x": {
+            "value": 5
+          },
+          "y": {
+            "scale": "y",
+            "field": "Major Genre",
+            "band": 0.5
+          },
           "text": {
             "signal": "isValid(datum[\"Major Genre\"]) ? datum[\"Major Genre\"] : \"\"+datum[\"Major Genre\"]"
           },
-          "baseline": {"value": "middle"}
+          "baseline": {
+            "value": "middle"
+          }
         }
       }
     }
@@ -83,8 +134,16 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": [0, 10],
-      "range": [0, {"signal": "width"}],
+      "domain": [
+        0,
+        10
+      ],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "zero": true
     },
     {
@@ -92,12 +151,22 @@
       "type": "band",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "Major Genre"},
-          {"data": "source_0", "field": "Major Genre"}
+          {
+            "data": "data_0",
+            "field": "Major Genre"
+          },
+          {
+            "data": "source_0",
+            "field": "Major Genre"
+          }
         ],
         "sort": true
       },
-      "range": {"step": {"signal": "y_step"}},
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     }
@@ -108,7 +177,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -124,7 +195,9 @@
       "title": "Mean IMDB Ratings",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     }
   ]

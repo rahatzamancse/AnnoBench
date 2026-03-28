@@ -7,7 +7,13 @@
   "height": 300,
   "style": "cell",
   "data": [
-    {"name": "source_0", "url": "data/cars.json", "format": {"type": "json"}},
+    {
+      "name": "source_0",
+      "url": "data/cars.json",
+      "format": {
+        "type": "json"
+      }
+    },
     {
       "name": "data_0",
       "source": "source_0",
@@ -25,7 +31,11 @@
         {
           "type": "aggregate",
           "groupby": [],
-          "ops": ["mean", "mean", "stdev"],
+          "ops": [
+            "mean",
+            "mean",
+            "stdev"
+          ],
           "fields": [
             "Miles_per_Gallon",
             "Miles_per_Gallon",
@@ -74,58 +84,112 @@
     {
       "name": "layer_0_marks",
       "type": "symbol",
-      "style": ["point"],
-      "from": {"data": "data_0"},
+      "style": [
+        "point"
+      ],
+      "from": {
+        "data": "data_0"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.7},
-          "fill": {"value": "transparent"},
-          "stroke": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "point"},
+          "opacity": {
+            "value": 0.7
+          },
+          "fill": {
+            "value": "transparent"
+          },
+          "stroke": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "point"
+          },
           "description": {
             "signal": "\"Horsepower: \" + (format(datum[\"Horsepower\"], \"\")) + \"; Miles_per_Gallon: \" + (format(datum[\"Miles_per_Gallon\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "Horsepower"},
-          "y": {"scale": "y", "field": "Miles_per_Gallon"}
+          "x": {
+            "scale": "x",
+            "field": "Horsepower"
+          },
+          "y": {
+            "scale": "y",
+            "field": "Miles_per_Gallon"
+          }
         }
       }
     },
     {
       "name": "layer_1_layer_0_marks",
       "type": "rect",
-      "style": ["rect", "errorband-band"],
-      "from": {"data": "data_3"},
+      "style": [
+        "rect",
+        "errorband-band"
+      ],
+      "from": {
+        "data": "data_3"
+      },
       "encode": {
         "update": {
-          "opacity": {"value": 0.2},
-          "fill": {"value": "#4c78a8"},
+          "opacity": {
+            "value": 0.2
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
           "tooltip": {
             "signal": "{\"Mean of Miles per Gallon\": format(datum[\"center_Miles_per_Gallon\"], \"\"), \"Mean + stdev of Miles per Gallon\": format(datum[\"upper_Miles_per_Gallon\"], \"\"), \"Mean - stdev of Miles per Gallon\": format(datum[\"lower_Miles_per_Gallon\"], \"\")}"
           },
           "description": {
             "signal": "\"Miles per Gallon: \" + (format(datum[\"lower_Miles_per_Gallon\"], \"\")) + \"; upper_Miles_per_Gallon: \" + (format(datum[\"upper_Miles_per_Gallon\"], \"\")) + \"; Mean of Miles per Gallon: \" + (format(datum[\"center_Miles_per_Gallon\"], \"\")) + \"; Mean + stdev of Miles per Gallon: \" + (format(datum[\"upper_Miles_per_Gallon\"], \"\")) + \"; Mean - stdev of Miles per Gallon: \" + (format(datum[\"lower_Miles_per_Gallon\"], \"\"))"
           },
-          "x": {"field": {"group": "width"}},
-          "x2": {"value": 0},
-          "y": {"scale": "y", "field": "lower_Miles_per_Gallon"},
-          "y2": {"scale": "y", "field": "upper_Miles_per_Gallon"}
+          "x": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "x2": {
+            "value": 0
+          },
+          "y": {
+            "scale": "y",
+            "field": "lower_Miles_per_Gallon"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "upper_Miles_per_Gallon"
+          }
         }
       }
     },
     {
       "name": "layer_2_marks",
       "type": "rule",
-      "style": ["rule"],
-      "from": {"data": "data_2"},
+      "style": [
+        "rule"
+      ],
+      "from": {
+        "data": "data_2"
+      },
       "encode": {
         "update": {
-          "stroke": {"value": "black"},
+          "stroke": {
+            "value": "black"
+          },
           "description": {
             "signal": "\"Mean of Miles_per_Gallon: \" + (format(datum[\"mean_Miles_per_Gallon\"], \"\"))"
           },
-          "x": {"field": {"group": "width"}},
-          "x2": {"value": 0},
-          "y": {"scale": "y", "field": "mean_Miles_per_Gallon"}
+          "x": {
+            "field": {
+              "group": "width"
+            }
+          },
+          "x2": {
+            "value": 0
+          },
+          "y": {
+            "scale": "y",
+            "field": "mean_Miles_per_Gallon"
+          }
         }
       }
     }
@@ -134,8 +198,16 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "data_0", "field": "Horsepower"},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "data_0",
+        "field": "Horsepower"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
@@ -144,13 +216,30 @@
       "type": "linear",
       "domain": {
         "fields": [
-          {"data": "data_0", "field": "Miles_per_Gallon"},
-          {"data": "data_3", "field": "lower_Miles_per_Gallon"},
-          {"data": "data_3", "field": "upper_Miles_per_Gallon"},
-          {"data": "data_2", "field": "mean_Miles_per_Gallon"}
+          {
+            "data": "data_0",
+            "field": "Miles_per_Gallon"
+          },
+          {
+            "data": "data_3",
+            "field": "lower_Miles_per_Gallon"
+          },
+          {
+            "data": "data_3",
+            "field": "upper_Miles_per_Gallon"
+          },
+          {
+            "data": "data_2",
+            "field": "mean_Miles_per_Gallon"
+          }
         ]
       },
-      "range": [{"signal": "height"}, 0],
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -161,7 +250,9 @@
       "orient": "bottom",
       "gridScale": "y",
       "grid": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -175,7 +266,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -191,7 +284,9 @@
       "title": "Horsepower",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {
@@ -200,7 +295,9 @@
       "grid": false,
       "title": "Miles per Gallon",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

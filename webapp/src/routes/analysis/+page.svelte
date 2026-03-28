@@ -3,18 +3,17 @@
 	import {
 		Loader2,
 		Check,
-		Filter,
 		BarChart3,
 		Eye,
-		ListChecks,
 		ChevronDown,
 		ChevronRight,
 		Play,
-		History,
 		Download,
 		Layers,
 		Users
 	} from 'lucide-svelte';
+	import FilterSelection from '$lib/components/FilterSelection.svelte';
+	import { taskKey, taskResultKeyFromResult } from '$lib/utils';
 	import { goto } from '$app/navigation';
 	import {
 		analysisState,
@@ -39,7 +38,11 @@
 		ViolinCellSpec,
 		ViolinChartSpec
 	} from '$lib/d3/chartTypes';
-	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
+	import {
+		DIMENSION_LABELS,
+		compareChartDescriptionLevelKey,
+		type DimensionKey
+	} from '$lib/constants';
 	import {
 		buildVlmJudgeRatingsFromResults,
 		computeAgreementStats,
@@ -76,27 +79,26 @@
 		axisPointerShadow: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)'
 	});
 
-	// ── Filter state ──────────────────────────────────────────────────
-	let filterModels = $state<string[]>([]);
-	let filterDatasets = $state<string[]>([]);
-	let filterInputTypes = $state<string[]>([]);
-	let filterOutputTypes = $state<string[]>([]);
-	let filterPromptLevels = $state<string[]>([]);
-	let filterDescLevels = $state<string[]>([]);
+	// ── Filter state (evaluator-specific, not in shared FilterSelection) ─
 	let filterEvaluators = $state<string[]>([]);
 	let filterVlmJudges = $state<string[]>([]);
-	/** mean = one scalar per result per side; all = each evaluator/judge score is its own sample */
 	let evaluatorSampleMode = $state<'mean' | 'all'>('all');
 
-	// ── Selection state ───────────────────────────────────────────────
-	let selectedKeys = $state<Set<string>>(new Set());
+	// ── Bound state from FilterSelection component ────────────────────
+	let runFilteredResults = $state<AnalysisResult[]>([]);
+	let selectedResults = $state<AnalysisResult[]>([]);
+	let selectedRunIds = $state<Set<string>>(new Set());
 	let selectionMode = $state<'all' | 'manual'>('all');
-	let selectedConfigKeys = $state<Set<string>>(new Set());
-	let configHistoryExpanded = $state(true);
 
 	// ── Viz dimension selector ────────────────────────────────────────
 	let selectedDimension = $state<DimensionKey>('input_output');
 	let dimensionImpactColorBy = $state<'rubric' | 'feature'>('rubric');
+
+	const dimensionCategoryCompare = $derived.by((): ((a: string, b: string) => number) =>
+		selectedDimension === 'description_level'
+			? compareChartDescriptionLevelKey
+			: (a, b) => a.localeCompare(b)
+	);
 
 	// ── Aggregation mode toggle ──────────────────────────────────────
 	let aggregateByModel = $state(false);
@@ -115,28 +117,10 @@
 	}
 
 	// ── Collapsible sections ──────────────────────────────────────────
-	let filtersExpanded = $state(true);
-	let resultsListExpanded = $state(true);
 	let selectEvaluatorsExpanded = $state(true);
 
-	// ── Unique values from all results ────────────────────────────────
-	const allModelNames = $derived([...new Set(analysisState.results.map((r) => r.model_name))].sort());
+	// ── Unique evaluator values from results (analysis-specific) ──────
 	const allDatasetIds = $derived([...new Set(analysisState.results.map((r) => r.dataset_id))].sort());
-	const allInputTypes = $derived([...new Set(analysisState.results.flatMap((r) => r.inputs_used))].sort());
-	const allOutputTypes = $derived([...new Set(analysisState.results.map((r) => r.output_type).filter(Boolean))].sort());
-	const allPromptLevels = $derived([...new Set(analysisState.results.map((r) => r.prompt_level).filter(Boolean) as string[])].sort());
-	const allDescLevels = $derived.by(() => {
-		const levels = new Set<string>();
-		for (const r of analysisState.results) {
-			if (r.chart_description_levels) {
-				const key = r.chart_description_levels.length === 0 ? 'none' : `level ${r.chart_description_levels.length}`;
-				levels.add(key);
-			} else {
-				levels.add('none');
-			}
-		}
-		return [...levels].sort();
-	});
 
 	const allEvaluatorIds = $derived.by(() => {
 		const ids = new Set<string>();
@@ -148,15 +132,8 @@
 		return [...ids].sort();
 	});
 
-	function configKey(r: AnalysisResult): string {
-		const mi = (r.model_info ?? {}) as Record<string, unknown>;
-		const bc = (r.benchmark_config ?? {}) as Record<string, unknown>;
-		const cfg = (mi.config ?? {}) as Record<string, unknown>;
-		return `${mi.model_name ?? ''}::${cfg.temperature ?? ''}::${[...(bc.input_types as string[] ?? [])].sort().join(',')}::${bc.output_type ?? ''}::${bc.prompt_level ?? ''}::${[...(bc.chart_description_levels as string[] ?? [])].sort().join(',')}`;
-	}
-
 	function resultKey(r: AnalysisResult): string {
-		return `${configKey(r)}::${r.dataset_id}::${r.chart_id}::${r.task_id}`;
+		return taskResultKeyFromResult(r);
 	}
 
 	function descLevelKey(r: AnalysisResult): string {
@@ -164,81 +141,7 @@
 		return `level ${r.chart_description_levels.length}`;
 	}
 
-	// ── Filtered results (before manual selection) ────────────────────
-	const filteredResults = $derived.by(() => {
-		return analysisState.results.filter((r) => {
-			if (filterModels.length > 0 && !filterModels.includes(r.model_name)) return false;
-			if (filterDatasets.length > 0 && !filterDatasets.includes(r.dataset_id)) return false;
-			if (filterInputTypes.length > 0 && !r.inputs_used.some((i) => filterInputTypes.includes(i)))
-				return false;
-			if (filterOutputTypes.length > 0 && !filterOutputTypes.includes(r.output_type)) return false;
-			if (filterPromptLevels.length > 0 && !filterPromptLevels.includes(r.prompt_level ?? ''))
-				return false;
-			if (filterDescLevels.length > 0 && !filterDescLevels.includes(descLevelKey(r))) return false;
-			return true;
-		});
-	});
-
-	// ── Unique model configurations from filtered results ─────────────
-	interface ConfigGroup {
-		key: string;
-		model_name: string;
-		model_info: Record<string, unknown>;
-		benchmark_config: Record<string, unknown>;
-		filteredResultCount: number;
-	}
-
-	const filteredConfigKeys = $derived(new Set(filteredResults.map((r) => configKey(r))));
-
-	const availableConfigs = $derived.by((): ConfigGroup[] => {
-		const countMap = new Map<string, number>();
-		const metaMap = new Map<string, AnalysisResult>();
-		for (const r of filteredResults) {
-			const ck = configKey(r);
-			countMap.set(ck, (countMap.get(ck) ?? 0) + 1);
-			if (!metaMap.has(ck)) metaMap.set(ck, r);
-		}
-		const groups: ConfigGroup[] = [];
-		for (const [ck, meta] of metaMap) {
-			groups.push({
-				key: ck,
-				model_name: meta.model_name,
-				model_info: meta.model_info,
-				benchmark_config: meta.benchmark_config,
-				filteredResultCount: countMap.get(ck) ?? 0,
-			});
-		}
-		groups.sort((a, b) => a.model_name.localeCompare(b.model_name));
-		return groups;
-	});
-
-	const configFilteredResults = $derived.by(() => {
-		if (selectedConfigKeys.size === 0) return filteredResults;
-		return filteredResults.filter((r) => selectedConfigKeys.has(configKey(r)));
-	});
-
-	function toggleConfigKey(key: string) {
-		const next = new Set(selectedConfigKeys);
-		if (next.has(key)) next.delete(key);
-		else next.add(key);
-		selectedConfigKeys = next;
-	}
-
-	function selectAllConfigs() {
-		selectedConfigKeys = new Set(availableConfigs.map((c) => c.key));
-	}
-
-	function clearConfigs() {
-		selectedConfigKeys = new Set();
-	}
-
-	// ── Selected results ──────────────────────────────────────────────
-	const selectedResults = $derived.by(() => {
-		if (selectionMode === 'all') return configFilteredResults;
-		return configFilteredResults.filter((r) => selectedKeys.has(resultKey(r)));
-	});
-
-	/** Subset of selected results used for charts, agreement, VLM vs manual, and CSV when excluding render failures */
+	// ── Aggregation results (excludes render errors when toggled off) ─
 	const aggregationResults = $derived.by(() => {
 		if (includeRenderErrors) return selectedResults;
 		return selectedResults.filter((r) => !hasRenderingError(r));
@@ -280,10 +183,6 @@
 	// ── All tasks from datasets (for tasks-with/without-results view) ─
 	let allTasks = $state<PreviewTaskItem[]>([]);
 	let allTasksLoading = $state(false);
-
-	function taskKey(dsId: string, chartId: string, taskId: string): string {
-		return `${dsId}::${chartId}::${taskId}`;
-	}
 
 	const selectedTaskKeys = $derived.by(() => {
 		const keys = new Set<string>();
@@ -620,7 +519,8 @@
 		);
 		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
-		const dimValues = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))].sort();
+		const dimRaw = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))];
+		const dimValues = [...dimRaw].sort(dimensionCategoryCompare);
 		if (dimValues.length === 0) return emptyChartSpec('No dimension values found');
 
 		const maxScore = getMaxScoreForResults(scorableResults);
@@ -797,7 +697,8 @@
 		categoryExtractor: (r: AnalysisResult) => string,
 		categoryAxisName: string,
 		emptyMsg: string,
-		impactEncoding: 'rubric' | 'feature' = 'rubric'
+		impactEncoding: 'rubric' | 'feature' = 'rubric',
+		categoryCompare?: (a: string, b: string) => number
 	): ChartSpec {
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartSpec(emptyMsg);
@@ -809,7 +710,8 @@
 		);
 		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
-		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
+		const cmp = categoryCompare ?? ((a: string, b: string) => a.localeCompare(b));
+		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort(cmp);
 		if (categories.length === 0) return emptyChartSpec('No categories found');
 
 		const featureOnX = impactEncoding === 'feature';
@@ -911,7 +813,8 @@
 		categoryExtractor: (r: AnalysisResult) => string,
 		categoryAxisName: string,
 		emptyMsg: string,
-		impactEncoding: 'rubric' | 'feature' = 'rubric'
+		impactEncoding: 'rubric' | 'feature' = 'rubric',
+		categoryCompare?: (a: string, b: string) => number
 	): ChartSpec {
 		const rubrics = getRubricsForResults(results);
 		if (rubrics.length === 0 || results.length === 0) return emptyChartSpec(emptyMsg);
@@ -923,7 +826,8 @@
 		);
 		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
-		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort();
+		const cmp = categoryCompare ?? ((a: string, b: string) => a.localeCompare(b));
+		const categories = [...new Set(scorableResults.map(categoryExtractor))].sort(cmp);
 		if (categories.length === 0) return emptyChartSpec('No categories found');
 
 		const featureOnX = impactEncoding === 'feature';
@@ -1036,7 +940,8 @@
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
 			'No results with manual evaluation',
-			dimensionImpactColorBy
+			dimensionImpactColorBy,
+			dimensionCategoryCompare
 		)
 	);
 	const dimImpactVlmViolinSpec = $derived.by((): ChartSpec =>
@@ -1047,7 +952,8 @@
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
 			'No VLM-Judge scores for current evaluator selection',
-			dimensionImpactColorBy
+			dimensionImpactColorBy,
+			dimensionCategoryCompare
 		)
 	);
 
@@ -1082,7 +988,8 @@
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
 			'No results with manual evaluation',
-			dimensionImpactColorBy
+			dimensionImpactColorBy,
+			dimensionCategoryCompare
 		)
 	);
 	const dimImpactVlmBoxplotSpec = $derived.by((): ChartSpec =>
@@ -1093,7 +1000,8 @@
 			(r) => getDimensionValue(r, selectedDimension),
 			DIMENSION_LABELS[selectedDimension],
 			'No VLM-Judge scores for current evaluator selection',
-			dimensionImpactColorBy
+			dimensionImpactColorBy,
+			dimensionCategoryCompare
 		)
 	);
 
@@ -1103,7 +1011,11 @@
 			aggregationResults,
 			rubrics,
 			(r) => getDimensionValue(r, selectedDimension),
-			evaluatorScoreContext
+			evaluatorScoreContext,
+			{
+				compareDimensionValues: dimensionCategoryCompare,
+				reverseDimensionRows: selectedDimension === 'description_level'
+			}
 		);
 	});
 
@@ -1241,57 +1153,23 @@
 	const vlmVsManualSectionDesc =
 		'Human scores are always the mean across selected manual evaluators per benchmark row. Each row is one VLM-Judge model; rank reflects alignment with that manual mean (lower MAE and higher Spearman are better). The Mean per result / All scores toggle applies only to the charts above, not this table.';
 
-	// ── Selection helpers ─────────────────────────────────────────────
-	function selectAll() {
-		selectedKeys = new Set(configFilteredResults.map(resultKey));
-	}
-
-	function deselectAll() {
-		selectedKeys = new Set();
-	}
-
-	function invertSelection() {
-		const next = new Set<string>();
-		for (const r of configFilteredResults) {
-			const k = resultKey(r);
-			if (!selectedKeys.has(k)) next.add(k);
-		}
-		selectedKeys = next;
-	}
-
-	function toggleResult(r: AnalysisResult) {
-		const k = resultKey(r);
-		const next = new Set(selectedKeys);
-		if (next.has(k)) next.delete(k);
-		else next.add(k);
-		selectedKeys = next;
-	}
-
 	function toggleFilter<T>(arr: T[], value: T): T[] {
 		return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value];
-	}
-
-	function vlmJudgeModelsForResult(r: AnalysisResult): string[] {
-		return (r.vlm_evaluations ?? []).map((e) => e.judge_model.model_name);
-	}
-
-	function inputsLabel(r: AnalysisResult): string {
-		return r.inputs_used.join('+');
 	}
 
 	function loadInBenchmark(results: AnalysisResult[]) {
 		if (results.length === 0) return;
 		const datasetIds = [...new Set(results.map((r) => r.dataset_id))];
-		const taskKeys = new Set(results.map((r) => `${r.dataset_id}::${r.chart_id}::${r.task_id}`));
-		setAnalysisTaskTransfer({ datasetIds, taskKeys });
+		const keys = new Set(results.map((r) => taskKey(r.dataset_id, r.chart_id, r.task_id)));
+		setAnalysisTaskTransfer({ datasetIds, taskKeys: keys });
 		goto('/benchmark');
 	}
 
 	function loadTasksInBenchmark(tasks: { dataset_id: string; chart_id: string; task_id: string }[]) {
 		if (tasks.length === 0) return;
 		const datasetIds = [...new Set(tasks.map((t) => t.dataset_id))];
-		const taskKeys = new Set(tasks.map((t) => `${t.dataset_id}::${t.chart_id}::${t.task_id}`));
-		setAnalysisTaskTransfer({ datasetIds, taskKeys });
+		const keys = new Set(tasks.map((t) => taskKey(t.dataset_id, t.chart_id, t.task_id)));
+		setAnalysisTaskTransfer({ datasetIds, taskKeys: keys });
 		goto('/benchmark');
 	}
 
@@ -1319,6 +1197,7 @@
 		};
 
 		const fixedHeaders = [
+			'run_id',
 			'model_name', 'dataset_id', 'chart_id', 'task_id', 'task_type',
 			'inputs_used', 'output_type', 'prompt_level', 'description_level', 'score_source', 'status'
 		];
@@ -1360,6 +1239,7 @@
 
 		for (const r of aggregationResults) {
 			const fixed = [
+				r.run_id != null && String(r.run_id).length > 0 ? String(r.run_id) : '',
 				r.model_name,
 				r.dataset_id,
 				r.chart_id,
@@ -1562,349 +1442,16 @@
 		<!-- ══════════════════════════════════════════════════════════════ -->
 		<!-- Section A: Filters & Selection                               -->
 		<!-- ══════════════════════════════════════════════════════════════ -->
-		<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-			<button
-				onclick={() => (filtersExpanded = !filtersExpanded)}
-				class="flex w-full items-center justify-between px-6 py-4"
-			>
-				<div class="flex items-center gap-2">
-					<Filter class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
-					<h2 class="text-sm font-semibold text-[var(--text-primary)]">Filters & Selection</h2>
-					<span class="ml-2 rounded-full bg-[var(--color-aurora-cyan)]/10 px-2 py-0.5 text-xs text-[var(--color-aurora-cyan)]">
-						{filteredResults.length} results
-					</span>
-				</div>
-				{#if filtersExpanded}
-					<ChevronDown class="h-4 w-4 text-[var(--text-muted)]" />
-				{:else}
-					<ChevronRight class="h-4 w-4 text-[var(--text-muted)]" />
-				{/if}
-			</button>
-
-			{#if filtersExpanded}
-			<div class="space-y-5 border-t border-[var(--border-subtle)] px-6 py-5">
-				<!-- Models Filter -->
-				<div>
-					<div class="mb-2 flex items-center justify-between">
-						<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Models</h3>
-						<div class="flex gap-2">
-							<button onclick={() => (filterModels = [...allModelNames])} class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline">All</button>
-							<button onclick={() => (filterModels = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-						</div>
-					</div>
-					<div class="flex flex-wrap gap-1.5">
-						{#each allModelNames as model}
-							{@const active = filterModels.includes(model)}
-							<button
-								onclick={() => (filterModels = toggleFilter(filterModels, model))}
-								class="rounded-md border px-2.5 py-1 text-xs transition-all
-									{active
-									? 'border-blue-500/50 bg-blue-500/10 text-blue-400'
-									: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-							>
-								{model}
-							</button>
-						{/each}
-					</div>
-				</div>
-
-				<!-- Dataset Filter -->
-				<div>
-						<div class="mb-2 flex items-center justify-between">
-							<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Datasets</h3>
-							<div class="flex gap-2">
-								<button onclick={() => (filterDatasets = [...allDatasetIds])} class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline">All</button>
-								<button onclick={() => (filterDatasets = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-							</div>
-						</div>
-						<div class="flex flex-wrap gap-1.5">
-							{#each allDatasetIds as dsId}
-								{@const active = filterDatasets.includes(dsId)}
-								<button
-									onclick={() => (filterDatasets = toggleFilter(filterDatasets, dsId))}
-									class="rounded-md border px-2.5 py-1 text-xs transition-all
-										{active
-										? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-400'
-										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-								>
-									{dsId}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Input Types Filter -->
-					<div>
-						<div class="mb-2 flex items-center justify-between">
-							<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Input Types</h3>
-							<button onclick={() => (filterInputTypes = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-						</div>
-						<div class="flex flex-wrap gap-1.5">
-							{#each allInputTypes as type}
-								{@const active = filterInputTypes.includes(type)}
-								<button
-									onclick={() => (filterInputTypes = toggleFilter(filterInputTypes, type))}
-									class="rounded-md border px-2.5 py-1 text-xs transition-all
-										{active
-										? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/10 text-[var(--color-aurora-purple)]'
-										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-								>
-									{type}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Output Type Filter -->
-					<div>
-						<div class="mb-2 flex items-center justify-between">
-							<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Output Type</h3>
-							<button onclick={() => (filterOutputTypes = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-						</div>
-						<div class="flex flex-wrap gap-1.5">
-							{#each allOutputTypes as type}
-								{@const active = filterOutputTypes.includes(type)}
-								<button
-									onclick={() => (filterOutputTypes = toggleFilter(filterOutputTypes, type))}
-									class="rounded-md border px-2.5 py-1 text-xs transition-all
-										{active
-										? 'border-[var(--color-aurora-green)]/50 bg-[var(--color-aurora-green)]/10 text-[var(--color-aurora-green)]'
-										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-								>
-									{type}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Prompt Level Filter -->
-					<div>
-						<div class="mb-2 flex items-center justify-between">
-							<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Prompt Level</h3>
-							<button onclick={() => (filterPromptLevels = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-						</div>
-						<div class="flex flex-wrap gap-1.5">
-							{#each allPromptLevels as level}
-								{@const active = filterPromptLevels.includes(level)}
-								<button
-									onclick={() => (filterPromptLevels = toggleFilter(filterPromptLevels, level))}
-									class="rounded-md border px-2.5 py-1 text-xs transition-all
-										{active
-										? 'border-[var(--color-aurora-amber)]/50 bg-[var(--color-aurora-amber)]/10 text-[var(--color-aurora-amber)]'
-										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-								>
-									{level}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Description Level Filter -->
-					<div>
-						<div class="mb-2 flex items-center justify-between">
-							<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Chart Description Level</h3>
-							<button onclick={() => (filterDescLevels = [])} class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">Clear</button>
-						</div>
-						<div class="flex flex-wrap gap-1.5">
-							{#each allDescLevels as level}
-								{@const active = filterDescLevels.includes(level)}
-								<button
-									onclick={() => (filterDescLevels = toggleFilter(filterDescLevels, level))}
-									class="rounded-md border px-2.5 py-1 text-xs transition-all
-										{active
-										? 'border-[var(--color-aurora-pink)]/50 bg-[var(--color-aurora-pink)]/10 text-[var(--color-aurora-pink)]'
-										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
-								>
-									{level}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Selection mode -->
-				<div class="border-t border-[var(--border-subtle)] pt-4">
-					<div class="flex items-center justify-between">
-						<div class="flex items-center gap-3">
-							<div class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
-								<button
-									onclick={() => (selectionMode = 'all')}
-										class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all
-											{selectionMode === 'all'
-											? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
-											: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
-									>
-										<Eye class="h-3.5 w-3.5" />
-										All Filtered
-									</button>
-									<button
-										onclick={() => (selectionMode = 'manual')}
-										class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all
-											{selectionMode === 'manual'
-											? 'bg-[var(--color-aurora-cyan)]/15 text-[var(--color-aurora-cyan)] shadow-sm'
-											: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
-									>
-										<ListChecks class="h-3.5 w-3.5" />
-										Manual Selection
-									</button>
-								</div>
-								<span class="text-xs text-[var(--text-muted)]">
-									{selectedResults.length} of {configFilteredResults.length} selected{selectedConfigKeys.size > 0 ? ` (${selectedConfigKeys.size} config${selectedConfigKeys.size !== 1 ? 's' : ''})` : ''}
-								</span>
-							</div>
-							{#if selectionMode === 'manual'}
-								<div class="flex gap-2">
-									<button onclick={selectAll} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/10">Select All</button>
-									<button onclick={invertSelection} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Invert</button>
-									<button onclick={deselectAll} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Clear</button>
-								</div>
-							{/if}
-						</div>
-					</div>
-
-					<!-- Model configuration selector -->
-					{#if selectionMode === 'manual'}
-						<div class="border-t border-[var(--border-subtle)] pt-4">
-								<div class="mb-3 flex w-full items-center justify-between">
-								<button
-									onclick={() => (configHistoryExpanded = !configHistoryExpanded)}
-									class="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]"
-								>
-									{#if configHistoryExpanded}<ChevronDown class="h-3 w-3" />{:else}<ChevronRight class="h-3 w-3" />{/if}
-									<History class="h-3.5 w-3.5" />
-									Model Configurations ({availableConfigs.length})
-									{#if selectedConfigKeys.size > 0}
-										<span class="ml-1 rounded-full bg-[var(--color-aurora-cyan)]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[var(--color-aurora-cyan)]">
-											{selectedConfigKeys.size} selected
-										</span>
-									{/if}
-								</button>
-								<div class="flex gap-2">
-									<button onclick={selectAllConfigs} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/10">All</button>
-									<button onclick={clearConfigs} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Clear</button>
-								</div>
-							</div>
-							{#if configHistoryExpanded}
-								<div class="max-h-80 space-y-2 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-									{#each availableConfigs as cfg (cfg.key)}
-										{@const active = selectedConfigKeys.has(cfg.key)}
-										{@const bc = cfg.benchmark_config as Record<string, unknown>}
-										<button
-											onclick={() => toggleConfigKey(cfg.key)}
-											class="flex w-full items-center gap-3 rounded-lg p-3 text-left transition-all
-												{active
-												? 'bg-[var(--color-aurora-cyan)]/5 ring-1 ring-[var(--color-aurora-cyan)]/20'
-												: 'bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
-										>
-											<div class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all
-												{active
-												? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]/20'
-												: 'border-[var(--border-strong)]'}"
-											>
-												{#if active}
-													<Check class="h-2.5 w-2.5 text-[var(--color-aurora-cyan)]" />
-												{/if}
-											</div>
-											<div class="min-w-0 flex-1">
-												<p class="text-xs font-medium text-[var(--text-primary)] truncate">
-													{cfg.model_name}
-												</p>
-												<div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-													{#if bc.input_types}
-														<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">in: {(bc.input_types as string[]).join(', ')}</span>
-													{/if}
-													{#if bc.output_type}
-														<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">out: {bc.output_type}</span>
-													{/if}
-													{#if bc.prompt_level}
-														<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">{bc.prompt_level}</span>
-													{/if}
-													<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5">{cfg.filteredResultCount} results</span>
-												</div>
-											</div>
-										</button>
-									{/each}
-								</div>
-							{/if}
-						</div>
-					{/if}
-
-					<!-- Manual selection result list -->
-					{#if selectionMode === 'manual'}
-						<div class="border-t border-[var(--border-subtle)] pt-4">
-							<button
-								onclick={() => (resultsListExpanded = !resultsListExpanded)}
-								class="mb-3 flex items-center gap-1 text-xs font-medium text-[var(--text-muted)]"
-							>
-								{#if resultsListExpanded}
-									<ChevronDown class="h-3 w-3" />
-								{:else}
-									<ChevronRight class="h-3 w-3" />
-								{/if}
-								Results List ({configFilteredResults.length})
-							</button>
-							{#if resultsListExpanded}
-								<div class="max-h-80 space-y-1 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-									{#each configFilteredResults as r (resultKey(r))}
-										{@const isSelected = selectedKeys.has(resultKey(r))}
-										<button
-											onclick={() => toggleResult(r)}
-											class="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left transition-all
-												{isSelected
-												? 'bg-[var(--color-aurora-cyan)]/5 ring-1 ring-[var(--color-aurora-cyan)]/20'
-												: 'hover:bg-[var(--bg-hover)]'}"
-										>
-											<div class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all
-												{isSelected
-												? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]/20'
-												: 'border-[var(--border-strong)]'}"
-											>
-												{#if isSelected}
-													<Check class="h-2.5 w-2.5 text-[var(--color-aurora-cyan)]" />
-												{/if}
-											</div>
-											<div class="min-w-0 flex-1">
-												<div class="flex items-center gap-1.5">
-													<span class="truncate text-xs font-medium text-[var(--text-primary)]">
-														{r.chart_id}/{r.task_id}
-													</span>
-												</div>
-												<div class="mt-1 flex flex-wrap gap-1">
-													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 ring-1 ring-inset ring-blue-500/25">
-														{r.model_name}
-													</span>
-													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25">
-														in:{inputsLabel(r)}
-													</span>
-													{#if r.output_type}
-														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25">
-															out:{r.output_type}
-														</span>
-													{/if}
-													{#if r.prompt_level}
-														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25">
-															prompt:{r.prompt_level}
-														</span>
-													{/if}
-													<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-pink)]/15 text-[var(--color-aurora-pink)] ring-1 ring-inset ring-[var(--color-aurora-pink)]/25">
-														{descLevelKey(r)}
-													</span>
-													{#each vlmJudgeModelsForResult(r) as judge}
-														<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-indigo-500/15 text-indigo-400 ring-1 ring-inset ring-indigo-500/25">
-															vlm:{judge}
-														</span>
-													{/each}
-												</div>
-											</div>
-										</button>
-									{/each}
-								</div>
-							{/if}
-						</div>
-					{/if}
-				</div>
-			{/if}
-		</div>
-
+		<FilterSelection
+			results={analysisState.results}
+			runs={runsState.runs}
+			runsLoading={runsState.loading}
+			runsError={runsState.error}
+			bind:runFilteredResults
+			bind:selectedResults
+			bind:selectedRunIds
+			bind:selectionMode
+		/>
 		<!-- ══════════════════════════════════════════════════════════════ -->
 		<!-- Task Coverage (grouped: dataset → chart)                     -->
 		<!-- ══════════════════════════════════════════════════════════════ -->

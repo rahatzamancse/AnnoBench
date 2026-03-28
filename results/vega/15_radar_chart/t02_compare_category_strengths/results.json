@@ -124,7 +124,7 @@
         "default_value": null,
         "required": true
       },
-      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+      "help_text": "0 -> Syntax error/generating totally different raster;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
     },
     {
       "id": "consistent",
@@ -161,12 +161,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -199,20 +199,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "ec2b2712d46f/annotated.png",
             "diff": "ec2b2712d46f/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "ec2b2712d46f/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "ec2b2712d46f/annotated.png",
         "diff": "ec2b2712d46f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "ec2b2712d46f/input_vega.png"
         }
       },
@@ -223,12 +223,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -261,20 +261,20 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "20dc8e37af55/annotated.png",
             "diff": "20dc8e37af55/diff.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "20dc8e37af55/input_vega.png"
             }
           }
         },
         "manual_evaluation": null
       },
-      "images": {
+      "rasters": {
         "annotated": "20dc8e37af55/annotated.png",
         "diff": "20dc8e37af55/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "20dc8e37af55/input_vega.png"
         }
       },
@@ -285,12 +285,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -303,10 +303,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -327,9 +324,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "900f95469645/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "900f95469645/input_d3.png"
             },
             "diff": "900f95469645/diff.png"
@@ -411,10 +408,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "900f95469645/annotated.png",
         "diff": "900f95469645/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "900f95469645/input_d3.png"
         }
       },
@@ -510,12 +507,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -528,16 +525,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -545,16 +539,16 @@
         },
         "duration_seconds": 9.343822002410889,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmpo1ev40iv.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmpo1ev40iv.png",
           "input_tokens": 370,
           "output_tokens": 1291,
           "total_tokens": 1661,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "f20ec65282d1/annotated.png",
             "original": "f20ec65282d1/original.png",
             "diff": "f20ec65282d1/diff.png"
@@ -636,7 +630,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "f20ec65282d1/annotated.png",
         "original": "f20ec65282d1/original.png",
         "diff": "f20ec65282d1/diff.png"
@@ -719,12 +713,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -737,10 +731,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -761,9 +752,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "d8aa5203dc2f/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "d8aa5203dc2f/input_d3.png"
             },
             "diff": "d8aa5203dc2f/diff.png"
@@ -845,10 +836,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "d8aa5203dc2f/annotated.png",
         "diff": "d8aa5203dc2f/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "d8aa5203dc2f/input_d3.png"
         }
       },
@@ -924,12 +915,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -942,10 +933,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -966,9 +954,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "e5544609a2aa/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "e5544609a2aa/input_svg.png"
             },
             "diff": "e5544609a2aa/diff.png"
@@ -1050,10 +1038,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "e5544609a2aa/annotated.png",
         "diff": "e5544609a2aa/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "e5544609a2aa/input_svg.png"
         }
       },
@@ -1127,12 +1115,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1145,16 +1133,13 @@
         "output_type": "raster",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
         "prompt": "Add text labels near the axes where each category strongly outperforms the other, noting the advantage.",
         "full_prompt": "I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.\nYou must only return the modified image as your response. Do not include any text in your response.\n\n\nChart Description: A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.\n\nTask: Add text labels near the axes where each category strongly outperforms the other, noting the advantage.\n\n\n---\n\n**Attached Images:**\n- `render.png`",
-        "model_output": "[IMAGE_OUTPUT]",
+        "model_output": "[RASTER_OUTPUT]",
         "evaluation": {
           "evaluation_method": "manual",
           "manual_evaluation_required": true,
@@ -1162,16 +1147,16 @@
         },
         "duration_seconds": 30.94493818283081,
         "metadata": {
-          "image_generation_used": true,
-          "output_image_path": "/tmp/tmpwas5zddq.png",
+          "raster_generation_used": true,
+          "output_raster_path": "/tmp/tmpwas5zddq.png",
           "input_tokens": 2104,
           "output_tokens": 133,
           "total_tokens": 2237,
           "output_type": "raster",
           "inputs_used": [
-            "image"
+            "raster"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "cdfd8c8b97ad/annotated.png",
             "original": "cdfd8c8b97ad/original.png",
             "diff": "cdfd8c8b97ad/diff.png"
@@ -1253,7 +1238,7 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "cdfd8c8b97ad/annotated.png",
         "original": "cdfd8c8b97ad/original.png",
         "diff": "cdfd8c8b97ad/diff.png"
@@ -1329,12 +1314,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1347,10 +1332,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1371,9 +1353,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b5dbade25f26/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "b5dbade25f26/input_svg.png"
             },
             "diff": "b5dbade25f26/diff.png"
@@ -1455,10 +1437,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "b5dbade25f26/annotated.png",
         "diff": "b5dbade25f26/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "b5dbade25f26/input_svg.png"
         }
       },
@@ -1533,7 +1515,7 @@
             "Text labels are not placed near the corresponding axes/categories; several are floating far outside the radar chart without clear association to a specific axis.",
             "One label appears truncated/unfinished (e.g., 'Blu' on the right), reducing correctness.",
             "Advantage values/signs are unclear/possibly inconsistent (e.g., 'Orange +28' vs other labels) and not clearly tied to the correct category where one strongly outperforms the other.",
-            "Annotation styling (gray text) does not match the chart\u2019s existing label style/palette, which uses white/colored elements."
+            "Annotation styling (gray text) does not match the chart’s existing label style/palette, which uses white/colored elements."
           ]
         }
       ]
@@ -1543,12 +1525,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1561,10 +1543,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1585,9 +1564,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "18e50a807f10/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "18e50a807f10/input_vega.png"
             },
             "diff": "18e50a807f10/diff.png"
@@ -1669,10 +1648,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "18e50a807f10/annotated.png",
         "diff": "18e50a807f10/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "18e50a807f10/input_vega.png"
         }
       },
@@ -1718,7 +1697,7 @@
             "Text appears partially clipped/truncated at the right edge (e.g., only 'Cat' visible), reducing readability.",
             "Several labels include stray punctuation/quote-like marks after the percentages (e.g., 'Cat 0 +83%\"', 'Cat 1 +200%\"'), making the text not exactly as requested.",
             "One label shows only '+238%' without the category name, so the advantage statement is incomplete.",
-            "Styling inconsistency: extra punctuation artifacts and slight rendering differences from the chart\u2019s clean label style."
+            "Styling inconsistency: extra punctuation artifacts and slight rendering differences from the chart’s clean label style."
           ]
         },
         {
@@ -1748,12 +1727,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1766,10 +1745,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1790,9 +1766,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "4086846b9f1d/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "4086846b9f1d/input_vega.png"
             },
             "diff": "4086846b9f1d/diff.png"
@@ -1874,10 +1850,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "4086846b9f1d/annotated.png",
         "diff": "4086846b9f1d/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "4086846b9f1d/input_vega.png"
         }
       },
@@ -1952,12 +1928,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -1970,10 +1946,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -1994,9 +1967,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "ac6f36bec2f2/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "ac6f36bec2f2/input_svg.png"
             },
             "diff": "ac6f36bec2f2/diff.png"
@@ -2078,10 +2051,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "ac6f36bec2f2/annotated.png",
         "diff": "ac6f36bec2f2/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "ac6f36bec2f2/input_svg.png"
         }
       },
@@ -2126,7 +2099,7 @@
             "Added labels are not placed near the axes/categories where one series outperforms the other; they appear floating and not clearly tied to specific axes.",
             "Text is very small and low-contrast against the dark background, making it hard to read.",
             "Annotations do not clearly state the advantage (who outperforms whom) as requested; they look like partial/garbled labels rather than explanatory advantage notes.",
-            "Styling is somewhat inconsistent: the added text does not match the chart\u2019s existing label sizing/clarity and appears less legible."
+            "Styling is somewhat inconsistent: the added text does not match the chart’s existing label sizing/clarity and appears less legible."
           ]
         },
         {
@@ -2156,12 +2129,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2174,10 +2147,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2198,9 +2168,9 @@
           "inputs_used": [
             "vega"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b43dc9b62367/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "vega": "b43dc9b62367/input_vega.png"
             },
             "diff": "b43dc9b62367/diff.png"
@@ -2282,10 +2252,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "b43dc9b62367/annotated.png",
         "diff": "b43dc9b62367/diff.png",
-        "input_images": {
+        "input_rasters": {
           "vega": "b43dc9b62367/input_vega.png"
         }
       },
@@ -2355,12 +2325,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2373,10 +2343,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2397,9 +2364,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "0b8228487a49/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "0b8228487a49/input_d3.png"
             },
             "diff": "0b8228487a49/diff.png"
@@ -2481,10 +2448,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "0b8228487a49/annotated.png",
         "diff": "0b8228487a49/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "0b8228487a49/input_d3.png"
         }
       },
@@ -2556,12 +2523,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2574,10 +2541,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2598,9 +2562,9 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b2a0036db713/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "b2a0036db713/input_d3.png"
             },
             "diff": "b2a0036db713/diff.png"
@@ -2682,10 +2646,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "b2a0036db713/annotated.png",
         "diff": "b2a0036db713/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "b2a0036db713/input_d3.png"
         }
       },
@@ -2761,12 +2725,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2779,10 +2743,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2804,8 +2765,8 @@
             "svg"
           ],
           "output_render_error": "Failed to render svg: SVG rendering failed: mismatched tag: line 1, column 6315",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "svg": "9fc50c98e0fb/input_svg.png"
             }
           },
@@ -2886,8 +2847,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "svg": "9fc50c98e0fb/input_svg.png"
         }
       },
@@ -2953,12 +2914,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -2971,10 +2932,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -2996,8 +2954,8 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Invalid JSON in Vega specification",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "f6ace062b521/input_vega.png"
             }
           },
@@ -3078,8 +3036,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "f6ace062b521/input_vega.png"
         }
       },
@@ -3145,12 +3103,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3163,10 +3121,7 @@
         "output_type": "vega",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3188,8 +3143,8 @@
             "vega"
           ],
           "output_render_error": "Failed to render vega: Vega rendering failed: Vega to PNG conversion failed:\nError: Unrecognized transform type: \"top\"\n    at l (https://cdn.jsdelivr.net/npm/vega-util@2.1.0/+esm:7:324)\n    at hn (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:17314)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28401\n    at Array.forEach (<anonymous>)\n    at An (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:28381)\n    at https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38248\n    at Array.forEach (<anonymous>)\n    at pi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:38236)\n    at gi (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:39416)\n    at Module.$i (https://cdn.jsdelivr.net/npm/vega-parser@7.1.0/+esm:7:43022)",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "vega": "69b5be5d0116/input_vega.png"
             }
           },
@@ -3270,8 +3225,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "vega": "69b5be5d0116/input_vega.png"
         }
       },
@@ -3337,12 +3292,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3355,10 +3310,7 @@
         "output_type": "svg",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3379,9 +3331,9 @@
           "inputs_used": [
             "svg"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "1092af399f50/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "svg": "1092af399f50/input_svg.png"
             },
             "diff": "1092af399f50/diff.png"
@@ -3463,10 +3415,10 @@
           }
         }
       },
-      "images": {
+      "rasters": {
         "annotated": "1092af399f50/annotated.png",
         "diff": "1092af399f50/diff.png",
-        "input_images": {
+        "input_rasters": {
           "svg": "1092af399f50/input_svg.png"
         }
       },
@@ -3537,12 +3489,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3555,10 +3507,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -3580,8 +3529,8 @@
             "d3"
           ],
           "output_render_error": "Failed to render d3: Code contains potentially unsafe operation: Function(",
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "d3": "9110edcc96e0/input_d3.png"
             }
           },
@@ -3662,8 +3611,8 @@
           }
         }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "d3": "9110edcc96e0/input_d3.png"
         }
       },
@@ -3729,12 +3678,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3766,21 +3715,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "4e0bb494f49b/annotated.png",
             "diff": "4e0bb494f49b/diff.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "4e0bb494f49b/input_d3.png"
             }
           },
           "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:30:34.207000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T14:10:47.625000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "4e0bb494f49b/annotated.png",
         "diff": "4e0bb494f49b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "4e0bb494f49b/input_d3.png"
         }
       },
@@ -3818,12 +3840,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3855,20 +3877,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "b9c3741790a1/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "b9c3741790a1/input_d3.png"
             },
             "diff": "b9c3741790a1/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:30:08.009000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T14:09:47.226000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "b9c3741790a1/annotated.png",
         "diff": "b9c3741790a1/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "b9c3741790a1/input_d3.png"
         }
       },
@@ -3900,12 +3995,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -3937,20 +4032,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "4db6c54e0ee5/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "4db6c54e0ee5/input_d3.png"
             },
             "diff": "4db6c54e0ee5/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:30:19.334000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T14:10:23.465000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "4db6c54e0ee5/annotated.png",
         "diff": "4db6c54e0ee5/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "4db6c54e0ee5/input_d3.png"
         }
       },
@@ -3982,12 +4150,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4000,8 +4168,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4022,21 +4189,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "7b8369909ba0/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "7b8369909ba0/input_d3.png"
             },
             "diff": "7b8369909ba0/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:29:28.105000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T14:08:48.675000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "7b8369909ba0/annotated.png",
         "diff": "7b8369909ba0/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "7b8369909ba0/input_d3.png"
         }
       },
@@ -4069,12 +4309,12 @@
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4087,8 +4327,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4109,21 +4348,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "26a896f5b374/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "26a896f5b374/input_d3.png"
             },
             "diff": "26a896f5b374/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:29:12.524000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T14:10:12.758000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "26a896f5b374/annotated.png",
         "diff": "26a896f5b374/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "26a896f5b374/input_d3.png"
         }
       },
@@ -4154,12 +4466,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4172,8 +4484,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4194,21 +4505,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "3dd1b6ec2efe/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "3dd1b6ec2efe/input_d3.png"
             },
             "diff": "3dd1b6ec2efe/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:29:42.966000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T14:08:32.781000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "3dd1b6ec2efe/annotated.png",
         "diff": "3dd1b6ec2efe/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "3dd1b6ec2efe/input_d3.png"
         }
       },
@@ -4250,12 +4634,12 @@
         "model_name": "gemini-2.5-flash",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "google",
-          "image_generation_model": "gemini-2.5-flash-image",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4268,10 +4652,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4292,21 +4673,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "ce75e2e91de6/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "ce75e2e91de6/input_d3.png"
             },
             "diff": "ce75e2e91de6/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:26:42.520000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:30:33.199000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "ce75e2e91de6/annotated.png",
         "diff": "ce75e2e91de6/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "ce75e2e91de6/input_d3.png"
         }
       },
@@ -4341,12 +4795,12 @@
         "model_name": "gpt-5.2",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": true,
+        "supports_raster_generation": true,
         "supports_thinking": false,
         "config": {
           "type": "openai",
-          "image_generation_model": "gpt-image-1.5",
-          "image_generation_quality": "high",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4359,10 +4813,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4383,21 +4834,95 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "c9646f4bdf0e/annotated.png",
-            "input_images": {
+            "diff": "c9646f4bdf0e/diff.png",
+            "input_rasters": {
               "d3": "c9646f4bdf0e/input_d3.png"
-            },
-            "diff": "c9646f4bdf0e/diff.png"
+            }
           },
-          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
+          "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point.",
+          "reused": true
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:32:40.766713+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:32:40.786802+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "c9646f4bdf0e/annotated.png",
         "diff": "c9646f4bdf0e/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "c9646f4bdf0e/input_d3.png"
         }
       },
@@ -4418,19 +4943,20 @@
           "explanation": "The annotations correctly identify the dominating category for each axis, using color coding (blue for Category 0, orange for Category 1) and adding a small 'C0' or 'C1' subscript. The placement is precise, visible, and the original chart is perfectly preserved. The style is consistent with the chart.",
           "issues": []
         }
-      ]
+      ],
+      "run_id": "gpt-5.2_2026-03-27T13-50-03"
     },
     {
       "model_info": {
         "model_name": "claude-sonnet-4-20250514",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "claude",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4443,10 +4969,7 @@
         "output_type": "d3",
         "prompt_level": "Intent",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding",
-          "statistical-and-relational",
-          "perceptual-cognitive"
+          "basic-description"
         ]
       },
       "result": {
@@ -4467,21 +4990,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "17985a9c678b/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "17985a9c678b/input_d3.png"
             },
             "diff": "17985a9c678b/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:13:08.611138+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:13:08.625833+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "17985a9c678b/annotated.png",
         "diff": "17985a9c678b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "17985a9c678b/input_d3.png"
         }
       },
@@ -4514,12 +5110,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4551,20 +5147,93 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "52a67e65ac0c/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "52a67e65ac0c/input_d3.png"
             },
             "diff": "52a67e65ac0c/diff.png"
           }
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:28:01.903000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:37:28.285000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "52a67e65ac0c/annotated.png",
         "diff": "52a67e65ac0c/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "52a67e65ac0c/input_d3.png"
         }
       },
@@ -4616,12 +5285,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4653,17 +5322,90 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
-            "input_images": {
+          "annotation_rasters": {
+            "input_rasters": {
               "d3": "9ff53b07e047/input_d3.png"
             }
           },
           "output_render_error": "Failed to render d3: Rendering error: sin is not defined"
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:26:18.684000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 0,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 0,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:30:39.131000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
-        "input_images": {
+      "rasters": {
+        "input_rasters": {
           "d3": "9ff53b07e047/input_d3.png"
         }
       },
@@ -4711,12 +5453,12 @@
         "model_name": "gemma3:27b",
         "model_type": "text",
         "supports_vision": true,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4729,8 +5471,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4751,21 +5492,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "5d5e9524550b/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "5d5e9524550b/input_d3.png"
             },
             "diff": "5d5e9524550b/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 3,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T00:27:16.974000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 2,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 2,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-26T13:32:54.312000",
+              "evaluator_id": null,
+              "notes": ""
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "5d5e9524550b/annotated.png",
         "diff": "5d5e9524550b/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "5d5e9524550b/input_d3.png"
         }
       },
@@ -4798,12 +5612,12 @@
         "model_name": "deepseek-r1:14b",
         "model_type": "text",
         "supports_vision": false,
-        "supports_image_generation": false,
+        "supports_raster_generation": false,
         "supports_thinking": false,
         "config": {
           "type": "ollama",
-          "image_generation_model": "",
-          "image_generation_quality": "high",
+          "raster_generation_model": "",
+          "raster_generation_quality": "high",
           "temperature": 0.1,
           "max_tokens": 16384,
           "timeout": 1800
@@ -4816,8 +5630,7 @@
         "output_type": "d3",
         "prompt_level": "Execution",
         "chart_description_levels": [
-          "basic-description",
-          "elemental-and-encoding"
+          "basic-description"
         ]
       },
       "result": {
@@ -4838,21 +5651,94 @@
           "inputs_used": [
             "d3"
           ],
-          "annotation_images": {
+          "annotation_rasters": {
             "annotated": "3537d3af897d/annotated.png",
-            "input_images": {
+            "input_rasters": {
               "d3": "3537d3af897d/input_d3.png"
             },
             "diff": "3537d3af897d/diff.png"
           },
           "chart_description": "A radar chart is a graphical method of displaying multivariate data in the form of a two-dimensional chart of three or more quantitative variables represented on axes starting from the same point."
         },
-        "manual_evaluations": null
+        "manual_evaluations": {
+          "GeSZiY52": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:04:59.841418+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          },
+          "rWBzckAn": {
+            "evaluation_method": "manual",
+            "manual_evaluation_required": false,
+            "manual_evaluation_results": {
+              "responses": [
+                {
+                  "question_id": "precise",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "visible",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "relevant",
+                  "value": 1,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "preservant",
+                  "value": 3,
+                  "timestamp": null
+                },
+                {
+                  "question_id": "consistent",
+                  "value": 1,
+                  "timestamp": null
+                }
+              ],
+              "submitted_at": "2026-03-27T16:04:59.858714+00:00",
+              "evaluator_id": null,
+              "notes": null
+            }
+          }
+        }
       },
-      "images": {
+      "rasters": {
         "annotated": "3537d3af897d/annotated.png",
         "diff": "3537d3af897d/diff.png",
-        "input_images": {
+        "input_rasters": {
           "d3": "3537d3af897d/input_d3.png"
         }
       },

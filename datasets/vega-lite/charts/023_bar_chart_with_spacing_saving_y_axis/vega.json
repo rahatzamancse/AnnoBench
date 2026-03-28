@@ -9,41 +9,82 @@
     {
       "name": "source_0",
       "url": "data/cars.json",
-      "format": {"type": "json"},
+      "format": {
+        "type": "json"
+      },
       "transform": [
         {
           "type": "aggregate",
-          "groupby": ["Origin"],
-          "ops": ["count"],
-          "fields": [null],
-          "as": ["__count"]
+          "groupby": [
+            "Origin"
+          ],
+          "ops": [
+            "count"
+          ],
+          "fields": [
+            null
+          ],
+          "as": [
+            "__count"
+          ]
         }
       ]
     }
   ],
   "signals": [
-    {"name": "y_step", "value": 50},
-    {"name": "height", "update": "bandspace(domain('y').length, 0, 0) * y_step"}
+    {
+      "name": "y_step",
+      "value": 50
+    },
+    {
+      "name": "height",
+      "update": "bandspace(domain('y').length, 0, 0) * y_step"
+    }
   ],
   "marks": [
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "source_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "cornerRadiusTopRight": {"value": 2},
-          "cornerRadiusBottomRight": {"value": 2},
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "bar"},
+          "cornerRadiusTopRight": {
+            "value": 2
+          },
+          "cornerRadiusBottomRight": {
+            "value": 2
+          },
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"Number of Cars: \" + (format(datum[\"__count\"], \"\")) + \"; Origin: \" + (isValid(datum[\"Origin\"]) ? isArray(datum[\"Origin\"]) ? join(datum[\"Origin\"], ' ') : datum[\"Origin\"] : \"\"+datum[\"Origin\"])"
           },
-          "x": {"scale": "x", "field": "__count"},
-          "x2": {"scale": "x", "value": 0},
-          "y": {"scale": "y", "field": "Origin", "offset": 5, "band": 0.25},
-          "height": {"signal": "max(0.25, 0.5 * bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "__count"
+          },
+          "x2": {
+            "scale": "x",
+            "value": 0
+          },
+          "y": {
+            "scale": "y",
+            "field": "Origin",
+            "offset": 5,
+            "band": 0.25
+          },
+          "height": {
+            "signal": "max(0.25, 0.5 * bandwidth('y'))"
+          }
         }
       }
     }
@@ -52,16 +93,32 @@
     {
       "name": "x",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "__count"},
-      "range": [0, {"signal": "width"}],
+      "domain": {
+        "data": "source_0",
+        "field": "__count"
+      },
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "nice": true,
       "zero": true
     },
     {
       "name": "y",
       "type": "band",
-      "domain": {"data": "source_0", "field": "Origin", "sort": true},
-      "range": {"step": {"signal": "y_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "Origin",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "y_step"
+        }
+      },
       "padding": 0
     }
   ],
@@ -87,7 +144,9 @@
       "title": "Number of Cars",
       "labelFlush": true,
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(width/40)"},
+      "tickCount": {
+        "signal": "ceil(width/40)"
+      },
       "zindex": 0
     },
     {

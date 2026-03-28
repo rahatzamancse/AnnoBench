@@ -8,26 +8,43 @@
     {
       "name": "source_1",
       "url": "data/lookup_people.csv",
-      "format": {"type": "csv"}
+      "format": {
+        "type": "csv"
+      }
     },
     {
       "name": "source_0",
       "url": "data/lookup_groups.csv",
-      "format": {"type": "csv"},
+      "format": {
+        "type": "csv"
+      },
       "transform": [
         {
           "type": "lookup",
           "from": "source_1",
           "key": "name",
-          "fields": ["person"],
-          "values": ["age", "height"]
+          "fields": [
+            "person"
+          ],
+          "values": [
+            "age",
+            "height"
+          ]
         },
         {
           "type": "aggregate",
-          "groupby": ["group"],
-          "ops": ["mean"],
-          "fields": ["age"],
-          "as": ["mean_age"]
+          "groupby": [
+            "group"
+          ],
+          "ops": [
+            "mean"
+          ],
+          "fields": [
+            "age"
+          ],
+          "as": [
+            "mean_age"
+          ]
         },
         {
           "type": "filter",
@@ -37,7 +54,10 @@
     }
   ],
   "signals": [
-    {"name": "x_step", "value": 20},
+    {
+      "name": "x_step",
+      "value": 20
+    },
     {
       "name": "width",
       "update": "bandspace(domain('x').length, 0.1, 0.05) * x_step"
@@ -47,19 +67,38 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["bar"],
-      "from": {"data": "source_0"},
+      "style": [
+        "bar"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "fill": {"value": "#4c78a8"},
-          "ariaRoleDescription": {"value": "bar"},
+          "fill": {
+            "value": "#4c78a8"
+          },
+          "ariaRoleDescription": {
+            "value": "bar"
+          },
           "description": {
             "signal": "\"group: \" + (isValid(datum[\"group\"]) ? isArray(datum[\"group\"]) ? join(datum[\"group\"], ' ') : datum[\"group\"] : \"\"+datum[\"group\"]) + \"; Mean of age: \" + (format(datum[\"mean_age\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "group"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
-          "y": {"scale": "y", "field": "mean_age"},
-          "y2": {"scale": "y", "value": 0}
+          "x": {
+            "scale": "x",
+            "field": "group"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
+          "y": {
+            "scale": "y",
+            "field": "mean_age"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          }
         }
       }
     }
@@ -68,16 +107,32 @@
     {
       "name": "x",
       "type": "band",
-      "domain": {"data": "source_0", "field": "group", "sort": true},
-      "range": {"step": {"signal": "x_step"}},
+      "domain": {
+        "data": "source_0",
+        "field": "group",
+        "sort": true
+      },
+      "range": {
+        "step": {
+          "signal": "x_step"
+        }
+      },
       "paddingInner": 0.1,
       "paddingOuter": 0.05
     },
     {
       "name": "y",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "mean_age"},
-      "range": [{"signal": "height"}, 0],
+      "domain": {
+        "data": "source_0",
+        "field": "mean_age"
+      },
+      "range": [
+        {
+          "signal": "height"
+        },
+        0
+      ],
       "nice": true,
       "zero": true
     }
@@ -88,7 +143,9 @@
       "orient": "left",
       "gridScale": "x",
       "grid": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "domain": false,
       "labels": false,
       "aria": false,
@@ -113,7 +170,9 @@
       "grid": false,
       "title": "Mean of age",
       "labelOverlap": true,
-      "tickCount": {"signal": "ceil(height/40)"},
+      "tickCount": {
+        "signal": "ceil(height/40)"
+      },
       "zindex": 0
     }
   ]

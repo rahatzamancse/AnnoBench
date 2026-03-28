@@ -65,7 +65,7 @@ class VLMJudge:
     """Standalone VLM judge that scores benchmark task results.
 
     Works for all task types:
-    - Annotation tasks: sends original/annotated images, scores on rubric dimensions
+    - Annotation tasks: sends original/annotated rasters, scores on rubric dimensions
     - Text tasks (Q&A, etc.): sends prompt + model output, scores on rubric dimensions
     """
 
@@ -76,9 +76,9 @@ class VLMJudge:
     ANNOTATION_PROMPT_TEMPLATE = """
     
     
-    You are evaluating chart annotations. You are given two images:
-1. IMAGE 1 - The ORIGINAL chart
-2. IMAGE 2 - The ANNOTATED chart
+    You are evaluating chart annotations. You are given two rasters:
+1. RASTER 1 - The ORIGINAL chart
+2. RASTER 2 - The ANNOTATED chart
 
 TASK DESCRIPTION: {task_description}
 
@@ -146,24 +146,24 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
     def judge_task(
         self,
         task_data: dict[str, Any],
-        image_base_dir: str | None = None,
+        task_dir: str | None = None,
     ) -> dict[str, Any]:
         """Judge a single task from benchmark results.
 
         Args:
             task_data: Dict with keys task_id, chart_id, task_type, prompt,
-                       model_output, annotation_images, expected_answers, etc.
-            image_base_dir: Absolute path to the directory containing images
-                (task dir). Image paths in annotation_images are relative to this.
+                       model_output, annotation_rasters, expected_answers, etc.
+            task_dir: Absolute path to the task directory; raster paths in
+                annotation_rasters are relative to this.
         """
         task_type = task_data.get("task_type", "qa")
-        annotation_images = (
-            task_data.get("annotation_images")
-            or task_data.get("metadata", {}).get("annotation_images")
+        annotation_rasters = (
+            task_data.get("annotation_rasters")
+            or task_data.get("metadata", {}).get("annotation_rasters")
             or {}
         )
-        if task_type == "annotation" and annotation_images:
-            return self._judge_annotation_task(task_data, annotation_images, image_base_dir)
+        if task_type == "annotation" and annotation_rasters:
+            return self._judge_annotation_task(task_data, annotation_rasters, task_dir)
         return self._judge_text_task(task_data)
 
     # ------------------------------------------------------------------
@@ -173,34 +173,34 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
     def _judge_annotation_task(
         self,
         task_data: dict,
-        annotation_images: dict,
-        image_base_dir: str | None,
+        annotation_rasters: dict,
+        task_dir: str | None,
     ) -> dict[str, Any]:
         task_type = "annotation"
         keywords = get_keywords(task_type)
         max_score = get_max_score_per_question(task_type)
 
-        image_paths: list[str] = []
+        raster_paths: list[str] = []
 
-        original_rel = annotation_images.get("original")
+        original_rel = annotation_rasters.get("original")
         if not original_rel:
-            input_images = annotation_images.get("input_images", {})
-            if input_images:
-                original_rel = next(iter(input_images.values()))
+            input_rasters = annotation_rasters.get("input_rasters", {})
+            if input_rasters:
+                original_rel = next(iter(input_rasters.values()))
 
-        for rel_path in (original_rel, annotation_images.get("annotated")):
-            if rel_path and image_base_dir:
-                abs_path = os.path.join(image_base_dir, rel_path)
+        for rel_path in (original_rel, annotation_rasters.get("annotated")):
+            if rel_path and task_dir:
+                abs_path = os.path.join(task_dir, rel_path)
                 if os.path.exists(abs_path):
-                    image_paths.append(abs_path)
+                    raster_paths.append(abs_path)
 
-        if len(image_paths) < 2:
+        if len(raster_paths) < 2:
             return _make_result(
                 task_data,
                 task_type=task_type,
                 scores={kw: 0 for kw in keywords},
-                explanation="Could not load annotation images for VLM evaluation.",
-                issues=["Missing annotation images"],
+                explanation="Could not load annotation rasters for VLM evaluation.",
+                issues=["Missing annotation rasters"],
             )
 
         raw_annotations = task_data.get("expected_annotations") or []
@@ -215,7 +215,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
             json_format=_build_json_format(task_type),
         )
 
-        resp = self.model.generate_text(prompt, images=image_paths, max_tokens=self.max_tokens)
+        resp = self.model.generate_text(prompt, raster_paths=raster_paths, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
         scores = _extract_scores(response, keywords, max_score)
 
@@ -287,7 +287,7 @@ class VLMJudgeEvaluator(BaseEvaluator):
             return self._evaluate_annotation(model_output, expected_answers)
         return self._evaluate_text(model_output, expected_answers)
 
-    # -- annotation path (image-based) ---------------------------------
+    # -- annotation path (raster-based) ---------------------------------
 
     def _evaluate_annotation(
         self, model_output: Any, expected_answers: Any
@@ -296,8 +296,8 @@ class VLMJudgeEvaluator(BaseEvaluator):
         keywords = get_keywords(task_type)
         max_per_q = get_max_score_per_question(task_type)
 
-        annotated_path, annotated_is_temp = _resolve_image_path(model_output)
-        original_path, original_is_temp = _resolve_image_path(expected_answers)
+        annotated_path, annotated_is_temp = _resolve_raster_path(model_output)
+        original_path, original_is_temp = _resolve_raster_path(expected_answers)
         temp_files: list[str] = []
         if annotated_is_temp and annotated_path:
             temp_files.append(annotated_path)
@@ -308,16 +308,16 @@ class VLMJudgeEvaluator(BaseEvaluator):
             if not annotated_path or not original_path:
                 return {
                     "subscores": {kw: 0.0 for kw in keywords},
-                    "issues": ["Could not load input or output images for VLM evaluation."],
-                    "explanation": "Could not load input or output images for VLM evaluation.",
+                    "issues": ["Could not load input or output rasters for VLM evaluation."],
+                    "explanation": "Could not load input or output rasters for VLM evaluation.",
                     "evaluation_method": "vlm_judge",
                     "metadata": {},
                 }
 
-            image_paths: list[str] = []
+            raster_paths: list[str] = []
             for path in (original_path, annotated_path):
                 if path and os.path.exists(path):
-                    image_paths.append(path)
+                    raster_paths.append(path)
 
             expected_types = ", ".join(self.expected_types) if self.expected_types else "any"
             prompt = VLMJudge.ANNOTATION_PROMPT_TEMPLATE.format(
@@ -327,7 +327,7 @@ class VLMJudgeEvaluator(BaseEvaluator):
                 json_format=_build_json_format(task_type),
             )
 
-            resp = self._judge.model.generate_text(prompt, images=image_paths, max_tokens=self._judge.max_tokens)
+            resp = self._judge.model.generate_text(prompt, raster_paths=raster_paths, max_tokens=self._judge.max_tokens)
             response = _parse_json_response(resp.text)
 
             subscores = _extract_scores(response, keywords, max_per_q)
@@ -413,8 +413,8 @@ def _make_result(
     }
 
 
-def _resolve_image_path(content: Any) -> tuple[str | None, bool]:
-    """Resolve an image path from various content types.
+def _resolve_raster_path(content: Any) -> tuple[str | None, bool]:
+    """Resolve a raster path from various content types.
 
     Returns (path, is_temp) so callers can clean up temp files.
     """
@@ -425,7 +425,7 @@ def _resolve_image_path(content: Any) -> tuple[str | None, bool]:
             cv2.imwrite(f.name, content)
             return f.name, True
     if isinstance(content, dict):
-        return content.get("path") or content.get("image_path"), False
+        return content.get("path") or content.get("raster_path"), False
     return None, False
 
 

@@ -4,37 +4,119 @@
   "width": 640,
   "height": 340,
   "background": "white",
-  "padding": { "left": 55, "right": 25, "top": 75, "bottom": 45 },
-
+  "padding": {
+    "left": 55,
+    "right": 25,
+    "top": 75,
+    "bottom": 45
+  },
   "data": {
     "values": [
-      {"date": "2020-01-01", "prev": 2.3, "value": 2.4},
-      {"date": "2020-02-01", "prev": 2.4, "value": 2.3},
-      {"date": "2020-03-01", "prev": 2.3, "value": 1.5},
-      {"date": "2020-04-01", "prev": 1.5, "value": 0.3},
-      {"date": "2020-05-01", "prev": 0.3, "value": 0.1},
-      {"date": "2020-06-01", "prev": 0.1, "value": 0.6},
-      {"date": "2020-07-01", "prev": 0.6, "value": 0.9},
-      {"date": "2020-08-01", "prev": 0.9, "value": 1.2},
-      {"date": "2020-09-01", "prev": 1.2, "value": 1.3},
-      {"date": "2020-10-01", "prev": 1.3, "value": 1.2},
-      {"date": "2020-11-01", "prev": 1.2, "value": 1.1},
-      {"date": "2020-12-01", "prev": 1.1, "value": 1.2},
-      {"date": "2021-01-01", "prev": 1.2, "value": 1.3},
-      {"date": "2021-02-01", "prev": 1.3, "value": 1.7},
-      {"date": "2021-03-01", "prev": 1.7, "value": 2.6},
-      {"date": "2021-04-01", "prev": 2.6, "value": 4.2},
-      {"date": "2021-05-01", "prev": 4.2, "value": 5.0}
+      {
+        "date": "2020-01-01",
+        "prev": 2.3,
+        "value": 2.4
+      },
+      {
+        "date": "2020-02-01",
+        "prev": 2.4,
+        "value": 2.3
+      },
+      {
+        "date": "2020-03-01",
+        "prev": 2.3,
+        "value": 1.5
+      },
+      {
+        "date": "2020-04-01",
+        "prev": 1.5,
+        "value": 0.3
+      },
+      {
+        "date": "2020-05-01",
+        "prev": 0.3,
+        "value": 0.1
+      },
+      {
+        "date": "2020-06-01",
+        "prev": 0.1,
+        "value": 0.6
+      },
+      {
+        "date": "2020-07-01",
+        "prev": 0.6,
+        "value": 0.9
+      },
+      {
+        "date": "2020-08-01",
+        "prev": 0.9,
+        "value": 1.2
+      },
+      {
+        "date": "2020-09-01",
+        "prev": 1.2,
+        "value": 1.3
+      },
+      {
+        "date": "2020-10-01",
+        "prev": 1.3,
+        "value": 1.2
+      },
+      {
+        "date": "2020-11-01",
+        "prev": 1.2,
+        "value": 1.1
+      },
+      {
+        "date": "2020-12-01",
+        "prev": 1.1,
+        "value": 1.2
+      },
+      {
+        "date": "2021-01-01",
+        "prev": 1.2,
+        "value": 1.3
+      },
+      {
+        "date": "2021-02-01",
+        "prev": 1.3,
+        "value": 1.7
+      },
+      {
+        "date": "2021-03-01",
+        "prev": 1.7,
+        "value": 2.6
+      },
+      {
+        "date": "2021-04-01",
+        "prev": 2.6,
+        "value": 4.2
+      },
+      {
+        "date": "2021-05-01",
+        "prev": 4.2,
+        "value": 5.0
+      }
     ]
   },
-
   "transform": [
-    {"calculate": "toDate(datum.date)", "as": "t"},
-    {"calculate": "datum.value >= datum.prev ? 'rose' : 'fell'", "as": "dir"},
-    {"calculate": "min(datum.prev, datum.value)", "as": "y0"},
-    {"calculate": "max(datum.prev, datum.value)", "as": "y1"}
+    {
+      "calculate": "toDate(datum.date)",
+      "as": "t"
+    },
+    {
+      "calculate": "datum.value >= datum.prev ? 'rose' : 'fell'",
+      "as": "dir"
+    },
+    {
+      "calculate": "min(datum.prev, datum.value)",
+      "as": "y0"
+    },
+    {
+      "calculate": "max(datum.prev, datum.value)",
+      "as": "y1"
+    }
   ],
-
   "title": {
     "text": "Change in consumer-price index from a year earlier",
     "anchor": "start",
@@ -43,7 +125,6 @@
     "color": "#222",
     "offset": 10
   },
-
   "encoding": {
     "x": {
       "field": "t",
@@ -58,13 +139,23 @@
         "labelColor": "#555",
         "labelFontSize": 12,
         "labelPadding": 6,
-        "values": ["2020-01-01", "2021-01-01"],
+        "values": [
+          "2020-01-01",
+          "2021-01-01"
+        ],
         "labelExpr": "timeFormat(datum.value, '%Y') === '2020' ? '2020' : \"\\'21\""
       }
     },
     "y": {
       "type": "quantitative",
-      "scale": {"domain": [0, 5], "nice": false, "zero": true},
+      "scale": {
+        "domain": [
+          0,
+          5
+        ],
+        "nice": false,
+        "zero": true
+      },
       "axis": {
         "grid": true,
         "gridColor": "#e6e6e6",
@@ -79,73 +170,178 @@
       }
     }
   },
-
   "layer": [
     {
-      "mark": {"type": "rule", "stroke": "#333", "strokeWidth": 1, "strokeDash": [2, 3]},
-      "encoding": {"y": {"value": 2}, "x": {"value": 0}, "x2": {"value": 640}}
-    },
-
-    {
-      "mark": {"type": "text", "fontSize": 12, "fill": "#555"},
+      "mark": {
+        "type": "rule",
+        "stroke": "#333",
+        "strokeWidth": 1,
+        "strokeDash": [
+          2,
+          3
+        ]
+      },
       "encoding": {
-        "x": {"value": 320},
-        "y": {"value": 135},
-        "text": {"value": "Target rate: 2%"}
+        "y": {
+          "value": 2
+        },
+        "x": {
+          "value": 0
+        },
+        "x2": {
+          "value": 640
+        }
       }
     },
-
     {
-      "transform": [{"filter": "datum.dir === 'rose'"}],
-      "mark": {"type": "bar", "opacity": 0.85, "color": "#e7bccb"},
+      "mark": {
+        "type": "text",
+        "fontSize": 12,
+        "fill": "#555"
+      },
       "encoding": {
-        "y": {"field": "y1", "type": "quantitative"},
-        "y2": {"field": "y0"}
+        "x": {
+          "value": 320
+        },
+        "y": {
+          "value": 135
+        },
+        "text": {
+          "value": "Target rate: 2%"
+        }
       }
     },
-
     {
-      "transform": [{"filter": "datum.dir === 'fell'"}],
-      "mark": {"type": "bar", "color": "white"},
+      "transform": [
+        {
+          "filter": "datum.dir === 'rose'"
+        }
+      ],
+      "mark": {
+        "type": "bar",
+        "opacity": 0.85,
+        "color": "#e7bccb"
+      },
       "encoding": {
-        "y": {"field": "y1", "type": "quantitative"},
-        "y2": {"field": "y0"}
+        "y": {
+          "field": "y1",
+          "type": "quantitative"
+        },
+        "y2": {
+          "field": "y0"
+        }
       }
     },
-
     {
-      "transform": [{"filter": "datum.dir === 'fell'"}],
+      "transform": [
+        {
+          "filter": "datum.dir === 'fell'"
+        }
+      ],
+      "mark": {
+        "type": "bar",
+        "color": "white"
+      },
+      "encoding": {
+        "y": {
+          "field": "y1",
+          "type": "quantitative"
+        },
+        "y2": {
+          "field": "y0"
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum.dir === 'fell'"
+        }
+      ],
       "mark": {
         "type": "bar",
         "fillOpacity": 0,
         "stroke": "#c2185b",
         "strokeOpacity": 0.55,
         "strokeWidth": 2,
-        "strokeDash": [4, 4]
+        "strokeDash": [
+          4,
+          4
+        ]
       },
       "encoding": {
-        "y": {"field": "y1", "type": "quantitative"},
-        "y2": {"field": "y0"}
+        "y": {
+          "field": "y1",
+          "type": "quantitative"
+        },
+        "y2": {
+          "field": "y0"
+        }
       }
     },
-
     {
-      "mark": {"type": "line", "stroke": "#c2185b", "strokeWidth": 2, "interpolate": "step-after"},
+      "mark": {
+        "type": "line",
+        "stroke": "#c2185b",
+        "strokeWidth": 2,
+        "interpolate": "step-after"
+      },
       "encoding": {
-        "y": {"field": "value", "type": "quantitative"}
+        "y": {
+          "field": "value",
+          "type": "quantitative"
+        }
       }
     },
-
     {
-      "data": {"values": [{"k": 0}]},
+      "data": {
+        "values": [
+          {
+            "k": 0
+          }
+        ]
+      },
       "layer": [
         {
-          "mark": {"type": "rect", "fill": "#e7bccb", "opacity": 0.95},
-          "encoding": {"x": {"value": 0}, "y": {"value": -25}, "x2": {"value": 12}, "y2": {"value": -13}}
+          "mark": {
+            "type": "rect",
+            "fill": "#e7bccb",
+            "opacity": 0.95
+          },
+          "encoding": {
+            "x": {
+              "value": 0
+            },
+            "y": {
+              "value": -25
+            },
+            "x2": {
+              "value": 12
+            },
+            "y2": {
+              "value": -13
+            }
+          }
         },
         {
-          "mark": {"type": "text", "fontSize": 14, "fill": "#555", "baseline": "top", "align": "left"},
-          "encoding": {"x": {"value": 18}, "y": {"value": -25}, "text": {"value": "Inflation rose"}}
+          "mark": {
+            "type": "text",
+            "fontSize": 14,
+            "fill": "#555",
+            "baseline": "top",
+            "align": "left"
+          },
+          "encoding": {
+            "x": {
+              "value": 18
+            },
+            "y": {
+              "value": -25
+            },
+            "text": {
+              "value": "Inflation rose"
+            }
+          }
         },
         {
           "mark": {
@@ -154,21 +350,55 @@
             "stroke": "#c2185b",
             "strokeOpacity": 0.55,
             "strokeWidth": 2,
-            "strokeDash": [4, 4]
+            "strokeDash": [
+              4,
+              4
+            ]
           },
-          "encoding": {"x": {"value": 140}, "y": {"value": -25}, "x2": {"value": 152}, "y2": {"value": -13}}
+          "encoding": {
+            "x": {
+              "value": 140
+            },
+            "y": {
+              "value": -25
+            },
+            "x2": {
+              "value": 152
+            },
+            "y2": {
+              "value": -13
+            }
+          }
         },
         {
-          "mark": {"type": "text", "fontSize": 14, "fill": "#555", "baseline": "top", "align": "left"},
-          "encoding": {"x": {"value": 170}, "y": {"value": -25}, "text": {"value": "Inflation fell"}}
+          "mark": {
+            "type": "text",
+            "fontSize": 14,
+            "fill": "#555",
+            "baseline": "top",
+            "align": "left"
+          },
+          "encoding": {
+            "x": {
+              "value": 170
+            },
+            "y": {
+              "value": -25
+            },
+            "text": {
+              "value": "Inflation fell"
+            }
+          }
         }
       ]
     }
   ],
-
   "config": {
-    "view": {"stroke": null},
-    "axis": {"title": null}
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "title": null
+    }
   }
 }
-

@@ -9,21 +9,45 @@
     {
       "name": "source_0",
       "url": "data/stocks.csv",
-      "format": {"type": "csv", "parse": {"date": "date"}},
+      "format": {
+        "type": "csv",
+        "parse": {
+          "date": "date"
+        }
+      },
       "transform": [
-        {"type": "filter", "expr": "datum.symbol !== 'GOOG'"},
+        {
+          "type": "filter",
+          "expr": "datum.symbol !== 'GOOG'"
+        },
         {
           "field": "date",
           "type": "timeunit",
-          "units": ["year", "month", "date"],
-          "as": ["yearmonthdate_date", "yearmonthdate_date_end"]
+          "units": [
+            "year",
+            "month",
+            "date"
+          ],
+          "as": [
+            "yearmonthdate_date",
+            "yearmonthdate_date_end"
+          ]
         },
         {
           "type": "aggregate",
-          "groupby": ["yearmonthdate_date", "symbol"],
-          "ops": ["sum"],
-          "fields": ["price"],
-          "as": ["sum_price"]
+          "groupby": [
+            "yearmonthdate_date",
+            "symbol"
+          ],
+          "ops": [
+            "sum"
+          ],
+          "fields": [
+            "price"
+          ],
+          "as": [
+            "sum_price"
+          ]
         },
         {
           "type": "filter",
@@ -36,18 +60,35 @@
     {
       "name": "marks",
       "type": "rect",
-      "style": ["rect"],
-      "from": {"data": "source_0"},
+      "style": [
+        "rect"
+      ],
+      "from": {
+        "data": "source_0"
+      },
       "encode": {
         "update": {
-          "fill": {"scale": "color", "field": "sum_price"},
+          "fill": {
+            "scale": "color",
+            "field": "sum_price"
+          },
           "description": {
             "signal": "\"Time: \" + (timeFormat(datum[\"yearmonthdate_date\"], \"%Y\")) + \"; symbol: \" + (isValid(datum[\"symbol\"]) ? isArray(datum[\"symbol\"]) ? join(datum[\"symbol\"], ' ') : datum[\"symbol\"] : \"\"+datum[\"symbol\"]) + \"; Price: \" + (format(datum[\"sum_price\"], \"\"))"
           },
-          "x": {"scale": "x", "field": "yearmonthdate_date"},
-          "width": {"signal": "max(0.25, bandwidth('x'))"},
-          "y": {"scale": "y", "field": "symbol"},
-          "height": {"signal": "max(0.25, bandwidth('y'))"}
+          "x": {
+            "scale": "x",
+            "field": "yearmonthdate_date"
+          },
+          "width": {
+            "signal": "max(0.25, bandwidth('x'))"
+          },
+          "y": {
+            "scale": "y",
+            "field": "symbol"
+          },
+          "height": {
+            "signal": "max(0.25, bandwidth('y'))"
+          }
         }
       }
     }
@@ -61,22 +102,39 @@
         "field": "yearmonthdate_date",
         "sort": true
       },
-      "range": [0, {"signal": "width"}],
+      "range": [
+        0,
+        {
+          "signal": "width"
+        }
+      ],
       "paddingInner": 0,
       "paddingOuter": 0
     },
     {
       "name": "y",
       "type": "band",
-      "domain": {"data": "source_0", "field": "symbol", "sort": true},
-      "range": [0, {"signal": "height"}],
+      "domain": {
+        "data": "source_0",
+        "field": "symbol",
+        "sort": true
+      },
+      "range": [
+        0,
+        {
+          "signal": "height"
+        }
+      ],
       "paddingInner": 0,
       "paddingOuter": 0
     },
     {
       "name": "color",
       "type": "linear",
-      "domain": {"data": "source_0", "field": "sum_price"},
+      "domain": {
+        "data": "source_0",
+        "field": "sum_price"
+      },
       "range": "heatmap",
       "interpolate": "hcl",
       "zero": false
@@ -104,7 +162,9 @@
                 "test": "time(datetime(2012, month(datum[\"value\"]), date(datum[\"value\"]), 0, 0, 0, 0))===time(datetime(2012, 0, 1, 0, 0, 0, 0))",
                 "value": "black"
               },
-              {"value": null}
+              {
+                "value": null
+              }
             ]
           }
         },
@@ -115,20 +175,29 @@
                 "test": "time(datetime(2012, month(datum[\"value\"]), date(datum[\"value\"]), 0, 0, 0, 0))===time(datetime(2012, 0, 1, 0, 0, 0, 0))",
                 "value": "black"
               },
-              {"value": null}
+              {
+                "value": null
+              }
             ]
           }
         }
       },
       "zindex": 1
     },
-    {"scale": "y", "orient": "left", "grid": false, "zindex": 1}
+    {
+      "scale": "y",
+      "orient": "left",
+      "grid": false,
+      "zindex": 1
+    }
   ],
   "legends": [
     {
       "title": "Price",
       "fill": "color",
-      "gradientLength": {"signal": "clamp(height, 64, 200)"}
+      "gradientLength": {
+        "signal": "clamp(height, 64, 200)"
+      }
     }
   ]
 }

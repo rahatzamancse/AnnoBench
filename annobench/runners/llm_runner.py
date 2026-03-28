@@ -27,7 +27,7 @@ EXAMPLE:
 - For comparisons: brief statement (e.g., ANSWER: A is higher than B, or ANSWER: A > B)
 """
 
-CODE_IMAGE_OUTPUT_INSTRUCTIONS: dict[str, str] = {
+CODE_RASTER_OUTPUT_INSTRUCTIONS: dict[str, str] = {
     "vegalite": """
 Provide the vegalite specification with the changes asked. Use vegalite specification, not vega specification.
 Return the COMPLETE modified Vega-Lite specification as valid JSON.
@@ -84,8 +84,8 @@ library(ggplot2)
 ```
 """,
     "raster": """
-I will provide you with a visualization chart image, and possibly some code. Your task is to modify the image according to the task instructions.
-You must only return the modified image as your response. Do not include any text in your response.
+I will provide you with a visualization chart raster, and possibly some code. Your task is to modify the raster according to the task instructions.
+You must only return the modified raster as your response. Do not include any text in your response.
 """,
 }
 
@@ -126,8 +126,8 @@ class LLMRunner:
         return self.model.supports_vision
 
     @property
-    def supports_image_generation(self) -> bool:
-        return self.model.supports_image_generation
+    def supports_raster_generation(self) -> bool:
+        return self.model.supports_raster_generation
 
     # -- public API ----------------------------------------------------------
 
@@ -137,7 +137,7 @@ class LLMRunner:
     def generate(
         self,
         prompt: str,
-        image_path: str | None = None,
+        raster_path: str | None = None,
         text_inputs: list[dict[str, Any]] | None = None,
         system_prompt: str | None = None,
         output_type: str | None = None,
@@ -145,7 +145,7 @@ class LLMRunner:
     ) -> dict[str, Any]:
         """Run a benchmark task through the underlying model.
 
-        Handles prompt formatting, text-vs-image routing, and metadata
+        Handles prompt formatting, text-vs-raster routing, and metadata
         assembly so that :class:`LLMModel` implementations stay generic.
         """
         augmented_prompt = self.format_prompt_with_instructions(
@@ -154,20 +154,20 @@ class LLMRunner:
         full_prompt = self.format_full_prompt(
             user_prompt=augmented_prompt,
             system_prompt=system_prompt,
-            image_paths=[image_path] if image_path else None,
+            raster_paths=[raster_path] if raster_path else None,
         )
 
-        if self.supports_image_generation and output_type == "raster":
-            return self._route_image_generation(
+        if self.supports_raster_generation and output_type == "raster":
+            return self._route_raster_generation(
                 augmented_prompt,
-                image_path,
+                raster_path,
                 full_prompt=full_prompt,
             )
 
-        images: list[str] | None = [image_path] if image_path else None
+        raster_paths: list[str] | None = [raster_path] if raster_path else None
         model_resp = self.model.generate_text(
             augmented_prompt,
-            images=images,
+            raster_paths=raster_paths,
             system_prompt=system_prompt,
             temperature=self.temperature,
             max_tokens=self.max_tokens,
@@ -191,7 +191,7 @@ class LLMRunner:
         sensitive_keys = {"api_key", "api_secret", "token", "password", "secret"}
         promoted_keys = {
             "model_name", "model_type", "supports_vision",
-            "supports_image_generation", "supports_thinking",
+            "supports_raster_generation", "supports_thinking",
         }
         safe_config = {
             k: v
@@ -204,7 +204,7 @@ class LLMRunner:
             "model_name": self.model_name,
             "model_type": self.model_type,
             "supports_vision": self.supports_vision,
-            "supports_image_generation": self.supports_image_generation,
+            "supports_raster_generation": self.supports_raster_generation,
             "supports_thinking": self.supports_thinking,
             "config": safe_config,
         }
@@ -238,8 +238,8 @@ class LLMRunner:
                     context_parts.append(f"{input_type.upper()} Content:\n{content}\n")
 
         parts: list[str] = []
-        if output_type in CODE_IMAGE_OUTPUT_INSTRUCTIONS:
-            parts.append(CODE_IMAGE_OUTPUT_INSTRUCTIONS[output_type])
+        if output_type in CODE_RASTER_OUTPUT_INSTRUCTIONS:
+            parts.append(CODE_RASTER_OUTPUT_INSTRUCTIONS[output_type])
         else:
             parts.append(TEXT_OUTPUT_INSTRUCTIONS)
 
@@ -255,41 +255,41 @@ class LLMRunner:
     def format_full_prompt(
         user_prompt: str,
         system_prompt: str | None = None,
-        image_paths: list[str] | None = None,
+        raster_paths: list[str] | None = None,
     ) -> str:
         sections: list[str] = [user_prompt, ""]
 
-        if image_paths:
+        if raster_paths:
             sections.append("---")
             sections.append("")
-            sections.append("**Attached Images:**")
-            for image_path in image_paths:
-                sections.append(f"- `{Path(image_path).name}`")
+            sections.append("**Attached Rasters:**")
+            for rp in raster_paths:
+                sections.append(f"- `{Path(rp).name}`")
 
         return "\n".join(sections).strip()
 
     # -- private helpers -----------------------------------------------------
 
-    def _route_image_generation(
+    def _route_raster_generation(
         self,
         prompt: str,
-        image_path: str | None,
+        raster_path: str | None,
         *,
         full_prompt: str,
     ) -> dict[str, Any]:
         try:
-            img_resp = self.model.generate_image(
-                prompt, source_image=image_path,
+            img_resp = self.model.generate_raster(
+                prompt, source_raster_path=raster_path,
             )
 
             with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-                f.write(img_resp.image_data)
+                f.write(img_resp.raster_data)
                 output_path = f.name
 
             metadata: dict[str, Any] = {
                 "full_prompt": full_prompt,
-                "image_generation_used": True,
-                "output_image_path": output_path,
+                "raster_generation_used": True,
+                "output_raster_path": output_path,
             }
             if img_resp.usage:
                 metadata |= {
@@ -299,20 +299,20 @@ class LLMRunner:
                 }
 
             return {
-                "response": "[IMAGE_OUTPUT]",
+                "response": "[RASTER_OUTPUT]",
                 "raw_response": img_resp.raw,
                 "metadata": metadata,
             }
 
         except Exception as e:
-            logger.error("Error generating image: %s", e)
+            logger.error("Error generating raster: %s", e)
             return {
-                "response": f"Error generating image: {e}",
+                "response": f"Error generating raster: {e}",
                 "raw_response": None,
                 "metadata": {
                     "full_prompt": full_prompt,
                     "error": str(e),
-                    "image_generation_attempted": True,
-                    "image_generation_failed": True,
+                    "raster_generation_attempted": True,
+                    "raster_generation_failed": True,
                 },
             }

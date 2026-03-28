@@ -3,18 +3,24 @@
   "timestamp": "2026-03-04T16:11:01.568751",
   "duration_seconds": 2955.552494,
   "model_info": {
+    "models_info": [
+      {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "raster_generation_model": "gpt-image-1.5",
+          "temperature": 0.1,
+          "max_tokens": 2048,
+          "timeout": 600
+        }
+      }
+    ],
     "model_name": "gpt-5.2",
-    "model_type": "text",
-    "supports_vision": true,
-    "supports_image_generation": true,
-    "supports_thinking": false,
-    "config": {
-      "type": "openai",
-      "image_generation_model": "gpt-image-1.5",
-      "temperature": 0.1,
-      "max_tokens": 2048,
-      "timeout": 600
-    }
+    "batch": true
   },
   "benchmark_config": {
     "input_types": [
@@ -328,6 +334,39 @@
       "dataset_id": "professional-charts",
       "chart_id": "9_WP_LINE",
       "task_id": "t01_annotate_series_labels"
+    }
+  ],
+  "batch": true,
+  "parallel": false,
+  "batch_expected_sub_runs": 1,
+  "batch_completed_sub_runs": 1,
+  "sub_run_summaries": [
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "raster_generation_model": "gpt-image-1.5",
+          "temperature": 0.1,
+          "max_tokens": 2048,
+          "timeout": 600
+        }
+      },
+      "summary": {
+        "total_tasks": 58,
+        "total_charts": 58,
+        "qa_tasks": 0,
+        "annotation_tasks": 57,
+        "errors": 1,
+        "rubric_averages": {},
+        "rubric_counts": {}
+      },
+      "duration_seconds": 2955.552494,
+      "status": "completed"
     }
   ]
 }

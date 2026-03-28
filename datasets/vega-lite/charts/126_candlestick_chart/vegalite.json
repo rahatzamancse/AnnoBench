@@ -2,7 +2,9 @@
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
   "width": 400,
   "description": "A candlestick chart inspired by an example in Protovis (http://mbostock.github.io/protovis/ex/candlestick.html)",
-  "data": {"url": "data/ohlc.json"},
+  "data": {
+    "url": "data/ohlc.json"
+  },
   "encoding": {
     "x": {
       "field": "date",
@@ -16,8 +18,12 @@
     },
     "y": {
       "type": "quantitative",
-      "scale": {"zero": false},
-      "axis": {"title": "Price"}
+      "scale": {
+        "zero": false
+      },
+      "axis": {
+        "title": "Price"
+      }
     },
     "color": {
       "condition": {
@@ -31,17 +37,24 @@
     {
       "mark": "rule",
       "encoding": {
-        "y": {"field": "low"},
-        "y2": {"field": "high"}
+        "y": {
+          "field": "low"
+        },
+        "y2": {
+          "field": "high"
+        }
       }
     },
     {
       "mark": "bar",
       "encoding": {
-        "y": {"field": "open"},
-        "y2": {"field": "close"}
+        "y": {
+          "field": "open"
+        },
+        "y2": {
+          "field": "close"
+        }
       }
     }
   ]
 }
-

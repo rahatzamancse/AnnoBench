@@ -5,14 +5,27 @@
     "url": "data/movies.json"
   },
   "transform": [
-    {"filter": "datum['IMDB Rating'] != null"},
-    {"filter": {"timeUnit": "year", "field": "Release Date", "range": [null, 2019]}},
     {
-      "joinaggregate": [{
-        "op": "mean",
-        "field": "IMDB Rating",
-        "as": "AverageRating"
-      }]
+      "filter": "datum['IMDB Rating'] != null"
+    },
+    {
+      "filter": {
+        "timeUnit": "year",
+        "field": "Release Date",
+        "range": [
+          null,
+          2019
+        ]
+      }
+    },
+    {
+      "joinaggregate": [
+        {
+          "op": "mean",
+          "field": "IMDB Rating",
+          "as": "AverageRating"
+        }
+      ]
     },
     {
       "calculate": "datum['IMDB Rating'] - datum.AverageRating",
@@ -33,7 +46,9 @@
     "color": {
       "field": "RatingDelta",
       "type": "quantitative",
-      "scale": {"domainMid": 0},
+      "scale": {
+        "domainMid": 0
+      },
       "title": "Rating Delta"
     }
   }

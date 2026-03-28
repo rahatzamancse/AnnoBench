@@ -3,8 +3,12 @@
   "width": 1178,
   "height": 440,
   "background": "white",
-  "padding": { "left": 200, "right": 40, "top": 110, "bottom": 70 },
-
+  "padding": {
+    "left": 200,
+    "right": 40,
+    "top": 110,
+    "bottom": 70
+  },
   "data": {
     "values": [
       {
@@ -59,7 +63,6 @@
       }
     ]
   },
-
   "title": {
     "text": "Share of total audience, %",
     "subtitle": "Who watch at least eight hours per month",
@@ -72,7 +75,6 @@
     "subtitleFontWeight": "normal",
     "offset": 8
   },
-
   "transform": [
     {
       "fold": [
@@ -84,30 +86,62 @@
         "Weak Republican",
         "Strong Republican"
       ],
-      "as": ["category", "value"]
+      "as": [
+        "category",
+        "value"
+      ]
     },
     {
       "calculate": "datum.category==='Strong Democrat'?0:datum.category==='Weak Democrat'?1:datum.category==='Lean Democrat'?2:datum.category==='Independent'?3:datum.category==='Lean Republican'?4:datum.category==='Weak Republican'?5:6",
       "as": "order"
     },
     {
-      "window": [{ "op": "sum", "field": "value", "as": "cum" }],
-      "groupby": ["outlet"],
-      "sort": [{ "field": "order", "order": "ascending" }]
+      "window": [
+        {
+          "op": "sum",
+          "field": "value",
+          "as": "cum"
+        }
+      ],
+      "groupby": [
+        "outlet"
+      ],
+      "sort": [
+        {
+          "field": "order",
+          "order": "ascending"
+        }
+      ]
     },
-    { "calculate": "datum.cum - datum.value", "as": "x0" },
-    { "calculate": "datum.cum", "as": "x1" },
-    { "calculate": "(datum.x0 + datum.x1)/2", "as": "mid" }
+    {
+      "calculate": "datum.cum - datum.value",
+      "as": "x0"
+    },
+    {
+      "calculate": "datum.cum",
+      "as": "x1"
+    },
+    {
+      "calculate": "(datum.x0 + datum.x1)/2",
+      "as": "mid"
+    }
   ],
-
   "layer": [
     {
-      "mark": { "type": "bar" },
+      "mark": {
+        "type": "bar"
+      },
       "encoding": {
         "y": {
           "field": "outlet",
           "type": "nominal",
-          "sort": ["Fox News", "All television", "All national\nbroadcast news", "CNN", "MSNBC"],
+          "sort": [
+            "Fox News",
+            "All television",
+            "All national\nbroadcast news",
+            "CNN",
+            "MSNBC"
+          ],
           "axis": {
             "title": null,
             "ticks": false,
@@ -121,10 +155,24 @@
         "x": {
           "field": "x0",
           "type": "quantitative",
-          "scale": { "domain": [0, 100], "nice": false, "zero": true },
+          "scale": {
+            "domain": [
+              0,
+              100
+            ],
+            "nice": false,
+            "zero": true
+          },
           "axis": {
             "title": null,
-            "values": [0, 20, 40, 60, 80, 100],
+            "values": [
+              0,
+              20,
+              40,
+              60,
+              80,
+              100
+            ],
             "labelFont": "sans-serif",
             "labelFontSize": 22,
             "labelColor": "#000000",
@@ -136,7 +184,9 @@
             "grid": false
           }
         },
-        "x2": { "field": "x1" },
+        "x2": {
+          "field": "x1"
+        },
         "color": {
           "field": "category",
           "type": "nominal",
@@ -162,52 +212,108 @@
             ]
           }
         },
-        "order": { "field": "order", "type": "quantitative" }
-      }
-    },
-
-    {
-      "mark": { "type": "text", "font": "sans-serif", "fontSize": 26, "fontWeight": "bold" },
-      "encoding": {
-        "x": { "value": 0 },
-        "y": { "value": -12 },
-        "text": { "value": "Democrat" },
-        "color": { "value": "#1E5D99" },
-        "align": { "value": "left" },
-        "baseline": { "value": "bottom" }
+        "order": {
+          "field": "order",
+          "type": "quantitative"
+        }
       }
     },
     {
-      "mark": { "type": "text", "font": "sans-serif", "fontSize": 26, "fontWeight": "bold" },
+      "mark": {
+        "type": "text",
+        "font": "sans-serif",
+        "fontSize": 26,
+        "fontWeight": "bold"
+      },
       "encoding": {
-        "x": { "value": 0.38 },
-        "y": { "value": -12 },
-        "text": { "value": "Independent" },
-        "color": { "value": "#7A7A7A" },
-        "align": { "value": "center" },
-        "baseline": { "value": "bottom" }
+        "x": {
+          "value": 0
+        },
+        "y": {
+          "value": -12
+        },
+        "text": {
+          "value": "Democrat"
+        },
+        "color": {
+          "value": "#1E5D99"
+        },
+        "align": {
+          "value": "left"
+        },
+        "baseline": {
+          "value": "bottom"
+        }
       }
     },
     {
-      "mark": { "type": "text", "font": "sans-serif", "fontSize": 26, "fontWeight": "bold" },
+      "mark": {
+        "type": "text",
+        "font": "sans-serif",
+        "fontSize": 26,
+        "fontWeight": "bold"
+      },
       "encoding": {
-        "x": { "value": 1178 },
-        "y": { "value": -12 },
-        "text": { "value": "Republican" },
-        "color": { "value": "#E10F0F" },
-        "align": { "value": "right" },
-        "baseline": { "value": "bottom" }
+        "x": {
+          "value": 0.38
+        },
+        "y": {
+          "value": -12
+        },
+        "text": {
+          "value": "Independent"
+        },
+        "color": {
+          "value": "#7A7A7A"
+        },
+        "align": {
+          "value": "center"
+        },
+        "baseline": {
+          "value": "bottom"
+        }
       }
     },
-
+    {
+      "mark": {
+        "type": "text",
+        "font": "sans-serif",
+        "fontSize": 26,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": {
+          "value": 1178
+        },
+        "y": {
+          "value": -12
+        },
+        "text": {
+          "value": "Republican"
+        },
+        "color": {
+          "value": "#E10F0F"
+        },
+        "align": {
+          "value": "right"
+        },
+        "baseline": {
+          "value": "bottom"
+        }
+      }
+    },
     {
       "transform": [
-        { "filter": "datum.outlet==='Fox News' || datum.outlet==='MSNBC'" },
+        {
+          "filter": "datum.outlet==='Fox News' || datum.outlet==='MSNBC'"
+        },
         {
           "calculate": "datum.outlet==='Fox News' && datum.category==='Lean Republican' ? 'Lean' : datum.outlet==='Fox News' && datum.category==='Weak Republican' ? 'Weak' : datum.outlet==='Fox News' && datum.category==='Strong Republican' ? 'Strong' : datum.outlet==='MSNBC' && datum.category==='Strong Democrat' ? 'Strong' : datum.outlet==='MSNBC' && datum.category==='Weak Democrat' ? 'Weak' : datum.outlet==='MSNBC' && datum.category==='Lean Democrat' ? 'Lean' : ''",
           "as": "segLabel"
         },
-        { "filter": "datum.segLabel !== ''" }
+        {
+          "filter": "datum.segLabel !== ''"
+        }
       ],
       "mark": {
         "type": "text",
@@ -217,17 +323,29 @@
         "fill": "#FFFFFF"
       },
       "encoding": {
-        "y": { "field": "outlet", "type": "nominal" },
-        "x": { "field": "mid", "type": "quantitative" },
-        "text": { "field": "segLabel" },
-        "align": { "value": "center" },
-        "baseline": { "value": "middle" }
+        "y": {
+          "field": "outlet",
+          "type": "nominal"
+        },
+        "x": {
+          "field": "mid",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "segLabel"
+        },
+        "align": {
+          "value": "center"
+        },
+        "baseline": {
+          "value": "middle"
+        }
       }
     }
   ],
-
   "config": {
-    "view": { "stroke": null }
+    "view": {
+      "stroke": null
+    }
   }
 }
-

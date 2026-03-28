@@ -9,16 +9,20 @@
       "feature": "counties"
     }
   },
-  "transform": [{
-    "lookup": "id",
-    "from": {
-      "data": {
-        "url": "data/unemployment.tsv"
-      },
-      "key": "id",
-      "fields": ["rate"]
+  "transform": [
+    {
+      "lookup": "id",
+      "from": {
+        "data": {
+          "url": "data/unemployment.tsv"
+        },
+        "key": "id",
+        "fields": [
+          "rate"
+        ]
+      }
     }
-  }],
+  ],
   "projection": {
     "type": "albersUsa"
   },

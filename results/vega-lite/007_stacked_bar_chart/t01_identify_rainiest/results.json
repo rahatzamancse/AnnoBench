@@ -1,0 +1,306 @@
+{
+  "dataset_id": "vega-lite",
+  "chart_id": "007_stacked_bar_chart",
+  "task_id": "t01_identify_rainiest",
+  "task_results": [
+    {
+      "model_info": {
+        "model_name": "gpt-5.2",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "openai",
+          "raster_generation_model": "gpt-image-1.5",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the month with the largest rain segment and annotate it with a text label showing the approximate count of rainy days and an arrow pointing to the rain portion of that bar. Seattle is famously rainy during its winter months (November\u2013January), driven by Pacific moisture flowing inland.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n(async () => {\n  const raw = await d3.csv(\"../../data/seattle-weather.csv\", d3.autoType);\n\n  const weatherOrder = [\"sun\", \"fog\", \"drizzle\", \"rain\", \"snow\"];\n  const weatherColors = {\n    sun: \"#e7ba52\", fog: \"#c7c7c7\", drizzle: \"#aec7e8\",\n    rain: \"#1f77b4\", snow: \"#9467bd\"\n  };\n\n  const byMonth = d3.rollup(raw,\n    v => d3.rollup(v, arr => arr.length, d => d.weather),\n    d => d.date.getMonth()\n  );\n\n  const months = d3.range(0, 12);\n  const monthLabels = months.map(m =>\n    new Date(2000, m, 1).toLocaleString(\"en\", {month: \"short\"})\n  );\n\n  const stackData = months.map(m => {\n    const counts = byMonth.get(m) || new Map();\n    const row = {month: monthLabels[m]};\n    weatherOrder.forEach(w => { row[w] = counts.get(w) || 0; });\n    return row;\n  });\n\n  const stack = d3.stack()\n    .keys([...weatherOrder].reverse())\n    .order(d3.stackOrderNone)\n    .offset(d3.stackOffsetNone);\n\n  const series = stack(stackData);\n\n  const step = 20;\n  const paddingInner = 0.1;\n  const paddingOuter = 0.05;\n  const n = 12;\n  const width = step * (n - paddingInner + 2 * paddingOuter);\n  const height = 300;\n  const margin = {top: 10, right: 120, bottom: 40, left: 50};\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleBand()\n    .domain(monthLabels)\n    .range([0, width])\n    .paddingInner(paddingInner)\n    .paddingOuter(paddingOuter);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".series\")\n    .data(series)\n    .join(\"g\")\n    .attr(\"fill\", d => weatherColors[d.key])\n    .selectAll(\"rect\")\n    .data(d => d)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.data.month))\n    .attr(\"y\", d => y(d[1]))\n    .attr(\"height\", d => y(d[0]) - y(d[1]))\n    .attr(\"width\", x.bandwidth());\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).tickSizeOuter(0))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Month of the year\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -35)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Count of Records\");\n\n  const legend = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width + margin.left + 10},${margin.top})`);\n\n  legend.append(\"text\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"font-size\", \"11px\")\n    .text(\"Weather type\");\n\n  weatherOrder.forEach((w, i) => {\n    const row = legend.append(\"g\")\n      .attr(\"transform\", `translate(0,${15 + i * 18})`);\n    row.append(\"rect\")\n      .attr(\"width\", 15).attr(\"height\", 15)\n      .attr(\"fill\", weatherColors[w]);\n    row.append(\"text\")\n      .attr(\"x\", 20).attr(\"y\", 12)\n      .attr(\"font-size\", \"11px\")\n      .text(w);\n  });\n})();\n\n```\n\n\nTask: Identify the month with the largest rain segment and annotate it with a text label showing the approximate count of rainy days and an arrow pointing to the rain portion of that bar. Seattle is famously rainy during its winter months (November\u2013January), driven by Pacific moisture flowing inland.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n(async () => {\n  const raw = await d3.csv(\"../../data/seattle-weather.csv\", d3.autoType);\n\n  const weatherOrder = [\"sun\", \"fog\", \"drizzle\", \"rain\", \"snow\"];\n  const weatherColors = {\n    sun: \"#e7ba52\",\n    fog: \"#c7c7c7\",\n    drizzle: \"#aec7e8\",\n    rain: \"#1f77b4\",\n    snow: \"#9467bd\"\n  };\n\n  const byMonth = d3.rollup(\n    raw,\n    v => d3.rollup(v, arr => arr.length, d => d.weather),\n    d => d.date.getMonth()\n  );\n\n  const months = d3.range(0, 12);\n  const monthLabels = months.map(m =>\n    new Date(2000, m, 1).toLocaleString(\"en\", { month: \"short\" })\n  );\n\n  const stackData = months.map(m => {\n    const counts = byMonth.get(m) || new Map();\n    const row = { month: monthLabels[m] };\n    weatherOrder.forEach(w => {\n      row[w] = counts.get(w) || 0;\n    });\n    return row;\n  });\n\n  const stack = d3\n    .stack()\n    .keys([...weatherOrder].reverse())\n    .order(d3.stackOrderNone)\n    .offset(d3.stackOffsetNone);\n\n  const series = stack(stackData);\n\n  const step = 20;\n  const paddingInner = 0.1;\n  const paddingOuter = 0.05;\n  const n = 12;\n  const width = step * (n - paddingInner + 2 * paddingOuter);\n  const height = 300;\n  const margin = { top: 10, right: 180, bottom: 40, left: 50 };\n\n  const svg = d3\n    .select(\"body\")\n    .append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg\n    .append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3\n    .scaleBand()\n    .domain(monthLabels)\n    .range([0, width])\n    .paddingInner(paddingInner)\n    .paddingOuter(paddingOuter);\n\n  const y = d3\n    .scaleLinear()\n    .domain([0, d3.max(series, s => d3.max(s, d => d[1]))])\n    .nice()\n    .range([height, 0]);\n\n  // Gridlines\n  g.append(\"g\")\n    .call(\n      d3\n        .axisLeft(y)\n        .ticks(Math.ceil(height / 40))\n        .tickSize(-width)\n        .tickFormat(() => \"\")\n    )\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  // Bars\n  g.selectAll(\".series\")\n    .data(series)\n    .join(\"g\")\n    .attr(\"class\", \"series\")\n    .attr(\"fill\", d => weatherColors[d.key])\n    .selectAll(\"rect\")\n    .data(d => d)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.data.month))\n    .attr(\"y\", d => y(d[1]))\n    .attr(\"height\", d => y(d[0]) - y(d[1]))\n    .attr(\"width\", x.bandwidth());\n\n  // X axis\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).tickSizeOuter(0))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Month of the year\");\n\n  // Y axis\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -35)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Count of Records\");\n\n  // Legend\n  const legend = svg\n    .append(\"g\")\n    .attr(\"transform\", `translate(${width + margin.left + 10},${margin.top})`);\n\n  legend\n    .append(\"text\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"font-size\", \"11px\")\n    .text(\"Weather type\");\n\n  weatherOrder.forEach((w, i) => {\n    const row = legend.append(\"g\").attr(\"transform\", `translate(0,${15 + i * 18})`);\n    row.append(\"rect\").attr(\"width\", 15).attr(\"height\", 15).attr(\"fill\", weatherColors[w]);\n    row.append(\"text\").attr(\"x\", 20).attr(\"y\", 12).attr(\"font-size\", \"11px\").text(w);\n  });\n\n  // ---------------------------\n  // Annotation: largest rain segment\n  // ---------------------------\n\n  // Find the \"rain\" series and the month with the largest rain segment\n  const rainSeries = series.find(s => s.key === \"rain\");\n  if (rainSeries) {\n    const maxRainDatum = d3.max(rainSeries, d => d[1] - d[0]);\n    const target = rainSeries.find(d => (d[1] - d[0]) === maxRainDatum);\n\n    if (target) {\n      const month = target.data.month;\n      const rainCount = target[1] - target[0];\n\n      // Anchor point: center of the rain segment\n      const xCenter = x(month) + x.bandwidth() / 2;\n      const yCenter = (y(target[0]) + y(target[1])) / 2;\n\n      // Place label to the right (toward legend area)\n      const labelX = width + 25;\n      const labelY = Math.max(20, Math.min(height - 20, yCenter - 10));\n\n      // Arrow marker\n      const defs = svg.append(\"defs\");\n      defs\n        .append(\"marker\")\n        .attr(\"id\", \"arrowhead\")\n        .attr(\"viewBox\", \"0 -5 10 10\")\n        .attr(\"refX\", 9)\n        .attr(\"refY\", 0)\n        .attr(\"markerWidth\", 7)\n        .attr(\"markerHeight\", 7)\n        .attr(\"orient\", \"auto\")\n        .append(\"path\")\n        .attr(\"d\", \"M0,-5L10,0L0,5\")\n        .attr(\"fill\", \"#333\");\n\n      // Annotation group (in plot coordinates)\n      const ann = g.append(\"g\").attr(\"class\", \"rain-annotation\");\n\n      // Arrow line from label to rain segment\n      ann\n        .append(\"line\")\n        .attr(\"x1\", labelX)\n        .attr(\"y1\", labelY)\n        .attr(\"x2\", xCenter)\n        .attr(\"y2\", yCenter)\n        .attr(\"stroke\", \"#333\")\n        .attr(\"stroke-width\", 1.2)\n        .attr(\"marker-end\", \"url(#arrowhead)\");\n\n      // Optional highlight outline around the rain segment\n      ann\n        .append(\"rect\")\n        .attr(\"x\", x(month))\n        .attr(\"y\", y(target[1]))\n        .attr(\"width\", x.bandwidth())\n        .attr(\"height\", y(target[0]) - y(target[1]))\n        .attr(\"fill\", \"none\")\n        .attr(\"stroke\", \"#333\")\n        .attr(\"stroke-width\", 1)\n        .attr(\"pointer-events\", \"none\");\n\n      // Label text (approximate count)\n      ann\n        .append(\"text\")\n        .attr(\"x\", labelX)\n        .attr(\"y\", labelY - 6)\n        .attr(\"fill\", \"#111\")\n        .style(\"font-size\", \"11px\")\n        .style(\"font-weight\", \"600\")\n        .text(`${month}: ~${Math.round(rainCount)} rainy days`);\n\n      // Context line about Seattle winter rain (as requested)\n      ann\n        .append(\"text\")\n        .attr(\"x\", labelX)\n        .attr(\"y\", labelY + 10)\n        .attr(\"fill\", \"#333\")\n        .style(\"font-size\", \"10px\")\n        .text(\"Seattle\u2019s winter rain (Nov\u2013Jan) is driven by Pacific moisture.\");\n    }\n  }\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 24.883033990859985,
+        "metadata": {
+          "input_tokens": 1247,
+          "output_tokens": 1963,
+          "total_tokens": 3210,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "5ca4083a1de5/annotated.png",
+            "input_rasters": {
+              "d3": "5ca4083a1de5/input_d3.png"
+            },
+            "diff": "5ca4083a1de5/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "5ca4083a1de5/annotated.png",
+        "diff": "5ca4083a1de5/diff.png",
+        "input_rasters": {
+          "d3": "5ca4083a1de5/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-29-32_bb2a71fe_m0"
+    },
+    {
+      "model_info": {
+        "model_name": "gemini-2.5-flash",
+        "model_type": "text",
+        "supports_vision": true,
+        "supports_raster_generation": true,
+        "supports_thinking": false,
+        "config": {
+          "type": "google",
+          "raster_generation_model": "gemini-2.5-flash-image",
+          "raster_generation_quality": "high",
+          "temperature": 0.1,
+          "max_tokens": 16384,
+          "timeout": 1800
+        }
+      },
+      "benchmark_config": {
+        "input_types": [
+          "d3"
+        ],
+        "output_type": "d3",
+        "prompt_level": "Execution",
+        "chart_description_levels": null
+      },
+      "result": {
+        "prompt": "Identify the month with the largest rain segment and annotate it with a text label showing the approximate count of rainy days and an arrow pointing to the rain portion of that bar. Seattle is famously rainy during its winter months (November\u2013January), driven by Pacific moisture flowing inland.",
+        "full_prompt": "Provide the D3.js code with the changes asked.\nReturn the COMPLETE modified D3.js code with asked changes.\n\nFormat your response as:\n```javascript\n// Complete D3.js code with asked changes\n...\n```\n\nD3 Code:\n```javascript\n(async () => {\n  const raw = await d3.csv(\"../../data/seattle-weather.csv\", d3.autoType);\n\n  const weatherOrder = [\"sun\", \"fog\", \"drizzle\", \"rain\", \"snow\"];\n  const weatherColors = {\n    sun: \"#e7ba52\", fog: \"#c7c7c7\", drizzle: \"#aec7e8\",\n    rain: \"#1f77b4\", snow: \"#9467bd\"\n  };\n\n  const byMonth = d3.rollup(raw,\n    v => d3.rollup(v, arr => arr.length, d => d.weather),\n    d => d.date.getMonth()\n  );\n\n  const months = d3.range(0, 12);\n  const monthLabels = months.map(m =>\n    new Date(2000, m, 1).toLocaleString(\"en\", {month: \"short\"})\n  );\n\n  const stackData = months.map(m => {\n    const counts = byMonth.get(m) || new Map();\n    const row = {month: monthLabels[m]};\n    weatherOrder.forEach(w => { row[w] = counts.get(w) || 0; });\n    return row;\n  });\n\n  const stack = d3.stack()\n    .keys([...weatherOrder].reverse())\n    .order(d3.stackOrderNone)\n    .offset(d3.stackOffsetNone);\n\n  const series = stack(stackData);\n\n  const step = 20;\n  const paddingInner = 0.1;\n  const paddingOuter = 0.05;\n  const n = 12;\n  const width = step * (n - paddingInner + 2 * paddingOuter);\n  const height = 300;\n  const margin = {top: 10, right: 120, bottom: 40, left: 50};\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleBand()\n    .domain(monthLabels)\n    .range([0, width])\n    .paddingInner(paddingInner)\n    .paddingOuter(paddingOuter);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".series\")\n    .data(series)\n    .join(\"g\")\n    .attr(\"fill\", d => weatherColors[d.key])\n    .selectAll(\"rect\")\n    .data(d => d)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.data.month))\n    .attr(\"y\", d => y(d[1]))\n    .attr(\"height\", d => y(d[0]) - y(d[1]))\n    .attr(\"width\", x.bandwidth());\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).tickSizeOuter(0))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Month of the year\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -35)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Count of Records\");\n\n  const legend = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width + margin.left + 10},${margin.top})`);\n\n  legend.append(\"text\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"font-size\", \"11px\")\n    .text(\"Weather type\");\n\n  weatherOrder.forEach((w, i) => {\n    const row = legend.append(\"g\")\n      .attr(\"transform\", `translate(0,${15 + i * 18})`);\n    row.append(\"rect\")\n      .attr(\"width\", 15).attr(\"height\", 15)\n      .attr(\"fill\", weatherColors[w]);\n    row.append(\"text\")\n      .attr(\"x\", 20).attr(\"y\", 12)\n      .attr(\"font-size\", \"11px\")\n      .text(w);\n  });\n})();\n\n```\n\n\nTask: Identify the month with the largest rain segment and annotate it with a text label showing the approximate count of rainy days and an arrow pointing to the rain portion of that bar. Seattle is famously rainy during its winter months (November\u2013January), driven by Pacific moisture flowing inland.",
+        "model_output": "```javascript\n// Complete D3.js code with asked changes\n(async () => {\n  const raw = await d3.csv(\"../../data/seattle-weather.csv\", d3.autoType);\n\n  const weatherOrder = [\"sun\", \"fog\", \"drizzle\", \"rain\", \"snow\"];\n  const weatherColors = {\n    sun: \"#e7ba52\", fog: \"#c7c7c7\", drizzle: \"#aec7e8\",\n    rain: \"#1f77b4\", snow: \"#9467bd\"\n  };\n\n  const byMonth = d3.rollup(raw,\n    v => d3.rollup(v, arr => arr.length, d => d.weather),\n    d => d.date.getMonth()\n  );\n\n  const months = d3.range(0, 12);\n  const monthLabels = months.map(m =>\n    new Date(2000, m, 1).toLocaleString(\"en\", {month: \"short\"})\n  );\n\n  const stackData = months.map(m => {\n    const counts = byMonth.get(m) || new Map();\n    const row = {month: monthLabels[m]};\n    weatherOrder.forEach(w => { row[w] = counts.get(w) || 0; });\n    return row;\n  });\n\n  const stack = d3.stack()\n    .keys([...weatherOrder].reverse())\n    .order(d3.stackOrderNone)\n    .offset(d3.stackOffsetNone);\n\n  const series = stack(stackData);\n\n  const step = 20;\n  const paddingInner = 0.1;\n  const paddingOuter = 0.05;\n  const n = 12;\n  const width = step * (n - paddingInner + 2 * paddingOuter);\n  const height = 300;\n  const margin = {top: 10, right: 120, bottom: 40, left: 50};\n\n  const svg = d3.select(\"body\").append(\"svg\")\n    .attr(\"width\", width + margin.left + margin.right)\n    .attr(\"height\", height + margin.top + margin.bottom)\n    .style(\"background\", \"white\");\n\n  const g = svg.append(\"g\")\n    .attr(\"transform\", `translate(${margin.left},${margin.top})`);\n\n  const x = d3.scaleBand()\n    .domain(monthLabels)\n    .range([0, width])\n    .paddingInner(paddingInner)\n    .paddingOuter(paddingOuter);\n\n  const y = d3.scaleLinear()\n    .domain([0, d3.max(series, s => d3.max(s, d => d[1]))]).nice()\n    .range([height, 0]);\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y)\n      .ticks(Math.ceil(height / 40))\n      .tickSize(-width)\n      .tickFormat(() => \"\"))\n    .call(g => g.select(\".domain\").remove())\n    .call(g => g.selectAll(\".tick line\").attr(\"stroke\", \"#ddd\"));\n\n  g.selectAll(\".series\")\n    .data(series)\n    .join(\"g\")\n    .attr(\"fill\", d => weatherColors[d.key])\n    .selectAll(\"rect\")\n    .data(d => d)\n    .join(\"rect\")\n    .attr(\"x\", d => x(d.data.month))\n    .attr(\"y\", d => y(d[1]))\n    .attr(\"height\", d => y(d[0]) - y(d[1]))\n    .attr(\"width\", x.bandwidth());\n\n  g.append(\"g\")\n    .attr(\"transform\", `translate(0,${height})`)\n    .call(d3.axisBottom(x).tickSizeOuter(0))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"x\", width / 2)\n    .attr(\"y\", 30)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Month of the year\");\n\n  g.append(\"g\")\n    .call(d3.axisLeft(y).ticks(Math.ceil(height / 40)))\n    .call(g => g.selectAll(\"text\").style(\"font-size\", \"11px\"))\n    .append(\"text\")\n    .attr(\"transform\", \"rotate(-90)\")\n    .attr(\"x\", -height / 2)\n    .attr(\"y\", -35)\n    .attr(\"fill\", \"black\")\n    .attr(\"text-anchor\", \"middle\")\n    .style(\"font-size\", \"11px\")\n    .text(\"Count of Records\");\n\n  const legend = svg.append(\"g\")\n    .attr(\"transform\", `translate(${width + margin.left + 10},${margin.top})`);\n\n  legend.append(\"text\")\n    .attr(\"font-weight\", \"bold\")\n    .attr(\"font-size\", \"11px\")\n    .text(\"Weather type\");\n\n  weatherOrder.forEach((w, i) => {\n    const row = legend.append(\"g\")\n      .attr(\"transform\", `translate(0,${15 + i * 18})`);\n    row.append(\"rect\")\n      .attr(\"width\", 15).attr(\"height\", 15)\n      .attr(\"fill\", weatherColors[w]);\n    row.append(\"text\")\n      .attr(\"x\", 20).attr(\"y\", 12)\n      .attr(\"font-size\", \"11px\")\n      .text(w);\n  });\n\n  // Find the month with the largest rain segment\n  let maxRainMonth = null;\n  let maxRainCount = -1;\n  let maxRainData = null;\n\n  series.forEach(s => {\n    if (s.key === \"rain\") {\n      s.forEach(d => {\n        const rainCount = d[1] - d[0];\n        if (rainCount > maxRainCount) {\n          maxRainCount = rainCount;\n          maxRainMonth = d.data.month;\n          maxRainData = d;\n        }\n      });\n    }\n  });\n\n  if (maxRainMonth && maxRainData) {\n    const xPos = x(maxRainMonth) + x.bandwidth() / 2;\n    const yPos = y(maxRainData[0]) - (y(maxRainData[0]) - y(maxRainData[1])) / 2; // Middle of the rain segment\n\n    // Add text label\n    g.append(\"text\")\n      .attr(\"x\", xPos)\n      .attr(\"y\", yPos - 15) // Position above the segment\n      .attr(\"text-anchor\", \"middle\")\n      .attr(\"fill\", \"black\")\n      .style(\"font-size\", \"10px\")\n      .text(`${Math.round(maxRainCount)} rainy days`);\n\n    // Add arrow\n    g.append(\"line\")\n      .attr(\"x1\", xPos)\n      .attr(\"y1\", yPos - 10) // Start slightly below the text\n      .attr(\"x2\", xPos)\n      .attr(\"y2\", yPos + 5) // End inside the rain segment\n      .attr(\"stroke\", \"black\")\n      .attr(\"stroke-width\", 1)\n      .attr(\"marker-end\", \"url(#arrowhead)\");\n\n    // Define arrowhead marker\n    svg.append(\"defs\").append(\"marker\")\n      .attr(\"id\", \"arrowhead\")\n      .attr(\"viewBox\", \"0 -5 10 10\")\n      .attr(\"refX\", 5)\n      .attr(\"refY\", 0)\n      .attr(\"markerWidth\", 4)\n      .attr(\"markerHeight\", 4)\n      .attr(\"orient\", \"auto\")\n      .append(\"path\")\n      .attr(\"d\", \"M0,-5L10,0L0,5\")\n      .attr(\"fill\", \"black\");\n  }\n\n})();\n```",
+        "evaluation": {
+          "evaluation_method": "manual",
+          "manual_evaluation_required": true,
+          "manual_evaluation_results": null
+        },
+        "duration_seconds": 12.259037494659424,
+        "metadata": {
+          "input_tokens": 1482,
+          "output_tokens": 1943,
+          "total_tokens": 3425,
+          "output_type": "d3",
+          "inputs_used": [
+            "d3"
+          ],
+          "annotation_rasters": {
+            "annotated": "27ac7ff86747/annotated.png",
+            "input_rasters": {
+              "d3": "27ac7ff86747/input_d3.png"
+            },
+            "diff": "27ac7ff86747/diff.png"
+          }
+        },
+        "manual_evaluations": null
+      },
+      "rasters": {
+        "annotated": "27ac7ff86747/annotated.png",
+        "diff": "27ac7ff86747/diff.png",
+        "input_rasters": {
+          "d3": "27ac7ff86747/input_d3.png"
+        }
+      },
+      "vlm_evaluations": [],
+      "run_id": "batch_2026-03-27T16-29-32_bb2a71fe_m1"
+    }
+  ],
+  "task_type": "annotation",
+  "expected_answers": null,
+  "expected_annotations": [
+    "text",
+    "arrow"
+  ],
+  "tags": [
+    "difficulty-easy",
+    "annotation_type-text",
+    "annotation_type-connector",
+    "annotation_ensemble-2",
+    "annotation_source-internal"
+  ],
+  "manual_evaluation_questions": [
+    {
+      "id": "precise",
+      "label": "Is the annotation targeting the right visual element and correctly placed?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Wrong location/target entirely;\n2 -> Correct element but imprecise placement;\n3 -> Correct element and precise placement\n"
+    },
+    {
+      "id": "visible",
+      "label": "Is the annotation clearly visible without overlap or blurriness?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Severe occlusion (cannot interpret);\n2 -> Readable but overlaps or suboptimal placement;\n3 -> Fully readable and clearly separated\n"
+    },
+    {
+      "id": "relevant",
+      "label": "Is the annotation relevant and accurate for the annotation task?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> The content of the annotation is wrong (wrong text/label, different shape of enclosure, wrong direction arrow etc.); \n2 -> Small errors like a symbol is wrong, but still conveys the meaning; \n3 -> Annotation content is exactly what is asked\n"
+    },
+    {
+      "id": "preservant",
+      "label": "Is the original chart preserved while adding these annotations?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Syntax error/generating totally different image;\n1 -> Data/encoding changed (chart not usable);\n2 -> Label/axis or other minor things changed (but chart is not a lie);\n3 -> Chart is perfectly preserved\n"
+    },
+    {
+      "id": "consistent",
+      "label": "Are the annotations stylistically consistent with the original chart design?",
+      "config": {
+        "type": "single_choice",
+        "options": [
+          {
+            "value": "0",
+            "label": "0",
+            "description": null
+          },
+          {
+            "value": "1",
+            "label": "1",
+            "description": null
+          },
+          {
+            "value": "2",
+            "label": "2",
+            "description": null
+          },
+          {
+            "value": "3",
+            "label": "3",
+            "description": null
+          }
+        ],
+        "default_value": null,
+        "required": true
+      },
+      "help_text": "0 -> Not applicable/missing annotation/syntax error;\n1 -> Theme is not same (wrong color used, font mismatch) or violates chart style (e.g., color clashes, unreadable font);\n2 -> Minor inconsistencies but does not harm readability;\n3 -> Matches chart style conventions (color palette, font, stroke)\n"
+    }
+  ]
+}

@@ -85,6 +85,7 @@
 		API_BASE,
 		batchParentBenchmarkRunId,
 		benchmarkTaskRowUiKey,
+		taskKey as makeTaskKey,
 		datasetApiBase,
 		formatSeconds,
 		formatTimestamp,
@@ -154,6 +155,23 @@
 
 	// Collapsible model sections
 	let collapsedModelSections = $state<Record<string, boolean>>({});
+
+	let taskRowExpandTickByRun = $state<Record<string, number>>({});
+	let taskRowCollapseTickByRun = $state<Record<string, number>>({});
+
+	function bumpTaskRowsExpand(runId: string) {
+		taskRowExpandTickByRun = {
+			...taskRowExpandTickByRun,
+			[runId]: (taskRowExpandTickByRun[runId] ?? 0) + 1
+		};
+	}
+
+	function bumpTaskRowsCollapse(runId: string) {
+		taskRowCollapseTickByRun = {
+			...taskRowCollapseTickByRun,
+			[runId]: (taskRowCollapseTickByRun[runId] ?? 0) + 1
+		};
+	}
 
 	const activeRunIds = $derived(new Set(activeRunsState.runs.map(r => r.run_id)));
 	const completedRuns = $derived(runsState.runs.filter(r => !activeRunIds.has(r.run_id)));
@@ -279,7 +297,7 @@
 					timestamp: null,
 					durationSeconds: null,
 					tasksRerunning: [],
-					parentBatchRunId: sliceParent !== activeExact.run_id ? sliceParent : null
+					parentBatchRunId: sliceParent
 				}];
 				await loadActiveRunDetail(runParam);
 				startActiveRunsPolling();
@@ -408,16 +426,16 @@
 	}
 
 	function taskKey(t: PreviewTaskItem): string {
-		return `${t.dataset_id}::${t.chart_id}::${t.task_id}`;
+		return makeTaskKey(t.dataset_id, t.chart_id, t.task_id);
 	}
 
 	function applySampling() {
-		if (runMode !== 'stratified' || previewTasks.length === 0) {
-			sampledTasks = [...previewTasks];
+		if (runMode !== 'stratified' || availableTasks.length === 0) {
+			sampledTasks = [...availableTasks];
 			return;
 		}
 		const tasksByDs: Record<string, PreviewTaskItem[]> = {};
-		for (const t of previewTasks) (tasksByDs[t.dataset_id] ??= []).push(t);
+		for (const t of availableTasks) (tasksByDs[t.dataset_id] ??= []).push(t);
 		const nonEmptyIds = sortedNonEmptyDatasetIds((id) => (tasksByDs[id]?.length ?? 0) > 0);
 		if (nonEmptyIds.length === 0) { sampledTasks = []; return; }
 		const availableByDs: Record<string, number> = {};
@@ -433,22 +451,39 @@
 		sampledTasks = result;
 	}
 
+	const availableTasks = $derived(previewTasks.filter((t) => t.missing_reasons.length === 0));
+	const unavailableKeys = $derived(new Set(previewTasks.filter((t) => t.missing_reasons.length > 0).map(taskKey)));
+	const unavailableCount = $derived(previewTasks.filter((t) => t.missing_reasons.length > 0).length);
+	const unavailableReasonSummary = $derived.by(() => {
+		const counts: Record<string, number> = {};
+		for (const t of previewTasks) {
+			for (const r of t.missing_reasons) {
+				const category = r.startsWith('Input') ? 'missing input types' : r.startsWith('Prompt') ? 'missing prompt level' : r.startsWith('Chart') ? 'missing chart descriptions' : r;
+				counts[category] = (counts[category] ?? 0) + 1;
+			}
+		}
+		return Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ');
+	});
+
 	const tasksToRun = $derived.by(() => {
 		if (runMode === 'stratified') return sampledTasks;
-		if (runMode === 'manual') return previewTasks.filter((t) => manualSelectedKeys.has(taskKey(t)));
-		return previewTasks;
+		if (runMode === 'manual') return availableTasks.filter((t) => manualSelectedKeys.has(taskKey(t)));
+		return availableTasks;
 	});
-	const datasetsWithTasksCount = $derived(selectedDatasetIds.filter((id) => previewTasks.some((t) => t.dataset_id === id)).length);
+	const datasetsWithTasksCount = $derived(selectedDatasetIds.filter((id) => availableTasks.some((t) => t.dataset_id === id)).length);
 
 	const samplingWarnings = $derived.by(() => {
 		if (runMode !== 'stratified' || datasetsWithTasksCount === 0) return [];
 		const taskCountByDs: Record<string, number> = {};
-		for (const t of previewTasks) taskCountByDs[t.dataset_id] = (taskCountByDs[t.dataset_id] ?? 0) + 1;
+		for (const t of availableTasks) taskCountByDs[t.dataset_id] = (taskCountByDs[t.dataset_id] ?? 0) + 1;
 		const nonEmptyIds = sortedNonEmptyDatasetIds((id) => (taskCountByDs[id] ?? 0) > 0);
 		const availableByDs: Record<string, number> = {};
 		for (const id of nonEmptyIds) availableByDs[id] = taskCountByDs[id];
 		const allocation = distributeAcrossDatasets(sampleSize, availableByDs, nonEmptyIds);
 		const warnings: string[] = [];
+		if (unavailableCount > 0) {
+			warnings.push(`${unavailableCount} task(s) skipped (missing data for current configuration)`);
+		}
 		for (const dsId of nonEmptyIds) {
 			const available = taskCountByDs[dsId] ?? 0;
 			const allocated = allocation[dsId] ?? 0;
@@ -458,7 +493,7 @@
 			}
 		}
 		const totalAvailable = nonEmptyIds.reduce((sum, id) => sum + (taskCountByDs[id] ?? 0), 0);
-		if (sampleSize > totalAvailable) warnings.push(`Total requested (${sampleSize}) exceeds all available tasks (${totalAvailable})`);
+		if (sampleSize > totalAvailable) warnings.push(`Only ${totalAvailable} tasks could be sampled (requested ${sampleSize}) — ${unavailableCount} task(s) lack required data`);
 		return warnings;
 	});
 
@@ -475,6 +510,7 @@
 	}
 
 	function toggleManualTask(t: PreviewTaskItem) {
+		if (unavailableKeys.has(taskKey(t))) return;
 		const key = taskKey(t);
 		const next = new Set(manualSelectedKeys);
 		if (next.has(key)) next.delete(key);
@@ -483,7 +519,7 @@
 	}
 
 	function toggleManualDataset(dsId: string, tasks: PreviewTaskItem[]) {
-		const keys = tasks.map(taskKey);
+		const keys = tasks.filter((t) => !unavailableKeys.has(taskKey(t))).map(taskKey);
 		const allSelected = keys.every((k) => manualSelectedKeys.has(k));
 		const next = new Set(manualSelectedKeys);
 		if (allSelected) { for (const k of keys) next.delete(k); }
@@ -491,15 +527,15 @@
 		manualSelectedKeys = next;
 	}
 
-	function selectAllManual() { manualSelectedKeys = new Set(previewTasks.map(taskKey)); }
+	function selectAllManual() { manualSelectedKeys = new Set(availableTasks.map(taskKey)); }
 	function deselectAllManual() { manualSelectedKeys = new Set(); }
 	function invertManualSelection() {
-		const all = previewTasks.map(taskKey);
+		const all = availableTasks.map(taskKey);
 		manualSelectedKeys = new Set(all.filter((k) => !manualSelectedKeys.has(k)));
 	}
 
 	function buildTaskIdsByDataset(): Record<string, [string, string][]> | undefined {
-		if (runMode === 'all') return undefined;
+		if (runMode === 'all' && unavailableCount === 0) return undefined;
 		const map: Record<string, [string, string][]> = {};
 		for (const t of tasksToRun) (map[t.dataset_id] ??= []).push([t.chart_id, t.task_id]);
 		return map;
@@ -534,7 +570,7 @@
 			chartDescriptionLevels
 		);
 		if (out && out.runIds.length > 0) {
-			syncRunUrl(out.batchRunId ?? out.runIds[0]);
+			syncRunUrl(out.batchRunId);
 			showHistory = false;
 			startActiveRunsPolling();
 		}
@@ -770,7 +806,7 @@
 		runMode = 'manual';
 		const keys = new Set<string>();
 		for (const r of results) {
-			if (r.dataset_id) keys.add(`${r.dataset_id}::${r.chart_id}::${r.task_id}`);
+			if (r.dataset_id) keys.add(makeTaskKey(r.dataset_id, r.chart_id, r.task_id));
 		}
 		manualSelectedKeys = keys;
 	}
@@ -916,7 +952,7 @@
 													status: 'running', progress: run.progress, currentTask: run.current_task,
 													results: [], summary: null, error: null, modelInfo: run.model_info,
 													benchmarkConfig: run.config ?? null, timestamp: null, durationSeconds: null, tasksRerunning: [],
-													parentBatchRunId: p !== run.run_id ? p : null
+													parentBatchRunId: p
 												}];
 												await loadActiveRunDetail(run.run_id);
 												syncRunUrl(p);
@@ -1021,7 +1057,7 @@
 										<p class="font-medium text-sm text-[var(--text-primary)] truncate">{model.model_name}</p>
 										<p class="text-xs text-[var(--text-muted)]">
 											{model.provider} &middot; {model.supports_vision ? 'Vision' : 'Text only'}
-											{#if model.supports_image_generation}&middot; Image Gen{/if}
+											{#if model.supports_raster_generation}&middot; Raster Gen{/if}
 										</p>
 									</div>
 								</div>
@@ -1162,7 +1198,7 @@
 			<div>
 				<h3 class="mb-3 text-sm font-medium text-[var(--text-muted)]">Chart Description Level</h3>
 				<div class="relative mt-1 mb-2 px-1">
-					<input type="range" min="0" max={DESCRIPTION_LEVELS.length} step="1" bind:value={chartDescriptionSlider} class="description-slider w-full" />
+					<input type="range" min="0" max={DESCRIPTION_LEVELS.length} step="1" bind:value={chartDescriptionSlider} onchange={() => refreshPreview()} class="description-slider w-full" />
 					<div class="mt-2 flex text-[10px] text-[var(--text-muted)]">
 						<span class="flex-1 text-center whitespace-nowrap">None</span>
 						{#each DESCRIPTION_LEVELS as dl}<span class="flex-1 text-center whitespace-nowrap">{dl.name}</span>{/each}
@@ -1214,7 +1250,7 @@
 				{#if runMode === 'stratified'}
 					<div class="mt-3 flex items-center gap-3">
 						<label for="sample-size-input" class="text-sm text-[var(--text-muted)]">Total tasks:</label>
-						<input id="sample-size-input" type="number" min="1" max={previewTasks.length || 1000} bind:value={sampleSize} oninput={() => applySampling()} class="w-24 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50" />
+						<input id="sample-size-input" type="number" min="1" max={availableTasks.length || 1000} bind:value={sampleSize} oninput={() => applySampling()} class="w-24 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--color-aurora-cyan)]/50" />
 						<span class="text-xs text-[var(--text-muted)]">Stratified across {datasetsWithTasksCount} dataset(s)</span>
 					</div>
 					{#if samplingWarnings.length > 0}
@@ -1226,85 +1262,120 @@
 					{/if}
 				{/if}
 
-				{#if runMode === 'manual' && previewTasks.length > 0}
-					{@const allGrouped = getPreviewTasksGrouped()}
-					<div class="mt-3">
-						<div class="mb-2 flex items-center justify-between">
-							<span class="text-xs text-[var(--text-muted)]">{manualSelectedKeys.size} of {previewTasks.length} selected</span>
-							<div class="flex gap-2">
-								<button onclick={selectAllManual} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/10">Select All</button>
-								<button onclick={invertManualSelection} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/10">Invert</button>
-								<button onclick={deselectAllManual} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] hover:bg-[var(--bg-hover)]">Deselect All</button>
-							</div>
+			{#if runMode === 'manual' && previewTasks.length > 0}
+				{@const allGrouped = getPreviewTasksGrouped()}
+				<div class="mt-3">
+					<div class="mb-2 flex items-center justify-between">
+						<span class="text-xs text-[var(--text-muted)]">{manualSelectedKeys.size} of {availableTasks.length} available selected{#if unavailableCount > 0} &middot; <span class="text-amber-400">{unavailableCount} unavailable</span>{/if}</span>
+						<div class="flex gap-2">
+							<button onclick={selectAllManual} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-cyan)] hover:bg-[var(--color-aurora-cyan)]/10">Select All</button>
+							<button onclick={invertManualSelection} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/10">Invert</button>
+							<button onclick={deselectAllManual} class="rounded px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] hover:bg-[var(--bg-hover)]">Deselect All</button>
 						</div>
-						<div class="space-y-2 max-h-96 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-primary)] p-2">
-							{#each Object.entries(allGrouped) as [dsId, tasks]}
-								{@const dsName = datasetsState.datasets.find((d) => d.dataset_id === dsId)?.name ?? dsId}
-								{@const dsKeys = tasks.map(taskKey)}
-								{@const allInDsSelected = dsKeys.every((k) => manualSelectedKeys.has(k))}
-								{@const someInDsSelected = dsKeys.some((k) => manualSelectedKeys.has(k))}
-								<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
-									<button
-										onclick={() => toggleManualDataset(dsId, tasks)}
-										class="flex w-full items-center gap-2 px-3 py-2 bg-[var(--bg-hover)] text-left hover:bg-[var(--bg-hover)]/80"
-									>
-										<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded border {allInDsSelected ? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]' : someInDsSelected ? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/30' : 'border-[var(--border-strong)] bg-[var(--bg-input)]'}">
-											{#if allInDsSelected}<Check class="h-3 w-3 text-[var(--bg-primary)]" />{:else if someInDsSelected}<span class="block h-1.5 w-1.5 rounded-sm bg-[var(--color-aurora-cyan)]"></span>{/if}
-										</span>
-										<span class="flex-1 text-xs font-medium text-[var(--text-primary)]">{dsName}</span>
-										<span class="text-[10px] text-[var(--text-muted)]">{dsKeys.filter((k) => manualSelectedKeys.has(k)).length}/{tasks.length}</span>
-									</button>
-									<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
-										{#each tasks as task}
-											{@const key = taskKey(task)}
-											{@const selected = manualSelectedKeys.has(key)}
-											<button
-												onclick={() => toggleManualTask(task)}
-												class="flex items-center gap-2 rounded px-2 py-1 text-xs text-left {selected ? 'bg-[var(--color-aurora-cyan)]/10' : 'hover:bg-[var(--bg-hover)]'}"
-											>
+					</div>
+					<div class="space-y-2 max-h-96 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-primary)] p-2">
+						{#each Object.entries(allGrouped) as [dsId, tasks]}
+							{@const dsName = datasetsState.datasets.find((d) => d.dataset_id === dsId)?.name ?? dsId}
+							{@const dsAvailableKeys = tasks.filter((t) => !unavailableKeys.has(taskKey(t))).map(taskKey)}
+							{@const dsUnavailableCount = tasks.length - dsAvailableKeys.length}
+							{@const allInDsSelected = dsAvailableKeys.length > 0 && dsAvailableKeys.every((k) => manualSelectedKeys.has(k))}
+							{@const someInDsSelected = dsAvailableKeys.some((k) => manualSelectedKeys.has(k))}
+							<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
+								<button
+									onclick={() => toggleManualDataset(dsId, tasks)}
+									class="flex w-full items-center gap-2 px-3 py-2 bg-[var(--bg-hover)] text-left hover:bg-[var(--bg-hover)]/80"
+								>
+									<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded border {allInDsSelected ? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]' : someInDsSelected ? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/30' : 'border-[var(--border-strong)] bg-[var(--bg-input)]'}">
+										{#if allInDsSelected}<Check class="h-3 w-3 text-[var(--bg-primary)]" />{:else if someInDsSelected}<span class="block h-1.5 w-1.5 rounded-sm bg-[var(--color-aurora-cyan)]"></span>{/if}
+									</span>
+									<span class="flex-1 text-xs font-medium text-[var(--text-primary)]">{dsName}</span>
+									<span class="text-[10px] text-[var(--text-muted)]">
+										{dsAvailableKeys.filter((k) => manualSelectedKeys.has(k)).length}/{dsAvailableKeys.length} available{#if dsUnavailableCount > 0} <span class="text-amber-400/70">({dsUnavailableCount} unavailable)</span>{/if}
+									</span>
+								</button>
+								<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
+									{#each tasks as task}
+										{@const key = taskKey(task)}
+										{@const isUnavailable = unavailableKeys.has(key)}
+										{@const selected = !isUnavailable && manualSelectedKeys.has(key)}
+										<button
+											onclick={() => toggleManualTask(task)}
+											disabled={isUnavailable}
+											class="flex items-center gap-2 rounded px-2 py-1 text-xs text-left {isUnavailable ? 'opacity-40 cursor-not-allowed' : selected ? 'bg-[var(--color-aurora-cyan)]/10' : 'hover:bg-[var(--bg-hover)]'}"
+											title={isUnavailable ? task.missing_reasons.join('; ') : ''}
+										>
+											{#if isUnavailable}
+												<CircleAlert class="h-3.5 w-3.5 flex-shrink-0 text-amber-400" />
+											{:else}
 												<span class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border {selected ? 'border-[var(--color-aurora-cyan)] bg-[var(--color-aurora-cyan)]' : 'border-[var(--border-strong)] bg-[var(--bg-input)]'}">
 													{#if selected}<Check class="h-2.5 w-2.5 text-[var(--bg-primary)]" />{/if}
 												</span>
-												{#if task.task_type === 'annotation'}<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />{:else}<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />{/if}
-												<span class="truncate text-[var(--text-primary)]">{task.chart_id}/{task.task_id}</span>
-												{#each task.tags as tag}
-													<span class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]" style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}">{getTagLabel(tag)}</span>
-												{/each}
-											</button>
-										{/each}
-									</div>
+											{/if}
+											{#if task.task_type === 'annotation'}<Sparkles class="h-3 w-3 flex-shrink-0 {isUnavailable ? 'text-[var(--text-muted)]' : 'text-[var(--color-aurora-purple)]'}" />{:else}<FileQuestionMark class="h-3 w-3 flex-shrink-0 {isUnavailable ? 'text-[var(--text-muted)]' : 'text-[var(--color-aurora-cyan)]'}" />{/if}
+											<span class="truncate {isUnavailable ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">{task.chart_id}/{task.task_id}</span>
+											{#each task.tags as tag}
+												<span class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]" style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}">{getTagLabel(tag)}</span>
+											{/each}
+										</button>
+									{/each}
 								</div>
-							{/each}
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/if}
+			</div>
+
+			<!-- Unavailable Tasks Warning -->
+			{#if unavailableCount > 0 && selectedDatasetIds.length > 0}
+				<div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+					<div class="flex items-start gap-2">
+						<CircleAlert class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-400" />
+						<div>
+							<p class="text-sm font-medium text-amber-300">{unavailableCount} of {previewTasks.length} tasks are unavailable with the current configuration</p>
+							<p class="mt-1 text-xs text-amber-300/70">{unavailableReasonSummary}</p>
 						</div>
 					</div>
-				{/if}
-			</div>
+				</div>
+			{/if}
 
 			<!-- Tasks to Run Preview -->
 			{#if selectedDatasetIds.length > 0}
+				{@const previewDisplayTasks = runMode === 'stratified' ? tasksToRun : previewTasks}
 				<div>
 					<div class="mb-3 flex items-center justify-between">
 						<h3 class="text-sm font-medium text-[var(--text-muted)]">
 							Tasks to Run
 							{#if previewLoading}<Loader2 class="ml-2 inline h-3.5 w-3.5 animate-spin" />{/if}
 						</h3>
-						<span class="text-xs text-[var(--text-muted)]">{tasksToRun.length} task(s) from {selectedDatasetIds.length} dataset(s)</span>
+						<span class="text-xs text-[var(--text-muted)]">{tasksToRun.length} task(s) will run{#if unavailableCount > 0 && runMode !== 'stratified'} &middot; <span class="text-amber-400">{unavailableCount} unavailable</span>{/if}</span>
 					</div>
-					{#if tasksToRun.length > 0}
-						{@const grouped = getTasksToRunGrouped()}
+					{#if previewDisplayTasks.length > 0}
+						{@const grouped = (() => { const g: Record<string, typeof previewDisplayTasks> = {}; for (const t of previewDisplayTasks) (g[t.dataset_id] ??= []).push(t); return g; })()}
 						<div class="space-y-3 max-h-80 overflow-y-auto">
 							{#each Object.entries(grouped) as [dsId, tasks]}
 								{@const dsName = datasetsState.datasets.find((d) => d.dataset_id === dsId)?.name ?? dsId}
+								{@const dsUnavail = tasks.filter((t) => t.missing_reasons.length > 0).length}
 								<div class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] overflow-hidden">
 									<div class="flex items-center justify-between px-3 py-2 bg-[var(--bg-hover)]">
 										<span class="text-xs font-medium text-[var(--text-primary)]">{dsName}</span>
-										<span class="text-xs text-[var(--text-muted)]">{tasks.length} tasks</span>
+										<span class="text-xs text-[var(--text-muted)]">{tasks.length - dsUnavail} tasks{#if dsUnavail > 0} <span class="text-amber-400/70">({dsUnavail} unavailable)</span>{/if}</span>
 									</div>
 									<div class="p-2 grid gap-1 md:grid-cols-2 lg:grid-cols-3">
 										{#each tasks as task}
-											<div class="flex items-center gap-2 rounded px-2 py-1 text-xs">
-												{#if task.task_type === 'annotation'}<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />{:else}<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />{/if}
-												<span class="truncate text-[var(--text-primary)]">{task.chart_id}/{task.task_id}</span>
+											{@const isUnavailable = task.missing_reasons.length > 0}
+											<div
+												class="flex items-center gap-2 rounded px-2 py-1 text-xs {isUnavailable ? 'opacity-40' : ''}"
+												title={isUnavailable ? task.missing_reasons.join('; ') : ''}
+											>
+												{#if isUnavailable}
+													<CircleAlert class="h-3 w-3 flex-shrink-0 text-amber-400" />
+												{:else if task.task_type === 'annotation'}
+													<Sparkles class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-purple)]" />
+												{:else}
+													<FileQuestionMark class="h-3 w-3 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
+												{/if}
+												<span class="truncate {isUnavailable ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}">{task.chart_id}/{task.task_id}</span>
 												{#each task.tags as tag}
 													<span class="flex-shrink-0 rounded-full px-1 py-0.5 text-[9px]" style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}">{getTagLabel(tag)}</span>
 												{/each}
@@ -1473,6 +1544,23 @@
 					<!-- Results for this model -->
 					{#if modelRun.results.length > 0}
 						<div class="border-t border-[var(--border-strong)]">
+							<div class="flex items-center justify-end gap-2 border-b border-[var(--border-subtle)] px-4 py-2">
+								<button
+									type="button"
+									class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+									onclick={() => bumpTaskRowsExpand(modelRun.runId)}
+								>
+									Expand all
+								</button>
+								<span class="text-[var(--text-primary)]/20" aria-hidden="true">|</span>
+								<button
+									type="button"
+									class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+									onclick={() => bumpTaskRowsCollapse(modelRun.runId)}
+								>
+									Collapse all
+								</button>
+							</div>
 							<div class="divide-y divide-[var(--border-subtle)]">
 								{#each modelRun.results as result (`${modelRun.runId}-${result.chart_id}-${result.task_id}`)}
 									{@const taskRerunning = (modelRun.tasksRerunning ?? []).some(
@@ -1529,6 +1617,8 @@
 											)}
 										onRunVlmJudge={(r) => handleRunVlmJudgeForTask(r, modelRun.runId)}
 										vlmJudgeRunning={vlmJudgeTaskRunningState[vlmRowKey] ?? false}
+										expandAllTick={taskRowExpandTickByRun[modelRun.runId] ?? 0}
+										collapseAllTick={taskRowCollapseTickByRun[modelRun.runId] ?? 0}
 									/>
 									</div>
 								{/each}

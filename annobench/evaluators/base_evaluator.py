@@ -88,7 +88,7 @@ class BaseEvaluator(ABC):
         
         # Try to extract content after "based on", "according to", etc. and get the last sentence
         # This handles cases like "Based on the chart, I can see it is a line chart."
-        intro_pattern = r'(?:based on|according to|from|in)\s+(?:the\s+)?(?:chart|graph|data|image),?\s+(.+?)(?:\.|$)'
+        intro_pattern = r'(?:based on|according to|from|in)\s+(?:the\s+)?(?:chart|graph|data|image|raster),?\s+(.+?)(?:\.|$)'
         match = re.search(intro_pattern, model_output.strip(), re.IGNORECASE | re.MULTILINE)
         if match:
             content = match.group(1).strip()

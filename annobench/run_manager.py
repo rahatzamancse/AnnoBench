@@ -86,8 +86,8 @@ class _ActiveRun:
         self.cancel_event = threading.Event()
         self.thread: threading.Thread | None = None
         self.lock = threading.Lock()
-        self.batch_run_id: str | None = None
-        self.batch_model_index: int | None = None
+        self.batch_run_id: str = ""
+        self.batch_model_index: int = 0
 
     def get_info(self) -> ActiveRunInfo:
         with self.lock:
@@ -137,7 +137,7 @@ def _sanitize_metadata(metadata: dict) -> dict:
 def _build_input_code_entries(dm: DatasetManager, chart_id: str, inputs_used: list[str]) -> list[dict[str, str]] | None:
     input_code_entries: list[dict[str, str]] = []
     for input_type in inputs_used:
-        if input_type == "image":
+        if input_type == "raster":
             continue
         try:
             content = dm.get_chart_file_content(chart_id, input_type)
@@ -175,73 +175,73 @@ def process_task_result_after_run(
     old_task_result: TaskResultData | None,
 ) -> TaskResultData:
     """
-    Copy images into task_dir/<images_id>/, attach annotation_images and
+    Copy rasters into task_dir/<rasters_id>/, attach annotation_rasters and
     chart_description to task metadata, preserve manual_evaluations from
     old_task_result, and return the task result.
 
-    Image paths stored in annotation_images are relative to task_dir,
-    e.g. "<images_id>/annotated.png".  The images_id is a random token
+    Raster paths stored in annotation_rasters are relative to task_dir,
+    e.g. "<rasters_id>/annotated.png".  The rasters_id is a random token
     so the same folder can be shared across runs with identical config.
     """
     task_result = exec_result.task_result
     if old_task_result is not None:
         task_result.manual_evaluations = old_task_result.manual_evaluations
 
-    images_id = uuid.uuid4().hex[:12]
-    annotation_images: dict[str, Any] = {}
-    images_dir = task_dir / images_id
+    rasters_id = uuid.uuid4().hex[:12]
+    annotation_rasters: dict[str, Any] = {}
+    rasters_dir = task_dir / rasters_id
 
-    if exec_result.rendered_output_image_path:
-        out_src = Path(exec_result.rendered_output_image_path)
+    if exec_result.rendered_output_raster_path:
+        out_src = Path(exec_result.rendered_output_raster_path)
         if out_src.exists():
-            images_dir.mkdir(parents=True, exist_ok=True)
-            annotated_rel = f"{images_id}/annotated.png"
+            rasters_dir.mkdir(parents=True, exist_ok=True)
+            annotated_rel = f"{rasters_id}/annotated.png"
             shutil.copy2(out_src, task_dir / annotated_rel)
-            annotation_images["annotated"] = annotated_rel
+            annotation_rasters["annotated"] = annotated_rel
 
     original_saved_path: Path | None = None
-    if "image" in inputs_used:
-        raster_path = chart_dir / "render.png"
-        if raster_path.exists():
-            images_dir.mkdir(parents=True, exist_ok=True)
-            original_rel = f"{images_id}/original.png"
-            shutil.copy2(raster_path, task_dir / original_rel)
-            annotation_images["original"] = original_rel
-            original_saved_path = raster_path
+    if "raster" in inputs_used:
+        chart_raster_path = chart_dir / "render.png"
+        if chart_raster_path.exists():
+            rasters_dir.mkdir(parents=True, exist_ok=True)
+            original_rel = f"{rasters_id}/original.png"
+            shutil.copy2(chart_raster_path, task_dir / original_rel)
+            annotation_rasters["original"] = original_rel
+            original_saved_path = chart_raster_path
 
-    input_images: dict[str, str] = {}
-    if exec_result.rendered_input_image_paths:
-        for input_type_key, img_path in exec_result.rendered_input_image_paths.items():
-            inp_src = Path(img_path)
+    input_rasters: dict[str, str] = {}
+    if exec_result.rendered_input_raster_paths:
+        for input_type_key, raster_path in exec_result.rendered_input_raster_paths.items():
+            inp_src = Path(raster_path)
             if inp_src.exists():
-                images_dir.mkdir(parents=True, exist_ok=True)
-                rel = f"{images_id}/input_{input_type_key}.png"
+                rasters_dir.mkdir(parents=True, exist_ok=True)
+                rel = f"{rasters_id}/input_{input_type_key}.png"
                 shutil.copy2(inp_src, task_dir / rel)
-                input_images[input_type_key] = rel
+                input_rasters[input_type_key] = rel
                 if original_saved_path is None:
                     original_saved_path = inp_src
-    if input_images:
-        annotation_images["input_images"] = input_images
+    if input_rasters:
+        annotation_rasters["input_rasters"] = input_rasters
 
-    if annotation_images.get("annotated") and original_saved_path is not None:
+    if annotation_rasters.get("annotated") and original_saved_path is not None:
         try:
             diff_proc = DiffProcessor({})
-            out_path_for_diff = task_dir / annotation_images["annotated"]
+            out_path_for_diff = task_dir / annotation_rasters["annotated"]
             diff_result = diff_proc.pixel_diff(
                 str(original_saved_path),
                 str(out_path_for_diff),
             )
-            if diff_result.diff_image is not None:
+            if diff_result.diff_raster is not None:
                 import cv2
-                diff_rel = f"{images_id}/diff.png"
-                cv2.imwrite(str(task_dir / diff_rel), diff_result.diff_image)
-                annotation_images["diff"] = diff_rel
+                diff_rel = f"{rasters_id}/diff.png"
+                cv2.imwrite(str(task_dir / diff_rel), diff_result.diff_raster)
+                annotation_rasters["diff"] = diff_rel
         except Exception as e:
             logger.warning("Failed to compute diff for %s/%s: %s", chart_id, task_id, e)
 
-    tmp_paths_to_clean = [exec_result.rendered_output_image_path]
-    if exec_result.rendered_input_image_paths:
-        tmp_paths_to_clean.extend(exec_result.rendered_input_image_paths.values())
+    tmp_paths_to_clean = [exec_result.rendered_output_raster_path]
+    if exec_result.rendered_input_raster_paths:
+        tmp_paths_to_clean.extend(exec_result.rendered_input_raster_paths.values())
     for tmp_path in tmp_paths_to_clean:
         if tmp_path and tmp_path.startswith(tempfile.gettempdir()):
             try:
@@ -249,8 +249,8 @@ def process_task_result_after_run(
             except Exception:
                 pass
 
-    if annotation_images:
-        task_result.metadata["annotation_images"] = annotation_images
+    if annotation_rasters:
+        task_result.metadata["annotation_rasters"] = annotation_rasters
     if chart_description_text:
         task_result.metadata["chart_description"] = chart_description_text
     _sanitize_metadata(task_result.metadata)
@@ -269,8 +269,8 @@ def _run_benchmark_thread(
     start_time = active_run.start_time
     run_id = active_run.run_id
     raw_task_ids_by_dataset: dict[str, list[list[str]]] | None = request_config.get("task_ids_by_dataset")
-    batch_run_id: str | None = active_run.batch_run_id
-    batch_model_index: int | None = active_run.batch_model_index
+    batch_run_id: str = active_run.batch_run_id
+    batch_model_index: int = active_run.batch_model_index
     chart_results: list[ChartResult] = []
 
     def _fallback_model_info() -> dict[str, Any]:
@@ -279,25 +279,23 @@ def _run_benchmark_thread(
             "model_type": runner_config.get("type", "unknown"),
             "config": {
                 "temperature": runner_config.get("temperature"),
-                "image_generation_model": runner_config.get("image_generation_model", ""),
+                "raster_generation_model": runner_config.get("raster_generation_model", ""),
             },
         }
 
-    def _finalize_batch_slice(mi: dict[str, Any], crs: list[ChartResult], dur: float, st: str) -> None:
-        if batch_run_id is None or batch_model_index is None:
-            return
+    def _finalize_slice(mi: dict[str, Any], crs: list[ChartResult], dur: float, st: str) -> None:
         summ = (
             result_manager.compute_summary(crs)
             if crs
             else BenchmarkSummary(total_tasks=0, total_charts=0, qa_tasks=0, annotation_tasks=0, errors=0)
         )
-        result_manager.finalize_batch_sub_run(batch_run_id, batch_model_index, mi, summ, dur, st)
+        result_manager.finalize_sub_run(batch_run_id, batch_model_index, mi, summ, dur, st)
 
     if active_run.cancel_event.is_set():
         with active_run.lock:
             active_run.status = "stopped"
             active_run.current_task = None
-        _finalize_batch_slice(_fallback_model_info(), [], 0.0, "stopped")
+        _finalize_slice(_fallback_model_info(), [], 0.0, "stopped")
         return
 
     try:
@@ -307,21 +305,20 @@ def _run_benchmark_thread(
                 with active_run.lock:
                     active_run.status = "error"
                     active_run.error = "Model/service is not available"
-                _finalize_batch_slice(_fallback_model_info(), [], 0.0, "error")
+                _finalize_slice(_fallback_model_info(), [], 0.0, "error")
                 return
         except Exception as e:
             with active_run.lock:
                 active_run.status = "error"
                 active_run.error = f"Failed to create runner: {e}"
-            _finalize_batch_slice(_fallback_model_info(), [], 0.0, "error")
+            _finalize_slice(_fallback_model_info(), [], 0.0, "error")
             return
 
         model_info = runner.get_model_info()
         with active_run.lock:
             active_run.model_info = model_info
 
-        if batch_run_id is not None and batch_model_index is not None:
-            result_manager.register_batch_sub_model_info(batch_run_id, batch_model_index, model_info)
+        result_manager.register_batch_sub_model_info(batch_run_id, batch_model_index, model_info)
 
         input_types = request_config.get("input_types", ["vegalite"])
         output_type = request_config.get("output_type", "d3")
@@ -373,9 +370,6 @@ def _run_benchmark_thread(
             active_run.status = "running"
             active_run.total_tasks = total_tasks
 
-        if batch_run_id is None:
-            result_manager.init_run_index(run_id, timestamp, model_info, benchmark_config)
-
         completed = 0
         flat_results: list[dict[str, Any]] = []
         cancelled = False
@@ -413,10 +407,10 @@ def _run_benchmark_thread(
                 reused = existing is not None
                 if existing is not None:
                     result_dict = dict(existing.get("result", {}))
-                    old_images = existing.get("images", {})
-                    if old_images:
+                    old_rasters = existing.get("rasters", {})
+                    if old_rasters:
                         md = dict(result_dict.get("metadata", {}))
-                        md["annotation_images"] = old_images
+                        md["annotation_rasters"] = old_rasters
                         result_dict["metadata"] = md
                     task_result = TaskResultData.from_dict(result_dict)
                     task_result.metadata["reused"] = True
@@ -443,33 +437,22 @@ def _run_benchmark_thread(
 
                 vlm_evals_from_entry = task_result.metadata.get("_vlm_evaluations", [])
 
-                if batch_run_id is not None:
-                    sub_rid = (
-                        f"{batch_run_id}_m{batch_model_index}"
-                        if batch_model_index is not None
-                        else None
-                    )
-                    result_manager.save_task_incremental_for_batch(
-                        batch_run_id,
-                        model_info,
-                        benchmark_config,
-                        dataset_id,
-                        chart_id,
-                        task_result,
-                        sub_run_id=sub_rid,
-                    )
-                else:
-                    result_manager.save_task_incremental(
-                        model_info, benchmark_config,
-                        run_id, dataset_id, chart_id, task_result,
-                    )
+                result_manager.save_task_incremental(
+                    batch_run_id,
+                    model_info,
+                    benchmark_config,
+                    dataset_id,
+                    chart_id,
+                    task_result,
+                    sub_run_id=f"{batch_run_id}_m{batch_model_index}",
+                )
 
                 chart_task_results.append(task_result)
 
                 evaluation = task_result.evaluation
                 has_error = "error" in evaluation
                 input_code_entries = _build_input_code_entries(dm, chart_id, inputs_used)
-                annotation_images = task_result.metadata.get("annotation_images") or {}
+                annotation_rasters = task_result.metadata.get("annotation_rasters") or {}
 
                 task_data = result_manager._load_task_results_file(dataset_id, chart_id, task_id)
                 manual_questions = task_data.get("manual_evaluation_questions", [])
@@ -497,7 +480,7 @@ def _run_benchmark_thread(
                     "status": "error" if has_error else "completed",
                     "error": error_msg,
                     "duration_seconds": task_result.duration_seconds,
-                    "annotation_images": annotation_images or None,
+                    "annotation_rasters": annotation_rasters or None,
                     "output_render_error": task_result.metadata.get("output_render_error"),
                     "input_render_errors": task_result.metadata.get("input_render_errors"),
                     "manual_evaluations": {} if has_error else (task_result.manual_evaluations or {}),
@@ -530,10 +513,7 @@ def _run_benchmark_thread(
         final_status = "stopped" if cancelled else "completed"
 
         summary = result_manager.compute_summary(chart_results)
-        if batch_run_id is not None:
-            _finalize_batch_slice(model_info, chart_results, duration, final_status)
-        else:
-            result_manager.finalize_run(run_id, summary, duration, final_status)
+        _finalize_slice(model_info, chart_results, duration, final_status)
 
         with active_run.lock:
             active_run.summary = {
@@ -556,7 +536,7 @@ def _run_benchmark_thread(
             active_run.error = str(e)
             active_run.current_task = None
         mi = active_run.model_info or _fallback_model_info()
-        _finalize_batch_slice(mi, chart_results, 0.0, "error")
+        _finalize_slice(mi, chart_results, 0.0, "error")
 
 
 class RunManager:
@@ -576,8 +556,8 @@ class RunManager:
         output_type: str = "d3",
         prompt_level: str = "Execution",
         chart_description_levels: list[str] | None = None,
-        batch_run_id: str | None = None,
-        batch_model_index: int | None = None,
+        batch_run_id: str = "",
+        batch_model_index: int = 0,
         active_run_id: str | None = None,
     ) -> str:
         """Start a benchmark run in a background thread. Returns the active run_id."""
@@ -589,9 +569,9 @@ class RunManager:
             "type": llm_config["provider"],
             "model_name": llm_config["model_name"],
             "supports_vision": llm_config.get("supports_vision", False),
-            "supports_image_generation": llm_config.get("supports_image_generation", False),
-            "image_generation_model": llm_config.get("image_generation_model", "gpt-image-1.5"),
-            "image_generation_quality": llm_config.get("image_generation_quality", "high"),
+            "supports_raster_generation": llm_config.get("supports_raster_generation", False),
+            "raster_generation_model": llm_config.get("raster_generation_model", "gpt-image-1.5"),
+            "raster_generation_quality": llm_config.get("raster_generation_quality", "high"),
             "temperature": llm_config.get("temperature", 0.1),
             "max_tokens": llm_config.get("max_tokens", 16384),
             "timeout": llm_config.get("timeout", 1800),
@@ -602,12 +582,7 @@ class RunManager:
             runner_config["base_url"] = llm_config["base_url"]
 
         start_time = datetime.now()
-        if batch_run_id is not None:
-            if batch_model_index is None:
-                raise ValueError("batch_model_index required when batch_run_id is set")
-            run_id = active_run_id or f"{batch_run_id}_m{batch_model_index}"
-        else:
-            run_id = result_manager._generate_run_id(llm_config["model_name"], start_time)
+        run_id = active_run_id or f"{batch_run_id}_m{batch_model_index}"
 
         dataset_ids = [ds_id for ds_id, _ in datasets]
         benchmark_config = {
@@ -633,9 +608,8 @@ class RunManager:
             model_name=llm_config["model_name"],
         )
         active_run.start_time = start_time
-        if batch_run_id is not None:
-            active_run.batch_run_id = batch_run_id
-            active_run.batch_model_index = batch_model_index
+        active_run.batch_run_id = batch_run_id
+        active_run.batch_model_index = batch_model_index
 
         thread = threading.Thread(
             target=_run_benchmark_thread,
@@ -674,10 +648,7 @@ class RunManager:
             if active_run is None:
                 return []
             batch_id = active_run.batch_run_id
-            if batch_id is not None:
-                targets = [r for r in self._active_runs.values() if r.batch_run_id == batch_id]
-            else:
-                targets = [active_run]
+            targets = [r for r in self._active_runs.values() if r.batch_run_id == batch_id]
 
         stopped: list[str] = []
         for ar in targets:
@@ -704,7 +675,7 @@ class RunManager:
         output_type: str = "d3",
         prompt_level: str = "Execution",
         chart_description_levels: list[str] | None = None,
-        batch_run_id: str | None = None,
+        batch_run_id: str = "",
     ) -> list[str]:
         """Start multiple benchmark runs sequentially. Returns all active run_ids immediately."""
         self._cleanup_completed()
@@ -736,9 +707,9 @@ class RunManager:
                 "type": llm_config["provider"],
                 "model_name": llm_config["model_name"],
                 "supports_vision": llm_config.get("supports_vision", False),
-                "supports_image_generation": llm_config.get("supports_image_generation", False),
-                "image_generation_model": llm_config.get("image_generation_model", "gpt-image-1.5"),
-                "image_generation_quality": llm_config.get("image_generation_quality", "high"),
+                "supports_raster_generation": llm_config.get("supports_raster_generation", False),
+                "raster_generation_model": llm_config.get("raster_generation_model", "gpt-image-1.5"),
+                "raster_generation_quality": llm_config.get("raster_generation_quality", "high"),
                 "temperature": llm_config.get("temperature", 0.1),
                 "max_tokens": llm_config.get("max_tokens", 16384),
                 "timeout": llm_config.get("timeout", 1800),
@@ -748,10 +719,7 @@ class RunManager:
             if llm_config.get("base_url"):
                 runner_config["base_url"] = llm_config["base_url"]
 
-            if batch_run_id is not None:
-                run_id = f"{batch_run_id}_m{i}"
-            else:
-                run_id = result_manager._generate_run_id(llm_config["model_name"], start_time)
+            run_id = f"{batch_run_id}_m{i}"
             active_run = _ActiveRun(
                 run_id=run_id,
                 config=benchmark_config,
@@ -759,9 +727,8 @@ class RunManager:
             )
             active_run.start_time = start_time
             active_run.status = "pending"
-            if batch_run_id is not None:
-                active_run.batch_run_id = batch_run_id
-                active_run.batch_model_index = i
+            active_run.batch_run_id = batch_run_id
+            active_run.batch_model_index = i
 
             with self._lock:
                 self._active_runs[run_id] = active_run

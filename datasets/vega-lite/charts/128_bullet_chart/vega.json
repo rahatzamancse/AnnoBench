@@ -9,37 +9,82 @@
         {
           "title": "Revenue",
           "subtitle": "US$, in thousands",
-          "ranges": [150, 225, 300],
-          "measures": [220, 270],
-          "markers": [250]
+          "ranges": [
+            150,
+            225,
+            300
+          ],
+          "measures": [
+            220,
+            270
+          ],
+          "markers": [
+            250
+          ]
         },
         {
           "title": "Profit",
           "subtitle": "%",
-          "ranges": [20, 25, 30],
-          "measures": [21, 23],
-          "markers": [26]
+          "ranges": [
+            20,
+            25,
+            30
+          ],
+          "measures": [
+            21,
+            23
+          ],
+          "markers": [
+            26
+          ]
         },
         {
           "title": "Order Size",
           "subtitle": "US$, average",
-          "ranges": [350, 500, 600],
-          "measures": [100, 320],
-          "markers": [550]
+          "ranges": [
+            350,
+            500,
+            600
+          ],
+          "measures": [
+            100,
+            320
+          ],
+          "markers": [
+            550
+          ]
         },
         {
           "title": "New Customers",
           "subtitle": "count",
-          "ranges": [1400, 2000, 2500],
-          "measures": [1000, 1650],
-          "markers": [2100]
+          "ranges": [
+            1400,
+            2000,
+            2500
+          ],
+          "measures": [
+            1000,
+            1650
+          ],
+          "markers": [
+            2100
+          ]
         },
         {
           "title": "Satisfaction",
           "subtitle": "out of 5",
-          "ranges": [3.5, 4.25, 5],
-          "measures": [3.2, 4.7],
-          "markers": [4.4]
+          "ranges": [
+            3.5,
+            4.25,
+            5
+          ],
+          "measures": [
+            3.2,
+            4.7
+          ],
+          "markers": [
+            4.4
+          ]
         }
       ]
     },
@@ -82,7 +127,14 @@
     {
       "name": "row_domain",
       "source": "data_0",
-      "transform": [{"type": "aggregate", "groupby": ["title"]}]
+      "transform": [
+        {
+          "type": "aggregate",
+          "groupby": [
+            "title"
+          ]
+        }
+      ]
     },
     {
       "name": "data_2",
@@ -90,10 +142,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["title"],
+          "groupby": [
+            "title"
+          ],
           "field": "ranges\\.2",
-          "sort": {"field": [], "order": []},
-          "as": ["ranges.2._start", "ranges.2._end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "ranges.2._start",
+            "ranges.2._end"
+          ],
           "offset": "zero"
         },
         {
@@ -108,10 +168,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["title"],
+          "groupby": [
+            "title"
+          ],
           "field": "ranges\\.1",
-          "sort": {"field": [], "order": []},
-          "as": ["ranges.1._start", "ranges.1._end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "ranges.1._start",
+            "ranges.1._end"
+          ],
           "offset": "zero"
         },
         {
@@ -126,10 +194,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["title"],
+          "groupby": [
+            "title"
+          ],
           "field": "ranges\\.0",
-          "sort": {"field": [], "order": []},
-          "as": ["ranges.0._start", "ranges.0._end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "ranges.0._start",
+            "ranges.0._end"
+          ],
           "offset": "zero"
         },
         {
@@ -144,10 +220,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["title"],
+          "groupby": [
+            "title"
+          ],
           "field": "measures\\.1",
-          "sort": {"field": [], "order": []},
-          "as": ["measures.1._start", "measures.1._end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "measures.1._start",
+            "measures.1._end"
+          ],
           "offset": "zero"
         },
         {
@@ -162,10 +246,18 @@
       "transform": [
         {
           "type": "stack",
-          "groupby": ["title"],
+          "groupby": [
+            "title"
+          ],
           "field": "measures\\.0",
-          "sort": {"field": [], "order": []},
-          "as": ["measures.0._start", "measures.0._end"],
+          "sort": {
+            "field": [],
+            "order": []
+          },
+          "as": [
+            "measures.0._start",
+            "measures.0._end"
+          ],
           "offset": "zero"
         },
         {
@@ -186,17 +278,33 @@
     }
   ],
   "signals": [
-    {"name": "child_width", "value": 300},
-    {"name": "child_height", "value": 20}
+    {
+      "name": "child_width",
+      "value": 300
+    },
+    {
+      "name": "child_height",
+      "value": 20
+    }
   ],
-  "layout": {"padding": 10, "columns": 1, "bounds": "full", "align": "all"},
+  "layout": {
+    "padding": 10,
+    "columns": 1,
+    "bounds": "full",
+    "align": "all"
+  },
   "marks": [
     {
       "name": "row_header",
       "type": "group",
       "role": "row-header",
-      "from": {"data": "row_domain"},
-      "sort": {"field": "datum[\"title\"]", "order": "ascending"},
+      "from": {
+        "data": "row_domain"
+      },
+      "sort": {
+        "field": "datum[\"title\"]",
+        "order": "ascending"
+      },
       "title": {
         "text": {
           "signal": "isValid(parent[\"title\"]) ? parent[\"title\"] : \"\"+parent[\"title\"]"
@@ -209,16 +317,35 @@
         "angle": 0,
         "offset": 10
       },
-      "encode": {"update": {"height": {"signal": "child_height"}}}
+      "encode": {
+        "update": {
+          "height": {
+            "signal": "child_height"
+          }
+        }
+      }
     },
     {
       "name": "cell",
       "type": "group",
       "style": "cell",
       "from": {
-        "facet": {"name": "facet", "data": "data_0", "groupby": ["title"]}
+        "facet": {
+          "name": "facet",
+          "data": "data_0",
+          "groupby": [
+            "title"
+          ]
+        }
       },
-      "sort": {"field": ["datum[\"title\"]"], "order": ["ascending"]},
+      "sort": {
+        "field": [
+          "datum[\"title\"]"
+        ],
+        "order": [
+          "ascending"
+        ]
+      },
       "data": [
         {
           "source": "facet",
@@ -228,8 +355,14 @@
               "type": "stack",
               "groupby": [],
               "field": "ranges\\.2",
-              "sort": {"field": [], "order": []},
-              "as": ["ranges.2._start", "ranges.2._end"],
+              "sort": {
+                "field": [],
+                "order": []
+              },
+              "as": [
+                "ranges.2._start",
+                "ranges.2._end"
+              ],
               "offset": "zero"
             },
             {
@@ -246,8 +379,14 @@
               "type": "stack",
               "groupby": [],
               "field": "ranges\\.1",
-              "sort": {"field": [], "order": []},
-              "as": ["ranges.1._start", "ranges.1._end"],
+              "sort": {
+                "field": [],
+                "order": []
+              },
+              "as": [
+                "ranges.1._start",
+                "ranges.1._end"
+              ],
               "offset": "zero"
             },
             {
@@ -264,8 +403,14 @@
               "type": "stack",
               "groupby": [],
               "field": "ranges\\.0",
-              "sort": {"field": [], "order": []},
-              "as": ["ranges.0._start", "ranges.0._end"],
+              "sort": {
+                "field": [],
+                "order": []
+              },
+              "as": [
+                "ranges.0._start",
+                "ranges.0._end"
+              ],
               "offset": "zero"
             },
             {
@@ -282,8 +427,14 @@
               "type": "stack",
               "groupby": [],
               "field": "measures\\.1",
-              "sort": {"field": [], "order": []},
-              "as": ["measures.1._start", "measures.1._end"],
+              "sort": {
+                "field": [],
+                "order": []
+              },
+              "as": [
+                "measures.1._start",
+                "measures.1._end"
+              ],
               "offset": "zero"
             },
             {
@@ -300,8 +451,14 @@
               "type": "stack",
               "groupby": [],
               "field": "measures\\.0",
-              "sort": {"field": [], "order": []},
-              "as": ["measures.0._start", "measures.0._end"],
+              "sort": {
+                "field": [],
+                "order": []
+              },
+              "as": [
+                "measures.0._start",
+                "measures.0._end"
+              ],
               "offset": "zero"
             },
             {
@@ -323,124 +480,248 @@
       ],
       "encode": {
         "update": {
-          "width": {"signal": "child_width"},
-          "height": {"signal": "child_height"}
+          "width": {
+            "signal": "child_width"
+          },
+          "height": {
+            "signal": "child_height"
+          }
         }
       },
-      "signals": [{"name": "height", "update": "child_height"}],
+      "signals": [
+        {
+          "name": "height",
+          "update": "child_height"
+        }
+      ],
       "marks": [
         {
           "name": "child_layer_0_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_0"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_0"
+          },
           "encode": {
             "update": {
-              "fill": {"value": "#eee"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "value": "#eee"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"ranges[2]: \" + (format(datum[\"ranges.2\"], \"\"))"
               },
-              "x": {"scale": "child_x", "field": "ranges\\.2\\._end"},
-              "x2": {"scale": "child_x", "field": "ranges\\.2\\._start"},
-              "yc": {"signal": "child_height", "mult": 0.5},
-              "height": {"signal": "1 * height"}
+              "x": {
+                "scale": "child_x",
+                "field": "ranges\\.2\\._end"
+              },
+              "x2": {
+                "scale": "child_x",
+                "field": "ranges\\.2\\._start"
+              },
+              "yc": {
+                "signal": "child_height",
+                "mult": 0.5
+              },
+              "height": {
+                "signal": "1 * height"
+              }
             }
           }
         },
         {
           "name": "child_layer_1_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_1"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_1"
+          },
           "encode": {
             "update": {
-              "fill": {"value": "#ddd"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "value": "#ddd"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"ranges[1]: \" + (format(datum[\"ranges.1\"], \"\"))"
               },
-              "x": {"scale": "child_x", "field": "ranges\\.1\\._end"},
-              "x2": {"scale": "child_x", "field": "ranges\\.1\\._start"},
-              "yc": {"signal": "child_height", "mult": 0.5},
-              "height": {"signal": "1 * height"}
+              "x": {
+                "scale": "child_x",
+                "field": "ranges\\.1\\._end"
+              },
+              "x2": {
+                "scale": "child_x",
+                "field": "ranges\\.1\\._start"
+              },
+              "yc": {
+                "signal": "child_height",
+                "mult": 0.5
+              },
+              "height": {
+                "signal": "1 * height"
+              }
             }
           }
         },
         {
           "name": "child_layer_2_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_2"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_2"
+          },
           "encode": {
             "update": {
-              "fill": {"value": "#ccc"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "value": "#ccc"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"ranges[0]: \" + (format(datum[\"ranges.0\"], \"\"))"
               },
-              "x": {"scale": "child_x", "field": "ranges\\.0\\._end"},
-              "x2": {"scale": "child_x", "field": "ranges\\.0\\._start"},
-              "yc": {"signal": "child_height", "mult": 0.5},
-              "height": {"signal": "1 * height"}
+              "x": {
+                "scale": "child_x",
+                "field": "ranges\\.0\\._end"
+              },
+              "x2": {
+                "scale": "child_x",
+                "field": "ranges\\.0\\._start"
+              },
+              "yc": {
+                "signal": "child_height",
+                "mult": 0.5
+              },
+              "height": {
+                "signal": "1 * height"
+              }
             }
           }
         },
         {
           "name": "child_layer_3_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_3"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_3"
+          },
           "encode": {
             "update": {
-              "fill": {"value": "lightsteelblue"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "value": "lightsteelblue"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"measures[1]: \" + (format(datum[\"measures.1\"], \"\"))"
               },
-              "x": {"scale": "child_x", "field": "measures\\.1\\._end"},
-              "x2": {"scale": "child_x", "field": "measures\\.1\\._start"},
-              "yc": {"signal": "child_height", "mult": 0.5},
-              "height": {"value": 10}
+              "x": {
+                "scale": "child_x",
+                "field": "measures\\.1\\._end"
+              },
+              "x2": {
+                "scale": "child_x",
+                "field": "measures\\.1\\._start"
+              },
+              "yc": {
+                "signal": "child_height",
+                "mult": 0.5
+              },
+              "height": {
+                "value": 10
+              }
             }
           }
         },
         {
           "name": "child_layer_4_marks",
           "type": "rect",
-          "style": ["bar"],
-          "from": {"data": "data_4"},
+          "style": [
+            "bar"
+          ],
+          "from": {
+            "data": "data_4"
+          },
           "encode": {
             "update": {
-              "fill": {"value": "steelblue"},
-              "ariaRoleDescription": {"value": "bar"},
+              "fill": {
+                "value": "steelblue"
+              },
+              "ariaRoleDescription": {
+                "value": "bar"
+              },
               "description": {
                 "signal": "\"measures[0]: \" + (format(datum[\"measures.0\"], \"\"))"
               },
-              "x": {"scale": "child_x", "field": "measures\\.0\\._end"},
-              "x2": {"scale": "child_x", "field": "measures\\.0\\._start"},
-              "yc": {"signal": "child_height", "mult": 0.5},
-              "height": {"value": 10}
+              "x": {
+                "scale": "child_x",
+                "field": "measures\\.0\\._end"
+              },
+              "x2": {
+                "scale": "child_x",
+                "field": "measures\\.0\\._start"
+              },
+              "yc": {
+                "signal": "child_height",
+                "mult": 0.5
+              },
+              "height": {
+                "value": 10
+              }
             }
           }
         },
         {
           "name": "child_layer_5_marks",
           "type": "rect",
-          "style": ["tick"],
-          "from": {"data": "data_5"},
+          "style": [
+            "tick"
+          ],
+          "from": {
+            "data": "data_5"
+          },
           "encode": {
             "update": {
-              "opacity": {"value": 0.7},
-              "fill": {"value": "black"},
-              "ariaRoleDescription": {"value": "tick"},
+              "opacity": {
+                "value": 0.7
+              },
+              "fill": {
+                "value": "black"
+              },
+              "ariaRoleDescription": {
+                "value": "tick"
+              },
               "description": {
                 "signal": "\"markers[0]: \" + (format(datum[\"markers.0\"], \"\"))"
               },
-              "yc": {"signal": "child_height", "mult": 0.5},
-              "height": {"signal": "0.75 * height"},
-              "xc": {"scale": "child_x", "field": "markers\\.0"},
-              "width": {"value": 2}
+              "yc": {
+                "signal": "child_height",
+                "mult": 0.5
+              },
+              "height": {
+                "signal": "0.75 * height"
+              },
+              "xc": {
+                "scale": "child_x",
+                "field": "markers\\.0"
+              },
+              "width": {
+                "value": 2
+              }
             }
           }
         }
@@ -451,20 +732,58 @@
           "type": "linear",
           "domain": {
             "fields": [
-              {"data": "data_0", "field": "ranges\\.2\\._start"},
-              {"data": "data_0", "field": "ranges\\.2\\._end"},
-              {"data": "data_1", "field": "ranges\\.1\\._start"},
-              {"data": "data_1", "field": "ranges\\.1\\._end"},
-              {"data": "data_2", "field": "ranges\\.0\\._start"},
-              {"data": "data_2", "field": "ranges\\.0\\._end"},
-              {"data": "data_3", "field": "measures\\.1\\._start"},
-              {"data": "data_3", "field": "measures\\.1\\._end"},
-              {"data": "data_4", "field": "measures\\.0\\._start"},
-              {"data": "data_4", "field": "measures\\.0\\._end"},
-              {"data": "data_5", "field": "markers\\.0"}
+              {
+                "data": "data_0",
+                "field": "ranges\\.2\\._start"
+              },
+              {
+                "data": "data_0",
+                "field": "ranges\\.2\\._end"
+              },
+              {
+                "data": "data_1",
+                "field": "ranges\\.1\\._start"
+              },
+              {
+                "data": "data_1",
+                "field": "ranges\\.1\\._end"
+              },
+              {
+                "data": "data_2",
+                "field": "ranges\\.0\\._start"
+              },
+              {
+                "data": "data_2",
+                "field": "ranges\\.0\\._end"
+              },
+              {
+                "data": "data_3",
+                "field": "measures\\.1\\._start"
+              },
+              {
+                "data": "data_3",
+                "field": "measures\\.1\\._end"
+              },
+              {
+                "data": "data_4",
+                "field": "measures\\.0\\._start"
+              },
+              {
+                "data": "data_4",
+                "field": "measures\\.0\\._end"
+              },
+              {
+                "data": "data_5",
+                "field": "markers\\.0"
+              }
             ]
           },
-          "range": [0, {"signal": "child_width"}],
+          "range": [
+            0,
+            {
+              "signal": "child_width"
+            }
+          ],
           "nice": false,
           "zero": true
         }
@@ -474,7 +793,9 @@
           "scale": "child_x",
           "orient": "bottom",
           "grid": true,
-          "tickCount": {"signal": "ceil(child_width/40)"},
+          "tickCount": {
+            "signal": "ceil(child_width/40)"
+          },
           "domain": false,
           "labels": false,
           "aria": false,
@@ -489,7 +810,9 @@
           "grid": false,
           "labelFlush": true,
           "labelOverlap": true,
-          "tickCount": {"signal": "ceil(child_width/40)"},
+          "tickCount": {
+            "signal": "ceil(child_width/40)"
+          },
           "zindex": 0
         }
       ]
