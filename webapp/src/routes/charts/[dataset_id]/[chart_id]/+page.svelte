@@ -20,7 +20,19 @@
 		BarChart3,
 		Users
 	} from 'lucide-svelte';
-	import { API_BASE, datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, lightbox, formatSeconds, formatTimestamp, getCodeLanguage } from '$lib/utils';
+	import {
+		API_BASE,
+		benchmarkTaskRowUiKey,
+		buildTaskConfigKey,
+		datasetApiBase,
+		getTagColor,
+		getTagLabel,
+		groupTagsByPrefix,
+		lightbox,
+		formatSeconds,
+		formatTimestamp,
+		getCodeLanguage
+	} from '$lib/utils';
 	import {
 		chartsState,
 		datasetsState,
@@ -34,6 +46,7 @@
 		hydrateResultsWithInputCode,
 		type TaskInfo,
 		type TaskResult,
+		type StoredVLMEvaluation,
 		type ManualEvaluationResponse,
 		type ChartDescriptionEntry,
 		type AnalysisResult,
@@ -42,12 +55,20 @@
 		configState,
 		loadConfig,
 		participantState,
-		initParticipantId
+		initParticipantId,
+		vlmJudgeState,
+		vlmJudgeSelectionsState,
+		vlmJudgeTaskRunningState,
+		globalVlmJudgeState,
+		runVlmJudgeForTask,
+		setVlmJudgeSelection,
+		type LLMConfig
 	} from '$lib/stores.svelte';
 	import CodeViewer from '$lib/components/CodeViewer.svelte';
 	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
 	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
 	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
+	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
 	import D3Chart from '$lib/components/D3Chart.svelte';
 	import type { ChartSpec } from '$lib/d3/chartTypes';
 	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
@@ -84,6 +105,8 @@
 	let manualEvalBenchmarkConfig = $state<Record<string, unknown> | null>(null);
 	let manualEvalRunId = $state('');
 	let submittingManualEval = $state<string | null>(null);
+	let showVlmJudgeModal = $state(false);
+	let vlmJudgeModalTask = $state<{ result: TaskResult; runId: string } | null>(null);
 
 	let chartAllResultsExpandTick = $state(0);
 	let chartAllResultsCollapseTick = $state(0);
@@ -710,6 +733,85 @@
 	});
 
 	const totalResultCount = $derived(chartResults.length);
+
+	const hasChartAnnotationTasks = $derived(chartResults.some((r) => r.task_type === 'annotation'));
+
+	function mergeVlmEvalIntoChartResults(
+		vlmEval: StoredVLMEvaluation,
+		runId: string,
+		chartId: string,
+		taskId: string,
+		modelInfo: Record<string, unknown>,
+		benchmarkConfig: Record<string, unknown>
+	) {
+		const wantKey = buildTaskConfigKey(modelInfo, benchmarkConfig);
+		chartResults = chartResults.map((entry) => {
+			if (entry.chart_id !== chartId || entry.task_id !== taskId) return entry;
+			if (buildTaskConfigKey(entry.model_info, entry.benchmark_config) !== wantKey) return entry;
+			if (runId !== '' && (entry.run_id ?? '') !== runId) return entry;
+			return {
+				...entry,
+				vlm_evaluations: [...(entry.vlm_evaluations ?? []), vlmEval]
+			};
+		});
+	}
+
+	async function handleChartVlmJudgeConfirm(config: LLMConfig) {
+		showVlmJudgeModal = false;
+		const pending = vlmJudgeModalTask;
+		vlmJudgeModalTask = null;
+		if (!pending) return;
+		const r = pending.result;
+		const vlmEval = await runVlmJudgeForTask(
+			pending.runId,
+			r.dataset_id ?? datasetId,
+			r.chart_id,
+			r.task_id,
+			r.model_info ?? {},
+			r.benchmark_config ?? {},
+			config
+		);
+		if (vlmEval) {
+			mergeVlmEvalIntoChartResults(
+				vlmEval,
+				pending.runId,
+				r.chart_id,
+				r.task_id,
+				r.model_info ?? {},
+				r.benchmark_config ?? {}
+			);
+		}
+	}
+
+	async function handleRunVlmJudgeForAllResultsEntry(result: TaskResult, runId: string) {
+		const modelInfo = result.model_info ?? {};
+		const benchmarkConfig = result.benchmark_config ?? {};
+		const config = vlmJudgeState.lastConfig;
+		if (!config) {
+			vlmJudgeModalTask = { result, runId };
+			showVlmJudgeModal = true;
+			return;
+		}
+		const vlmEval = await runVlmJudgeForTask(
+			runId,
+			result.dataset_id ?? datasetId,
+			result.chart_id,
+			result.task_id,
+			modelInfo,
+			benchmarkConfig,
+			config
+		);
+		if (vlmEval) {
+			mergeVlmEvalIntoChartResults(
+				vlmEval,
+				runId,
+				result.chart_id,
+				result.task_id,
+				modelInfo,
+				benchmarkConfig
+			);
+		}
+	}
 </script>
 
 <div class="space-y-6">
@@ -1341,6 +1443,12 @@
 							<!-- Results for this task -->
 							<div class="divide-y divide-[var(--border-subtle)]">
 								{#each group.entries as entry, i (`${entry.model_name}::${(entry.inputs_used ?? []).join('+')}::${entry.output_type ?? ''}::${i}`)}
+									{@const vlmRowKey = benchmarkTaskRowUiKey(
+										entry.model_info,
+										entry.benchmark_config,
+										entry.chart_id,
+										entry.task_id
+									)}
 									<div>
 										<div class="flex items-center gap-3 px-5 py-2 bg-[var(--bg-input)]/50 flex-wrap">
 											<span class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium bg-blue-500/15 text-blue-400 ring-1 ring-inset ring-blue-500/25">
@@ -1401,6 +1509,18 @@
 												);
 												await loadChartResults();
 											}}
+											selectedVlmModel={vlmJudgeSelectionsState[vlmRowKey] ?? globalVlmJudgeState.model ?? undefined}
+											globalVlmModel={globalVlmJudgeState.model}
+											onSelectVlmModel={(modelName) =>
+												setVlmJudgeSelection(
+													entry.model_info,
+													entry.benchmark_config,
+													entry.chart_id,
+													entry.task_id,
+													modelName
+												)}
+											onRunVlmJudge={(r) => handleRunVlmJudgeForAllResultsEntry(r, entry.run_id ?? '')}
+											vlmJudgeRunning={vlmJudgeTaskRunningState[vlmRowKey] ?? false}
 											expandAllTick={chartAllResultsExpandTick}
 											collapseAllTick={chartAllResultsCollapseTick}
 										/>
@@ -1564,5 +1684,16 @@
 			taskType: modalTask.task_type
 		}}
 		taskResult={modalTask}
+	/>
+{/if}
+
+{#if showVlmJudgeModal}
+	<VLMJudgeModal
+		onConfirm={handleChartVlmJudgeConfirm}
+		onCancel={() => {
+			showVlmJudgeModal = false;
+			vlmJudgeModalTask = null;
+		}}
+		hasAnnotationTasks={hasChartAnnotationTasks}
 	/>
 {/if}
