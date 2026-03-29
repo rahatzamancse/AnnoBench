@@ -40,6 +40,7 @@
 	let filterDatasets = $state<string[]>([]);
 	let filterInputTypes = $state<string[]>([]);
 	let filterOutputTypes = $state<string[]>([]);
+	let filterIoPairs = $state<string[]>([]);
 	let filterPromptLevels = $state<string[]>([]);
 	let filterDescLevels = $state<string[]>([]);
 
@@ -83,6 +84,16 @@
 		return r.inputs_used.join('+');
 	}
 
+	/** Same string as analysis charts' "Input → Output" dimension (`input_output`). */
+	function ioPairKeyFromResult(r: AnalysisResult): string {
+		return `[${r.inputs_used.slice().sort().join('+')}]->${r.output_type || '?'}`;
+	}
+
+	function ioPairKeyFromRun(run: RunSummary): string {
+		const ins = (run.input_types ?? []).slice().sort().join('+');
+		return `[${ins}]->${run.output_type || '?'}`;
+	}
+
 	function vlmJudgeModelsForResult(r: AnalysisResult): string[] {
 		return (r.vlm_evaluations ?? []).map((e) => e.judge_model.model_name);
 	}
@@ -93,6 +104,9 @@
 	const allInputTypes = $derived([...new Set(results.flatMap((r) => r.inputs_used))].sort());
 	const allOutputTypes = $derived(
 		[...new Set(results.map((r) => r.output_type).filter(Boolean))].sort()
+	);
+	const allIoPairs = $derived(
+		[...new Set(results.map((r) => ioPairKeyFromResult(r)))].sort()
 	);
 	const allPromptLevels = $derived(
 		[
@@ -124,6 +138,8 @@
 			if (filterDatasets.length > 0 && !filterDatasets.includes(r.dataset_id)) return false;
 			if (!rowMatchesInputTypeFilter(r)) return false;
 			if (filterOutputTypes.length > 0 && !filterOutputTypes.includes(r.output_type))
+				return false;
+			if (filterIoPairs.length > 0 && !filterIoPairs.includes(ioPairKeyFromResult(r)))
 				return false;
 			if (filterPromptLevels.length > 0 && !filterPromptLevels.includes(r.prompt_level ?? ''))
 				return false;
@@ -168,6 +184,10 @@
 
 		if (filterOutputTypes.length > 0) {
 			if (!run.output_type || !filterOutputTypes.includes(run.output_type)) return false;
+		}
+
+		if (filterIoPairs.length > 0) {
+			if (!filterIoPairs.includes(ioPairKeyFromRun(run))) return false;
 		}
 
 		if (filterPromptLevels.length > 0) {
@@ -457,6 +477,41 @@
 								: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
 						>
 							{type}
+						</button>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Input → Output pair (matches analysis "Input → Output" dimension) -->
+			<div>
+				<div class="mb-2 flex items-center justify-between">
+					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+						Input → Output
+					</h3>
+					<div class="flex gap-2">
+						<button
+							onclick={() => (filterIoPairs = [...allIoPairs])}
+							class="text-[10px] text-[var(--color-aurora-cyan)] hover:underline">All</button
+						>
+						<button
+							onclick={() => (filterIoPairs = [])}
+							class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+							>Clear</button
+						>
+					</div>
+				</div>
+				<div class="flex flex-wrap gap-1.5">
+					{#each allIoPairs as pair}
+						{@const active = filterIoPairs.includes(pair)}
+						<button
+							onclick={() => (filterIoPairs = toggleFilter(filterIoPairs, pair))}
+							class="rounded-md border px-2.5 py-1 text-xs transition-all
+								{active
+								? 'border-teal-500/50 bg-teal-500/10 text-teal-400'
+								: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}"
+							title={pair}
+						>
+							{pair}
 						</button>
 					{/each}
 				</div>
