@@ -84,10 +84,11 @@
 
 	{#each spec.rubricGroups as g (g.rubric)}
 		{@const cx = g.x0 + g.width / 2}
+		{@const rubricHeaderFill = g.titleFill ?? spec.labelMain}
 		<text
 			x={cx}
 			y={spec.yRubricTitle}
-			fill={spec.labelMain}
+			fill={rubricHeaderFill}
 			font-size={spec.fontSizeRubric}
 			font-weight="700"
 			text-anchor="middle"
@@ -99,9 +100,9 @@
 			y1={spec.humanBandY0 - 2}
 			x2={g.x0 + g.width}
 			y2={spec.humanBandY0 - 2}
-			stroke={spec.axisMinor}
+			stroke={rubricHeaderFill}
 			stroke-width="0.75"
-			opacity="0.55"
+			opacity="0.45"
 		/>
 	{/each}
 

@@ -224,7 +224,27 @@
           "vegalite": "7f84b9f2ff48/input_vegalite.png"
         }
       },
-      "vlm_evaluations": []
+      "vlm_evaluations": [
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-28T19:43:16.934108"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 3.0
+          },
+          "explanation": "The annotations are mostly correct in terms of placement and style, but the text callouts are truncated and the vertical lines are not perfectly aligned with the requested dates. The chart itself is preserved, and the styling is consistent.",
+          "issues": [
+            "The text callouts are not fully descriptive as requested. The first callout should be 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' and the second should be 'U.N. Human Rights Council ends war crimes probe in Yemen'. Instead, they are truncated to 'Journalist Jamal Khas...' and 'U.N. Human Rights C...'.",
+            "The vertical dashed lines are slightly offset from the exact October marks, particularly the second one."
+          ]
+        }
+      ]
     },
     {
       "model_info": {
@@ -364,7 +384,31 @@
           "svg": "ebae1143a372/input_svg.png"
         }
       },
-      "vlm_evaluations": []
+      "vlm_evaluations": [
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-28T19:43:51.728271"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotations are mostly in the correct general areas, but there are several issues. The text callouts overlap the chart title, the descriptive text for both events is missing, and the dates are not bolded. The vertical lines are slightly misaligned with the specified months. Additionally, the font style of the added text is inconsistent with the original chart.",
+          "issues": [
+            "The text callouts are not positioned above the chart data area, but rather overlap the title.",
+            "The text for the first callout is incorrect: 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' is missing.",
+            "The text for the second callout is incorrect: 'U.N. Human Rights Council ends war crimes probe in Yemen' is missing.",
+            "The dates in the callouts are not bolded as requested.",
+            "The vertical lines are not perfectly aligned with October 2018 and October 2021, they are slightly off.",
+            "The font style of the added text differs from the original chart's font."
+          ]
+        }
+      ]
     },
     {
       "model_info": {
@@ -4449,6 +4493,27 @@
             "The vertical dashed lines are not perfectly aligned with the specified months; the first line is slightly to the right of October 2018, and the second line is slightly to the right of October 2021.",
             "The text callouts overlap with the chart title and the top of the chart area, reducing visibility and not being clearly separated from the chart elements."
           ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-28T19:44:27.808313"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotations are mostly correct, but there are several issues. The second text callout has incorrect text. The text callouts are positioned below the chart data area instead of above. The text in the callouts is not bolded. The vertical lines are not precisely aligned with the months.",
+          "issues": [
+            "The second text callout's description is 'UN envoy says Saudi Arabia blocked his investigation' instead of 'U.N. Human Rights Council ends war crimes probe in Yemen'.",
+            "The text callouts are not positioned above the chart data area, but rather below it.",
+            "The text callouts are not bolded as requested.",
+            "The vertical dashed lines are not perfectly aligned with the specified months."
+          ]
         }
       ]
     },
@@ -5817,6 +5882,30 @@
             "Callouts overlap each other (violates separation requirement).",
             "Oct. 2018 vertical dashed line placement appears slightly off (not clearly aligned to October 2018 tick/position).",
             "Styling inconsistency: left callout text appears faded/ghosted due to overlap; overall annotation presentation not cleanly matching chart style."
+          ]
+        },
+        {
+          "judge_model": {
+            "provider": "google",
+            "model_name": "gemini-2.5-flash",
+            "timestamp": "2026-03-28T19:51:01.578401"
+          },
+          "scores": {
+            "Precise": 2.0,
+            "Visible": 2.0,
+            "Relevant": 2.0,
+            "Preservant": 3.0,
+            "Consistent": 2.0
+          },
+          "explanation": "The annotations have several issues. The placement of the 2018 line is slightly off. The text content for the 2018 event is completely wrong, and the bold formatting for the dates is missing in both callouts. The callouts also overlap chart elements, affecting visibility. The prompt's description for the 2021 event is identical to the 2018 event in the provided image, which is confusing, but assuming the prompt meant the 2021 text to be 'U.N. Human Rights Council ends war crimes probe in Yemen', then that part is correct in the image, but the 2018 text is definitely wrong.",
+          "issues": [
+            "The vertical dashed line for October 2018 is slightly off, placed at the end of September 2018 instead of October 2018.",
+            "The text for the October 2018 event is incorrect; it should be 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' but is 'U.N. Human Rights Council ends war crimes probe in Yemen'.",
+            "The text for the October 2021 event is incorrect; it should be 'U.N. Human Rights Council ends war crimes probe in Yemen' but is 'U.N. Human Rights Council ends war crimes probe in Yemen'. (This is a copy-paste error in the prompt, but the provided image has 'U.N. Human Rights Council ends war crimes probe in Yemen' for Oct 7, 2021, which is correct based on the prompt's description for Oct 7, 2021, but the prompt also asks for 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' for Oct 2, 2018, which is missing).",
+            "The text callout for October 2018 is missing the bold formatting for the date 'Oct. 2, 2018'.",
+            "The text callout for October 2021 is missing the bold formatting for the date 'Oct. 7, 2021'.",
+            "The text callouts are not positioned above the chart data area, but rather within the chart data area, overlapping the grid lines and the y-axis label '1,000'.",
+            "The text for the October 2018 event is incorrect. It should be 'Journalist Jamal Khashoggi is killed in Saudi Consulate in Istanbul' but it shows 'U.N. Human Rights Council ends war crimes probe in Yemen'."
           ]
         }
       ]

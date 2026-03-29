@@ -39,6 +39,8 @@ export interface SvgRubricXGroup {
 	width: number;
 	rubricIndex: number;
 	scores: { cx: number; label: string }[];
+	/** Stacked bars: rubric header uses same series hue as bars in that column. */
+	titleFill?: string;
 }
 
 export interface SvgDimYBlock {
@@ -3030,13 +3032,31 @@ export function buildFacetStackedBarSpec(
 		}
 	}
 
+	let maxBins = 0;
+	for (const row of model.rows) {
+		for (const c of row.cells) {
+			maxBins = Math.max(maxBins, c.bins.length);
+		}
+	}
+	const maxScTitle = Math.max(0, maxBins - 1);
+	/** Match the stacked segment for rubric score 3 (clamp if scale is shorter). */
+	const RUBRIC_HEADER_SCORE = 3;
+	const titleScoreIndex = Math.min(RUBRIC_HEADER_SCORE, maxScTitle);
+
 	for (let ri = 0; ri < nRubrics; ri++) {
+		const titleFill = stackedScoreRampFill(
+			rubricColors[ri % nPal]!,
+			titleScoreIndex,
+			maxScTitle,
+			isDark
+		).fill;
 		rubricGroups.push({
 			rubric: model.rubrics[ri]!,
 			x0: xPanel,
 			width: panelInnerW,
 			rubricIndex: ri,
-			scores: []
+			scores: [],
+			titleFill
 		});
 		xPanel += panelInnerW + panelGap;
 	}
@@ -3072,12 +3092,6 @@ export function buildFacetStackedBarSpec(
 		Math.ceil(yFooterCaption + fontSizeFooter * 0.62 + 14)
 	);
 
-	let maxBins = 0;
-	for (const row of model.rows) {
-		for (const c of row.cells) {
-			maxBins = Math.max(maxBins, c.bins.length);
-		}
-	}
 	const legendScores = Array.from({ length: maxBins }, (_, i) => i);
 	const legendHueHex = rubricColors[0] ?? '#64748b';
 	const maxLegendSc = Math.max(0, legendScores.length - 1);
