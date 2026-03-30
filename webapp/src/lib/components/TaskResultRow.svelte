@@ -16,7 +16,8 @@
 		Repeat2,
 		Play,
 		Trash2,
-		MessageSquare
+		MessageSquare,
+		BarChart3
 	} from 'lucide-svelte';
 	import { API_BASE, lightbox, GOD_MODE } from '$lib/utils';
 	import { scoringRubricsState, participantState, normalizeVlmScores } from '$lib/stores.svelte';
@@ -46,6 +47,8 @@
 		collapseAllTick?: number;
 		/** When true, the row starts expanded (e.g. playground). Other pages omit this. */
 		expandByDefault?: boolean;
+		/** Link to /charts/{dataset}/{chart}. Set false on the chart detail page. */
+		showChartPageLink?: boolean;
 	}
 
 	let {
@@ -68,8 +71,16 @@
 		vlmJudgeRunning = false,
 		expandAllTick = 0,
 		collapseAllTick = 0,
-		expandByDefault = false
+		expandByDefault = false,
+		showChartPageLink = true
 	}: Props = $props();
+
+	const chartPageHref = $derived.by(() => {
+		const ds = result.dataset_id?.trim();
+		const ch = result.chart_id?.trim();
+		if (!ds || !ch) return '';
+		return `/charts/${encodeURIComponent(ds)}/${encodeURIComponent(ch)}`;
+	});
 
 	const vlmEvals = $derived(result.vlm_evaluations ?? []);
 
@@ -405,6 +416,17 @@ function hasOutputVisual(r: TaskResult): boolean {
 
 	{#if expanded}
 		<div class="mt-4 space-y-4 border-t border-[var(--border-strong)] pt-4">
+			{#if showChartPageLink && chartPageHref}
+				<div>
+					<a
+						href={chartPageHref}
+						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)]/70 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+					>
+						<BarChart3 class="h-3.5 w-3.5" />
+						Open chart page
+					</a>
+				</div>
+			{/if}
 			{#if onOpenManualEval}
 				<div class="flex items-start gap-4">
 					{#if manualEvalEntries.length > 0}

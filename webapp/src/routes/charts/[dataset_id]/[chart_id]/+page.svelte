@@ -1495,6 +1495,7 @@
 											runId={entry.run_id ?? ''}
 											chartApiBase={chartApiBase}
 											showChartId={false}
+											showChartPageLink={false}
 											onOpenManualEval={(r) =>
 												openManualEval(r, entry.model_info, entry.benchmark_config, entry.run_id ?? '')}
 											onDeleteManualEval={(r) =>
@@ -1633,6 +1634,7 @@
 									runId={run.run_id}
 									chartApiBase={chartApiBase}
 									showChartId={false}
+									showChartPageLink={false}
 									onOpenManualEval={(r) =>
 										openManualEval(
 											r,
