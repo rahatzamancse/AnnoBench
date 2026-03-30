@@ -345,11 +345,15 @@ export interface TaskResult {
 	chart_id: string;
 	task_id: string;
 	task_type: string;
+	/** Display name from API formatted rows */
+	model_name?: string;
 	dataset_id?: string;
 	chart_description?: string;
 	prompt: string;
 	full_prompt?: string;
 	model_output: string;
+	expected_answers?: string[];
+	expected_annotations?: unknown;
 	input_code?: InputCodeEntry[];
 	output_type?: string;
 	evaluation: Record<string, unknown>;
@@ -661,6 +665,30 @@ export async function hydrateResultsWithInputCode(
 			return { ...result, input_code: inputCode };
 		})
 	);
+}
+
+export async function fetchTaskResultsByTask(
+	datasetId: string,
+	chartId: string,
+	taskId: string
+): Promise<TaskResult[]> {
+	const u = new URL(`${API_BASE}/benchmark/results/by-task`);
+	u.searchParams.set('dataset_id', datasetId);
+	u.searchParams.set('chart_id', chartId);
+	u.searchParams.set('task_id', taskId);
+	const response = await fetch(u.toString());
+	if (!response.ok) throw new Error('Failed to load task results');
+	const data = (await response.json()) as { results?: TaskResult[] };
+	return data.results ?? [];
+}
+
+export async function fetchAndHydrateTaskResultsByTask(
+	datasetId: string,
+	chartId: string,
+	taskId: string
+): Promise<TaskResult[]> {
+	const raw = await fetchTaskResultsByTask(datasetId, chartId, taskId);
+	return hydrateResultsWithInputCode(raw);
 }
 
 // Actions
@@ -1274,6 +1302,171 @@ export async function rerunTaskWithErrorFeed(
 	}
 }
 
+function playgroundErrorFeedText(result: TaskResult): string {
+	const evalErr =
+		(typeof result.evaluation?.error === 'string' && result.evaluation.error) ||
+		(typeof result.error === 'string' && result.error) ||
+		'';
+	const renderErr = result.output_render_error?.trim() ?? '';
+	if (renderErr && !evalErr) return renderErr;
+	if (renderErr && evalErr) return `${evalErr}\nRender error: ${renderErr}`;
+	return evalErr;
+}
+
+export async function rerunPlaygroundTask(
+	userPrompt: string,
+	result: TaskResult,
+	apiKey?: string
+): Promise<{
+	success: boolean;
+	error?: string;
+	needsApiKey?: boolean;
+	updated?: TaskResult;
+}> {
+	const mi = result.model_info;
+	const bc = result.benchmark_config;
+	const ds = result.dataset_id;
+	if (!mi || !bc || !ds) {
+		return { success: false, error: 'Missing model or benchmark data for this row' };
+	}
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/playground/rerun`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				dataset_id: ds,
+				chart_id: result.chart_id,
+				user_prompt: userPrompt,
+				model_info: mi,
+				benchmark_config: bc,
+				feed_previous_error: false,
+				...(apiKey != null && apiKey !== '' ? { api_key: apiKey } : {})
+			})
+		});
+		if (response.status === 401) {
+			const data = await response.json().catch(() => ({}));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : 'API key required for this model.',
+				needsApiKey: true
+			};
+		}
+		if (!response.ok) {
+			const data = await response.json().catch(() => ({ detail: 'Playground rerun failed' }));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : 'Playground rerun failed'
+			};
+		}
+		const data = (await response.json()) as { result?: TaskResult };
+		const row = data.result;
+		if (!row) return { success: false, error: 'Empty response from playground rerun' };
+		const hydrated = await hydrateResultsWithInputCode([row]);
+		return { success: true, updated: hydrated[0] };
+	} catch (e) {
+		console.error('Playground rerun failed:', e);
+		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
+	}
+}
+
+export async function rerunPlaygroundTaskWithErrorFeed(
+	userPrompt: string,
+	result: TaskResult,
+	apiKey?: string
+): Promise<{
+	success: boolean;
+	error?: string;
+	needsApiKey?: boolean;
+	updated?: TaskResult;
+}> {
+	const mi = result.model_info;
+	const bc = result.benchmark_config;
+	const ds = result.dataset_id;
+	if (!mi || !bc || !ds) {
+		return { success: false, error: 'Missing model or benchmark data for this row' };
+	}
+	const out = result.model_output?.trim() ?? '';
+	const errText = playgroundErrorFeedText(result);
+	if (!out || !errText) {
+		return { success: false, error: 'Need model output and an error message to use error feed' };
+	}
+	try {
+		const response = await fetch(`${API_BASE}/benchmark/playground/rerun`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				dataset_id: ds,
+				chart_id: result.chart_id,
+				user_prompt: userPrompt,
+				model_info: mi,
+				benchmark_config: bc,
+				feed_previous_error: true,
+				previous_model_output: result.model_output,
+				previous_error_text: errText,
+				...(apiKey != null && apiKey !== '' ? { api_key: apiKey } : {})
+			})
+		});
+		if (response.status === 401) {
+			const data = await response.json().catch(() => ({}));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : 'API key required for this model.',
+				needsApiKey: true
+			};
+		}
+		if (!response.ok) {
+			const data = await response.json().catch(() => ({ detail: 'Playground rerun failed' }));
+			return {
+				success: false,
+				error: typeof data.detail === 'string' ? data.detail : 'Playground rerun failed'
+			};
+		}
+		const data = (await response.json()) as { result?: TaskResult };
+		const row = data.result;
+		if (!row) return { success: false, error: 'Empty response from playground rerun' };
+		const hydrated = await hydrateResultsWithInputCode([row]);
+		return { success: true, updated: hydrated[0] };
+	} catch (e) {
+		console.error('Playground rerun with error feed failed:', e);
+		return { success: false, error: e instanceof Error ? e.message : 'Unknown error' };
+	}
+}
+
+export async function runPlaygroundVlmJudgeApi(
+	result: TaskResult,
+	config: LLMConfig
+): Promise<StoredVLMEvaluation> {
+	const mi = result.model_info;
+	const bc = result.benchmark_config;
+	const ds = result.dataset_id;
+	if (!mi || !bc || !ds) {
+		throw new Error('Missing model or benchmark data for VLM judge');
+	}
+	const response = await fetch(`${API_BASE}/benchmark/playground/vlm-judge`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({
+			dataset_id: ds,
+			chart_id: result.chart_id,
+			task_id: result.task_id,
+			model_info: mi,
+			benchmark_config: bc,
+			vlm_config: config,
+			task_type: result.task_type,
+			prompt: result.prompt,
+			model_output: result.model_output,
+			expected_answers: result.expected_answers ?? null,
+			expected_annotations: result.expected_annotations ?? null,
+			annotation_rasters: result.annotation_rasters ?? null
+		})
+	});
+	if (!response.ok) {
+		const err = await response.json().catch(() => ({ detail: 'VLM judge failed' }));
+		throw new Error(typeof err.detail === 'string' ? err.detail : 'VLM judge failed');
+	}
+	return (await response.json()) as StoredVLMEvaluation;
+}
+
 // Cost Estimation
 export interface CostEstimate {
 	total_charts: number;
@@ -1561,6 +1754,33 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 	}
 }
 
+export async function runVlmJudgeApi(
+	datasetId: string,
+	chartId: string,
+	taskId: string,
+	modelInfo: Record<string, unknown>,
+	benchmarkConfig: Record<string, unknown>,
+	config: LLMConfig
+): Promise<StoredVLMEvaluation> {
+	const response = await fetch(
+		`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/vlm-judge`,
+		{
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				model_info: modelInfo,
+				benchmark_config: benchmarkConfig,
+				vlm_config: config
+			})
+		}
+	);
+	if (!response.ok) {
+		const err = await response.json().catch(() => ({ detail: 'VLM judge failed' }));
+		throw new Error(typeof err.detail === 'string' ? err.detail : 'VLM judge failed');
+	}
+	return (await response.json()) as StoredVLMEvaluation;
+}
+
 export async function runVlmJudgeForTask(
 	runId: string,
 	datasetId: string,
@@ -1573,23 +1793,14 @@ export async function runVlmJudgeForTask(
 	const key = benchmarkTaskRowUiKey(modelInfo, benchmarkConfig, chartId, taskId);
 	vlmJudgeTaskRunningState[key] = true;
 	try {
-		const response = await fetch(
-			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/vlm-judge`,
-			{
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					model_info: modelInfo,
-					benchmark_config: benchmarkConfig,
-					vlm_config: config
-				})
-			}
+		const vlmEval = await runVlmJudgeApi(
+			datasetId,
+			chartId,
+			taskId,
+			modelInfo,
+			benchmarkConfig,
+			config
 		);
-		if (!response.ok) {
-			const err = await response.json().catch(() => ({ detail: 'VLM judge failed' }));
-			throw new Error(typeof err.detail === 'string' ? err.detail : 'VLM judge failed');
-		}
-		const vlmEval: StoredVLMEvaluation = await response.json();
 
 		updateModelRunResult(
 			runId,

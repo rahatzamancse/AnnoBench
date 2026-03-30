@@ -276,7 +276,8 @@ export function buildTaskConfigKey(
 		inputTypes,
 		bc.output_type ?? 'd3',
 		bc.prompt_level ?? 'Execution',
-		descLevels
+		descLevels,
+		(bc.playground_prompt_digest as string | undefined) ?? ''
 	]);
 }
 

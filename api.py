@@ -5,14 +5,17 @@ FastAPI backend for the annotation benchmark visualization webapp.
 """
 
 import asyncio
+import base64
+import concurrent.futures
 import hashlib
 import json
 import os
+import tempfile
 import threading
 import traceback
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import BackgroundTasks, APIRouter, FastAPI, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -47,7 +50,13 @@ from annobench.result_manager import (
     _find_entry_by_config_key,
     _build_config_key,
 )
-from annobench.task_executor import TaskExecutor, TaskExecutorConfig, build_chart_description, select_prompt_text
+from annobench.task_executor import (
+    INPUT_TYPE_TO_RENDERER,
+    TaskExecutor,
+    TaskExecutorConfig,
+    build_chart_description,
+    select_prompt_text,
+)
 from annobench.renderers import RendererFactory, RendererError
 from annobench.revisit_exporter import export_revisit_study, RevisitExportError, RevisitStudyMetadata, TaskEntry as RevisitTaskEntry
 
@@ -215,6 +224,43 @@ class RerunTaskRequest(BaseModel):
     api_key: Optional[str] = None
 
 
+class PlaygroundRunRequest(BaseModel):
+    dataset_id: str
+    chart_id: str
+    user_prompt: str
+    llm_configs: List[LLMConfig]
+    input_types: List[str] = ["vegalite"]
+    output_type: str = "d3"
+    chart_description_levels: Optional[List[str]] = None
+
+
+class PlaygroundRerunRequest(BaseModel):
+    dataset_id: str
+    chart_id: str
+    user_prompt: str
+    model_info: Dict[str, Any]
+    benchmark_config: Dict[str, Any]
+    api_key: Optional[str] = None
+    feed_previous_error: bool = False
+    previous_model_output: Optional[str] = None
+    previous_error_text: Optional[str] = None
+
+
+class PlaygroundVlmJudgeRequest(BaseModel):
+    dataset_id: str
+    chart_id: str
+    task_id: str
+    model_info: Dict[str, Any]
+    benchmark_config: Dict[str, Any]
+    vlm_config: LLMConfig
+    task_type: str
+    prompt: str
+    model_output: str
+    expected_answers: Optional[List[str]] = None
+    expected_annotations: Any = None
+    annotation_rasters: Optional[Dict[str, Any]] = None
+
+
 class CostEstimateResponse(BaseModel):
     total_charts: int
     total_tasks: int
@@ -306,6 +352,271 @@ def _runner_config_from_model_info(model_info: Dict[str, Any], api_key: Optional
     else:
         llm_config["api_key"] = _resolve_api_key(llm_config) or ""
     return llm_config
+
+
+def _runner_config_from_llm_dict(llm_dict: Dict[str, Any]) -> Dict[str, Any]:
+    api_key = llm_dict.get("api_key") or _resolve_api_key(llm_dict)
+    runner_config: Dict[str, Any] = {
+        "type": llm_dict["provider"],
+        "model_name": llm_dict["model_name"],
+        "supports_vision": llm_dict.get("supports_vision", False),
+        "supports_raster_generation": llm_dict.get("supports_raster_generation", False),
+        "raster_generation_model": llm_dict.get("raster_generation_model", "gpt-image-1.5"),
+        "raster_generation_quality": llm_dict.get("raster_generation_quality", "high"),
+        "temperature": llm_dict.get("temperature", 0.1),
+        "max_tokens": llm_dict.get("max_tokens", 16384),
+        "timeout": llm_dict.get("timeout", 1800),
+    }
+    if api_key:
+        runner_config["api_key"] = api_key
+    if llm_dict.get("base_url"):
+        runner_config["base_url"] = llm_dict["base_url"]
+    return runner_config
+
+
+PLAYGROUND_TASK_ID = "playground"
+
+
+def _playground_synthetic_task_config(output_type: str) -> Dict[str, Any]:
+    """Task dict for executor only — not loaded from dataset YAML. Instruction text is playground_user_prompt."""
+    is_viz = output_type in INPUT_TYPE_TO_RENDERER or output_type == "raster"
+    base: Dict[str, Any] = {
+        "task_id": PLAYGROUND_TASK_ID,
+        "prompts": [{"level": "Execution", "text": ""}],
+        "tags": [],
+    }
+    if is_viz:
+        return {
+            **base,
+            "task_type": "annotation",
+            "output_format": "visualization",
+            "evaluation_method": "manual",
+        }
+    return {
+        **base,
+        "task_type": "qa",
+        "output_format": "text",
+        "evaluation_method": "manual",
+        "expected_answers": [],
+    }
+
+
+def _png_path_to_data_url(path: Path) -> str:
+    b64 = base64.standard_b64encode(path.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
+
+
+def _decode_data_url_png_to_path(data_url: str, dest: Path) -> None:
+    if not data_url.startswith("data:"):
+        raise ValueError("expected a data: URL")
+    comma = data_url.find(",")
+    if comma < 0:
+        raise ValueError("invalid data URL")
+    raw_b64 = data_url[comma + 1 :].strip()
+    dest.write_bytes(base64.standard_b64decode(raw_b64))
+
+
+def _safe_raster_filename_part(s: str) -> str:
+    out = "".join(c if c.isalnum() or c in "-_" else "_" for c in s)
+    return (out[:64] or "r").strip("_") or "r"
+
+
+def _materialize_playground_rasters_for_vlm(task_dir: Path, rasters: Dict[str, Any]) -> Dict[str, Any]:
+    """Write data: PNG URLs to *task_dir* and return rasters dict with relative paths."""
+    out: Dict[str, Any] = {}
+    for key, val in rasters.items():
+        if key == "input_rasters" and isinstance(val, dict):
+            ir: Dict[str, str] = {}
+            for ik, s in val.items():
+                if isinstance(s, str) and s.startswith("data:"):
+                    fn = f"in_{_safe_raster_filename_part(str(ik))}.png"
+                    _decode_data_url_png_to_path(s, task_dir / fn)
+                    ir[str(ik)] = fn
+                elif isinstance(s, str):
+                    ir[str(ik)] = s
+            out[key] = ir
+        elif isinstance(val, str) and val.startswith("data:"):
+            fn = f"{_safe_raster_filename_part(key)}.png"
+            _decode_data_url_png_to_path(val, task_dir / fn)
+            out[key] = fn
+        else:
+            out[key] = val
+    return out
+
+
+def _annotation_rasters_to_data_urls(task_dir: Path, rasters: Dict[str, Any] | None) -> Dict[str, Any] | None:
+    """Inline raster files as data URLs so the client does not need persisted result paths."""
+    if not rasters:
+        return None
+    out: Dict[str, Any] = {}
+    for key, val in rasters.items():
+        if key == "input_rasters" and isinstance(val, dict):
+            ir: Dict[str, str] = {}
+            for ik, rel in val.items():
+                if isinstance(rel, str):
+                    p = task_dir / rel
+                    ir[ik] = _png_path_to_data_url(p) if p.is_file() else rel
+                else:
+                    ir[str(ik)] = str(rel)
+            out[key] = ir
+        elif isinstance(val, str):
+            p = task_dir / val
+            out[key] = _png_path_to_data_url(p) if p.is_file() else val
+        else:
+            out[key] = val
+    return out
+
+
+def _playground_format_result_row(
+    dataset_id: str,
+    chart_id: str,
+    model_info: Dict[str, Any],
+    benchmark_config: Dict[str, Any],
+    task: TaskResultData,
+    task_dir: Path,
+) -> Dict[str, Any]:
+    """Same REST shape as _format_entries_from_task_data rows; rasters as data URLs."""
+    effective_rubric_scores, score_source = task.get_effective_rubric_scores()
+    ar_raw = task.metadata.get("annotation_rasters")
+    ar_data = _annotation_rasters_to_data_urls(task_dir, ar_raw)
+    return {
+        "chart_id": chart_id,
+        "task_id": task.task_id,
+        "task_type": task.task_type,
+        "dataset_id": dataset_id,
+        "model_name": model_info.get("model_name", "Unknown"),
+        "model_info": model_info,
+        "benchmark_config": benchmark_config,
+        "chart_description": task.metadata.get("chart_description"),
+        "prompt": task.prompt,
+        "full_prompt": task.full_prompt,
+        "model_output": task.model_output,
+        "expected_answers": task.expected_answers,
+        "expected_annotations": task.expected_annotations,
+        "input_code": task.metadata.get("input_code"),
+        "output_type": task.metadata.get("output_type"),
+        "evaluation": task.evaluation,
+        "inputs_used": task.metadata.get("inputs_used", []),
+        "status": "error" if task.evaluation.get("error") else "completed",
+        "error": task.evaluation.get("error"),
+        "duration_seconds": task.duration_seconds,
+        "annotation_rasters": ar_data,
+        "output_render_error": task.metadata.get("output_render_error"),
+        "input_render_errors": task.metadata.get("input_render_errors") or {},
+        "manual_evaluations": task.manual_evaluations or {},
+        "manual_evaluation_questions": [],
+        "effective_rubric_scores": effective_rubric_scores,
+        "score_source": score_source,
+        "reused": task.metadata.get("reused", False),
+        "vlm_evaluations": task.metadata.get("vlm_evaluations", []),
+    }
+
+
+def _playground_execute_task(
+    dataset_id: str,
+    chart_id: str,
+    user_prompt: str,
+    runner_config: Dict[str, Any],
+    benchmark_config: Dict[str, Any],
+    input_types: List[str],
+    output_type: str,
+    chart_description_levels: Optional[List[str]],
+    error_context: Optional[Dict[str, str]] = None,
+) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Run one playground task (ephemeral); returns (formatted_result_row, error_message)."""
+    model_label = runner_config.get("model_name", "unknown")
+    try:
+        dm = datasets.get_manager(dataset_id)
+    except DatasetNotFoundError:
+        return None, f"Dataset not found: {dataset_id}"
+
+    try:
+        chart_info = dm.get_chart(chart_id)
+    except ChartNotFoundError:
+        return None, f"Chart not found: {chart_id}"
+
+    if not runner_config.get("api_key"):
+        return None, f"API key required for model {model_label}"
+
+    try:
+        runner = LLMRunner.from_config(runner_config)
+        if not runner.is_available():
+            return None, f"Model unavailable or invalid API key: {model_label}"
+    except Exception as e:
+        err = str(e).lower()
+        if "api" in err and "key" in err or "auth" in err or "401" in err or "403" in err:
+            return None, f"API key required for model {model_label}"
+        return None, f"Failed to create runner for {model_label}: {e}"
+
+    model_info = runner.get_model_info()
+    chart_descriptions = getattr(chart_info, "chart_descriptions", []) or []
+    chart_dir_path = Path(chart_info.chart_dir)
+    synthetic_task = _playground_synthetic_task_config(output_type)
+
+    executor_config = TaskExecutorConfig(
+        input_types=input_types if input_types else None,
+        output_type=output_type,
+        save_detailed=True,
+        system_prompt=None,
+        chart_description_levels=chart_description_levels,
+        playground_user_prompt=user_prompt,
+        error_context=error_context,
+    )
+    task_executor = TaskExecutor(dm, executor_config)
+    exec_result = task_executor.run_task(runner, synthetic_task, chart_id)
+
+    inputs_used = exec_result.task_result.metadata.get("inputs_used", [])
+    chart_description_text = None
+    if chart_description_levels and chart_descriptions:
+        try:
+            chart_description_text = build_chart_description(
+                chart_descriptions,
+                chart_description_levels,
+            )
+        except Exception:
+            pass
+
+    with tempfile.TemporaryDirectory() as td:
+        task_dir = Path(td)
+        new_task_result = process_task_result_after_run(
+            exec_result,
+            task_dir,
+            chart_id,
+            PLAYGROUND_TASK_ID,
+            chart_dir_path,
+            chart_descriptions,
+            inputs_used,
+            chart_description_text,
+            None,
+        )
+        row = _playground_format_result_row(
+            dataset_id, chart_id, model_info, benchmark_config, new_task_result, task_dir,
+        )
+    return row, None
+
+
+def _playground_run_one_model(
+    dataset_id: str,
+    chart_id: str,
+    user_prompt: str,
+    llm_dict: Dict[str, Any],
+    input_types: List[str],
+    output_type: str,
+    chart_description_levels: Optional[List[str]],
+    benchmark_config: Dict[str, Any],
+) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    runner_config = _runner_config_from_llm_dict(llm_dict)
+    return _playground_execute_task(
+        dataset_id,
+        chart_id,
+        user_prompt,
+        runner_config,
+        benchmark_config,
+        input_types,
+        output_type,
+        chart_description_levels,
+        None,
+    )
 
 
 # =============================================================================
@@ -880,6 +1191,194 @@ async def get_chart_results_direct(
     for task_data in all_task_data:
         results.extend(_format_entries_from_task_data(task_data, dataset_id))
     return {"results": results}
+
+
+@router.get("/benchmark/results/by-task")
+async def get_task_results_by_task(
+    dataset_id: str = Query(..., description="Dataset ID"),
+    chart_id: str = Query(..., description="Chart ID"),
+    task_id: str = Query(..., description="Task ID"),
+):
+    """All formatted result entries for one task (one results.json file)."""
+    task_data = result_manager._load_task_results_file(dataset_id, chart_id, task_id)
+    return {"results": _format_entries_from_task_data(task_data, dataset_id)}
+
+
+@router.post("/benchmark/playground/run")
+async def playground_run(request: PlaygroundRunRequest):
+    """Run with a custom user prompt across multiple models; ephemeral (no results.json writes).
+
+    Does not load benchmark tasks from the dataset: the Task prompt field is the only task
+    instruction; task type and output mode follow the selected output type (viz vs text).
+    """
+    user_prompt = request.user_prompt.strip()
+    if not user_prompt:
+        raise HTTPException(status_code=400, detail="user_prompt is required")
+    if not request.llm_configs:
+        raise HTTPException(status_code=400, detail="At least one llm_config is required")
+
+    dm = _get_dataset_manager(request.dataset_id)
+    try:
+        dm.get_chart(request.chart_id)
+    except ChartNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Chart not found: {request.chart_id}")
+
+    digest = hashlib.sha256(user_prompt.encode("utf-8")).hexdigest()[:24]
+    clevels = request.chart_description_levels
+    benchmark_config: Dict[str, Any] = {
+        "input_types": request.input_types or ["vegalite"],
+        "output_type": request.output_type,
+        "chart_description_levels": clevels,
+        "playground_prompt_digest": digest,
+    }
+    itypes = request.input_types or ["vegalite"]
+    otype = request.output_type
+
+    loop = asyncio.get_event_loop()
+    max_workers = max(1, len(request.llm_configs))
+
+    def run_one(cfg: LLMConfig) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+        llm_dict = cfg.model_dump()
+        return _playground_run_one_model(
+            request.dataset_id,
+            request.chart_id,
+            user_prompt,
+            llm_dict,
+            itypes,
+            otype,
+            clevels,
+            benchmark_config,
+        )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = [loop.run_in_executor(pool, run_one, cfg) for cfg in request.llm_configs]
+        outcomes = await asyncio.gather(*futures)
+
+    results: List[Dict[str, Any]] = []
+    errors: List[Dict[str, Any]] = []
+    for cfg, outcome in zip(request.llm_configs, outcomes):
+        if isinstance(outcome, BaseException):
+            errors.append({"model_name": cfg.model_name, "error": str(outcome)})
+            continue
+        row, err = outcome
+        if err:
+            errors.append({"model_name": cfg.model_name, "error": err})
+        elif row:
+            results.append(row)
+
+    return {
+        "results": results,
+        "errors": errors,
+        "benchmark_config": benchmark_config,
+        "task_id": PLAYGROUND_TASK_ID,
+    }
+
+
+def _playground_rerun_sync(body: PlaygroundRerunRequest) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    user_prompt = body.user_prompt.strip()
+    if not user_prompt:
+        return None, "user_prompt is required"
+    try:
+        dm = datasets.get_manager(body.dataset_id)
+    except DatasetNotFoundError:
+        return None, f"Dataset not found: {body.dataset_id}"
+    try:
+        dm.get_chart(body.chart_id)
+    except ChartNotFoundError:
+        return None, f"Chart not found: {body.chart_id}"
+    bc = body.benchmark_config
+    itypes = list(bc.get("input_types") or ["vegalite"])
+    otype = str(bc.get("output_type") or "d3")
+    clevels = bc.get("chart_description_levels")
+    if clevels is not None and not isinstance(clevels, list):
+        clevels = None
+
+    runner_config = _runner_config_from_model_info(body.model_info, body.api_key)
+    error_context = None
+    if body.feed_previous_error:
+        out = (body.previous_model_output or "").strip()
+        err = (body.previous_error_text or "").strip()
+        if out and err:
+            error_context = {"model_output": out, "error": err}
+
+    return _playground_execute_task(
+        body.dataset_id,
+        body.chart_id,
+        user_prompt,
+        runner_config,
+        bc,
+        itypes,
+        otype,
+        clevels,
+        error_context,
+    )
+
+
+def _playground_vlm_judge_sync(request: PlaygroundVlmJudgeRequest) -> Dict[str, Any]:
+    api_key = _resolve_vlm_api_key(request.vlm_config)
+    vlm_config = _build_vlm_config_dict(request.vlm_config, api_key)
+    judge = VLMJudge(vlm_config)
+
+    with tempfile.TemporaryDirectory() as td:
+        tdir = Path(td)
+        rasters = request.annotation_rasters
+        mat: Dict[str, Any] | None
+        if rasters:
+            mat = _materialize_playground_rasters_for_vlm(tdir, dict(rasters))
+        else:
+            mat = None
+        task_data_for_judge = {
+            "task_id": request.task_id,
+            "chart_id": request.chart_id,
+            "task_type": request.task_type,
+            "prompt": request.prompt,
+            "model_output": request.model_output,
+            "expected_answers": request.expected_answers,
+            "expected_annotations": request.expected_annotations,
+            "annotation_rasters": mat,
+        }
+        try:
+            judge_result = judge.judge_task(task_data_for_judge, task_dir=str(tdir))
+        except Exception as e:
+            judge_result = {
+                "scores": {},
+                "explanation": f"VLM judge error: {e}",
+                "issues": [str(e)],
+            }
+
+    return {
+        "judge_model": {
+            "provider": request.vlm_config.provider,
+            "model_name": request.vlm_config.model_name,
+            "timestamp": datetime.now().isoformat(),
+        },
+        "scores": judge_result.get("scores", {}),
+        "explanation": judge_result.get("explanation", ""),
+        "issues": judge_result.get("issues", []),
+    }
+
+
+@router.post("/benchmark/playground/rerun")
+async def playground_rerun_endpoint(body: PlaygroundRerunRequest):
+    """Ephemeral single-model rerun (same prompt/config as playground run); does not write results.json."""
+    _get_dataset_manager(body.dataset_id)
+    loop = asyncio.get_event_loop()
+    row, err = await loop.run_in_executor(None, lambda: _playground_rerun_sync(body))
+    if err:
+        if "api key" in err.lower():
+            raise HTTPException(status_code=401, detail=err)
+        raise HTTPException(status_code=400, detail=err)
+    if not row:
+        raise HTTPException(status_code=500, detail="Playground rerun produced no result")
+    return {"result": row}
+
+
+@router.post("/benchmark/playground/vlm-judge")
+async def playground_vlm_judge_endpoint(request: PlaygroundVlmJudgeRequest):
+    """VLM judge from an in-memory playground row (data-URL rasters); does not persist."""
+    _get_dataset_manager(request.dataset_id)
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(None, lambda: _playground_vlm_judge_sync(request))
 
 
 @router.get("/benchmark/runs/latest")

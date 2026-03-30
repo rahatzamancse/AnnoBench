@@ -115,6 +115,9 @@ class TaskExecutorConfig:
     on_warning: Callable[[str], None] | None = None
     on_error: Callable[[str], None] | None = None
 
+    # When set, use this as the task instruction instead of prompts[].prompt_level
+    playground_user_prompt: str | None = None
+
 
 @dataclass
 class TaskExecutionResult:
@@ -436,7 +439,13 @@ class TaskExecutor:
             evaluation = evaluator.evaluate(model_output, expected_answers)
         
         return evaluation
-    
+
+    def _task_prompt(self, task_config: dict[str, Any]) -> str:
+        if self.config.playground_user_prompt is not None:
+            return self.config.playground_user_prompt
+        prompts_list = task_config.get("prompts", [])
+        return select_prompt_text(prompts_list, self.config.prompt_level)
+
     def run_task(
         self,
         runner: Any,
@@ -455,9 +464,8 @@ class TaskExecutor:
             TaskExecutionResult with the task result and any additional info.
         """
         task_start_time = time.time()
-        
-        prompts_list = task_config.get("prompts", [])
-        prompt = select_prompt_text(prompts_list, self.config.prompt_level)
+
+        prompt = self._task_prompt(task_config)
         task_type = task_config.get("task_type", "qa")
         task_id = task_config.get("task_id", "")
         output_format = task_config.get("output_format")
@@ -650,10 +658,9 @@ class TaskExecutor:
         tags = task_config.get("tags", [])
         if tags:
             metadata["tags"] = tags
-        
-        prompts_list = task_config.get("prompts", [])
-        prompt = select_prompt_text(prompts_list, self.config.prompt_level)
-        
+
+        prompt = self._task_prompt(task_config)
+
         task_result = TaskResult(
             task_id=task_config.get("task_id", ""),
             task_type=task_type,
@@ -772,8 +779,7 @@ class TaskExecutor:
         if tags:
             metadata["tags"] = tags
 
-        prompts_list = task_config.get("prompts", [])
-        prompt = select_prompt_text(prompts_list, self.config.prompt_level)
+        prompt = self._task_prompt(task_config)
 
         task_result = TaskResult(
             task_id=task_config.get("task_id", ""),

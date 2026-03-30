@@ -348,6 +348,7 @@ def _build_config_key(model_info: dict[str, Any], benchmark_config: dict[str, An
         bc.get("output_type", "d3"),
         bc.get("prompt_level", "Execution"),
         tuple(sorted(bc.get("chart_description_levels") or [])),
+        bc.get("playground_prompt_digest") or "",
     )
 
 

@@ -18,7 +18,8 @@
 		Loader2,
 		Clock,
 		BarChart3,
-		Users
+		Users,
+		FlaskConical
 	} from 'lucide-svelte';
 	import {
 		API_BASE,
@@ -924,9 +925,16 @@
 						</span>
 					</div>
 				</div>
-				<div class="shrink-0">
+				<div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
 					<a
-						href="/benchmark?dataset={datasetId}&chart={chartId}"
+						href="/playground?dataset={encodeURIComponent(datasetId)}&chart={encodeURIComponent(chartId)}"
+						class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105 hover:bg-[var(--bg-hover)]"
+					>
+						<FlaskConical class="h-4 w-4 text-[var(--color-aurora-purple)]" />
+						Playground
+					</a>
+					<a
+						href="/benchmark?dataset={encodeURIComponent(datasetId)}&chart={encodeURIComponent(chartId)}"
 						class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105"
 					>
 						Run Benchmark

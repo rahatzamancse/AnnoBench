@@ -44,6 +44,8 @@
 		expandAllTick?: number;
 		/** Increment from parent to collapse this row (bulk control). */
 		collapseAllTick?: number;
+		/** When true, the row starts expanded (e.g. playground). Other pages omit this. */
+		expandByDefault?: boolean;
 	}
 
 	let {
@@ -65,7 +67,8 @@
 		onRunVlmJudge,
 		vlmJudgeRunning = false,
 		expandAllTick = 0,
-		collapseAllTick = 0
+		collapseAllTick = 0,
+		expandByDefault = false
 	}: Props = $props();
 
 	const vlmEvals = $derived(result.vlm_evaluations ?? []);
@@ -107,6 +110,10 @@
 	let copiedOutput = $state(false);
 	let diffExpanded = $state(false);
 
+	$effect(() => {
+		if (expandByDefault) expanded = true;
+	});
+
 	let prevExpandAllTick: number | null = null;
 	let prevCollapseAllTick: number | null = null;
 
@@ -146,6 +153,13 @@
 	}
 
 	function getRasterUrl(relativePath: string): string {
+		if (
+			relativePath.startsWith('data:') ||
+			relativePath.startsWith('http://') ||
+			relativePath.startsWith('https://')
+		) {
+			return relativePath;
+		}
 		const dsId = result.dataset_id ?? '';
 		return `${API_BASE}/benchmark/results/${encodeURIComponent(dsId)}/${encodeURIComponent(result.chart_id)}/${encodeURIComponent(result.task_id)}/rasters/${relativePath}`;
 	}

@@ -14,7 +14,8 @@
 		ClipboardList,
 		Bot,
 		Gavel,
-		Users
+		Users,
+		FlaskConical
 	} from 'lucide-svelte';
 	import { chartsState, datasetsState, runsState, activeRunsState, loadRunsList, loadActiveRuns, stopActiveRun } from '$lib/stores.svelte';
 	import { API_BASE, datasetApiBase, formatSeconds, formatTimestamp, batchParentBenchmarkRunId } from '$lib/utils';
@@ -135,6 +136,13 @@
 				>
 					<Play class="h-5 w-5" />
 					Start Benchmark
+				</a>
+				<a
+					href="/playground"
+					class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-6 py-3 font-medium text-[var(--text-primary)] transition-all hover:bg-[var(--bg-hover)]"
+				>
+					<FlaskConical class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+					Playground
 				</a>
 				<a
 					href={chartsHref}
