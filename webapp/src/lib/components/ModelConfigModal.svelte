@@ -17,10 +17,17 @@
 		checkModelAvailability,
 		providersState,
 		loadProviders,
+		loadDynamicModels,
+		loadRasterPricing,
+		catalogKey,
+		dynamicModelsState,
 		DEFAULT_LLM_CONFIG,
 		type LLMConfig,
-		type ProviderMeta
+		type ProviderMeta,
+		type ProviderModel,
+		type ProviderRasterGenModel
 	} from '$lib/stores.svelte';
+	import DynamicModelPicker from './DynamicModelPicker.svelte';
 
 	interface Props {
 		config: LLMConfig | null;
@@ -50,6 +57,31 @@
 	const providerHasRasterGen = $derived(
 		(currentProviderMeta?.raster_generation_models?.length ?? 0) > 0
 	);
+	const isDynamic = $derived(!!currentProviderMeta?.dynamic_models);
+	const catalog = $derived(dynamicModelsState[catalogKey(draft.provider, draft.base_url)]);
+
+	$effect(() => {
+		if (!isDynamic) return;
+		const provider = draft.provider;
+		const apiKey = draft.api_key;
+		const baseUrl = draft.base_url;
+		const handle = setTimeout(() => {
+			loadDynamicModels(provider, apiKey, baseUrl);
+		}, 300);
+		return () => clearTimeout(handle);
+	});
+
+	$effect(() => {
+		if (!isDynamic || !draft.supports_raster_generation || !draft.raster_generation_model) return;
+		const provider = draft.provider;
+		const model = draft.raster_generation_model;
+		const apiKey = draft.api_key;
+		const baseUrl = draft.base_url;
+		const handle = setTimeout(() => {
+			loadRasterPricing(provider, model, apiKey, baseUrl);
+		}, 300);
+		return () => clearTimeout(handle);
+	});
 
 	function handleProviderChange(e: Event) {
 		const prov = (e.target as HTMLSelectElement).value;
@@ -57,10 +89,14 @@
 		if (meta) {
 			draft.provider = meta.id;
 			draft.model_name = meta.default_model;
-			draft.supports_raster_generation = (meta.raster_generation_models?.length ?? 0) > 0;
+			draft.supports_raster_generation = meta.dynamic_models
+				? Boolean(meta.default_raster_generation_model)
+				: (meta.raster_generation_models?.length ?? 0) > 0;
 			draft.raster_generation_model = meta.default_raster_generation_model ?? '';
+			draft.supports_vision = meta.dynamic_models
+				? false
+				: (meta.models.find((m) => m.value === meta.default_model)?.vision ?? false);
 		}
-		updateVisionSupport();
 		checkResult = null;
 	}
 
@@ -68,6 +104,16 @@
 		draft.model_name = (e.target as HTMLSelectElement).value;
 		updateVisionSupport();
 		checkResult = null;
+	}
+
+	function handleDynamicModel(value: string, model: ProviderModel | ProviderRasterGenModel | null) {
+		draft.model_name = value;
+		if (model && 'vision' in model) draft.supports_vision = model.vision;
+		checkResult = null;
+	}
+
+	function handleRasterModel(value: string) {
+		draft.raster_generation_model = value;
 	}
 
 	function updateVisionSupport() {
@@ -156,32 +202,58 @@
 					<label for="mcm-model" class="mb-1 block text-sm font-medium text-[var(--text-muted)]"
 						>Model</label
 					>
-					<select
-						id="mcm-model"
-						value={draft.model_name}
-						onchange={handleModelChange}
-						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
-					>
-						{#each currentModels as model}
-							<option value={model.value}>
-								{model.label}{model.vision ? ' (Vision)' : ''}
-							</option>
-						{/each}
-					</select>
+					{#if isDynamic}
+						<DynamicModelPicker
+							id="mcm-model"
+							models={catalog?.models ?? []}
+							value={draft.model_name}
+							loading={catalog?.loading ?? false}
+							error={catalog?.error}
+							placeholder="provider/model"
+							mode="text"
+							onChange={handleDynamicModel}
+							onRefresh={() =>
+								loadDynamicModels(draft.provider, draft.api_key, draft.base_url, true)}
+						/>
+					{:else}
+						<select
+							id="mcm-model"
+							value={draft.model_name}
+							onchange={handleModelChange}
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
+						>
+							{#each currentModels as model}
+								<option value={model.value}>
+									{model.label}{model.vision ? ' (Vision)' : ''}
+								</option>
+							{/each}
+						</select>
+					{/if}
 				</div>
 
-				<!-- Vision indicator -->
-				<div class="flex items-center gap-3 rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
-					<div
-						class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_vision
-							? 'bg-green-500/20'
-							: 'bg-red-500/20'}"
-					>
-						<Zap class="h-3.5 w-3.5 {draft.supports_vision ? 'text-green-400' : 'text-red-400'}" />
+				<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
+					<div class="flex items-center gap-3">
+						<div
+							class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_vision
+								? 'bg-green-500/20'
+								: 'bg-red-500/20'}"
+						>
+							<Zap
+								class="h-3.5 w-3.5 {draft.supports_vision ? 'text-green-400' : 'text-red-400'}"
+							/>
+						</div>
+						<p class="text-sm text-[var(--text-primary)]">
+							{draft.supports_vision ? 'Vision supported' : 'No vision support'}
+						</p>
 					</div>
-					<p class="text-sm text-[var(--text-primary)]">
-						{draft.supports_vision ? 'Vision supported' : 'No vision support'}
-					</p>
+					{#if isDynamic}
+						<label class="relative inline-flex cursor-pointer items-center">
+							<input type="checkbox" bind:checked={draft.supports_vision} class="peer sr-only" />
+							<div
+								class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-green-500/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-green-400"
+							></div>
+						</label>
+					{/if}
 				</div>
 
 				<!-- Image generation toggle -->
@@ -212,21 +284,36 @@
 					</label>
 				</div>
 
-				{#if draft.supports_raster_generation && providerHasRasterGen && currentRasterGenModels.length > 0}
+				{#if draft.supports_raster_generation && (isDynamic || (providerHasRasterGen && currentRasterGenModels.length > 0))}
 					<div class="grid grid-cols-2 gap-3">
-						<div>
+						<div class={isDynamic ? 'col-span-2' : ''}>
 							<label for="mcm-raster-model" class="mb-1 block text-xs text-[var(--text-muted)]"
 								>Image gen model</label
 							>
-							<select
-								id="mcm-raster-model"
-								bind:value={draft.raster_generation_model}
-								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-purple-500 focus:outline-none"
-							>
-								{#each currentRasterGenModels as rasterModel}
-									<option value={rasterModel.value}>{rasterModel.label}</option>
-								{/each}
-							</select>
+							{#if isDynamic}
+								<DynamicModelPicker
+									id="mcm-raster-model"
+									models={catalog?.rasterModels ?? []}
+									value={draft.raster_generation_model}
+									loading={catalog?.loading ?? false}
+									error={null}
+									placeholder="image model id"
+									mode="raster"
+									onChange={(value) => handleRasterModel(value)}
+									onRefresh={() =>
+										loadDynamicModels(draft.provider, draft.api_key, draft.base_url, true)}
+								/>
+							{:else}
+								<select
+									id="mcm-raster-model"
+									bind:value={draft.raster_generation_model}
+									class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-purple-500 focus:outline-none"
+								>
+									{#each currentRasterGenModels as rasterModel}
+										<option value={rasterModel.value}>{rasterModel.label}</option>
+									{/each}
+								</select>
+							{/if}
 						</div>
 						<div>
 							<label for="mcm-raster-quality" class="mb-1 block text-xs text-[var(--text-muted)]"

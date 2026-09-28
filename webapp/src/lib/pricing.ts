@@ -4,7 +4,12 @@
  * custom prices in the cost confirmation modal.
  */
 
-import { providersState, type ModelPricing, type RasterGenPricing } from './stores.svelte';
+import {
+	providersState,
+	dynamicModelsState,
+	type ModelPricing,
+	type RasterGenPricing
+} from './stores.svelte';
 
 /**
  * Look up text-token pricing for a model name from the loaded providers.
@@ -17,6 +22,11 @@ export function getModelPricing(modelName: string): ModelPricing | null {
 			if (modelName === model.value || modelName.startsWith(model.value)) {
 				return model.pricing;
 			}
+		}
+	}
+	for (const catalog of Object.values(dynamicModelsState)) {
+		for (const model of catalog.models) {
+			if (model.pricing && modelName === model.value) return model.pricing;
 		}
 	}
 	return null;
@@ -40,6 +50,18 @@ export function getRasterGenPricing(
 			}
 		}
 		if (pricing) break;
+	}
+
+	if (!pricing) {
+		for (const catalog of Object.values(dynamicModelsState)) {
+			for (const model of catalog.rasterModels) {
+				if (model.value === rasterModelName && model.pricing) {
+					pricing = model.pricing;
+					break;
+				}
+			}
+			if (pricing) break;
+		}
 	}
 
 	if (!pricing) return null;

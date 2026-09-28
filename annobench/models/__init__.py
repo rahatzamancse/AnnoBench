@@ -19,15 +19,19 @@ class ModelFactory:
         cls._registry[name] = model_class
 
     @classmethod
-    def create(cls, config: dict[str, Any], /) -> LLMModel:
-        provider = config.get("type", "unknown")
-        model_class = cls._registry.get(provider)
+    def get(cls, name: str, /) -> type[LLMModel]:
+        model_class = cls._registry.get(name)
         if model_class is None:
             raise ValueError(
-                f"Unknown model provider: {provider!r}. "
+                f"Unknown model provider: {name!r}. "
                 f"Available: {', '.join(cls._registry)}"
             )
-        return model_class(config)
+        return model_class
+
+    @classmethod
+    def create(cls, config: dict[str, Any], /) -> LLMModel:
+        provider = config.get("type", "unknown")
+        return cls.get(provider)(config)
 
     @classmethod
     def list_available(cls) -> list[str]:
@@ -55,8 +59,10 @@ class ProviderRegistry:
 # Import provider modules so they auto-register with the factory and registry.
 from . import claude as _claude  # noqa: E402, F401
 from . import google as _google  # noqa: E402, F401
+from . import litellm as _litellm  # noqa: E402, F401
 from . import ollama as _ollama  # noqa: E402, F401
 from . import openai as _openai  # noqa: E402, F401
+from . import openrouter as _openrouter  # noqa: E402, F401
 
 __all__ = [
     "RasterResponse",

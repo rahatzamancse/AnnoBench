@@ -6,7 +6,7 @@ AnnoBench is a benchmark and analysis workbench for evaluating how multimodal la
 
 - 400+ charts across Vega-Lite, Vega, D3, and professional chart collections
 - 600+ question-answering and annotation tasks
-- OpenAI, Anthropic, Google, and Ollama model adapters
+- OpenAI, Anthropic, Google, OpenRouter, LiteLLM, and Ollama model adapters
 - Exact, numeric, fuzzy, semantic, manual, and VLM-judge evaluation
 - Batch runs, live progress, cost estimates, error review, and reruns
 - Agreement analysis, faceted score visualizations, and ReVISit import/export
@@ -61,6 +61,8 @@ Provider keys can be entered in the Settings page or supplied through their stan
 | OpenAI | `OPENAI_API_KEY` |
 | Anthropic | `ANTHROPIC_API_KEY` |
 | Google | `GEMINI_API_KEY` |
+| OpenRouter | `OPENROUTER_API_KEY` |
+| LiteLLM | `LITELLM_API_KEY`; proxy URL via `LITELLM_BASE_URL` (default `http://localhost:4000`) |
 | Ollama | No key; configure the base URL |
 
 Useful application variables:
@@ -80,7 +82,7 @@ A platform that builds this repository as a Docker Compose app and fronts it wit
 1. Connect the GitHub repository as a Docker Compose resource.
 2. Point the platform at `/docker-compose.yaml`.
 3. Expose the app on a domain. `SERVICE_FQDN_ANNOBENCH_3000` in that file is a magic variable: platforms that recognize it generate a domain and wire their reverse proxy (HTTPS and WebSocket upgrade) to container port 3000. Otherwise, add a manual domain route to port 3000.
-4. Set any provider keys you want available at startup (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or `GOOGLE_API_KEY`) in the platform UI. Keys can also be entered later on the Settings page. Set `ANNOBENCH_CORS_ORIGINS` only when a browser calls FastAPI directly; traffic through the included nginx proxy is same-origin.
+4. Set any provider keys you want available at startup (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `OPENROUTER_API_KEY`, or `LITELLM_API_KEY`) in the platform UI. Set `LITELLM_BASE_URL` when the LiteLLM proxy is not at `http://localhost:4000`. Keys can also be entered later on the Settings page. Set `ANNOBENCH_CORS_ORIGINS` only when a browser calls FastAPI directly; traffic through the included nginx proxy is same-origin.
 5. Deploy. The image `HEALTHCHECK` probes `/` and `/api/health` and can gate rollout.
 
 Benchmark results persist in the `annobench-results` volume mounted at `/app/results`, so a redeploy of the same stack keeps them. The app does not use a database.

@@ -9,23 +9,20 @@ knowledge about prompts, tasks, or evaluation.
 import base64
 import logging
 import os
-import tempfile
 from pathlib import Path
 from typing import Any, override
 
 from openai import OpenAI
-from PIL import Image
-from PIL.Image import Resampling
 
 from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage
+from .openai_compatible import (
+    closest_output_size,
+    encode_image_base64,
+    image_format,
+    resize_to_output_aspect,
+)
 
 logger = logging.getLogger(__name__)
-
-SUPPORTED_OUTPUT_SIZES: dict[str, tuple[int, int]] = {
-    "1024x1024": (1024, 1024),
-    "1536x1024": (1536, 1024),
-    "1024x1536": (1024, 1536),
-}
 
 VISION_MODELS = [
     "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano",
@@ -156,15 +153,15 @@ class OpenAIModel(LLMModel):
                 output_size = self._get_closest_output_size(source_raster_path)
                 resized_path = self._resize_to_output_aspect(source_raster_path, output_size)
 
-                image_base64 = _encode_image_base64(resized_path)
-                image_format = _get_image_format(resized_path)
+                image_base64 = encode_image_base64(resized_path)
+                image_format_name = image_format(resized_path)
 
                 input_content = [{
                     "role": "user",
                     "content": [
                         {
                             "type": "input_image",
-                            "image_url": f"data:image/{image_format};base64,{image_base64}",
+                            "image_url": f"data:image/{image_format_name};base64,{image_base64}",
                         },
                         {
                             "type": "input_text",
@@ -237,63 +234,20 @@ class OpenAIModel(LLMModel):
             {"type": "input_text", "text": prompt},
         ]
         for img_path in raster_paths:
-            image_base64 = _encode_image_base64(img_path)
-            image_format = _get_image_format(img_path)
             content.append({
                 "type": "input_image",
-                "image_url": f"data:image/{image_format};base64,{image_base64}",
+                "image_url": f"data:image/{image_format(img_path)};base64,{encode_image_base64(img_path)}",
             })
 
         return [{"role": "user", "content": content}]
 
     @staticmethod
     def _get_closest_output_size(image_path: str) -> str:
-        with Image.open(image_path) as img:
-            w, h = img.size
-        input_ratio = w / h
-
-        best_size = "1024x1024"
-        best_diff = float("inf")
-        for size_str, (sw, sh) in SUPPORTED_OUTPUT_SIZES.items():
-            diff = abs(input_ratio - sw / sh)
-            if diff < best_diff:
-                best_diff = diff
-                best_size = size_str
-        return best_size
+        return closest_output_size(image_path)
 
     @staticmethod
     def _resize_to_output_aspect(image_path: str, output_size: str) -> str:
-        tw, th = SUPPORTED_OUTPUT_SIZES[output_size]
-        target_ratio = tw / th
-
-        with Image.open(image_path) as img:
-            w, h = img.size
-            if abs(w / h - target_ratio) < 0.01:
-                return image_path
-
-            scale = min(tw / w, th / h)
-            new_w, new_h = int(w * scale), int(h * scale)
-
-            resized = img.convert("RGB").resize((new_w, new_h), Resampling.LANCZOS)
-            canvas = Image.new("RGB", (tw, th), (255, 255, 255))
-            canvas.paste(resized, ((tw - new_w) // 2, (th - new_h) // 2))
-
-        tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
-        canvas.save(tmp, format="PNG")
-        tmp.close()
-        return tmp.name
-
-
-# -- module-level helpers ----------------------------------------------------
-
-def _encode_image_base64(image_path: str) -> str:
-    with open(image_path, "rb") as f:
-        return base64.b64encode(f.read()).decode("utf-8")
-
-
-def _get_image_format(image_path: str) -> str:
-    ext = image_path.lower().rsplit(".", 1)[-1] if "." in image_path else "png"
-    return {"jpg": "jpeg", "jpeg": "jpeg", "webp": "webp", "gif": "gif"}.get(ext, "png")
+        return resize_to_output_aspect(image_path, output_size)
 
 
 # Auto-register with the factory and provider registry when imported.

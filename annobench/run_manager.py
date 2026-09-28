@@ -151,16 +151,15 @@ def _build_input_code_entries(dm: DatasetManager, chart_id: str, inputs_used: li
 
 def _resolve_api_key(llm_config: dict[str, Any]) -> str | None:
     api_key = llm_config.get("api_key")
-    if not api_key:
-        env_keys = {
-            "openai": "OPENAI_API_KEY",
-            "claude": "ANTHROPIC_API_KEY",
-            "google": "GEMINI_API_KEY",
-        }
-        env_var = env_keys.get(llm_config.get("provider", ""))
-        if env_var:
-            api_key = os.environ.get(env_var, "")
-    return api_key or None
+    if api_key:
+        return api_key
+    from annobench.models import ProviderRegistry
+
+    provider = llm_config.get("provider") or llm_config.get("type") or ""
+    for meta in ProviderRegistry.list_providers():
+        if meta["id"] == provider and meta.get("api_key_env"):
+            return os.environ.get(meta["api_key_env"]) or None
+    return None
 
 
 def process_task_result_after_run(

@@ -1,8 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { X, Play, Eye, EyeOff, Zap, Server, Thermometer, CircleAlert } from '@lucide/svelte';
-	import type { LLMConfig } from '$lib/stores.svelte';
-	import { vlmJudgeState, providersState, loadProviders } from '$lib/stores.svelte';
+	import type { LLMConfig, ProviderModel, ProviderRasterGenModel } from '$lib/stores.svelte';
+	import {
+		vlmJudgeState,
+		providersState,
+		loadProviders,
+		loadDynamicModels,
+		catalogKey,
+		dynamicModelsState
+	} from '$lib/stores.svelte';
+	import DynamicModelPicker from './DynamicModelPicker.svelte';
 
 	interface Props {
 		onConfirm: (config: LLMConfig) => void;
@@ -40,13 +48,30 @@
 	let baseUrl = $state(last?.base_url ?? '');
 	let temperature = $state(last?.temperature ?? 0.1);
 	let showApiKey = $state(false);
+	let supportsVisionChoice = $state(last?.supports_vision ?? false);
 
 	const currentProviderMeta = $derived(providersState.providers.find((p) => p.id === provider));
 	const currentModels = $derived(currentProviderMeta?.models ?? []);
-	const selectedModel = $derived(currentModels.find((m) => m.value === modelName));
-	const supportsVision = $derived(selectedModel?.vision ?? false);
+	const isDynamic = $derived(!!currentProviderMeta?.dynamic_models);
+	const catalog = $derived(dynamicModelsState[catalogKey(provider, baseUrl)]);
+	const supportsVision = $derived(
+		isDynamic
+			? supportsVisionChoice
+			: (currentModels.find((model) => model.value === modelName)?.vision ?? false)
+	);
 	const showVisionWarning = $derived(hasAnnotationTasks && !supportsVision);
 	const needsApiKey = $derived((currentProviderMeta?.api_key_env?.length ?? 0) > 0);
+
+	$effect(() => {
+		if (!isDynamic) return;
+		const chosen = provider;
+		const key = apiKey;
+		const url = baseUrl;
+		const handle = setTimeout(() => {
+			loadDynamicModels(chosen, key, url);
+		}, 300);
+		return () => clearTimeout(handle);
+	});
 
 	function handleProviderChange(e: Event) {
 		const target = e.target as HTMLSelectElement;
@@ -54,11 +79,20 @@
 		if (meta) {
 			provider = meta.id;
 			modelName = meta.default_model;
+			if (!meta.dynamic_models) {
+				supportsVisionChoice =
+					meta.models.find((m) => m.value === meta.default_model)?.vision ?? false;
+			}
 		}
 	}
 
 	function handleModelChange(e: Event) {
 		modelName = (e.target as HTMLSelectElement).value;
+	}
+
+	function handleDynamicModel(value: string, model: ProviderModel | ProviderRasterGenModel | null) {
+		modelName = value;
+		if (model && 'vision' in model) supportsVisionChoice = model.vision;
 	}
 
 	function handleConfirm() {
@@ -142,33 +176,58 @@
 						for="vlm-model"
 						class="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Model</label
 					>
-					<select
-						id="vlm-model"
-						value={modelName}
-						onchange={handleModelChange}
-						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50 focus:outline-none"
-					>
-						{#each currentModels as m}
-							<option value={m.value}>{m.label}{m.vision ? ' (Vision)' : ''}</option>
-						{/each}
-					</select>
+					{#if isDynamic}
+						<DynamicModelPicker
+							id="vlm-model"
+							models={catalog?.models ?? []}
+							value={modelName}
+							loading={catalog?.loading ?? false}
+							error={catalog?.error}
+							placeholder="provider/model"
+							mode="text"
+							onChange={handleDynamicModel}
+							onRefresh={() => loadDynamicModels(provider, apiKey, baseUrl, true)}
+						/>
+					{:else}
+						<select
+							id="vlm-model"
+							value={modelName}
+							onchange={handleModelChange}
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--color-aurora-amber)]/50 focus:ring-1 focus:ring-[var(--color-aurora-amber)]/50 focus:outline-none"
+						>
+							{#each currentModels as m}
+								<option value={m.value}>{m.label}{m.vision ? ' (Vision)' : ''}</option>
+							{/each}
+						</select>
+					{/if}
 				</div>
 
-				<!-- Vision indicator -->
-				<div class="flex items-center gap-3 rounded-lg bg-[var(--bg-input)] px-3 py-2.5">
-					<div
-						class="flex h-7 w-7 items-center justify-center rounded-lg {supportsVision
-							? 'bg-green-500/20'
-							: 'bg-red-500/20'}"
-					>
-						<Zap class="h-3.5 w-3.5 {supportsVision ? 'text-green-400' : 'text-red-400'}" />
+				<div
+					class="flex items-center justify-between gap-3 rounded-lg bg-[var(--bg-input)] px-3 py-2.5"
+				>
+					<div class="flex items-center gap-3">
+						<div
+							class="flex h-7 w-7 items-center justify-center rounded-lg {supportsVision
+								? 'bg-green-500/20'
+								: 'bg-red-500/20'}"
+						>
+							<Zap class="h-3.5 w-3.5 {supportsVision ? 'text-green-400' : 'text-red-400'}" />
+						</div>
+						<div>
+							<p class="text-xs font-medium text-[var(--text-primary)]">Vision Support</p>
+							<p class="text-[10px] text-[var(--text-muted)]">
+								{supportsVision ? 'Can analyze images' : 'Text only — cannot analyze images'}
+							</p>
+						</div>
 					</div>
-					<div>
-						<p class="text-xs font-medium text-[var(--text-primary)]">Vision Support</p>
-						<p class="text-[10px] text-[var(--text-muted)]">
-							{supportsVision ? 'Can analyze images' : 'Text only — cannot analyze images'}
-						</p>
-					</div>
+					{#if isDynamic}
+						<label class="relative inline-flex cursor-pointer items-center">
+							<input type="checkbox" bind:checked={supportsVisionChoice} class="peer sr-only" />
+							<div
+								class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-green-500/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-green-400"
+							></div>
+						</label>
+					{/if}
 				</div>
 
 				<!-- Vision warning for annotation tasks -->

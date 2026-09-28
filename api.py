@@ -9,6 +9,7 @@ import base64
 import concurrent.futures
 import hashlib
 import json
+import logging
 import os
 import tempfile
 import threading
@@ -60,6 +61,8 @@ from annobench.task_executor import (
 )
 from annobench.renderers import RendererFactory, RendererError
 from annobench.revisit_exporter import export_revisit_study, RevisitExportError, RevisitStudyMetadata, TaskEntry as RevisitTaskEntry
+
+logger = logging.getLogger(__name__)
 
 
 def _cors_origins() -> list[str]:
@@ -149,6 +152,17 @@ class LLMConfig(BaseModel):
     temperature: float = 0.1
     max_tokens: int = 16384
     timeout: int = 1800
+
+
+class ProviderModelsRequest(BaseModel):
+    api_key: Optional[str] = None
+    base_url: Optional[str] = None
+
+
+class RasterPricingRequest(BaseModel):
+    model: str
+    api_key: Optional[str] = None
+    base_url: Optional[str] = None
 
 
 class BatchBenchmarkRequest(BaseModel):
@@ -1331,7 +1345,7 @@ def _playground_rerun_sync(body: PlaygroundRerunRequest) -> Tuple[Optional[Dict[
 
 
 def _playground_vlm_judge_sync(request: PlaygroundVlmJudgeRequest) -> Dict[str, Any]:
-    api_key = _resolve_vlm_api_key(request.vlm_config)
+    api_key = _resolve_api_key(request.vlm_config.model_dump())
     vlm_config = _build_vlm_config_dict(request.vlm_config, api_key)
     judge = VLMJudge(vlm_config)
 
@@ -2020,22 +2034,13 @@ async def import_revisit_results(file: UploadFile):
 # VLM Judge API
 # =============================================================================
 
-def _resolve_vlm_api_key(vlm_config: LLMConfig) -> Optional[str]:
-    api_key = vlm_config.api_key
-    if not api_key:
-        for p in ProviderRegistry.list_providers():
-            if p["id"] == vlm_config.provider and p.get("api_key_env"):
-                api_key = os.environ.get(p["api_key_env"]) or None
-                break
-    return api_key
-
-
 def _build_vlm_config_dict(vlm_config: LLMConfig, api_key: Optional[str] = None) -> dict:
     return {
         "type": vlm_config.provider,
         "model_name": vlm_config.model_name,
         "api_key": api_key or vlm_config.api_key,
         "base_url": vlm_config.base_url or None,
+        "supports_vision": vlm_config.supports_vision,
         "temperature": vlm_config.temperature,
         "max_tokens": vlm_config.max_tokens,
     }
@@ -2074,7 +2079,7 @@ async def run_vlm_judge_for_task(
     """Run VLM judge on a single task identified by model_info/benchmark_config."""
     _, task = _load_task_result_for_judge(dataset_id, chart_id, task_id, request.model_info, request.benchmark_config)
 
-    api_key = _resolve_vlm_api_key(request.vlm_config)
+    api_key = _resolve_api_key(request.vlm_config.model_dump())
     vlm_config = _build_vlm_config_dict(request.vlm_config, api_key)
     judge = VLMJudge(vlm_config)
 
@@ -2127,7 +2132,7 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
 
     async def generate_events():
         try:
-            api_key = _resolve_vlm_api_key(request.vlm_config)
+            api_key = _resolve_api_key(request.vlm_config.model_dump())
             vlm_config = _build_vlm_config_dict(request.vlm_config, api_key)
             judge = VLMJudge(vlm_config)
 
@@ -2631,6 +2636,58 @@ async def remove_vlm_judge_errors(request: RemoveVlmJudgeErrorsRequest):
 @router.get("/providers")
 async def get_providers():
     return {"providers": ProviderRegistry.list_providers()}
+
+
+def _dynamic_model_class(provider_id: str) -> type:
+    meta = next(
+        (p for p in ProviderRegistry.list_providers() if p["id"] == provider_id),
+        None,
+    )
+    if meta is None or not meta.get("dynamic_models"):
+        raise HTTPException(
+            status_code=400,
+            detail="Provider does not support a live model catalog",
+        )
+    try:
+        return ModelFactory.get(provider_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def _gateway_credentials(provider_id: str, api_key: Optional[str], base_url: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+    resolved = _resolve_api_key({
+        "provider": provider_id,
+        "api_key": api_key,
+        "base_url": base_url,
+    })
+    return resolved, base_url
+
+
+@router.post("/providers/{provider_id}/models")
+async def list_provider_models(provider_id: str, request: ProviderModelsRequest):
+    model_class = _dynamic_model_class(provider_id)
+    api_key, base_url = _gateway_credentials(provider_id, request.api_key, request.base_url)
+    try:
+        models = model_class.list_models(api_key, base_url)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    try:
+        raster_models = model_class.list_raster_models(api_key, base_url)
+    except Exception as exc:
+        logger.warning("Raster model list failed for %s: %s", provider_id, exc)
+        raster_models = []
+    return {"models": models, "raster_generation_models": raster_models}
+
+
+@router.post("/providers/{provider_id}/raster-pricing")
+async def provider_raster_pricing(provider_id: str, request: RasterPricingRequest):
+    model_class = _dynamic_model_class(provider_id)
+    api_key, base_url = _gateway_credentials(provider_id, request.api_key, request.base_url)
+    try:
+        pricing = model_class.raster_model_pricing(request.model, api_key, base_url)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"pricing": pricing}
 
 
 @router.get("/renderers")

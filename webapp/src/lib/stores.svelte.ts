@@ -209,6 +209,7 @@ export interface ProviderRasterGenModel {
 	value: string;
 	label: string;
 	pricing?: RasterGenPricing;
+	edits?: boolean;
 }
 
 export interface ProviderMeta {
@@ -219,6 +220,7 @@ export interface ProviderMeta {
 	api_key_placeholder: string | null;
 	base_url_placeholder: string | null;
 	api_key_docs_url: string | null;
+	dynamic_models?: boolean;
 	models: ProviderModel[];
 	raster_generation_models: ProviderRasterGenModel[] | null;
 	default_raster_generation_model: string | null;
@@ -248,6 +250,101 @@ export async function loadProviders(force = false): Promise<void> {
 		providersState.providers = [];
 	} finally {
 		providersState.loading = false;
+	}
+}
+
+export interface DynamicCatalog {
+	models: ProviderModel[];
+	rasterModels: ProviderRasterGenModel[];
+	loading: boolean;
+	error: string | null;
+}
+
+export function catalogKey(providerId: string, baseUrl?: string): string {
+	return `${providerId}::${(baseUrl ?? '').trim()}`;
+}
+
+export const dynamicModelsState = $state<Record<string, DynamicCatalog>>({});
+
+export async function loadDynamicModels(
+	providerId: string,
+	apiKey?: string,
+	baseUrl?: string,
+	force = false
+): Promise<void> {
+	const key = catalogKey(providerId, baseUrl);
+	const existing = dynamicModelsState[key];
+	if (existing?.loading) return;
+	if (existing && !existing.error && !force) return;
+	dynamicModelsState[key] = {
+		models: existing?.models ?? [],
+		rasterModels: existing?.rasterModels ?? [],
+		loading: true,
+		error: null
+	};
+	try {
+		const res = await fetch(`${API_BASE}/providers/${encodeURIComponent(providerId)}/models`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ api_key: apiKey || undefined, base_url: baseUrl || undefined })
+		});
+		const data = await res.json();
+		if (!res.ok) throw new Error(data.detail ?? `Models: ${res.status}`);
+		dynamicModelsState[key] = {
+			models: (data.models ?? []) as ProviderModel[],
+			rasterModels: (data.raster_generation_models ?? []) as ProviderRasterGenModel[],
+			loading: false,
+			error: null
+		};
+	} catch (e) {
+		dynamicModelsState[key] = {
+			models: [],
+			rasterModels: [],
+			loading: false,
+			error: e instanceof Error ? e.message : 'Failed to load models'
+		};
+	}
+}
+
+export async function loadRasterPricing(
+	providerId: string,
+	model: string,
+	apiKey?: string,
+	baseUrl?: string
+): Promise<void> {
+	if (!model) return;
+	const key = catalogKey(providerId, baseUrl);
+	const catalog = dynamicModelsState[key] ?? {
+		models: [],
+		rasterModels: [],
+		loading: false,
+		error: null
+	};
+	try {
+		const res = await fetch(
+			`${API_BASE}/providers/${encodeURIComponent(providerId)}/raster-pricing`,
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					model,
+					api_key: apiKey || undefined,
+					base_url: baseUrl || undefined
+				})
+			}
+		);
+		const data = await res.json();
+		if (!res.ok) throw new Error(data.detail ?? `Pricing: ${res.status}`);
+		const pricing = (data.pricing ?? undefined) as RasterGenPricing | undefined;
+		const rasterModels = catalog.rasterModels.map((entry) =>
+			entry.value === model ? { ...entry, pricing } : entry
+		);
+		if (!rasterModels.some((entry) => entry.value === model)) {
+			rasterModels.push({ value: model, label: model, pricing });
+		}
+		dynamicModelsState[key] = { ...catalog, rasterModels };
+	} catch {
+		// The cost dialog still accepts a hand-entered price.
 	}
 }
 
